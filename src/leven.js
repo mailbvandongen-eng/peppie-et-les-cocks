@@ -1,0 +1,80 @@
+// Leven in de anderen (de Cocks die je niet speelt): ze kijken naar je als je in de buurt komt, nemen af en toe een slok
+// (Wim van zijn Fristi, de rest bier), en als je bij ze staat kun je proosten: dan heffen ze hun drank naar je en tikt het glas.
+// Alles met de bestaande bewegingen (bewegingen.glb) en armsturing (m.arm); de geluiden zijn echte opnames (Freesound, CC0).
+import * as THREE from "three";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const tussen = (a, b) => a + Math.random() * (b - a);
+const klem = (x, a, b) => Math.min(b, Math.max(a, x));
+const glad = (t) => t * t * (3 - 2 * t);
+const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.Quaternion(), Y = V(0, 1, 0);
+
+/**
+ * fles: een model (Heineken) om in de hand te geven; tafelDrank(): het drankje op de picknicktafel dat nu zichtbaar is (of null);
+ * geluid: { speel(naam, {gain}) }.
+ */
+export function maakLeven({ fles, tafelDrank, geluid }) {
+  const L = new Map();
+  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
+  const voor = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
+  const rechts = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
+  const mond = (w) => w.m.plek("DEF-head").addScaledVector(voor(w), 0.17).addScaledVector(rechts(w), 0.03).add(V(0, -0.07, 0));
+  /** Een pad langs sleutelpunten [[t, punt], ...], vloeiend. */
+  const pad = (t, l) => { for (let i = 1; i < l.length; i++) if (t <= l[i][0]) { const [t0, a] = l[i - 1], [t1, b] = l[i]; return a.clone().lerp(b, glad((t - t0) / Math.max(1e-6, t1 - t0))); } return l[l.length - 1][1].clone(); };
+
+  /** Draai een bot om de verticale as van de wereld (na de mixer). */
+  function draaiY(bot, hoek) {
+    if (!bot || Math.abs(hoek) < 1e-4) return;
+    bot.parent.getWorldQuaternion(qP); qPi.copy(qP).invert(); qY.setFromAxisAngle(Y, hoek);
+    bot.quaternion.premultiply(qP).premultiply(qY).premultiply(qPi); bot.updateWorldMatrix(false, true);
+  }
+  const bot = (w, n) => { let b = null; w.m.object.traverse((o) => { if (!b && o.isBone && o.name === n) b = o; }); return b; };
+
+  return {
+    /** Elke frame na mixer.update: w = { m, g, zit }, speler = Vector3 of null. */
+    stap(w, dt, speler) {
+      const s = staat(w), m = w.m;
+      s.nek ??= bot(w, "DEF-neck"); s.kop ??= bot(w, "DEF-head");
+      // de hand met de drank: wie staat, heeft een flesje in zijn rechterhand; wie zit, pakt het van tafel
+      const drank = w.zit ? tafelDrank() : (s.fles ??= (() => { const f = fles.clone(true); f.traverse((o) => { if (o.isMesh) o.castShadow = true; }); w.g.parent.add(f); return f; })());
+      if (s.fles) s.fles.visible = !w.zit && w.g.visible;
+      // kijken: draai het hoofd (en een beetje de nek) naar je toe, als je binnen 7 m bent en niet achter hem
+      let doel = 0, afst = Infinity;
+      if (speler) { const d = speler.clone().sub(w.g.position); afst = Math.hypot(d.x, d.z); let a = Math.atan2(d.x, d.z) - w.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); if (afst < 7 && Math.abs(a) < 2.2) doel = klem(a, -1.1, 1.1); }
+      s.kijk += (doel - s.kijk) * Math.min(1, dt * 2.5);
+      m.object.updateMatrixWorld(true); draaiY(s.nek, s.kijk * 0.4); draaiY(s.kop, s.kijk * 0.6);
+      // praten als je er vlak bij staat
+      const dichtbij = afst < 2.6; s.praat = dichtbij ? Math.min(4, s.praat + dt) : Math.max(0, s.praat - dt);
+      const houding = w.zit ? (s.praat > 1 ? "zittenPraten" : "zitten") : (s.praat > 1 ? "praten" : "staan");
+      if (w.houding !== houding) { w.houding = houding; m.zet(houding, 1, houding.startsWith("zitten") ? 0 : null); }
+      // een slok: hand naar de drank, naar de mond, even houden, en terug (proosten: eerst naar jou toe heffen)
+      if (s.slok < 0 && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = tussen(14, 35); }
+      if (!drank) return;
+      const rust = w.zit ? (s.rustTafel ??= drank.position.clone()) : m.plek("DEF-hips").addScaledVector(voor(w), 0.22).addScaledVector(rechts(w), 0.2).add(V(0, 0.02, 0));
+      let hand = null, kantel = 0;
+      if (s.slok >= 0) {
+        if (s.slok === 0) s.start = m.plek("DEF-handR");
+        const duur = s.proost ? 3.8 : 3; s.slok += dt / duur; const t = Math.min(1, s.slok);
+        const pak = rust.clone().add(V(0, 0.07, 0)), mo = mond(w), van = w.zit ? s.start : pak;
+        const pr = s.proost && speler ? mo.clone().lerp(V(speler.x, mo.y + 0.2, speler.z), 0.4) : mo;
+        const l = s.proost ? [[0, van], [0.12, pak], [0.3, pr], [0.45, pr], [0.62, mo], [0.8, mo], [0.95, pak], [1, pak]]
+                           : [[0, van], [0.15, pak], [0.4, mo], [0.7, mo], [0.9, pak], [1, pak]];
+        hand = pad(t, l); s.vast = !w.zit || (t > (s.proost ? 0.12 : 0.15) && t < (s.proost ? 0.95 : 0.9));
+        const aanMond = s.proost ? [0.62, 0.8] : [0.4, 0.7]; kantel = t > aanMond[0] - 0.05 && t < aanMond[1] + 0.05 ? Math.sin(Math.PI * klem((t - aanMond[0] + 0.05) / (aanMond[1] - aanMond[0] + 0.1), 0, 1)) : 0;
+        if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15) geluid.speel("proost", { gain: 0.8 }); }
+        if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); }
+        if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !w.zit; if (w.zit) { drank.position.copy(rust); drank.rotation.set(0, drank.rotation.y, 0); } }
+      } else if (!w.zit) { hand = rust; s.vast = true; }
+      if (hand) {
+        m.arm("R", hand, V(0, -1, 0).addScaledVector(rechts(w), 0.6));
+        // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
+        if (s.vast) { const h = m.plek("DEF-handR"), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.4 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.1 * kantel, w.g.rotation.y, 0, "YXZ"); }
+      }
+    },
+    /** Proost met w: hij heft zijn drank naar je en neemt een slok. */
+    proost(w) { const s = staat(w); s.slok = 0; s.proost = 1; s.praat = 4; s.slokT = tussen(14, 35); },
+    /** Wie van de lijst staat er binnen r m van p? */
+    dichtste(lijst, p, r = 2.2) { let best = null, bd = r; for (const w of lijst) { if (!w.g.visible) continue; const d = Math.hypot(w.g.position.x - p.x, w.g.position.z - p.z); if (d < bd) { bd = d; best = w; } } return best; },
+    verberg() { for (const s of L.values()) if (s.fles) s.fles.visible = false; },
+  };
+}
