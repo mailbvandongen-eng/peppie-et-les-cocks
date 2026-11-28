@@ -1,0 +1,23 @@
+// node tools/leven.cjs — Paul loopt naar de picknicktafel en proost met wie er zit; /tmp/lot/leven{1,2,3}.png
+const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
+const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
+(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
+  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  p.on("pageerror", (e) => console.log("FOUT", e.message));
+  await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
+  await p.evaluate(async () => { const s = window.__spel, d = s.W.domein; s.kiesSpeler("paul"); document.querySelector("#menu").hidden = true; await s.start("vrij");
+    const q = d.wereld(-5.2, 0, d.oeverZ(-6.5) - 4.4); s.loop.pos.set(q.x, s.W.hoogte(q.x, q.z), q.z); const w = s.wim; s.loop.yaw = Math.atan2(w.g.position.x - q.x, w.g.position.z - q.z); s.cam.yaw = s.loop.yaw + Math.PI; });
+  await p.waitForTimeout(4000); await p.screenshot({ path: "/tmp/lot/leven1.png" });
+  console.log("knop:", await p.evaluate(() => [document.querySelector("#knopA")?.textContent, document.querySelector("#knopA")?.hidden]));
+  await p.evaluate(() => { const s = window.__spel, w = s.wim, f = new s.THREE.Vector3(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), r = new s.THREE.Vector3(-f.z, 0, f.x);
+    s.spel.modus = "kijk"; const h = w.m.plek("DEF-head"); s.camera.position.copy(h).addScaledVector(f, 1.3).addScaledVector(r, 1.0).add(new s.THREE.Vector3(0, 0.1, 0)); s.camera.lookAt(h.x, h.y - 0.3, h.z); s.W.leven.proost(w); });
+  const fps = await p.evaluate(() => new Promise((ok) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else ok(n / 2); }; requestAnimationFrame(f); })); console.log("fps", fps);
+  const stap = (0.75 / Math.min(1, fps * 0.05)) * 1000; console.log("stap ms", Math.round(stap));
+  await p.waitForTimeout(stap); await p.screenshot({ path: "/tmp/lot/leven2.png" });
+  await p.waitForTimeout(stap); await p.screenshot({ path: "/tmp/lot/leven3.png" });
+  await p.waitForTimeout(stap * 1.5); await p.screenshot({ path: "/tmp/lot/leven4.png" });
+  await p.evaluate(() => { const s = window.__spel, w = s.dave, f = new s.THREE.Vector3(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), r = new s.THREE.Vector3(-f.z, 0, f.x);
+    const h = w.m.plek("DEF-head"); s.camera.position.copy(h).addScaledVector(f, 1.8).addScaledVector(r, -0.8).add(new s.THREE.Vector3(0, -0.2, 0)); s.camera.lookAt(h.x, h.y - 0.5, h.z); });
+  await p.waitForTimeout(3000); await p.screenshot({ path: "/tmp/lot/leven5.png" });
+  await b.close(); })();

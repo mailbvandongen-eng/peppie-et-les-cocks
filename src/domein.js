@@ -232,7 +232,8 @@ export function bouwDomein(W, scene) {
   { const blad = (k) => mat("heester" + k, { color: k, roughness: 0.9, flatShading: true }); for (const [x, z, r, k] of [[21.2, 1.6, 1.7, "#3e5f2c"], [11.3, 0.9, 1.0, "#2f4f27"], [8.7, 0.8, 0.6, "#4b6b36"], [13.8, 0.8, 0.55, "#56763c"]]) for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r * (0.55 + (i % 3) * 0.15), 1), blad(k)); zet(b, x + Math.sin(i * 2.4) * r * 0.45, gy(x, z) + r * (0.6 + (i % 2) * 0.45), z + Math.cos(i * 2.4) * r * 0.35); } }
   parasol(-8.4, 1.5, "#b9b2a4", false); kuipstoel(-6.5, 2.4, 0.5, "#2a2c2e"); stapelstoel(-3.2, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-4.4, 2.2, "#26282a");
   // de picknicktafel op het gras bij de middelste steiger
-  { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15;
+  // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
+  let picknick; { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
     doos(0, 0.74, 0, 2.0, 0.05, 0.8, m, g); for (const k of [-1, 1]) { doos(0, 0.44, k * 0.7, 2.0, 0.04, 0.28, m, g); for (const a of [-1, 1]) { const p = doos(a * 0.75, 0.37, 0, 0.07, 0.04, 1.7, m, g); p.position.y = 0.36; p.rotation.x = 0; doos(a * 0.75, 0.37, k * 0.35, 0.07, 0.74, 0.07, m, g); } } }
   // hortensia's en struiken langs de gevel
   { const roze = mat("hort", { color: "#e7a2b8", roughness: 0.9 }), groen = mat("struik", { color: "#3d6b30", roughness: 0.9 });
@@ -303,7 +304,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { groep: D, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { groep: D, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 

@@ -297,6 +297,17 @@
   "geluid": "assets/geluid/plons-meerval.mp3"
  },
  {
+  "bestand": "geluid/proost.mp3",
+  "map": "geluid",
+  "naam": "Proost (flesjes tikken)",
+  "bron": "“Glass Bottle Clink” van twohoursago — Freesound #135039",
+  "licentie": "CC0",
+  "kb": 25,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/proost.mp3"
+ },
+ {
   "bestand": "geluid/reel.mp3",
   "map": "geluid",
   "naam": "Indraaien",
@@ -328,6 +339,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/slip.mp3"
+ },
+ {
+  "bestand": "geluid/slok.mp3",
+  "map": "geluid",
+  "naam": "Slok",
+  "bron": "“Drink Sip and Swallow” van OwlStorm — Freesound #320139",
+  "licentie": "CC0",
+  "kb": 61,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/slok.mp3"
  },
  {
   "bestand": "geluid/wind-bomen.mp3",
@@ -470,6 +492,20 @@
   "texturen": 5,
   "maxpx": 2048,
   "voorbeeld": "assets/_voorbeeld/mensen_wim.glb.jpg"
+ },
+ {
+  "bestand": "meubels/picknicktafel.glb",
+  "map": "meubels",
+  "naam": "Picknicktafel",
+  "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab",
+  "licentie": "CC BY 4.0",
+  "kb": 343,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 1714,
+  "texturen": 2,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/meubels_picknicktafel.glb.jpg"
  },
  {
   "bestand": "oever.jpg",

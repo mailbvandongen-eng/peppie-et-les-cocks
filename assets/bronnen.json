@@ -261,5 +261,20 @@
   "naam": "Grind (parkeerplaats)",
   "bron": "“gravel_floor_02” — Poly Haven",
   "licentie": "CC0"
+ },
+ "geluid/proost.mp3": {
+  "naam": "Proost (flesjes tikken)",
+  "bron": "“Glass Bottle Clink” van twohoursago — Freesound #135039",
+  "licentie": "CC0"
+ },
+ "geluid/slok.mp3": {
+  "naam": "Slok",
+  "bron": "“Drink Sip and Swallow” van OwlStorm — Freesound #320139",
+  "licentie": "CC0"
+ },
+ "meubels/picknicktafel.glb": {
+  "naam": "Picknicktafel",
+  "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab",
+  "licentie": "CC BY 4.0"
  }
 }
