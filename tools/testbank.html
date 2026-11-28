@@ -145,6 +145,7 @@ function teken() { const w = main.clientWidth, h = main.clientHeight; if (r.domE
   const dt = klok.getDelta(); mixer?.update(dt); if (st.draai) st.hoek += dt * 0.4; zetCam(); r.render(sc, cam); requestAnimationFrame(teken); }
 teken(); toonLijst();
 if (location.hash.length > 1) laad(decodeURIComponent(location.hash.slice(1)));
+addEventListener("hashchange", () => { const p = decodeURIComponent(location.hash.slice(1)); if (p && p !== huidig) laad(p); });   // link naar een ander model op dezelfde pagina
 </script>
 </body>
 </html>
