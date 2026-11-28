@@ -103,7 +103,7 @@ zetBril(C.wim.m, "zwart"); zetGoPro(C.paul.m);
 let peppie = C.paul, cocks = C.bob, rest = [C.dave, C.wim];
 const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null); w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); w.g.updateMatrixWorld(true);
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
-      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } };
+      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y; };
   return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => zet(w, -6.4, dom.oeverZ(-6.5) - 5.25, 0.15, "zitten", true)]; })();
 {
   // Wim drinkt alleen Fristi: een blikje (250 ml, echt etiket) naast hem op de picknicktafel, logo naar hem toe
@@ -242,15 +242,18 @@ const hengel = spul.maakHengel(); hengel.g.visible = false;
 const mhR = maakMeervalhengel(scene, { blank: "groen" }), mhL = maakMeervalhengel(scene, { links: true, blank: "groen" }); let hengelKort = mhR;
 const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)]), new THREE.LineBasicMaterial({ color: "#f2f6f8", transparent: true, opacity: 0.8 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);
 function zetLijn(a, b, slap = 0) { const p = lijn.geometry.attributes.position, m = a.clone().lerp(b, 0.5); m.y -= slap; p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, m.x, m.y, m.z); p.setXYZ(2, b.x, b.y, b.z); p.needsUpdate = true; lijn.visible = true; }
-/** Op de kant: dezelfde meervalhengel als in de bellyboat (1,80 m, reel bovenop). De kolf zit onder de onderarm tegen de heup,
- *  de reelhand op de reel (Wim links), de andere hand ervoor op de voorgreep. steil = hoek omhoog, bocht = hoe krom. Geeft de top. */
-function houdHengel(yaw, steil, bocht) { const m = peppie.m, f = voor(yaw), links = V(f.z, 0, -f.x);
-  const k = strepen() ? "L" : "R", ander = k === "R" ? "L" : "R", zijk = k === "R" ? -1 : 1;   // zijk: de kant van de reelhand (rechts = -links)
-  const d = f.clone().multiplyScalar(Math.cos(steil)).setY(Math.sin(steil));
-  // het eind van de kolf net achter de heup aan de kant van de reelhand; de reel komt dan vlak voor de buik
-  const kolf = m.plek("DEF-spine001").clone().addScaledVector(links, zijk * 0.12).add(V(0, -0.12, 0)).addScaledVector(d, -0.26);
-  hengel.g.visible = false; mhR.g.visible = !strepen(); mhL.g.visible = strepen(); hengelKort = strepen() ? mhL : mhR; hengelKort.buig(bocht); const top = hengelKort.leg(kolf, d);
-  m.arm(k, hengelKort.reelHand(), V(0, -1, 0).addScaledVector(links, zijk * 0.7)); m.arm(ander, hengelKort.voorHand(), V(0, -1, 0).addScaledVector(links, -zijk * 0.7));
+/** Peppie houdt de hengel vast: steil = hoe ver omhoog, bocht = hoe krom. Geeft de top terug. */
+/** Op de kant: de kolf van de hengel tegen de rechterheup, de hengel schuin omhoog naar het water, de molen eronder;
+ *  de rechterhand om de hengel bij de molen, de linker aan de slinger van de molen (zoals in Bobs video ref/dril-kant.mp4).
+ *  steil = hoek omhoog, bocht = hoe krom. Geeft de top terug. */
+function houdHengel(yaw, steil, bocht) { const m = peppie.m, f = voor(yaw), rechts = V(-f.z, 0, f.x), links = rechts.clone().negate();
+  const d = f.clone().multiplyScalar(Math.cos(steil)).setY(Math.sin(steil)), onder = f.clone().multiplyScalar(Math.sin(steil)).setY(-Math.cos(steil));
+  // de kolf onder de rechteronderarm langs de heup: het eind zit achter de heup, de molen hangt vlak voor de buik
+  const heup = m.plek("DEF-spine001").clone().addScaledVector(rechts, 0.11).add(V(0, -0.06, 0)), voet = heup.clone().addScaledVector(d, -0.36);
+  hengel.g.visible = true; hengel.buig(bocht); const top = hengel.leg(voet, d);
+  const molen = voet.clone().addScaledVector(d, 0.52);
+  m.arm("R", molen.clone().addScaledVector(onder, -0.035), V(0, -1, 0).addScaledVector(rechts, 0.5));               // de rechterhand om de hengel, vingers rond de molenvoet
+  m.arm("L", molen.clone().addScaledVector(onder, 0.13).addScaledVector(links, 0.07), V(0, -1, 0).addScaledVector(links, 0.6)); // de linkerhand aan de slinger
   return top; }
 const dobber = new THREE.Group(); { const a = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshStandardMaterial({ color: "#f24a2a" })); a.scale.y = 1.5; a.position.y = 0.08; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 5), new THREE.MeshStandardMaterial({ color: "#fafafa" })); b.position.y = 0.26; dobber.add(a, b); dobber.visible = false; scene.add(dobber); }
 const spetter = (p, n = 24, k = 1) => { for (let i = 0; i < n; i++) fx.deeltje(p.clone().add(V(tussen(-0.3, 0.3), 0.1, tussen(-0.3, 0.3))), { leven: tussen(0.4, 1), kleur: i % 3 ? "#eef7fa" : "#c5e2ea", r0: 0.1, r1: 0.45 * k, v: V(tussen(-2.5, 2.5) * k, tussen(2.5, 6.5) * k, tussen(-2.5, 2.5) * k), g: 9, a: 0.9 }); };
@@ -545,7 +548,7 @@ function beginVrij() { spel.vrij = true; if (!spel.opties?.hier && !spel.uitgest
   hud.missie.textContent = ""; hud.tel.textContent = ""; /* geen uitlegtekst (Bob, 28-11) */ }
 const eigenBoot = () => aangemeerd.find((a) => a.soort === spelerNaam);
 function stapVrij(dt) {
-  stapLopen(dt); peppie.m.zet(loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); hengel.g.visible = mhR.g.visible = mhL.g.visible = false;
+  stapLopen(dt); peppie.m.zet(loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); hengel.g.visible = false;
   // wat is er in de buurt?
   const eb = eigenBoot(), bijBoot = eb && Math.hypot(eb.b.position.x - loop.pos.x, eb.b.position.z - loop.pos.z) < 3.2, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
   const maat = bijBoot ? null : W.leven.dichtste(rest, loop.pos);   // naast een van de anderen: proosten

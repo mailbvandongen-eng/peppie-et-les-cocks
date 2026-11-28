@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await p.evaluate(async (sp) => { const s = window.__spel; s.kiesSpeler(sp); document.querySelector("#menu").hidden = true; await s.start("kant"); }, process.argv[2] ?? "bob");
   await p.waitForTimeout(20000);
   console.log(await p.evaluate(() => { const s = window.__spel; return JSON.stringify({ naam: s.peppie.m.naam, pos: s.peppie.g.position, loop: s.loop.pos, modus: s.spel.modus, fase: s.kant?.fase }); }));
-  for (const [naam, hoek, afst] of [["kant1", Math.PI / 2, 2.2], ["kant2", 0.6, 2.4]]) {
+  for (const [naam, hoek, afst] of [["kant1", Math.PI / 2, 2.2], ["kant2", 0.6, 2.4], ["kant3", 1.2, 0.9]]) {
     await p.evaluate(([hoek, afst]) => { const s = window.__spel, w = s.peppie, y = w.g.rotation.y, h = w.m.plek("DEF-spine003"); s.spel.modus = "kijk";
       s.camera.position.set(h.x + Math.sin(y + hoek) * afst, h.y + 0.1, h.z + Math.cos(y + hoek) * afst); s.camera.lookAt(h.x, h.y - 0.1, h.z); }, [hoek, afst]);
     await p.waitForTimeout(1500); await p.screenshot({ path: `/tmp/lot/${naam}.png` }); }
