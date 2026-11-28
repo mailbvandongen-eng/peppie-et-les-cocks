@@ -40,6 +40,9 @@ Bediening: links op het scherm slepen = sturen, rechts slepen = rondkijken, knop
 - Emmer: RidgeMonkey Perspective Collapsible Bucket 10 L, zelf gebouwd in Blender naar de productfoto's (`tools/emmer/ridgemonkey-perspective.py`), met een echt doorzichtige wand (KHR_materials_transmission); logo uit de productfoto.
 - Aas: bekertje en doos Canadese dauwwormen (naar de foto's van tom-cat.nl), Albatros madendoos (rond, geel met groen deksel) dicht en open met kruipende maden, en een losse kruipende made; zelf gebouwd in Blender (`tools/aas/`), etiketten uit de productfoto's.
 - Spullen (zelf gebouwd in Blender naar de productfoto's; scripts in `tools/`): afdekzeil wit 3×4 m (uitgespreid en gevouwen; weefsel ambientCG CC0), vijf groene Trakker NXG-vistassen, koel-vriescombinatie Bosch KGV33VWEA (ook gevuld met dauwwormen), Curver Handy 50 l transparant, witvisvoer (Sensas, Van den Eynde, Dynamite, Mosella), 10 kg pellets (Deconinck), Dynamite Marine Halibut-fles, en zwembadrobot Dolphin S300i met kabel en voeding.
+- Voerschep: Ultimate Bait Scoop met handvat, zelf gebouwd in Blender naar de productfoto (`tools/voerschep/`).
+- Meervalboei: MADCAT Inflatable Tubeless (DAM), zelf gebouwd in Blender naar de productfoto (`tools/boei/`); opdruk uit de productfoto.
+- Teckels: vijf kleuren (zwart tot lichtbruin met vlekken) van “Dashshund Dog” (spooneystone, Sketchfab, CC BY 4.0), met eigen vachtkleuren (`tools/teckel/`).
 - Kippen: “ANIMAL & FOOD | Chicken Model (CS2)” (kill6lucius, Sketchfab, CC BY 4.0), met eigen kleuren per kip.
 - Drone: “DJI 3 mini Pro” (wishmaster88, Sketchfab, CC BY 4.0), vereenvoudigd; staat in het spel voor Pauls DJI Mini 2.
 - Vissen via Sketchfab (CC BY 4.0): “Wels catfish” (faerbogdan99), “Bream (Abramis Brama)” en “Zander (Sander lucioperca)” (Nullifiedit), “Common Roach” (robert.meier.art); verkleind.
