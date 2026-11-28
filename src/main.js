@@ -2,6 +2,7 @@
 // Vier missies: vissen vanaf de kant, met de belly boat en de livescope op meerval, met de drone een glas water
 // op de slapende Cocks laten vallen, en beverratten scheppen vanaf de steiger.
 import * as THREE from "three";
+import { maakLeven } from "./leven.js";
 import { laadMensen, maakMens, zetBril, zetHoed, zetGoPro } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
@@ -53,7 +54,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Een stukje uit een opname (kippen, de haan): vanaf een willekeurige plek, met in- en uitfaden. */
   stuk(n, duur, gain = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s_ = c.createBufferSource(), g = c.createGain(), van = Math.random() * Math.max(0, b.duration - duur), t = c.currentTime;
@@ -100,14 +101,27 @@ const C = { paul: mens("paul"), dave: mens("dave"), bob: mens("bob"), wim: mens(
 C.wim.m.object.scale.multiplyScalar(1.07);
 zetBril(C.wim.m, "zwart"); zetGoPro(C.paul.m);
 let peppie = C.paul, cocks = C.bob, rest = [C.dave, C.wim];
-const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null); w.m.mixer.update(0.01); if (zit) w.g.position.y += 0.44 - w.m.zithoogte() + 0.02; };
-  return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => zet(w, -6.4, dom.oeverZ(-6.5) - 5.25, Math.PI, "zitten", true)]; })();
+const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null); w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); w.g.updateMatrixWorld(true);
+      // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
+      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } };
+  return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => zet(w, -6.4, dom.oeverZ(-6.5) - 5.25, 0.15, "zitten", true)]; })();
 {
   // Wim drinkt alleen Fristi: een blikje (250 ml, echt etiket) naast hem op de picknicktafel, logo naar hem toe
   const { GLTFLoader } = await import("../lib/three-addons.js");
   const blik = (await new GLTFLoader().loadAsync(`assets/drank/fristi.glb?v=${window.VERSIE ?? ""}`)).scene; blik.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  const pp = dom.wereld(-6.0, 0, dom.oeverZ(-6.5) - 6), wim = dom.wereld(-6.4, 0, dom.oeverZ(-6.5) - 5.25); blik.position.set(pp.x, W.hoogte(pp.x, pp.z) + 0.76, pp.z);
-  blik.lookAt(wim.x, blik.position.y, wim.z); blik.rotateY(0.35); scene.add(blik); W.fristi = blik; }
+  const { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), fles = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/drank/heineken-fles.glb?v=${window.VERSIE ?? ""}`)).scene; fles.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const pp = dom.wereld(-6.0, 0, dom.oeverZ(-6.5) - 6), wim = dom.wereld(-6.4, 0, dom.oeverZ(-6.5) - 5.25);
+  for (const d of [blik, fles]) { d.position.set(pp.x, W.hoogte(pp.x, pp.z) + 0.76, pp.z); d.lookAt(wim.x, d.position.y, wim.z); d.rotateY(0.35); d.visible = false; scene.add(d); }
+  W.fristi = blik;
+  // de picknicktafel: een echt model ("Wooden Picnic Table" van mark-peters, Sketchfab, CC BY) op de plek van de reserve
+  { const tafel = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/meubels/picknicktafel.glb?v=${window.VERSIE ?? ""}`)).scene, r = dom.picknick;
+    tafel.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); r.updateMatrixWorld(true); r.matrixWorld.decompose(tafel.position, tafel.quaternion, V());
+    tafel.position.y += 0.055; scene.add(tafel); r.visible = false; }
+  // wie er aan tafel zit, heeft zijn eigen drank voor zich: Wim zijn Fristi, de anderen een Heineken
+  W.leven = maakLeven({ fles: fles.clone(true), tafelDrank: () => (blik.visible ? blik : fles.visible ? fles : null), geluid });
+  W.zetTafelDrank = (w, zit, tafel) => { blik.visible = w === C.wim; fles.visible = w !== C.wim;
+    const d = V(tafel.x - zit.x, 0, tafel.z - zit.z).normalize(), plek = V(zit.x, 0, zit.z).addScaledVector(d, 0.5).add(V(-d.z, 0, d.x).multiplyScalar(0.18));
+    for (const k of [blik, fles]) { k.position.set(plek.x, W.hoogte(tafel.x, tafel.z) + 0.765, plek.z); k.lookAt(zit.x, k.position.y, zit.z); } }; }
 // de auto's op de parkeerplaatsen achter het huis: Bobs zwarte RAV4 (uit Fatbike Sniper) en een zilvergrijze Mercedes Vito
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const zet = async (bestand, lx, lz, draai, lak) => { const g = (await L.loadAsync(`assets/autos/${bestand}?v=${window.VERSIE ?? ""}`)).scene; g.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; if (lak && lak.re.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.color.set(lak.kleur); o.material.metalness = 0.5; o.material.roughness = 0.3; } });
@@ -294,7 +308,7 @@ const aangemeerd = [["wim", 19.6, 2.9, 0.25], ["dave", 21.4, 3.3, -0.15], ["bob"
 function kiesSpeler(naam) {
   spelerNaam = naam;
   peppie = C[naam]; cocks = C[["bob", "dave", "wim", "paul"].find((n) => n !== naam)]; rest = Object.values(C).filter((w) => w !== peppie && w !== cocks);
-  rest.forEach((w, i) => plekken[i](w)); legCocks(false); for (const w of Object.values(C)) w.g.visible = true;
+  W.leven?.verberg(); rest.forEach((w, i) => plekken[i](w)); legCocks(false); for (const w of Object.values(C)) w.g.visible = true;
   for (const b of Object.values(BB)) b.g.visible = false; bb = BB[naam]; boot = bb.g; for (const a of aangemeerd) a.b.visible = a.soort !== naam || spel.vrij;
   for (const k of document.querySelectorAll("#spelers button")) k.classList.toggle("aan", k.dataset.speler === naam); try { localStorage.setItem("peppie-speler", naam); } catch {}
 }
@@ -537,8 +551,10 @@ function stapVrij(dt) {
   stapLopen(dt); peppie.m.zet(loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); hengel.g.visible = false;
   // wat is er in de buurt?
   const eb = eigenBoot(), bijBoot = eb && Math.hypot(eb.b.position.x - loop.pos.x, eb.b.position.z - loop.pos.z) < 3.2, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
-  knoppen({ A: bijBoot ? "Instappen" : null, B: opSteiger && !bijBoot ? "Vissen" : null });
+  const maat = bijBoot ? null : W.leven.dichtste(rest, loop.pos);   // naast een van de anderen: proosten
+  knoppen({ A: bijBoot ? "Instappen" : maat ? "Proost" : null, B: opSteiger && !bijBoot ? "Vissen" : null });
   if (bijBoot && invoer.Atik) { start("belly", { boot: eb }); return; }
+  if (maat && invoer.Atik) W.leven.proost(maat);
   if (opSteiger && !bijBoot && invoer.Btik) { start("kant", { hier: true }); return; }
   // de camera draait langzaam mee achter je aan (tenzij je net zelf rondkeek)
   cam.sleep = Math.max(0, cam.sleep - dt * 0.5); if (cam.sleep <= 0 && loop.v > 0.3) { let d = loop.yaw + Math.PI - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.yaw += d * Math.min(1, dt * 1.2); }
@@ -575,7 +591,7 @@ function lus() {
   // achtergrondgeluid: de rivier met vogels, wind in de bomen, en het kabbelen van het water als je bij de oever bent
   if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); geluid.zet("rivier-vogels", 0.32); geluid.zet("wind-bomen", 0.16); geluid.zet("kabbelen", Math.max(0, 0.4 - oever / 30)); }
   for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015; }
-  for (const w of rest) w.m.mixer.update(dt); for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
+  for (const w of rest) { w.m.mixer.update(dt); if (w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
   kippen.stap(dt, spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null);
   invoer.Atik = invoer.Btik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   renderer.render(scene, camera);

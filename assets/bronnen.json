@@ -262,6 +262,71 @@
   "bron": "“gravel_floor_02” — Poly Haven",
   "licentie": "CC0"
  },
+ "geluid/proost.mp3": {
+  "naam": "Proost (flesjes tikken)",
+  "bron": "“Glass Bottle Clink” van twohoursago — Freesound #135039",
+  "licentie": "CC0"
+ },
+ "geluid/slok.mp3": {
+  "naam": "Slok",
+  "bron": "“Drink Sip and Swallow” van OwlStorm — Freesound #320139",
+  "licentie": "CC0"
+ },
+ "meubels/picknicktafel.glb": {
+  "naam": "Picknicktafel",
+  "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "kamperen/trakker-tempest.glb": {
+  "naam": "Trakker Tempest RS Brolly, karpertent (open, met de Fox Camolite (node \"stretcher\") en de JBL Charge 6 (node \"speaker\") erin)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's en maten van Trakker, met stofsimulatie (tools/tent/trakker-tempest.py); doek: “Fabric082A” — ambientCG (CC0)",
+  "licentie": "eigen werk + CC0"
+ },
+ "kamperen/fox-camolite.glb": {
+  "naam": "Fox Camolite Sleep System (stretcher met slaapzak)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's en maten van Fox (tools/bed/fox-camolite.py); camo uit de productfoto van Fox, fleece: “Fabric082A” — ambientCG (CC0)",
+  "licentie": "eigen werk + CC0; camopatroon © Fox"
+ },
+ "kamperen/jbl-charge-6.glb": {
+  "naam": "JBL Charge 6 bluetooth-speaker (zwart), met afneembaar handvat (node \"handvat\")",
+  "bron": "Zelf gebouwd in Blender (tools/jbl/jbl-charge-6.py) naar de productfoto's en maten van Coolblue (coolblue.nl/product/959880) en MediaMarkt; texturen (stof, logo, passieve radiator, knoppenpaneel, CHARGE 6-plaatje) uit de Coolblue-productfoto's geknipt met tools/jbl/textuur.py; op Sketchfab geen Charge 6 gevonden",
+  "licentie": "Eigen werk; texturen uit productfoto's (© JBL/Harman), het JBL-logo is een merk van Harman"
+ },
+ "vis/zonnebaars.glb": {
+  "naam": "Zonnebaars (Henk)",
+  "bron": "“CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/)",
+  "licentie": "CC0"
+ },
+ "kamperen/ridgemonkey-emmer.glb": {
+  "naam": "RidgeMonkey Perspective Collapsible Bucket 10 L (opvouwbare emmer met helder doorzichtige PVC-wand, ondersteboven als helm te gebruiken; hengsel als node \"hengsel\")",
+  "bron": "Zelf gebouwd in Blender (tools/emmer/ridgemonkey-perspective.py) naar de productfoto's van team-outdoors.nl; logo uit de productfoto",
+  "licentie": "Eigen werk; RidgeMonkey-logo is merk van RidgeMonkey"
+ },
+ "aas/dauwworm-doosje.glb": {
+  "naam": "Bekertje Canadese dauwwormen (Canadian Nightcrawlers, 12 stuks)",
+  "bron": "Zelf gebouwd in Blender (tools/aas/dauwwormen.py) naar de productfoto's van tom-cat.nl; wikkel en deksel uit die foto's (tools/aas/dauwwormen-textuur.py)",
+  "licentie": "Eigen werk; productfoto's tom-cat.nl als referentie/textuur"
+ },
+ "aas/dauwwormen-doos.glb": {
+  "naam": "Open doos met bekertjes Canadese dauwwormen en koelzakken",
+  "bron": "Zelf gebouwd in Blender (tools/aas/dauwwormen.py) naar productfoto canadese-dauwwormen-2 van tom-cat.nl; karton: ambientCG Cardboard002",
+  "licentie": "Eigen werk; karton CC0 (ambientCG); productfoto's tom-cat.nl als referentie/textuur"
+ },
+ "aas/madenbakje.glb": {
+  "naam": "Albatros madendoos rond 1/2 liter (dicht)",
+  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto en gegevens van petsplace.nl (Albatros Madendoos 1/2 Liter, EAN 8713218046303); maten uit de foto, geschaald op 500 ml",
+  "licentie": "eigen werk"
+ },
+ "aas/madenbakje-open.glb": {
+  "naam": "Albatros madendoos rond, klepje open, met maden (geanimeerd: kruipen)",
+  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto van petsplace.nl; maden en animatie zelf gemaakt",
+  "licentie": "eigen werk"
+ },
+ "aas/made.glb": {
+  "naam": "Made (witte hengelsportmade, geanimeerd: kruipen)",
+  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py), textuur made.png zelf gemaakt",
+  "licentie": "eigen werk"
+ },
  "spullen/afdekzeil.glb": {
   "naam": "Afdekzeil wit 3 x 4 m (uitgespreid op het gras)",
   "bron": "Zelf gebouwd in Blender met stofsimulatie (tools/zeil/afdekzeil.py) naar de productfoto en maten van wovar.nl (PE ± 110 g/m², aluminium ogen om de 100 cm) en de zoomfoto van hubo.be; weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py)",
