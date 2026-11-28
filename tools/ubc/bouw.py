@@ -1,0 +1,210 @@
+# blender -b --python-use-system-env -P tools/ubc/bouw.py -- <uit.glb> '<json>'
+# De Cocks als stijlfiguren op de Universal Base Characters van Quaternius (CC0; Regular Male; via github.com/slopwarefactory/terra),
+# omgehangen aan het skelet van de Universal Animation Library (DEF-botten), zodat alle bewegingen uit bewegingen.glb werken.
+# Per persoon: buik, borstbreedte, kleren (T-shirt, korte broek, sneakers) op de huidtextuur geschilderd, haar en baard
+# (de haarmodellen van het kit), huidtint. json: { naam, shirt, broek, schoen, huid, haar: null|"buzzed"|"parted"|"randje",
+# haarKleur, baard: null|"vol"|"stoppels", baardKleur, buik (m), borst (x-schaal), stoppels (0..1) }
+import bpy, sys, json, math
+import numpy as np
+from mathutils import Vector
+a = sys.argv[sys.argv.index('--') + 1:]; OUT = a[0]; C = json.loads(a[1]); import os; ZONDER = os.environ.get('ZONDER', '')
+UBC = '/tmp/ubc2'; UAL = '/tmp/fbs/ual1/UAL1.glb'
+for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+
+# ---------- het skelet van de bewegingen (DEF) ----------
+bpy.ops.import_scene.gltf(filepath=UAL)
+A = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; A.name = C['naam']; A.data.name = C['naam']
+for o in [o for o in bpy.data.objects if o.type != 'ARMATURE']: bpy.data.objects.remove(o)
+for ac in list(bpy.data.actions): bpy.data.actions.remove(ac)
+A.animation_data_clear()
+
+# ---------- het lijf en het haar van de UBC ----------
+def importeer(pad):
+    voor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=pad); return [o for o in bpy.data.objects if o not in voor]
+nieuw = importeer(f'{UBC}/Regular_Male_FullBody.gltf')
+haarbest = {'buzzed': 'Hair_Buzzed', 'parted': 'Hair_SimpleParted', 'randje': 'Hair_Balding'}
+if C.get('haar'): nieuw += importeer(f"{UBC}/{haarbest[C['haar']]}.gltf")
+if C.get('baard') == 'vol': nieuw += importeer(f'{UBC}/Hair_Beard.gltf')
+MAP = {'pelvis': 'DEF-hips', 'spine_01': 'DEF-spine.001', 'spine_02': 'DEF-spine.002', 'spine_03': 'DEF-spine.003', 'neck_01': 'DEF-neck', 'Head': 'DEF-head'}
+for k in ('l', 'r'):
+    K = k.upper(); MAP.update({f'clavicle_{k}': f'DEF-shoulder.{K}', f'upperarm_{k}': f'DEF-upper_arm.{K}', f'lowerarm_{k}': f'DEF-forearm.{K}', f'hand_{k}': f'DEF-hand.{K}',
+        f'thigh_{k}': f'DEF-thigh.{K}', f'calf_{k}': f'DEF-shin.{K}', f'foot_{k}': f'DEF-foot.{K}', f'ball_{k}': f'DEF-toe.{K}'})
+    for v in ('index', 'middle', 'pinky', 'ring'):
+        for i in (1, 2, 3): MAP[f'{v}_0{i}_{k}'] = f'DEF-f_{v}.0{i}.{K}'
+        MAP[f'{v}_04_leaf_{k}'] = f'DEF-f_{v}.03.{K}'
+    for i in (1, 2, 3): MAP[f'thumb_0{i}_{k}'] = f'DEF-thumb.0{i}.{K}'
+    MAP[f'thumb_04_leaf_{k}'] = f'DEF-thumb.03.{K}'; MAP[f'ball_leaf_{k}'] = f'DEF-toe.{K}'
+meshes = [o for o in nieuw if o.type == 'MESH' and o.name != 'Icosphere' and len(o.vertex_groups)]
+weg = [o for o in nieuw if o.type == 'MESH' and o not in meshes]; arms = [o for o in nieuw if o.type == 'ARMATURE']
+for o in weg: bpy.data.objects.remove(o)
+for o in meshes:
+    mw = o.matrix_world.copy()
+    for md in list(o.modifiers): o.modifiers.remove(md)
+    o.parent = None; o.matrix_world = mw
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    # groepen hernoemen; dubbele (leaf -> 03) samenvoegen
+    for g in list(o.vertex_groups):
+        doel = MAP.get(g.name)
+        if not doel: o.vertex_groups.remove(g); continue
+        if doel in o.vertex_groups and o.vertex_groups[doel] != g:
+            d = o.vertex_groups[doel]
+            for v in o.data.vertices:
+                for e in v.groups:
+                    if e.group == g.index: d.add([v.index], e.weight, 'ADD')
+            o.vertex_groups.remove(g)
+        else: g.name = doel
+    o.parent = A; m = o.modifiers.new('Armature', 'ARMATURE'); m.object = A
+# het lijf op het DEF-skelet passen: elk punt schuift mee met zijn botten (gewogen) naar waar die botten in het DEF-skelet staan.
+# Anders draaien vingers en handen om een punt een paar cm ernaast en krijg je klauwen. (Het skelet zelf blijft zoals de
+# bewegingen het kennen.)
+UA = [o for o in arms if 'pelvis' in o.data.bones][0]; schuif = {}
+for u, d in MAP.items():
+    if 'leaf' not in u and u in UA.data.bones and d in A.data.bones: schuif[d] = (A.matrix_world @ A.data.bones[d].head_local) - (UA.matrix_world @ UA.data.bones[u].head_local)
+for o in meshes:
+    namen = {g.index: g.name for g in o.vertex_groups}
+    for v in o.data.vertices:
+        tot, dv = 0.0, Vector((0, 0, 0))
+        for e in v.groups:
+            if namen.get(e.group) in schuif and e.weight > 0: dv += schuif[namen[e.group]] * e.weight; tot += e.weight
+        if tot > 0: v.co += dv / tot
+    o.data.update()
+for o in arms: bpy.data.objects.remove(o)
+lijf = [o for o in meshes if o.name.lower().startswith(('superhero', 'regular'))][0]
+
+# ---------- vorm: buik, borst ----------
+P = np.array([list(v.co) for v in lijf.data.vertices]); N = np.array([list(v.normal) for v in lijf.data.vertices])
+if C.get('buik', 0) and 'buik' not in ZONDER:
+    # een ronde buik naar voren (alleen op de plek van de punten, niet op de normalen: die verschillen op de naden en dan scheurt het)
+    voor = np.clip(-(P[:, 1] - 0.04) / 0.14, 0, 1)
+    dz = P[:, 2] - 1.0; sz = np.where(dz > 0, 0.2, 0.13)                     # boven loopt hij lang uit, onder zakt hij wat af
+    w = np.exp(-(dz / sz) ** 2 - (P[:, 0] / 0.17) ** 2) * voor * (np.abs(P[:, 0]) < 0.3) * (P[:, 2] > 0.78)
+    zij = np.exp(-(dz / 0.16) ** 2) * (np.abs(P[:, 0]) < 0.3) * (P[:, 2] > 0.78) * (P[:, 2] < 1.3)   # en wat breder in de zij
+    P[:, 1] -= w * C['buik'] * 0.55; P[:, 0] *= 1 + zij * C['buik'] * 0.45
+if C.get('borst', 1) != 1:   # breedte van romp en schouders (Dave slank, Wim breed)
+    romp = (P[:, 2] > 0.9) & (P[:, 2] < 1.55) & (np.abs(P[:, 0]) < 0.24); f = 1 + (C['borst'] - 1) * np.clip((P[:, 2] - 0.9) / 0.3, 0, 1)
+    P[romp, 0] *= f[romp]; P[romp, 1] *= (1 + (f[romp] - 1) * 0.6)
+for v, p in zip(lijf.data.vertices, P): v.co = Vector(p)
+lijf.data.update()
+# het haar van Wim: alleen een randje (de kruin en het voorhoofd kaal)
+print('meshes', [(o.name, [m.name for m in o.data.materials]) for o in meshes])
+for o in meshes:
+    if False and C.get('haar') == 'randje' and o is not lijf and ('hair' in o.name.lower() or any('Hair' in m.name for m in o.data.materials)) and 'brow' not in o.name.lower():
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(o.data); top = max(v.co.z for v in bm.verts)
+        weg = [f for f in bm.faces if f.calc_center_median().z > top - 0.055 or (f.calc_center_median().y < -0.03 and f.calc_center_median().z > top - 0.11)]; print('randje: weg', len(weg), 'van', len(bm.faces))
+        bmesh.ops.delete(bm, geom=weg, context='FACES'); bm.to_mesh(o.data); bm.free()
+
+# ---------- kleuren: de huid op de hele textuur, stoppels op de kaak; de kleren als eigen materialen ----------
+hexrgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)], dtype=np.float32) ** 2.2
+mat = lijf.data.materials[0]; tex = next(n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and ('Superhero' in n.image.name or 'Regular' in n.image.name) and 'Normal' not in n.image.name and 'Rough' not in n.image.name)
+img = tex.image; W_, H_ = img.size; px = np.array(img.pixels[:], dtype=np.float32).reshape(H_, W_, 4)
+S = 1024; ys = (np.arange(S) * H_ / S).astype(int); xs = (np.arange(S) * W_ / S).astype(int); px = px[ys][:, xs].copy(); H_ = W_ = S
+huid, shirt, broek, schoen = [hexrgb(C[k]) for k in ('huid', 'shirt', 'broek', 'schoen')]
+huid = huid ** (1 / 1.5)   # de textuur is sRGB; iets minder ver terug, anders wordt de huid grauw (de kleren zijn materialen en die rekenen lineair)
+gem = px[..., :3].reshape(-1, 3).mean(axis=0)
+uvl = lijf.data.uv_layers.active.data; lum = lambda c: (c @ np.array([0.3, 0.59, 0.11], dtype=np.float32))[:, None]
+stop = C.get('stoppels', 0); stopk = hexrgb(C.get('baardKleur', '#5a4a3a')) ** (1 / 2.2)
+rng = np.random.default_rng(3)
+px[..., :3] = huid * np.clip(lum(px[..., :3].reshape(-1, 3)).reshape(H_, W_, 1) / max(1e-3, float(lum(gem[None])[0, 0])), 0.6, 1.4) ** 0.6   # de huid in de eigen tint
+for poly in (lijf.data.polygons if stop else []):   # stoppels
+    li = list(poly.loop_indices)
+    for tri in ([0, 1, 2], [0, 2, 3]) if len(li) == 4 else ([0, 1, 2],):
+        T = [li[k] for k in tri]; uv = np.array([uvl[t].uv for t in T], dtype=np.float32) * [W_, H_]
+        Q = np.array([list(lijf.data.vertices[lijf.data.loops[t].vertex_index].co) for t in T], dtype=np.float32)
+        x0, y0 = np.floor(uv.min(axis=0)).astype(int); x1, y1 = np.ceil(uv.max(axis=0)).astype(int); x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, W_ - 1), min(y1, H_ - 1)
+        if x1 < x0 or y1 < y0: continue
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        d = (uv[1, 1] - uv[2, 1]) * (uv[0, 0] - uv[2, 0]) + (uv[2, 0] - uv[1, 0]) * (uv[0, 1] - uv[2, 1])
+        if abs(d) < 1e-9: continue
+        l0 = ((uv[1, 1] - uv[2, 1]) * (gx - uv[2, 0]) + (uv[2, 0] - uv[1, 0]) * (gy - uv[2, 1])) / d; l1 = ((uv[2, 1] - uv[0, 1]) * (gx - uv[2, 0]) + (uv[0, 0] - uv[2, 0]) * (gy - uv[2, 1])) / d; l2 = 1 - l0 - l1
+        ok = (l0 >= -0.04) & (l1 >= -0.04) & (l2 >= -0.04)
+        if not ok.any(): continue
+        p = l0[ok][:, None] * Q[0] + l1[ok][:, None] * Q[1] + l2[ok][:, None] * Q[2]
+        r, c = (gy[ok] - 0.5).astype(int), (gx[ok] - 0.5).astype(int); oud = px[r, c, :3]; L = lum(oud) / max(1e-3, float(lum(gem[None])[0, 0]))
+        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+        kleur = oud
+        if stop:   # stoppels: kaak, kin en bovenlip
+            kin = (z > 1.50) & (z < 1.62) & (y < -0.02) & (x < 0.075); m = kin & (rng.random(len(z)) < 0.7)
+            kleur = np.where(m[:, None], kleur * (1 - stop) + stopk * stop, kleur)
+        px[r, c, :3] = kleur
+# de kleren als eigen materialen (vlak voor vlak), zodat ze niet door elkaar lopen op de textuur
+def kleding(naam, kl, rough=0.85):
+    m = bpy.data.materials.new(naam); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*kl, 1); b.inputs['Roughness'].default_value = rough; return m
+slots = {}
+for naam, kl in (('shirt', shirt), ('broek', broek), ('schoen', schoen), ('zool', hexrgb('#c8c8c4'))): lijf.data.materials.append(kleding(f"{C['naam']}_{naam}", kl)); slots[naam] = len(lijf.data.materials) - 1
+# eerst het lijf doorsnijden langs de randen van de kleren (het lijf staat in T-houding: armen langs x, benen recht omlaag),
+# zodat de randen recht en strak lopen in plaats van langs de driehoekjes te kartelen; de gewichten en uv's lopen mee
+import bmesh
+HALS, ZOOM, PIJP, MOUW, SCHOEN = 1.47, 0.95, 0.6, 0.34, 0.115
+kraag = lambda x, y: HALS + 0.2 * y + 0.6 * max(0, abs(x) - 0.06)      # de halslijn: voor lager dan achter, naar de schouders toe omhoog
+bm = bmesh.new(); bm.from_mesh(lijf.data)
+def snijd(co, no, mag):
+    if 'snij' in ZONDER: return
+    geom = [f for f in bm.faces if mag(f.calc_center_median())]
+    bmesh.ops.bisect_plane(bm, geom=list({v for f in geom for v in f.verts}) + list({e for f in geom for e in f.edges}) + geom, plane_co=co, plane_no=no)
+snijd((0, 0, HALS), (0, -0.2, 1), lambda c: abs(c.x) < 0.07 and c.z > 1.3)                       # de kraag: het midden
+for k in (-1, 1): snijd((k * 0.06, 0, HALS), (-0.6 * k, -0.2, 1), lambda c: 0.05 < k * c.x < 0.2 and c.z > 1.3)   # en de zijkanten
+for k in (-1, 1): snijd((k * MOUW, 0, 0), (1, 0, 0), lambda c: c.z > 1.25 and abs(c.x) > 0.2)      # de mouwen
+snijd((0, 0, ZOOM), (0, 0, 1), lambda c: abs(c.x) < 0.35 and 0.7 < c.z < 1.2)                       # de zoom van het shirt / de band van de broek
+snijd((0, 0, PIJP), (0, 0, 1), lambda c: c.z < 0.8)                                                  # de broekspijpen
+snijd((0, 0, SCHOEN), (0, 0, 1), lambda c: c.z < 0.3)                                                # de schoenen
+bm.to_mesh(lijf.data); bm.free(); lijf.data.update()
+for poly in lijf.data.polygons:
+    c = poly.center; x, z = abs(c.x), c.z
+    if z < 0.03: poly.material_index = slots['zool']
+    elif z < SCHOEN: poly.material_index = slots['schoen']
+    elif z > ZOOM and x < MOUW and z < min(1.6, kraag(c.x, c.y)): poly.material_index = slots['shirt']
+    elif PIJP < z <= ZOOM and x < 0.35: poly.material_index = slots['broek']
+nieuwImg = bpy.data.images.new(f"huid_{C['naam']}", W_, H_); nieuwImg.pixels.foreach_set(px.ravel()); nieuwImg.pack(); tex.image = nieuwImg
+# haar en baard kleuren (de haarkleur over de textuur, met behoud van licht en donker)
+for o in meshes:
+    if o is lijf: continue
+    for m in o.data.materials:
+        b = m.node_tree.nodes.get('Principled BSDF')
+        if not b: continue
+        if 'Eye' in m.name and 'brow' not in o.name.lower(): continue
+        kl = C.get('baardKleur') if 'Beard' in o.name else C.get('wenkbrauw', C.get('haarKleur', '#3a2a20')) if 'brow' in o.name.lower() else C.get('haarKleur', '#3a2a20')
+        for l in list(b.inputs['Base Color'].links): m.node_tree.links.remove(l)
+        b.inputs['Base Color'].default_value = (*hexrgb(kl or '#3a2a20'), 1)
+
+# ---------- de pet (Dave): een echt petmodel ("Baseball Cap" van neutralize, Sketchfab, CC BY), vast aan het hoofdbot ----------
+if C.get('pet'):
+    import os
+    voor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bron', 'pet.glb'))
+    pm = [o for o in bpy.data.objects if o not in voor and o.type == 'MESH']
+    for o in [o for o in bpy.data.objects if o not in voor and o.type != 'MESH']: o.select_set(False)
+    for o in pm:
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    for o in [o for o in bpy.data.objects if o not in voor and o.type != 'MESH']: bpy.data.objects.remove(o)
+    if len(pm) > 1:
+        bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in pm]; bpy.context.view_layer.objects.active = pm[0]; bpy.ops.object.join()
+    pet = pm[0]; pet.name = 'Pet'; V_ = np.array([list(v.co) for v in pet.data.vertices])
+    lo, hi = V_.min(0), V_.max(0)
+    # de klep: het lage deel steekt uit naar één kant van de lange as; die kant moet naar voren (-y)
+    as_ = int(np.argmax((hi - lo)[:2])); laag = V_[V_[:, 2] < lo[2] + 0.25 * (hi - lo)[2]]; kant = np.sign(laag[:, as_].mean() - (lo[as_] + hi[as_]) / 2)
+    # het hoofd van het lijf: breedte en kruin
+    H = np.array([list(v.co) for v in lijf.data.vertices]); kop = H[H[:, 2] > 1.6]; top = kop[:, 2].max(); bk = kop[:, 0].max() - kop[:, 0].min()
+    dz = kop[:, 1]; midy = (dz.min() + dz.max()) / 2
+    for v in pet.data.vertices:
+        p = np.array(list(v.co)) - (lo + hi) / 2
+        if as_ == 0: p = np.array([-p[1], p[0], p[2]])          # de lange as langs y
+        v.co = Vector(p)
+    V_ = np.array([list(v.co) for v in pet.data.vertices]); kruin = V_[V_[:, 2] > V_[:, 2].max() - 0.4 * np.ptp(V_[:, 2]), 1].mean()
+    if V_[:, 1].max() - kruin > kruin - V_[:, 1].min():           # de klep (het verste uitsteeksel) wijst naar achteren: omdraaien
+        for v in pet.data.vertices: v.co.x, v.co.y = -v.co.x, -v.co.y
+    V_ = np.array([list(v.co) for v in pet.data.vertices]); lo, hi = V_.min(0), V_.max(0)
+    # de bol (zonder klep) om het hoofd: breedte van de pet = 1,12 x het hoofd
+    k = bk * 1.12 / (hi[0] - lo[0])
+    for v in pet.data.vertices: v.co = Vector((v.co.x * k, v.co.y * k + midy + 0.02, (v.co.z - lo[2]) * k + top - 0.118 + 0.12 * v.co.y * k))   # de klep iets omlaag
+    V_ = np.array([list(v.co) for v in pet.data.vertices]); print('PET', [round(x, 3) for x in V_.min(0)], [round(x, 3) for x in V_.max(0)], 'kop', round(top, 3), round(bk, 3))
+    pet.data.materials.clear(); pet.data.materials.append(kleding(f"{C['naam']}_pet", hexrgb(C['pet']), 0.8))
+    g = pet.vertex_groups.new(name='DEF-head'); g.add(list(range(len(pet.data.vertices))), 1.0, 'REPLACE')
+    pet.parent = A; md = pet.modifiers.new('Armature', 'ARMATURE'); md.object = A; meshes.append(pet)
+
+# ---------- wegschrijven ----------
+tel = sum(len(o.data.polygons) for o in meshes); print('vlakken', tel)
+bpy.ops.object.select_all(action='DESELECT'); A.select_set(True)
+for o in meshes: o.select_set(True)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_yup=True, export_image_format='WEBP', export_image_quality=82,
+                          export_animations=False, export_skins=True, export_def_bones=False, export_apply=False)
+print('KLAAR', OUT)

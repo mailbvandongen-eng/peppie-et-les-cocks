@@ -92,23 +92,23 @@
  },
  "mensen/paul.glb": {
   "naam": "Paul",
-  "bron": "MakeHuman (CC0) + Universal Animation Library (Quaternius, CC0), cartoonstijl (tools/mensen)",
-  "licentie": "CC0 + eigen werk"
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc",
+  "licentie": "CC0"
  },
  "mensen/dave.glb": {
   "naam": "Dave",
-  "bron": "MakeHuman (CC0) + Universal Animation Library (Quaternius, CC0), cartoonstijl (tools/mensen)",
-  "licentie": "CC0 + eigen werk"
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0)",
+  "licentie": "CC0 + CC BY 4.0 (pet)"
  },
  "mensen/bob.glb": {
   "naam": "Bob",
-  "bron": "MakeHuman (CC0) + Universal Animation Library (Quaternius, CC0), cartoonstijl (tools/mensen)",
-  "licentie": "CC0 + eigen werk"
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc",
+  "licentie": "CC0"
  },
  "mensen/wim.glb": {
   "naam": "Wim",
-  "bron": "MakeHuman (CC0) + Universal Animation Library (Quaternius, CC0), cartoonstijl (tools/mensen)",
-  "licentie": "CC0 + eigen werk"
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc",
+  "licentie": "CC0"
  },
  "mensen/bewegingen.glb": {
   "naam": "Bewegingen (lopen, zitten, staan …)",

@@ -2,7 +2,7 @@
 // Vier missies: vissen vanaf de kant, met de belly boat en de livescope op meerval, met de drone een glas water
 // op de slapende Cocks laten vallen, en beverratten scheppen vanaf de steiger.
 import * as THREE from "three";
-import { laadMensen, maakMens, zetPet, cartoon, zetBril, zetHoed, zetGoPro } from "./mensen.js";
+import { laadMensen, maakMens, zetBril, zetHoed, zetGoPro } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
 import { Chirp } from "./chirp.js";
@@ -95,9 +95,9 @@ const huis = W.huis, u = huis.u, t = huis.t; // u = naar de rivier, t = langs de
 // de vier Cocks; wie je speelt kies je in het menu. Van de anderen slaapt er één zijn roes uit in de toren (de drone-missie),
 // staat er één op de middelste steiger en zit er één aan de picknicktafel.
 const C = { paul: mens("paul"), dave: mens("dave"), bob: mens("bob"), wim: mens("wim") };
-zetPet(C.dave.m);
-// cartoonpersonages: Paul met GoPro, Wim groot en dik met zijn zwarte bril, Bob kaal, Dave met de witte pet
-for (const [n, o] of Object.entries({ paul: {}, dave: {}, bob: { hoofd: 1.15, buik: 1.12 }, wim: { lengte: 1.08, buik: 1.35 } })) cartoon(C[n].m, o);
+// Paul met GoPro, Wim groot en dik met zijn zwarte bril, Bob kaal, Dave met de witte pet (die zit in het model, tools/ubc)
+// de figuren zijn stijlfiguren (Universal Base Characters, tools/ubc); Wim is lang
+C.wim.m.object.scale.multiplyScalar(1.07);
 zetBril(C.wim.m, "zwart"); zetGoPro(C.paul.m);
 let peppie = C.paul, cocks = C.bob, rest = [C.dave, C.wim];
 const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null); w.m.mixer.update(0.01); if (zit) w.g.position.y += 0.44 - w.m.zithoogte() + 0.02; };
