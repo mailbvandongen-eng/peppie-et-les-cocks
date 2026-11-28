@@ -371,5 +371,10 @@
   "naam": "Voeding Maytronics PS IoT 120 W op de Dolphin-caddy",
   "bron": "Zelf gebouwd in Blender (tools/zwembad/voeding.py); voorkant van de voeding is de productfoto van toppy.nl",
   "licentie": "Eigen werk; productfoto/logo Maytronics"
+ },
+ "spullen/voerschep.glb": {
+  "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje",
+  "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
+  "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)"
  }
 }
