@@ -793,6 +793,20 @@
   "voorbeeld": "assets/_voorbeeld/spullen_vistas-tackletas.glb.jpg"
  },
  {
+  "bestand": "spullen/voerschep.glb",
+  "map": "spullen",
+  "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje",
+  "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
+  "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)",
+  "kb": 111,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 21264,
+  "texturen": 2,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/spullen_voerschep.glb.jpg"
+ },
+ {
   "bestand": "vis/blik.glb",
   "map": "vis",
   "naam": "Bierblikje",
