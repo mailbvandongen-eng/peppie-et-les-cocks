@@ -328,7 +328,7 @@ export function zetPet(m, kleur = "#f2f2ee") {
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   // het bot heeft zijn eigen schaal en draaiing: de pet in wereldmaat op de kruin zetten
   hoofd.add(g); g.userData.pas = () => { m.object.updateMatrixWorld(true); const s = new THREE.Vector3(); hoofd.getWorldScale(s); g.scale.setScalar(0.78 / s.x); };
-  g.position.set(0, 0.128, 0.008); g.userData.pas(); m.pet = g; return g;
+  g.position.set(0, 0.19, 0.004); g.userData.pas(); m.pet = g; return g;
 }
 
 // ---------- cartoonstijl (Bob, 28-11): getekende personages ----------
@@ -357,7 +357,7 @@ export function zetBril(m, soort = "zwart") { const g = new THREE.Group(), mont 
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.022, soort === "zwart" ? 4 : 16), glas); gl.rotation.z = Math.PI / 4; gl.scale.set(1.25, 0.8, 1); gl.position.set(k * 0.033, 0, -0.001); g.add(gl);
     const poot = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.004, 0.1), mont); poot.position.set(k * 0.062, 0.004, -0.05); g.add(poot); }
   const brug = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, 0.004), mont); brug.position.y = 0.006; g.add(brug);
-  g.scale.multiplyScalar(1.1); return (m.bril = opHoofd(m, g, 0.048, 0.118)); }
+  g.scale.multiplyScalar(0.95); return (m.bril = opHoofd(m, g, 0.09, 0.118)); }
 /** Wims bruine leren cowboyhoed met gevlochten band. */
 export function zetHoed(m) { const g = new THREE.Group(), leer = new THREE.MeshToonMaterial({ color: "#7a5636", gradientMap: TOON }), band = new THREE.MeshToonMaterial({ color: "#4a3020", gradientMap: TOON });
   const rand = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.008, 28), leer); rand.scale.set(1, 1, 1.15); g.add(rand); const kroon = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.11, 22), leer); kroon.position.y = 0.055; kroon.scale.set(1, 1, 1.15); g.add(kroon);
@@ -367,4 +367,4 @@ export function zetHoed(m) { const g = new THREE.Group(), leer = new THREE.MeshT
 export function zetGoPro(m) { const g = new THREE.Group(), zw = new THREE.MeshToonMaterial({ color: "#1a1b1d", gradientMap: TOON });
   const band = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.009, 4, 28), zw); band.rotation.x = Math.PI / 2 - 0.3; band.scale.set(1, 1.15, 1); g.add(band);
   const cam = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.032, 0.022), zw); cam.position.set(0, 0.01, 0.1); g.add(cam); const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.01, 12), new THREE.MeshBasicMaterial({ color: "#2a6ab0" })); lens.rotation.x = Math.PI / 2; lens.position.set(0.01, 0.01, 0.112); lens.scale.setScalar(0.75); g.add(lens);
-  return (m.gopro = opHoofd(m, g, 0.1, 0.0)); }
+  return (m.gopro = opHoofd(m, g, 0.17, 0.0)); }

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Bouwt de vier Cocks (tools/ubc/bouw.py) naar assets/mensen/<naam>.glb.  tools/ubc/bouw.sh [naam...]
+set -e; cd "$(dirname "$0")/../.."; GT=/root/tools/homo-assets/node_modules/.bin/gltf-transform; mkdir -p /tmp/lot/ubc
+# de bron: Universal Base Characters (Quaternius, CC0), uit een openbare repo (de .bin en textures via Git LFS)
+if [ ! -f /tmp/ubc2/Regular_Male_FullBody.gltf ]; then mkdir -p /tmp/ubc2; R=slopwarefactory/terra/HEAD/art/characters/quaternius/universal-base-characters
+  for f in Regular_Male_FullBody.gltf Hair_Balding.gltf Hair_Beard.gltf Hair_Buzzed.gltf Hair_SimpleParted.gltf License_Source.txt; do curl -sfL -o /tmp/ubc2/$f https://raw.githubusercontent.com/$R/$f; done
+  for f in Regular_Male_FullBody.bin Hair_Balding.bin Hair_Beard.bin Hair_Buzzed.bin Hair_SimpleParted.bin T_Regular_Male_Normal_png.png T_Regular_Male_Dark_BaseColor_png.png T_Regular_Male_Roughness_png.png T_Hair_1_BaseColor.png T_Hair_1_Normal.png T_Hair_2_BaseColor.png T_Hair_2_Normal.png T_Eye_Brown.png T_Eye_Normal.png; do curl -sfL -o /tmp/ubc2/$f https://media.githubusercontent.com/media/$R/$f; done; fi
+namen=${@:-$(python3 -c "import json;print(' '.join(m['naam'] for m in json.load(open('tools/ubc/mensen.json'))['mensen']))")}
+for n in $namen; do cfg=$(python3 -c "import json,sys;print(json.dumps([m for m in json.load(open('tools/ubc/mensen.json'))['mensen'] if m['naam']==sys.argv[1]][0]))" "$n")
+  blender -b --python-use-system-env -P tools/ubc/bouw.py -- /tmp/lot/ubc/$n.glb "$cfg" 2>&1 | grep -E "vlakken|KLAAR|Error|Trace|line |PET" || true
+  $GT meshopt /tmp/lot/ubc/$n.glb assets/mensen/$n.glb --level medium >/dev/null; done; ls -la assets/mensen

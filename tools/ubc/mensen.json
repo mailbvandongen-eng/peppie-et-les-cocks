@@ -1,0 +1,58 @@
+{
+ "_uitleg": "De vier Cocks op de Universal Base Characters (Quaternius, CC0). Bouwen: tools/ubc/bouw.sh",
+ "mensen": [
+  {
+   "naam": "paul",
+   "huid": "#f0c2a6",
+   "shirt": "#1a1b1e",
+   "broek": "#4a4e3a",
+   "schoen": "#e8e8e4",
+   "haar": "parted",
+   "haarKleur": "#a8653a",
+   "baard": "vol",
+   "baardKleur": "#9a5a32",
+   "buik": 0.02,
+   "borst": 1.0,
+   "wenkbrauw": "#a8653a"
+  },
+  {
+   "naam": "dave",
+   "huid": "#e6b496",
+   "shirt": "#9fd6c4",
+   "broek": "#3d4148",
+   "schoen": "#f0f0ec",
+   "haar": "buzzed",
+   "haarKleur": "#6b625a",
+   "stoppels": 0.55,
+   "baardKleur": "#6e6660",
+   "buik": 0.0,
+   "borst": 0.9,
+   "wenkbrauw": "#5a524a",
+   "pet": "#f2f2ee"
+  },
+  {
+   "naam": "bob",
+   "huid": "#f0c0a6",
+   "shirt": "#141517",
+   "broek": "#2e3136",
+   "schoen": "#e8e8e4",
+   "stoppels": 0.25,
+   "baardKleur": "#a08a76",
+   "buik": 0.1,
+   "borst": 1.0,
+   "wenkbrauw": "#6e5a48"
+  },
+  {
+   "naam": "wim",
+   "huid": "#efbaa4",
+   "shirt": "#26385a",
+   "broek": "#5a4632",
+   "schoen": "#ecece8",
+   "haar": "randje",
+   "haarKleur": "#a8a49c",
+   "buik": 0.32,
+   "borst": 1.12,
+   "wenkbrauw": "#bdb7ae"
+  }
+ ]
+}
