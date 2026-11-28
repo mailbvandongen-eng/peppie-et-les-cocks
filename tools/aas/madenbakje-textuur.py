@@ -1,18 +1,22 @@
-# python tools/aas/madenbakje-textuur.py <productfoto visgigant.nl ftm-baitbox-1-liter-geel-vierkant (Large, 760 x 435)>
-# Maakt de texturen voor tools/aas/madenbakje.py:
-#   madenbakje-etiket.jpg : het zwarte FTM-etiket (FISHING TACKLE MAX + vis) uit de productfoto geknipt, 1024 x 256
-#   madenbakje-geel.jpg   : het gele polypropeen, kleur gemeten op de foto, met fijne spuitgietkorrel (256 x 256, naadloos)
-#   madenbakje-deksel.jpg : het melkwitte deksel van boven (512 x 512 = 17 x 17 cm) met de luchtgaatjes
+# python tools/aas/madenbakje-textuur.py
+# Maakt de texturen voor tools/aas/madenbakje.py (de ronde Albatros-madendoos, foto petsplace.nl):
+#   madenbakje-plastic.jpg: kleurloze spuitgietkorrel voor het gele bakje (wit, 256 x 256, naadloos)
+#   madenbakje-deksel.jpg : dekselring + klepje van boven, kleurloos (512 x 512 = 14 x 14 cm): fijne luchtgaatjes van ~1 mm in
+#                           het klepje (op de foto lichte puntjes in een losse driehoeksrij, steek ~6 mm), een glad
+#                           spuitpunt in het midden en wat lichte korrel.
+#   KLEUREN: bakje en deksel zijn hier kleurloos (wit); de kleur zit in tools/aas/madenbakje.py (BAK_KLEUR, DEKSEL_KLEUR) als
+#   baseColorFactor. Dezelfde waarden staan hieronder alleen voor de kleurstaal madenbakje-kleuren.png (controle, niet in het model).
 #   made.png              : één made (u = kop -> staart, v = rondom, 0 = rug), 512 x 128:
 #                           roomwit, iets doorschijnend lichter aan de flanken, ringen, de donkere voedselvlek achter in het lijf,
 #                           de zwarte mondhaakjes voorop en de twee bruine ademhalingsvlekjes (spiracula) op de stompe achterkant.
-import sys, os
+import os
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-FOTO = sys.argv[1]
 rng = np.random.default_rng(7)
+BAK_KLEUR = (230, 214, 70)       # zelfde als madenbakje.py
+DEKSEL_KLEUR = (56, 138, 136)
 
 def ruis(h, w, schaal, rng=rng):                     # naadloze wolkjesruis (som van octaven, wrap-around)
     tot = np.zeros((h, w))
@@ -23,34 +27,30 @@ def ruis(h, w, schaal, rng=rng):                     # naadloze wolkjesruis (som
         tot += big / 255 / (1.6 ** o)
     tot -= tot.mean(); return tot / (np.abs(tot).max() + 1e-9)
 
-# ---------- etiket ----------
-foto = Image.open(FOTO).convert('RGB')
-et = foto.crop((261, 253, 502, 313))                 # zwart etiket, gemeten met een drempel op de donkere pixels
-et = et.resize((1024, 256), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=80, threshold=2))
-a = np.asarray(et, float)
-zw = a.sum(2) < 140                                   # het zwart wat dieper zwart (jpeg-ruis eruit)
-a[zw] = a[zw] * 0.55 + np.array([14, 13, 11]) * 0.45
-Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(HIER, 'madenbakje-etiket.jpg'), quality=92)
-
-# ---------- geel plastic ----------
-basis = np.array([232, 188, 50], float)               # foto: (228,194,68) in het licht, (243,210,69) in de hooglichten
+# ---------- plastic van het bakje (kleurloos) ----------
+basis = np.array([248, 248, 248], float)              # kleurloos (gem. ~0,97): kleur = BAK_KLEUR in madenbakje.py
 n = ruis(256, 256, 24) * 0.035 + rng.standard_normal((256, 256)) * 0.012
 g = basis[None, None, :] * (1 + n[..., None])
-Image.fromarray(g.clip(0, 255).astype(np.uint8)).save(os.path.join(HIER, 'madenbakje-geel.jpg'), quality=90)
+Image.fromarray(g.clip(0, 255).astype(np.uint8)).save(os.path.join(HIER, 'madenbakje-plastic.jpg'), quality=90)
 
-# ---------- deksel ----------
-S = 512; px = 0.17 / S                                # 17 cm over 512 px
-basis = np.array([226, 223, 196], float)              # melkwit doorschijnend PP (geel schemert door), foto: (216,218,197)/(222,218,180)
-n = ruis(S, S, 6) * 0.025 + rng.standard_normal((S, S)) * 0.008
+# ---------- deksel van boven (kleurloos) ----------
+S = 512; px = 0.14 / S                                # 14 cm over 512 px, midden = as van de doos
+basis = np.array([248, 248, 248], float)
+n = ruis(S, S, 6) * 0.03 + rng.standard_normal((S, S)) * 0.01
 d = basis[None, None, :] * (1 + n[..., None])
-yy, xx = np.mgrid[0:S, 0:S]
-for i in range(-5, 6):                                # 11 x 11 gaatjes van 2 mm, steek 9 mm, in het midden van het deksel
-    for j in range(-5, 6):
-        cx, cy = S / 2 + i * 0.009 / px, S / 2 + j * 0.009 / px
-        r = np.hypot(xx - cx, yy - cy) * px
-        rand = np.clip((r - 0.0008) / 0.0005, 0, 1)   # gat (donker: je kijkt in het bakje) met een lichte afgeschuinde rand
-        ring = np.exp(-((r - 0.00115) / 0.00025) ** 2) * 0.10
-        d *= (0.45 + 0.55 * rand)[..., None]; d *= (1 + ring)[..., None]
+yy, xx = np.mgrid[0:S, 0:S]; X = (xx - S / 2) * px; Z = (yy - S / 2) * px
+st = 0.0062; rng2 = np.random.default_rng(3)   # eigen rng: made.png blijft gelijk
+for j in range(-9, 10):                               # driehoeksrooster van gaatjes binnen het klepje (straal < 4,9 cm)
+    for i in range(-9, 10):
+        cx, cz = (i + 0.5 * (j % 2)) * st, j * st * 0.866
+        cx += rng2.uniform(-0.0006, 0.0006); cz += rng2.uniform(-0.0006, 0.0006)
+        rr = (cx * cx + cz * cz) ** 0.5
+        if rr > 0.049 or rr < 0.004: continue
+        r = np.hypot(X - cx, Z - cz)
+        gat = np.exp(-(r / 0.00045) ** 2)              # gaatje: donker hartje
+        ring = np.exp(-((r - 0.0008) / 0.0003) ** 2)   # lichte rand (zo zien ze er op de foto uit: lichte puntjes)
+        d *= (1 - 0.45 * gat + 0.22 * ring)[..., None]
+spuit = np.exp(-(np.hypot(X, Z) / 0.0008) ** 2); d *= (1 + 0.15 * spuit)[..., None]
 Image.fromarray(d.clip(0, 255).astype(np.uint8)).save(os.path.join(HIER, 'madenbakje-deksel.jpg'), quality=90)
 
 # ---------- made ----------
@@ -62,23 +62,22 @@ flank = np.array([236, 228, 204], float)              # flanken lichter/doorschi
 buik = np.array([214, 198, 160], float)
 hoek = np.minimum(V, 1 - V) * 2                       # 0 = rug, 1 = buik
 c = room[None, None] * (1 - np.sin(hoek * np.pi)[..., None] * 0.6) + flank[None, None] * np.sin(hoek * np.pi)[..., None] * 0.6
-c = c * (1 - (hoek > .7)[..., None] * 0) + (buik - room)[None, None] * np.clip((hoek - .7) / .3, 0, 1)[..., None]
+c = c + (buik - room)[None, None] * np.clip((hoek - .7) / .3, 0, 1)[..., None]
 seg = U ** 0.9 * 12                                    # 12 ringen, voorin iets korter (zelfde formule als het model)
 groef = np.abs(np.cos(np.pi * seg)) ** 14
 c *= (1 - 0.10 * groef)[..., None]
 c *= (1 + ruis(H, W, 10)[..., None] * 0.03 + rng.standard_normal((H, W, 1)) * 0.012)
-# voedselvlek: donker grijsbruin, op de rug achter het midden, vaag (door de huid heen)
-vl = np.exp(-(((U - 0.70) / 0.11) ** 2) - ((np.minimum(V, 1 - V) / 0.17) ** 2))
+vl = np.exp(-(((U - 0.70) / 0.11) ** 2) - ((np.minimum(V, 1 - V) / 0.17) ** 2))   # voedselvlek op de rug
 vl *= 1 + 0.4 * ruis(H, W, 8)
 c = c * (1 - 0.42 * vl[..., None]) + np.array([92, 78, 62]) * 0.42 * vl[..., None]
-# ingewanden: vage donkere streep in het midden van de rug
-c *= (1 - 0.06 * np.exp(-((np.minimum(V, 1 - V) / 0.05) ** 2)) * ((U > .15) & (U < .9)))[..., None]
-# mondhaakjes (zwart) op de punt
-kop = np.clip((0.035 - U) / 0.015, 0, 1)
+c *= (1 - 0.06 * np.exp(-((np.minimum(V, 1 - V) / 0.05) ** 2)) * ((U > .15) & (U < .9)))[..., None]   # ingewanden
+kop = np.clip((0.035 - U) / 0.015, 0, 1)              # mondhaakjes
 c = c * (1 - kop[..., None]) + np.array([30, 24, 20]) * kop[..., None]
-# spiracula: twee bruine vlekjes op de achterkant (dop, u > 0.985) linksboven en rechtsboven
-for vc in (0.14, 0.86):
+for vc in (0.14, 0.86):                               # spiracula op de achterkant
     sp = np.exp(-(((U - 0.991) / 0.004) ** 2) - (((V - vc) / 0.035) ** 2))
     c = c * (1 - 0.85 * sp[..., None]) + np.array([96, 62, 36]) * 0.85 * sp[..., None]
 Image.fromarray(c.clip(0, 255).astype(np.uint8)).save(os.path.join(HIER, 'made.png'))
+
+st = Image.new('RGB', (256, 128)); st.paste(BAK_KLEUR, (0, 0, 128, 128)); st.paste(DEKSEL_KLEUR, (128, 0, 256, 128))
+st.save(os.path.join(HIER, 'madenbakje-kleuren.png'))
 print('klaar')

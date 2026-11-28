@@ -273,14 +273,14 @@
   "licentie": "Eigen werk; karton CC0 (ambientCG); productfoto's tom-cat.nl als referentie/textuur"
  },
  "aas/madenbakje.glb": {
-  "naam": "FTM madenbakje 1 liter (dicht)",
-  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto en maten van visgigant.nl (FTM Baitbox 1 liter Geel vierkant); etiket uit die foto",
-  "licentie": "eigen werk; FTM-etiket uit productfoto visgigant.nl"
+  "naam": "Albatros madendoos rond 1/2 liter (dicht)",
+  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto en gegevens van petsplace.nl (Albatros Madendoos 1/2 Liter, EAN 8713218046303); maten uit de foto, geschaald op 500 ml",
+  "licentie": "eigen werk"
  },
  "aas/madenbakje-open.glb": {
-  "naam": "FTM madenbakje 1 liter, open met maden (geanimeerd: kruipen)",
-  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto en maten van visgigant.nl; maden en animatie zelf gemaakt",
-  "licentie": "eigen werk; FTM-etiket uit productfoto visgigant.nl"
+  "naam": "Albatros madendoos rond, klepje open, met maden (geanimeerd: kruipen)",
+  "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto van petsplace.nl; maden en animatie zelf gemaakt",
+  "licentie": "eigen werk"
  },
  "aas/made.glb": {
   "naam": "Made (witte hengelsportmade, geanimeerd: kruipen)",
