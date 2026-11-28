@@ -326,5 +326,115 @@
   "naam": "Made (witte hengelsportmade, geanimeerd: kruipen)",
   "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py), textuur made.png zelf gemaakt",
   "licentie": "eigen werk"
+ },
+ "spullen/afdekzeil.glb": {
+  "naam": "Afdekzeil wit 3 x 4 m (uitgespreid op het gras)",
+  "bron": "Zelf gebouwd in Blender met stofsimulatie (tools/zeil/afdekzeil.py) naar de productfoto en maten van wovar.nl (PE ± 110 g/m², aluminium ogen om de 100 cm) en de zoomfoto van hubo.be; weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py)",
+  "licentie": "Eigen werk; textuur ambientCG CC0"
+ },
+ "spullen/afdekzeil-gevouwen.glb": {
+  "naam": "Afdekzeil wit 3 x 4 m (gevouwen in de verpakking)",
+  "bron": "Zelf gebouwd in Blender (tools/zeil/afdekzeil-gevouwen.py), pakmaat naar hubo.be (3 x 4 m-zeil: 40 x 36 x 3 cm); eigen etiket (tools/zeil/etiket.py); weefseltextuur uit ambientCG Fabric014",
+  "licentie": "Eigen werk; textuur ambientCG CC0"
+ },
+ "spullen/vistas-carryall.glb": {
+  "naam": "Vistas: Trakker NXG Carryall 55L (olijfgroen, 60×35×29 cm)",
+  "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-carryall.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-carryall-55l; weefsel- en logotextuur uit productfoto carryall_6",
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+ },
+ "spullen/vistas-koeltas.glb": {
+  "naam": "Vistas: Trakker NXG Chilla Bag Standard (koel-/aastas, 36×23×23 cm)",
+  "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-koeltas.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-new-nxg-chilla-bag",
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+ },
+ "spullen/vistas-rugzak.glb": {
+  "naam": "Vistas: Trakker NXG 45 Litre Rucksack (48×30×21 cm)",
+  "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-rugzak.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-45-litre-rucksack",
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+ },
+ "spullen/vistas-tackletas.glb": {
+  "naam": "Vistas: Trakker NXG Compact Tackle Bag (bitstas, 22×22×7 cm)",
+  "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-tackletas.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-compact-tackle-bag",
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+ },
+ "spullen/vistas-foudraal.glb": {
+  "naam": "Vistas: Trakker NXG 3 Rod Sleeve 12ft (hengelfoudraal, 195×28×16 cm)",
+  "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-foudraal.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-3-rod-sleeve-12ft",
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+ },
+ "spullen/koelvries.glb": {
+  "naam": "Koel-vriescombinatie Bosch Serie 4 KGV33VWEA (wit, 176 x 60 x 65 cm), deuren deur-koel/deur-vries met clips openen-koel/openen-vries",
+  "bron": "Zelf gebouwd in Blender (tools/koelbox/bosch-kgv33vwea.py) naar de productfoto's van Coolblue (product 872049) en het specificatieblad van Bosch",
+  "licentie": "eigen werk"
+ },
+ "spullen/koelvries-wormen.glb": {
+  "naam": "Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen (instanced, node dauwwormen)",
+  "bron": "Zelf gebouwd (tools/koelbox/bosch-kgv33vwea.py + tools/koelbox/wormen.cjs), bekertje uit aas/dauwworm-doosje.glb",
+  "licentie": "eigen werk"
+ },
+ "spullen/curver-handy-50l.glb": {
+  "naam": "Curver Handy+ opbergbox 50 l transparant (dicht, deksel en grijze klemmen)",
+  "bron": "Zelf gebouwd in Blender (tools/curver/curver-handy-50l.py) naar de productfoto's van hubo.be (846520) en binqer.nl; maten 60 x 40 x 29 cm van praxis.nl (5592514)",
+  "licentie": "eigen werk"
+ },
+ "spullen/curver-handy-50l-open.glb": {
+  "naam": "Curver Handy+ opbergbox 50 l transparant (open: klemmen open, deksel tegen de bak)",
+  "bron": "Zelf gebouwd in Blender (tools/curver/curver-handy-50l.py) naar de productfoto's van hubo.be (846520) en binqer.nl; maten 60 x 40 x 29 cm van praxis.nl (5592514)",
+  "licentie": "eigen werk"
+ },
+ "aas/witvisvoer-sensas.glb": {
+  "naam": "Zak witvisvoer Sensas 3000 Gros Gardons 1 kg (liggend)",
+  "bron": "zelf gebouwd in Blender (stofsimulatie met druk, tools/voer/zak.py); bedrukking uit de productfoto van feedershop.fr (product 2587), uitgeknipt, rechtgetrokken en glans gedempt (tools/voer/textuur.py)",
+  "licentie": "eigen werk; productfoto ter referentie"
+ },
+ "aas/witvisvoer-vandeneynde.glb": {
+  "naam": "Zak witvisvoer Van den Eynde Turbo Black 2 kg (liggend)",
+  "bron": "zelf gebouwd in Blender (stofsimulatie, tools/voer/zak.py); bedrukking uit de productfoto van anglingdirect.co.uk (Van-Den-Eynde-Turbo-Black-2kg), uitgeknipt en rechtgetrokken (tools/voer/textuur.py)",
+  "licentie": "eigen werk; productfoto ter referentie"
+ },
+ "aas/witvisvoer-dynamite.glb": {
+  "naam": "Zak witvisvoer Dynamite Baits Big Fish River Cheese & Garlic 1,8 kg (liggend)",
+  "bron": "zelf gebouwd in Blender (stofsimulatie, tools/voer/zak.py); bedrukking uit de productfoto van anglingdirect.co.uk, uitgeknipt, rechtgetrokken en glans gedempt (tools/voer/textuur.py)",
+  "licentie": "eigen werk; productfoto ter referentie"
+ },
+ "aas/witvisvoer-mosella.glb": {
+  "naam": "Zak witvisvoer Mosella XL Brème 2,5 kg, doorzichtig met etiket (liggend)",
+  "bron": "zelf gebouwd in Blender (stofsimulatie, tools/voer/zak.py); zak en etiket uit de productfoto van feedershop.fr (product 8689), uitgeknipt en rechtgetrokken (tools/voer/textuur.py)",
+  "licentie": "eigen werk; productfoto ter referentie"
+ },
+ "aas/pellets-10kg.glb": {
+  "naam": "Zak van 10 kg pellets: Deconinck Red Halibut Pellet 6 mm 10 kg, dichtgedraaid (staand)",
+  "bron": "zelf gebouwd in Blender naar de omtrek op de productfoto (tools/voer/pellets.py); textuur = de productfoto van deconinck-fishing.com (product 42706), recht van voren geprojecteerd, achterkant zonder etiket (tools/voer/textuur.py)",
+  "licentie": "eigen werk; productfoto ter referentie"
+ },
+ "aas/pellets-10kg-open.glb": {
+  "naam": "Zak van 10 kg pellets (Deconinck Red Halibut 6 mm), open met pellets bovenin",
+  "bron": "zelf gebouwd in Blender (tools/voer/pellets.py open); zak uit de productfoto van deconinck-fishing.com (product 42706), pellets bovenin uit dezelfde foto",
+  "licentie": "eigen werk; productfoto ter referentie"
+ },
+ "aas/halibut-dynamite.glb": {
+  "naam": "Dynamite Baits Marine Halibut Hi-Attract Liquid Attractant (fles 300 ml, dicht)",
+  "bron": "Zelf gebouwd in Blender (tools/halibut/marine-halibut.py) naar de productfoto van Angling Direct (anglingdirect.co.uk/dynamite-baits-marine-halibut-liquid-attractant); etiket uit die productfoto geknipt, rondom uitgerold en de achterkant (ruitjespatroon) doorgezet (tools/halibut/textuur.py)",
+  "licentie": "eigen werk; etiket © Dynamite Baits (productfoto)"
+ },
+ "aas/halibut-dynamite-open.glb": {
+  "naam": "Dynamite Baits Marine Halibut Liquid Attractant (open: dop ernaast, olie in de hals, druppel langs de fles)",
+  "bron": "Zelf gebouwd in Blender (tools/halibut/marine-halibut.py) naar de productfoto van Angling Direct; etiket uit de productfoto (tools/halibut/textuur.py)",
+  "licentie": "eigen werk; etiket © Dynamite Baits (productfoto)"
+ },
+ "zwembad/robot.glb": {
+  "naam": "Zwembadrobot Maytronics Dolphin S300i (rupsbanden, 2 borstels, swivel, clip rijden)",
+  "bron": "Zelf gebouwd in Blender (tools/zwembad/robot.py) naar de productfoto's van toppy.nl (product 7753) en de maten van maytronics.com; logo's uit de productfoto's geknipt",
+  "licentie": "Eigen werk; logo's Maytronics/Dolphin"
+ },
+ "zwembad/kabel.glb": {
+  "naam": "Drijvende kabel van de Dolphin S300i (12 m, skinned, 25 botten)",
+  "bron": "Zelf gebouwd in Blender (tools/zwembad/kabel.py) naar de productfoto's",
+  "licentie": "Eigen werk"
+ },
+ "zwembad/voeding.glb": {
+  "naam": "Voeding Maytronics PS IoT 120 W op de Dolphin-caddy",
+  "bron": "Zelf gebouwd in Blender (tools/zwembad/voeding.py); voorkant van de voeding is de productfoto van toppy.nl",
+  "licentie": "Eigen werk; productfoto/logo Maytronics"
  }
 }
