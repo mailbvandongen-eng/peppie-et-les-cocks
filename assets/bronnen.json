@@ -376,5 +376,30 @@
   "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje",
   "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
   "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)"
+ },
+ "dieren/teckel-1-zwart.glb": {
+  "naam": "Teckel 1: zwart met bruine aftekening (origineel) (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0"
+ },
+ "dieren/teckel-2-donkerbruin.glb": {
+  "naam": "Teckel 2: donkerbruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0"
+ },
+ "dieren/teckel-3-bruin.glb": {
+  "naam": "Teckel 3: bruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0"
+ },
+ "dieren/teckel-4-roodbruin.glb": {
+  "naam": "Teckel 4: roodbruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0"
+ },
+ "dieren/teckel-5-lichtbruin.glb": {
+  "naam": "Teckel 5: lichtbruin met beige en grijze vlekken (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0"
  }
 }
