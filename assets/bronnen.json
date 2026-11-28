@@ -401,5 +401,10 @@
   "naam": "Teckel 5: lichtbruin met beige en grijze vlekken (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
   "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
   "licentie": "CC BY 4.0"
+ },
+ "spullen/madcat-boei.glb": {
+  "naam": "MADCAT Inflatable Tubeless meerval-boei (DAM), opblaasbare pvc-boei 33 x 31 cm, groen/zwart met D-ringen boven en onder",
+  "bron": "Zelf gebouwd in Blender (tools/boei/boei.py) naar de productfoto en maten van visdeal.nl/t/dobbers/madcat-inflatable-tubeless-meerval-boei; opdruk MADCAT/DAM uit de productfoto gesneden (tools/boei/textuur.py)",
+  "licentie": "Eigen werk; merkopdruk MADCAT/DAM uit productfoto"
  }
 }
