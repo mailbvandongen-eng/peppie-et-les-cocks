@@ -329,6 +329,76 @@
   "voorbeeld": "assets/_voorbeeld/dieren_kip.glb.jpg"
  },
  {
+  "bestand": "dieren/teckel-1-zwart.glb",
+  "map": "dieren",
+  "naam": "Teckel 1: zwart met bruine aftekening (origineel) (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 314,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 6374,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/dieren_teckel-1-zwart.glb.jpg"
+ },
+ {
+  "bestand": "dieren/teckel-2-donkerbruin.glb",
+  "map": "dieren",
+  "naam": "Teckel 2: donkerbruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 319,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 6374,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/dieren_teckel-2-donkerbruin.glb.jpg"
+ },
+ {
+  "bestand": "dieren/teckel-3-bruin.glb",
+  "map": "dieren",
+  "naam": "Teckel 3: bruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 323,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 6374,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/dieren_teckel-3-bruin.glb.jpg"
+ },
+ {
+  "bestand": "dieren/teckel-4-roodbruin.glb",
+  "map": "dieren",
+  "naam": "Teckel 4: roodbruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 328,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 6374,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/dieren_teckel-4-roodbruin.glb.jpg"
+ },
+ {
+  "bestand": "dieren/teckel-5-lichtbruin.glb",
+  "map": "dieren",
+  "naam": "Teckel 5: lichtbruin met beige en grijze vlekken (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
+  "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 336,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 6374,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/dieren_teckel-5-lichtbruin.glb.jpg"
+ },
+ {
   "bestand": "drank/fristi.glb",
   "map": "drank",
   "naam": "Fristi Rood Fruit, blikje 250 ml (Wim)",
@@ -885,6 +955,20 @@
   "voorbeeld": "assets/_voorbeeld/spullen_koelvries.glb.jpg"
  },
  {
+  "bestand": "spullen/madcat-boei.glb",
+  "map": "spullen",
+  "naam": "MADCAT Inflatable Tubeless meerval-boei (DAM), opblaasbare pvc-boei 33 x 31 cm, groen/zwart met D-ringen boven en onder",
+  "bron": "Zelf gebouwd in Blender (tools/boei/boei.py) naar de productfoto en maten van visdeal.nl/t/dobbers/madcat-inflatable-tubeless-meerval-boei; opdruk MADCAT/DAM uit de productfoto gesneden (tools/boei/textuur.py)",
+  "licentie": "Eigen werk; merkopdruk MADCAT/DAM uit productfoto",
+  "kb": 92,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 16152,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/spullen_madcat-boei.glb.jpg"
+ },
+ {
   "bestand": "spullen/vistas-carryall.glb",
   "map": "spullen",
   "naam": "Vistas: Trakker NXG Carryall 55L (olijfgroen, 60×35×29 cm)",
@@ -953,6 +1037,20 @@
   "texturen": 9,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/spullen_vistas-tackletas.glb.jpg"
+ },
+ {
+  "bestand": "spullen/voerschep.glb",
+  "map": "spullen",
+  "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje",
+  "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
+  "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)",
+  "kb": 111,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 21264,
+  "texturen": 2,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/spullen_voerschep.glb.jpg"
  },
  {
   "bestand": "vis/blik.glb",
