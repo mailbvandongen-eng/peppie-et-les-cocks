@@ -52,6 +52,7 @@ wss.on("connection", (ws, req) => {
   let k = kamers.get(kamerNaam); if (!k) kamers.set(kamerNaam, (k = { spelers: new Map(), sessie: null }));
   if ([...k.spelers.values()].some((x) => x.naam === naam)) { ws.close(4001, "bezet"); return; }   // die speler is al aangemeld
   if (!k.sessie) { const t = nu(); k.sessie = { kamer: kamerNaam, begin: t, eind: t, wie: [], berichten: [], vangsten: [], bestand: `${t.replace(/[:.]/g, "-")}-${kamerNaam}.json` }; }
+  ws.leeft = true; ws.on("pong", () => { ws.leeft = true; });
   k.spelers.set(ws, { naam }); k.sessie.wie.push(naam); bewaar(k);
   ws.send(JSON.stringify({ soort: "welkom", wie: [...k.spelers.values()].map((s) => s.naam), berichten: k.sessie.berichten.slice(-30) }));
   stuur(k, { soort: "binnen", naam }, ws);
@@ -64,4 +65,6 @@ wss.on("connection", (ws, req) => {
   ws.on("close", () => { k.spelers.delete(ws); stuur(k, { soort: "weg", naam }); k.sessie.eind = nu(); bewaar(k);
     if (!k.spelers.size) { if (!k.sessie.berichten.length && !k.sessie.vangsten.length) fs.rmSync(path.join(MAP, k.sessie.bestand), { force: true }); k.sessie = null; } });   // lege sessies niet bewaren
 });
+// hartslag: een verbinding die twee keer niet antwoordt (telefoon weg, netwerk weg) wordt gesloten, zodat de speler niet "bezet" blijft
+setInterval(() => { for (const ws of wss.clients) { if (!ws.leeft) { ws.terminate(); continue; } ws.leeft = false; try { ws.ping(); } catch {} } }, 15000);
 server.listen(PORT, "127.0.0.1", () => console.log(`steigertalk op 127.0.0.1:${PORT}, sessies in ${MAP}`));
