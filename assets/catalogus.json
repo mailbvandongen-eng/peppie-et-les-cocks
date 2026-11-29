@@ -527,6 +527,17 @@
   "geluid": "assets/geluid/kippen.mp3"
  },
  {
+  "bestand": "geluid/klap.mp3",
+  "map": "geluid",
+  "naam": "Klap (vuist)",
+  "bron": "“PUNCH-BOXING-02” van newagesoup — Freesound #348243",
+  "licentie": "CC0",
+  "kb": 25,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/klap.mp3"
+ },
+ {
   "bestand": "geluid/krekels-avond.mp3",
   "map": "geluid",
   "naam": "Krekels 's avonds",
@@ -536,6 +547,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/krekels-avond.mp3"
+ },
+ {
+  "bestand": "geluid/oef.mp3",
+  "map": "geluid",
+  "naam": "Oef",
+  "bron": "“Oof (original)” van unfa — Freesound #719053",
+  "licentie": "CC0",
+  "kb": 8,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/oef.mp3"
  },
  {
   "bestand": "geluid/plons-meerval.mp3",
@@ -604,6 +626,17 @@
   "geluid": "assets/geluid/slok.mp3"
  },
  {
+  "bestand": "geluid/trap.mp3",
+  "map": "geluid",
+  "naam": "Trap tegen het lijf",
+  "bron": "“body_hit.wav” van insanity54 — Freesound #276600",
+  "licentie": "CC0",
+  "kb": 21,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/trap.mp3"
+ },
+ {
   "bestand": "geluid/wind-bomen.mp3",
   "map": "geluid",
   "naam": "Wind in de bomen",
@@ -613,6 +646,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/wind-bomen.mp3"
+ },
+ {
+  "bestand": "geluid/zwiep.mp3",
+  "map": "geluid",
+  "naam": "Zwiep (uithalen)",
+  "bron": "“Swing Woosh” van Jofae — Freesound #389590",
+  "licentie": "CC0",
+  "kb": 9,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/zwiep.mp3"
  },
  {
   "bestand": "gras.jpg",
@@ -691,6 +735,16 @@
   "texturen": 12,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kamperen_trakker-tempest.glb.jpg"
+ },
+ {
+  "bestand": "karate/clips.json",
+  "map": "karate",
+  "naam": "Karate-bewegingen (stoten en trappen)",
+  "bron": "Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0)",
+  "licentie": "CC0 + CC BY 3.0",
+  "kb": 1242,
+  "nieuw": true,
+  "oud": false
  },
  {
   "bestand": "lucht.jpg",
