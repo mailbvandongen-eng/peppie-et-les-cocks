@@ -116,6 +116,25 @@ export function bouwDomein(W, scene) {
     // de nok en de hoekgraten in een lichtere kleur
     return me; }
   /** Een gebouw: muren als één blok met texturen, dak erop. */
+  /** Een huis met een afgewolfd dak (het witte huis, Bobs foto's): de nok loopt van voor naar achter, de voor- en achtergevel lopen
+   *  schuin op tot een deel (f) van de nokhoogte, en daarboven loopt het dak met een schuin vlak naar achteren. Geeft de voethoogte. */
+  function wolfhuis(x0, x1, z0, z1, hoog, nok, f, muur, dak) {
+    const y = Math.min(gy(x0, z0), gy(x1, z0), gy(x0, z1), gy(x1, z1)) - 0.2, h = hoog + 0.2, w = x1 - x0, xm = (x0 + x1) / 2, hw = f * nok, inw = f * w / 2, d = (1 - f) * nok * 1.1, ov = 0.35;
+    doos(xm, y + h / 2, (z0 + z1) / 2, w, h, z1 - z0, muur);
+    // de gevels: een trapezium boven de muur (voor en achter)
+    const gv = new THREE.Shape(); gv.moveTo(-w / 2, 0); gv.lineTo(w / 2, 0); gv.lineTo(w / 2 - inw, hw); gv.lineTo(-w / 2 + inw, hw); gv.closePath();
+    for (const z of [z1, z0]) { const g_ = new THREE.ShapeGeometry(gv), uv = g_.attributes.uv, pp = g_.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i), pp.getY(i));
+      const m_ = new THREE.Mesh(g_, muur.side === THREE.DoubleSide ? muur : Object.assign(muur.clone(), { side: THREE.DoubleSide })); m_.position.set(xm, y + h, z); m_.castShadow = true; D.add(m_); }
+    // het dak: twee lange vlakken en twee wolfvlakken, met een overstek
+    const Y = y + h, P = (x, yy, z) => [x, yy, z], eL = (z) => P(x0 - ov, Y - ov * nok / (w / 2), z), eR = (z) => P(x1 + ov, Y - ov * nok / (w / 2), z);
+    const zv = z1 + ov, za = z0 - ov, A = P(x0 + inw, Y + hw, zv), B = P(x1 - inw, Y + hw, zv), A2 = P(x0 + inw, Y + hw, za), B2 = P(x1 - inw, Y + hw, za), R = P(xm, Y + nok, z1 - d), R2 = P(xm, Y + nok, z0 + d);
+    const tri = [], uvs = [], vlak = (pts, ux, uy) => { for (let i = 1; i < pts.length - 1; i++) for (const q of [pts[0], pts[i], pts[i + 1]]) { tri.push(...q); uvs.push(q[ux] * 1, q[uy] * 1); } };
+    vlak([eL(zv), A, R, R2, A2, eL(za)], 2, 1); vlak([eR(za), B2, R2, R, B, eR(zv)], 2, 1); vlak([A, B, R], 0, 2); vlak([B2, A2, R2], 0, 2);
+    // de rand van het dak langs de gevel (de schuine stukken onder de wolf)
+    vlak([eL(zv), P(x0 - ov, Y - ov * nok / (w / 2), z1), A], 0, 1); vlak([B, P(x1 + ov, Y - ov * nok / (w / 2), z1), eR(zv)], 0, 1);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(tri, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.computeVertexNormals();
+    const dm = dak.side === THREE.DoubleSide ? dak : Object.assign(dak.clone(), { side: THREE.DoubleSide }); const m = new THREE.Mesh(g, dm); m.castShadow = true; D.add(m);
+    blokken.push([x0, z0, x1, z1]); return y + 0.2; }
   function gebouw(x0, x1, z0, z1, hoog, muur, dak, nok, langsZ = false, schild = false) { const y = Math.min(gy(x0, z0), gy(x1, z0), gy(x0, z1), gy(x1, z1)) - 0.2, h = hoog + 0.2;
     doos((x0 + x1) / 2, y + h / 2, (z0 + z1) / 2, x1 - x0, h, z1 - z0, muur); if (schild) { schilddak((x0 + x1) / 2, y + h, (z0 + z1) / 2, x1 - x0, z1 - z0, nok, dak); blokken.push([x0, z0, x1, z1]); return y + 0.2; } zadeldak((x0 + x1) / 2, y + h, (z0 + z1) / 2, x1 - x0, z1 - z0, nok, dak, muur, langsZ); blokken.push([x0, z0, x1, z1]); return y + 0.2; }
   /** Een raam met luiken op de gevel naar de rivier (z = gevel). */
@@ -136,19 +155,20 @@ export function bouwDomein(W, scene) {
   // de maten van de achterkant uit IGN BD TOPO (29-11): het middenstuk is 6 m diep, links en rechts lopen de aanbouwen verder door
   // maten uit IGN BD TOPO en Bobs foto's (ref/huis-zwembad-*.jpg, 29-11): het witte huis is 10,8 m breed en 10,3 m diep, met aan de
   // voorkant een raam, de boogdeur met groene luiken en weer een raam; erachter een vleugel tot 15,1 m
-  const yWit = gebouw(-15.2, -0.5, -10.3, 0, 3.0, Mp, Mdonker, 2.6, true);   // 14,7 m breed (luchtfoto + IGN)   // zadeldak met de nok van voor naar achter: een puntgevel naar het zwembad (foto)
+  const yWit = wolfhuis(-12.7, -0.5, -10.3, 0, 2.9, 3.6, 0.62, Mp, Mdonker);   // 12,2 m breed (verhouding op Bobs foto), afgewolfd dak
+  gebouw(-15.2, -12.7, -10.3, -1.5, 2.3, Mp, Mdonker, 0.9, true);   // het lage aanbouwtje links (de rest van de IGN-voetafdruk)   // zadeldak met de nok van voor naar achter: een puntgevel naar het zwembad (foto)
   gebouw(-4.5, -0.5, -15.1, -10.3, 3.0, Mp, Mdonker, 1.6, true, true);   // de vleugel achter (IGN)
-  doos(-5.2, yWit + 5.4, -5.2, 0.7, 2.0, 0.6, Mwit); doos(-5.2, yWit + 6.45, -5.2, 0.85, 0.12, 0.75, Mwit); doos(-5.2, yWit + 6.57, -5.2, 0.5, 0.14, 0.4, Mzwart);   // de witte schoorsteen, achter op het dak
-  raam(-11.6, yWit + 1.4, 0, 0.85, 1.15, { dicht: true }); raam(-7.9, yWit + 1.05, 0, 1.25, 2.1, { deur: true, boog: true, plank: true }); raam(-4.2, yWit + 1.4, 0, 0.85, 1.15, { dicht: true });
+  doos(-4.4, yWit + 4.9, -4.0, 0.7, 2.0, 0.6, Mwit); doos(-4.4, yWit + 5.95, -4.0, 0.85, 0.12, 0.75, Mwit); doos(-4.4, yWit + 6.07, -4.0, 0.5, 0.14, 0.4, Mzwart);   // de witte schoorsteen, achter op het dak
+  raam(-10.9, yWit + 1.4, 0, 0.85, 1.15, { dicht: true }); raam(-7.2, yWit + 1.05, 0, 1.25, 2.1, { deur: true, boog: true, plank: true }); raam(-3.1, yWit + 1.4, 0, 0.85, 1.15, { dicht: true });
   // een stenen boog boven de openslaande deur en een lampje
-  { const bg = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.95, 24, 1, 0, Math.PI), Mlicht); zet(bg, -7.9, yWit + 2.1, 0.06); doos(-6.6, yWit + 2.5, 0.08, 0.12, 0.18, 0.1, Mzwart); }
+  { const bg = new THREE.Mesh(new THREE.RingGeometry(0.8, 0.95, 24, 1, 0, Math.PI), Mlicht); zet(bg, -7.2, yWit + 2.1, 0.06); doos(-5.9, yWit + 2.5, 0.08, 0.12, 0.18, 0.1, Mzwart); }
   { mat("goot", { color: "#c9c6bf", metalness: 0.4, roughness: 0.4 }); /* geen goot langs de puntgevel; wel de regenpijp op de hoek */ cil(-0.7, yWit + 1.6, 0.25, 0.05, 0.05, 3.3, M.goot, 8); }   // de regenpijp op de hoek bij de toren
 
   // de toren: baksteen, lichte stenen omlijstingen, duivengaten bovenin; boven de slaapkamer met het open raam naar de rivier
   const TB = 4.6, TH = 9.6, HV = 4.4, MD = 0.3;
   const toren = new THREE.Group(); toren.position.set(1.8, Math.min(gy(-0.5, 0), gy(4.1, 0), gy(-0.5, -4.6), gy(4.1, -4.6)) - 0.1, -2.3); D.add(toren); blokken.push([-0.5, -4.6, 4.1, 0]);   // direct naast het witte huis (Bobs foto's)
   const dozen = []; const tdoos = (x, y, z, bx, by, bz, m, bots = true) => { doos(x, y, z, bx, by, bz, m, toren); if (bots) dozen.push([x - bx / 2, y - by / 2, z - bz / 2, x + bx / 2, y + by / 2, z + bz / 2]); };
-  const RAAM = { x: 0, y: 6.0, b: 1.15, h: 1.35 };
+  const RAAM = { x: -0.2, y: 5.2, b: 0.95, h: 1.15 };   // het raam halverwege (Bobs foto 29-11)
   tdoos(0, TH / 2, -TB / 2 + MD / 2, TB, TH, MD, Mb); tdoos(-TB / 2 + MD / 2, TH / 2, 0, MD, TH, TB, Mb); tdoos(TB / 2 - MD / 2, TH / 2, 0, MD, TH, TB, Mb);
   { const zf = TB / 2 - MD / 2, r0 = RAAM.y - RAAM.h / 2, r1 = RAAM.y + RAAM.h / 2, l0 = RAAM.x - RAAM.b / 2, l1 = RAAM.x + RAAM.b / 2;
     tdoos(0, r0 / 2, zf, TB, r0, MD, Mb); tdoos(0, (r1 + TH) / 2, zf, TB, TH - r1, MD, Mb); tdoos((-TB / 2 + l0) / 2, RAAM.y, zf, l0 + TB / 2, RAAM.h, MD, Mb); tdoos((TB / 2 + l1) / 2, RAAM.y, zf, TB / 2 - l1, RAAM.h, MD, Mb);
@@ -158,13 +178,18 @@ export function bouwDomein(W, scene) {
   // binnen gepleisterd, zodat je door het raam een kamer ziet
   { const bi = TB - 2 * MD - 0.02, y = (HV + TH) / 2, h = TH - HV; doos(0, y, -TB / 2 + MD + 0.01, bi, h, 0.02, Mp, toren); for (const k of [-1, 1]) doos(k * (TB / 2 - MD - 0.01), y, 0, 0.02, h, bi, Mp, toren); }
   tdoos(0, HV, 0, TB - 2 * MD, 0.2, TB - 2 * MD, mat("vloer", { color: "#9a6b44" })); tdoos(0, TH - 0.1, 0, TB, 0.2, TB, Mhout);
-  // beneden: een raam met groene luiken, en de duivengaten in rijen bovenin
-  { const zf = TB / 2 + 0.01; doos(-0.5, 1.05, zf + 0.12, 1.35, 2.35, 0.06, Mlicht, toren); doos(-0.5, 1.0, zf + 0.15, 0.95, 2.05, 0.04, mat("deurglas2", { color: "#8d9ea0", roughness: 0.3 }), toren); doos(-0.5, 1.0, zf + 0.17, 0.05, 2.0, 0.02, Mwit, toren);
-    const gat = mat("gat", { color: "#2a1d16" }); for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { const y = 7.0 + r * 0.55 + (i % 2) * 0.12; if (y > TH - 0.3) continue; for (const [nx, nz, rot] of [[0, 1, 0], [1, 0, 1]]) { const p = -1.6 + i * 0.8 + (r % 2) * 0.3; doos(nx ? zf + 0.0 : p, y, nx ? p : zf + 0.0, rot ? 0.06 : 0.11, 0.16, rot ? 0.11 : 0.06, gat, toren); } }
-    // hoekstenen
-    for (let y = 0.3; y < TH; y += 0.7) for (const [sx, sz] of [[1, 1], [-1, 1]]) doos(sx * (TB / 2 - 0.15), y, sz * (TB / 2 - 0.15), 0.36, 0.3, 0.36, mat("hoeksteen", { color: "#d8c3a2", roughness: 0.9 }), toren); }
-  // het torendak: laag schilddak
-  { const d = new THREE.Mesh(new THREE.ConeGeometry(TB * 0.82, 1.5, 4, 1), Mrood); d.rotation.y = Math.PI / 4; d.material = Mrood; zet(d, 0, TH + 0.72, 0, toren); }
+  // beneden een gewone deur met een stenen omlijsting; in de gevel alleen kleine nissen: vier aan de voorkant rond het raam en een
+  // paar aan de zijkant (Bobs foto 29-11). Geen hoekstenen.
+  { const zf = TB / 2 + 0.01; doos(-0.1, 1.15, zf + 0.12, 1.25, 2.4, 0.05, Mlicht, toren); doos(-0.1, 1.05, zf + 0.15, 0.85, 2.1, 0.04, mat("deurgrijs", { color: "#8ea0a8" }), toren);
+    doos(RAAM.x, RAAM.y + RAAM.h / 2 + 0.25, zf + 0.12, RAAM.b + 0.9, 0.36, 0.05, Mlicht, toren);   // de stenen latei boven het raam
+    const gat = mat("gat", { color: "#2a1d16" });
+    for (const [x, y] of [[-1.45, 4.75], [1.4, 5.1], [1.5, 7.0], [-0.9, 6.5]]) doos(x, y, zf - 0.02, 0.16, 0.2, 0.08, gat, toren);   // vier nissen voor
+    for (const [z, y] of [[1.2, 6.8], [0.5, 5.6], [-0.3, 5.9], [-0.6, 4.9], [-1.2, 5.4], [-0.1, 7.6], [0.8, 4.6]]) doos(TB / 2 + 0.01, y, z, 0.08, 0.2, 0.16, gat, toren); }   // en aan de zijkant
+  // geen puntdak: de muren lopen recht door en aflopend naar achter (een lessenaarsdak achter de rand, Bobs foto)
+  { const zij = new THREE.Shape(); zij.moveTo(-TB / 2, 0); zij.lineTo(TB / 2, 0); zij.lineTo(TB / 2, 0.9); zij.closePath();   // voor 0,9 m hoger dan achter
+    for (const k of [-1, 1]) { const g_ = new THREE.ExtrudeGeometry(zij, { depth: MD, bevelEnabled: false }); const m_ = new THREE.Mesh(g_, Mb); m_.rotation.y = -Math.PI / 2; m_.position.set(k * (TB / 2) + (k > 0 ? 0 : MD), TH, 0); m_.castShadow = true; toren.add(m_); }
+    tdoos(0, TH + 0.45, TB / 2 - MD / 2, TB, 0.9, MD, Mb, false);   // de voorgevel loopt door tot de bovenrand
+    const dak = doos(0, TH + 0.3, 0, TB - 2 * MD, 0.08, TB, Mrood, toren); dak.rotation.x = -Math.atan2(0.9, TB); }
   // de slaapkamer: bed onder het raam, nachtkastje, lampje
   const BED = { x: 0.55, z: 0.45, y: HV + 0.1 };
   { const bm = (k) => mat("bed" + k, { color: k }); doos(BED.x, BED.y + 0.2, BED.z, 1.45, 0.4, 2.05, bm("#6b4a30"), toren); doos(BED.x, BED.y + 0.48, BED.z, 1.4, 0.18, 2.0, bm("#e8e4da"), toren); doos(BED.x, BED.y + 0.62, BED.z - 0.78, 0.7, 0.14, 0.38, bm("#f4f1ea"), toren); doos(BED.x - 1.15, BED.y + 0.3, BED.z - 0.75, 0.45, 0.6, 0.45, Mhout, toren);
@@ -186,7 +211,7 @@ export function bouwDomein(W, scene) {
 
   // ---------- terras, zwembad, tuin ----------
   // houten terras voor de openslaande deuren
-  { const y = gy(-7.9, 1.5) + 0.12; const t_ = doos(-7.9, y - 0.1, 1.5, 5.6, 0.12, 3.0, mat("terrastegel", { map: T("rand") })); /* stenen tegels (foto), geen hout */ t_.receiveShadow = true; }
+  { const y = gy(-8.4, 1.5) + 0.12; const t_ = doos(-8.4, y - 0.1, 1.5, 6.6, 0.12, 3.0, mat("terrastegel", { map: T("rand") })); /* stenen tegels (foto), geen hout */ t_.receiveShadow = true; }
   // het zwembad: helder blauw, lichte tegelrand, rolafdekking aan de korte kant, een robot op de rand
   const ZB = { x: 11, z: 8, b: 10, d: 5 };   // voor het bakstenen gebouw, recht boven de linker steiger (luchtfoto, video ref/linker-steiger.mp4)
   const yZ = Math.max(gy(ZB.x, ZB.z), gy(ZB.x - 6, ZB.z - 4), gy(ZB.x + 6, ZB.z + 4)) + 0.06;
@@ -245,7 +270,7 @@ export function bouwDomein(W, scene) {
   // grote struiken: voor de schuur (laurier) en aan de voet van de toren
   // (de struiken voor de schuur en aan de voet van de toren zijn echte modellen, zie de bomen hieronder; geen bollen meer, Bob 29-11)
   const heesters = [[18.6, -0.4, 2.6], [12.6, 1.0, 2.4], [3.4, 0.9, 1.6], [-0.2, 0.8, 1.2]];
-  parasol(16.8, 1.6, "#b9b2a4", false); kuipstoel(-10.0, 2.4, 0.5, "#2a2c2e"); stapelstoel(-6.0, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-9.0, 2.2, "#26282a");
+  parasol(16.8, 1.6, "#b9b2a4", false); kuipstoel(-10.5, 2.4, 0.5, "#2a2c2e"); stapelstoel(-6.0, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-9.3, 2.2, "#26282a");
   // de picknicktafel op het gras bij de middelste steiger
   // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
   let picknick; { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
