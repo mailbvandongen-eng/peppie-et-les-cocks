@@ -847,34 +847,6 @@
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
  },
  {
-  "bestand": "mensen/rooie.glb",
-  "map": "mensen",
-  "naam": "(oud) de rooie",
-  "bron": "MakeHuman, uit Fatbike Sniper",
-  "licentie": "CC0",
-  "kb": 255,
-  "nieuw": true,
-  "oud": true,
-  "driehoeken": 15248,
-  "texturen": 1,
-  "maxpx": 1024,
-  "voorbeeld": "assets/_voorbeeld/mensen_rooie.glb.jpg"
- },
- {
-  "bestand": "mensen/visser.glb",
-  "map": "mensen",
-  "naam": "(oud) de visser",
-  "bron": "MakeHuman, uit Fatbike Sniper",
-  "licentie": "CC0",
-  "kb": 205,
-  "nieuw": true,
-  "oud": true,
-  "driehoeken": 9077,
-  "texturen": 1,
-  "maxpx": 1024,
-  "voorbeeld": "assets/_voorbeeld/mensen_visser.glb.jpg"
- },
- {
   "bestand": "mensen/wim.glb",
   "map": "mensen",
   "naam": "Wim",
