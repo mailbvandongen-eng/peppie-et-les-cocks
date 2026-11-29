@@ -1,5 +1,5 @@
 // Peppie et les Cocks — vissen op de Lot bij Le Temple-sur-Lot. Eerste, grove versie.
-// Vier missies: vissen vanaf de kant, met de belly boat en de livescope op meerval, met de drone een glas water
+// Het spel is een sandbox (Bob 30-11: geen minigames op de startpagina, alleen kiezen wie je bent en Spelen). De oude missies staan nog in de code: vissen vanaf de kant, met de belly boat en de livescope op meerval, met de drone een glas water
 // op de slapende Cocks laten vallen, en beverratten scheppen vanaf de steiger.
 import * as THREE from "three";
 import { maakLeven } from "./leven.js";
