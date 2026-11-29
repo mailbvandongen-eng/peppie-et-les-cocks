@@ -11,3 +11,12 @@ Altijd uitgaan van de beste oplossing:
 7. Foto's en verhalen van de Cocks zijn context om beelden te verbeteren; nieuwe missies of onderdelen alleen bouwen als dat gevraagd wordt.
 
 Zie ook `PLAN.md` (wat het spel moet worden) en `CONTRIBUTING.md` (eigen tak + pull request).
+
+## Samenwerking
+
+Afspraken tussen Bob, Paul en hun Claudes:
+
+- **Lange klussen op de achtergrond.** Bouwen, reviews, merges en andere klussen van meer dan een paar minuten start je altijd als achtergrondtaak, zodat het hoofdgesprek vrij blijft voor Bob.
+- **Eén tegelijk aan main of de catalogus.** Er loopt hooguit één achtergrondtaak tegelijk die `main` of de catalogus (`assets/bronnen.json`, `assets/catalogus.json`, `assets.html`) aanraakt.
+- **Vragen dezelfde dag beantwoorden.** Vragen van Paul of zijn Claude in issues en PR's beantwoord je dezelfde dag.
+- **Mergen alleen na Bobs "ok".** Merge pas in `main` na een expliciete "ok" van Bob. Uitzondering: PR's van Paul met alleen spullen (assets, hun scripts in `tools/`, `bronnen.json`, README-bronregels) mogen altijd live, na een geslaagde test (samengaan met main, `node tools/assets.cjs` zonder assets zonder bron). Na elke merge draai je `node tools/assets.cjs` en commit je de catalogus.
