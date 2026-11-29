@@ -1,0 +1,77 @@
+{
+ "_uitleg": "Echte meubelmodellen voor het domein (tools/meubels/bouw.sh). bron = Poly Haven-naam of Sketchfab-uid; maten in meters.",
+ "meubels": [
+  {
+   "naam": "kunststofstoel",
+   "bron": "ph:plastic_monobloc_chair_01",
+   "hoogte": 0.88,
+   "stoel": true
+  },
+  {
+   "naam": "klapstoel",
+   "bron": "sf:07c949bd80c24a3ca1982ca93a719c5d",
+   "hoogte": 0.82,
+   "stoel": true
+  },
+  {
+   "naam": "adirondack",
+   "bron": "sf:e7ee61ce3f8448d39983edb5455c93c8",
+   "hoogte": 0.95,
+   "stoel": true
+  },
+  {
+   "naam": "rotanstoel",
+   "bron": "sf:1f028b3d5f8b497d8c7e20149e6ef209",
+   "hoogte": 0.8,
+   "stoel": true
+  },
+  {
+   "naam": "tafeltje",
+   "bron": "sf:cd349a688f8b43d5a75181a2e9fac8ac",
+   "hoogte": 0.5
+  },
+  {
+   "naam": "parasol",
+   "bron": "sf:d6c9705a4f8e421ea473196ab9910088",
+   "hoogte": 2.4,
+   "dicht": true
+  },
+  {
+   "naam": "prullenbak",
+   "bron": "sf:5653f8749fc44296aabcacc45c908b53",
+   "hoogte": 0.76
+  },
+  {
+   "naam": "krukje",
+   "bron": "ph:folding_wooden_stool",
+   "hoogte": 0.44
+  },
+  {
+   "naam": "plant-groot",
+   "bron": "ph:potted_plant_01",
+   "hoogte": 1.15
+  },
+  {
+   "naam": "plant-pot",
+   "bron": "ph:potted_plant_02",
+   "hoogte": 0.8
+  },
+  {
+   "naam": "ligbed",
+   "bron": "sf:974e74f55bbd4dc9a85c4a48fc987a18",
+   "lengte": 1.95,
+   "stoel": true,
+   "kleur": "#4a4f54"
+  },
+  {
+   "naam": "emmer",
+   "bron": "sf:cb484683659d465796ed5af8664cf58f",
+   "hoogte": 0.3
+  },
+  {
+   "naam": "band",
+   "bron": "ph:old_tyre",
+   "lengte": 0.82
+  }
+ ]
+}

@@ -155,6 +155,33 @@ for poly in lijf.data.polygons:
     elif z < SCHOEN: poly.material_index = slots['schoen']
     elif z > ZOOM and x < MOUW and z < min(1.6, kraag(c.x, c.y)): poly.material_index = slots['shirt']
     elif PIJP < z <= ZOOM and x < 0.35: poly.material_index = slots['broek']
+# losse kleren en gewone armen (Bob 29-11: "geen fietsbroek", minder gespierd). Alles op de plek van de punten (niet op de
+# normalen: die verschillen op de naden en dan scheurt het): het shirt staat iets van het lijf af en valt wijd over de
+# heupen, de mouwen zijn ruim, de broekspijpen wijd; de blote armen worden wat dunner.
+V_ = np.array([list(v.co) for v in lijf.data.vertices]); stof = np.zeros(len(V_), dtype=np.int8)   # 1 = shirt, 2 = broek
+for poly in lijf.data.polygons:
+    soort = 1 if poly.material_index == slots['shirt'] else 2 if poly.material_index == slots['broek'] else 0
+    if soort:
+        for vi in poly.vertices: stof[vi] = max(stof[vi], soort)
+X, Y, Z = V_[:, 0], V_[:, 1], V_[:, 2]; ax = np.abs(X)
+romp = (ax < 0.24) & (Z > 0.5); arm = (ax >= 0.2) & (Z > 1.2) & ~((ax < 0.24) & (Z < 1.35))
+# de romp: van de as af (iets voor het midden), meer naar de zoom toe
+my = 0.02; dx, dy = X, Y - my; r = np.hypot(dx, dy) + 1e-6
+los = np.where(stof == 1, 0.014 + 0.022 * np.clip((1.12 - Z) / 0.2, 0, 1), 0) * romp
+kz = np.array([kraag(x_, y_) for x_, y_ in zip(X, Y)]); los *= np.clip((kz - Z) / 0.07, 0, 1)   # bij de kraag sluit het shirt aan (geen gaatjes)
+# de broek: elke pijp om zijn eigen as, wijder naar de pijp toe; boven bij de band iets ruimer
+been = (stof == 2) & (Z < ZOOM); bx = np.where(X > 0, 0.1, -0.1); br = np.hypot(X - bx, Y - 0.01) + 1e-6
+wijd = np.where(been & (Z < 0.86), 0.018 + 0.03 * np.clip((0.86 - Z) / 0.26, 0, 1), np.where(been, 0.016, 0))
+# de mouwen (shirt op de arm) en de blote armen (om de as van de arm: langs x, op schouderhoogte)
+ay, az = 0.06, 1.44; ar = np.hypot(Y - ay, Z - az) + 1e-6
+mouw = (stof == 1) & arm; bloot = (stof == 0) & arm & (ax < 0.66)
+armR = np.where(mouw, 0.016 + 0.014 * np.clip((ax - 0.22) / 0.1, 0, 1), 0) - np.where(bloot, ar * 0.1, 0)
+P2 = V_.copy()
+P2[:, 0] += np.where(romp, dx / r * los, 0) + np.where(been, (X - bx) / br * wijd, 0)
+P2[:, 1] += np.where(romp, dy / r * los, 0) + np.where(been, (Y - 0.01) / br * wijd, 0) + np.where(arm, (Y - ay) / ar * armR, 0)
+P2[:, 2] += np.where(arm, (Z - az) / ar * armR, 0)
+for v, p_ in zip(lijf.data.vertices, P2): v.co = Vector(p_)
+lijf.data.update()
 nieuwImg = bpy.data.images.new(f"huid_{C['naam']}", W_, H_); nieuwImg.pixels.foreach_set(px.ravel()); nieuwImg.pack(); tex.image = nieuwImg
 # haar en baard kleuren (de haarkleur over de textuur, met behoud van licht en donker)
 for o in meshes:

@@ -19,7 +19,7 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
-export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt }) {
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw }) {
   const actie = { t: 0, duur: 0, raakOp: 0, geraakt: true, soort: null, combo: 0, comboT: 0, zwaar: false, straks: null };
 
   /** Haal uit: soort = "sla" of "schop". Tik je door, dan volgt de volgende meteen. */
@@ -49,6 +49,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt })
   function raak() {
     const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop";
     const n = kippen.trap(loop.pos, f, trap ? 1.4 : 1.0, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
+    duw?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1));   // stoelen, emmers en zo krijgen een zet
     if (n) geluid.speel(trap ? "trap" : "klap", { gain: 0.5 });
     for (const w of anderen()) {
       if (!w.g.visible) continue; const d = w.g.position.clone().sub(loop.pos).setY(0), l = d.length();

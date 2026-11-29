@@ -1,0 +1,82 @@
+// Losse spullen met echte natuurkunde (cannon-es, MIT; lib/cannon-es.js): stoelen, emmers, het krukje, de Curver-box, de
+// prullenbak, tafeltjes. Je kunt ze oppakken, dragen, neerzetten, opstapelen, verschuiven (je duwt ze opzij als je ertegenaan
+// loopt, je loopt niet meer vast) en het water in gooien: daar drijven ze (stoelen, emmers, de box) of zinken ze.
+// Een schop of klap geeft ze een zet. De grond is een hoogteveld van het terrein, de steigers zijn vaste planken.
+import * as THREE from "three";
+import * as CANNON from "../lib/cannon-es.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const LOS = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
+const DRIJFT = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
+const GEWICHT = { kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4 };
+
+/** meubels = dom.meubels ({ g, soort }); W = de wereld; dom = het domein; scene. Geeft het fysica-object. */
+export function maakFysica({ meubels, W, dom, scene, geluid }) {
+  const wereld = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+  wereld.broadphase = new CANNON.SAPBroadphase(wereld); wereld.allowSleep = true;
+  wereld.defaultContactMaterial.friction = 0.45; wereld.defaultContactMaterial.restitution = 0.08;
+  const dingen = [];
+  // de losse spullen: uit hun groep in de wereld zetten, met een doos om hun vorm
+  const b = new THREE.Box3(), maat = V(), mid = V(), q = new THREE.Quaternion();
+  for (const m of meubels) {
+    if (!LOS.has(m.soort)) continue;
+    const g = m.g; g.updateMatrixWorld(true);
+    const model = g.children[g.children.length - 1]; b.setFromObject(model); if (b.isEmpty()) continue;
+    // de maat in de eigen assen van het meubel (zonder draaiing): even recht zetten om te meten
+    const pos = g.getWorldPosition(V()); g.getWorldQuaternion(q);
+    scene.attach(g); const qOud = g.quaternion.clone(); g.quaternion.identity(); g.updateMatrixWorld(true); b.setFromObject(model); b.getSize(maat); b.getCenter(mid); g.quaternion.copy(qOud); g.updateMatrixWorld(true);
+    const half = new CANNON.Vec3(Math.max(0.05, maat.x / 2), Math.max(0.05, maat.y / 2), Math.max(0.05, maat.z / 2));
+    const lok = mid.clone().sub(g.position);   // het midden van de doos t.o.v. de oorsprong van het meubel (onderkant)
+    const body = new CANNON.Body({ mass: GEWICHT[m.soort] ?? 3, shape: new CANNON.Box(half), linearDamping: 0.15, angularDamping: 0.3, allowSleep: true, sleepSpeedLimit: 0.15, sleepTimeLimit: 0.6 });
+    body.shapeOffsets[0].set(lok.x, lok.y, lok.z);
+    body.position.set(pos.x, pos.y + 0.01, pos.z); body.quaternion.set(q.x, q.y, q.z, q.w);
+    wereld.addBody(body); body.sleep();
+    dingen.push({ g, soort: m.soort, body, half, drijft: DRIJFT.has(m.soort), nat: false });
+  }
+  // de vaste ondergrond: de dekken van de steigers (planken als dozen) en het terrein rond de spullen (hoogteveld)
+  for (const s of dom.steigers) for (const stuk of s.stukken) { const dek = stuk.children[0], p = dek.geometry.parameters; dek.updateMatrixWorld(true);
+    const body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(p.width / 2, p.height / 2, p.depth / 2)) }); const wp = dek.getWorldPosition(V()), wq = dek.getWorldQuaternion(new THREE.Quaternion());
+    body.position.set(wp.x, wp.y, wp.z); body.quaternion.set(wq.x, wq.y, wq.z, wq.w); wereld.addBody(body); }
+  if (dingen.length) {
+    const xs = dingen.map((d) => d.body.position.x), zs = dingen.map((d) => d.body.position.z), R = 14, S = 0.75;
+    const x0 = Math.min(...xs) - R, x1 = Math.max(...xs) + R, z0 = Math.min(...zs) - R, z1 = Math.max(...zs) + R, nx = Math.ceil((x1 - x0) / S) + 1, nz = Math.ceil((z1 - z0) / S) + 1;
+    const data = []; for (let i = 0; i < nx; i++) { const rij = []; for (let j = 0; j < nz; j++) rij.push(Math.max(-4, W.hoogte(x0 + i * S, z1 - j * S))); data.push(rij); }
+    const veld = new CANNON.Body({ mass: 0, shape: new CANNON.Heightfield(data, { elementSize: S }) });
+    veld.quaternion.setFromEuler(-Math.PI / 2, 0, 0); veld.position.set(x0, 0, z1); wereld.addBody(veld);
+  }
+  // jij: een onzichtbare zuil die de spullen opzij duwt
+  const jij = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Cylinder(0.3, 0.3, 1.7, 10) }); wereld.addBody(jij);
+  let vast = null; const vorige = V();
+
+  const f = {
+    dingen,
+    get vast() { return vast; },
+    /** Het dichtstbijzijnde losse ding binnen bereik (vóór je). */
+    dichtste(p, yaw, r = 1.3) { let best = null, bd = r; const fx = Math.sin(yaw), fz = Math.cos(yaw);
+      for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); const maatL = l - ((dx * fx + dz * fz) / (l || 1)) * 0.3; if (maatL < bd && Math.abs(d.body.position.y - p.y) < 1.4) { bd = maatL; best = d; } } return best; },
+    pak(d) { vast = d; d.body.type = CANNON.Body.KINEMATIC; d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.collisionResponse = false; },
+    /** Neerzetten (zacht, vóór je) of gooien (met vaart). */
+    laatLos(gooi, yaw) { const d = vast; if (!d) return; vast = null; d.body.type = CANNON.Body.DYNAMIC; d.body.collisionResponse = true; d.body.wakeUp();
+      const fx = Math.sin(yaw), fz = Math.cos(yaw);
+      if (gooi) { const k = 7 / Math.sqrt(d.body.mass); d.body.velocity.set(fx * k, 3.2, fz * k); d.body.angularVelocity.set((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 6); geluid?.speel("zwiep", { gain: 0.6 }); }
+      else d.body.velocity.set(0, -0.3, 0); },
+    /** Een zet (een schop of een klap) vanaf p in richting r. */
+    duw(p, r, kracht = 1, bereik = 1.3) { for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); if (l > bereik || (dx * r.x + dz * r.z) / (l || 1) < 0.2) continue;
+        d.body.wakeUp(); const k = (6 * kracht) / Math.sqrt(d.body.mass); d.body.velocity.set(r.x * k, 2 * kracht, r.z * k); d.body.angularVelocity.set((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 5); } },
+    /** dt; speler = { pos (voeten), yaw }. hand: waar je iets vasthoudt (vóór je borst). */
+    stap(dt, speler) {
+      const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
+      if (vast) { const fx = Math.sin(speler.yaw), fz = Math.cos(speler.yaw), y = p.y + 0.75 - vast.half.y * 0.3; vast.body.position.set(p.x + fx * (0.38 + vast.half.z), y, p.z + fz * (0.38 + vast.half.z)); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
+      // drijven of zinken in de rivier
+      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position;
+        if (W.inWater(bp.x, bp.z) && bp.y < 0.15) {
+          if (!d.nat) { d.nat = true; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
+          d.body.linearDamping = 0.6; d.body.angularDamping = 0.6;
+          if (d.drijft) { const onder = Math.min(1, (0.15 - bp.y) / (d.half.y * 2 + 0.05)); d.body.applyForce(new CANNON.Vec3(0, d.body.mass * 9.82 * (0.3 + 1.6 * onder), 0)); d.body.applyForce(new CANNON.Vec3(0.15 * d.body.mass, 0, 0.05 * d.body.mass)); }   // drijft, en de stroming neemt hem langzaam mee
+        } else if (d.nat && bp.y > 0.3) { d.nat = false; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
+      wereld.step(1 / 60, dt, 3);
+      for (const d of dingen) { const bp = d.body.position, bq = d.body.quaternion; d.g.position.set(bp.x, bp.y, bp.z); d.g.quaternion.set(bq.x, bq.y, bq.z, bq.w); }
+    },
+  };
+  return f;
+}

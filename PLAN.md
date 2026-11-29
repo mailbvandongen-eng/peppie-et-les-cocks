@@ -116,3 +116,21 @@ Het spel wordt een sandbox: je loopt vrij rond en kiest zelf wat je doet. Missie
 - **Op de steiger zitten**: in een stoel gaan zitten, een biertje pakken, de hengel uitgooien en wachten op een beet (met beetverklikker).
 - **Weglopen en de auto pakken**: de tuin uit, de oprit af, de auto in en over de echte wegen (IGN) rijden.
 - De anderen doen intussen hun eigen ding (vissen, zuipen, slapen); Pleurisbeesten en kippen leven ook door.
+
+## 13. Spullen op de steiger: oppakken, verschuiven, gooien, stapelen (Bob, 29-11)
+Alles wat los op een steiger staat (stoelen, emmers, krukje, Curver-box, prullenbak, tafeltjes, pellets, flessen, de madenbak)
+kun je oppakken, dragen, neerzetten, verschuiven, opstapelen en het water in gooien. Loop je ertegenaan, dan schuif je het
+opzij in plaats van vast te lopen. Met echte natuurkunde (een vrije physics-bibliotheek): dingen vallen om, stapelen,
+drijven (emmer, stoel) of zinken (fles, pellets), met een plons.
+
+## 14. Steigertalk (Bob, 29-11)
+Steigertalk = met z'n vieren op de steiger zitten met een biertje (Wim uiteraard met een Fristi) en slap lullen.
+- Kan vanaf elke plek in het spel starten: iedereen schuift aan op de steiger, op een stoel, met zijn eigen drank.
+- **Samen spelen:** spelen jullie met z'n vieren tegelijk (elk op zijn eigen telefoon), dan zie je elkaar in het spel en
+  is er een **chatbox** om met elkaar te praten. Daarvoor is een kleine server nodig die de vier spelers verbindt
+  (gratis: bijvoorbeeld een Cloudflare Durable Object of onze eigen server); elk spel stuurt zijn plek en houding en de
+  berichten door.
+- **Ondertussen vissen:** vanaf de steiger hengels uitvaren met **levend aas**. Aan de lijn een **Deeper Pro** (werpsonar met
+  CHIRP); een **iPad vastgemaakt aan de steiger** toont het sonarbeeld. Daarop zie je of het aasvisje aangevallen wordt door
+  een meerval (onrustig aasvisje, een grote boog die eronder komt), dus tijdens het steigertalken vis je actief mee.
+  Beetmelder gaat af, iemand springt op, de dril vanaf de steiger.

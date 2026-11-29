@@ -196,40 +196,44 @@ export function bouwDomein(W, scene) {
 
   // ---------- meubels ----------
   /** Kuipstoel (grijs op de steiger, turquoise bij het bad): een dichte kunststof stoel met hoge rug en armleuningen. */
+  // elk meubel wordt hieronder nog uit vormen opgebouwd (als reserve); src/meubels.js zet er het echte model in (assets/meubels)
+  const hengelsteunen = [];   // de lange hengels met molen komen uit main (spul.maakHengel)
+  const meubels = [], reg = (g, soort, kleur = null) => { meubels.push({ g, soort, kleur }); return g; };
   function kuipstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("kuip" + kleur, { color: kleur, roughness: 0.55 }); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot;
-    doos(0, 0.4, 0.02, 0.62, 0.06, 0.55, m, g); doos(0, 0.66, -0.3, 0.7, 0.62, 0.08, m, g); for (const k of [-1, 1]) { doos(k * 0.33, 0.48, -0.02, 0.07, 0.42, 0.62, m, g); doos(k * 0.3, 0.2, 0.22, 0.12, 0.4, 0.12, m, g); doos(k * 0.3, 0.2, -0.25, 0.12, 0.4, 0.12, m, g); } return g; }
+    doos(0, 0.4, 0.02, 0.62, 0.06, 0.55, m, g); doos(0, 0.66, -0.3, 0.7, 0.62, 0.08, m, g); for (const k of [-1, 1]) { doos(k * 0.33, 0.48, -0.02, 0.07, 0.42, 0.62, m, g); doos(k * 0.3, 0.2, 0.22, 0.12, 0.4, 0.12, m, g); doos(k * 0.3, 0.2, -0.25, 0.12, 0.4, 0.12, m, g); } return reg(g, "kunststofstoel", kleur); }
   function adirondack(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("adi" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot;
     for (let i = 0; i < 5; i++) doos(-0.24 + i * 0.12, 0.36, 0.05, 0.1, 0.04, 0.55, m, g); for (let i = 0; i < 5; i++) { const l = doos(-0.24 + i * 0.12, 0.72, -0.32, 0.1, 0.8 + (i === 2 ? 0.08 : 0), 0.03, m, g); l.rotation.x = -0.35; }
-    for (const k of [-1, 1]) { doos(k * 0.36, 0.58, -0.02, 0.14, 0.03, 0.7, m, g); doos(k * 0.36, 0.28, 0.25, 0.05, 0.56, 0.06, m, g); doos(k * 0.3, 0.2, -0.2, 0.05, 0.4, 0.4, m, g); } return g; }
+    for (const k of [-1, 1]) { doos(k * 0.36, 0.58, -0.02, 0.14, 0.03, 0.7, m, g); doos(k * 0.36, 0.28, 0.25, 0.05, 0.56, 0.06, m, g); doos(k * 0.3, 0.2, -0.2, 0.05, 0.4, 0.4, m, g); } return reg(g, "adirondack", kleur); }
   function stapelstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("st" + kleur, { color: kleur, roughness: 0.5 }); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot;
-    doos(0, 0.44, 0, 0.46, 0.05, 0.46, m, g); doos(0, 0.72, -0.22, 0.46, 0.5, 0.04, m, g); for (const a of [-1, 1]) for (const b of [-1, 1]) doos(a * 0.21, 0.22, b * 0.2, 0.04, 0.44, 0.04, m, g); return g; }
+    doos(0, 0.44, 0, 0.46, 0.05, 0.46, m, g); doos(0, 0.72, -0.22, 0.46, 0.5, 0.04, m, g); for (const a of [-1, 1]) for (const b of [-1, 1]) doos(a * 0.21, 0.22, b * 0.2, 0.04, 0.44, 0.04, m, g); return reg(g, "klapstoel", kleur); }
   function biezenstoel(x, z, rot, y = null) { const g = new THREE.Group(); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot; doos(0, 0.45, 0, 0.42, 0.06, 0.4, mat("bies", { color: "#b58d55", roughness: 0.95 }), g);
-    for (const a of [-1, 1]) { doos(a * 0.2, 0.22, 0.18, 0.04, 0.45, 0.04, Mwit, g); doos(a * 0.2, 0.5, -0.18, 0.04, 1.0, 0.04, Mwit, g); } for (const y_ of [0.72, 0.86]) doos(0, y_, -0.19, 0.4, 0.06, 0.02, Mwit, g); doos(0, 0.12, 0, 0.4, 0.025, 0.025, Mwit, g); return g; }
-  function tafeltje(x, z, kleur, y = null, b = 0.7) { const g = new THREE.Group(), m = mat("taf" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? gy(x, z), z); doos(0, 0.7, 0, b, 0.04, b, m, g); for (const a of [-1, 1]) for (const c of [-1, 1]) doos(a * (b / 2 - 0.05), 0.35, c * (b / 2 - 0.05), 0.03, 0.7, 0.03, m, g); return g; }
+    for (const a of [-1, 1]) { doos(a * 0.2, 0.22, 0.18, 0.04, 0.45, 0.04, Mwit, g); doos(a * 0.2, 0.5, -0.18, 0.04, 1.0, 0.04, Mwit, g); } for (const y_ of [0.72, 0.86]) doos(0, y_, -0.19, 0.4, 0.06, 0.02, Mwit, g); doos(0, 0.12, 0, 0.4, 0.025, 0.025, Mwit, g); return reg(g, "rotanstoel", null); }
+  function tafeltje(x, z, kleur, y = null, b = 0.7) { const g = new THREE.Group(), m = mat("taf" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? gy(x, z), z); doos(0, 0.7, 0, b, 0.04, b, m, g); for (const a of [-1, 1]) for (const c of [-1, 1]) doos(a * (b / 2 - 0.05), 0.35, c * (b / 2 - 0.05), 0.03, 0.7, 0.03, m, g); return reg(g, "tafeltje", kleur); }
   function parasol(x, z, kleur, open, y = null) { const g = new THREE.Group(); zet(g, x, y ?? gy(x, z), z); cil(0, 0.07, 0, 0.32, 0.36, 0.14, Mzwart, 18, g); cil(0, 1.25, 0, 0.022, 0.022, 2.5, mat("paal", { color: "#c4c4c4", metalness: 0.5 }), 8, g);
-    const m = mat("par" + kleur, { color: kleur, roughness: 0.8, side: THREE.DoubleSide }); if (open) zet(new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.45, 8, 1, true), m), 0, 2.4, 0, g); else zet(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.4, 8), m), 0, 1.9, 0, g); return g; }
-  function band(x, y, z, rot, ouder = D) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 16), Mband); b.rotation.y = rot; return zet(b, x, y, z, ouder); }
-  function emmer(x, y, z, kleur) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.15, 0, 0.15, 0.12, 0.3, mat("em" + kleur, { color: kleur, roughness: 0.5 }), 14, g); return g; }
+    const m = mat("par" + kleur, { color: kleur, roughness: 0.8, side: THREE.DoubleSide }); if (open) zet(new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.45, 8, 1, true), m), 0, 2.4, 0, g); else zet(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.4, 8), m), 0, 1.9, 0, g); return reg(g, "parasol", null); }
+  function band(x, y, z, rot, ouder = D) { const g = new THREE.Group(); g.rotation.y = rot; zet(g, x, y, z, ouder); g.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 16), Mband)); return reg(g, "band"); }
+  function emmer(x, y, z, kleur) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.15, 0, 0.15, 0.12, 0.3, mat("em" + kleur, { color: kleur, roughness: 0.5 }), 14, g); return reg(g, "emmer", kleur); }
   function pot(x, z, palm = true) { const g = new THREE.Group(); zet(g, x, gy(x, z), z); cil(0, 0.28, 0, 0.3, 0.2, 0.56, Mterra, 14, g); cil(0, 0.55, 0, 0.31, 0.31, 0.05, Mterra, 14, g);
     const blad = mat("palmblad", { color: "#3f7a32", roughness: 0.8, side: THREE.DoubleSide });
     if (palm) for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.9).translate(0, 0.45, 0), blad); b.rotation.set(0.5 + Math.random() * 0.5, (i / 9) * 6.28, 0, "YXZ"); zet(b, 0, 0.55, 0, g); }
     else for (let i = 0; i < 6; i++) bol(Math.sin(i) * 0.15, 0.75 + (i % 3) * 0.08, Math.cos(i) * 0.15, 0.2, mat("plant", { color: "#4c8a3a" }), g);
-    return g; }
-  function lig(x, z, rot) { const g = new THREE.Group(), m = mat("lig", { color: "#5c6166", roughness: 0.75 }); zet(g, x, gy(x, z), z); g.rotation.y = rot; doos(0, 0.32, 0.2, 0.65, 0.05, 1.4, m, g); const r = doos(0, 0.52, -0.7, 0.65, 0.05, 0.7, m, g); r.rotation.x = -0.7; for (const a of [-1, 1]) doos(a * 0.3, 0.16, 0, 0.04, 0.32, 1.9, Mzwart, g); return g; }
-  function prullenbak(x, y, z) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.38, 0, 0.24, 0.22, 0.76, mat("prul", { color: "#7c8084", metalness: 0.6, roughness: 0.4 }), 16, g); cil(0, 0.78, 0, 0.26, 0.26, 0.05, M.prul, 16, g); return g; }
-  function hengelsteun(x, y, z, rot) { const g = new THREE.Group(); zet(g, x, y, z); g.rotation.y = rot; cil(0, 0.6, 0, 0.012, 0.012, 1.2, Mzwart, 6, g); doos(0, 1.2, 0, 0.12, 0.04, 0.04, Mzwart, g);
-    const h = cil(0, 1.45, 1.4, 0.008, 0.016, 3.2, mat("hengelstok", { color: "#1e2a24" }), 6, g); h.rotation.x = 1.15; doos(0, 1.08, 0.12, 0.08, 0.08, 0.09, mat("molen", { color: "#2a3f9a", metalness: 0.5 }), g); return g; }
+    return reg(g, palm ? "plant-groot" : "plant-pot"); }
+  function lig(x, z, rot) { const g = new THREE.Group(), m = mat("lig", { color: "#5c6166", roughness: 0.75 }); zet(g, x, gy(x, z), z); g.rotation.y = rot; doos(0, 0.32, 0.2, 0.65, 0.05, 1.4, m, g); const r = doos(0, 0.52, -0.7, 0.65, 0.05, 0.7, m, g); r.rotation.x = -0.7; for (const a of [-1, 1]) doos(a * 0.3, 0.16, 0, 0.04, 0.32, 1.9, Mzwart, g); return reg(g, "ligbed", "#4a4f54"); }
+  function prullenbak(x, y, z) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.38, 0, 0.24, 0.22, 0.76, mat("prul", { color: "#7c8084", metalness: 0.6, roughness: 0.4 }), 16, g); cil(0, 0.78, 0, 0.26, 0.26, 0.05, M.prul, 16, g); return reg(g, "prullenbak", null); }
+  function hengelsteun(x, y, z, rot) { const g = new THREE.Group(); zet(g, x, y, z); g.rotation.y = rot; cil(0, 0.6, 0, 0.012, 0.012, 1.2, Mzwart, 8, g);
+    const v = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), Mzwart); v.rotation.z = Math.PI; zet(v, 0, 1.22, 0, g); hengelsteunen.push(g); return g; }
 
   // tuin bij het huis
   for (const [x, z] of [[4.6, 5], [4.6, 11.8], [17.4, 11.8], [5.2, 4.2]]) pot(x, z, x !== 5.2);
   // aan de huiskant van het bad: metalen stoelen (grijsgroen), witte ronde tafeltjes, donkergrijze ligbedden (zie ref/huis-zwembad-1.jpg)
   function metaalstoel(x, z, rot) { const g = new THREE.Group(), m = mat("metaalstoel", { color: "#93a9a8", roughness: 0.45, metalness: 0.4 }); zet(g, x, gy(x, z), z); g.rotation.y = rot;
-    doos(0, 0.44, 0.02, 0.5, 0.03, 0.48, m, g); const r = doos(0, 0.78, -0.24, 0.5, 0.62, 0.03, m, g); r.rotation.x = -0.15; for (const a of [-1, 1]) { const p1 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p1.rotation.x = 0.5; const p2 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p2.rotation.x = -0.5; } return g; }
+    doos(0, 0.44, 0.02, 0.5, 0.03, 0.48, m, g); const r = doos(0, 0.78, -0.24, 0.5, 0.62, 0.03, m, g); r.rotation.x = -0.15; for (const a of [-1, 1]) { const p1 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p1.rotation.x = 0.5; const p2 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p2.rotation.x = -0.5; } return reg(g, "klapstoel", "#93a9a8"); }
   function rondTafeltje(x, z) { const g = new THREE.Group(), w = mat("witmetaal", { color: "#f2f2f0", roughness: 0.4, metalness: 0.3 }); zet(g, x, gy(x, z), z); cil(0, 0.5, 0, 0.26, 0.26, 0.02, w, 20, g); for (let i = 0; i < 3; i++) { const p_ = cil(Math.sin(i * 2.1) * 0.13, 0.25, Math.cos(i * 2.1) * 0.13, 0.012, 0.012, 0.52, w, 6, g); p_.rotation.set(Math.cos(i * 2.1) * 0.45, 0, -Math.sin(i * 2.1) * 0.45); } return g; }
   metaalstoel(14.6, 3.0, Math.PI + 0.3); metaalstoel(16.0, 3.1, Math.PI - 0.2); rondTafeltje(15.3, 2.6); rondTafeltje(20.2, 2.8);
   for (const x of [17.6, 18.9]) lig(x, 3.4, Math.PI + 0.1);
   // grote struiken: voor de schuur (laurier) en aan de voet van de toren
-  { const blad = (k) => mat("heester" + k, { color: k, roughness: 0.9, flatShading: true }); for (const [x, z, r, k] of [[21.2, 1.6, 1.7, "#3e5f2c"], [11.3, 0.9, 1.0, "#2f4f27"], [8.7, 0.8, 0.6, "#4b6b36"], [13.8, 0.8, 0.55, "#56763c"]]) for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r * (0.55 + (i % 3) * 0.15), 1), blad(k)); zet(b, x + Math.sin(i * 2.4) * r * 0.45, gy(x, z) + r * (0.6 + (i % 2) * 0.45), z + Math.cos(i * 2.4) * r * 0.35); } }
+  // (de struiken voor de schuur en aan de voet van de toren zijn echte modellen, zie de bomen hieronder; geen bollen meer, Bob 29-11)
+  const heesters = [[21.2, 1.6, 3.2], [11.3, 0.9, 2.1], [8.7, 0.8, 1.4], [13.8, 0.8, 1.3]];
   parasol(-8.4, 1.5, "#b9b2a4", false); kuipstoel(-6.5, 2.4, 0.5, "#2a2c2e"); stapelstoel(-3.2, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-4.4, 2.2, "#26282a");
   // de picknicktafel op het gras bij de middelste steiger
   // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
@@ -268,7 +272,7 @@ export function bouwDomein(W, scene) {
     band(-3.4, y - 0.25, 2.4, 0, g); band(0.4, y - 0.25, 2.4, 0, g);
     for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) kuipstoel(...P(lx, lz), r, "#8e9a9b", y);
     band(-0.6, y + 0.11, 0.3, 0, g).rotation.x = Math.PI / 2; parasol(...[SM.x - 0.6, SM.z0 + 0.3], "#c8c2b4", false, y);
-    emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, y, SM.z0 + 1.1, "#5a5f63"); doos(-1.7, y + 0.15, 1.15, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), g); doos(-2.6, y + 0.12, 1.3, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), g);
+    emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, y, SM.z0 + 1.1, "#5a5f63"); { const k = new THREE.Group(); zet(k, -1.7, y, 1.15, g); doos(0, 0.15, 0, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), k); reg(k, "krukje"); const a = new THREE.Group(); zet(a, -2.6, y, 1.3, g); a.rotation.y = 0.2; doos(0, 0.12, 0, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), a); reg(a, "curver"); }
     prullenbak(SM.x - 4.0, y, SM.z0 + 0.2);
     for (const [lx, r] of [[3.9, 0.2], [-3.9, -0.15], [-4.15, 0.25]]) hengelsteun(SM.x + lx, y, SM.z0 + 2.1, r);
     // trapje aan de linkerkant van het schuine deel
@@ -290,6 +294,7 @@ export function bouwDomein(W, scene) {
   { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
     for (let x = -34; x <= 36; x += 3.0) boom(x + Math.sin(x) * 0.6, -27 + Math.cos(x) * 1.2, 21 + ruis(x, 1) * 5, "populier");
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
+    for (const [x, z, h] of heesters) boom(x, z, h, "struik");
     for (const [a, b] of [[-38, -25.5], [-16.5, -6.5], [3, 12.5], [21, 34]]) for (let x = a; x < b; x += 1.6 + ruis(x, 3) * 1.4) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, 2.2 + ruis(x, 9) * 2.4, "struik"); }
     for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-17, 4, 13, "esdoorn"], [-24, 9, 15, "esdoorn"], [-30, 3, 15, "esdoorn"], [-27, 16, 10, "wilg"], [-17, 13, 9, "wilg"], [-35, 12, 14, "esdoorn"], [-22, -8, 13, "esdoorn"], [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [24, -18, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
@@ -302,7 +307,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { groep: D, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { groep: D, meubels, hengelsteunen, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 

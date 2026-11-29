@@ -506,5 +506,70 @@
   "naam": "Muziek uit de JBL: reggae",
   "bron": "“Reggae Loop.wav” van BaDoink — Freesound #531863",
   "licentie": "CC0"
+ },
+ "meubels/kunststofstoel.glb": {
+  "naam": "Kunststof tuinstoel",
+  "bron": "“Plastic Monobloc Chair 01” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "meubels/klapstoel.glb": {
+  "naam": "Klapstoel",
+  "bron": "“Folding Chair (Downloadable)” van divisnaveen — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/adirondack.glb": {
+  "naam": "Adirondack-stoel",
+  "bron": "“Adirondack Chair” van MoralesRandy — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/rotanstoel.glb": {
+  "naam": "Rotan stoel",
+  "bron": "“Rattan Dining Chair” van fqrhmn — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/tafeltje.glb": {
+  "naam": "Kunststof tafeltje",
+  "bron": "“Low-Poly Plastic Stool / Small Outdoor Table” van lucas.n.cerone — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/parasol.glb": {
+  "naam": "Parasol (dichtgevouwen in tools/meubels/maak.py)",
+  "bron": "“White outdoor Umbrella” van Ngo.Phuoc.Truong — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/prullenbak.glb": {
+  "naam": "Prullenbak",
+  "bron": "“Black Trash Can” van Jerovdl — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/krukje.glb": {
+  "naam": "Klapkrukje",
+  "bron": "“Folding Wooden Stool” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "meubels/plant-groot.glb": {
+  "naam": "Potplant (groot)",
+  "bron": "“Potted Plant 01” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "meubels/plant-pot.glb": {
+  "naam": "Potplant",
+  "bron": "“Potted Plant 02” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "meubels/ligbed.glb": {
+  "naam": "Ligbed",
+  "bron": "“Sun lounger 3D” van rodestrela — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/emmer.glb": {
+  "naam": "Emmer",
+  "bron": "“CC0 - Bucket 3” van plaggy — Sketchfab",
+  "licentie": "CC0"
+ },
+ "meubels/band.glb": {
+  "naam": "Autoband (stootrand aan de steiger)",
+  "bron": "“Old Tyre” — Poly Haven",
+  "licentie": "CC0"
  }
 }

@@ -6,6 +6,8 @@ import { maakLeven } from "./leven.js";
 import { laadKarate } from "./karate.js";
 import { maakVechten } from "./vechten.js";
 import { laadSpullen } from "./spullen.js";
+import { plaatsMeubels } from "./meubels.js";
+import { maakFysica } from "./fysica.js";
 import { laadMensen, maakMens, zetBril, zetHoed, zetGoPro } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
@@ -137,6 +139,11 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
   W.autos = { rav4: await zet("rav4.glb", 4, -19.5, 0, { re: /Silver_Sky/, kleur: "#0e0f11" }), vito: await zet("vito.glb", 0.6, -19.5, Math.PI) }; }
 // de kippen lopen over het gras tussen het huis en de oever, en soms over de steigers
 await Kippen.laad();
+await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potten, banden (src/meubels.js)
+W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
+// de lange hengels op de hengelsteunen van de middelste steiger: de kolf op het dek, de hengel over de steun, de molen eronder
+for (const st of dom.hengelsteunen) { st.updateMatrixWorld(true); const steun = st.localToWorld(V(0, 1.22, 0)), voor = st.localToWorld(V(0, 1.22, 1)).sub(steun).normalize();
+  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.opSteiger(kolf.x, kolf.z) ?? W.hoogte(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; }
 const kippen = new Kippen(scene, {
   grond: (x, z) => W.opSteiger(x, z) ?? W.hoogte(x, z),
   mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })(),
@@ -162,7 +169,7 @@ const kippen = new Kippen(scene, {
     for (const w of Object.values(C)) { if (w === peppie || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && Math.hypot(van.x - p.x, van.z - p.z) < 0.55)) return true; }
     return false; }; }
 for (const w of Object.values(C)) w.grondY = () => W.opSteiger(w.g.position.x, w.g.position.z) ?? W.hoogte(w.g.position.x, w.g.position.z);
-W.vecht = maakVechten({ kippen, geluid, speler: () => ({ w: peppie, loop }), anderen: () => rest, terug: (w) => w.terug?.(),
+W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), speler: () => ({ w: peppie, loop }), anderen: () => rest, terug: (w) => w.terug?.(),
   // jij krijgt een klap: even wankelen, een stukje achteruit
   geraakt: (zwaar, w) => { loop.wankel = zwaar ? 0.9 : 0.5; peppie.m.zet(zwaar ? "schrik" : "klapHoofd", 1.2, 0); geluid.speel("oef", { gain: 0.7 });
     const n = loop.pos.clone().add(V(loop.pos.x - w.g.position.x, 0, loop.pos.z - w.g.position.z).normalize().multiplyScalar(zwaar ? 0.6 : 0.3));
@@ -293,7 +300,7 @@ const spetter = (p, n = 24, k = 1) => { for (let i = 0; i < n; i++) fx.deeltje(p
 
 // ---------- missie 1: vissen vanaf de kant ----------
 const kant = { fase: "loop", t: 0, wacht: 0, doel: V(0, 0, 0), vis: null, n: 0 };
-function beginKant() { Object.assign(kant, { fase: "loop", n: 0 }); if (!spel.opties?.hier) loop.pos.copy(W.steiger.midden); loop.yaw = huis.yaw; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; hud.missie.textContent = "Vang drie vissen vanaf de oever of de steiger"; }
+function beginKant() { Object.assign(kant, { fase: "loop", n: 0 }); if (!spel.opties?.hier) loop.pos.copy(W.steiger.midden); loop.yaw = huis.yaw; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; }
 function stapKant(dt) {
   const k = kant; k.t += dt; let top;
   if (k.fase === "loop") {
@@ -351,7 +358,7 @@ let spelerNaam = "paul"; const strepen = () => spelerNaam === "wim"; // Wim heef
 const aasgedrag = new Aasgedrag(); let drilB = null; // de dril vanuit de bellyboat (src/meerval.js)
 function beginBelly() {
   const vb_ = spel.opties?.boot; belly.pos.copy(W.steiger.eind).addScaledVector(u, 32); belly.yaw = huis.yaw; if (vb_) { belly.pos.set(vb_.b.position.x, 0, vb_.b.position.z); belly.yaw = vb_.b.rotation.y; vb_.b.visible = false; } belly.sonar = 0; belly.aas = 1; belly.vis = null; belly.v = 0; belly.w = 0; drilB = null; cam.yaw = huis.yaw + Math.PI; cam.afstand = 6.5; cam.pitch = 0.3; zetWeergave("hoog");
-  hud.missie.textContent = strepen() ? "Wim heeft alleen zijn strepenkijker: vaar over de vis heen, laat het aas zakken en sla aan als hij pakt" : "Zoek met de transducer (veeg over het scherm) een grote meerval, vaar erboven, laat het aas zakken tot voor zijn kop en sla aan als hij pakt"; hud.tel.textContent = "";
+  hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; hud.tel.textContent = "";
 }
 /** De hengel in de bellyboat: de kolf tegen je buik onder je onderarm, de hengel vooruit over de punt; op = opgeheven (0..1),
  *  duik = de top het water in. De reelhand op de reel (Wim links), de andere hand ervoor op de voorgreep. Geeft de top. */
@@ -485,7 +492,7 @@ function beginDrone() {
     w.g.position.copy(p); w.g.rotation.set(0, huis.yaw + Math.PI + (i ? 0.25 : -0.25), 0); w.m.zet("staan", 1, null); return { w, basis: p.clone(), fase: Math.random() * 6, val: 0, drink: 3 + Math.random() * 6, slok: 0, blik: w.blik ??= maakBlik(), wandel: V(0, 0, 0) }; });
   piloot.heeft = piloot.lijst[Math.random() < 0.5 ? 0 : 1]; piloot.valT = tussen(18, 35); piloot.hikT = tussen(4, 9); ab.visible = true;
   dr.pos.copy(W.tuin).setY(W.hoogte(W.tuin.x, W.tuin.z) + 1.3); dr.yaw = huis.yaw + Math.PI; dr.v.set(0, 0, 0); Object.assign(dr, { glas: "hangt", accu: 110, over: 3, schok: 0 }); cam.pitch = 0.18; legCocks(false);
-  hud.missie.textContent = "Paul en Bob vliegen (stomdronken). Vlieg door het torenraam en laat het glas water op Dave vallen"; }
+  hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; }
 /** Botst een bol (in de wereld) tegen het huis, de grond of een ander huis? */
 function droneBotst(p, r = 0.28) { if (p.y < Math.max(0, W.hoogte(p.x, p.z)) + r) return true; const l = huis.naarBinnen(p); for (const [x0, y0, z0, x1, y1, z1] of W.dozen) if (l.x > x0 - r && l.x < x1 + r && l.y > y0 - r && l.y < y1 + r && l.z > z0 - r && l.z < z1 + r) return true;
   if (Math.abs(l.x) > huis.BX / 2 + 1 || Math.abs(l.z) > huis.BZ / 2 + 1) { if (p.y < 9 && W.inHuis(p.x, p.z, r)) return true; } return false; }
@@ -553,7 +560,7 @@ const rat = { lijst: [], n: 0, tijd: 0, zwaai: 0, gevangen: [] };
 function nieuweRat(r = {}) { const kant_ = Math.random() < 0.5 ? 1 : -1; Object.assign(r, { langs: -kant_ * tussen(22, 40), uit: tussen(0.6, 6), v: kant_ * tussen(0.7, 1.5), duik: 0, f: Math.random() * 6 }); r.m ??= maakRat(); r.m.visible = true; return r; }
 function beginRat() { for (const r of rat.lijst) r.m.visible = false; for (const g of rat.gevangen) scene.remove(g); rat.gevangen = []; rat.lijst = [0, 1, 2, 3, 4].map((i) => nieuweRat(rat.lijst[i] ?? {})); Object.assign(rat, { n: 0, tijd: 120, zwaai: 0 });
   loop.pos.copy(W.steiger.midden); loop.yaw = huis.yaw; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5.5; cam.pitch = 0.4; kooi.visible = true; kooi.position.copy(W.steiger.begin).addScaledVector(u, 1.2).setY(W.steiger.dek); kooi.rotation.y = huis.yaw;
-  hud.missie.textContent = "Schep vijf beverratten vanaf de steiger. Loop rustig, anders duiken ze onder."; }
+  hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; }
 function stapRat(dt) {
   stapLopen(dt, 3); peppie.m.zet(loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); rat.tijd -= dt; rat.zwaai = Math.max(0, rat.zwaai - dt * 2.4);
   const f = voor(loop.yaw), hand = peppie.m.plek("DEF-handR"), zw = Math.sin(rat.zwaai * Math.PI); net.visible = true; net.position.copy(hand); net.rotation.set(0.25 + zw * 0.55, loop.yaw, 0, "YXZ");
@@ -588,11 +595,16 @@ function stapVrij(dt) {
   else if (W.vecht.stapSpeler(dt)) { loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { stapLopen(dt, ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }
   peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false;
+  if (W.fys.vast) { const d = W.fys.vast, c = d.g.localToWorld(V(0, d.half.y, 0)), r = V(-Math.cos(loop.yaw), 0, Math.sin(loop.yaw)), w = d.half.x + 0.03;   // je draagt iets: een hand aan elke kant
+    peppie.object?.updateMatrixWorld?.(true); peppie.m.arm("L", c.clone().addScaledVector(r, -w), V(0, -1, 0).addScaledVector(r, -0.6)); peppie.m.arm("R", c.clone().addScaledVector(r, w), V(0, -1, 0).addScaledVector(r, 0.6)); }
   // wat is er in de buurt?
   const eb = eigenBoot(), bijBoot = eb && Math.hypot(eb.b.position.x - loop.pos.x, eb.b.position.z - loop.pos.z) < 3.2, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
   const maat = bijBoot ? null : W.leven.dichtste(rest, loop.pos);   // naast een van de anderen: proosten
   const sp = bijBoot ? { A: null, B: null } : W.spullen.acties(loop.pos, () => peppie.m.object.getObjectByName("DEF-handR"));   // Pauls spullen: schep, halibut, muziek
-  const A = bijBoot ? null : sp.A ?? (maat ? { tekst: "Proost", doe: () => W.leven.proost(maat) } : null), B = sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null);
+  // losse spullen: oppakken, neerzetten (A) en gooien (B)
+  const inHand = W.fys.vast, ding = !inHand && !bijBoot && !sp.voeren ? W.fys.dichtste(loop.pos, loop.yaw) : null;
+  const A = bijBoot ? null : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => W.leven.proost(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
+  const B = inHand ? { tekst: "Gooien", doe: () => { W.fys.laatLos(true, loop.yaw); peppie.m.zet("gooien", 1.4, 0); loop.wankel = 0.5; } } : sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null);
   knoppen({ A: bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });
   if (bijBoot && invoer.Atik) { start("belly", { boot: eb }); return; }
   if (A && invoer.Atik) { A.doe(); if (A.tekst === "Voeren") { peppie.m.zet("gooien", 1.3, 0); loop.wankel = 1.0; } }
@@ -633,7 +645,7 @@ function lus() {
   // achtergrondgeluid: de rivier met vogels, wind in de bomen, en het kabbelen van het water als je bij de oever bent
   if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); geluid.zet("rivier-vogels", 0.32); geluid.zet("wind-bomen", 0.16); geluid.zet("kabbelen", Math.max(0, 0.4 - oever / 30)); }
   for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015; }
-  for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
+  W.fys.stap(dt, { pos: peppie.g.position, yaw: loop.yaw }); for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
   for (const w of rest) { w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
   kippen.stap(dt, spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null);
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
