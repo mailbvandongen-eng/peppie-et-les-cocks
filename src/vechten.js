@@ -1,0 +1,110 @@
+// Slaan, schoppen en vechten (zoals in Fatbike Sniper): jij haalt uit met je vuisten (twee snelle en een zware) of schopt
+// (karatetrappen uit motion capture, src/karate.js). Kippen vliegen de lucht in. Sla je een van de anderen, dan vecht hij
+// terug: hij komt op je af en haalt om de beurt uit. Wie neergaat, staat weer op; daarna is het goed en loopt hij terug
+// naar zijn plek. Niemand raakt gewond. Geluiden: echte opnames (Freesound, CC0).
+import * as THREE from "three";
+import { TECHNIEK } from "./karate.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const tussen = (a, b) => a + Math.random() * (b - a);
+const hoekNaar = (van, naar) => Math.atan2(naar.x - van.x, naar.z - van.z);
+const verschil = (a, b) => { const d = a - b; return Math.atan2(Math.sin(d), Math.cos(d)); };
+
+// je vuisten: beweging, duur, moment van raken, tempo (uit Fatbike Sniper)
+const SLAGEN = [["jab", 0.4, 0.2, 1.7], ["stomp", 0.46, 0.22, 1.75], ["stomp", 0.8, 0.36, 1.05]];
+// je trappen: een voortrap, een rondtrap en een hoge rondtrap (de laatste is zwaar)
+const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
+
+/**
+ * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
+ *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
+ */
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt }) {
+  const actie = { t: 0, duur: 0, raakOp: 0, geraakt: true, soort: null, combo: 0, comboT: 0, zwaar: false, straks: null };
+
+  /** Haal uit: soort = "sla" of "schop". Tik je door, dan volgt de volgende meteen. */
+  function haalUit(soort) {
+    const { w, loop } = speler();
+    if (actie.t > 0) { actie.straks = soort; return; }
+    let beweging, duur, raak, tempo, zwaar;
+    const nr = actie.comboT > 0 && actie.soort === soort ? (actie.combo + 1) % 3 : 0;
+    if (soort === "sla") { [beweging, duur, raak, tempo] = SLAGEN[nr]; zwaar = nr === 2; }
+    else { const naam = TRAPPEN[nr], t = TECHNIEK[naam]; tempo = 1.3; beweging = `k_${naam}`; duur = (t?.duur ?? 0.9) / tempo; raak = (t?.raak ?? 0.4) / tempo; zwaar = nr === 2; }
+    Object.assign(actie, { t: duur, duur, raakOp: duur - raak, geraakt: false, soort, combo: nr, zwaar, straks: null });
+    // draai vanzelf naar wie of wat het dichtst voor je staat (een maat of een kip), en doe een stapje in
+    const doel = dichtste(loop.pos, loop.yaw, 2.4);
+    if (doel) { loop.yaw = hoekNaar(loop.pos, doel.p); if (doel.d > 1.0) { const d = doel.p.clone().sub(loop.pos).setY(0).normalize(); loop.pos.addScaledVector(d, Math.min(0.5, doel.d - 0.9)); } }
+    w.m.zet(beweging, tempo, 0);
+    geluid.speel("zwiep", { gain: zwaar ? 0.9 : 0.55, rate: tussen(0.9, 1.15) });
+  }
+  /** Wat staat er het dichtst voor je: een maat of een kip. */
+  function dichtste(p, yaw, r) {
+    let best = null; const f = V(Math.sin(yaw), 0, Math.cos(yaw));
+    const kijk = (q, wie) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d > r || d < 1e-3) return; const maat = d - ((dx * f.x + dz * f.z) / d) * 0.8; if (!best || maat < best.maat) best = { p: q.clone(), d, maat, wie }; };
+    for (const w of anderen()) if (w.g.visible) kijk(w.g.position, w);
+    for (const k of kippen.lijst) if (!k.vlucht) kijk(k.g.position, k);
+    return best;
+  }
+  /** Het moment van raken: wie er voor je staat, krijgt hem. */
+  function raak() {
+    const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop";
+    const n = kippen.trap(loop.pos, f, trap ? 1.4 : 1.0, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
+    if (n) geluid.speel(trap ? "trap" : "klap", { gain: 0.5 });
+    for (const w of anderen()) {
+      if (!w.g.visible) continue; const d = w.g.position.clone().sub(loop.pos).setY(0), l = d.length();
+      if (l > (trap ? 1.45 : 1.15) || l < 1e-3 || d.dot(f) / l < 0.35) continue;
+      krijgt(w, loop.pos, actie.zwaar || (trap && actie.combo > 0)); geluid.speel(trap ? "trap" : "klap", { gain: 0.9, rate: tussen(0.9, 1.1) }); break;
+    }
+  }
+  /** Een maat wordt geraakt: hij schrikt, en vecht terug. Na een paar klappen (of één zware) gaat hij neer. */
+  function krijgt(w, van, zwaar) {
+    const v = (w.vecht ??= { fase: "boos", t: 0, hp: 5, aanvalT: tussen(0.4, 0.9), stil: 0 });
+    if (v.fase === "neer" || v.fase === "op") return;
+    if (w.zit) { w.zit = false; w.houding = null; w.g.position.y = w.grondY?.() ?? w.g.position.y; }   // van de bank af
+    v.hp -= zwaar ? 2 : 1; v.stil = 0; v.slag = 0;
+    const weg = w.g.position.clone().sub(van).setY(0).normalize();
+    w.g.rotation.y = hoekNaar(w.g.position, van);
+    if (v.hp <= 0) { v.fase = "neer"; v.t = 0; w.m.zet("klap", 1, 0); v.duw = weg.multiplyScalar(2.2); geluid.speel("oef", { gain: 0.8, rate: tussen(0.8, 0.95) }); }
+    else { v.fase = "geraakt"; v.t = 0; w.m.zet(zwaar ? "schrik" : "klapHoofd", 1.2, 0); v.duw = weg.multiplyScalar(zwaar ? 1.6 : 0.9); if (Math.random() < 0.6) geluid.speel("oef", { gain: 0.6, rate: tussen(0.95, 1.2) }); }
+  }
+
+  return {
+    /** Is er net een actie bezig (dan geen loopbeweging zetten). */
+    get bezig() { return actie.t > 0; },
+    sla: () => haalUit("sla"),
+    schop: () => haalUit("schop"),
+    /** Jouw kant, elke frame. */
+    stapSpeler(dt) {
+      actie.comboT = Math.max(0, actie.comboT - dt);
+      if (actie.t <= 0) return false;
+      actie.t -= dt;
+      if (!actie.geraakt && actie.t <= actie.raakOp) { actie.geraakt = true; raak(); }
+      if (actie.t <= 0) { actie.comboT = 0.6; if (actie.straks) { const s = actie.straks; actie.straks = null; haalUit(s); return true; } return false; }
+      return true;
+    },
+    /** De kant van een maat, elke frame na mixer.update. Geeft true als hij aan het vechten is (dan geen gewoon leven). */
+    stapMaat(w, dt) {
+      const v = w.vecht; if (!v) return false;
+      const { loop } = speler(), sp = loop.pos; v.t += dt;
+      if (v.duw) { w.g.position.addScaledVector(v.duw, dt); v.duw.multiplyScalar(Math.max(0, 1 - dt * 5)); if (v.duw.lengthSq() < 0.01) v.duw = null; }
+      w.g.position.y = w.grondY?.() ?? w.g.position.y;
+      const afst = Math.hypot(sp.x - w.g.position.x, sp.z - w.g.position.z);
+      if (v.fase === "geraakt") { if (v.t > 0.55) { v.fase = "boos"; v.t = 0; } return true; }
+      if (v.fase === "neer") { if (v.t > 1.6) { v.fase = "op"; v.t = 0; w.m.zet("opstaan", 1.1, 0); } return true; }
+      if (v.fase === "op") { if (v.t > 2.2) { v.fase = "klaar"; v.t = 0; w.m.zet("staan"); } return true; }
+      if (v.fase === "klaar") { if (v.t > 0.8) { w.vecht = null; terug(w); } return true; }   // het is weer goed
+      // boos: op je af en om de beurt uithalen; loop je weg (of laat je hem lang met rust), dan is het over
+      v.stil += dt;
+      if (afst > 9 || v.stil > 14) { v.fase = "klaar"; v.t = 0; return true; }
+      const naar = hoekNaar(w.g.position, sp); w.g.rotation.y += verschil(naar, w.g.rotation.y) * Math.min(1, dt * 6);
+      if (v.slag > 0) {
+        v.slag -= dt;
+        if (!v.raakte && v.slag <= v.raakOp) { v.raakte = true; if (afst < 1.25) { geraakt(v.zwaar, w); geluid.speel("klap", { gain: 0.8, rate: tussen(0.85, 1) }); } }
+        return true;
+      }
+      if (afst > 1.0) { const d = V(sp.x - w.g.position.x, 0, sp.z - w.g.position.z).normalize(); w.g.position.addScaledVector(d, Math.min(afst - 0.95, dt * (afst > 3 ? 3.2 : 1.6))); w.m.zet(afst > 3 ? "rennen" : "lopen"); }
+      else { w.m.zet("vechtklaar"); if ((v.aanvalT -= dt) <= 0) { const [b, duur, rk, tempo] = SLAGEN[Math.random() < 0.6 ? 0 : 1]; v.zwaar = Math.random() < 0.2; v.slag = duur / (tempo * 0.8); v.raakOp = v.slag - rk / (tempo * 0.8); v.raakte = false; v.aanvalT = tussen(1.1, 2.0); w.m.zet(b, tempo * 0.8, 0); geluid.speel("zwiep", { gain: 0.5 }); } }
+      return true;
+    },
+  };
+}

@@ -64,12 +64,24 @@ export class Kippen {
   }
   /** Laat er nu een verrassing verschijnen (bij x, z). */
   verras(x, z) { const vr = this.verrassing; vr.g.position.set(x, this.grond(x, z), z); vr.g.rotation.set(0, Math.random() * 6, 0); vr.g.visible = vr.aan = true; vr.duur = tussen(25, 40); for (const k of this.lijst) { k.doel = { x: x + tussen(-0.5, 0.5), z: z + tussen(-0.5, 0.5) }; k.wacht = 0; k.ren = 1; } this.geluid?.("kakel"); }
+  /** Een trap of klap vanaf p in richting r (eenheidsvector, xz): elke kip binnen bereik vliegt de lucht in. Geeft het aantal. */
+  trap(p, r, bereik = 1.2, kracht = 1) { let n = 0;
+    for (const k of this.lijst) { if (k.vlucht) continue; const dx = k.g.position.x - p.x, dz = k.g.position.z - p.z, d = Math.hypot(dx, dz); if (d > bereik || d < 1e-3 || (dx * r.x + dz * r.z) / d < 0.2) continue;
+      k.vlucht = { v: V(r.x * tussen(3, 5) * kracht + (dx / d) * 0.6, tussen(5, 7.5) * kracht, r.z * tussen(3, 5) * kracht + (dz / d) * 0.6), spin: tussen(-12, 12), t: 0 };
+      k.ren = 1; k.fladder = 3; k.wacht = 0; n++; }
+    if (n) this.geluid?.("kakel"); return n; }
   /** dt; speler = { x, z, v } (v = loopsnelheid) of null. */
   stap(dt, speler) {
     this.t += dt; const vr = this.verrassing;
     if (!vr.aan && (vr.t -= dt) <= 0) { const p = this.plek(); this.verras(p.x, p.z); }
     if (vr.aan && (vr.duur -= dt) <= 0) { vr.aan = false; vr.g.visible = false; vr.t = tussen(70, 140); }
     for (const k of this.lijst) {
+      // de lucht in getrapt: een boog, fladderend en tollend; bij de landing rent hij weg
+      if (k.vlucht) { const f = k.vlucht, q = k.g.position; f.t += dt; f.v.y -= 9.8 * dt; q.addScaledVector(f.v, dt); k.g.rotation.y += f.spin * dt; k.g.rotation.x = Math.sin(f.t * 9) * 0.5;
+        const grond = this.mag(q.x, q.z) ? this.grond(q.x, q.z) : Math.max(this.grond(q.x, q.z), -0.6);
+        zetActie(k, "fladder", 1.6); k.mixer.update(dt);
+        if (q.y <= grond && f.v.y < 0) { q.y = grond; k.g.rotation.x = 0; k.vlucht = null; k.doel = this.mag(q.x, q.z) ? { x: q.x + f.v.x * 0.6, z: q.z + f.v.z * 0.6 } : this.plek(); if (!this.mag(q.x, q.z)) { const p2 = this.plek(); q.set(p2.x, this.grond(p2.x, p2.z), p2.z); } k.ren = 1; k.wacht = 0; this.geluid?.("kakel"); }
+        continue; }
       const p = k.g.position; let dx = k.doel.x - p.x, dz = k.doel.z - p.z, l = Math.hypot(dx, dz);
       // wegrennen voor de speler als die snel dichtbij komt
       if (speler) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3.2 : 1.1) && sl > 0.01) { k.doel = { x: p.x + (sx / sl) * 3, z: p.z + (sz / sl) * 3 }; k.ren = 1; k.fladder = speler.v > 2.5 ? 0.6 : 0; k.wacht = 0; dx = k.doel.x - p.x; dz = k.doel.z - p.z; l = Math.hypot(dx, dz); if (k.fladder && Math.random() < 0.3) this.geluid?.("kakel"); } }

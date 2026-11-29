@@ -44,6 +44,7 @@ Bediening: links op het scherm slepen = sturen, rechts slepen = rondkijken, knop
 - Meervalboei: MADCAT Inflatable Tubeless (DAM), zelf gebouwd in Blender naar de productfoto (`tools/boei/`); opdruk uit de productfoto.
 - Teckels: vijf kleuren (zwart tot lichtbruin met vlekken) van “Dashshund Dog” (spooneystone, Sketchfab, CC BY 4.0), met eigen vachtkleuren (`tools/teckel/`).
 - Kippen: “ANIMAL & FOOD | Chicken Model (CS2)” (kill6lucius, Sketchfab, CC BY 4.0), met eigen kleuren per kip.
+- Vechten: stoten en trappen uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper, `src/karate.js`, `assets/karate/clips.json`): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). Geluiden via Freesound (CC0): “PUNCH-BOXING-02” (newagesoup), “Swing Woosh” (Jofae), “Oof (original)” (unfa), “body_hit.wav” (insanity54).
 - Drone: “DJI 3 mini Pro” (wishmaster88, Sketchfab, CC BY 4.0), vereenvoudigd; staat in het spel voor Pauls DJI Mini 2.
 - Vissen via Sketchfab (CC BY 4.0): “Wels catfish” (faerbogdan99), “Bream (Abramis Brama)” en “Zander (Sander lucioperca)” (Nullifiedit), “Common Roach” (robert.meier.art); verkleind.
 - Lucht en texturen van Poly Haven (CC0): HDRI *Kloofendal 48d Partly Cloudy (Pure Sky)*, texturen *sparse_grass*, *river_small_rocks*, *brown_mud_rocks_01*.

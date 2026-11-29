@@ -471,5 +471,30 @@
   "naam": "MADCAT Inflatable Tubeless meerval-boei (DAM), opblaasbare pvc-boei 33 x 31 cm, groen/zwart met D-ringen boven en onder",
   "bron": "Zelf gebouwd in Blender (tools/boei/boei.py) naar de productfoto en maten van visdeal.nl/t/dobbers/madcat-inflatable-tubeless-meerval-boei; opdruk MADCAT/DAM uit de productfoto gesneden (tools/boei/textuur.py)",
   "licentie": "Eigen werk; merkopdruk MADCAT/DAM uit productfoto"
+ },
+ "geluid/klap.mp3": {
+  "naam": "Klap (vuist)",
+  "bron": "“PUNCH-BOXING-02” van newagesoup — Freesound #348243",
+  "licentie": "CC0"
+ },
+ "geluid/zwiep.mp3": {
+  "naam": "Zwiep (uithalen)",
+  "bron": "“Swing Woosh” van Jofae — Freesound #389590",
+  "licentie": "CC0"
+ },
+ "geluid/oef.mp3": {
+  "naam": "Oef",
+  "bron": "“Oof (original)” van unfa — Freesound #719053",
+  "licentie": "CC0"
+ },
+ "geluid/trap.mp3": {
+  "naam": "Trap tegen het lijf",
+  "bron": "“body_hit.wav” van insanity54 — Freesound #276600",
+  "licentie": "CC0"
+ },
+ "karate/clips.json": {
+  "naam": "Karate-bewegingen (stoten en trappen)",
+  "bron": "Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0)",
+  "licentie": "CC0 + CC BY 3.0"
  }
 }
