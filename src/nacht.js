@@ -10,7 +10,7 @@ export function maakNacht({ scene, renderer, zon, hemel, dom, mensen, speler }) 
   const dag = { hemel: hemel.intensity, hemelKleur: hemel.color.clone(), grondKleur: hemel.groundColor.clone(), zon: zon.intensity, zonKleur: zon.color.clone(), env: scene.environmentIntensity ?? 1, bg: scene.backgroundIntensity ?? 1, mist: scene.fog.color.clone(), exp: renderer.toneMappingExposure };
   const nacht = { hemel: 0.12, hemelKleur: new THREE.Color("#5a6f9c"), grondKleur: new THREE.Color("#1a1d24"), zon: 0.35, zonKleur: new THREE.Color("#9fb4e8"), env: 0.06, bg: 0.035, mist: new THREE.Color("#0b0f18"), exp: 1.2 };
   // de groene lamp op de middelste steiger (tussen de stoelen, zoals op de foto)
-  const SM = dom.steigers.find((s) => s.naam === "midden"), lampPlek = dom.groep.localToWorld(V(SM.x - 0.25, SM.dek + 0.32, SM.z0 + 1.15));
+  const SM = dom.steigers.find((s) => s.naam === "midden"), lampPlek = dom.groep.localToWorld(V(SM.x - 0.25, SM.dek + 0.22 + 0.32, SM.z0 + 1.15));
   const lamp = new THREE.PointLight("#7dff6a", 0, 9, 1.6); lamp.position.copy(lampPlek); scene.add(lamp);
   const lampBol = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.24, 24), new THREE.MeshStandardMaterial({ color: "#3fbf3a", emissive: "#5cff4a", emissiveIntensity: 0, roughness: 0.4, transparent: true, opacity: 0.92 }));
   lampBol.position.copy(lampPlek).add(V(0, -0.2, 0)); lampBol.visible = false; scene.add(lampBol);

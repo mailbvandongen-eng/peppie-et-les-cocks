@@ -56,7 +56,7 @@ export function bouwDomein(W, scene) {
   const fijnH = (x, z) => { const [lx, lz] = naarLokaal(x, z), b = basisH(x, z);
     const rand = Math.min(lx - VK.x0, VK.x1 - lx, lz - VK.z0, VK.z1 - lz); if (rand <= 0) return b;
     const s = W.oever(x, z); if (s > 0) return b; // in het water: de rivierbodem blijft zoals hij is
-    const gras = 0.05 + 1.5 * zacht(0, 3.2, -s) + 0.3 * zacht(4, 40, -s)   /* een wal van ± 1,6 m met het huis erboven (foto vanaf het water) */ + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = zacht(0, 8, rand);
+    const gras = 0.05 + 0.95 * zacht(0, 2.2, -s) + 0.25 * zacht(4, 40, -s) + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = zacht(0, 8, rand);
     return b * (1 - w) + gras * w; };
   W.hoogte = (x, z) => fijnH(x, z);
   const gy = (x, z) => { const p = wereld(x, 0, z); return W.hoogte(p.x, p.z); };
@@ -257,7 +257,7 @@ export function bouwDomein(W, scene) {
   const steigers = [];
   /** Een steiger: dekstukken [cx, cz, bx, bz, draai] (lokaal), banden aan de waterkant, palen, en een stenen trap het talud op. */
   function steiger(naam, x, delen, { hout, trap = null }) { const z0 = oeverZ(x), g = new THREE.Group(); zet(g, x, 0, z0); const stukken = [];
-    for (const [cx, cz, bx, bz, r = 0] of delen) { const s = new THREE.Group(); s.position.set(cx, 0, cz); s.rotation.y = r; g.add(s);
+    for (const [cx, cz, bx, bz, r = 0, hoger = 0] of delen) { const s = new THREE.Group(); s.position.set(cx, hoger, cz); s.rotation.y = r; s.userData.dek = DEK + hoger; g.add(s);
       doos(0, DEK, 0, bx, 0.07, bz, hout, s).receiveShadow = true; doos(0, DEK - 0.12, bz / 2 - 0.04, bx, 0.18, 0.08, hout, s); doos(-bx / 2 + 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s); doos(bx / 2 - 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s);
       for (let i = 0; i <= Math.ceil(bx / 2); i++) for (const k of [-1, 1]) cil(-bx / 2 + 0.1 + i * ((bx - 0.2) / Math.ceil(bx / 2)), DEK - 1.3, k * (bz / 2 - 0.1), 0.08, 0.08, 2.6, mat("paal", { color: "#3e3226" }), 8, s);
       stukken.push(s); }
@@ -266,31 +266,32 @@ export function bouwDomein(W, scene) {
     g.updateMatrixWorld(true); const inv = stukken.map((s) => ({ s, b: s.children[0].geometry.parameters }));
     const st_ = { naam, x, z0, groep: g, dek: DEK, stukken,
       /** Lokaal punt (in domein-assen) op dit dek? */
-      op(px, pz) { for (const { s, b } of inv) { const l = s.worldToLocal(wereld(px, 0, pz)); if (Math.abs(l.x) < b.width / 2 + 0.05 && Math.abs(l.z) < b.depth / 2 + 0.05) return true; } return false; },
+      /** De hoogte van het dek op dit punt (een steiger kan een verhoogd stuk hebben), of null. Bij twee stukken: het hoogste. */
+      op(px, pz) { let h = null; for (const { s, b } of inv) { const l = s.worldToLocal(wereld(px, s.userData.dek, pz)); if (Math.abs(l.x) < b.width / 2 + 0.05 && Math.abs(l.z) < b.depth / 2 + 0.05) h = Math.max(h ?? -Infinity, s.userData.dek); } return h; },
       punt(lx, lz) { return V(x + lx, DEK, z0 + lz); } };
     steigers.push(st_); return st_; }
 
   // de linker steiger, bij de toren: laag en lang langs de oever, stenen trap omhoog, zwarte stoeltjes, rode parasol, de groene boot ligt ervoor
   const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6) });
-  const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 5] });
+  const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4] });
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
     stapelstoel(SL.x - 2.6, SL.z0 + 0.6, 0.3, "#26282a", y); stapelstoel(SL.x - 1.5, SL.z0 + 0.6, -0.2, "#26282a", y); tafeltje(SL.x - 2.05, SL.z0 + 0.15, "#26282a", y, 0.5); parasol(SL.x + 1.4, SL.z0 + 0.6, "#e0573a", false, y);
     // RVS-trapje aan het westeinde
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.4 + k * 0.22, y + 0.05, 1.3, g); cil(3.4 + k * 0.22, y - 0.6, 1.62, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de middelste steiger: twee delen in een hoek, trapje links, drie grijze kuipstoelen, band met parasolvoet, emmers, prullenbak, hengels
-  const SM = steiger("midden", -1.7, [[0, 0.95, 8.6, 2.9]], { hout: houtM, trap: [-1.2, 5] }); // één recht dek, een paar planken breder (Bobs foto 28-11)
-  { const y = DEK, g = SM.groep, P = (lx, lz) => [SM.x + lx, SM.z0 + lz];
-    band(-3.4, y - 0.25, 2.4, 0, g); band(0.4, y - 0.25, 2.4, 0, g);
-    for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) kuipstoel(...P(lx, lz), r, "#8e9a9b", y);
-    band(-0.6, y + 0.11, 0.3, 0, g).rotation.x = Math.PI / 2; parasol(...[SM.x - 0.6, SM.z0 + 0.3], "#c8c2b4", false, y);
-    emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, y, SM.z0 + 1.1, "#5a5f63"); { const k = new THREE.Group(); zet(k, -1.7, y, 1.15, g); doos(0, 0.15, 0, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), k); reg(k, "krukje"); const a = new THREE.Group(); zet(a, -2.6, y, 1.3, g); a.rotation.y = 0.2; doos(0, 0.12, 0, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), a); reg(a, "curver"); }
-    prullenbak(SM.x - 4.0, y, SM.z0 + 0.2);
-    { const k = new THREE.Group(); zet(k, 0.6, y, 0.9, g); k.rotation.y = 0.3; doos(0, 0.14, 0, 0.4, 0.28, 0.27, mat("krat", { color: "#1f7a3a", roughness: 0.5 }), k); reg(k, "krat"); }   // een krat Heineken (Paul), om mee te sjouwen
-    for (const [lx, r] of [[3.9, 0.2], [-3.9, -0.15], [-4.15, 0.25]]) hengelsteun(SM.x + lx, y, SM.z0 + 2.1, r);
-    // trapje aan de linkerkant van het schuine deel
+  const SM = steiger("midden", -1.7, [[2.5, 0.95, 3.6, 2.9], [-1.8, 0.95, 5.0, 2.9, 0, 0.22]], { hout: houtM });   // laag deel met het trapje, en een verhoogd deel van 22 cm; geen trap (Bobs foto 29-11)
+  { const y = DEK, g = SM.groep, P = (lx, lz) => [SM.x + lx, SM.z0 + lz], yh = (lx) => (lx < 0.7 ? DEK + 0.22 : DEK);   // links van 0,7 m het verhoogde deel
+    band(-3.4, yh(-3.4) - 0.25, 2.4, 0, g); band(1.6, y - 0.25, 2.4, 0, g);
+    for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) kuipstoel(...P(lx, lz), r, "#8e9a9b", yh(lx));
+    band(-0.6, yh(-0.6) + 0.11, 0.3, 0, g).rotation.x = Math.PI / 2; parasol(...[SM.x - 0.6, SM.z0 + 0.3], "#c8c2b4", false, yh(-0.6));
+    emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, yh(-1.6), SM.z0 + 1.1, "#5a5f63"); { const k = new THREE.Group(); zet(k, -1.7, yh(-1.7), 1.15, g); doos(0, 0.15, 0, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), k); reg(k, "krukje"); const a = new THREE.Group(); zet(a, -2.6, yh(-2.6), 1.3, g); a.rotation.y = 0.2; doos(0, 0.12, 0, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), a); reg(a, "curver"); }
+    prullenbak(SM.x - 4.0, yh(-4.0), SM.z0 + 0.2);
+    { const k = new THREE.Group(); zet(k, 0.6, yh(0.6), 0.9, g); k.rotation.y = 0.3; doos(0, 0.14, 0, 0.4, 0.28, 0.27, mat("krat", { color: "#1f7a3a", roughness: 0.5 }), k); reg(k, "krat"); }   // een krat Heineken (Paul), om mee te sjouwen
+    for (const [lx, r] of [[3.9, 0.2], [-3.9, -0.15], [-4.15, 0.25]]) hengelsteun(SM.x + lx, yh(lx), SM.z0 + 2.1, r);
+    // het RVS-trapje aan het lage deel
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.6 + k * 0.22, y + 0.05, 2.25, g); cil(3.6 + k * 0.22, y - 0.6, 2.45, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de rechter steiger: donker hout onder hoge bomen, drie banden, oranje vlaggetjes, turquoise en witte stoelen
-  const SR = steiger("rechts", -21, [[0, 0.8, 7.8, 2.6]], { hout: houtR, trap: [0.0, 5] });
+  const SR = steiger("rechts", -21, [[0, 0.8, 7.8, 2.6]], { hout: houtR, trap: null });
   { const y = DEK, g = SR.groep; for (const lx of [-3.4, -0.2, 3.2]) band(lx, y - 0.22, 2.15, 0, g);
     adirondack(SR.x - 1.8, SR.z0 + 0.8, Math.PI * 0.95, "#45d1c6", y); adirondack(SR.x + 2.0, SR.z0 + 0.8, Math.PI * 1.05, "#45d1c6", y); biezenstoel(SR.x - 0.3, SR.z0 + 0.3, Math.PI, y); biezenstoel(SR.x + 0.9, SR.z0 + 0.2, Math.PI * 0.8, y); tafeltje(SR.x + 0.3, SR.z0 + 0.9, "#c9c9c9", y, 0.6);
     // de vlaggetjeslijn langs de oever naar het oosten
@@ -314,7 +315,7 @@ export function bouwDomein(W, scene) {
   D.updateMatrixWorld(true);
   const tw = (p) => p.clone().applyMatrix4(toren.matrixWorld);
   const huis = { groep: toren, pos: toren.getWorldPosition(V(0, 0, 0)), yaw, u, t, naarBinnen: (p) => toren.worldToLocal(p.clone()), uit: (x, y, z) => tw(V(x, y, z)), raam: tw(V(RAAM.x, RAAM.y, TB / 2)), bed: tw(V(BED.x, BED.y + 0.58, BED.z)), vloerY: tw(V(0, HV + 0.1, 0)).y, RAAM, BX: TB, BZ: TB, HT: TH };
-  const opSteiger = (x, z) => { const l = lokaal(V(x, 0, z)); for (const s of steigers) if (Math.abs(l.x - s.x) < 7 && s.op(l.x, l.z)) return DEK; return null; };
+  const opSteiger = (x, z) => { const l = lokaal(V(x, 0, z)); for (const s of steigers) { if (Math.abs(l.x - s.x) >= 7) continue; const h = s.op(l.x, l.z); if (h !== null) return h; } return null; };
   const inGebouw = (x, z, marge = 0.4) => { const l = lokaal(V(x, 0, z)); for (const [x0, z0, x1, z1] of blokken) if (l.x > x0 - marge && l.x < x1 + marge && l.z > z0 - marge && l.z < z1 + marge) return true; return false; };
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)

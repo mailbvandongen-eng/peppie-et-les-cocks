@@ -19,7 +19,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const lok = (x, y, z) => D.localToWorld(V(x, y, z));
   const waterKant = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), yawWater = Math.atan2(waterKant.x, waterKant.z);
   // vier plekken op een rij aan de waterkant van de middelste steiger
-  const plekken = [-2.1, -0.85, 0.4, 1.65].map((lx) => lok(SM.x + lx, DEK, SM.z0 + 1.55));
+  const plekken = [-2.1, -0.85, 0.4, 1.65].map((lx) => { const p = lok(SM.x + lx, DEK, SM.z0 + 1.55); p.y = W.opSteiger(p.x, p.z) ?? DEK; return p; });   // het verhoogde deel is hoger
   const midden = plekken[1].clone().lerp(plekken[2], 0.5);
 
   // ---------- de hengel met levend aas en de Deeper ----------
@@ -32,7 +32,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   deeper.position.copy(deeperPlek); deeper.visible = false; scene.add(deeper);
   const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(12).fill(0).map(() => V())), new THREE.LineBasicMaterial({ color: "#c9d6c4", transparent: true, opacity: 0.7 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);
   // de iPad aan een stok op de steiger, schuin naar de stoelen; het scherm is de CHIRP van de Deeper
-  const ipadPlek = lok(SM.x + 0.4, DEK, SM.z0 + 2.3);
+  const ipadPlek = lok(SM.x + 0.4, DEK + 0.22, SM.z0 + 2.3);   // op het verhoogde deel
   const paal = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), stok.material); paal.position.copy(ipadPlek).add(V(0, 0.52, 0)); paal.visible = false; scene.add(paal);
   const sonar = document.createElement("canvas"); sonar.width = 660; sonar.height = 455; const chirp = new Chirp(sonar), tex = new THREE.CanvasTexture(sonar); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
   const ipad = (await laadModel("meubels/ipad.glb")).clone(true), ipadG = new THREE.Group(), liggend = new THREE.Group(); liggend.add(ipad); ipadG.add(liggend); ipad.rotation.x = Math.PI / 2; liggend.rotation.z = Math.PI / 2; /* rechtop en liggend, het scherm naar de stoelen */
