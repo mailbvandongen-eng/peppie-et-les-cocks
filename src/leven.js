@@ -71,14 +71,14 @@ export function maakLeven({ fles, tafelDrank, geluid }) {
                            : [[0, van], [0.15, pak], [0.4, mo], [0.7, mo], [0.9, pak], [1, pak]];
         hand = pad(t, l); s.vast = !tafel || (t > (s.proost ? 0.12 : 0.15) && t < (s.proost ? 0.95 : 0.9));
         const aanMond = s.proost ? [0.62, 0.8] : [0.4, 0.7]; kantel = t > aanMond[0] - 0.05 && t < aanMond[1] + 0.05 ? Math.sin(Math.PI * klem((t - aanMond[0] + 0.05) / (aanMond[1] - aanMond[0] + 0.1), 0, 1)) : 0;
-        if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15) geluid.speel("proost", { gain: 0.8 }); }
+        if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15 && !w.geenTik) geluid.speel("proost", { gain: 0.8 }); }
         if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); }
         if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !tafel; if (tafel) { drank.position.copy(rust); drank.rotation.set(0, drank.rotation.y, 0); } }
       } else if (!tafel) { hand = rust; s.vast = true; }
       if (hand) {
         m.arm("R", hand, V(0, -1, 0).addScaledVector(rechts(w), 0.6));
         // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
-        if (s.vast) { const h = m.plek("DEF-handR"), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.4 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.1 * kantel, w.g.rotation.y, 0, "YXZ"); }
+        if (s.vast) { m.vuist("R"); const h = m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.1 * kantel, w.g.rotation.y, 0, "YXZ"); }
       }
     },
     /** Proost met w: hij heft zijn drank naar je en neemt een slok. */

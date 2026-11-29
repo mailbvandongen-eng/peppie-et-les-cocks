@@ -92,22 +92,22 @@
  },
  "mensen/paul.glb": {
   "naam": "Paul",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0"
  },
  "mensen/dave.glb": {
   "naam": "Dave",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0 + CC BY 4.0 (pet)"
  },
  "mensen/bob.glb": {
   "naam": "Bob",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0"
  },
  "mensen/wim.glb": {
   "naam": "Wim",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0"
  },
  "mensen/bewegingen.glb": {
@@ -571,5 +571,15 @@
   "naam": "Autoband (stootrand aan de steiger)",
   "bron": "“Old Tyre” — Poly Haven",
   "licentie": "CC0"
+ },
+ "geluid/beetmelder.mp3": {
+  "naam": "Beetmelder (piep)",
+  "bron": "“PIN beep” van LukaCafuka — Freesound #759010",
+  "licentie": "CC0"
+ },
+ "meubels/ipad.glb": {
+  "naam": "iPad aan de steiger",
+  "bron": "“Tablet” van jqueary1991 — Sketchfab",
+  "licentie": "CC BY 4.0"
  }
 }

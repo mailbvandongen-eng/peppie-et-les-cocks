@@ -110,6 +110,8 @@ export function maakMens(rol = "voetganger") {
     zithoogte: () => zithoogte[naam] ?? 0.55,
     /** Waar een bot nu in de wereld staat (na mixer.update en updateMatrixWorld). */
     plek: (n, uit = new THREE.Vector3()) => bot[n].getWorldPosition(uit),
+    /** Sluit de hand (kant "L" of "R") om iets heen: de vingers zoals in de staande houding. Na mixer.update aanroepen. */
+    vuist(kant) { const c = clips.Idle_Loop; if (!c) return; for (const t of c.tracks) { const m = t.name.match(/^(DEF-(?:f_\w+|thumb)\d\d)(L|R)\.quaternion$/); if (!m || m[2] !== kant) continue; const b = bot[m[1] + m[2]]; if (b) b.quaternion.fromArray(t.values, 0); } },
     /** Draai een bot (in de wereld) zo dat de richting van naar naar wijst; alles eronder draait mee. */
     buig(n, van, naar) {
       const b = bot[n]; if (!b) return;

@@ -221,12 +221,53 @@ if C.get('pet'):
         for v in pet.data.vertices: v.co.x, v.co.y = -v.co.x, -v.co.y
     V_ = np.array([list(v.co) for v in pet.data.vertices]); lo, hi = V_.min(0), V_.max(0)
     # de bol (zonder klep) om het hoofd: breedte van de pet = 1,12 x het hoofd
-    k = bk * 1.12 / (hi[0] - lo[0])
-    for v in pet.data.vertices: v.co = Vector((v.co.x * k, v.co.y * k + midy + 0.02, (v.co.z - lo[2]) * k + top - 0.118 + 0.12 * v.co.y * k))   # de klep iets omlaag
+    k = bk * 0.98 / (hi[0] - lo[0])   # niet breder dan het hoofd (Bob 29-11: de pet was te groot)
+    for v in pet.data.vertices: v.co = Vector((v.co.x * k, v.co.y * k + midy + 0.02, (v.co.z - lo[2]) * k + top - 0.128 + 0.12 * v.co.y * k))   # de klep iets omlaag
     V_ = np.array([list(v.co) for v in pet.data.vertices]); print('PET', [round(x, 3) for x in V_.min(0)], [round(x, 3) for x in V_.max(0)], 'kop', round(top, 3), round(bk, 3))
     pet.data.materials.clear(); pet.data.materials.append(kleding(f"{C['naam']}_pet", hexrgb(C['pet']), 0.8))
     g = pet.vertex_groups.new(name='DEF-head'); g.add(list(range(len(pet.data.vertices))), 1.0, 'REPLACE')
     pet.parent = A; md = pet.modifiers.new('Armature', 'ARMATURE'); md.object = A; meshes.append(pet)
+
+# ---------- sneakers ----------
+if C.get('schoenen', True):
+    import os, bmesh
+    voor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bron', 'sneaker.glb'))
+    sm = [o for o in bpy.data.objects if o not in voor and o.type == 'MESH']
+    for o in sm:
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    for o in [o for o in bpy.data.objects if o not in voor and o.type != 'MESH']: bpy.data.objects.remove(o)
+    if len(sm) > 1:
+        bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in sm]; bpy.context.view_layer.objects.active = sm[0]; bpy.ops.object.join()
+    schoen = sm[0]
+    # licht maken: de kleuren van de schoen grijs en wit (zoals de sneakers van de Cocks), het reliëf blijft
+    for m in schoen.data.materials:
+        for n in (m.node_tree.nodes if m and m.use_nodes else []):
+            if n.type == 'TEX_IMAGE' and n.image and not any(w in n.image.name.lower() for w in ('normal', 'rough', 'metal', 'orm')):
+                im = n.image; px = np.array(im.pixels[:], dtype=np.float32).reshape(-1, 4); g = px[:, :3] @ np.array([0.3, 0.59, 0.11], dtype=np.float32)
+                px[:, :3] = (0.5 + 0.48 * g)[:, None] * np.array(hexrgb(C.get('schoen', '#ecebe6')), dtype=np.float32) ** (1 / 2.2); im.pixels.foreach_set(px.ravel()); im.pack()
+    S = np.array([list(v.co) for v in schoen.data.vertices]); slo, shi = S.min(0), S.max(0)
+    lang = int(np.argmax((shi - slo)[:2])); S = S - (slo + shi) / 2; S[:, 2] = S[:, 2] - S[:, 2].min()
+    if lang == 0: S = S[:, [1, 0, 2]]
+    # de neus naar voren (-y): de hiel is het hoge eind
+    voorH = S[S[:, 1] < S[:, 1].min() + 0.25 * np.ptp(S[:, 1]), 2].mean(); achterH = S[S[:, 1] > S[:, 1].max() - 0.25 * np.ptp(S[:, 1]), 2].mean()
+    if voorH > achterH: S[:, 1] = -S[:, 1]; S[:, 0] = -S[:, 0]
+    L = np.array([list(v.co) for v in lijf.data.vertices])
+    for kant, K in ((1, 'L'), (-1, 'R')):
+        voet = L[(L[:, 2] < 0.13) & (L[:, 0] * kant > 0.02)]; vl, vh = voet.min(0), voet.max(0)
+        k = (vh[1] - vl[1]) * 1.12 / np.ptp(S[:, 1]); P = S * k; spiegel = K == 'R'
+        if spiegel: P[:, 0] *= -1   # dezelfde schoen gespiegeld voor de rechtervoet
+        P += [(vl[0] + vh[0]) / 2, (vl[1] + vh[1]) / 2 - 0.006, vl[2] - 0.012]
+        me = schoen.data.copy(); o = bpy.data.objects.new(f"Schoen{K}", me); bpy.context.scene.collection.objects.link(o)
+        for v, q in zip(me.vertices, P): v.co = Vector(q)
+        if spiegel:   # spiegelen keert de vlakken om: normalen weer naar buiten
+            bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        gv, gt = o.vertex_groups.new(name=f'DEF-foot.{K}'), o.vertex_groups.new(name=f'DEF-toe.{K}')
+        f = (P[:, 1] - P[:, 1].max()) / (P[:, 1].min() - P[:, 1].max())   # 0 = hiel, 1 = neus
+        for i, fi in enumerate(f): t = float(np.clip((fi - 0.62) / 0.3, 0, 1)); gv.add([i], 1 - t, 'REPLACE'); (gt.add([i], t, 'REPLACE') if t > 0 else None)
+        o.parent = A; md = o.modifiers.new('Armature', 'ARMATURE'); md.object = A; meshes.append(o)
+    bpy.data.objects.remove(schoen)
+    # de voeten zelf weg waar de schoen zit (anders prikken de tenen erdoor)
+    bm = bmesh.new(); bm.from_mesh(lijf.data); weg = [fc for fc in bm.faces if fc.calc_center_median().z < 0.1]; bmesh.ops.delete(bm, geom=weg, context='FACES'); bm.to_mesh(lijf.data); bm.free()
 
 # ---------- wegschrijven ----------
 tel = sum(len(o.data.polygons) for o in meshes); print('vlakken', tel)

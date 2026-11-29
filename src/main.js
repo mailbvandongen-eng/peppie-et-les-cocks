@@ -604,6 +604,10 @@ function stapRat(dt) {
 function beginVrij() { spel.vrij = true; if (!spel.opties?.hier && !spel.uitgestapt) { loop.pos.copy(W.tuin); loop.yaw = huis.yaw; } spel.uitgestapt = false; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; cam.pitch = 0.32; kiesSpeler(spelerNaam);
   hud.missie.textContent = ""; hud.tel.textContent = ""; /* geen uitlegtekst (Bob, 28-11) */ }
 const eigenBoot = () => aangemeerd.find((a) => a.soort === spelerNaam);
+/** Proosten met een maat: hij heft zijn fles, en jij ook (je eigen fles komt even in je hand). */
+function proostMet(maat) { W.leven.proost(maat); const p = peppie;
+  p.eigen ??= (() => { const d = (p.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); return d; })();
+  p.eigen.visible = true; p.geenTik = true; p.proostMaat = maat; p.proostT = 4.2; loop.yaw = Math.atan2(maat.g.position.x - loop.pos.x, maat.g.position.z - loop.pos.z); loop.wankel = 4.2; W.leven.proost(p); }
 function stapVrij(dt) {
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
@@ -612,6 +616,7 @@ function stapVrij(dt) {
   else if (W.vecht.stapSpeler(dt)) { loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { stapLopen(dt, ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }
   peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false;
+  if (peppie.proostT > 0) { peppie.proostT -= dt; W.leven.stap(peppie, dt, peppie.proostMaat?.g.position ?? null); if (peppie.proostT <= 0 && peppie.eigen) { peppie.eigen.visible = false; peppie.proostMaat = null; } }
   if (W.fys.vast) { const d = W.fys.vast, c = d.g.localToWorld(V(0, d.half.y, 0)), r = V(-Math.cos(loop.yaw), 0, Math.sin(loop.yaw)), w = d.half.x + 0.03;   // je draagt iets: een hand aan elke kant
     peppie.object?.updateMatrixWorld?.(true); peppie.m.arm("L", c.clone().addScaledVector(r, -w), V(0, -1, 0).addScaledVector(r, -0.6)); peppie.m.arm("R", c.clone().addScaledVector(r, w), V(0, -1, 0).addScaledVector(r, 0.6)); }
   // wat is er in de buurt?
@@ -620,7 +625,7 @@ function stapVrij(dt) {
   const sp = bijBoot ? { A: null, B: null } : W.spullen.acties(loop.pos, () => peppie.m.object.getObjectByName("DEF-handR"));   // Pauls spullen: schep, halibut, muziek
   // losse spullen: oppakken, neerzetten (A) en gooien (B)
   const inHand = W.fys.vast, ding = !inHand && !bijBoot && !sp.voeren ? W.fys.dichtste(loop.pos, loop.yaw) : null;
-  const A = bijBoot ? null : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => W.leven.proost(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
+  const A = bijBoot ? null : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => proostMet(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
   const B = inHand ? { tekst: "Gooien", doe: () => { W.fys.laatLos(true, loop.yaw); peppie.m.zet("gooien", 1.4, 0); loop.wankel = 0.5; } } : sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null);
   knoppen({ A: bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });
   if (bijBoot && invoer.Atik) { start("belly", { boot: eb }); return; }

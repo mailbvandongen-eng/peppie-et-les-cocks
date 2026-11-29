@@ -1,6 +1,8 @@
 #!/bin/bash
 # Bouwt de vier Cocks (tools/ubc/bouw.py) naar assets/mensen/<naam>.glb.  tools/ubc/bouw.sh [naam...]
 set -e; cd "$(dirname "$0")/../.."; GT=/root/tools/homo-assets/node_modules/.bin/gltf-transform; mkdir -p /tmp/lot/ubc
+# het skelet van de bewegingen (DEF): uit assets/mensen/bewegingen.glb (zelfde rusthouding als de Universal Animation Library)
+[ -f /tmp/fbs/ual1/UAL1.glb ] || { mkdir -p /tmp/fbs/ual1; node tools/ubc/ontpak.mjs assets/mensen/bewegingen.glb /tmp/fbs/ual1/UAL1.glb; }
 # de bron: Universal Base Characters (Quaternius, CC0), uit een openbare repo (de .bin en textures via Git LFS)
 if [ ! -f /tmp/ubc2/Regular_Male_FullBody.gltf ]; then mkdir -p /tmp/ubc2; R=slopwarefactory/terra/HEAD/art/characters/quaternius/universal-base-characters
   for f in Regular_Male_FullBody.gltf Hair_Balding.gltf Hair_Beard.gltf Hair_Buzzed.gltf Hair_SimpleParted.gltf License_Source.txt; do curl -sfL -o /tmp/ubc2/$f https://raw.githubusercontent.com/$R/$f; done

@@ -44,6 +44,11 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     const veld = new CANNON.Body({ mass: 0, shape: new CANNON.Heightfield(data, { elementSize: S }) });
     veld.quaternion.setFromEuler(-Math.PI / 2, 0, 0); veld.position.set(x0, 0, z1); wereld.addBody(veld);
   }
+  // drijven: in elke rekenstap een opwaartse kracht naar hoe diep het ding in het water ligt (Archimedes, met een dichtheid
+  // zodat hij met ± een derde onder water drijft), plus de stroming die hem langzaam meeneemt
+  const op = new CANNON.Vec3(), stroom = new CANNON.Vec3();
+  wereld.addEventListener("preStep", () => { for (const d of dingen) { if (!d.nat || d === vast || !d.drijft) continue; const bp = d.body.position, h = d.half.y * 2 + 0.02;
+    const onder = Math.max(0, Math.min(1, (0.02 - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } });
   // jij: een onzichtbare zuil die de spullen opzij duwt
   const jij = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Cylinder(0.3, 0.3, 1.7, 10) }); wereld.addBody(jij);
   let vast = null; const vorige = V();
@@ -67,13 +72,10 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     stap(dt, speler) {
       const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
       if (vast) { const fx = Math.sin(speler.yaw), fz = Math.cos(speler.yaw), y = p.y + 0.75 - vast.half.y * 0.3; vast.body.position.set(p.x + fx * (0.38 + vast.half.z), y, p.z + fz * (0.38 + vast.half.z)); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
-      // drijven of zinken in de rivier
-      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position;
-        if (W.inWater(bp.x, bp.z) && bp.y < 0.15) {
-          if (!d.nat) { d.nat = true; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
-          d.body.linearDamping = 0.6; d.body.angularDamping = 0.6;
-          if (d.drijft) { const onder = Math.min(1, (0.15 - bp.y) / (d.half.y * 2 + 0.05)); d.body.applyForce(new CANNON.Vec3(0, d.body.mass * 9.82 * (0.3 + 1.6 * onder), 0)); d.body.applyForce(new CANNON.Vec3(0.15 * d.body.mass, 0, 0.05 * d.body.mass)); }   // drijft, en de stroming neemt hem langzaam mee
-        } else if (d.nat && bp.y > 0.3) { d.nat = false; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
+      // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
+      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, nat = W.inWater(bp.x, bp.z) && bp.y < 0.15;
+        if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
+        else if (!nat && d.nat && bp.y > 0.3) { d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
       wereld.step(1 / 60, dt, 3);
       for (const d of dingen) { const bp = d.body.position, bq = d.body.quaternion; d.g.position.set(bp.x, bp.y, bp.z); d.g.quaternion.set(bq.x, bq.y, bq.z, bq.w); }
     },
