@@ -92,7 +92,7 @@
  },
  "mensen/paul.glb": {
   "naam": "Paul",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
   "licentie": "CC0"
  },
  "mensen/dave.glb": {
@@ -569,5 +569,65 @@
   "naam": "iPad aan de steiger",
   "bron": "“Tablet” van jqueary1991 — Sketchfab",
   "licentie": "CC BY 4.0"
+ },
+ "meubels/drol.glb": {
+  "naam": "Hoopje van een Pleurisbeest",
+  "bron": "“Poop” van bilgehan.korkmaz — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/veer-bruin.glb": {
+  "naam": "Kippenveer (bruin)",
+  "bron": "“3 Great Feathers Pack” van incg5764 — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/veer-licht.glb": {
+  "naam": "Kippenveer (licht)",
+  "bron": "“3 Great Feathers Pack” van incg5764 — Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/motor.mp3": {
+  "naam": "Motor (stationair, loopt rond; hoger bij gas)",
+  "bron": "“car_idle_loop.wav” van AndrewAlexander — Freesound #369053",
+  "licentie": "CC0"
+ },
+ "geluid/autodeur.mp3": {
+  "naam": "Autodeur dicht",
+  "bron": "“car door close.wav” van monotraum — Freesound #208695",
+  "licentie": "CC0"
+ },
+ "geluid/motorstart.mp3": {
+  "naam": "Motor starten",
+  "bron": "“Car Ignition Key - Engine Starting Running 3” van RutgerMuller — Freesound #50896",
+  "licentie": "CC0"
+ },
+ "mensen/jan.glb": {
+  "naam": "Jan",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "licentie": "CC0"
+ },
+ "mensen/nicole.glb": {
+  "naam": "Nicole",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "licentie": "CC0"
+ },
+ "geluid/knap.mp3": {
+  "naam": "Knap (hengel breekt, lijn knapt: hoger afgespeeld)",
+  "bron": "“Stick Snap 1.wav” van worthahep88 — Freesound #319231",
+  "licentie": "CC0"
+ },
+ "overkant.jpg": {
+  "naam": "Luchtfoto van de omgeving (6 × 6 km)",
+  "bron": "IGN BD ORTHO via de Géoplateforme (WMTS), tools/overkant/haal.py",
+  "licentie": "Licence Ouverte Etalab 2.0"
+ },
+ "pleister.jpg": {
+  "naam": "Stucwerk van het witte huis",
+  "bron": "“Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel)",
+  "licentie": "CC0"
+ },
+ "pleister-normaal.jpg": {
+  "naam": "Stucwerk (reliëf)",
+  "bron": "“Beige Wall 002” — Poly Haven",
+  "licentie": "CC0"
  }
 }

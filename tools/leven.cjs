@@ -5,7 +5,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
   await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
   p.on("pageerror", (e) => console.log("FOUT", e.message));
-  await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
+  await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
   await p.evaluate(async () => { const s = window.__spel, d = s.W.domein; s.kiesSpeler("paul"); document.querySelector("#menu").hidden = true; await s.start("vrij");
     const q = d.wereld(-5.2, 0, d.oeverZ(-6.5) - 4.4); s.loop.pos.set(q.x, s.W.hoogte(q.x, q.z), q.z); const w = s.wim; s.loop.yaw = Math.atan2(w.g.position.x - q.x, w.g.position.z - q.z); s.cam.yaw = s.loop.yaw + Math.PI; });
   await p.waitForTimeout(4000); await p.screenshot({ path: "/tmp/lot/leven1.png" });

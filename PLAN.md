@@ -143,3 +143,14 @@ Twee nieuwe figuren op het terrein (foto's volgen van Bob), op dezelfde basis al
   hoopjes op het gras die zij opruimt).
 - **De Pleurisbeesten** (vijf teckels, modellen van Paul: assets/dieren/teckel-*.glb) lopen los, schijten het terrein onder en
   pakken regelmatig een kip: dan lopen ze rond met een bek vol veren (de kip fladdert weg, veren in de bek en op het gras).
+
+## 16. Dave achter het raam (Bob, 29-11) — "iconische foto" (door Bob in de chat gestuurd)
+Dave staat 's avonds binnen achter de witte deur met het glasraam, grijnzend, met een biertje in de hand en de plafondventilator
+boven zijn hoofd. Uitwerken als vast moment: bij het huis (achterdeur) zie je hem soms ineens zo achter het glas staan,
+bijvoorbeeld als het donker is (nachtstand) of als je aanklopt. Hoort bij het huis van binnen (§12 stap 4).
+
+## 17. Echte diepte van de Lot (Bob, 29-11)
+Navionics mag niet overgenomen worden (licentie). Wel: Bobs eigen Garmin Quickdraw-dieptelijnen (op het toestel of de microSD,
+of gesynchroniseerd via ActiveCaptain). Volgende keer aan de Lot: Quickdraw-opname aan; daarna exporteren en de rivierbodem
+(wereld.js, hoogteUit) erop zetten. Tot die tijd: een schermafbeelding van de dieptekaart rond het huis als controle, en de
+dieptewaarden uit Bobs livescope-opnames.

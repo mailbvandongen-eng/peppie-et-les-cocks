@@ -3,7 +3,7 @@
 // eerst uit vormen (reserve); hier komt het model erin en gaat de reserve uit. Kleur = de kleur van dat ene meubel.
 import * as THREE from "three";
 
-const BESTAND = { curver: "spullen/curver-handy-50l.glb" };
+const BESTAND = { curver: "spullen/curver-handy-50l.glb", krat: "drank/heineken-krat.glb" };
 const KLEURBAAR = new Set(["kunststofstoel", "klapstoel", "adirondack", "tafeltje", "emmer"]);
 
 export async function plaatsMeubels(meubels) {

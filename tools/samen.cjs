@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   const p = await b.newPage({ viewport: { width: 1000, height: 650 } });
   await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
   p.on("pageerror", (e) => console.log("FOUT", e.message));
-  await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
+  await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
   const wachtOp = (f, arg) => p.waitForFunction(f, arg, { timeout: 600000, polling: 500 });
   await wachtOp(() => window.__spel.spel.t > 0.3 && window.__spel.W.samen.verbonden);

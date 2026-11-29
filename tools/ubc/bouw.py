@@ -21,7 +21,7 @@ A.animation_data_clear()
 # ---------- het lijf en het haar van de UBC ----------
 def importeer(pad):
     voor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=pad); return [o for o in bpy.data.objects if o not in voor]
-nieuw = importeer(f'{UBC}/Regular_Male_FullBody.gltf')
+nieuw = importeer(f"{UBC}/{'Regular_Female_FullBody' if C.get('lijf') == 'vrouw' else 'Regular_Male_FullBody'}.gltf")
 haarbest = {'buzzed': 'Hair_Buzzed', 'parted': 'Hair_SimpleParted', 'randje': 'Hair_Balding'}
 if C.get('haar'): nieuw += importeer(f"{UBC}/{haarbest[C['haar']]}.gltf")
 if C.get('baard') == 'vol': nieuw += importeer(f'{UBC}/Hair_Beard.gltf')
@@ -69,7 +69,7 @@ for o in meshes:
         if tot > 0: v.co += dv / tot
     o.data.update()
 for o in arms: bpy.data.objects.remove(o)
-lijf = [o for o in meshes if o.name.lower().startswith(('superhero', 'regular'))][0]
+lijf = [o for o in meshes if o.name.lower().startswith(('superhero', 'regular', 'female'))][0]
 
 # ---------- vorm: buik, borst ----------
 P = np.array([list(v.co) for v in lijf.data.vertices]); N = np.array([list(v.normal) for v in lijf.data.vertices])
@@ -83,8 +83,24 @@ if C.get('buik', 0) and 'buik' not in ZONDER:
 if C.get('borst', 1) != 1:   # breedte van romp en schouders (Dave slank, Wim breed)
     romp = (P[:, 2] > 0.9) & (P[:, 2] < 1.55) & (np.abs(P[:, 0]) < 0.24); f = 1 + (C['borst'] - 1) * np.clip((P[:, 2] - 0.9) / 0.3, 0, 1)
     P[romp, 0] *= f[romp]; P[romp, 1] *= (1 + (f[romp] - 1) * 0.6)
+# minder gespierd (Bob 29-11): de borstspieren platter en de schouders smaller, voor iedereen
+borst = (P[:, 2] > 1.2) & (P[:, 2] < 1.5) & (np.abs(P[:, 0]) < 0.2) & (P[:, 1] < -0.02)
+w = np.exp(-((P[:, 2] - 1.36) / 0.09) ** 2) * borst; P[:, 1] = P[:, 1] + (-0.02 - P[:, 1]) * 0.3 * w
+schouder = (np.abs(P[:, 0]) > 0.15) & (np.abs(P[:, 0]) < 0.3) & (P[:, 2] > 1.3) & (P[:, 2] < 1.52)
+w = np.exp(-((P[:, 2] - 1.43) / 0.07) ** 2) * schouder; P[:, 0] = np.sign(P[:, 0]) * (np.abs(P[:, 0]) - (np.abs(P[:, 0]) - 0.15) * 0.22 * w)
 for v, p in zip(lijf.data.vertices, P): v.co = Vector(p)
 lijf.data.update()
+# het haar op een vrouwenhoofd (het haar uit de kit is gemaakt voor het mannenhoofd): op de maat van haar schedel zetten
+if C.get('lijf') == 'vrouw':
+    LV = np.array([list(v.co) for v in lijf.data.vertices]); top = LV[:, 2].max(); kopV = LV[LV[:, 2] > top - 0.14]; klo, khi = kopV.min(0), kopV.max(0)
+    for o in meshes:
+        if o is lijf or not ('hair' in o.name.lower() or any('Hair' in m.name for m in o.data.materials)) or 'brow' in o.name.lower(): continue
+        Hp = np.array([list(v.co) for v in o.data.vertices]); hlo, hhi = Hp.min(0), Hp.max(0)
+        sx = (khi[0] - klo[0]) * 1.12 / (hhi[0] - hlo[0]); sy = (khi[1] - klo[1]) * 1.1 / (hhi[1] - hlo[1]); sz = C.get('haarHoog', 0.8) * (sx + sy) / 2
+        hc = (hlo + hhi) / 2; kc = (klo + khi) / 2
+        Hp = (Hp - [hc[0], hc[1], hhi[2]]) * [sx, sy, sz] + [kc[0], kc[1] + 0.004, top + 0.018]
+        for v, q in zip(o.data.vertices, Hp): v.co = Vector(q)
+        o.data.update()
 # het haar van Wim: alleen een randje (de kruin en het voorhoofd kaal)
 print('meshes', [(o.name, [m.name for m in o.data.materials]) for o in meshes])
 for o in meshes:
@@ -228,6 +244,38 @@ if C.get('pet'):
     g = pet.vertex_groups.new(name='DEF-head'); g.add(list(range(len(pet.data.vertices))), 1.0, 'REPLACE')
     pet.parent = A; md = pet.modifiers.new('Armature', 'ARMATURE'); md.object = A; meshes.append(pet)
 
+# ---------- de GoPro op een hoofdband (Paul): een echt model ("GoPro Camera" van edwincgstudio, Sketchfab CC BY), en een band die
+# strak om zijn hoofd en haar loopt (gemeten aan de vorm van hoofd en haar op die hoogte) ----------
+if C.get('gopro'):
+    import os, bmesh
+    alle = np.concatenate([np.array([list(v.co) for v in o.data.vertices]) for o in meshes if o.type == 'MESH' and 'brow' not in o.name.lower() and 'eye' not in o.name.lower()])
+    top = np.array([list(v.co) for v in lijf.data.vertices])[:, 2].max(); NZ = 48
+    hoogte = lambda a: top - 0.066 + 0.016 * (1 - np.cos(a)) / 2   # achter iets hoger dan voor
+    pts = []
+    for i in range(NZ):
+        a = i / NZ * 2 * math.pi; d = np.array([math.sin(a), -math.cos(a)])   # a = 0: voor (-y)
+        z0 = hoogte(a); band = alle[np.abs(alle[:, 2] - z0) < 0.02][:, :2]; c = np.array([0, (band[:, 1].min() + band[:, 1].max()) / 2]) if len(band) else np.zeros(2)
+        rel = band - c; hoek = np.abs(np.arctan2(rel @ np.array([d[1], -d[0]]), rel @ d)); smal = rel[hoek < 0.25]   # de punten in deze richting
+        r = (smal @ d).max() if len(smal) else 0.095
+        pts.append((c + d * (r + 0.005), z0))
+    me = bpy.data.meshes.new('Hoofdband'); bm = bmesh.new(); boven, onder = [], []
+    for (xy, z0) in pts: boven.append(bm.verts.new((xy[0], xy[1], z0 + 0.011))); onder.append(bm.verts.new((xy[0], xy[1], z0 - 0.011)))
+    for i in range(NZ): j = (i + 1) % NZ; bm.faces.new((onder[i], onder[j], boven[j], boven[i]))
+    bm.to_mesh(me); bm.free(); band = bpy.data.objects.new('Hoofdband', me); bpy.context.scene.collection.objects.link(band)
+    band.data.materials.append(kleding(f"{C['naam']}_band", hexrgb('#141516'), 0.7))
+    mod = band.modifiers.new('dik', 'SOLIDIFY'); mod.thickness = 0.003; bpy.context.view_layer.objects.active = band; bpy.ops.object.modifier_apply(modifier='dik')
+    voor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bron', 'gopro.glb'))
+    gm = [o for o in bpy.data.objects if o not in voor and o.type == 'MESH']
+    for o in gm: mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.select_set(False)
+    for o in [o for o in bpy.data.objects if o not in voor and o.type != 'MESH']: bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in gm]; bpy.context.view_layer.objects.active = gm[0]; bpy.ops.object.join(); cam = gm[0]
+    G = np.array([list(v.co) for v in cam.data.vertices]); glo, ghi = G.min(0), G.max(0); k = 0.062 / (ghi[0] - glo[0]); G = (G - (glo + ghi) / 2) * k
+    if (ghi - glo)[1] > (ghi - glo)[2]: G = G[:, [0, 2, 1]] * [1, -1, 1]   # de lens naar voren (-y)
+    voorkant = pts[0][0]; G += [0, voorkant[1] - (G[:, 1].max()) - 0.002, hoogte(0)]
+    for v, q in zip(cam.data.vertices, G): v.co = Vector(q)
+    for o in (band, cam):
+        g = o.vertex_groups.new(name='DEF-head'); g.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE'); o.parent = A; md = o.modifiers.new('Armature', 'ARMATURE'); md.object = A; meshes.append(o)
+
 # ---------- sneakers ----------
 if C.get('schoenen', True):
     import os, bmesh
@@ -273,6 +321,10 @@ if C.get('schoenen', True):
 tel = sum(len(o.data.polygons) for o in meshes); print('vlakken', tel)
 bpy.ops.object.select_all(action='DESELECT'); A.select_set(True)
 for o in meshes: o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_yup=True, export_image_format='WEBP', export_image_quality=82,
-                          export_animations=False, export_skins=True, export_def_bones=False, export_apply=False)
+try:
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_yup=True, export_image_format='WEBP', export_image_quality=82,
+                              export_animations=False, export_skins=True, export_def_bones=False, export_apply=False)
+except Exception:   # een textuur die niet naar webp kan (16 bit): dan zoals hij is
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_yup=True, export_image_format='AUTO',
+                              export_animations=False, export_skins=True, export_def_bones=False, export_apply=False)
 print('KLAAR', OUT)

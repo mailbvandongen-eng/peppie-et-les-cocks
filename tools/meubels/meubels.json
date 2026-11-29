@@ -77,6 +77,27 @@
    "naam": "ipad",
    "bron": "sf:774782cf1069483196ede65274ba69d8",
    "lengte": 0.25
+  },
+  {
+   "naam": "drol",
+   "bron": "sf:5b80e6a023fc4ca591f4a9f73eb09a93",
+   "hoogte": 0.045
+  },
+  {
+   "naam": "veer-bruin",
+   "bron": "sf:ee6a816aa4bf46e399a0169ed826c276",
+   "alleen": [
+    "Object_4"
+   ],
+   "hoogte": 0.13
+  },
+  {
+   "naam": "veer-licht",
+   "bron": "sf:ee6a816aa4bf46e399a0169ed826c276",
+   "alleen": [
+    "Object_6"
+   ],
+   "hoogte": 0.11
   }
  ]
 }

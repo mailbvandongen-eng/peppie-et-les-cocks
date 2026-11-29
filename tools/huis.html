@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><title>huis</title><style>body{margin:0}canvas{display:block}</style>
+<base href="../"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+// Een lichte kijkpagina voor het domein (huis, toren, schuur, zwembad, steigers) zonder bomen, mensen en water: snel genoeg om
+// op de server beelden te maken en die naast Bobs foto's te leggen.  tools/huis.cjs maakt de beelden.
+import * as THREE from "three";
+import { bouwWereld } from "./src/wereld.js";
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#b9cfe0");
+scene.add(new THREE.HemisphereLight("#dcefff", "#6f7a4e", 0.9)); const zon = new THREE.DirectionalLight("#fff2d8", 2.6); zon.position.set(30, 60, 40); scene.add(zon);
+{ const lucht = await new THREE.TextureLoader().loadAsync("assets/lucht.jpg"); lucht.mapping = THREE.EquirectangularReflectionMapping; lucht.colorSpace = THREE.SRGBColorSpace;   // zelfde licht als het spel
+  scene.background = lucht; scene.backgroundRotation.y = 1.2; const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromEquirectangular(lucht).texture; scene.environmentIntensity = 0.55; scene.environmentRotation.y = 1.2; }
+r.toneMappingExposure = 1.05;
+const data = await (await fetch("data/lot.json")).json(); const W = bouwWereld(data, scene);
+const cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2000);
+window.kijk = (c, d, fov = 60) => { const D = W.domein, a = D.wereld(c[0], 0, c[2]), b = D.wereld(d[0], 0, d[2]); cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(a.x, W.hoogte(a.x, a.z) + c[1], a.z); cam.lookAt(b.x, W.hoogte(b.x, b.z) + d[1], b.z); r.render(scene, cam); };
+if (location.hash === '#zonderreliëf' || location.hash === '#zonderreli%C3%ABf') scene.traverse((o) => { if (o.isMesh && o.material?.name === 'pleister') { o.material.normalMap = null; o.material.needsUpdate = true; } });
+window.mats = () => { const m = {}; scene.traverse((o) => { if (o.isMesh) m[o.material.name || '?'] = [o.material.color?.getHexString(), !!o.material.map, !!o.material.normalMap]; }); return m; };
+window.klaar = true;
+</script></body></html>

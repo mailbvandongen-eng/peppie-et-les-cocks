@@ -8,7 +8,10 @@ a = sys.argv[sys.argv.index('--') + 1:]; IN, OUT, C = a[0], a[1], json.loads(a[2
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 bpy.ops.import_scene.gltf(filepath=IN)
 ms = [o for o in bpy.data.objects if o.type == 'MESH']
-if C.get('alleen'): ms_weg = [o for o in ms if not any(s in o.name for s in C['alleen'])]; [bpy.data.objects.remove(o) for o in ms_weg]; ms = [o for o in ms if o.name in bpy.data.objects]
+if C.get('alleen'):
+    houden = [o for o in ms if any(s in o.name for s in C['alleen'])]
+    for o in [o for o in ms if o not in houden]: bpy.data.objects.remove(o)
+    ms = houden
 for o in ms:
     mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw
 for o in [o for o in bpy.data.objects if o.type != 'MESH']: bpy.data.objects.remove(o)

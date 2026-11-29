@@ -42,7 +42,9 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
   const plek = (rmin, rmax, minDiep = 1.5) => { if (Math.random() < 0.33) { const p = bijMuur(); if (p && bodem(p[0], p[1]) > minDiep) return p; } for (let i = 0; i < 25; i++) { const a = Math.random() * 6.283, r = tussen(rmin, rmax), x = midden.x + Math.cos(a) * r, z = midden.z + Math.sin(a) * r; if (bodem(x, z) > minDiep) return [x, z]; } return null; };
   const nieuw = (v, soort, x, z) => { const S = SOORTEN[soort]; Object.assign(v, { soort, x, z, x0: x, z0: z, tx: x, tz: z, h: Math.random() * 6.28, lengte: soort === "Meerval" ? meervalLengte() : tussen(...S.lengte), boven: tussen(...S.boven), zin: 0, d: 0, staart: Math.random() * 6, lok: null, straal: soort === "Meerval" ? 8 : 14 }); v.d = Math.max(0.5, bodem(x, z) - v.boven); return v; };
   const vulGroep = (n0 = 0) => { while (lijst.length < NIND + n0) { const soort = (() => { let r = Math.random() * NAMEN.reduce((s, n) => s + SOORTEN[n].kans, 0); for (const n of NAMEN) if ((r -= SOORTEN[n].kans) <= 0) return n; return "Meerval"; })(), p = plek(4, R); if (!p) break;
-      const [g0, g1] = SOORTEN[soort].groep, n = Math.round(tussen(g0, g1)); for (let i = 0; i < n && lijst.length < NIND + n0; i++) lijst.push(nieuw({}, soort, p[0] + tussen(-2, 2), p[1] + tussen(-2, 2))); } };
+      const [g0, g1] = SOORTEN[soort].groep, n = Math.round(tussen(g0, g1)); for (let i = 0; i < n && lijst.length < NIND + n0; i++) { const v = nieuw({}, soort, p[0] + tussen(-2, 2), p[1] + tussen(-2, 2)); lijst.push(v);
+        // meervallen zwemmen vaak met z'n tweeën (Bob, 28-11): een maatje van ongeveer dezelfde lengte, schuin achter hem
+        if (soort === "Meerval" && v.lengte > 1.0 && Math.random() < 0.45 && lijst.length < NIND + n0 + 6) { const m = nieuw({}, soort, v.x - 0.8, v.z - 0.6); m.lengte = Math.max(0.9, v.lengte + tussen(-0.25, 0.2)); m.leider = v; m.zij = Math.random() < 0.5 ? -1 : 1; lijst.push(m); } } } };
   // de reuzen: in elke diepe kolk één
   const reuzen = W.kolken.map(([x, z, r]) => { const v = nieuw({}, "Meerval", x + tussen(-4, 4), z + tussen(-4, 4)); v.lengte = tussen(2.04, 2.45); v.straal = r * 0.45; v.reus = true; v.boven = 0.3; return v; });
   const nieuweSchool = (q = {}, rmin = 8, rmax = R) => { const p = plek(rmin, rmax, 2.5) ?? [midden.x + 20, midden.z]; const a = Math.random() * 6.28, sn = tussen(0.45, 1.0);
@@ -71,8 +73,9 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
     for (const s of scholen) { s.x += s.vx * dt; s.z += s.vz * dt; if (Math.random() < dt * 0.05) s.dDoel = tussen(0.8, Math.max(1, bodem(s.x, s.z) - 0.6)); if (s.dDoel != null) s.d += (s.dDoel - s.d) * Math.min(1, dt * 0.25); if (Math.hypot(s.x - midden.x, s.z - midden.z) > R * 1.4 || bodem(s.x, s.z) < s.d + 0.5) nieuweSchool(s, R * 0.5, R * 1.1); }
     const alle = lijst.concat(reuzen);
     for (const v of alle) { if (v.vast) continue;
-      if (Math.hypot(v.tx - v.x, v.tz - v.z) < 0.8) { const a = Math.random() * 6.28, r = Math.random() * v.straal; v.tx = v.x0 + Math.cos(a) * r; v.tz = v.z0 + Math.sin(a) * r; }
-      const dx = v.tx - v.x, dz = v.tz - v.z, l = Math.hypot(dx, dz) || 1, sn = SOORTEN[v.soort].snel * (0.7 + v.lengte * 0.3) + (v.zin > 0 ? 0.3 : 0);
+      if (!v.leider && Math.hypot(v.tx - v.x, v.tz - v.z) < 0.8) { const a = Math.random() * 6.28, r = Math.random() * v.straal; v.tx = v.x0 + Math.cos(a) * r; v.tz = v.z0 + Math.sin(a) * r; }
+      if (v.leider && !v.nieuws) { const L = v.leider; if (L.vast || !lijst.includes(L)) v.leider = null; else { const vh = L.h; v.tx = L.x - Math.sin(vh) * 0.9 + Math.cos(vh) * 0.6 * v.zij; v.tz = L.z - Math.cos(vh) * 0.9 - Math.sin(vh) * 0.6 * v.zij; v.boven = L.boven + 0.15; } }   // het maatje volgt
+      const dx = v.tx - v.x, dz = v.tz - v.z, l = Math.hypot(dx, dz) || 1, sn = (SOORTEN[v.soort].snel * (0.7 + v.lengte * 0.3) + (v.zin > 0 ? 0.3 : 0)) * (v.leider ? Math.min(2.2, 0.8 + l * 0.6) : 1);
       const nx = v.x + (dx / l) * sn * dt, nz = v.z + (dz / l) * sn * dt; if (bodem(nx, nz) > 0.8) { v.x = nx; v.z = nz; } else { v.tx = v.x0; v.tz = v.z0; }
       let dh = Math.atan2(dx, dz) - v.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const dr = dh * Math.min(1, dt * 2); v.h += dr; v.draai = (v.draai ?? 0) * 0.9 + (dr / Math.max(dt, 0.001)) * 0.1;
       const doelD = v.lok ?? Math.max(0.4, bodem(v.x, v.z) - v.boven); v.d += (doelD - v.d) * Math.min(1, dt * (v.lok != null ? 1.2 : 0.4)); v.staart += dt * (4 + sn * 8); }

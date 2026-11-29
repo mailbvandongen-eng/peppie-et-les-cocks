@@ -8,7 +8,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
   const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
   const fout = []; p.on("pageerror", (e) => { fout.push(e.message); console.log("FOUT", e.message); }); p.on("console", (m) => { if (m.type() === "error") console.log("C", m.text().slice(0, 200)); });
-  await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
+  await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
   const beeld = async (n, wacht = 2500) => { await p.waitForTimeout(wacht); await p.screenshot({ path: `${UIT}/${n}.png` }); };
   await beeld("0-menu");
   console.log("spelers:", await p.evaluate(() => { const s = window.__spel, uit = []; for (const n of ["dave", "wim", "bob", "paul"]) { s.kiesSpeler(n); uit.push(n + ":" + (s.peppie === s.C[n]) + "/" + s.cocks.m.naam); } return uit.join(" "); }));

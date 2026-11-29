@@ -1,0 +1,82 @@
+// De groene boot (PLAN, Bob 28-11: "een groene boot met missies, zoals lijnen uitvaren"). De polyester roeiboot met
+// elektromotor aan de linker steiger. Opdracht: lijnen uitvaren. Op de steiger staan twee meervalhengels op steunen; jij
+// vaart met de boot het aas uit naar de plek van de MADCAT-boei (model van Paul) en laat het daar zakken (Uitleggen). Elke
+// lijn loopt dan van de hengeltop naar de boei. Terug aan de steiger stap je uit; pakt er een meerval, dan gaat de
+// beetmelder en ren je naar die hengel om aan te slaan (dril vanaf de kant).
+import * as THREE from "three";
+import { Aasgedrag } from "./meerval.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const tussen = (a, b) => a + Math.random() * (b - a);
+const klem = (x, a, b) => Math.min(b, Math.max(a, x));
+
+export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, laad }) {
+  const boot = dom.boot, SL = dom.steigers.find((s) => s.naam === "links"), D = dom.groep, lok = (x, y, z) => D.localToWorld(V(x, y, z));
+  scene.attach(boot); const rust = { p: boot.position.clone(), yaw: boot.rotation.y };
+  const naarWater = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), opzij = V(-naarWater.z, 0, naarWater.x);
+  // twee hengels op steunen aan de waterkant van de linker steiger
+  const zw = new THREE.MeshStandardMaterial({ color: "#1a1b1d", metalness: 0.5, roughness: 0.4 });
+  const hengels = [-1.6, -2.6].map((lx) => {
+    const voet = lok(SL.x + lx, SL.dek, SL.z0 + 0.75), stok = new THREE.Group(); stok.position.copy(voet); scene.add(stok);
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 8), zw); s.position.y = 0.5; stok.add(s); const v = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), zw); v.rotation.set(0, Math.atan2(naarWater.x, naarWater.z), Math.PI); v.position.y = 1.02; stok.add(v);
+    const h = maakHengel(); h.g.visible = true;
+    const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(16).fill(0).map(() => V())), new THREE.LineBasicMaterial({ color: "#b7e07a", transparent: true, opacity: 0.75 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);
+    return { voet, h, lijn, uit: false, punt: null, aas: new Aasgedrag(), beet: null, beetT: 0, piepT: 0 };
+  });
+  // de boei: een diepe plek 35 tot 55 m van de steiger
+  const boeiG = await laad("spullen/madcat-boei.glb"), boei = boeiG.scene; boei.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(boei);
+  const boeiMixer = new THREE.AnimationMixer(boei), clip = boeiG.animations.find((a) => a.name === "dobberen"); if (clip) boeiMixer.clipAction(clip).play();
+  let boeiPlek = null; for (let d = 45; d >= 25 && !boeiPlek; d -= 4) for (const zij of [6, -6, 12, -12, 0]) { const q = SL.voetWereld ?? lok(SL.x, 0, SL.z0); const p = q.clone().addScaledVector(naarWater, d).addScaledVector(opzij, zij); if (W.inWater(p.x, p.z) && (W.diepte(p.x, p.z) ?? 0) > 4) { boeiPlek = p.setY(0); break; } }
+  boeiPlek ??= lok(SL.x, 0, SL.z0).addScaledVector(naarWater, 30).setY(0); boei.position.copy(boeiPlek);
+  const B = { aan: false, v: 0, yaw: rust.yaw, t: 0, motor: 0 };
+  const bijBoei = () => boot.position.distanceTo(V(boeiPlek.x, boot.position.y, boeiPlek.z)) < 4;
+  const bijSteiger = () => boot.position.distanceTo(V(rust.p.x, boot.position.y, rust.p.z)) < 3.5;
+  return {
+    boot, hengels,
+    get aan() { return B.aan; },
+    /** Sta je bij de boot (aan de linker steiger)? */
+    bij: (p) => !B.aan && Math.hypot(boot.position.x - p.x, boot.position.z - p.z) < 2.6,
+    stapIn(w) { B.aan = true; B.v = 0; B.yaw = boot.rotation.y; w.g.visible = true; w.m.zet("zitten", 1, 0); w.zit = true; geluid.speel("plons-meerval", { gain: 0.1, rate: 2 }); },
+    stapUit(w) { B.aan = false; B.v = 0; w.zit = false; geluid.zet("motor", 0); boot.position.copy(rust.p); boot.rotation.y = rust.yaw;   // de boot ligt weer vast
+      return lok(SL.x - 0.6, 0, SL.z0 + 0.6); },
+    /** Wat kan er nu: { A, B } (teksten) */
+    knoppen() { if (!B.aan) return {}; const vrij = hengels.find((h) => !h.uit); return { A: bijBoei() && vrij ? "Uitleggen" : null, B: bijSteiger() ? "Uitstappen" : null }; },
+    leg() { const h = hengels.find((x) => !x.uit); if (!h || !bijBoei()) return; h.uit = true; h.punt = boeiPlek.clone().addScaledVector(opzij, tussen(-1.5, 1.5)); h.lijn.visible = true; geluid.speel("plons-meerval", { gain: 0.35, rate: 1.3 }); },
+    /** De hengel waar een meerval aan hangt en waar jij naast staat (binnen 3 m). */
+    beetBij(p) { return hengels.find((h) => h.beet && h.voet.distanceTo(V(p.x, h.voet.y, p.z)) < 3) ?? null; },
+    dril(h) { const v = h.beet; h.beet = null; h.uit = false; h.lijn.visible = false; return { vis: { soort: v?.soort ?? "Meerval", lengte: v?.lengte ?? tussen(1.2, 2.2) }, doel: h.punt.clone(), steiger: h.voet.clone().addScaledVector(naarWater, -0.4) }; },
+    get beet() { return hengels.some((h) => h.beet); },
+    /** dt; w = de speler; stuur = { x, y } (alleen als je vaart) */
+    stap(dt, w, stuur) {
+      B.t += dt; boeiMixer.update(dt);
+      boei.position.y = Math.sin(B.t * 1.3) * 0.02;
+      if (B.aan) {
+        const gas = stuur.y, draai = stuur.x;
+        B.v += (gas * 2.4 - B.v) * Math.min(1, dt * 0.9); B.yaw -= draai * 0.9 * dt * Math.min(1, 0.3 + Math.abs(B.v) / 2);
+        const f = V(Math.sin(B.yaw), 0, Math.cos(B.yaw)), n = boot.position.clone().addScaledVector(f, B.v * dt);
+        if (W.inWater(n.x, n.z) && (W.diepte(n.x, n.z) ?? 0) > 0.35 && !(W.opSteiger(n.x, n.z) !== null)) { boot.position.x = n.x; boot.position.z = n.z; } else B.v *= -0.2;
+        boot.position.y = 0.02 + Math.sin(B.t * 1.6) * 0.02; boot.rotation.set(Math.sin(B.t * 1.1) * 0.015, B.yaw, Math.sin(B.t * 1.4) * 0.02 - draai * 0.03 * Math.abs(B.v));
+        // jij zit achterin bij de motor
+        boot.updateMatrixWorld(true); const zit = boot.localToWorld(V(0, 0.12, -1.05)); w.g.position.copy(zit); w.g.rotation.y = B.yaw; w.m.mixer.update(dt);
+        w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(zit.x - hp.x, zit.y + 0.36 - hp.y, zit.z - hp.z));
+        geluid.zet("motor", 0.12 + Math.abs(gas) * 0.18, 1.6 + Math.abs(B.v) * 0.4);   // het zoemen van een elektromotor (de motoropname hoog afgespeeld)
+        if (Math.abs(B.v) > 0.4 && Math.random() < dt * 3) geluid.speel("kabbelen", { gain: 0.05 });
+      }
+      // de lijnen: van de hengeltop naar de boei; het aas ligt op de bodem; pakt er een meerval, dan gaat de beetmelder
+      for (const h of hengels) {
+        const steun = h.voet.clone().add(V(0, 1.02, 0)), kolf = steun.clone().addScaledVector(naarWater, -1.3); kolf.y = h.voet.y + 0.04;
+        h.h.buig(h.beet ? 0.32 + Math.sin(B.t * 11) * 0.08 : h.uit ? 0.08 : 0.02); const top = h.h.leg(kolf, steun.clone().sub(kolf).normalize());
+        if (!h.uit) continue;
+        const p = h.lijn.geometry.attributes.position; for (let i = 0; i < 16; i++) { const f = i / 15, q = top.clone().lerp(h.punt, f); q.y = top.y * (1 - f) - Math.sin(f * Math.PI) * (h.beet ? 0.05 : 0.5) + (f > 0.98 ? -0.05 : 0); p.setXYZ(i, q.x, Math.max(q.y, f > 0.5 ? -0.02 : q.y), q.z); } p.needsUpdate = true;
+        const bodem = W.diepte(h.punt.x, h.punt.z) || 5, res = h.aas.stap(dt, vb.lijst, { x: h.punt.x, z: h.punt.z }, bodem - 0.3, bodem);
+        if (res.pakt && !h.beet && res.pakt.soort === "Meerval") { h.beet = res.pakt; h.beetT = 0; }
+        if (h.beet) { h.beetT += dt; h.piepT -= dt; if (h.piepT <= 0) { geluid.speel("beetmelder", { gain: 0.9 }); h.piepT = tussen(0.08, 0.14); } if (h.beetT > 14) h.beet = null; }
+      }
+    },
+    /** De camera tijdens het varen: achter de boot, iets hoog. */
+    camera(camera, dt) { const f = V(Math.sin(B.yaw), 0, Math.cos(B.yaw)), k = boot.position.clone().addScaledVector(f, -5.5).add(V(0, 2.4, 0)); camera.position.lerp(k, Math.min(1, dt * 2.5)); camera.lookAt(boot.position.clone().addScaledVector(f, 3).add(V(0, 0.4, 0))); },
+    /** (voor de test) */
+    testBeet() { const h = hengels.find((x) => x.uit) ?? hengels[0]; h.uit = true; h.punt ??= boeiPlek.clone(); h.lijn.visible = true; h.beet = { soort: "Meerval", lengte: 1.9 }; h.beetT = 0; },
+    boeiPlek,
+  };
+}

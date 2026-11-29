@@ -6,9 +6,9 @@ import * as THREE from "three";
 import * as CANNON from "../lib/cannon-es.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const LOS = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
+const LOS = new Set(["krat", "kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
 const DRIJFT = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
-const GEWICHT = { kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4 };
+const GEWICHT = { krat: 11, kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4 };
 
 /** meubels = dom.meubels ({ g, soort }); W = de wereld; dom = het domein; scene. Geeft het fysica-object. */
 export function maakFysica({ meubels, W, dom, scene, geluid }) {
@@ -71,7 +71,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** dt; speler = { pos (voeten), yaw }. hand: waar je iets vasthoudt (vóór je borst). */
     stap(dt, speler) {
       const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
-      if (vast) { const fx = Math.sin(speler.yaw), fz = Math.cos(speler.yaw), y = p.y + 0.75 - vast.half.y * 0.3; vast.body.position.set(p.x + fx * (0.38 + vast.half.z), y, p.z + fz * (0.38 + vast.half.z)); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
+      if (vast) { const fx = Math.sin(speler.yaw), fz = Math.cos(speler.yaw), y = p.y + Math.max(0.62, 1.0 - vast.half.y * 2) , af = 0.2 + vast.half.z;   /* laag voor je, dicht tegen je lijf (een vol krat hangt op heuphoogte) */ vast.body.position.set(p.x + fx * af, y, p.z + fz * af); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
       for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, nat = W.inWater(bp.x, bp.z) && bp.y < 0.15;
         if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }

@@ -39,6 +39,7 @@ canvas{display:block}
 #chatInvoer{position:absolute;left:12px;right:12px;top:calc(max(8px,env(safe-area-inset-top)) + 44px);display:flex;gap:6px;z-index:5}#chatInvoer input{flex:1;font:inherit;font-size:16px;padding:9px 12px;border-radius:14px;border:0}#chatInvoer button{border-radius:14px;padding:0 14px;background:#3e8a4e}
 #chat{position:absolute;left:12px;top:calc(max(8px,env(safe-area-inset-top)) + 96px);max-width:min(70vw,420px);pointer-events:none;font-size:15px;text-shadow:0 1px 3px #000c}#chat div{background:#0007;border-radius:10px;padding:4px 10px;margin:3px 0;transition:opacity 2s}#chat div.oud{opacity:0}#chat b{color:#f2c230}
 #spelers button.bezet{opacity:.35;filter:grayscale(1)}
+#nachtKnop{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));padding:5px 10px;border-radius:12px;background:#0009;font-size:18px}
 #knopA{z-index:2;position:absolute;right:max(22px,env(safe-area-inset-right));bottom:28px;width:104px;height:104px;border-radius:50%;background:#1f6f43e6;box-shadow:0 0 0 3px #fff5;font-weight:800;font-size:17px}
 #knopB{position:absolute;right:max(140px,env(safe-area-inset-right));bottom:28px;width:78px;height:78px;border-radius:50%;background:#35506ee6;box-shadow:0 0 0 3px #fff4;font-weight:700}
 #knopOp,#knopNeer{z-index:2;position:absolute;right:max(140px,env(safe-area-inset-right));width:66px;height:66px;border-radius:50%;background:#35506ee6;box-shadow:0 0 0 3px #fff4;font-size:26px}
@@ -69,6 +70,18 @@ canvas{display:block}
 #knopA.rood{background:radial-gradient(circle at 40% 35%,#ff6a5a,#c0281c 70%);box-shadow:0 0 0 3px #fff6,0 4px 12px #0008}
 #slip{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:150px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0009;border-radius:12px;padding:6px;z-index:2}#slip button{width:48px;height:40px;border-radius:10px;background:#35506ee6;font-size:22px}#slip span{font-size:12px;font-weight:700}
 #tel:empty,#missie:empty{display:none}
+
+/* ---------- één stijl voor alle knoppen (29-11): donker glas, witte letters/symbolen, een gekleurde rand per soort ---------- */
+:root{--glas:rgba(12,22,20,.66);--rand-a:#4fd58f;--rand-b:#9cc0e6;--rand-vecht:#ff8466;--rand-wissel:#f2c230}
+#knopA,#knopB,#knopOp,#knopNeer,#knopLinks,#knopRechts,#vecht button,#opstaan,#stop,#chatKnop,#nachtKnop{background:var(--glas)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-shadow:0 1px 2px #0009;box-shadow:0 0 0 3px var(--rand,#ffffff55),0 4px 14px #0007!important;font-weight:700;letter-spacing:.01em}
+#knopA{--rand:var(--rand-a);background:radial-gradient(circle at 40% 30%,rgba(79,213,143,.45),var(--glas) 70%)!important}
+#knopB,#knopOp,#knopNeer,#knopLinks,#knopRechts,#opstaan{--rand:var(--rand-b)}
+#vecht #sla,#vecht #schop{--rand:var(--rand-vecht);background:radial-gradient(circle at 40% 30%,rgba(255,132,102,.4),var(--glas) 70%)!important}
+#vecht #ren,#vecht #talk{--rand:var(--rand-wissel)}#vecht #ren.aan{background:radial-gradient(circle at 40% 30%,rgba(242,194,48,.75),rgba(120,90,10,.8) 75%)!important}
+#stop,#chatKnop,#nachtKnop{--rand:#ffffff40;box-shadow:0 0 0 2px var(--rand),0 2px 8px #0006!important;border-radius:14px!important}
+#knopA.rood{--rand:#ffd0c8;background:radial-gradient(circle at 40% 35%,#ff6a5a,#c0281c 70%)!important}
+#nachtKnop{right:auto!important;left:max(140px,calc(env(safe-area-inset-left) + 128px))!important}   /* naast de chatknop, uit de weg van de weergave-knoppen */
+#hud button.in,#vecht button:active{transform:scale(.93);filter:brightness(1.3)}
 </style>
 </head>
 <body>
@@ -92,7 +105,7 @@ canvas{display:block}
 </div>
 <div id="hud" hidden>
   <canvas id="scope" width="960" height="540" hidden></canvas>
-  <div id="missie"></div><div id="tel"></div><button id="stop">Menu</button><button id="chatKnop" hidden aria-label="Chat">💬</button><form id="chatInvoer" hidden><input maxlength="300" autocomplete="off" enterkeyhint="send"><button>➤</button></form><div id="chat"></div><div id="weergave" hidden><button data-w="hoog">Hoog</button><button data-w="zelf">Zelf</button><button data-w="vol">Scope</button></div>
+  <div id="missie"></div><div id="tel"></div><button id="stop">Menu</button><button id="chatKnop" hidden aria-label="Chat">💬</button><button id="nachtKnop" aria-label="Dag of nacht">🌙</button><form id="chatInvoer" hidden><input maxlength="300" autocomplete="off" enterkeyhint="send"><button>➤</button></form><div id="chat"></div><div id="weergave" hidden><button data-w="hoog">Hoog</button><button data-w="zelf">Zelf</button><button data-w="vol">Scope</button></div>
   <div id="melding" hidden></div><div id="pip" hidden><span>Paul &amp; Bob</span></div>
   <div id="meter" hidden></div><div id="span" hidden><i></i></div>
   <div id="stick" hidden><i></i></div>
@@ -102,9 +115,9 @@ canvas{display:block}
 <div id="uitslag" hidden><div><h2 id="uitslagKop"></h2><p id="uitslagTekst"></p><button id="opnieuw">Nog een keer</button><button id="terug">Menu</button></div></div>
 <div id="versie"></div>
 <!-- versie -->
-<script>window.VERSIE = "6686594f4d"; window.VERSIE_DATUM = "29-11, 20:06"; document.getElementById("versie").textContent = "versie 29-11, 20:06";</script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=6686594f4d","./lib/three.module.js":"./lib/three.module.js?v=6686594f4d","./lib/cannon-es.js":"./lib/cannon-es.js?v=6686594f4d","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=6686594f4d","./lib/three-addons.js":"./lib/three-addons.js?v=6686594f4d","./src/bellyboat.js":"./src/bellyboat.js?v=6686594f4d","./src/chirp.js":"./src/chirp.js?v=6686594f4d","./src/domein.js":"./src/domein.js?v=6686594f4d","./src/effecten.js":"./src/effecten.js?v=6686594f4d","./src/fysica.js":"./src/fysica.js?v=6686594f4d","./src/grond.js":"./src/grond.js?v=6686594f4d","./src/hengel.js":"./src/hengel.js?v=6686594f4d","./src/karate.js":"./src/karate.js?v=6686594f4d","./src/kippen.js":"./src/kippen.js?v=6686594f4d","./src/leven.js":"./src/leven.js?v=6686594f4d","./src/livescope.js":"./src/livescope.js?v=6686594f4d","./src/main.js":"./src/main.js?v=6686594f4d","./src/meerval.js":"./src/meerval.js?v=6686594f4d","./src/meervalhengel.js":"./src/meervalhengel.js?v=6686594f4d","./src/mensen.js":"./src/mensen.js?v=6686594f4d","./src/meubels.js":"./src/meubels.js?v=6686594f4d","./src/natuur.js":"./src/natuur.js?v=6686594f4d","./src/planten.js":"./src/planten.js?v=6686594f4d","./src/samen.js":"./src/samen.js?v=6686594f4d","./src/spullen.js":"./src/spullen.js?v=6686594f4d","./src/steigertalk.js":"./src/steigertalk.js?v=6686594f4d","./src/structuur.js":"./src/structuur.js?v=6686594f4d","./src/vechten.js":"./src/vechten.js?v=6686594f4d","./src/vissen.js":"./src/vissen.js?v=6686594f4d","./src/water.js":"./src/water.js?v=6686594f4d","./src/wereld.js":"./src/wereld.js?v=6686594f4d","./src/zitten.js":"./src/zitten.js?v=6686594f4d"}}</script>
-<script type="module" src="./src/main.js?v=6686594f4d"></script>
+<script>window.VERSIE = "36938db8bc"; window.VERSIE_DATUM = "29-11, 22:19"; document.getElementById("versie").textContent = "versie 29-11, 22:19";</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js?v=36938db8bc","./lib/three.module.js":"./lib/three.module.js?v=36938db8bc","./lib/cannon-es.js":"./lib/cannon-es.js?v=36938db8bc","./lib/meshopt_decoder.mjs":"./lib/meshopt_decoder.mjs?v=36938db8bc","./lib/three-addons.js":"./lib/three-addons.js?v=36938db8bc","./src/bellyboat.js":"./src/bellyboat.js?v=36938db8bc","./src/bewoners.js":"./src/bewoners.js?v=36938db8bc","./src/chirp.js":"./src/chirp.js?v=36938db8bc","./src/daveraam.js":"./src/daveraam.js?v=36938db8bc","./src/domein.js":"./src/domein.js?v=36938db8bc","./src/effecten.js":"./src/effecten.js?v=36938db8bc","./src/fysica.js":"./src/fysica.js?v=36938db8bc","./src/groeneboot.js":"./src/groeneboot.js?v=36938db8bc","./src/grond.js":"./src/grond.js?v=36938db8bc","./src/hengel.js":"./src/hengel.js?v=36938db8bc","./src/karate.js":"./src/karate.js?v=36938db8bc","./src/kippen.js":"./src/kippen.js?v=36938db8bc","./src/leven.js":"./src/leven.js?v=36938db8bc","./src/livescope.js":"./src/livescope.js?v=36938db8bc","./src/main.js":"./src/main.js?v=36938db8bc","./src/meerval.js":"./src/meerval.js?v=36938db8bc","./src/meervalhengel.js":"./src/meervalhengel.js?v=36938db8bc","./src/mensen.js":"./src/mensen.js?v=36938db8bc","./src/meubels.js":"./src/meubels.js?v=36938db8bc","./src/nacht.js":"./src/nacht.js?v=36938db8bc","./src/natuur.js":"./src/natuur.js?v=36938db8bc","./src/planten.js":"./src/planten.js?v=36938db8bc","./src/rijden.js":"./src/rijden.js?v=36938db8bc","./src/samen.js":"./src/samen.js?v=36938db8bc","./src/spullen.js":"./src/spullen.js?v=36938db8bc","./src/steigertalk.js":"./src/steigertalk.js?v=36938db8bc","./src/structuur.js":"./src/structuur.js?v=36938db8bc","./src/teckels.js":"./src/teckels.js?v=36938db8bc","./src/vechten.js":"./src/vechten.js?v=36938db8bc","./src/verte.js":"./src/verte.js?v=36938db8bc","./src/vissen.js":"./src/vissen.js?v=36938db8bc","./src/water.js":"./src/water.js?v=36938db8bc","./src/wereld.js":"./src/wereld.js?v=36938db8bc","./src/zitten.js":"./src/zitten.js?v=36938db8bc"}}</script>
+<script type="module" src="./src/main.js?v=36938db8bc"></script>
 <!-- /versie -->
 </body>
 </html>

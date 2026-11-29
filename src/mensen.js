@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader, SkeletonUtils } from "../lib/three-addons.js";
 import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
 
-const ROLLEN = { paul: ["paul"], dave: ["dave"], bob: ["bob"], wim: ["wim"] };   // de vier Cocks (tools/ubc); de oude visser en rooie uit Fatbike Sniper zijn weg
+const ROLLEN = { paul: ["paul"], dave: ["dave"], bob: ["bob"], wim: ["wim"], jan: ["jan"], nicole: ["nicole"] };   // de vier Cocks (tools/ubc); de oude visser en rooie uit Fatbike Sniper zijn weg
 // houding in het spel -> beweging uit de bibliotheek
 const CLIP = {
   staan: "Idle_Loop", praten: "Idle_Talking_Loop", bellen: "Idle_TalkingPhone_Loop", armenOver: "Idle_FoldArms_Loop",
@@ -77,7 +77,7 @@ export function maakMens(rol = "voetganger") {
   const object = SkeletonUtils.clone(modellen[naam]);
   let hoog = null, laag = null;
   object.traverse((o) => { if (o.isMesh) { if (o.name.includes("Laag")) laag = o; else hoog = o; } });
-  const schaal = ["paul", "dave", "bob", "wim"].includes(rol) ? 1 : rol === "kind" ? 0.74 : rol === "tiener" ? 0.84 : rol === "schutter" || rol === "karateka" || rol === "heks" ? 1 : 0.94 + Math.random() * 0.12;
+  const schaal = ["paul", "dave", "bob", "wim", "jan", "nicole"].includes(rol) ? 1 : rol === "kind" ? 0.74 : rol === "tiener" ? 0.84 : rol === "schutter" || rol === "karateka" || rol === "heks" ? 1 : 0.94 + Math.random() * 0.12;
   object.scale.setScalar(schaal);
   if (rol === "kind") object.scale.set(schaal * 1.12, schaal * 0.95, schaal * 1.12); // een kind van acht: kleiner en steviger
   const mixer = new THREE.AnimationMixer(object);

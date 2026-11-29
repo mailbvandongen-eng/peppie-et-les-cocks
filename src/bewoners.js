@@ -1,0 +1,62 @@
+// Jan en Nicole (PLAN §15), de bewoners. Op dezelfde basis als de Cocks (tools/ubc, foto's van Bob: ref/gezicht/jan-*, nicole-*).
+// - Jan loopt mank (zijn ene been stijf, de heup zakt, een korte pas) en blijft vaak staan: met een hand in zijn onderrug, of
+//   voorovergebogen met zijn handen op zijn knieën omdat hij last heeft van zijn rug.
+// - Nicole loopt de hoopjes van de Pleurisbeesten af: ze gaat erheen, hurkt, raapt het op (het hoopje verdwijnt) en zoekt
+//   het volgende. Is er niets, dan scharrelt ze wat rond.
+import * as THREE from "three";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const tussen = (a, b) => a + Math.random() * (b - a);
+const qA = new THREE.Quaternion(), X = V(1, 0, 0);
+
+export function maakBewoners({ jan, nicole, teckels, grond, mag, plek }) {
+  for (const w of [jan, nicole]) { const p = plek(); w.g.position.set(p.x, grond(p.x, p.z), p.z); w.g.visible = true; w.m.zet("staan"); }
+  const bot = (w, n) => { let b = null; w.m.object.traverse((o) => { if (!b && o.isBone && o.name === n) b = o; }); return b; };
+  const J = { w: jan, doel: plek(), rust: 0, houding: "rug", t: 0, ruggen: ["DEF-spine001", "DEF-spine002", "DEF-spine003"].map((n) => bot(jan, n)), voor: 0 };
+  const N = { w: nicole, doel: null, drol: null, hurk: 0, t: 0 };
+  const voorV = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), rechtsV = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
+  function loopNaar(w, doel, snel, dt) {
+    const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.3) return true;
+    const nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt; if (mag(nx, nz)) { p.x = nx; p.z = nz; } else return true;
+    let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z); return false;
+  }
+  return {
+    /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */
+    zetJan(h, sec) { J.houding = h; J.rust = sec; },
+    stap(dt) {
+      // ---------- Jan ----------
+      { const w = J.w; J.t += dt;
+        if (J.rust > 0) { J.rust -= dt; w.m.zet("staan"); w.m.mixer.update(dt); w.g.updateMatrixWorld(true);
+          // de houding: voorover met de handen op de knieën, of rechtop met een hand in de onderrug
+          const doelVoor = J.houding === "knieen" ? 1 : 0; J.voor += (doelVoor - J.voor) * Math.min(1, dt * 1.5);
+          if (J.voor > 0.01) for (const r of J.ruggen) if (r) { r.parent.updateWorldMatrix(true, false); const wq = r.parent.getWorldQuaternion(new THREE.Quaternion()), as = X.clone().applyQuaternion(w.g.quaternion).applyQuaternion(wq.clone().invert()); qA.setFromAxisAngle(as.normalize(), [0.12, 0.08, 0.04][J.ruggen.indexOf(r)] * J.voor); r.quaternion.premultiply(qA); r.updateWorldMatrix(false, true); }
+          const f = voorV(w), re = rechtsV(w);
+          if (J.houding === "knieen" && J.voor > 0.5) { for (const k of ["L", "R"]) { const knie = w.m.plek(`DEF-shin${k}`).addScaledVector(f, 0.07).add(V(0, 0.06, 0)); w.m.arm(k, knie, V(0, 0, 0).addScaledVector(re, k === "R" ? 0.6 : -0.6).add(V(0, 0.4, 0)).addScaledVector(f, -0.4)); } }
+          else if (J.houding === "rug") { const heup = w.m.plek("DEF-hips"), rug = heup.addScaledVector(f, -0.16).addScaledVector(re, 0.1).add(V(0, 0.08, 0)); w.m.arm("R", rug, V(0, -0.3, 0).addScaledVector(re, 1).addScaledVector(f, -0.6)); }
+          if (J.rust <= 0) J.doel = Math.random() < 0.7 ? { x: w.g.position.x + tussen(-6, 6), z: w.g.position.z + tussen(-6, 6) } : plek(); }
+        else {
+          // Jans looptje (Bobs video ref/gezicht/jan-loopt.mov): mank (de pas trekt aan het stijve been, de heup zakt even weg),
+          // wijdbeens en waggelend (het hele lijf wiegt van links naar rechts), iets achterover met de buik vooruit, korte stijve
+          // passen, en de armen zwaaien wijd van het lijf; af en toe zwaait er één arm hoog opzij.
+          J.voor = Math.max(0, J.voor - dt * 2); w.m.zet("lopen"); const fase = (J.t * 0.95) % 1, mank = fase < 0.5 ? 0.6 : 1.3, golf = Math.sin(fase * Math.PI * 2);
+          if (w.m.actie) w.m.actie.timeScale = 0.62 * mank; w.m.mixer.update(dt);
+          w.g.updateMatrixWorld(true);
+          const draai = (n, as, hoek) => { const b = bot(w, n); if (!b) return; b.parent.updateWorldMatrix(true, false); const wq = b.parent.getWorldQuaternion(new THREE.Quaternion()), a = as.clone().applyQuaternion(w.g.quaternion).applyQuaternion(wq.invert()); b.quaternion.premultiply(qA.setFromAxisAngle(a.normalize(), hoek)); b.updateWorldMatrix(false, true); };
+          const Z = V(0, 0, 1);
+          draai("DEF-hips", Z, golf * 0.11); draai("DEF-spine002", Z, -golf * 0.05); draai("DEF-spine001", X, -0.09);   // waggelen, iets achterover
+          for (const [k, t] of [["L", 1], ["R", -1]]) { draai(`DEF-thigh${k}`, Z, t * 0.07); draai(`DEF-upper_arm${k}`, Z, t * 0.38); }   // wijdbeens, armen wijd
+          J.zwaai = Math.max(0, (J.zwaai ?? 0) - dt); if (J.zwaai <= 0 && Math.random() < dt / 9) J.zwaai = 1.6;
+          if (J.zwaai > 0) draai("DEF-upper_armR", Z, -Math.sin((J.zwaai / 1.6) * Math.PI) * 1.1);   // een arm hoog opzij
+          const heup = bot(w, "DEF-hips"); if (heup) heup.position.y -= Math.max(0, golf) * 0.014 / (w.m.object.scale.y || 1);
+          if (loopNaar(w, J.doel, 0.5 * (fase < 0.5 ? 0.65 : 1.25), dt)) { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
+        } }
+      // ---------- Nicole ----------
+      { const w = N.w; N.t += dt;
+        if (N.drol && !teckels.drollen.includes(N.drol)) N.drol = null;   // al weg
+        if (!N.drol && teckels.drollen.length) { let best = null, bd = Infinity; for (const d of teckels.drollen) { const l = d.position.distanceTo(w.g.position); if (l < bd) { bd = l; best = d; } } N.drol = best; }
+        if (N.hurk > 0) { N.hurk -= dt; w.m.zet("hurken"); w.m.mixer.update(dt); if (N.hurk <= 0) { if (N.drol) teckels.ruimOp(N.drol); N.drol = null; N.wacht = tussen(1, 3); } }
+        else if (N.drol) { w.m.zet("lopen"); w.m.mixer.update(dt); if (loopNaar(w, N.drol.position.clone().addScaledVector(voorV(w), -0.35), 1.1, dt)) N.hurk = 2.2; }
+        else { N.wacht = (N.wacht ?? 0) - dt; if (N.wacht > 0) { w.m.zet("staan"); w.m.mixer.update(dt); } else { N.doel ??= plek(); w.m.zet("lopen"); w.m.mixer.update(dt); if (loopNaar(w, N.doel, 0.9, dt)) { N.doel = null; N.wacht = tussen(4, 12); } } } }
+    },
+  };
+}

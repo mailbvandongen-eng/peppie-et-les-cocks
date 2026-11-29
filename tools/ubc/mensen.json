@@ -13,7 +13,8 @@
    "baardKleur": "#9a5a32",
    "buik": 0.02,
    "borst": 1.0,
-   "wenkbrauw": "#a8653a"
+   "wenkbrauw": "#b98a62",
+   "gopro": true
   },
   {
    "naam": "dave",
@@ -53,6 +54,34 @@
    "buik": 0.32,
    "borst": 1.12,
    "wenkbrauw": "#bdb7ae"
+  },
+  {
+   "naam": "jan",
+   "huid": "#e9b49a",
+   "shirt": "#6b6a4c",
+   "broek": "#bfa071",
+   "schoen": "#2a2b2e",
+   "haar": "randje",
+   "haarKleur": "#e6e2da",
+   "wenkbrauw": "#d6d0c6",
+   "stoppels": 0.2,
+   "baardKleur": "#d8d4cc",
+   "buik": 0.42,
+   "borst": 1.12
+  },
+  {
+   "naam": "nicole",
+   "lijf": "vrouw",
+   "huid": "#f0c6ae",
+   "shirt": "#efb3c6",
+   "broek": "#6f8fb4",
+   "schoen": "#ecebe6",
+   "haar": "parted",
+   "haarKleur": "#bba27c",
+   "wenkbrauw": "#8a7458",
+   "buik": 0.0,
+   "borst": 0.95,
+   "haarHoog": 0.75
   }
  ]
 }
