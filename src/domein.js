@@ -297,7 +297,7 @@ export function bouwDomein(W, scene) {
     steigers.push(st_); return st_; }
 
   // de linker steiger, bij de toren: laag en lang langs de oever, stenen trap omhoog, zwarte stoeltjes, rode parasol, de groene boot ligt ervoor
-  const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6) });
+  const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6), color: "#8d867e" })   /* donker, verweerd hout (foto) */;
   const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4] });
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
     stapelstoel(SL.x - 2.6, SL.z0 + 0.6, 0.3, "#26282a", y); stapelstoel(SL.x - 1.5, SL.z0 + 0.6, -0.2, "#26282a", y); tafeltje(SL.x - 2.05, SL.z0 + 0.15, "#26282a", y, 0.5); parasol(SL.x + 1.4, SL.z0 + 0.6, "#e0573a", false, y);
@@ -316,9 +316,12 @@ export function bouwDomein(W, scene) {
     // het RVS-trapje aan het lage deel
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.6 + k * 0.22, y + 0.05, 2.25, g); cil(3.6 + k * 0.22, y - 0.6, 2.45, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de rechter steiger: donker hout onder hoge bomen, drie banden, oranje vlaggetjes, turquoise en witte stoelen
-  const SR = steiger("rechts", -21, [[0, 0.8, 7.8, 2.6]], { hout: houtR, trap: null });
-  { const y = DEK, g = SR.groep; for (const lx of [-3.4, -0.2, 3.2]) band(lx, y - 0.22, 2.15, 0, g);
-    adirondack(SR.x - 1.8, SR.z0 + 0.8, Math.PI * 0.95, "#45d1c6", y); adirondack(SR.x + 2.0, SR.z0 + 0.8, Math.PI * 1.05, "#45d1c6", y); biezenstoel(SR.x - 0.3, SR.z0 + 0.3, Math.PI, y); biezenstoel(SR.x + 0.9, SR.z0 + 0.2, Math.PI * 0.8, y); tafeltje(SR.x + 0.3, SR.z0 + 0.9, "#c9c9c9", y, 0.6);
+  const SR = steiger("rechts", -21, [[0, 1.65, 6.4, 1.6], [-0.3, 0.2, 4.6, 1.3, 0, 0.3]], { hout: houtR, trap: null });   // laag deel aan het water en een verhoogd deel naar het gras (Bobs foto vanaf het water, 29-11)
+  { const y = DEK, g = SR.groep; for (const lx of [-2.9, 0.4, 2.9]) band(lx, y - 0.22, 2.45, 0, g);   // drie banden aan de voorkant
+    // op het lage deel een turquoise Adirondack en een blauwe koelbox; op het gras erachter twee bordeauxrode klapstoelen, een turquoise stoel en een tafeltje
+    adirondack(SR.x + 1.4, SR.z0 + 1.7, Math.PI * 1.05, "#45d1c6", y); emmer(SR.x - 0.6, y + 0.3, SR.z0 + 0.4, "#2f8fd8");
+    for (const [lx, lz, r, k] of [[-1.4, -1.6, Math.PI * 0.9, "#6b1f2e"], [0.2, -1.8, Math.PI, "#45d1c6"], [1.6, -1.6, Math.PI * 1.1, "#6b1f2e"]]) stapelstoel(SR.x + lx, SR.z0 + lz, r, k);
+    tafeltje(SR.x - 2.6, SR.z0 - 1.5, "#6b4a30", null, 0.5);
     // de vlaggetjeslijn langs de oever naar het oosten
     const vl = mat("vlag", { color: "#ff6a1f", side: THREE.DoubleSide }); const a = V(-3.9, y + 0.2, 1.9), b = V(-11, 0.5, 1.2);
     for (let i = 0; i <= 14; i++) { const f = i / 14, p = a.clone().lerp(b, f); p.y -= Math.sin(f * Math.PI) * 0.25; const v = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([V(-0.12, 0, 0), V(0.12, 0, 0), V(0, -0.2, 0)]), vl); v.geometry.computeVertexNormals(); zet(v, p.x, p.y, p.z, g); } }
