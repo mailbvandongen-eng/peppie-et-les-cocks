@@ -150,11 +150,21 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const zet = async (bestand, lx, lz, draai, lak) => { const g = (await L.loadAsync(`assets/autos/${bestand}?v=${window.VERSIE ?? ""}`)).scene; g.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; if (lak && lak.re.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.color.set(lak.kleur); o.material.metalness = 0.5; o.material.roughness = 0.3; } });
     const p = dom.wereld(lx, 0, lz); g.position.set(p.x, W.hoogte(p.x, p.z), p.z); g.rotation.y = huis.yaw + draai; scene.add(g); return g; };
-  // een grindvlak om op te parkeren
-  { const t = new THREE.TextureLoader().load(`assets/grind.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 3); t.colorSpace = THREE.SRGBColorSpace;
-    const p = dom.wereld(2, 0, -19.5), vlak = new THREE.Mesh(new THREE.PlaneGeometry(12, 8, 24, 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
-    const pa = vlak.geometry.attributes.position; vlak.position.set(p.x, 0, p.z); vlak.rotation.y = huis.yaw; vlak.updateMatrixWorld(true); for (let i = 0; i < pa.count; i++) { const w = new THREE.Vector3(pa.getX(i), 0, pa.getZ(i)).applyMatrix4(vlak.matrixWorld); pa.setY(i, W.hoogte(w.x, w.z) + 0.03); } pa.needsUpdate = true; vlak.geometry.computeVertexNormals(); vlak.receiveShadow = true; scene.add(vlak); }
-  W.autos = { rav4: await zet("rav4.glb", 4, -19.5, 0, { re: /Silver_Sky/, kleur: "#0e0f11" }), vito: await zet("vito.glb", 0.6, -19.5, Math.PI) }; }
+  // de oprit: een grindpad dat achter het huis langs om het ovale gazon loopt, met de parkeerplek linksboven (luchtfoto, 29-11).
+  // Punten in domeinmaat (x langs de gevel, z naar de rivier positief), gemeten op de luchtfoto (13,3 px per meter).
+  { const t = new THREE.TextureLoader().load(`assets/grind.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 });
+    const lijn = [[-6.8, -33.8], [-4.8, -28.2], [-1.7, -22.6], [0.9, -16.5], [5.8, -13.9], [14.9, -13.9], [22.4, -15.0], [25.4, -18.0], [25.8, -23.3], [23.9, -27.1]];
+    const curve = new THREE.CatmullRomCurve3(lijn.map(([x, z]) => new THREE.Vector3(x, 0, z))), N = 120, B = 1.8, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= N; i++) { const f = i / N, q = curve.getPointAt(f), r = curve.getTangentAt(f), n = new THREE.Vector3(-r.z, 0, r.x);
+      for (const k of [-1, 1]) { const l = q.clone().addScaledVector(n, k * B), w = dom.wereld(l.x, 0, l.z); pos.push(w.x, W.hoogte(w.x, w.z) + 0.03, w.z); uv.push(k * B / 3, (f * curve.getLength()) / 3); } }
+    for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const pad = new THREE.Mesh(g, mat); pad.receiveShadow = true; scene.add(pad);
+    // de parkeerplek: een ruimer grindvlak aan het begin
+    const t2 = t.clone(); t2.repeat.set(3, 3); t2.needsUpdate = true; const p = dom.wereld(-4.5, 0, -28.5), vlak = new THREE.Mesh(new THREE.PlaneGeometry(10, 8, 20, 16).rotateX(-Math.PI / 2), Object.assign(mat.clone(), { map: t2 }));
+    const pa = vlak.geometry.attributes.position; vlak.position.set(p.x, 0, p.z); vlak.rotation.y = huis.yaw + 0.35; vlak.updateMatrixWorld(true); for (let i = 0; i < pa.count; i++) { const w = new THREE.Vector3(pa.getX(i), 0, pa.getZ(i)).applyMatrix4(vlak.matrixWorld); pa.setY(i, W.hoogte(w.x, w.z) + 0.035); } pa.needsUpdate = true; vlak.geometry.computeVertexNormals(); vlak.receiveShadow = true; scene.add(vlak); }
+  W.autos = { rav4: await zet("rav4.glb", -6.4, -27.0, 0.35, { re: /Silver_Sky/, kleur: "#0e0f11" }), vito: await zet("vito.glb", -3.0, -29.6, 0.35 + Math.PI) }; }   // op de parkeerplek aan het begin van de oprit
 // de kippen lopen over het gras tussen het huis en de oever, en soms over de steigers
 await Kippen.laad();
 await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potten, banden (src/meubels.js)

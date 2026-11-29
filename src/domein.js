@@ -87,8 +87,10 @@ export function bouwDomein(W, scene) {
   const cil = (x, y, z, r1, r2, h, m, n = 12, ouder = D) => zet(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, n), m), x, y, z, ouder);
   const bol = (x, y, z, r, m, ouder = D) => zet(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m), x, y, z, ouder);
 
-  const Mb = mat("baksteen", { map: T("baksteen") }), Mp = mat("pleister", (() => { const L = new THREE.TextureLoader(), t = (f, srgb) => { const x = L.load(`assets/${f}?v=${window.VERSIE ?? ""}`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / 3, 1 / 3); x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };   // echt stucwerk ("Beige Wall 002", Poly Haven CC0), 3 × 3 m per tegel
-    return { map: t("pleister.jpg", true), normalMap: t("pleister-normaal.jpg"), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95 }; })()), Mpan = mat("pannen", { map: T("pannen") }), Mrood = mat("roodpan", { map: T("pannen", [8, 62, 44]) });
+  const laadT = (f, srgb, r) => { const x = new THREE.TextureLoader().load(`assets/${f}?v=${window.VERSIE ?? ""}`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(r[0], r[1]); x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
+  // echte baksteen ("Medieval Red Brick", Poly Haven CC0), bijgekleurd naar de toren op Bobs foto: bleek zalmroze met rode strepen, brede lichte voegen; 2 × 2 m per tegel (iets uitgerekt: platte lange stenen)
+  const Mb = mat("baksteen", { map: laadT("baksteen.jpg", true, [1 / 2.3, 1 / 1.9]), normalMap: laadT("baksteen-normaal.jpg", false, [1 / 2.3, 1 / 1.9]), normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.92, color: "#ffe6da" }), Mp = mat("pleister", (() => { const L = new THREE.TextureLoader(), t = (f, srgb) => { const x = L.load(`assets/${f}?v=${window.VERSIE ?? ""}`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / 3, 1 / 3); x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };   // echt stucwerk ("Beige Wall 002", Poly Haven CC0), 3 × 3 m per tegel
+    return { color: "#fff0d2", map: t("pleister.jpg", true), normalMap: t("pleister-normaal.jpg"), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95 }; })()), Mpan = mat("pannen", { map: T("pannen") }), Mrood = mat("roodpan", { map: T("pannen", [8, 62, 44]) });
   const Mluik = mat("luik", { color: "#95ae97", roughness: 0.65 }), Mglas = mat("glas", { color: "#26343c", roughness: 0.08, metalness: 0.6 }), Mwit = mat("wit", { color: "#f4f2ec", roughness: 0.5 });
   const Mlicht = mat("lichtsteen", { color: "#e6d9bf", roughness: 0.9 }), Mzwart = mat("zwart", { color: "#1d1f22", roughness: 0.5 }), Mrvs = mat("rvs", { color: "#d8dde2", metalness: 0.9, roughness: 0.25 });
   const Mband = mat("band", { color: "#18191b", roughness: 0.95 }), Mhout = mat("hout", { color: "#6b4c33", roughness: 0.85 }), Mterra = mat("terra", { color: "#b5532f", roughness: 0.8 });
@@ -151,7 +153,7 @@ export function bouwDomein(W, scene) {
       else for (let i = 1; i < 10; i++) doos(0, -h / 2 + (i * h) / 10, 0.026, lb, 0.03, 0.01, mat("luiklat", { color: "#86a389" }), l); } }
 
   // het witte woonhuis (oost), lang en laag, met witte schoorsteen en twee dakramen; achter een vleugel
-  const Mdonker = mat("donkerpan", { map: T("pannen", [20, 14, 26]) });
+  const Mdonker = mat("donkerpan", { map: T("pannen", [15, 30, 40]) })   /* oude bruinrode pannen (foto vanaf het water) */;
   // de maten van de achterkant uit IGN BD TOPO (29-11): het middenstuk is 6 m diep, links en rechts lopen de aanbouwen verder door
   // maten uit IGN BD TOPO en Bobs foto's (ref/huis-zwembad-*.jpg, 29-11): het witte huis is 10,8 m breed en 10,3 m diep, met aan de
   // voorkant een raam, de boogdeur met groene luiken en weer een raam; erachter een vleugel tot 15,1 m
@@ -333,11 +335,12 @@ export function bouwDomein(W, scene) {
   // ---------- bomen: populieren achter het huis, grote bomen in het oosten en rond de rechter steiger (echte modellen: src/natuur.js) ----------
   const bomen = [];
   { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
-    for (let x = -34; x <= 36; x += 3.0) boom(x + Math.sin(x) * 0.6, -27 + Math.cos(x) * 1.2, 21 + ruis(x, 1) * 5, "populier");
+    for (let x = -34; x <= 36; x += 3.0) boom(x + Math.sin(x) * 0.6, -42 + Math.cos(x) * 1.2, 21 + ruis(x, 1) * 5, "populier");   // de populierenrij achter de oprit (luchtfoto)
+    for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"], [-2.5, -38, 15, "esdoorn"], [3, -35, 12, "esdoorn"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
     for (const [a, b] of [[-38, -25.5], [-16.5, -6.5], [3, 12.5], [21, 34]]) for (let x = a; x < b; x += 1.6 + ruis(x, 3) * 1.4) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, 2.2 + ruis(x, 9) * 2.4, "struik"); }
-    for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-17, 4, 13, "esdoorn"], [-24, 9, 15, "esdoorn"], [-30, 3, 15, "esdoorn"], [-27, 16, 10, "wilg"], [-17, 13, 9, "wilg"], [-35, 12, 14, "esdoorn"], [-22, -8, 13, "esdoorn"], [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [24, -18, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
+    for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-17, 4, 13, "esdoorn"], [-24, 9, 15, "esdoorn"], [-30, 3, 15, "esdoorn"], [-27, 16, 10, "wilg"], [-17, 13, 9, "wilg"], [-35, 12, 14, "esdoorn"], [-22, -8, 13, "esdoorn"], [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
   // ---------- de wereld laten weten wat waar is ----------
   D.updateMatrixWorld(true);

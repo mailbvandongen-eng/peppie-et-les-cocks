@@ -211,13 +211,35 @@
   "naam": "Mercedes Vito, zilvergrijs",
   "bron": "“Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab; zilvergrijs gemaakt, wielen gezet, lichter",
   "licentie": "CC BY 4.0",
-  "kb": 957,
+  "kb": 755,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 152620,
+  "driehoeken": 95433,
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/autos_vito.glb.jpg"
+ },
+ {
+  "bestand": "baksteen-normaal.jpg",
+  "map": "texturen",
+  "naam": "Reliëf van de baksteen",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
+  "licentie": "CC0",
+  "kb": 84,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/baksteen-normaal.jpg"
+ },
+ {
+  "bestand": "baksteen.jpg",
+  "map": "texturen",
+  "naam": "Baksteen van de toren en de bijgebouwen",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren)",
+  "licentie": "CC0",
+  "kb": 65,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/baksteen.jpg"
  },
  {
   "bestand": "bodem.jpg",
@@ -236,12 +258,12 @@
   "naam": "Esdoorns en struiken",
   "bron": "“Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab",
   "licentie": "CC BY 4.0",
-  "kb": 5704,
+  "kb": 1977,
   "nieuw": true,
   "oud": false,
   "driehoeken": 20390,
   "texturen": 28,
-  "maxpx": 1024,
+  "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/bomen_esdoorn.glb.jpg"
  },
  {

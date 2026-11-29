@@ -629,5 +629,15 @@
   "naam": "Stucwerk (reliëf)",
   "bron": "“Beige Wall 002” — Poly Haven",
   "licentie": "CC0"
+ },
+ "baksteen.jpg": {
+  "naam": "Baksteen van de toren en de bijgebouwen",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren)",
+  "licentie": "CC0"
+ },
+ "baksteen-normaal.jpg": {
+  "naam": "Reliëf van de baksteen",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
+  "licentie": "CC0"
  }
 }
