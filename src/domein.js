@@ -56,7 +56,7 @@ export function bouwDomein(W, scene) {
   const fijnH = (x, z) => { const [lx, lz] = naarLokaal(x, z), b = basisH(x, z);
     const rand = Math.min(lx - VK.x0, VK.x1 - lx, lz - VK.z0, VK.z1 - lz); if (rand <= 0) return b;
     const s = W.oever(x, z); if (s > 0) return b; // in het water: de rivierbodem blijft zoals hij is
-    const gras = 0.05 + 0.95 * zacht(0, 2.2, -s) + 0.25 * zacht(4, 40, -s) + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = zacht(0, 8, rand);
+    const gras = 0.05 + 1.5 * zacht(0, 3.2, -s) + 0.3 * zacht(4, 40, -s)   /* een wal van ± 1,6 m met het huis erboven (foto vanaf het water) */ + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = zacht(0, 8, rand);
     return b * (1 - w) + gras * w; };
   W.hoogte = (x, z) => fijnH(x, z);
   const gy = (x, z) => { const p = wereld(x, 0, z); return W.hoogte(p.x, p.z); };
@@ -172,7 +172,7 @@ export function bouwDomein(W, scene) {
   // achter de toren het lage bakstenen deel tot de achtergevel
   gebouw(-4.4, 0.2, -15.1, -4.6, 3.0, Mb, Mrood, 1.4, true);   // achter de toren: het smalle deel tot 15,1 m (IGN)
   // het bakstenen gebouw met het rode dak, rechts naast de toren (IGN: 6 m diep, het laatste stuk 9,1 m), met de grijsblauwe deur en het bordje
-  const yBak = gebouw(0.2, 15.2, -6.0, 0, 3.1, Mb, Mrood, 2.0);
+  const yBak = gebouw(0.2, 15.2, -6.0, 0, 2.6, Mb, Mrood, 1.7);   // lager dan het witte huis, met een laag dak (foto)
   gebouw(6.8, 15.2, -9.1, -6.0, 2.9, Mb, Mrood, 1.4, true);
   { const z = 0; doos(2.6, yBak + 1.05, z + 0.04, 1.0, 2.1, 0.06, mat("deurgrijs", { color: "#8ea0a8" })); doos(2.6, yBak + 1.05, z + 0.02, 1.25, 2.3, 0.04, Mlicht); doos(4.0, yBak + 1.6, z + 0.05, 0.45, 0.5, 0.03, mat("bord", { color: "#3d4a52" })); doos(3.6, yBak + 2.4, z + 0.08, 0.12, 0.18, 0.1, Mzwart);
     raam(9.0, yBak + 1.4, z, 0.9, 1.1); raam(13.2, yBak + 1.4, z, 0.9, 1.1, { dicht: true }); }
@@ -272,13 +272,13 @@ export function bouwDomein(W, scene) {
 
   // de linker steiger, bij de toren: laag en lang langs de oever, stenen trap omhoog, zwarte stoeltjes, rode parasol, de groene boot ligt ervoor
   const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6) });
-  const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4] });
+  const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 5] });
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
     stapelstoel(SL.x - 2.6, SL.z0 + 0.6, 0.3, "#26282a", y); stapelstoel(SL.x - 1.5, SL.z0 + 0.6, -0.2, "#26282a", y); tafeltje(SL.x - 2.05, SL.z0 + 0.15, "#26282a", y, 0.5); parasol(SL.x + 1.4, SL.z0 + 0.6, "#e0573a", false, y);
     // RVS-trapje aan het westeinde
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.4 + k * 0.22, y + 0.05, 1.3, g); cil(3.4 + k * 0.22, y - 0.6, 1.62, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de middelste steiger: twee delen in een hoek, trapje links, drie grijze kuipstoelen, band met parasolvoet, emmers, prullenbak, hengels
-  const SM = steiger("midden", -1.7, [[0, 0.95, 8.6, 2.9]], { hout: houtM, trap: [-1.2, 4] }); // één recht dek, een paar planken breder (Bobs foto 28-11)
+  const SM = steiger("midden", -1.7, [[0, 0.95, 8.6, 2.9]], { hout: houtM, trap: [-1.2, 5] }); // één recht dek, een paar planken breder (Bobs foto 28-11)
   { const y = DEK, g = SM.groep, P = (lx, lz) => [SM.x + lx, SM.z0 + lz];
     band(-3.4, y - 0.25, 2.4, 0, g); band(0.4, y - 0.25, 2.4, 0, g);
     for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) kuipstoel(...P(lx, lz), r, "#8e9a9b", y);
@@ -290,7 +290,7 @@ export function bouwDomein(W, scene) {
     // trapje aan de linkerkant van het schuine deel
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.6 + k * 0.22, y + 0.05, 2.25, g); cil(3.6 + k * 0.22, y - 0.6, 2.45, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de rechter steiger: donker hout onder hoge bomen, drie banden, oranje vlaggetjes, turquoise en witte stoelen
-  const SR = steiger("rechts", -21, [[0, 0.8, 7.8, 2.6]], { hout: houtR, trap: null });
+  const SR = steiger("rechts", -21, [[0, 0.8, 7.8, 2.6]], { hout: houtR, trap: [0.0, 5] });
   { const y = DEK, g = SR.groep; for (const lx of [-3.4, -0.2, 3.2]) band(lx, y - 0.22, 2.15, 0, g);
     adirondack(SR.x - 1.8, SR.z0 + 0.8, Math.PI * 0.95, "#45d1c6", y); adirondack(SR.x + 2.0, SR.z0 + 0.8, Math.PI * 1.05, "#45d1c6", y); biezenstoel(SR.x - 0.3, SR.z0 + 0.3, Math.PI, y); biezenstoel(SR.x + 0.9, SR.z0 + 0.2, Math.PI * 0.8, y); tafeltje(SR.x + 0.3, SR.z0 + 0.9, "#c9c9c9", y, 0.6);
     // de vlaggetjeslijn langs de oever naar het oosten

@@ -13,8 +13,8 @@ scene.add(new THREE.HemisphereLight("#dcefff", "#6f7a4e", 0.9)); const zon = new
 r.toneMappingExposure = 1.05;
 const data = await (await fetch("data/lot.json")).json(); const W = bouwWereld(data, scene);
 const cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2000);
-window.kijk = (c, d, fov = 60) => { const D = W.domein, a = D.wereld(c[0], 0, c[2]), b = D.wereld(d[0], 0, d[2]); cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(a.x, W.hoogte(a.x, a.z) + c[1], a.z); cam.lookAt(b.x, W.hoogte(b.x, b.z) + d[1], b.z); r.render(scene, cam); };
+window.kijk = (c, d, fov = 60) => { const D = W.domein, a = D.wereld(c[0], 0, c[2]), b = D.wereld(d[0], 0, d[2]); cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(a.x, Math.max(0, W.hoogte(a.x, a.z)) + c[1], a.z); cam.lookAt(b.x, W.hoogte(b.x, b.z) + d[1], b.z); r.render(scene, cam); };
 if (location.hash === '#zonderreliëf' || location.hash === '#zonderreli%C3%ABf') scene.traverse((o) => { if (o.isMesh && o.material?.name === 'pleister') { o.material.normalMap = null; o.material.needsUpdate = true; } });
 window.mats = () => { const m = {}; scene.traverse((o) => { if (o.isMesh) m[o.material.name || '?'] = [o.material.color?.getHexString(), !!o.material.map, !!o.material.normalMap]; }); return m; };
-window.klaar = true;
+window.W = W; window.klaar = true;
 </script></body></html>
