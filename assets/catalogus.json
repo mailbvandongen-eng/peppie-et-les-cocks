@@ -549,6 +549,28 @@
   "geluid": "assets/geluid/krekels-avond.mp3"
  },
  {
+  "bestand": "geluid/muziek-reggae.mp3",
+  "map": "geluid",
+  "naam": "Muziek uit de JBL: reggae",
+  "bron": "“Reggae Loop.wav” van BaDoink — Freesound #531863",
+  "licentie": "CC0",
+  "kb": 2072,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/muziek-reggae.mp3"
+ },
+ {
+  "bestand": "geluid/muziek-zomer.mp3",
+  "map": "geluid",
+  "naam": "Muziek uit de JBL: zomer",
+  "bron": "“Summer [Guitar Hip-Hop Beat]” van Seth_Makes_Sounds — Freesound #820076",
+  "licentie": "CC0",
+  "kb": 4344,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/muziek-zomer.mp3"
+ },
+ {
   "bestand": "geluid/oef.mp3",
   "map": "geluid",
   "naam": "Oef",
