@@ -11,7 +11,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
     p.on("pageerror", (e) => console.log("FOUT", e.message));
     await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
     if (process.argv[2] === "menu") { await p.waitForTimeout(3000); await p.screenshot({ path: `${UIT}/${naam}-menu.png` }); }
-    if (process.argv[2] === "wim") await p.evaluate(() => window.__spel.kiesSpeler("wim")); await p.tap("[data-missie=belly]"); await p.waitForTimeout(800);
+    if (process.argv[2] === "wim") await p.evaluate(() => window.__spel.kiesSpeler("wim")); await p.tap("#spelen"); await p.waitForTimeout(800);
     // even varen
     await p.evaluate(() => { const s = window.__spel; s.invoer.y = 0.8; s.invoer.x = 0.2; }); await p.waitForTimeout(2500); await p.evaluate(() => { const s = window.__spel; s.invoer.y = 0; s.invoer.x = 0; });
     
