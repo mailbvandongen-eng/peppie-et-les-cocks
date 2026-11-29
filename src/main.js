@@ -71,8 +71,12 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "muziek-zomer", "muziek-reggae", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
+  /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
+  muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
+    if (!a && sterk > 0.02) { a = this.mz[n] = new Audio(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`); a.loop = true; a.preload = "auto"; }
+    if (!a) return; a.volume = Math.max(0, Math.min(1, sterk)); if (sterk > 0.02 && a.paused) a.play().catch(() => {}); else if (sterk <= 0.02 && !a.paused) a.pause(); },
   /** Een stukje uit een opname (kippen, de haan): vanaf een willekeurige plek, met in- en uitfaden. */
   stuk(n, duur, gain = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s_ = c.createBufferSource(), g = c.createGain(), van = Math.random() * Math.max(0, b.duration - duur), t = c.currentTime;
     s_.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.08); g.gain.setValueAtTime(gain, t + duur - 0.25); g.gain.linearRampToValueAtTime(0, t + duur); s_.connect(g); g.connect(c.destination); s_.start(t, van, duur); },
@@ -784,5 +788,5 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
 $("#laden").hidden = true; $("#menu").hidden = false;
-window.__spel = { uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, C, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
+window.__spel = { renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, C, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);

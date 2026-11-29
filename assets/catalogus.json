@@ -483,6 +483,17 @@
   "voorbeeld": "assets/_voorbeeld/drone_drone.glb.jpg"
  },
  {
+  "bestand": "geluid/autodeur.mp3",
+  "map": "geluid",
+  "naam": "Autodeur dicht",
+  "bron": "“car door close.wav” van monotraum — Freesound #208695",
+  "licentie": "CC0",
+  "kb": 11,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/autodeur.mp3"
+ },
+ {
   "bestand": "geluid/beetmelder.mp3",
   "map": "geluid",
   "naam": "Beetmelder (piep)",
@@ -510,7 +521,7 @@
   "naam": "Kabbelend water",
   "bron": "“The sound of a babbling brook” — hoshisato, Freesound",
   "licentie": "CC0",
-  "kb": 699,
+  "kb": 370,
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/kabbelen.mp3"
@@ -521,7 +532,7 @@
   "naam": "Kip dichtbij",
   "bron": "“R01-58-Close Chicken Vocals.wav” — craigsmith, Freesound",
   "licentie": "CC0",
-  "kb": 301,
+  "kb": 161,
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/kip-dichtbij.mp3"
@@ -532,7 +543,7 @@
   "naam": "Kippen",
   "bron": "“Chicken Clucking” — Filmscore, Freesound",
   "licentie": "CC0",
-  "kb": 252,
+  "kb": 130,
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/kippen.mp3"
@@ -549,15 +560,48 @@
   "geluid": "assets/geluid/klap.mp3"
  },
  {
+  "bestand": "geluid/knap.mp3",
+  "map": "geluid",
+  "naam": "Knap (hengel breekt, lijn knapt: hoger afgespeeld)",
+  "bron": "“Stick Snap 1.wav” van worthahep88 — Freesound #319231",
+  "licentie": "CC0",
+  "kb": 42,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/knap.mp3"
+ },
+ {
   "bestand": "geluid/krekels-avond.mp3",
   "map": "geluid",
   "naam": "Krekels 's avonds",
   "bron": "“Crickets, very distant barks summer night” — Daphne_in_Wonderland, Freesound",
   "licentie": "CC0",
-  "kb": 1670,
+  "kb": 861,
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/krekels-avond.mp3"
+ },
+ {
+  "bestand": "geluid/motor.mp3",
+  "map": "geluid",
+  "naam": "Motor (stationair, loopt rond; hoger bij gas)",
+  "bron": "“car_idle_loop.wav” van AndrewAlexander — Freesound #369053",
+  "licentie": "CC0",
+  "kb": 178,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/motor.mp3"
+ },
+ {
+  "bestand": "geluid/motorstart.mp3",
+  "map": "geluid",
+  "naam": "Motor starten",
+  "bron": "“Car Ignition Key - Engine Starting Running 3” van RutgerMuller — Freesound #50896",
+  "licentie": "CC0",
+  "kb": 50,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/motorstart.mp3"
  },
  {
   "bestand": "geluid/muziek-reggae.mp3",
@@ -631,7 +675,7 @@
   "naam": "Rivier met vogels",
   "bron": "“nature_river_birds.wav” — divaldo11, Freesound",
   "licentie": "CC0",
-  "kb": 1090,
+  "kb": 598,
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/rivier-vogels.mp3"
@@ -675,7 +719,7 @@
   "naam": "Wind in de bomen",
   "bron": "“Wind in a tree, close to the foliage” — felix.blume, Freesound",
   "licentie": "CC0",
-  "kb": 1504,
+  "kb": 792,
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/wind-bomen.mp3"
@@ -708,7 +752,7 @@
   "naam": "Grind (parkeerplaats)",
   "bron": "“gravel_floor_02” — Poly Haven",
   "licentie": "CC0",
-  "kb": 1211,
+  "kb": 401,
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/grind.jpg"
@@ -810,12 +854,12 @@
   "naam": "Bob",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 837,
+  "kb": 466,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 17928,
+  "driehoeken": 17920,
   "texturen": 7,
-  "maxpx": 2048,
+  "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_bob.glb.jpg"
  },
  {
@@ -824,26 +868,54 @@
   "naam": "Dave",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0 + CC BY 4.0 (pet)",
-  "kb": 871,
+  "kb": 500,
   "nieuw": true,
   "oud": false,
   "driehoeken": 19146,
   "texturen": 7,
-  "maxpx": 2048,
+  "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_dave.glb.jpg"
+ },
+ {
+  "bestand": "mensen/jan.glb",
+  "map": "mensen",
+  "naam": "Jan",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "licentie": "CC0",
+  "kb": 446,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 19581,
+  "texturen": 7,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/mensen_jan.glb.jpg"
+ },
+ {
+  "bestand": "mensen/nicole.glb",
+  "map": "mensen",
+  "naam": "Nicole",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "licentie": "CC0",
+  "kb": 574,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 20317,
+  "texturen": 8,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/mensen_nicole.glb.jpg"
  },
  {
   "bestand": "mensen/paul.glb",
   "map": "mensen",
   "naam": "Paul",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
   "licentie": "CC0",
-  "kb": 865,
+  "kb": 977,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 20263,
-  "texturen": 7,
-  "maxpx": 2048,
+  "driehoeken": 30543,
+  "texturen": 19,
+  "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
  },
  {
@@ -852,12 +924,12 @@
   "naam": "Wim",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 855,
+  "kb": 484,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 19593,
+  "driehoeken": 19581,
   "texturen": 7,
-  "maxpx": 2048,
+  "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_wim.glb.jpg"
  },
  {
@@ -887,6 +959,20 @@
   "texturen": 2,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/meubels_band.glb.jpg"
+ },
+ {
+  "bestand": "meubels/drol.glb",
+  "map": "meubels",
+  "naam": "Hoopje van een Pleurisbeest",
+  "bron": "“Poop” van bilgehan.korkmaz — Sketchfab",
+  "licentie": "CC BY 4.0",
+  "kb": 181,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 994,
+  "texturen": 2,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/meubels_drol.glb.jpg"
  },
  {
   "bestand": "meubels/emmer.glb",
@@ -1006,12 +1092,12 @@
   "naam": "Potplant (groot)",
   "bron": "“Potted Plant 01” — Poly Haven",
   "licentie": "CC0",
-  "kb": 2232,
+  "kb": 1123,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 176226,
+  "driehoeken": 88112,
   "texturen": 4,
-  "maxpx": 1024,
+  "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/meubels_plant-groot.glb.jpg"
  },
  {
@@ -1020,12 +1106,12 @@
   "naam": "Potplant",
   "bron": "“Potted Plant 02” — Poly Haven",
   "licentie": "CC0",
-  "kb": 1091,
+  "kb": 554,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 69806,
+  "driehoeken": 42278,
   "texturen": 4,
-  "maxpx": 1024,
+  "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/meubels_plant-pot.glb.jpg"
  },
  {
@@ -1071,6 +1157,34 @@
   "voorbeeld": "assets/_voorbeeld/meubels_tafeltje.glb.jpg"
  },
  {
+  "bestand": "meubels/veer-bruin.glb",
+  "map": "meubels",
+  "naam": "Kippenveer (bruin)",
+  "bron": "“3 Great Feathers Pack” van incg5764 — Sketchfab",
+  "licentie": "CC BY 4.0",
+  "kb": 52,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 70,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/meubels_veer-bruin.glb.jpg"
+ },
+ {
+  "bestand": "meubels/veer-licht.glb",
+  "map": "meubels",
+  "naam": "Kippenveer (licht)",
+  "bron": "“3 Great Feathers Pack” van incg5764 — Sketchfab",
+  "licentie": "CC BY 4.0",
+  "kb": 167,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 76,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/meubels_veer-licht.glb.jpg"
+ },
+ {
   "bestand": "oever.jpg",
   "map": "texturen",
   "naam": "Modderige oever",
@@ -1080,6 +1194,39 @@
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/oever.jpg"
+ },
+ {
+  "bestand": "overkant.jpg",
+  "map": "texturen",
+  "naam": "Luchtfoto van de omgeving (6 × 6 km)",
+  "bron": "IGN BD ORTHO via de Géoplateforme (WMTS), tools/overkant/haal.py",
+  "licentie": "Licence Ouverte Etalab 2.0",
+  "kb": 810,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/overkant.jpg"
+ },
+ {
+  "bestand": "pleister-normaal.jpg",
+  "map": "texturen",
+  "naam": "Stucwerk (reliëf)",
+  "bron": "“Beige Wall 002” — Poly Haven",
+  "licentie": "CC0",
+  "kb": 270,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/pleister-normaal.jpg"
+ },
+ {
+  "bestand": "pleister.jpg",
+  "map": "texturen",
+  "naam": "Stucwerk van het witte huis",
+  "bron": "“Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel)",
+  "licentie": "CC0",
+  "kb": 269,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/pleister.jpg"
  },
  {
   "bestand": "portret/bob.png",

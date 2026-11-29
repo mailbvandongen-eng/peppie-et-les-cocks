@@ -122,7 +122,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       stapRobot(dt);
       // de JBL: muziek uit de speaker, zachter op afstand
       if (geluid.ctx && jbl) { const d = jbl.getWorldPosition(V()).distanceTo(speler.pos), sterk = muziek.aan ? Math.max(0, 0.55 * (1 - d / 28)) : 0;
-        for (const [i, n_] of muziek.lijst.entries()) geluid.zet(n_, i === muziek.nr ? sterk : 0); }
+        for (const [i, n_] of muziek.lijst.entries()) geluid.muziek(n_, i === muziek.nr ? sterk : 0); }
     },
   };
 }
