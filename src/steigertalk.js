@@ -34,10 +34,11 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   // de iPad aan een stok op de steiger, schuin naar de stoelen; het scherm is de CHIRP van de Deeper
   const ipadPlek = lok(SM.x + 0.4, DEK, SM.z0 + 2.3);
   const paal = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), stok.material); paal.position.copy(ipadPlek).add(V(0, 0.52, 0)); paal.visible = false; scene.add(paal);
-  const ipad = (await laadModel("meubels/ipad.glb")).clone(true); const ipadG = new THREE.Group(); ipadG.add(ipad); ipad.rotation.x = Math.PI / 2;   // rechtop, het scherm naar de stoelen
+  const sonar = document.createElement("canvas"); sonar.width = 660; sonar.height = 455; const chirp = new Chirp(sonar), tex = new THREE.CanvasTexture(sonar); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
+  const ipad = (await laadModel("meubels/ipad.glb")).clone(true), ipadG = new THREE.Group(), liggend = new THREE.Group(); liggend.add(ipad); ipadG.add(liggend); ipad.rotation.x = Math.PI / 2; liggend.rotation.z = Math.PI / 2; /* rechtop en liggend, het scherm naar de stoelen */
+  // het scherm: de sonar op het glas (het model heeft geen los scherm), 22,5 × 15,5 cm, net voor de voorkant
+  { const b = new THREE.Box3().setFromObject(liggend); tex.flipY = true; const scherm = new THREE.Mesh(new THREE.PlaneGeometry(0.225, 0.155), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scherm.position.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z + 0.0008); ipadG.add(scherm); }
   ipadG.position.copy(ipadPlek).add(V(0, 1.12, 0)); ipadG.rotation.set(0, yawWater + Math.PI, 0, "YXZ"); ipadG.rotateX(-0.25); ipadG.visible = false; scene.add(ipadG);
-  const sonar = document.createElement("canvas"); sonar.width = 640; sonar.height = 440; const chirp = new Chirp(sonar), tex = new THREE.CanvasTexture(sonar); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
-  ipad.traverse((o) => { if (o.isMesh && o.material?.name === "Material") { o.material = new THREE.MeshBasicMaterial({ map: tex }); } });
   const aas = new Aasgedrag();
 
   const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
@@ -62,7 +63,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.stoelen = stoelen;
       // iedereen zit, met zijn eigen drank (Wim een Fristi)
       T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
-      T.wie.forEach((w, i) => { if (w.extern) return; zetZitten(w, plekken[i]); const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
+      T.wie.forEach((w) => { if (w.extern) return; const i = Math.max(0, ["paul", "dave", "bob", "wim"].indexOf(w.m.naam)); zetZitten(w, plekken[i]); /* ieder zijn vaste stoel */ const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
       // de hengel ligt uit
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = true; hengel.g.visible = true;
     },

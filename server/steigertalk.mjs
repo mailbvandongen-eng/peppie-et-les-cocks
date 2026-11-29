@@ -20,6 +20,9 @@ function stuur(k, bericht, behalve = null) { const s = JSON.stringify(bericht); 
 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
+  if (u.pathname === "/wie") {   // wie is er nu aangemeld (het menu toont die als bezet)
+    const k = kamers.get((u.searchParams.get("kamer") || "lot").slice(0, 32)); res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" });
+    res.end(JSON.stringify(k ? [...k.spelers.values()].map((x) => x.naam) : [])); return; }
   if (u.pathname === "/" || u.pathname === "/logboek") {
     const lijst = fs.readdirSync(MAP).filter((f) => f.endsWith(".json")).sort().reverse().map((f) => { try { const s = JSON.parse(fs.readFileSync(path.join(MAP, f))); return { f, s }; } catch { return null; } }).filter(Boolean);
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -47,6 +50,7 @@ wss.on("connection", (ws, req) => {
   const u = new URL(req.url, "http://x"), naam = u.searchParams.get("naam"), kamerNaam = (u.searchParams.get("kamer") || "lot").slice(0, 32);
   if (!NAMEN.has(naam)) { ws.close(4000, "onbekende naam"); return; }
   let k = kamers.get(kamerNaam); if (!k) kamers.set(kamerNaam, (k = { spelers: new Map(), sessie: null }));
+  if ([...k.spelers.values()].some((x) => x.naam === naam)) { ws.close(4001, "bezet"); return; }   // die speler is al aangemeld
   if (!k.sessie) { const t = nu(); k.sessie = { kamer: kamerNaam, begin: t, eind: t, wie: [], berichten: [], vangsten: [], bestand: `${t.replace(/[:.]/g, "-")}-${kamerNaam}.json` }; }
   k.spelers.set(ws, { naam }); k.sessie.wie.push(naam); bewaar(k);
   ws.send(JSON.stringify({ soort: "welkom", wie: [...k.spelers.values()].map((s) => s.naam), berichten: k.sessie.berichten.slice(-30) }));

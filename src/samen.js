@@ -1,9 +1,9 @@
 // Samen spelen (PLAN §14): het spel verbindt met de steigertalk-server (talk.bobvindt.nl, op Bobs eigen server) zodra je
-// speelt. Wie van de vier ook online is, zie je in het spel bewegen (zijn figuur volgt wat hij echt doet in plaats van de
-// computer), en met de chatbox praat je met elkaar. De server bewaart elke sessie (logboek: talk.bobvindt.nl/logboek).
+// speelt. Wie je kiest ben jij; de andere drie zijn bots. Logt iemand in als een van hen, dan neemt hij die figuur over
+// (die doet dan wat hij echt doet) en kun je met hem chatten. Logt hij uit, dan is het weer een bot. De server bewaart elke sessie (logboek: talk.bobvindt.nl/logboek).
 const URL_STANDAARD = "wss://talk.bobvindt.nl/ws";
 
-export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie }) {
+export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, opBezet }) {
   const S = { ws: null, naam: null, online: new Map(), wacht: 1, standT: 0, dicht: false };
   function verbind() {
     if (!S.naam || S.dicht) return;
@@ -17,7 +17,7 @@ export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie })
       else if (b.soort === "stand") { const o = S.online.get(b.naam) ?? { naam: b.naam }; Object.assign(o, { p: b.p, yaw: b.yaw, houding: b.houding, talk: b.talk, t: performance.now() }); S.online.set(b.naam, o); }
       else if (b.soort === "chat") opChat?.(b, false);
       else if (b.soort === "vangst") opChat?.({ naam: b.naam, tekst: `🎣 ${b.vis} van ${b.lengte}`, t: b.t }, false); };
-    ws.onclose = () => { if (S.ws === ws) { S.ws = null; S.online.clear(); opWie?.(); later(); } };
+    ws.onclose = (e) => { if (S.ws !== ws) return; S.ws = null; S.online.clear(); opWie?.(); if (e.code === 4001) { const n = S.naam; S.naam = null; opBezet?.(n); return; } later(); };   // 4001: die naam speelt al
     ws.onerror = () => {};
   }
   function later() { if (S.dicht) return; setTimeout(verbind, S.wacht * 1000); S.wacht = Math.min(30, S.wacht * 2); }
@@ -27,6 +27,10 @@ export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie })
     get verbonden() { return S.ws?.readyState === 1; },
     /** Speel als naam (paul, dave, bob of wim); bij wisselen opnieuw verbinden. */
     als(naam) { if (naam === S.naam) return; S.naam = naam; S.ws?.close(); S.ws = null; S.online.clear(); verbind(); },
+    /** Afmelden (terug naar het menu): je figuur wordt bij de anderen weer een bot. */
+    af() { S.naam = null; const ws = S.ws; S.ws = null; S.online.clear(); ws?.close(); opWie?.(); },
+    /** Wie is er nu aangemeld (voor het menu). */
+    async wie() { try { return await (await fetch(url.replace(/^ws/, "http").replace(/\/ws$/, "/wie") + `?kamer=${kamer}`, { cache: "no-store" })).json(); } catch { return []; } },
     chat(tekst) { zend({ soort: "chat", tekst }); },
     vangst(vis, lengte) { zend({ soort: "vangst", vis, lengte }); },
     /** Elke frame: stuur ± 6 keer per seconde je plek en houding. */
