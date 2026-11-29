@@ -89,7 +89,7 @@ export class Kippen {
       if (l < 0.15 || k.wacht > 0) {
         // staan en pikken
         k.v = 0; if (k.wacht > 0) k.wacht -= dt; else { k.wacht = bijVerrassing ? tussen(0.5, 1.5) : tussen(1, 5); k.pik = Math.random() < 0.8 ? 1 : 0; }
-        if (k.wacht <= 0) { k.ren = 0; k.doel = vr.aan && Math.random() < 0.6 ? { x: vr.g.position.x + tussen(-0.6, 0.6), z: vr.g.position.z + tussen(-0.6, 0.6) } : Math.random() < 0.7 ? { x: p.x + tussen(-2.5, 2.5), z: p.z + tussen(-2.5, 2.5) } : this.plek(); }
+        if (k.wacht <= 0) { k.ren = 0; const vp = this.voer?.length && Math.random() < 0.22 ? this.voer[(Math.random() * this.voer.length) | 0] : null; k.doel = vp ? { x: vp.x + tussen(-0.35, 0.35), z: vp.z + tussen(-0.35, 0.35) } : vr.aan && Math.random() < 0.6 ? { x: vr.g.position.x + tussen(-0.6, 0.6), z: vr.g.position.z + tussen(-0.6, 0.6) } : Math.random() < 0.7 ? { x: p.x + tussen(-2.5, 2.5), z: p.z + tussen(-2.5, 2.5) } : this.plek(); }
       } else {
         const snel = k.ren ? 2.6 : 0.55, nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt;
         if (this.mag(nx, nz)) { p.x = nx; p.z = nz; k.v = snel; } else { k.doel = this.plek(); k.v = 0; }

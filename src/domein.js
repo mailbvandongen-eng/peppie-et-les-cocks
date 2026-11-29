@@ -189,7 +189,7 @@ export function bouwDomein(W, scene) {
     // de rol met de blauwe afdekking aan de oostkant
     const rol = cil(ZB.x - ZB.b / 2 - 0.8, yZ + 0.45, ZB.z, 0.34, 0.34, ZB.d + 0.4, mat("afdek", { color: "#2f8fd8", roughness: 0.5 }), 18); rol.rotation.x = Math.PI / 2;
     for (const k of [-1, 1]) { doos(ZB.x - ZB.b / 2 - 0.8, yZ + 0.25, ZB.z + k * (ZB.d / 2 + 0.3), 0.08, 0.5, 0.08, Mrvs); const w = cil(ZB.x - ZB.b / 2 - 0.8, yZ + 0.45, ZB.z + k * (ZB.d / 2 + 0.36), 0.42, 0.42, 0.04, mat("wiel", { color: "#d9dde0" }), 16); w.rotation.x = Math.PI / 2; }
-    const robot = new THREE.Group(); zet(robot, ZB.x - ZB.b / 2 - 0.3, yZ, ZB.z + ZB.d / 2 + 0.6); robot.rotation.y = 0.4; doos(0, 0.16, 0, 0.42, 0.26, 0.45, mat("robot", { color: "#2c6fb4", roughness: 0.4 }), robot); doos(0, 0.42, 0, 0.06, 0.28, 0.32, mat("robotgrijs", { color: "#d0d4d8" }), robot);
+    // (de zwembadrobot is een echt model van Paul en rijdt door het bad: src/spullen.js)
     // een RVS-trapje in het bad
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 6, 12, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, ZB.x + ZB.b / 2 - 1.2 + k * 0.25, yZ + 0.02, ZB.z - ZB.d / 2 + 0.25); }
     blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]); }

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { maakLeven } from "./leven.js";
 import { laadKarate } from "./karate.js";
 import { maakVechten } from "./vechten.js";
+import { laadSpullen } from "./spullen.js";
 import { laadMensen, maakMens, zetBril, zetHoed, zetGoPro } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
@@ -56,7 +57,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "muziek-zomer", "muziek-reggae"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Een stukje uit een opname (kippen, de haan): vanaf een willekeurige plek, met in- en uitfaden. */
   stuk(n, duur, gain = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s_ = c.createBufferSource(), g = c.createGain(), van = Math.random() * Math.max(0, b.duration - duur), t = c.currentTime;
@@ -153,6 +154,7 @@ const kippen = new Kippen(scene, {
     if (maat.y > 1.9 && maat.x > 1 && maat.z > 1) { b.getCenter(c); blokken.push({ x0: c.x - 0.1, x1: c.x + 0.1, z0: c.z - 0.1, z1: c.z + 0.1 }); } else blokken.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); };
   dom.groep.updateMatrixWorld(true); for (const o of dom.groep.children) if (o.isGroup && o.visible) neem(o);
   if (W.tafel) neem(W.tafel);
+  W.blokNeem = neem;
   W.blokken = blokken;
   const R = 0.25, binnen = (k, x, z, r) => x > k.x0 - r && x < k.x1 + r && z > k.z0 - r && z < k.z1 + r;
   /** Botst (x, z) met een meubel of een mens? van = waar je nu staat: sta je al ergens in, dan mag je eruit. */
@@ -165,6 +167,9 @@ W.vecht = maakVechten({ kippen, geluid, speler: () => ({ w: peppie, loop }), and
   geraakt: (zwaar, w) => { loop.wankel = zwaar ? 0.9 : 0.5; peppie.m.zet(zwaar ? "schrik" : "klapHoofd", 1.2, 0); geluid.speel("oef", { gain: 0.7 });
     const n = loop.pos.clone().add(V(loop.pos.x - w.g.position.x, 0, loop.pos.z - w.g.position.z).normalize().multiplyScalar(zwaar ? 0.6 : 0.3));
     if (!W.botst(n.x, n.z, loop.pos) && (W.opSteiger(n.x, n.z) !== null || W.oever(n.x, n.z) < 0.4) && !W.inHuis(n.x, n.z)) loop.pos.copy(n); } });
+// Pauls spullen (issue #12): madenbak, pellets met schep en halibut, tent met JBL, zwembadrobot
+const spulMixers = [];
+W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
 
 // Cocks ligt in bed (boven, bij het open raam) en snurkt
 function legCocks(wakker = false) {
@@ -586,10 +591,13 @@ function stapVrij(dt) {
   // wat is er in de buurt?
   const eb = eigenBoot(), bijBoot = eb && Math.hypot(eb.b.position.x - loop.pos.x, eb.b.position.z - loop.pos.z) < 3.2, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
   const maat = bijBoot ? null : W.leven.dichtste(rest, loop.pos);   // naast een van de anderen: proosten
-  knoppen({ A: bijBoot ? "Instappen" : maat ? "Proost" : null, B: opSteiger && !bijBoot ? "Vissen" : null });
+  const sp = bijBoot ? { A: null, B: null } : W.spullen.acties(loop.pos, () => peppie.m.object.getObjectByName("DEF-handR"));   // Pauls spullen: schep, halibut, muziek
+  const A = bijBoot ? null : sp.A ?? (maat ? { tekst: "Proost", doe: () => W.leven.proost(maat) } : null), B = sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null);
+  knoppen({ A: bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });
   if (bijBoot && invoer.Atik) { start("belly", { boot: eb }); return; }
-  if (maat && invoer.Atik) W.leven.proost(maat);
-  if (opSteiger && !bijBoot && invoer.Btik) { start("kant", { hier: true }); return; }
+  if (A && invoer.Atik) { A.doe(); if (A.tekst === "Voeren") { peppie.m.zet("gooien", 1.3, 0); loop.wankel = 1.0; } }
+  if (B?.doe && invoer.Btik) B.doe();
+  else if (B && invoer.Btik) { start("kant", { hier: true }); return; }
   // de camera draait langzaam mee achter je aan (tenzij je net zelf rondkeek)
   cam.sleep = Math.max(0, cam.sleep - dt * 0.5); if (cam.sleep <= 0 && loop.v > 0.3) { let d = loop.yaw + Math.PI - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.yaw += d * Math.min(1, dt * 1.2); }
   volg(loop.pos.clone().add(V(0, 1.4, 0)));
@@ -625,6 +633,7 @@ function lus() {
   // achtergrondgeluid: de rivier met vogels, wind in de bomen, en het kabbelen van het water als je bij de oever bent
   if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); geluid.zet("rivier-vogels", 0.32); geluid.zet("wind-bomen", 0.16); geluid.zet("kabbelen", Math.max(0, 0.4 - oever / 30)); }
   for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015; }
+  for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
   for (const w of rest) { w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
   kippen.stap(dt, spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null);
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
