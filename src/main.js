@@ -8,6 +8,8 @@ import { maakVechten } from "./vechten.js";
 import { laadSpullen } from "./spullen.js";
 import { plaatsMeubels } from "./meubels.js";
 import { maakFysica } from "./fysica.js";
+import { maakSteigertalk } from "./steigertalk.js";
+import { maakSamen } from "./samen.js";
 import { laadMensen, maakMens, zetBril, zetHoed, zetGoPro } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
@@ -59,7 +61,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "muziek-zomer", "muziek-reggae"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "muziek-zomer", "muziek-reggae", "beetmelder"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Een stukje uit een opname (kippen, de haan): vanaf een willekeurige plek, met in- en uitfaden. */
   stuk(n, duur, gain = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s_ = c.createBufferSource(), g = c.createGain(), van = Math.random() * Math.max(0, b.duration - duur), t = c.currentTime;
@@ -124,6 +126,7 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
     tafel.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); r.updateMatrixWorld(true); r.matrixWorld.decompose(tafel.position, tafel.quaternion, V());
     tafel.position.y += 0.055; scene.add(tafel); r.visible = false; W.tafel = tafel; }
   // wie er aan tafel zit, heeft zijn eigen drank voor zich: Wim zijn Fristi, de anderen een Heineken
+  W.drankModel = { fles: fles.clone(true), blik: blik.clone(true) };   // voor steigertalk
   W.leven = maakLeven({ fles: fles.clone(true), tafelDrank: () => (blik.visible ? blik : fles.visible ? fles : null), geluid });
   W.zetTafelDrank = (w, zit, tafel) => { blik.visible = w === C.wim; fles.visible = w !== C.wim;
     const d = V(tafel.x - zit.x, 0, tafel.z - zit.z).normalize(), plek = V(zit.x, 0, zit.z).addScaledVector(d, 0.5).add(V(-d.z, 0, d.x).multiplyScalar(0.18));
@@ -177,6 +180,18 @@ W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), sp
 // Pauls spullen (issue #12): madenbak, pellets met schep en halibut, tent met JBL, zwembadrobot
 const spulMixers = [];
 W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
+// steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
+{ const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  W.talk = await maakSteigertalk({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim],
+    laadModel: async (p) => (await L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`)).scene }); }
+// samen spelen: verbinden met de steigertalk-server (talk.bobvindt.nl, op Bobs server); de chatbox (src/samen.js)
+{ const lijst = $("#chat"), toon = (m) => { const r = document.createElement("div"); r.innerHTML = `<b></b> <span></span>`; r.firstChild.textContent = m.naam[0].toUpperCase() + m.naam.slice(1) + ":"; r.lastChild.textContent = m.tekst; lijst.append(r);
+    while (lijst.children.length > 6) lijst.firstChild.remove(); setTimeout(() => r.classList.add("oud"), 15000); };
+  W.samen = maakSamen({ opChat: (m) => toon(m), opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
+      for (const w of Object.values(C)) if (w.extern && !W.samen.online.has(w.m.naam)) { w.extern = false; if (spel.modus === "vrij") kiesSpeler(spelerNaam); } } });
+  W.samen.als(spelerNaam);
+  $("#chatKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); const f = $("#chatInvoer"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); });
+  $("#chatInvoer").addEventListener("submit", (e) => { e.preventDefault(); const i = e.target.querySelector("input"); if (i.value.trim()) W.samen.chat(i.value.trim()); i.value = ""; e.target.hidden = true; i.blur(); }); }
 
 // Cocks ligt in bed (boven, bij het open raam) en snurkt
 function legCocks(wakker = false) {
@@ -221,11 +236,13 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) k.addEventListener(ev, () => { invoer[naam] = false; k.classList.remove("in"); }); }
   // vechten: J = slaan, K = schoppen; Shift (vasthouden) of de knop = rennen
   for (const [id, naam] of [["#sla", "slaTik"], ["#schop", "schopTik"]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); invoer[naam] = true; });
+  $("#talk").addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); if (spel.modus === "vrij") start("talk"); });
+  $("#opstaan").addEventListener("pointerdown", (e) => { e.preventDefault(); invoer.opstaanTik = true; });
   $("#ren").addEventListener("pointerdown", (e) => { e.preventDefault(); invoer.ren = !invoer.ren; $("#ren").classList.toggle("aan", invoer.ren); });
-  addEventListener("keydown", (e) => { if (e.repeat) return; if (e.code === "KeyJ") invoer.slaTik = true; if (e.code === "KeyK") invoer.schopTik = true; });
+  addEventListener("keydown", (e) => { if (e.target?.tagName === "INPUT") return; if (e.repeat) return; if (e.code === "KeyJ") invoer.slaTik = true; if (e.code === "KeyK") invoer.schopTik = true; });
   const T = { Space: "A", KeyE: "B", KeyR: "op", KeyF: "neer" };
-  addEventListener("keydown", (e) => { invoer.toets[e.code] = true; const n = T[e.code]; if (n && !e.repeat) { invoer[n] = true; if (n === "A") invoer.Atik = true; if (n === "B") invoer.Btik = true; e.preventDefault(); } });
-  addEventListener("keyup", (e) => { invoer.toets[e.code] = false; const n = T[e.code]; if (n) invoer[n] = false; }); }
+  addEventListener("keydown", (e) => { if (e.target?.tagName === "INPUT") return; invoer.toets[e.code] = true; const n = T[e.code]; if (n && !e.repeat) { invoer[n] = true; if (n === "A") invoer.Atik = true; if (n === "B") invoer.Btik = true; e.preventDefault(); } });
+  addEventListener("keyup", (e) => { if (e.target?.tagName === "INPUT") return; invoer.toets[e.code] = false; const n = T[e.code]; if (n) invoer[n] = false; }); }
 /** De stick (of WASD) als richting. */
 function stuur() { const k = invoer.toets, x = invoer.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = invoer.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); return { x: klem(x, -1, 1), y: klem(y, -1, 1) }; }
 
@@ -274,7 +291,7 @@ function stapDril(dt, haalt) {
   return "bezig";
 }
 function stopDril(uit) { dril.aan = false; hud.span.hidden = hud.meter.hidden = true; return uit; }
-function vangst(vis) { const cm = Math.round(vis.lengte * 100), tekst = vis.lengte >= 1 ? `${vis.soort} · ${vis.lengte.toFixed(2).replace(".", ",")} m` : `${vis.soort} · ${cm} cm`; spel.vangsten.push(vis); meld(tekst, 4); geluid.goed(); geluid.speel("plons-meerval", { gain: 0.6 }); return tekst; }
+function vangst(vis) { const cm = Math.round(vis.lengte * 100), tekst = vis.lengte >= 1 ? `${vis.soort} · ${vis.lengte.toFixed(2).replace(".", ",")} m` : `${vis.soort} · ${cm} cm`; W.samen?.vangst(vis.soort, tekst.split(" · ")[1]); spel.vangsten.push(vis); meld(tekst, 4); geluid.goed(); geluid.speel("plons-meerval", { gain: 0.6 }); return tekst; }
 
 // de hengel en de lijn
 const hengel = spul.maakHengel(); hengel.g.visible = false;
@@ -300,7 +317,8 @@ const spetter = (p, n = 24, k = 1) => { for (let i = 0; i < n; i++) fx.deeltje(p
 
 // ---------- missie 1: vissen vanaf de kant ----------
 const kant = { fase: "loop", t: 0, wacht: 0, doel: V(0, 0, 0), vis: null, n: 0 };
-function beginKant() { Object.assign(kant, { fase: "loop", n: 0 }); if (!spel.opties?.hier) loop.pos.copy(W.steiger.midden); loop.yaw = huis.yaw; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; }
+function beginKant() { Object.assign(kant, { fase: "loop", n: 0 });
+  const d = spel.opties?.dril; if (d) { loop.pos.copy(d.steiger); loop.yaw = Math.atan2(d.doel.x - loop.pos.x, d.doel.z - loop.pos.z); cam.yaw = loop.yaw + Math.PI; cam.afstand = 5; kant.vis = d.vis; kant.doel.copy(d.doel).setY(0); kant.fase = "dril"; beginDril(d.vis, loop.pos.distanceTo(kant.doel)); return; } /* vanaf steigertalk: je hebt aangeslagen */ if (!spel.opties?.hier) loop.pos.copy(W.steiger.midden); loop.yaw = huis.yaw; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; }
 function stapKant(dt) {
   const k = kant; k.t += dt; let top;
   if (k.fase === "loop") {
@@ -324,7 +342,7 @@ function stapKant(dt) {
   } else if (k.fase === "dril") {
     peppie.m.zet("staan"); peppie.m.mixer.update(dt); const uit = stapDril(dt, invoer.A);
     const ri = k.doel.clone().sub(loop.pos).setY(0).normalize(); k.doel.copy(loop.pos).addScaledVector(ri, dril.afstand).addScaledVector(V(ri.z, 0, -ri.x), Math.sin(k.t * 1.3) * 0.02 * dril.afstand).setY(0);
-    top = houdHengel(Math.atan2(ri.x, ri.z), 0.75 + Math.sin(k.t * 1.4) * 0.22 + (invoer.A ? -0.12 : 0), 0.22 + dril.span * 0.22); // pompen: omhoog trekken, zakken en indraaien dobber.visible = false; zetLijn(top, k.doel.clone().setY(-0.1));
+    top = houdHengel(Math.atan2(ri.x, ri.z), 0.75 + Math.sin(k.t * 1.4) * 0.22 + (invoer.A ? -0.12 : 0), 0.22 + dril.span * 0.22); /* pompen: omhoog trekken, zakken en indraaien */ dobber.visible = false; zetLijn(top, k.doel.clone().setY(-0.1));
     if (Math.random() < dt * 4) spetter(k.doel, 4, 0.4);
     knoppen({ A: "Draai" });
     if (uit === "binnen") { vangst(k.vis); k.n++; k.fase = "loop"; if (k.n >= 3 && !spel.vrij) einde(true, `Drie vissen: ${spel.vangsten.slice(-3).map((v) => v.soort).join(", ")}.`); }
@@ -346,7 +364,7 @@ let bb = BB.paul, boot = bb.g;
 const aangemeerd = [["wim", 19.6, 2.9, 0.25], ["dave", 21.4, 3.3, -0.15], ["bob", 12.4, 3.0, 0.4], ["paul", 14.2, 3.1, -0.3]].map(([soort, lx, lz, r]) => { const bb_ = maakBellyboat(soort), b = bb_.g, p = dom.wereld(lx, 0, dom.oeverZ(lx) + lz); bb_.motor.rotation.x = -1.25; bb_.motor.position.y += 0.32; bb_.motor.position.z -= 0.12; /* aangemeerd: de motor omhoog geklapt */ b.position.set(p.x, 0.02, p.z); b.rotation.y = huis.yaw + Math.PI / 2 + r; scene.add(b); return { soort, b, f: Math.random() * 6 }; });
 /** Kies wie je speelt. */
 function kiesSpeler(naam) {
-  spelerNaam = naam;
+  spelerNaam = naam; W.samen?.als(naam);
   peppie = C[naam]; cocks = C[["bob", "dave", "wim", "paul"].find((n) => n !== naam)]; rest = Object.values(C).filter((w) => w !== peppie && w !== cocks);
   W.leven?.verberg(); rest.forEach((w, i) => plekken[i](w)); legCocks(false); for (const w of Object.values(C)) w.g.visible = true;
   for (const b of Object.values(BB)) b.g.visible = false; bb = BB[naam]; boot = bb.g; for (const a of aangemeerd) a.b.visible = a.soort !== naam || spel.vrij;
@@ -623,8 +641,15 @@ function uitstappen() { const b = belly, eb = eigenBoot(); if (eb) { eb.b.positi
 function volg(doel) { const p = doel.clone().add(V(Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.afstand, Math.sin(cam.pitch) * cam.afstand + 0.3, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.afstand)); p.y = Math.max(p.y, Math.max(0, W.hoogte(p.x, p.z)) + 0.35); camera.position.copy(p); camera.lookAt(doel); zon.target.position.copy(doel); zon.position.copy(doel).add(V(40, 70, 25)); }
 
 // ---------- menu en lus ----------
-const MISSIES = { vrij: [beginVrij, stapVrij], kant: [beginKant, stapKant], belly: [beginBelly, stapBelly], drone: [beginDrone, stapDrone], rat: [beginRat, stapRat] };
-function start(modus, opties = {}) { geluid.start(); $("#vecht").hidden = true; const vanVrij = spel.vrij && (opties.boot || opties.hier || modus === "vrij"); spel.vrij = vanVrij || modus === "vrij"; spel.opties = opties; Object.assign(spel, { modus, klaar: false, t: 0 }); $("#menu").hidden = $("#uitslag").hidden = true; $("#hud").hidden = false;
+function beginTalk() { W.talk.begin(peppie); hud.missie.textContent = ""; hud.tel.textContent = ""; $("#stick").hidden = true; $("#opstaan").hidden = false; }
+function stapTalk(dt) {
+  W.talk.stap(dt, peppie); W.talk.camera(camera, dt);
+  const beet = W.talk.beet; knoppen({ A: beet ? "Sla aan!" : "Slok", B: "Proost" }); hud.A.classList.toggle("rood", beet);
+  if (invoer.Atik) { if (beet) { const d = W.talk.dril(); W.talk.stop(); $("#opstaan").hidden = true; start("kant", { hier: true, dril: d }); return; } W.talk.slok(peppie); }
+  if (invoer.Btik) W.talk.proost();
+  if (invoer.opstaanTik) { W.talk.stop(); $("#opstaan").hidden = true; loop.pos.copy(peppie.g.position).setY(0); start("vrij", { hier: true }); } }
+const MISSIES = { vrij: [beginVrij, stapVrij], kant: [beginKant, stapKant], belly: [beginBelly, stapBelly], drone: [beginDrone, stapDrone], rat: [beginRat, stapRat], talk: [beginTalk, stapTalk] };
+function start(modus, opties = {}) { geluid.start(); $("#vecht").hidden = true; const vanVrij = spel.vrij && (opties.boot || opties.hier || modus === "vrij" || modus === "talk"); spel.vrij = vanVrij || modus === "vrij"; spel.opties = opties; Object.assign(spel, { modus, klaar: false, t: 0 }); $("#menu").hidden = $("#uitslag").hidden = true; $("#hud").hidden = false;
   boot.visible = drone.visible = glas.visible = net.visible = kooi.visible = dobber.visible = lijn.visible = hengel.g.visible = mhR.g.visible = mhL.g.visible = false; if (bodycam.aan) zetBodycam(false); drilB = null; geluid.zet("slip", 0); geluid.zet("reel", 0); hud.scope.hidden = true; hud.span.hidden = hud.meter.hidden = true; dril.aan = false; ab.visible = false; $("#pip").hidden = modus !== "drone"; for (const w of Object.values(C)) { w.g.rotation.x = w.g.rotation.z = 0; if (w.blik) w.blik.visible = false; } if (modus !== "drone" && !opties.boot && !opties.hier) { kiesSpeler(spelerNaam); legCocks(false); } for (const r of rat.lijst) r.m.visible = false;
   hud.melding.hidden = true; meldT = 0; hud.missie.style.opacity = 1; clearTimeout(start.vervaag); start.vervaag = setTimeout(() => { hud.missie.style.opacity = 0; }, 6000);
   // met de livescope in beeld schuift het beeld naar rechtsonder, zodat de belly boat naast het scherm te zien is
@@ -645,10 +670,14 @@ function lus() {
   // achtergrondgeluid: de rivier met vogels, wind in de bomen, en het kabbelen van het water als je bij de oever bent
   if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); geluid.zet("rivier-vogels", 0.32); geluid.zet("wind-bomen", 0.16); geluid.zet("kabbelen", Math.max(0, 0.4 - oever / 30)); }
   for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015; }
-  W.fys.stap(dt, { pos: peppie.g.position, yaw: loop.yaw }); for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
-  for (const w of rest) { w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
+  W.fys.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
+  W.samen.stap(dt, { p: peppie.g.position, yaw: peppie.g.rotation.y, houding: peppie.m.huidig, talk: spel.modus === "talk" });
+  for (const [naam, o] of W.samen.online) { const w = C[naam]; if (!w || w === peppie || !o.p) continue;   // een echte speler: zijn figuur doet wat hij doet
+    w.extern = true; w.g.visible = true; w.eigen = null; w.klets = false; const doel = V(o.p[0], o.p[1], o.p[2]); if (w.g.position.distanceTo(doel) > 6) w.g.position.copy(doel); else w.g.position.lerp(doel, Math.min(1, dt * 8));
+    let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
+  for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern) continue; w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
   kippen.stap(dt, spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null);
-  invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
+  invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   renderer.render(scene, camera);
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
   if (spel.modus === "drone" && piloot.lijst.length) { const el = $("#pip"), r = el.getBoundingClientRect(), H = renderer.domElement.clientHeight;

@@ -1,0 +1,1 @@
+{ "name": "steigertalk-server", "private": true, "type": "module", "description": "Steigertalk: verbindt de vier spelers (posities, houding, chat) en bewaart elke sessie. Draait op Bobs server achter talk.bobvindt.nl.", "dependencies": { "ws": "^8.18.0" } }

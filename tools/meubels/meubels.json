@@ -72,6 +72,11 @@
    "naam": "band",
    "bron": "ph:old_tyre",
    "lengte": 0.82
+  },
+  {
+   "naam": "ipad",
+   "bron": "sf:774782cf1069483196ede65274ba69d8",
+   "lengte": 0.25
   }
  ]
 }

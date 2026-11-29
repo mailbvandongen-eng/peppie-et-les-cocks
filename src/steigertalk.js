@@ -1,0 +1,101 @@
+// Steigertalk (PLAN §14): met z'n vieren op de middelste steiger, elk met zijn eigen drank (Wim een Fristi), en slap lullen.
+// Ondertussen ligt er een hengel uit met levend aas en een Deeper Pro (werpsonar, CHIRP) aan de lijn; het sonarbeeld zie je
+// op een iPad die aan de steiger vastzit. Komt er een meerval op het aasvisje af, dan zie je dat op de iPad (grote boog,
+// het visje wordt onrustig); pakt hij, dan gaat de beetmelder af en sla je aan: je staat op en drilt hem vanaf de steiger.
+// Starten kan vanaf elke plek (de knop 🍺). Samen spelen met een chatbox volgt (PLAN §14, server nodig).
+import * as THREE from "three";
+import { Chirp } from "./chirp.js";
+import { Aasgedrag } from "./meerval.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const tussen = (a, b) => a + Math.random() * (b - a);
+
+/**
+ * opties: dom, W, scene, fys (losse spullen), leven, geluid, vb (de vissen), maakHengel (lange hengel met molen),
+ * drank: { fles, blik } (modellen), mensen() -> [paul, dave, bob, wim] ({ m, g, naam }), laadModel(pad) -> scene
+ */
+export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel }) {
+  const SM = dom.steigers.find((s) => s.naam === "midden"), D = dom.groep, DEK = SM.dek;
+  const lok = (x, y, z) => D.localToWorld(V(x, y, z));
+  const waterKant = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), yawWater = Math.atan2(waterKant.x, waterKant.z);
+  // vier plekken op een rij aan de waterkant van de middelste steiger
+  const plekken = [-2.1, -0.85, 0.4, 1.65].map((lx) => lok(SM.x + lx, DEK, SM.z0 + 1.55));
+  const midden = plekken[1].clone().lerp(plekken[2], 0.5);
+
+  // ---------- de hengel met levend aas en de Deeper ----------
+  const steun = lok(SM.x + 2.9, DEK, SM.z0 + 2.15), deeperPlek = steun.clone().addScaledVector(waterKant, 22).add(lok(1, 0, 0).sub(lok(0, 0, 0)).multiplyScalar(4)).setY(0);
+  const hengel = maakHengel(); hengel.g.visible = false;
+  const stok = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.2, 8), new THREE.MeshStandardMaterial({ color: "#1a1b1d", metalness: 0.5, roughness: 0.4 })); stok.position.copy(steun).add(V(0, 0.6, 0)); stok.visible = false; scene.add(stok);
+  // de Deeper Pro: een bol van 6,5 cm, donker met een groene band; hij drijft
+  const deeper = new THREE.Group(); { const bol = new THREE.Mesh(new THREE.SphereGeometry(0.0325, 24, 16), new THREE.MeshStandardMaterial({ color: "#16191d", roughness: 0.35 })); deeper.add(bol);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.0326, 0.004, 8, 32), new THREE.MeshStandardMaterial({ color: "#2fbf5b", roughness: 0.4 })); band.rotation.x = Math.PI / 2; deeper.add(band); }
+  deeper.position.copy(deeperPlek); deeper.visible = false; scene.add(deeper);
+  const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(12).fill(0).map(() => V())), new THREE.LineBasicMaterial({ color: "#c9d6c4", transparent: true, opacity: 0.7 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);
+  // de iPad aan een stok op de steiger, schuin naar de stoelen; het scherm is de CHIRP van de Deeper
+  const ipadPlek = lok(SM.x + 0.4, DEK, SM.z0 + 2.3);
+  const paal = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), stok.material); paal.position.copy(ipadPlek).add(V(0, 0.52, 0)); paal.visible = false; scene.add(paal);
+  const ipad = (await laadModel("meubels/ipad.glb")).clone(true); const ipadG = new THREE.Group(); ipadG.add(ipad); ipad.rotation.x = Math.PI / 2;   // rechtop, het scherm naar de stoelen
+  ipadG.position.copy(ipadPlek).add(V(0, 1.12, 0)); ipadG.rotation.set(0, yawWater + Math.PI, 0, "YXZ"); ipadG.rotateX(-0.25); ipadG.visible = false; scene.add(ipadG);
+  const sonar = document.createElement("canvas"); sonar.width = 640; sonar.height = 440; const chirp = new Chirp(sonar), tex = new THREE.CanvasTexture(sonar); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
+  ipad.traverse((o) => { if (o.isMesh && o.material?.name === "Material") { o.material = new THREE.MeshBasicMaterial({ map: tex }); } });
+  const aas = new Aasgedrag();
+
+  const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
+
+  function zetZitten(w, p) {
+    w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0); w.m.mixer.update(0.01); w.zit = true; w.houding = null;
+    w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.45 + 0.09 - hp.y, p.z - hp.z));
+  }
+  return {
+    get aan() { return T.aan; },
+    get beet() { return !!T.beet; },
+    /** (voor de test) een meerval pakt het aasvisje */
+    testBeet() { T.beet = { soort: "Meerval", lengte: 1.7 }; T.beetT = 0; },
+    get ipad() { return ipadG; },
+    /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
+    begin(speler) {
+      T.aan = true; T.t = 0; T.beet = null; T.wie = mensen();
+      // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
+      const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, 4);
+      if (fys.vast) fys.laatLos(false, 0);
+      stoelen.forEach((d, i) => { const p = plekken[i]; d.body.position.set(p.x, p.y + 0.02, p.z); const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yawWater); d.body.quaternion.set(q.x, q.y, q.z, q.w); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); });
+      T.stoelen = stoelen;
+      // iedereen zit, met zijn eigen drank (Wim een Fristi)
+      T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
+      T.wie.forEach((w, i) => { if (w.extern) return; zetZitten(w, plekken[i]); const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
+      // de hengel ligt uit
+      for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = true; hengel.g.visible = true;
+    },
+    stop() { T.aan = false; for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
+      for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; geluid.zet("beetmelder", 0); },
+    /** Een slok of een rondje proosten (jij en de rest). */
+    slok: (w) => leven.slok(w),
+    proost() { for (const w of T.wie) leven.proost(w); },
+    /** De camera: achter de rij, iets hoog, met het water ervoor. */
+    camera(camera, dt) { const k = midden.clone().addScaledVector(waterKant, -3.6).add(V(0, 2.1, 0)), d = midden.clone().addScaledVector(waterKant, 5).add(V(0, 0.4, 0));
+      camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(d); },
+    /** Hoe ver weg en waarheen is de vis als je aanslaat (voor de dril). */
+    dril() { const v = T.beet; T.beet = null; geluid.zet("beetmelder", 0); return { vis: { soort: "Meerval", lengte: v?.lengte ?? tussen(1.0, 2.2) }, doel: deeperPlek.clone(), steiger: lok(SM.x + 2.9, DEK, SM.z0 + 1.8) }; },
+    stap(dt, speler) {
+      if (!T.aan) return;
+      T.t += dt;
+      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); leven.stap(w, dt, speler?.g?.position ?? null); }
+      // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint
+      const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
+      hengel.buig(T.beet ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04); const top = hengel.leg(kolf, rest.clone().sub(kolf).normalize());
+      deeper.position.set(deeperPlek.x, Math.sin(T.t * 1.7) * 0.012 + 0.01, deeperPlek.z);
+      const p = lijn.geometry.attributes.position; for (let i = 0; i < 12; i++) { const f = i / 11, q = top.clone().lerp(deeper.position, f); q.y -= Math.sin(f * Math.PI) * 0.6; p.setXYZ(i, q.x, q.y, q.z); } p.needsUpdate = true;
+      // onder de Deeper: het aasvisje op ± 3 m, en wat er langs komt
+      const bodem = W.diepte(deeperPlek.x, deeperPlek.z) || 6; T.aasD = Math.min(bodem - 0.8, 3);
+      const res = aas.stap(dt, vb.lijst, { x: deeperPlek.x, z: deeperPlek.z }, T.aasD, bodem);
+      if (res.pakt && !T.beet && res.pakt.soort === "Meerval") { T.beet = res.pakt; T.beetT = 0; }
+      if (T.beet) { T.beetT += dt; T.piepT -= dt; if (T.piepT <= 0) { geluid.speel("beetmelder", { gain: 0.9, rate: tussen(0.98, 1.04) }); T.piepT = tussen(0.09, 0.16); } if (T.beetT > 9) T.beet = null; }   // na een tijdje laat hij los
+      // het sonarbeeld van de Deeper (CHIRP): vissen in de kegel, het aasvisje, onrustig als er een grote in de buurt is
+      const vissen = []; let dichtst = Infinity;
+      for (const f of vb.lijst) { const r = Math.hypot(f.x - deeperPlek.x, f.z - deeperPlek.z); if (r < 9) { vissen.push({ r, d: f.d, lengte: f.lengte }); if (f.soort === "Meerval" && f.lengte > 0.9) dichtst = Math.min(dichtst, r); } }
+      T.onrust += ((dichtst < 4 ? 1 : 0) - T.onrust) * Math.min(1, dt * 2);
+      const aasje = { r: Math.abs(Math.sin(T.t * (1 + T.onrust * 5))) * (0.2 + T.onrust * 0.8), d: T.aasD + Math.sin(T.t * (0.7 + T.onrust * 6)) * (0.1 + T.onrust * 0.6) };
+      chirp.stap(dt, { onder: bodem, vissen, aas: aasje, temp: 15.2, tijd: new Date().toTimeString().slice(0, 5) }); tex.needsUpdate = true;
+    },
+  };
+}

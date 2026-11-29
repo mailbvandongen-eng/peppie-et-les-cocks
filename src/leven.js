@@ -36,8 +36,11 @@ export function maakLeven({ fles, tafelDrank, geluid }) {
       const s = staat(w), m = w.m;
       s.nek ??= bot(w, "DEF-neck"); s.kop ??= bot(w, "DEF-head");
       // de hand met de drank: wie staat, heeft een flesje in zijn rechterhand; wie zit, pakt het van tafel
-      const drank = w.zit ? tafelDrank() : (s.fles ??= (() => { const f = fles.clone(true); f.traverse((o) => { if (o.isMesh) o.castShadow = true; }); w.g.parent.add(f); return f; })());
-      if (s.fles) s.fles.visible = !w.zit && w.g.visible;
+      const tafel = w.zit && !w.eigen;   // zit hij aan de picknicktafel (drank op tafel) of heeft hij zijn eigen drank in de hand (steigertalk)
+      const drank = tafel ? tafelDrank() : w.eigen ?? (s.fles ??= (() => { const f = fles.clone(true); f.traverse((o) => { if (o.isMesh) o.castShadow = true; }); w.g.parent.add(f); return f; })());
+      if (s.fles) s.fles.visible = !w.zit && !w.eigen && w.g.visible;
+      // kletsen (steigertalk): af en toe vertelt hij wat, met handen en voeten
+      if (w.klets) { s.kletsT = (s.kletsT ?? tussen(1, 6)) - dt; if (s.kletsT <= 0) { s.praat = Math.random() < 0.55 ? 4 : 0; s.kletsT = tussen(3, 9); } }
       // kijken: draai het hoofd (en een beetje de nek) naar je toe, als je binnen 7 m bent en niet achter hem
       let doel = 0, afst = Infinity;
       if (speler) { const d = speler.clone().sub(w.g.position); afst = Math.hypot(d.x, d.z); let a = Math.atan2(d.x, d.z) - w.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); if (afst < 7 && Math.abs(a) < 2.2) doel = klem(a, -1.1, 1.1); }
@@ -49,29 +52,29 @@ export function maakLeven({ fles, tafelDrank, geluid }) {
       s.kijk += (doel - s.kijk) * Math.min(1, dt * 2.5);
       m.object.updateMatrixWorld(true); draaiY(s.nek, s.kijk * 0.4); draaiY(s.kop, s.kijk * 0.6);
       // praten als je er vlak bij staat
-      const dichtbij = afst < 2.6; s.praat = dichtbij ? Math.min(4, s.praat + dt) : Math.max(0, s.praat - dt);
+      const dichtbij = afst < 2.6; if (!w.klets) s.praat = dichtbij ? Math.min(4, s.praat + dt) : Math.max(0, s.praat - dt);
       const houding = w.zit ? (s.praat > 1 ? "zittenPraten" : "zitten") : (s.praat > 1 ? "praten" : "staan");
       if (w.houding !== houding) { w.houding = houding; m.zet(houding, 1, houding.startsWith("zitten") ? 0 : null); }
       // een slok: hand naar de drank, naar de mond, even houden, en terug (proosten: eerst naar jou toe heffen)
       if (s.wacht > 0 && (s.wacht -= dt) <= 0) s.slok = 0;   // proosten: eerst omgedraaid, dan pas heffen
       if (s.slok < 0 && !(s.wacht > 0) && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = tussen(14, 35); }
       if (!drank) return;
-      const rust = w.zit ? (s.rustTafel ??= drank.position.clone()) : m.plek("DEF-hips").addScaledVector(voor(w), 0.22).addScaledVector(rechts(w), 0.2).add(V(0, 0.02, 0));
+      const rust = tafel ? (s.rustTafel ??= drank.position.clone()) : w.zit ? m.plek("DEF-hips").addScaledVector(voor(w), 0.34).addScaledVector(rechts(w), 0.16).add(V(0, 0.14, 0)) : m.plek("DEF-hips").addScaledVector(voor(w), 0.22).addScaledVector(rechts(w), 0.2).add(V(0, 0.02, 0));
       let hand = null, kantel = 0;
       if (s.slok >= 0) {
         if (s.slok === 0) s.start = m.plek("DEF-handR");
         const duur = s.proost ? 3.8 : 3; s.slok += dt / duur; const t = Math.min(1, s.slok);
-        const pak = rust.clone().add(V(0, 0.07, 0)), mo = mond(w), van = w.zit ? s.start : pak;
+        const pak = rust.clone().add(V(0, 0.07, 0)), mo = mond(w), van = tafel ? s.start : pak;
         let voorMij = false; if (speler) { const d = speler.clone().sub(w.g.position); let a = Math.atan2(d.x, d.z) - w.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); voorMij = Math.abs(a) < 0.9; }
         const pr = s.proost ? (voorMij ? mo.clone().lerp(V(speler.x, mo.y + 0.2, speler.z), 0.4) : mo.clone().addScaledVector(voor(w), 0.28).add(V(0, 0.18, 0))) : mo;
         const l = s.proost ? [[0, van], [0.12, pak], [0.3, pr], [0.45, pr], [0.62, mo], [0.8, mo], [0.95, pak], [1, pak]]
                            : [[0, van], [0.15, pak], [0.4, mo], [0.7, mo], [0.9, pak], [1, pak]];
-        hand = pad(t, l); s.vast = !w.zit || (t > (s.proost ? 0.12 : 0.15) && t < (s.proost ? 0.95 : 0.9));
+        hand = pad(t, l); s.vast = !tafel || (t > (s.proost ? 0.12 : 0.15) && t < (s.proost ? 0.95 : 0.9));
         const aanMond = s.proost ? [0.62, 0.8] : [0.4, 0.7]; kantel = t > aanMond[0] - 0.05 && t < aanMond[1] + 0.05 ? Math.sin(Math.PI * klem((t - aanMond[0] + 0.05) / (aanMond[1] - aanMond[0] + 0.1), 0, 1)) : 0;
         if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15) geluid.speel("proost", { gain: 0.8 }); }
         if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); }
-        if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !w.zit; if (w.zit) { drank.position.copy(rust); drank.rotation.set(0, drank.rotation.y, 0); } }
-      } else if (!w.zit) { hand = rust; s.vast = true; }
+        if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !tafel; if (tafel) { drank.position.copy(rust); drank.rotation.set(0, drank.rotation.y, 0); } }
+      } else if (!tafel) { hand = rust; s.vast = true; }
       if (hand) {
         m.arm("R", hand, V(0, -1, 0).addScaledVector(rechts(w), 0.6));
         // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
@@ -82,6 +85,8 @@ export function maakLeven({ fles, tafelDrank, geluid }) {
     proost(w) { const s = staat(w); if (s.slok >= 0 || s.wacht > 0) return; if (w.zit) s.slok = 0; else s.wacht = 1; s.proost = 1; s.praat = 4; s.slokT = tussen(14, 35); },   // staand: eerst ± 1 s omdraaien
     /** Wie van de lijst staat er binnen r m van p? */
     dichtste(lijst, p, r = 2.2) { let best = null, bd = r; for (const w of lijst) { if (!w.g.visible) continue; const d = Math.hypot(w.g.position.x - p.x, w.g.position.z - p.z); if (d < bd) { bd = d; best = w; } } return best; },
+    /** Een slok (op verzoek, bijvoorbeeld jouw knop). */
+    slok(w) { const s = staat(w); if (s.slok < 0 && !(s.wacht > 0)) { s.slok = 0; s.proost = 0; } },
     verberg() { for (const s of L.values()) if (s.fles) s.fles.visible = false; },
   };
 }
