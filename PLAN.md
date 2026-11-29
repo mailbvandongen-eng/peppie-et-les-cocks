@@ -134,3 +134,12 @@ Steigertalk = met z'n vieren op de steiger zitten met een biertje (Wim uiteraard
   CHIRP); een **iPad vastgemaakt aan de steiger** toont het sonarbeeld. Daarop zie je of het aasvisje aangevallen wordt door
   een meerval (onrustig aasvisje, een grote boog die eronder komt), dus tijdens het steigertalken vis je actief mee.
   Beetmelder gaat af, iemand springt op, de dril vanaf de steiger.
+
+## 15. Jan en Nicole (Bob, 29-11)
+Twee nieuwe figuren op het terrein (foto's volgen van Bob), op dezelfde basis als de vier Cocks (tools/ubc):
+- **Jan** loopt mank en staat vaak voorovergebogen met zijn handen op zijn knieën, omdat hij last heeft van zijn rug.
+  (Mank lopen: de loopbeweging met een kort, stijf been en een knik in de heup; uitrusten: handen op de knieën via armsturing.)
+- **Nicole** loopt steeds de stront van de Pleurisbeesten op te ruimen, want die schijten de hele boel onder (schepje en zakje;
+  hoopjes op het gras die zij opruimt).
+- **De Pleurisbeesten** (vijf teckels, modellen van Paul: assets/dieren/teckel-*.glb) lopen los, schijten het terrein onder en
+  pakken regelmatig een kip: dan lopen ze rond met een bek vol veren (de kip fladdert weg, veren in de bek en op het gras).
