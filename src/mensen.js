@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader, SkeletonUtils } from "../lib/three-addons.js";
 import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
 
-const ROLLEN = { visser: ["visser"], rooie: ["rooie"], paul: ["paul"], dave: ["dave"], bob: ["bob"], wim: ["wim"] };
+const ROLLEN = { paul: ["paul"], dave: ["dave"], bob: ["bob"], wim: ["wim"] };   // de vier Cocks (tools/ubc); de oude visser en rooie uit Fatbike Sniper zijn weg
 // houding in het spel -> beweging uit de bibliotheek
 const CLIP = {
   staan: "Idle_Loop", praten: "Idle_Talking_Loop", bellen: "Idle_TalkingPhone_Loop", armenOver: "Idle_FoldArms_Loop",
@@ -151,7 +151,6 @@ export function maakMens(rol = "voetganger") {
   if (rol === "karateka") band(m);
   if (rol === "heks") cape(m);
   if (rol === "kind") kuif(m);
-  if (rol === "rooie") kuif(m, "#ab4419");
   if (rol === "tiener") pijpenkrullen(m);
   if (zwart) hoodie(m, Math.random() < 0.8);
   return m;
