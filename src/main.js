@@ -691,8 +691,8 @@ function stapVrij(dt) {
   const vraag = stoel || inHand || sp.B ? null : maat && !maat.extern ? { tekst: "Ga je mee?", doe: () => { maat.volgt = true; maat.zit = false; maat.eigen = null; W.leven.proost(maat); } }   /* een maat meevragen */
     : volger && !opSteiger && Math.hypot(volger.g.position.x - loop.pos.x, volger.g.position.z - loop.pos.z) < 2.5 ? { tekst: "Blijf hier", doe: () => { volger.volgt = false; volger.m.zet("staan"); volger.terug?.(); } } : null;
   const B = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? { tekst: "Gooien", doe: () => { W.fys.laatLos(true, loop.yaw); peppie.m.zet("gooien", 1.4, 0); loop.wankel = 0.5; } } : sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
-  knoppen({ A: bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });
-  if (bijBoot && invoer.Atik) { start("belly", { boot: eb }); return; }
+  knoppen({ A: lijnBeet ? "Sla aan!" : bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });   /* een beet gaat voor alles */
+  if (bijBoot && !lijnBeet && invoer.Atik) { start("belly", { boot: eb }); return; }
   hud.A.classList.toggle("rood", !!lijnBeet);
   if (A && invoer.Atik) { A.doe(); if (A.tekst === "Voeren") { peppie.m.zet("gooien", 1.3, 0); loop.wankel = 1.0; } }
   if (B?.doe && invoer.Btik) B.doe();
