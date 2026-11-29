@@ -103,7 +103,7 @@ zetBril(C.wim.m, "zwart"); zetGoPro(C.paul.m);
 let peppie = C.paul, cocks = C.bob, rest = [C.dave, C.wim];
 const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null); w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); w.g.updateMatrixWorld(true);
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
-      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } };
+      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y; };
   return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => zet(w, -6.4, dom.oeverZ(-6.5) - 5.25, 0.15, "zitten", true)]; })();
 {
   // Wim drinkt alleen Fristi: een blikje (250 ml, echt etiket) naast hem op de picknicktafel, logo naar hem toe
@@ -264,7 +264,7 @@ function beginKant() { Object.assign(kant, { fase: "loop", n: 0 }); if (!spel.op
 function stapKant(dt) {
   const k = kant; k.t += dt; let top;
   if (k.fase === "loop") {
-    stapLopen(dt); peppie.m.zet(loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); top = houdHengel(loop.yaw, 0.85, 0.02); lijn.visible = false; dobber.visible = false;
+    stapLopen(dt); peppie.m.zet(loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); top = houdHengel(loop.yaw, 0.4, 0.02);   /* lopend: de hengel vlak onder de arm */ lijn.visible = false; dobber.visible = false;
     const doel = loop.pos.clone().addScaledVector(voor(loop.yaw), 17), kan = W.inWater(doel.x, doel.z) && W.diepte(doel.x, doel.z) > 0.8;
     knoppen({ A: kan ? "Werp" : null, B: spel.vrij ? "Stoppen" : null }); hud.tel.textContent = spel.vrij ? "" : `${k.n} / 3`; if (spel.vrij && invoer.Btik) { start("vrij", { hier: true }); return; }
     if (kan && invoer.Atik) { k.fase = "worp"; k.t = 0; k.doel.copy(doel).setY(0); geluid.ruis({ duur: 0.3, freq: 3000, gain: 0.15 }); }
@@ -545,7 +545,7 @@ function stapRat(dt) {
 // Loop over het terrein; waar iets te doen is verschijnt een knop: bij je bellyboat instappen, op een steiger de hengel
 // uitgooien. In de boot kun je bij de kant weer uitstappen (de boot blijft liggen waar je hem achterlaat).
 function beginVrij() { spel.vrij = true; if (!spel.opties?.hier && !spel.uitgestapt) { loop.pos.copy(W.tuin); loop.yaw = huis.yaw; } spel.uitgestapt = false; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; cam.pitch = 0.32; kiesSpeler(spelerNaam);
-  hud.missie.textContent = "Loop vrij rond. Bij je bellyboat kun je instappen, op een steiger je hengel uitgooien."; hud.tel.textContent = ""; }
+  hud.missie.textContent = ""; hud.tel.textContent = ""; /* geen uitlegtekst (Bob, 28-11) */ }
 const eigenBoot = () => aangemeerd.find((a) => a.soort === spelerNaam);
 function stapVrij(dt) {
   stapLopen(dt); peppie.m.zet(loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); peppie.m.mixer.update(dt); hengel.g.visible = false;

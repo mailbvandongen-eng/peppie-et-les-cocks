@@ -235,9 +235,7 @@ export function bouwDomein(W, scene) {
   // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
   let picknick; { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
     doos(0, 0.74, 0, 2.0, 0.05, 0.8, m, g); for (const k of [-1, 1]) { doos(0, 0.44, k * 0.7, 2.0, 0.04, 0.28, m, g); for (const a of [-1, 1]) { const p = doos(a * 0.75, 0.37, 0, 0.07, 0.04, 1.7, m, g); p.position.y = 0.36; p.rotation.x = 0; doos(a * 0.75, 0.37, k * 0.35, 0.07, 0.74, 0.07, m, g); } } }
-  // hortensia's en struiken langs de gevel
-  { const roze = mat("hort", { color: "#e7a2b8", roughness: 0.9 }), groen = mat("struik", { color: "#3d6b30", roughness: 0.9 });
-    for (const [x, z, r] of [[-14, 0.8, 0.9], [-11, 0.9, 0.7], [9.6, 0.7, 0.6], [16, 0.6, 0.8], [26, 0, 0.8], [-15.5, -4, 1.1]]) { bol(x, gy(x, z) + r * 0.6, z, r, groen); for (let i = 0; i < 6; i++) bol(x + Math.sin(i * 2.4) * r * 0.7, gy(x, z) + r * (0.9 + (i % 2) * 0.3), z + Math.cos(i * 2.4) * r * 0.7, 0.18, roze); } }
+  // (de bollen-struiken langs de gevel zijn weg: die staan niet op Bobs foto's, 28-11)
 
   // ---------- de steigers ----------
   const DEK = 0.42; // hoogte van het dek boven het water
