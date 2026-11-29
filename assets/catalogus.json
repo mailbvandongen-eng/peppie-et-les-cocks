@@ -483,6 +483,17 @@
   "voorbeeld": "assets/_voorbeeld/drone_drone.glb.jpg"
  },
  {
+  "bestand": "geluid/beetmelder.mp3",
+  "map": "geluid",
+  "naam": "geluid/beetmelder.mp3",
+  "bron": "?",
+  "licentie": "?",
+  "kb": 14,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/beetmelder.mp3"
+ },
+ {
   "bestand": "geluid/haan.mp3",
   "map": "geluid",
   "naam": "Haan",
@@ -918,6 +929,20 @@
   "texturen": 2,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/meubels_emmer.glb.jpg"
+ },
+ {
+  "bestand": "meubels/ipad.glb",
+  "map": "meubels",
+  "naam": "meubels/ipad.glb",
+  "bron": "?",
+  "licentie": "?",
+  "kb": 51,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 492,
+  "texturen": 2,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/meubels_ipad.glb.jpg"
  },
  {
   "bestand": "meubels/klapstoel.glb",
