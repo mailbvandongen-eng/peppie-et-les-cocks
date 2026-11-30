@@ -1,0 +1,52 @@
+{
+ "overkant.ktx2": {
+  "naam": "Luchtfoto van de omgeving (6 × 6 km), KTX2 voor het spel (gemaakt van overkant.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "IGN BD ORTHO via de Géoplateforme (WMTS), tools/overkant/haal.py",
+  "licentie": "Licence Ouverte Etalab 2.0"
+ },
+ "gras.ktx2": {
+  "naam": "Gras (detail), KTX2 voor het spel (gemaakt van gras.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“sparse_grass” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "bodem.ktx2": {
+  "naam": "Rivierbodem, KTX2 voor het spel (gemaakt van bodem.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“river_small_rocks” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "oever.ktx2": {
+  "naam": "Modderige oever, KTX2 voor het spel (gemaakt van oever.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“brown_mud_rocks_01” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "grind.ktx2": {
+  "naam": "Grind (parkeerplaats), KTX2 voor het spel (gemaakt van grind.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“gravel_floor_02” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "lucht.ktx2": {
+  "naam": "Lucht, KTX2 voor de telefoon (gemaakt van lucht.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Kloofendal 48d Partly Cloudy (Pure Sky)” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "pleister.ktx2": {
+  "naam": "Stucwerk van het witte huis, KTX2 voor het spel (gemaakt van pleister.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel)",
+  "licentie": "CC0"
+ },
+ "pleister-normaal.ktx2": {
+  "naam": "Stucwerk (reliëf), KTX2 voor het spel (gemaakt van pleister-normaal.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Beige Wall 002” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "baksteen.ktx2": {
+  "naam": "Baksteen van de toren en de bijgebouwen, KTX2 voor het spel (gemaakt van baksteen.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren)",
+  "licentie": "CC0"
+ },
+ "baksteen-normaal.ktx2": {
+  "naam": "Reliëf van de baksteen, KTX2 voor het spel (gemaakt van baksteen-normaal.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
+  "licentie": "CC0"
+ }
+}

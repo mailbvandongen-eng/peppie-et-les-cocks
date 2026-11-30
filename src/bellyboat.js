@@ -118,7 +118,19 @@ export async function laadBoten() {
   await Promise.all(["raptor", "blackcat", "madcat"].map(async (n) => { MODELLEN[n] = (await L.loadAsync(`assets/boten/${n}.glb?v=${window.VERSIE ?? ""}`)).scene; }));
   // de drank van Paul (assets/drank): een Heineken-flesje, bij Wim het Fristi-blikje
   await Promise.all([["bier", "heineken-fles"], ["fristi", "fristi"]].map(async ([k, n]) => { DRANK[k] = (await L.loadAsync(`assets/drank/${n}.glb?v=${window.VERSIE ?? ""}`)).scene; DRANK[k].traverse((o) => { if (o.isMesh) o.castShadow = true; }); }));
+  // (lokaal 1-12) het eigen Garmin-scherm en de eigen transducer per persoon (assets/elektronica). Het scherm krijgt het spelbeeld via een
+  // CanvasTexture (flipY), de uv van glTF staat andersom: die draaien we één keer om. De atlas van de transducers (1024 px) gaat naar 256 px:
+  // hij hangt 15 cm groot onder water, en zo wordt het spel er niet zwaarder van.
+  await Promise.all([...new Set([...Object.values(SCHERM), ...Object.values(XDCR)])].map(async (n) => { const s = (await L.loadAsync(`assets/elektronica/${n}.glb?v=${window.VERSIE ?? ""}`)).scene; EL[n] = s; const klaar = new Set();
+    s.traverse((o) => { if (!o.isMesh) return; o.castShadow = /behuizing|zonnekap/.test(o.name); /* alleen de kast werpt schaduw: beeld, glas, opdruk en de transducer onder water niet (scheelt tekenopdrachten) */
+      if (o.name === "beeld") { const uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; }
+      const t = o.material?.map; if (t?.isCompressedTexture && !klaar.has(t)) { klaar.add(t); while (t.mipmaps.length > 1 && t.image.width > 256) { t.mipmaps.shift(); t.image = { width: t.mipmaps[0].width, height: t.mipmaps[0].height }; } t.needsUpdate = true; }   // (lokaal 1-12) KTX2: de grootste mipmap-niveaus vallen af
+      else if (t?.image && !klaar.has(t) && t.image.width > 256) { klaar.add(t); const c = document.createElement("canvas"); c.width = c.height = 256; c.getContext("2d").drawImage(t.image, 0, 0, 256, 256); t.image = c; t.needsUpdate = true; } }); }));
 }
+// (lokaal 1-12) wie welk scherm en welke transducer heeft (Paul 1-12). Wim: zijn strepenkijker is een Lowrance Eagle 5 met SplitShot HD (lokaal, 1-12:
+// Paul vermoedt een Eagle; de 5 past bij het kleine schermpje in blackcat.glb). De SplitShot heeft geen knoop "draaipunt": hij hangt recht, bundel recht omlaag.
+const SCHERM = { paul: "garmin-gpsmap-8410xsv", bob: "garmin-gpsmap-923", dave: "garmin-echomap-plus-92sv", wim: "lowrance-eagle-5" }, XDCR = { paul: "lvs34", bob: "lvs34", dave: "lvs32", wim: "lowrance-splitshot-hd" }, EL = {}, BEELD = {};
+const VOORUIT = (90 + Math.atan(0.4) * 180 / Math.PI) / 2 * Math.PI / 180; // het midden van de bundel in de vooruit-stand: het beeld loopt van recht vooruit tot 0,4 × de diepte achter je (src/livescope.js)
 const maakBellyboatOud = maakBellyboat;
 export function maakBellyboat2(soort = "paul", { scherm = null } = {}) {
   const bron = MODELLEN[SOORT[soort]]; if (!bron) return maakBellyboatOud(soort, { scherm });
@@ -130,5 +142,17 @@ export function maakBellyboat2(soort = "paul", { scherm = null } = {}) {
   const houder = vind("bekerhouder"); if (houder) { g.updateMatrixWorld(true); const p = new THREE.Vector3(); houder.getWorldPosition(p); g.worldToLocal(p);
     const d = new THREE.Group(); d.name = "drank"; d.position.copy(p); g.add(d);
     const dr = DRANK[soort === "wim" ? "fristi" : "bier"]; if (dr) d.add(dr.clone(true)); }
-  return { g, stang, motor, schroef, scherm: null, zit: zit ? zit.position.clone() : new THREE.Vector3(0, 0.12, -0.18), hengelVoet: new THREE.Vector3(0, 0.4, 0.2) };
+  // (lokaal 1-12) het eigen scherm op de arm: de voet van de beugel op het eind van de RAM-arm, het beeld gericht op de ogen van wie zit;
+  // de oude zwarte doos ("garmin") gaat eruit. Varend krijgt het scherm het spelbeeld (livescope, of de strepen bij Wim), aangemeerd staat het uit.
+  let beeld = null; const sn = SCHERM[soort], oud = vind("garmin"), arm = vind("ramarm");
+  if (EL[sn] && oud && arm) { g.updateMatrixWorld(true); oud.parent.remove(oud); const s = EL[sn].clone(true), top = arm.localToWorld(new THREE.Vector3(0, 1, 0));
+    s.position.copy(g.worldToLocal(top)); g.add(s); s.lookAt(g.localToWorld((zit ? zit.position.clone() : new THREE.Vector3(0, 0.12, -0.18)).add(new THREE.Vector3(0, 0.75, 0))));
+    beeld = s.getObjectByName("beeld"); if (beeld) beeld.material = scherm ? (BEELD.aan ??= new THREE.MeshBasicMaterial({ map: scherm, toneMapped: false })) : (BEELD.uit ??= new THREE.MeshStandardMaterial({ color: "#04060a", roughness: 0.15 })); }
+  // (lokaal 1-12) de eigen transducer aan de paal, op de plek van de nep-transducer: de as van de paal door de knoop "paal" van de LVS,
+  // het zendvlak naar voren (+z van de stang, waar het spel de bundel heen richt) en zo gekanteld dat het midden van de bundel in de vooruit-stand staat
+  const xn = XDCR[soort], nep = vind("transducer");
+  if (EL[xn] && nep && stang) { nep.parent.remove(nep); const t = EL[xn].clone(true), paal = t.getObjectByName("paal"), dp = t.getObjectByName("draaipunt"), bu = t.getObjectByName("bundel");
+    t.position.set(0, nep.position.y - (paal ? paal.position.y : 0), 0); stang.add(t);
+    if (dp && bu) { g.updateMatrixWorld(true); const r = new THREE.Vector3(0, 0, 1).transformDirection(bu.matrixWorld).applyQuaternion(stang.getWorldQuaternion(new THREE.Quaternion()).invert()); dp.rotateX(VOORUIT - Math.atan2(-r.y, Math.hypot(r.x, r.z))); } }
+  return { g, stang, motor, schroef, scherm: beeld, zit: zit ? zit.position.clone() : new THREE.Vector3(0, 0.12, -0.18), hengelVoet: new THREE.Vector3(0, 0.4, 0.2) };
 }

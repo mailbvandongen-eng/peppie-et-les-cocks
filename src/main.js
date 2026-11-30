@@ -56,6 +56,33 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color("#a9cfe8"); 
 const camera = new THREE.PerspectiveCamera(58, 1, 0.08, 4200), pipCam = new THREE.PerspectiveCamera(40, 1.3, 0.1, 300);
 const hemel = new THREE.HemisphereLight("#dcefff", "#6f7a4e", 0.9); scene.add(hemel);
 const zon = new THREE.DirectionalLight("#fff2d8", 2.6); zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 260 }); zon.shadow.bias = -0.0006; scene.add(zon, zon.target);
+// Schaduw slim (lokaal 1-12, plan-snelheid stap 2). Eén regel voor wie schaduw werpt: een mesh die kleiner is dan SCHADUW.min (grootste maat
+// in de wereld) werpt geen schaduw (blikjes, flessen, pellets, potjes, kleine onderdelen), behalve wat aan een bot van een mens of dier vastzit
+// (pet, bril, haar, drank in de hand) en de bomen/struiken (InstancedMesh). Ontvangen blijft. Wat later bijkomt, wordt na het tekenen elke seconde bekeken.
+const SCHADUW = { min: telefoon ? 0.35 : 0.15, aanBot: 0.05 }, schaduwKlein = new WeakMap(), schaduwDoos = new THREE.Box3(), schaduwMaat = new THREE.Vector3(); let schaduwWacht = 0;
+function werptSchaduw(o) { if (o.isInstancedMesh) return true; const g = o.geometry; if (!g) return false; if (!g.boundingBox) g.computeBoundingBox();
+  schaduwDoos.copy(g.boundingBox).applyMatrix4(o.matrixWorld).getSize(schaduwMaat); const z = Math.max(schaduwMaat.x, schaduwMaat.y, schaduwMaat.z);
+  if (z >= SCHADUW.min) return true; for (let a = o.parent; a; a = a.parent) if (a.isBone) return z >= SCHADUW.aanBot; return false; }
+function schaduwRegel() { scene.traverse((o) => { if (!o.isMesh || !o.castShadow) return; let klein = schaduwKlein.get(o); if (klein === undefined) schaduwKlein.set(o, klein = !werptSchaduw(o)); if (klein) o.castShadow = false; }); }
+// De schaduwkaart volgt het camera-doel, in hele texels verschoven (dan kruipen de schaduwranden niet). Telefoon: 40 × 40 m, 10 m naar voren in de
+// kijkrichting (je ziet vooral wat voor je ligt), kaart 1024 (± 4 cm per texel, net als de pc); pc: 90 × 90 m, kaart 2048, zoals het was.
+// Niet elk beeld opnieuw (zon.shadow.autoUpdate uit, needsUpdate per beeld): pc elk beeld; telefoon niet in een beeld waarin het water al spiegelt,
+// en als het water niet spiegelt om het andere beeld. Tussendoor blijft de oude kaart met zijn eigen matrix staan, dus stilstaande schaduw schuift niet.
+// Type blijft PCFSoftShadowMap: three r187 tekent dat al als PCFShadowMap (soft is eruit gehaald); BasicShadowMap (goedkoper) gaf zichtbaar blokkerige randen, afgekeurd.
+const SCHADUW_OUD = location.search.includes("schaduwoud");   // meetknop: ?schaduwoud zet alles van hierboven uit (de oude schaduw), voor voor/na-metingen
+const SCH = { half: telefoon && !SCHADUW_OUD ? 20 : 45, vooruit: telefoon && !SCHADUW_OUD ? 10 : 0 };
+if (!SCHADUW_OUD) { if (telefoon) zon.shadow.mapSize.set(1024, 1024); Object.assign(zon.shadow.camera, { left: -SCH.half, right: SCH.half, top: SCH.half, bottom: -SCH.half }); zon.shadow.camera.updateProjectionMatrix(); zon.shadow.autoUpdate = false; }
+const zonAf = V(40, 70, 25), zonZ = zonAf.clone().normalize(), zonX = V(0, 1, 0).cross(zonZ).normalize(), zonY = zonZ.clone().cross(zonX);
+const zonBasis = V(0, 0, 0), zonGezet = V(NaN, 0, 0), zonKijk = V(0, 0, 0); let beeldNr = 0, schaduwSinds = 9, spiegelLaatst = -9, renderTel = 0;
+function schaduwVoorBeeld() { if (SCHADUW_OUD) return; const t = zon.target.position; if (!t.equals(zonGezet)) zonBasis.copy(t); t.copy(zonBasis);   // het spel zet elk beeld zijn eigen doel
+  const menu = spel.modus === "menu", half = menu ? 45 : SCH.half, sc = zon.shadow.camera;   // het menu kijkt van ver over het hele terrein: dan het grote gebied
+  if (sc.right !== half) { Object.assign(sc, { left: -half, right: half, top: half, bottom: -half }); sc.updateProjectionMatrix(); schaduwSinds = 9; }
+  if (SCH.vooruit && !menu) { camera.getWorldDirection(zonKijk).setY(0); if (zonKijk.lengthSq() > 1e-4) t.addScaledVector(zonKijk.normalize(), SCH.vooruit); }
+  const s = 2 * half / zon.shadow.mapSize.x, a = Math.round(t.dot(zonX) / s) * s, b = Math.round(t.dot(zonY) / s) * s, c = t.dot(zonZ);
+  t.copy(zonX).multiplyScalar(a).addScaledVector(zonY, b).addScaledVector(zonZ, c); zonGezet.copy(t); zon.position.copy(t).add(zonAf);
+  beeldNr++; const spiegelt = renderer.info.render.frame !== renderTel; if (spiegelt) spiegelLaatst = beeldNr;   // het water rendert vóór het gewone beeld
+  const nu = !telefoon || schaduwSinds >= 3 || (!spiegelt && (beeldNr - spiegelLaatst <= 2 || schaduwSinds >= 2));
+  zon.shadow.needsUpdate = nu; schaduwSinds = nu ? 1 : schaduwSinds + 1; }
 function pasAan() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", pasAan); pasAan();
 
@@ -106,8 +133,16 @@ const geluid = { ctx: null,
 const data = await (await fetch(`data/lot.json?v=${window.VERSIE ?? ""}`)).json();
 const W = bouwWereld(data, scene);
 // de lucht: een echte foto-lucht (Poly Haven, CC0), ook als licht en weerkaatsing voor alles in de wereld
-{ const lucht = await new THREE.TextureLoader().loadAsync(`assets/lucht.jpg?v=${window.VERSIE ?? ""}`); lucht.mapping = THREE.EquirectangularReflectionMapping; lucht.colorSpace = THREE.SRGBColorSpace;
-  scene.background = lucht; scene.backgroundRotation.y = 1.2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(lucht).texture; scene.environmentIntensity = 0.55; scene.environmentRotation.y = 1.2; pm.dispose(); }
+// (lokaal 1-12, plan-snelheid stap 7) telefoon: dezelfde foto als KTX2 (assets/lucht.ktx2, zelfde maat, gecomprimeerd: 3 in plaats van 24 MB geheugen)
+{ const lucht = telefoon && !new URLSearchParams(location.search).has("ktx2oud") ? await (await import("../lib/three-addons.js")).ktx2Loader().loadAsync(`assets/lucht.ktx2?v=${window.VERSIE ?? ""}`) : await new THREE.TextureLoader().loadAsync(`assets/lucht.jpg?v=${window.VERSIE ?? ""}`); lucht.mapping = THREE.EquirectangularReflectionMapping; lucht.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer); scene.backgroundRotation.y = 1.2; scene.environmentIntensity = 0.55; scene.environmentRotation.y = 1.2;
+  // (lokaal 1-12, plan-snelheid stap 7) telefoon: three maakt van de foto een achtergrondkubus van 1536 px per zijde (72 MB); 768 px heeft net zoveel
+  // pixels per graad als de foto (14 MB). De belichting (PMREM) uit een kubus van 256 px in plaats van 512 (4 in plaats van 16 MB); de foto zelf kan dan weg.
+  // ?ktx2oud in het adres: weer zoals three het zelf doet (kubus 1536, PMREM 512), om te vergelijken
+  if (telefoon && !new URLSearchParams(location.search).has("ktx2oud")) { const kubus = (n) => new THREE.WebGLCubeRenderTarget(n).fromEquirectangularTexture(renderer, lucht), klein = kubus(256);
+    scene.environment = pm.fromCubemap(klein.texture).texture; klein.dispose(); scene.background = kubus(lucht.image.height / 2).texture; lucht.dispose(); }
+  else { scene.background = lucht; scene.environment = pm.fromEquirectangular(lucht).texture; }   // pc: volle kwaliteit
+  pm.dispose(); }
 W.water.visible = false;
 await maakVerte({ scene, W });   // de echte overkant en heuvels (IGN-luchtfoto en hoogtes)
 const water = maakWater(renderer, scene, camera, W, { telefoon });
@@ -212,7 +247,8 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
     const p = dom.wereld(lx, 0, lz); g.position.set(p.x, W.hoogte(p.x, p.z), p.z); g.rotation.y = huis.yaw + draai; scene.add(g); return g; };
   // de oprit: een grindpad dat achter het huis langs om het ovale gazon loopt, met de parkeerplek linksboven (luchtfoto, 29-11).
   // Punten in domeinmaat (x langs de gevel, z naar de rivier positief), gemeten op de luchtfoto (13,3 px per meter).
-  { const t = new THREE.TextureLoader().load(`assets/grind.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  // (lokaal 1-12, plan-snelheid stap 7) grind als KTX2 (assets/grind.ktx2): op de telefoon 0,7 in plaats van 5,3 MB geheugen, 140 kB minder downloaden
+  { const t = await (await import("../lib/three-addons.js")).ktx2Loader().loadAsync(`assets/grind.ktx2?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
     const lijn = [[-6.8, -33.8], [-4.8, -28.2], [-1.7, -22.6], [0.9, -16.5], [5.8, -13.9], [14.9, -13.9], [22.4, -15.0], [25.4, -18.0], [25.8, -23.3], [23.9, -27.1]];
     const curve = new THREE.CatmullRomCurve3(lijn.map(([x, z]) => new THREE.Vector3(x, 0, z))), N = 120, B = 1.8, pos = [], uv = [], idx = [];
@@ -231,7 +267,7 @@ await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potte
 W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
 // de lange hengels op de hengelsteunen van de middelste steiger: de kolf op het dek, de hengel over de steun, de molen eronder
 for (const st of dom.hengelsteunen) { st.updateMatrixWorld(true); const steun = st.localToWorld(V(0, 1.22, 0)), voor = st.localToWorld(V(0, 1.22, 1)).sub(steun).normalize();
-  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; }
+  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; (W.steunHengels ??= []).push(h.g); /* staan stil: mogen in de bundel (lokaal 2-12) */ }
 const kippen = new Kippen(scene, {
   grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, 0.1, yaw),   // met de randen: een kip met een poot op de tegelrand staat erop (lokaal 1-12)
   mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
@@ -875,6 +911,7 @@ function stapVrij(dt) {
     loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { const draagt = !!W.fys.vast; stapLopen(dt, draagt ? (ren ? 4.2 : 3.0) : ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 && !draagt ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   // wie iets draagt, sprint niet (lokaal 30-11)
   peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false;
+  if (peppie.proostT > 0 && !peppie.eigen?.visible) { peppie.proostT = 0; peppie.proostMaat = null; }   // de proost is onderbroken (W.leven.ruimOp nam je fles weg): niet met een lege hand verder (lokaal 1-12)
   if (peppie.proostT > 0) { peppie.proostT -= dt; W.leven.stap(peppie, dt, peppie.proostMaat?.g.position ?? null); if (peppie.proostT <= 0 && peppie.eigen) { peppie.eigen.visible = false; peppie.proostMaat = null; } }
   // gooien met twee handen (lokaal 30-11): uithalen (het ding naar de borst), wegduwen en loslaten, en de armen strekken na
   if (loop.gooiT != null) { loop.gooiT += dt; const t = loop.gooiT;
@@ -996,14 +1033,16 @@ function lus() {
         t.vast = gelukt ? 0 : (t.vast ?? 0) + dt; let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 6); w.m.zet("lopen"); }
       w.m.mixer.update(dt); continue; }
     w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
+  W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.teckels.stap(dt, sp_); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt)); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
-  renderer.render(scene, camera);
+  W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ schaduwVoorBeeld(); renderer.render(scene, camera); if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
   if (spel.modus === "drone" && piloot.lijst.length) { const el = $("#pip"), r = el.getBoundingClientRect(), H = renderer.domElement.clientHeight;
     const a = piloot.lijst[0].basis, b = piloot.lijst[1].basis, mid = a.clone().lerp(b, 0.5); pipCam.position.copy(mid).addScaledVector(u, -3.3).add(V(0, 2.1, 0)); pipCam.lookAt(mid.x, mid.y + 0.95, mid.z); pipCam.aspect = r.width / r.height; pipCam.updateProjectionMatrix();
     renderer.setScissorTest(true); renderer.setScissor(r.left, H - r.bottom, r.width, r.height); renderer.setViewport(r.left, H - r.bottom, r.width, r.height); renderer.render(scene, pipCam);
     renderer.setScissorTest(false); renderer.setViewport(0, 0, renderer.domElement.clientWidth, H); }
+  renderTel = renderer.info.render.frame;   // schaduw: zo ziet het volgende beeld of het water ertussen gespiegeld heeft (lokaal 1-12)
   requestAnimationFrame(lus);
 }
 for (const k of document.querySelectorAll("#spelers button")) k.addEventListener("click", () => { if (!k.classList.contains("bezet")) kiesSpeler(k.dataset.speler); });
@@ -1013,6 +1052,28 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
   if (wie.includes(spelerNaam)) { const vrij = ["paul", "dave", "bob", "wim"].find((n) => !wie.includes(n)); if (vrij) kiesSpeler(vrij); } }
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
+water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
+// (lokaal 2-12, plan-snelheid stap 4-6) Bundelen: wat stilstaat in het domein (huis, steigers, terras, meubels die je niet kunt oppakken, de vakantieboot,
+// de hengels op de steunen) wordt per vak van 12 m en per materiaal één mesh (src/bundel.js); herhalingen worden een InstancedMesh; op de telefoon
+// worden vakken met kleine dingen verder dan 60 m niet getekend en het interieur van de vakantieboot pas binnen 15 m. Wat je kunt oppakken of wat
+// beweegt blijft los. Schakelaars om te vergelijken: ?bundeloud (niet samenvoegen), ?instoud (geen instancing), ?lodoud (geen afstandsgrens).
+{ const q = new URLSearchParams(location.search), samen = !q.has("bundeloud"), inst = !q.has("instoud"), lod = !q.has("lodoud");
+  if (samen || inst || lod) { const { bundel, registreer } = await import("./bundel.js");
+    for (const d of W.fys.dingen) registreer(d.g, { soort: "los" });   // oppakken, gooien, zitten, drijven
+    // stijf: bewegen als één geheel, de onderdelen per materiaal samen en als kind eraan (rijden: draaien de wielen, dan gaat de auto uit de bundel)
+    if (samen) { for (const a of Object.values(W.autos ?? {})) if (a) registreer(a, { soort: "stijf" }); for (const a of aangemeerd) registreer(a.b, { soort: "stijf" });
+      // de andere hengels (in de handen, in de boten): de molen (± 16 onderdelen) beweegt met de hengel mee; de stok zelf kan buigen (hengel.buig), die blijft los
+      const steun = new Set(W.steunHengels ?? []), hengels = new Set(); scene.traverse((o) => { if (o.name === "molen" && o.parent && !steun.has(o.parent)) hengels.add(o.parent); });
+      for (const h of hengels) { registreer(h, { soort: "stijf" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); } }
+    else for (const a of Object.values(W.autos ?? {})) if (a) registreer(a, { soort: "los" });
+    { const zie = new Set(), zoek = (o, diep) => { if (!o || typeof o !== "object" || zie.has(o) || diep > 3) return; zie.add(o);   // Pauls spullen (zak, schep, fles, zeil, jbl, zwembad, voeren): los
+        if (o.isObject3D) { if (o !== dom.groep && o !== scene) registreer(o, { soort: "los" }); return; } if (o.isMaterial || o.isTexture || o.isBufferGeometry || ArrayBuffer.isView(o) || typeof o === "function") return;
+        for (const k of Object.keys(o)) { try { zoek(o[k], diep + 1); } catch {} } }; zoek(W.spullen, 0); }
+    for (const h of W.steunHengels ?? []) { registreer(h, { soort: "statisch" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); }   // de stok zelf kan buigen (hengel.buig): los
+    const binnen = telefoon && lod ? W.vakantieboot?.getObjectByName("binnen") : null; if (binnen) registreer(binnen, { soort: "ver", af: 15 });
+    // de zwembadrobot (56 losse onderdelen die bewegen): op de telefoon pas binnen 30 m, en niet in de spiegeling van de rivier (hij ligt onder water in het zwembad)
+    const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
+    W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
 window.__spel = { C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, C, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);

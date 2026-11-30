@@ -1,54 +1,732 @@
 # Peppie et les Cocks
 
-Een visspel op de Lot bij Le Temple-sur-Lot (Frankrijk), in de browser (three.js). Dit is een eerste, grove versie.
+Een visspel in de browser (three.js) over vier vrienden, **de Cocks**, op vakantie aan de **Lot bij Le Temple-sur-Lot** (Frankrijk).
+Je speelt één van hen: **Paul** (de rooie), **Bob** (de kale), **Dave** (pet op) of **Wim** (de strepenkijker, drinkt alleen Fristi).
+Je loopt vrij rond op het domein: het huis met de toren, het zwembad, het gazon en drie steigers aan de rivier. Je vist vanaf de kant,
+vanuit je eigen bellyboat met een livescope, of vanuit de groene boot; je drinkt, proost, voert, vecht, rijdt auto, en 's nachts gaat de
+hoofdlamp aan. De andere drie leven intussen door, net als de kippen, de vijf teckels ("Pleurisbeesten") en de bewoners Jan en Nicole.
 
-## Missies
-- **De reus van de Lot** — in de belly boat met een livescope. Zoek op het sonarbeeld een grote meerval (de reuzen liggen in de diepe kolken, 9 m en dieper), vaar er recht boven, laat je aas zakken (▼/▲) en tik tot hij bijt. Daarna de dril: houd de spanning in het groen; een grote vis sleept je mee. Doel: 2 meter of meer.
-- **Vanaf de kant** — werp in vanaf de oever of de steiger, sla aan als de dobber onder gaat, en vang drie vissen.
-- **Wakker worden!** — vlieg met de drone door het open slaapkamerraam en laat een glas water op de slapende Cocks vallen.
-- **Beverratten** — schep er vijf vanaf de steiger. Loop rustig: wie rent, jaagt ze onder water.
+Het spel draait op een telefoon (aanraken) en op een pc (toetsen en muis). Op de telefoon schakelt het zelf naar een lichtere stand.
 
-Bediening: links op het scherm slepen = sturen, rechts slepen = rondkijken, knoppen rechtsonder. Toetsenbord: WASD, spatie (actie), R/F (omhoog/omlaag).
+Het spel is gemaakt door Bob en Paul, met Claude. Wat het moet worden staat in [`PLAN.md`](PLAN.md); hoe we werken in
+[`CLAUDE.md`](CLAUDE.md) en [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Opbouw
-- `src/wereld.js` — de rivier (170 m breed), oevers, bos en heggen, de huizen van het dorp, het huis aan de oever met slaapkamer, en de steiger. De rivierbodem is een hoogteveld met diepe kolken (`W.kolken`), zodat de livescope echte dieptes toont.
-- `src/livescope.js` — het sonarbeeld, nagebouwd naar een opname van een Garmin LiveScope: blauw water met ruis, de bodem als rood-gele band, vissen als langgerekte vlekken, het aas als stipjes, de zwarte wig buiten de bundel, raster, temperatuur en tijd.
-- `src/main.js` — de vier missies, de dril (`stapDril`), bediening en camera.
-- `src/hengel.js`, `src/mensen.js`, `src/effecten.js` — overgenomen uit Fatbike Sniper.
-- `tools/bouw.py` — maakt `data/lot.json` uit IGN BD TOPO. `tools/versie.mjs` — versienummer. `tools/test.cjs` — speelt elke missie af in headless Chromium.
+---
 
-## Bronnen
-- Kaart: IGN BD TOPO® (gebouwen, water, wegen, vegetatie), licence ouverte Etalab 2.0.
-- Mensen: MakeHuman (CC0), bewegingen Quaternius Universal Animation Library (CC0).
-- Modellen via Sketchfab (CC BY 4.0): hengel “Fishing Rod” (emelyarules), molen “Spinning Reel” (SiBeRiEIIIkA), stoel “Camping Chair” (lpfeffer), blikje “Beer can” (Arte Hexe), krat “Beer crate” (3DDomino), karper “Carp Fish” (huykhoi2407).
-- Bomen via Sketchfab (CC BY 4.0): “Realistic HD Lombardy poplar (16/75)” (PlantCatalog), “Maple trees pack (lowpoly, game ready, LODs)” (lolipop_1707), “Willow” (evolveduk); verkleind voor de telefoon.
-- Achtergrond- en dierengeluiden van Freesound (alle CC0):
-  - rivier-vogels.mp3: “nature_river_birds.wav” door divaldo11 (zero) https://freesound.org/people/divaldo11/sounds/184818/
-  - kabbelen.mp3: “The sound of a babbling brook” door hoshisato (zero) https://freesound.org/people/hoshisato/sounds/853672/
-  - wind-bomen.mp3: “Wind in a tree, close to the foliage. (Anatolia-Turkey)” door felix.blume (zero) https://freesound.org/people/felix.blume/sounds/167434/
-  - haan.mp3: “Rooster Crowing” door pooky1 (zero) https://freesound.org/people/pooky1/sounds/556913/
-  - kippen.mp3: “Chicken Clucking” door Filmscore (zero) https://freesound.org/people/Filmscore/sounds/823065/
-  - kip-dichtbij.mp3: “R01-58-Close Chicken Vocals.wav” door craigsmith (zero) https://freesound.org/people/craigsmith/sounds/479593/
-  - krekels-avond.mp3: “Crickets, very distant barks summer night.wav” door Daphne_in_Wonderland (zero) https://freesound.org/people/Daphne_in_Wonderland/sounds/383479/
-- Geluid: de plons komt uit Bobs eigen dril-video; het geluid van de slip en de reel is door Bob aangeleverd (28-11) met toestemming om het te gebruiken.
-- Fristi-blikje: model “Soda Can 250ml” (sebastian204, Sketchfab, CC BY 4.0), met als etiket de productfoto van Fristi Rood Fruit 250 ml (FrieslandCampina, via PS in foodservice).
-- Drank via Sketchfab (CC BY 4.0): “Heineken Bottle” (liontrike), “Realistic Heineken can” (mihadshok9), “Jack Daniels Whiskey No.7 Bottle” (3DDave247); Heineken-krat: “beer crate 12x750ml” (milansaman21) in Heineken-groen met het logo van het blik-etiket en twaalf flesjes. Op echte maat gezet en lichter gemaakt voor de telefoon.
-- Karpertent: Trakker Tempest RS Brolly, zelf gebouwd in Blender naar de productfoto's, met stofsimulatie (`tools/tent/trakker-tempest.py`), met tentdoek “Fabric082A” van ambientCG (CC0).
-- Stretcher: Fox Camolite Sleep System, zelf gebouwd in Blender naar de productfoto's (`tools/bed/fox-camolite.py`); camopatroon uit de productfoto van Fox, fleece “Fabric082A” van ambientCG (CC0).
-- Speaker: JBL Charge 6 (zwart), zelf gebouwd in Blender naar de productfoto's van Coolblue (`tools/jbl/jbl-charge-6.py`); texturen uit die foto's, het JBL-logo is een merk van Harman.
-- Zonnebaars (Henk): 3D-scan “CC0 Bluegill, Lepomis macrochirus” (ffishAsia-and-floraZia, Sketchfab, CC0), omgekleurd naar zonnebaars (`tools/vis/`).
-- Emmer: RidgeMonkey Perspective Collapsible Bucket 10 L, zelf gebouwd in Blender naar de productfoto's (`tools/emmer/ridgemonkey-perspective.py`), met een echt doorzichtige wand (KHR_materials_transmission); logo uit de productfoto.
-- Aas: bekertje en doos Canadese dauwwormen (naar de foto's van tom-cat.nl), Albatros madendoos (rond, geel met groen deksel) dicht en open met kruipende maden, en een losse kruipende made; zelf gebouwd in Blender (`tools/aas/`), etiketten uit de productfoto's.
-- Spullen (zelf gebouwd in Blender naar de productfoto's; scripts in `tools/`): afdekzeil wit 3×4 m (uitgespreid en gevouwen; weefsel ambientCG CC0), vijf groene Trakker NXG-vistassen, koel-vriescombinatie Bosch KGV33VWEA (ook gevuld met dauwwormen), Curver Handy 50 l transparant, witvisvoer (Sensas, Van den Eynde, Dynamite, Mosella), 10 kg pellets (Deconinck), Dynamite Marine Halibut-fles, en zwembadrobot Dolphin S300i met kabel en voeding.
-- Voerschep: Ultimate Bait Scoop met handvat, zelf gebouwd in Blender naar de productfoto (`tools/voerschep/`).
-- Meervalboei: MADCAT Inflatable Tubeless (DAM), zelf gebouwd in Blender naar de productfoto (`tools/boei/`); opdruk uit de productfoto.
-- Teckels: vijf kleuren (zwart tot lichtbruin met vlekken) van “Dashshund Dog” (spooneystone, Sketchfab, CC BY 4.0), met eigen vachtkleuren (`tools/teckel/`).
-- Kippen: “ANIMAL & FOOD | Chicken Model (CS2)” (kill6lucius, Sketchfab, CC BY 4.0), met eigen kleuren per kip.
-- Meubels (`assets/meubels`, op maat gezet met `tools/meubels/bouw.sh`): Poly Haven (CC0): Plastic Monobloc Chair 01, Folding Wooden Stool, Potted Plant 01 en 02, Old Tyre. Sketchfab (CC BY 4.0): “Folding Chair” (divisnaveen), “Adirondack Chair” (MoralesRandy), “Rattan Dining Chair” (fqrhmn), “Low-Poly Plastic Stool / Small Outdoor Table” (lucas.n.cerone), “White outdoor Umbrella” (Ngo.Phuoc.Truong), “Black Trash Can” (Jerovdl), “Sun lounger 3D” (rodestrela), “CC0 - Bucket 3” (plaggy).
-- Vechten: stoten en trappen uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper, `src/karate.js`, `assets/karate/clips.json`): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). Geluiden via Freesound (CC0): “PUNCH-BOXING-02” (newagesoup), “Swing Woosh” (Jofae), “Oof (original)” (unfa), “body_hit.wav” (insanity54).
-- Drone: “DJI 3 mini Pro” (wishmaster88, Sketchfab, CC BY 4.0), vereenvoudigd; staat in het spel voor Pauls DJI Mini 2.
-- Vissen via Sketchfab (CC BY 4.0): “Wels catfish” (faerbogdan99), “Bream (Abramis Brama)” en “Zander (Sander lucioperca)” (Nullifiedit), “Common Roach” (robert.meier.art); verkleind.
-- Lucht en texturen van Poly Haven (CC0): HDRI *Kloofendal 48d Partly Cloudy (Pure Sky)*, texturen *sparse_grass*, *river_small_rocks*, *brown_mud_rocks_01*.
-- three.js (MIT).
+## Inhoud
 
-Zelf gebouwd en nog grof: de belly boat, de drone, de beverratten, het schepnet, het huis en de bomen.
+1. [Starten](#starten)
+2. [Wat je kunt doen](#wat-je-kunt-doen)
+3. [Bediening](#bediening)
+4. [Opbouw van de code](#opbouw-van-de-code)
+5. [Werkwijze](#werkwijze)
+6. [Bronnen en licenties](#bronnen-en-licenties)
+7. [README bijhouden](#readme-bijhouden)
+
+---
+
+## Starten
+
+### Online
+
+`main` staat op GitHub Pages: <https://mailbvandongen-eng.github.io/peppie-et-les-cocks/> (de repo is
+`github.com/mailbvandongen-eng/peppie-et-les-cocks`). Rechtsonder in het beeld staat de versie (datum en tijd van de laatste update).
+
+### Lokaal
+
+Het spel bestaat uit gewone bestanden, maar de browser laadt modules en modellen alleen via een webserver (niet via `file://`).
+Vanuit de spelmap:
+
+```
+python tools/lokaal/server.py          # -> http://127.0.0.1:8080
+python tools/lokaal/server.py 8000     # andere poort
+```
+
+Deze server stuurt `Cache-Control: no-store` mee, zodat een gewone verversing (F5) altijd de nieuwste bestanden laat zien.
+
+### Het menu
+
+Kies wie je bent (Paul, Dave, Bob of Wim) en tik op **Spelen**. Je keuze wordt onthouden. Een figuur die iemand anders op dat moment
+speelt, staat grijs (bezet). Met **Menu** linksboven ga je terug.
+
+### Adresparameters
+
+Achter het adres, bijvoorbeeld `http://127.0.0.1:8080/?snel`:
+
+| Parameter | Wat het doet |
+|---|---|
+| `?snel` | lichte stand voor tests zonder videokaart: halve resolutie, geen schaduwen. Het spel zelf is hetzelfde. |
+| `?grepen=uit` | handen niet met de grepen uit `assets/grepen.json` om voorwerpen leggen, maar met de oude armsturing (om te vergelijken). |
+| `?kamer=naam` | samen spelen in een eigen kamer op de steigertalk-server in plaats van de gewone kamer `lot` (de tests gebruiken dit, zodat ze nooit een echte speler bezet houden). |
+| `?schaduwoud` | tijdelijk, voor een voor/na-meting: de oude schaduwinstelling. |
+| `?bundeloud` | tijdelijk, voor een voor/na-meting: niet samenvoegen wat stilstaat (en de boten, auto's en molens niet als één geheel bundelen; `src/bundel.js`). |
+| `?instoud` | tijdelijk, voor een voor/na-meting: herhalingen niet als InstancedMesh tekenen. |
+| `?lodoud` | tijdelijk, voor een voor/na-meting: geen afstandsgrens en de volle glasweergave op de telefoon (kleine dingen verder dan 60 m, het interieur van de vakantieboot, de zwembadrobot en glas met transmissie zoals voorheen). |
+
+Telefoon of pc kies je niet zelf: een toestel met een aanraakscherm als hoofdbediening krijgt de telefoonstand
+(zie `tools/basis/pc-en-telefoon.md`).
+
+### Testbank, greepbank en assets-pagina
+
+- **Assets-pagina**: `assets.html` (lokaal `http://127.0.0.1:8080/assets.html`, online achter het Pages-adres). Elk model, elke textuur
+  en elk geluid met voorbeeld, grootte, driehoeken, texturen, bron, licentie en "nieuw". Gemaakt met `node tools/assets.cjs`.
+- **Testbank**: `tools/testbank.html` (lokaal `http://127.0.0.1:8080/tools/testbank.html`). Elk model uit `assets/` bekijken en
+  uitproberen: bewegingen afspelen, onderdelen aan/uit, Paul ernaast voor de maat. Lokaal ziet hij ook nieuwe modellen die nog niet in
+  de catalogus staan; online leest hij `assets/catalogus.json`.
+- **Greepbank**: het tabblad *Personages & grepen* in de testbank. Hier maak en toets je hoe een personage een voorwerp vasthoudt;
+  het resultaat komt in `assets/grepen.json`. Rechtstreeks openen met `tools/testbank.html#greep/<personage>/<pad>/<handeling>`,
+  bijvoorbeeld `#greep/paul/drank/fristi.glb/vasthouden`.
+- Voor scripts heeft de testbank een **zuinige stand**: `tools/testbank.html?zuinig=1&wie=paul,wim#greep/...` laadt alleen die
+  personages (plus Paul), tekent alleen als een script erom vraagt (`await window.testbank.teken()`), en kent verder `px=0.5`
+  (pixelverhouding) en `schaduw=1`. Zie `tools/asset-manager/regels.md` (R22).
+
+---
+
+## Wat je kunt doen
+
+Het spel is een **sandbox** (Bob, 30-11): er is geen missiekeuze meer, alleen kiezen wie je bent en Spelen. De groene knop (**A**) en
+de blauwe knop (**B**) rechtsonder krijgen steeds de tekst van wat je op die plek kunt doen.
+
+### Rondlopen
+
+- Over het hele terrein: gazon, zwembad, terras, oprit, de drie steigers (links bij de toren, midden, rechts onder de bomen).
+- Lopen, rennen en sprinten. Wie iets draagt, sprint niet.
+- Je botst tegen huizen, tafels en boten; tegen losse spullen aan lopen duwt ze opzij.
+
+### De andere Cocks
+
+- Wie je niet speelt, is een bot: ze kijken naar je als je dichtbij komt, nemen af en toe een slok (Wim van zijn Fristi, de rest bier) en
+  zitten bijvoorbeeld aan de picknicktafel.
+- **Proost** (A) als je naast iemand staat: jullie heffen allebei je drank en de flesjes tikken.
+- **Ga je mee?** (B): hij loopt achter je aan, zit naast je in de auto en wacht aan de kant als je gaat varen of zitten. **Blijf hier** (B)
+  laat hem weer gaan.
+- **Vechten**: slaan (twee snelle stoten en een zware) en schoppen (karatetrappen uit motion capture). Sla je een van de anderen, dan
+  vecht hij terug. Wie neergaat, staat weer op; niemand raakt gewond.
+- Dave plast af en toe van de rand van een steiger (vaker als hij gedronken heeft), en 's avonds staat hij soms ineens grijnzend met een
+  biertje achter het glas van de tuindeur. Allebei alleen als Dave een bot is.
+
+### Spullen oppakken en gooien
+
+Stoelen (ook de groene kuipfauteuils bij het zwembad), emmers, het krukje, de Curver-box, de prullenbak, tafeltjes en het krat: **Pak op** (A), dragen, **Neerzetten** (A, ook bovenop iets
+anders: stapelen) of **Gooien** (B, met twee handen). In het water drijven stoelen, emmers en de box; andere dingen zinken. Natuurkunde
+met cannon-es.
+
+### Zitten
+
+Bij een losse stoel: **Zitten** (B). Je zit met je eigen drank, je hengel staat op een steun naast je met het aas op de bodem.
+**Slok** (A) wanneer je wilt. Gaat de beetmelder en buigt de top: **Sla aan!** (A) en je staat op en drilt hem. Met **Opstaan** stop je.
+De stoel draait naar het water; zet hem dus eerst neer waar je wilt zitten. Op een omgevallen stoel kun je niet zitten.
+
+### Steigertalk
+
+Met de knop 🍺 (vanaf elke plek): met z'n vieren op de middelste steiger, ieder met zijn eigen drank, en slap lullen. Ondertussen ligt
+er een hengel uit met levend aas en een Deeper-werpsonar; het sonarbeeld zie je op een iPad aan de steiger. Komt er een meerval op het
+aasvisje af, dan zie je dat op de iPad. **Slok** (A), **Proost** (B), bij een beet **Sla aan!** (A), en **Opstaan** om te stoppen.
+
+### Vissen vanaf de kant
+
+Op een steiger: **Vissen** (B). **Werp** (A): je werpt over de kop in, de dobber ligt op het water. Gaat de dobber onder: **Sla aan!** (A),
+anders **Haal in**. Dan de **dril**: houd A vast om in te draaien en houd de spanningsbalk groen. Te veel spanning en de lijn breekt (bij
+een grote vis soms ook de hengel), te weinig en hij hangt slap en schiet los. Je vangt brasem, karper, snoekbaars, barbeel en soms een
+meerval. Soms zit er rommel aan de haak (een blikje, een oude molen), met een grap. **Stoppen** (B) brengt je terug.
+
+Een gevangen vis neem je mee in je handen: **Loslaten** (A) in het zwembad (tot het vol is) of **Terug** (B) in de rivier.
+
+### Vissen uit de bellyboat
+
+Ieder heeft zijn eigen bellyboat, aangemeerd bij de linker steiger: Paul en Bob een zwarte Raptor 180, Wim een Black Cat Battle Boat,
+Dave een groene MADCAT. Loop erheen en **Instappen** (A).
+
+- **Varen** met de stuurknop. Boten botsen tegen elkaar en ketsen af.
+- **Verticaal vissen**: de hengel steekt recht vooruit, de lijn hangt recht omlaag. Eerst de vis zoeken:
+  - Paul, Bob en Dave hebben een **livescope** (Garmin LiveScope, nagebouwd naar Bobs opname): een vooruitkijkend sonarbeeld. Draai de
+    transducer door over het beeld te vegen. Je ziet scholen witvis, kleine meervallen ("kikkervisjes": dikke kop, dunne staart), bolle
+    karpers, en in de diepe kolken de reuzen. Onder water staan oude muren en takken van omgevallen bomen.
+  - Wim heeft de **strepenkijker** (een Lowrance Eagle 5 met SplitShot-transducer): een gewone CHIRP-sonar die recht omlaag kijkt en van rechts naar links schuift; een vis wordt een
+    boogje of een streep.
+  - Een korte tik op het sonarscherm bedient de knoppen van het toestel (bereik, gevoeligheid, pauze).
+- Vaar tot de vis onder je hengeltop hangt, laat het aas zakken (▼) of haal het op (▲) tot zijn diepte, en tik (rode knop A) tot hij pakt.
+  Grote meervallen moet je lokken: optillen, laten zakken, stilhouden. Zakt het aas in een tak, dan zit je vast: til op (▲).
+- **De dril**: het beeld gaat naar je bodycam. Draai in met de rode knop, pomp met ▲ ▼, en zet de **slip** met + en −. Een grote vis
+  sleept je mee over het water. Te strak: lijnbreuk; te slap: los.
+- **Weergave** rechtsboven: *Hoog* (van achter en boven), *Zelf* (door je eigen ogen; slepen = rondkijken) of *Scope* (het sonarscherm groot).
+- Bij de kant: **Uitstappen** (B). Je boot blijft liggen waar je uitstapt.
+
+### De groene boot: lijnen uitvaren
+
+De groene roeiboot met elektromotor ligt aan de linker steiger: **Instappen** (A). Op de steiger staan twee meervalhengels op steunen.
+Vaar het aas uit naar de MADCAT-boei en **Uitleggen** (A): de lijn loopt dan van de hengeltop naar de boei. Terug aan de steiger
+**Uitstappen** (B). Pakt er een meerval, dan gaat de beetmelder: ren naar die hengel en **Sla aan!** (A, rood) voor de dril vanaf de kant.
+
+### Auto rijden
+
+Op de parkeerplaats achter het huis staan Bobs zwarte RAV4 en een zilvergrijze Vito. **Instappen** (A), rijden met de stuurknop (opzij =
+sturen, vooruit/achteruit = gas en remmen) over de echte wegen uit de IGN-kaart, en **Uitstappen** (B). De auto helt mee met het terrein,
+botst tegen huizen en bomen en rijdt de Lot niet in.
+
+### Voeren en de spullen van Paul
+
+- **Voeren** op de middelste steiger: bij de zak pellets **Schep** (A) pakken; dan **Voeren** (A, een onderhandse zwaai), of bij de grote
+  zwarte bak **Bak vullen** (drie scheppen), **Halibut** erover gieten (B, zonder schep) en **Omscheppen**. **Neerleggen** (B) legt de schep
+  terug. Er ligt olie op het dek: wie giet of omschept, kan uitglijden en in het water vallen (Dave het vaakst); daarna zijn zijn kleren
+  een tijd nat. De kippen en de teckels komen op het voer af.
+- De madenbak op de linker steiger (de kippen eten eruit).
+- De karpertent met stretcher en de JBL-speaker, met whisky en een Kronenbourg ervoor: **Muziek** / **Stil** (A) bij de JBL, met echte muziek.
+- Het witte afdekzeil op het gras: **Uitklappen** / **Opvouwen** (A).
+- De zwembadrobot maakt in banen het zwembad schoon, met zijn drijvende kabel naar de voeding.
+- Verder op het terrein: de vakantieboot aan de rechter steiger, een stalen bootje op het gras, een koelkast, meubels, parasols,
+  potplanten en een picknicktafel.
+
+### Dieren
+
+- **Kippen**: een troep van allerlei kleuren met een haan (op de telefoon wat minder). Ze pikken, scharrelen, rennen weg als je op ze af
+  rent, en stormen af op de roze verrassing die af en toe in het gras ligt. Een geschopte kip vliegt de lucht in. Belandt er een in het
+  water, dan dobbert hij en peddelt naar de kant, tenzij een grote meerval hem van onderen weghapt of een beverrat hem grijpt.
+- **De Pleurisbeesten**: vijf teckels, van zwart tot lichtbruin. Ze snuffelen, rennen elkaar na, schijten het terrein onder en pakken
+  regelmatig een kip (en lopen dan rond met een bek vol veren). Loop je hard op ze af, dan rennen ze weg.
+- **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
+- **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
+  oppervlak kringen van azende vissen en af en toe een springende karper.
+
+### De bewoners
+
+- **Jan** loopt mank en blijft vaak staan, met een hand in zijn rug of voorovergebogen met zijn handen op zijn knieën.
+- **Nicole** loopt de hoopjes van de teckels af en ruimt ze op.
+
+### Nacht
+
+Met 🌙 / ☀️ (linksboven) wissel je tussen dag en nacht. 's Nachts is het donker met alleen de maan, brandt er een groene lamp op de
+middelste steiger, heeft iedereen een hoofdlampje op, branden de ramen van het huis, en hoor je krekels in plaats van vogels.
+
+### Samen spelen
+
+Het spel verbindt met de steigertalk-server (`talk.bobvindt.nl`, op Bobs server; code in `server/steigertalk.mjs`). Wie je kiest ben
+jij; logt iemand anders in als een van de andere drie, dan neemt hij die figuur over en zie je hem echt doen wat hij doet. Met 💬 open
+je de chat. De server bewaart elke sessie (wie er was, de berichten en de vangsten): `talk.bobvindt.nl/logboek`.
+
+### Geluid
+
+Alleen echte opnames: de rivier met vogels, wind in de bomen, kabbelend water bij de oever, krekels 's avonds, kippen en de haan, de
+plons, de slip en de reel (van Bob), proosten, slokken, de beetmelder, de auto, klappen en trappen, en muziek uit de JBL.
+Zie [Bronnen en licenties](#bronnen-en-licenties).
+
+### Oude missies (nog in de code, niet in het menu)
+
+Uit de eerste versie staan nog vier missies in `src/main.js`. Je komt er niet meer bij vanuit het menu; de test (`tools/test.cjs`)
+speelt ze wel, en in de browserconsole start je ze met `__spel.start("belly")`, `"kant"`, `"drone"` of `"rat"`.
+
+- **De reus van de Lot** (`belly`): met de bellyboat een meerval van 2 meter of meer vangen.
+- **Vanaf de kant** (`kant`): drie vissen vangen vanaf de steiger.
+- **Wakker worden!** (`drone`): Paul en Bob vliegen stomdronken met de drone (een DJI Mini) door het open raam van de toren en laten een
+  glas water op de slapende Dave vallen. Stuurknop = vliegen, ▲ ▼ = hoogte, **Laat los** (A). Drie glazen, beperkte accu.
+- **Beverratten** (`rat`): vijf beverratten vanaf de steiger in de kooi scheppen (**Schep**, A) voor de tijd om is. Wie rent, jaagt ze
+  onder water.
+
+---
+
+## Bediening
+
+| Wat | Telefoon (aanraken) | Pc (toetsen en muis) |
+|---|---|---|
+| Lopen, varen, rijden, vliegen | stuurknop linksonder | W A S D of de pijltjes |
+| Rondkijken | slepen over het beeld | slepen met de muis (knop ingedrukt) |
+| Rennen | 🏃 (aan/uit) | Shift ingedrukt houden |
+| Knop **A** (groen; rood bij een beet of in de bellyboat) | tikken; vasthouden = indraaien in de dril | spatie |
+| Knop **B** (blauw) | tikken | E |
+| ▲ / ▼ (aas op en neer, pompen, drone omhoog/omlaag) | knoppen rechtsonder | R / F |
+| Slaan | 👊 | J |
+| Schoppen | 🦵 | K |
+| Steigertalk | 🍺 | (alleen de knop) |
+| Opstaan (uit een stoel of de steigertalk) | **Opstaan** linksonder | (klik op de knop) |
+| Transducer draaien (bellyboat) | vegen over het beeld of het sonarscherm | Q of Z (links), C (rechts), of slepen |
+| Sonar bedienen (bereik, gevoeligheid, pauze) | korte tik op het sonarscherm | klik op het sonarscherm |
+| Weergave in de bellyboat | *Hoog* / *Zelf* / *Scope* rechtsboven | idem, klikken |
+| Slip in de dril (bellyboat) | + en − | idem, klikken |
+| Dag / nacht | 🌙 / ☀️ | idem, klikken |
+| Chat (als je verbonden bent) | 💬, typen, ➤ | 💬, typen, Enter |
+| Terug naar het menu | **Menu** linksboven | idem |
+
+De camera draait vanzelf weer achter je aan als je loopt en een tijdje niet zelf rondkijkt.
+
+---
+
+## Opbouw van de code
+
+Geen bouwstap en geen pakketbeheer voor het spel: `index.html` laadt `src/main.js` als ES-module; three.js en de andere bibliotheken
+staan in `lib/`. Elk bestand krijgt een versienummer (`?v=...`) zodat de browser nooit een oude versie gebruikt (`node tools/versie.mjs`
+schrijft het in `index.html` en `versie.json`).
+
+### `src/` (de spelcode)
+
+| Bestand | Wat het doet |
+|---|---|
+| `src/main.js` | het hart: beeld en licht, laden, het menu, de bediening, de camera, alle spelstanden (vrij rondlopen, vissen vanaf de kant, bellyboat, zitten, steigertalk, rijden, groene boot en de oude missies), de dril en de hoofdlus |
+| `src/wereld.js` | de Lot (170 m breed) met oevers, bos, heggen en de huizen van het dorp uit `data/lot.json`; de rivierbodem als hoogteveld met diepe kolken |
+| `src/domein.js` | het huis aan de Lot met de toren, de schuur, het zwembad, het terras en de drie steigers, naar Bobs foto's en de luchtfoto |
+| `src/bundel.js` | minder tekenopdrachten voor hetzelfde beeld: wat stilstaat wordt per vak van 12 m en per materiaal samengevoegd, herhalingen worden een InstancedMesh, boten/auto's/molens die als één geheel bewegen worden per materiaal gebundeld, en op de telefoon worden kleine dingen ver weg niet getekend. Wat je kunt oppakken of wat beweegt blijft los (plan-snelheid stap 4-6) |
+| `src/grond.js` | de grond met echte texturen: gras, modder en stenen aan de oever, de kiezelbodem van de rivier |
+| `src/verte.js` | de overkant en de heuvels van het Lotdal uit de echte hoogtes en luchtfoto van IGN (`data/overkant.json`, `assets/overkant.jpg`) |
+| `src/water.js` | het water: helder, met spiegeling, golfjes en zonneglinstering |
+| `src/natuur.js` | de bomen: esdoorns, treurwilgen en populieren, dichtbij als model, ver weg als plaatje |
+| `src/planten.js` | waterplanten aan de overkant: fonteinkruid, waterlelies en riet |
+| `src/structuur.js` | structuur onder water: oude muren en takken van omgevallen bomen, waar de vis zich verzamelt |
+| `src/meubels.js` | de meubels van het domein als echte modellen (stoelen, tafeltjes, parasols, emmers, ligbedden, banden) |
+| `src/spullen.js` | Pauls spullen: madenbak, pellets en halibut, karpertent met JBL en muziek, afdekzeil, zwembadrobot, vakantieboot, stalen bootje, koelkast; vis loslaten in het zwembad |
+| `src/voeren.js` | voeren met de voerschep, de bak vullen, halibut gieten, omscheppen en uitglijden |
+| `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
+| `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet, hoed en GoPro |
+| `src/grepen.js` | hoe een hand een voorwerp vasthoudt, met de grepen uit `assets/grepen.json` (dezelfde code als de greepbank) |
+| `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten |
+| `src/vechten.js` | slaan, schoppen en terugvechten |
+| `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
+| `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
+| `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas |
+| `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
+| `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
+| `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |
+| `src/chirp.js` | Wims strepenkijker: een gewone 2D CHIRP-sonar |
+| `src/vissen.js` | het visbestand: honderden vissen rond de speler, te zien in het water en op de sonar |
+| `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
+| `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
+| `src/hengel.js` | de hengel en molen voor vissen vanaf de kant, en hoe je de hengel vasthoudt bij wachten, werpen en drillen |
+| `src/groeneboot.js` | de groene boot: lijnen uitvaren naar de MADCAT-boei, beetmelders op de steiger |
+| `src/rijden.js` | rijden met de RAV4 of de Vito over de echte wegen |
+| `src/kippen.js` | de kippen, de roze verrassing en de kip in het water |
+| `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |
+| `src/pad.js` | de pad op de rand van het zwembad, 's avonds en 's nachts |
+| `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op) |
+| `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
+| `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
+| `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
+| `src/effecten.js` | stof, spetters, vuur en rook |
+
+### `assets/` (modellen, texturen, geluid, data)
+
+| Map of bestand | Wat erin staat |
+|---|---|
+| `assets/aas/` | aas en voer: dauwwormen, madendoos en maden, zakken witvisvoer, pellets, halibut |
+| `assets/autos/` | de RAV4 en de Vito |
+| `assets/bomen/` | populier, esdoorns, treurwilg |
+| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje |
+| `assets/dieren/` | kip, de vijf teckels, de pad |
+| `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
+| `assets/drone/` | de DJI Mini |
+| `assets/elektronica/` | Garmin LiveScope (module, transducers, kabels, sets), de schermen van Paul, Bob en Dave, en Wims Lowrance Eagle 5 met SplitShot HD |
+| `assets/geluid/` | alle geluiden (mp3) |
+| `assets/hengels/` | karperhengel, molens, hengelsteunen, bel, beetmelder |
+| `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
+| `assets/karate/` | `clips.json`: de karatebewegingen |
+| `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole) en `bewegingen.glb` |
+| `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
+| `assets/portret/` | de getekende portretten voor het menu |
+| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons |
+| `assets/vis/` | meerval, karper, brasem, snoekbaars, voorn, zonnebaars |
+| `assets/zwembad/` | zwembadrobot, kabel, voeding |
+| `assets/_voorbeeld/` | voorbeeldplaatjes voor de assets-pagina (gemaakt door `tools/assets.cjs`) |
+| `assets/*.jpg` | texturen: lucht, gras, bodem, oever, grind, pleister, baksteen, en de luchtfoto van de overkant |
+| `assets/bronnen.json` | **bron en licentie per asset** (naam, bron, maker, licentie). Elk nieuw asset komt hier eerst in. |
+| `assets/catalogus.json` | de catalogus voor de assets-pagina en de testbank, gemaakt door `tools/assets.cjs` |
+| `assets/gedrag.json` | gedrag per dier en per persoon: trek in voer, tempo, poepen, de kip in het water, rommel aan de haak, uitglijden, plassen, de pad. Elk dier rolt bij de start zijn eigen waarden binnen het bereik. |
+| `assets/grepen.json` | grepen per voorwerp: waar de handpalm zit en hoe krom elke vinger is (uit de greepbank) |
+
+### `tools/` (gereedschap)
+
+**Testen en meten**
+
+| Wat | Waarvoor |
+|---|---|
+| `tools/test.cjs` | speelt het spel kort af in een onzichtbare browser (vrij rondlopen, in- en uitstappen, vissen en de oude missies) en maakt beelden; `BUDGET=1` draait de budgettest erachteraan |
+| `tools/budget.cjs`, `tools/budget.json` | de snelheidstest voor telefoon en pc: tekenopdrachten, driehoeken, textuurgeheugen, download en rekentijd per plek, vergeleken met het budget en de basis (`--help` voor de opties) |
+| `tools/waakhond/` | een robot die het spel speelt en bugs zoekt (zweven, door het lijf, door elkaar varen ...); zie `tools/waakhond/README.md` |
+| `tools/greepbank/` | de greepbank (code van de testbank) en de toetsen: `tools/greepbank/test.cjs` meet elke greep na, `tools/greepbank/alles.cjs` maakt en toetst automatische grepen; `rustig.cjs` laat tests op lage prioriteit draaien |
+| `tools/testbank.html` | de testbank (zie [Starten](#testbank-greepbank-en-assets-pagina)) |
+| `tools/kijk.cjs`, `tools/portret.cjs`, `tools/telefoon.cjs` | beelden om de kwaliteit te controleren: het domein vanuit vaste standpunten, de vier Cocks van voren, de bellyboat op een iPhone |
+| `tools/huis.cjs`, `tools/huis.html` | het huis vanuit de standpunten van Bobs foto's (lichte kijkpagina) |
+| `tools/model.cjs`, `tools/model.html` | één model los in beeld |
+| `tools/scope.cjs`, `tools/scope.html` | de livescope naast Bobs echte opname |
+| `tools/zwaar.cjs` | wat het spel laadt bij het opstarten en hoeveel geheugen texturen en modellen gebruiken |
+| `tools/ktx2/` | texturen in de modellen en hun GPU-geheugen (`lijst.mjs`, `geheugen.cjs`) |
+| `tools/bewoners.cjs`, `tools/drijf.cjs`, `tools/fysica.cjs`, `tools/kant.cjs`, `tools/leven.cjs`, `tools/nacht.cjs`, `tools/proost.cjs`, `tools/rij.cjs`, `tools/rondje.cjs`, `tools/samen.cjs`, `tools/spullen.cjs`, `tools/tafel.cjs`, `tools/talk.cjs`, `tools/teckels.cjs`, `tools/vecht.cjs`, `tools/verte.cjs`, `tools/zit.cjs` | losse proefscripts per onderdeel (bewoners, drijven, natuurkunde, de kant, leven, nacht en groene boot, proosten, rijden, een rondje, samen spelen, spullen, de picknicktafel, steigertalk, teckels, vechten, de verte, zitten); elk maakt beelden en meldt de uitkomst |
+
+`tools/test.cjs` en de proef- en beeldscripts zijn geschreven voor Bobs server (Linux: `/root/tools/pw`, `/usr/bin/chromium`).
+`tools/budget.cjs`, de waakhond en de greepbank-scripts zoeken zelf playwright-core en Chrome (`PW_CORE`, `CHROME`, `SPEL_URL`) en
+draaien ook op een Windows-pc, standaard op lage prioriteit.
+
+**Assets maken (bouwscripts per asset)**
+
+De meeste modellen zijn zelf gebouwd met Blender-scripts (Python) naar productfoto's en maten; texturen worden uit de foto's geknipt.
+Per asset een map:
+
+| Map | Asset |
+|---|---|
+| `tools/aas/` | dauwwormen, madendoos, maden |
+| `tools/bed/` | Fox Camolite-stretcher |
+| `tools/boei/` | MADCAT-boei |
+| `tools/boten/` | de drie bellyboten |
+| `tools/curver/` | Curver Handy-box |
+| `tools/dieren/` | de pad (op maat en bewegingen) |
+| `tools/drank/` | Kronenbourg-flesjes en mandje |
+| `tools/emmer/` | RidgeMonkey-emmer |
+| `tools/halibut/` | Marine Halibut-fles |
+| `tools/hengelsteun/` | hengelsteunen, bel, beetmelder |
+| `tools/jbl/` | JBL Charge 6 |
+| `tools/koelbox/` | Bosch-koelkast (ook gevuld met dauwwormen) |
+| `tools/livescope/` | Garmin LiveScope-onderdelen en lichte telefoonversies |
+| `tools/mensen/` | bewegingen omzetten naar het skelet, getekende portretten (`cartoon.py`) |
+| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren |
+| `tools/meubels/` | meubels op maat zetten, kuipfauteuil, verlengde picknicktafel |
+| `tools/molen/` | Penn Spinfisher-molen |
+| `tools/overkant/` | de IGN-luchtfoto en hoogtes van de omgeving ophalen (`haal.py`) |
+| `tools/portofoon/` | Alecto-portofoons en lader |
+| `tools/schermen/` | de Garmin-schermen van Paul, Bob en Dave (`schermen.py`) en Wims Lowrance Eagle 5 met SplitShot HD-transducer (`lowrance.py`) |
+| `tools/stalenbootje/` | het stalen bootje |
+| `tools/tassen/` | de Trakker-vistassen |
+| `tools/teckel/` | vachtkleuren en varianten van de teckels |
+| `tools/tent/` | Trakker-karpertent (met stofsimulatie) |
+| `tools/vakantieboot/` | de vakantieboot AM 780 (met maten en bronnen in `spec.md` en `bronnen.md`) |
+| `tools/vis/` | de zonnebaars (omgekleurd) |
+| `tools/voer/` | zakken witvisvoer en pellets |
+| `tools/voerschep/` | de voerschep |
+| `tools/whisky-glas/` | het whiskyglaasje |
+| `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
+| `tools/zwembad/` | zwembadrobot, kabel en voeding |
+| `tools/krimp/` | verkleint texturen die je nooit groot ziet (`krimp.mjs`) |
+
+Verder: `tools/bouw.py` maakt `data/lot.json` uit IGN BD TOPO; `tools/haal.mjs` downloadt een Sketchfab-model (de sleutel staat buiten
+de repo); `tools/versie.mjs` zet het versienummer.
+
+**Asset manager en catalogus**
+
+| Wat | Waarvoor |
+|---|---|
+| `tools/assets.cjs` | maakt de catalogus: voorbeeldplaatjes, `assets/catalogus.json` en `assets.html`; meldt assets zonder bron |
+| `tools/asset-manager/` | de vaste straat voor elk nieuw asset: `proces.md` (de stappen), `regels.md` (de regels R1, R2 ...), `ingrepen.md`, `wachtrij.md` |
+| `tools/readme.cjs` | zet de bronnenlijst in deze README en controleert dat de README bij is (zie [README bijhouden](#readme-bijhouden)) |
+
+**Lokaal werken (Paul)**
+
+| Wat | Waarvoor |
+|---|---|
+| `tools/lokaal/` | `server.py` (de lokale server, poort 8080), `wijzigingen-spelcode.md` (elke lokale wijziging in `src/`, de lijst voor de pull request), `bronnen-nieuw/` met `bronnen-samenvoegen.py` (nieuwe bronregels samenvoegen in `assets/bronnen.json`) |
+| `tools/basis/` | plannen en onderzoek: `plan-snelheid.md` (het snelheidsplan voor de telefoon), `pc-en-telefoon.md`, `openstaand.md`, en onderzoeken per onderdeel (voeren, halibut, hengelhoudingen, picknicktafel, plassen, stalen bootje) |
+| `tools/backlog.md` | wensen van Paul die nog niet zijn opgepakt |
+
+### Overige mappen
+
+| Map | Wat erin staat |
+|---|---|
+| `data/` | `data/lot.json` (de rivier, oevers, huizen, wegen, bos en heggen uit IGN BD TOPO) en `data/overkant.json` (hoogtes van 6 × 6 km rond het huis uit IGN RGE ALTI) |
+| `lib/` | three.js r187 (`three.module.js`, `three-addons.js` met GLTFLoader, HDRLoader en SkeletonUtils), cannon-es (natuurkunde) en de meshopt-decoder |
+| `server/` | `server/steigertalk.mjs`: de steigertalk-server voor samen spelen en chat (Node, met `ws`); draait op Bobs server achter `talk.bobvindt.nl` |
+| `ref/`, `voorbeeld/` | foto's en video's van de Cocks en van het domein. **Alleen lokaal**, niet in de repo (die is openbaar): staan in `.gitignore`. |
+
+---
+
+## Werkwijze
+
+In het kort (volledig in [`CLAUDE.md`](CLAUDE.md) en [`CONTRIBUTING.md`](CONTRIBUTING.md)):
+
+- **Eigen tak en pull request.** Niet rechtstreeks op `main` werken: maak een tak (bijvoorbeeld `bob/<onderwerp>` of
+  `paul/<onderwerp>`) en daarna een pull request met in gewone taal wat er verandert en wat de test zei. `main` is wat er online staat.
+  Na het samengaan draai je `node tools/assets.cjs` en commit je de catalogus.
+- **Beste bron eerst.** Eerst zoeken naar echt, vrij bruikbaar materiaal (Sketchfab CC0/CC BY, Poly Haven, Kenney, Quaternius, ambientCG,
+  IGN, Freesound). Zelf bouwen pas als laatste, naar de foto's en met echte texturen.
+- **Mensen zijn cartoonpersonages** in één getekende stijl, herkenbaar aan haar, baard, bril, pet, postuur en kleding.
+- **Alleen echte geluiden**, geen zelf gegenereerde piepjes.
+- **Werken vanuit de assets-pagina.** Elk model, elke textuur en elk geluid gaat eerst in `assets/bronnen.json` (naam, bron, maker,
+  licentie), dan `node tools/assets.cjs`, en pas daarna in het spel.
+- **Zelf de kwaliteit controleren**: naast de referentiefoto's leggen, van dichtbij en op telefoonformaat.
+- **Alleen bouwen wat gevraagd is.** Foto's en verhalen zijn context, geen opdracht.
+- **Snelheid op de telefoon.** Het spel moet vlot blijven op een iPhone 11/12 en op een oude SE niet vastlopen; de pc houdt de volle
+  kwaliteit. Het plan, de meetpunten en het budget staan in `tools/basis/plan-snelheid.md` en `tools/budget.json`. Geen pull request
+  die het spel trager of zwaarder maakt dan `main` zonder meting.
+- **Testen vóór een pull request**:
+  1. `node tools/test.cjs`: het spel laadt en elke stand werkt, zonder fouten op de console.
+  2. `node tools/budget.cjs`: binnen het budget en niet slechter dan de basis (eindcode 0).
+  3. Bij een nieuw asset: `node tools/assets.cjs` (geen asset zonder bron) en de stappen in `tools/asset-manager/proces.md`.
+  4. Kijken: `tools/kijk.cjs`, `tools/portret.cjs`, `tools/telefoon.cjs` of de testbank.
+  5. `node tools/readme.cjs`: de README is bij.
+- Tests draaien zuinig en op lage prioriteit, zodat ze de pc niet storen (regel R22 in `tools/asset-manager/regels.md`).
+
+---
+
+## Bronnen en licenties
+
+Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij staat. Voor CC BY-materiaal staat de maker hieronder
+(naamsvermelding). De lijst hieronder komt automatisch uit `assets/bronnen.json` (`node tools/readme.cjs`); pas hem daar aan, niet hier.
+
+### Buiten `assets/bronnen.json`
+
+- **three.js** r187 (`lib/three.module.js`, `lib/three-addons.js`): MIT-licentie, © three.js authors (`lib/THREE-LICENSE`).
+  <https://threejs.org>
+- **cannon-es** (`lib/cannon-es.js`): natuurkunde, MIT-licentie. <https://github.com/pmndrs/cannon-es>
+- **meshoptimizer** (`lib/meshopt_decoder.mjs`): MIT-licentie, © Arseny Kapoulkine. <https://github.com/zeux/meshoptimizer>
+- **Kaart en terrein**: IGN BD TOPO® (gebouwen, water, wegen, vegetatie; `data/lot.json`), IGN RGE ALTI® (hoogtes; `data/overkant.json`)
+  en IGN BD ORTHO® (luchtfoto; `assets/overkant.jpg`), via de Géoplateforme, onder de Licence Ouverte Etalab 2.0. <https://geoservices.ign.fr>
+- **ws** (alleen voor `server/steigertalk.mjs`): MIT-licentie.
+- De foto's en video's van de Cocks (in `ref/` en `voorbeeld/`, niet in de repo) zijn alleen gebruikt als voorbeeld voor de modellen en
+  de getekende portretten, met toestemming van Bob (27-11).
+
+### Uit `assets/bronnen.json`
+
+<!-- bronnen:begin -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (186 regels). Niet met de hand aanpassen. -->
+
+#### `assets/aas/` (13)
+
+- `dauwworm-doosje.glb` **Bekertje Canadese dauwwormen**: zelf gemaakt (`tools/aas/dauwwormen.py`). *Eigen werk; productfoto's tom-cat.nl als referentie/textuur*
+- `dauwwormen-doos.glb` **Open doos met bekertjes Canadese dauwwormen en koelzakken**: zelf gemaakt (`tools/aas/dauwwormen.py`); karton: ambientCG Cardboard002. *Eigen werk; karton CC0 (ambientCG); productfoto's tom-cat.nl als referentie/textuur*
+- `halibut-dynamite-open.glb` **Dynamite Baits Marine Halibut Liquid Attractant**: zelf gemaakt (`tools/halibut/marine-halibut.py`). *eigen werk; etiket © Dynamite Baits (productfoto)*
+- `halibut-dynamite.glb` **Dynamite Baits Marine Halibut Hi-Attract Liquid Attractant**: zelf gemaakt (`tools/halibut/marine-halibut.py`). *eigen werk; etiket © Dynamite Baits (productfoto)*
+- `made.glb` **Made**: zelf gemaakt (`tools/aas/madenbakje.py`). *eigen werk*
+- `madenbakje-open.glb` **Albatros madendoos rond, klepje open, met maden**: zelf gemaakt (`tools/aas/madenbakje.py`). *eigen werk*
+- `madenbakje.glb` **Albatros madendoos rond 1/2 liter**: zelf gemaakt (`tools/aas/madenbakje.py`). *eigen werk*
+- `pellets-10kg-open.glb` **Zak van 10 kg pellets , open met pellets bovenin**: zelf gemaakt (`tools/voer/pellets.py`). *eigen werk; productfoto ter referentie*
+- `pellets-10kg.glb` **Zak van 10 kg pellets: Deconinck Red Halibut Pellet 6 mm 10 kg**: zelf gemaakt (`tools/voer/pellets.py`). *eigen werk; productfoto ter referentie*
+- `witvisvoer-dynamite.glb` **Zak witvisvoer Dynamite Baits Big Fish River Cheese & Garlic 1,8 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
+- `witvisvoer-mosella.glb` **Zak witvisvoer Mosella XL Brème 2,5 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
+- `witvisvoer-sensas.glb` **Zak witvisvoer Sensas 3000 Gros Gardons 1 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
+- `witvisvoer-vandeneynde.glb` **Zak witvisvoer Van den Eynde Turbo Black 2 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
+
+#### `assets/autos/` (3)
+
+- `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
+- `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
+- `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
+
+#### `assets/bomen/` (3)
+
+- `esdoorn.glb` **Esdoorns en struiken**: “Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab. *CC BY 4.0*
+- `populier.glb` **Italiaanse populier**: “Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab. *CC BY 4.0*
+- `wilg.glb` **Treurwilg**: “Willow” — evolveduk, Sketchfab. *CC BY 4.0*
+
+#### `assets/boten/` (5)
+
+- `blackcat.glb` **Black Cat Battle Boat**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
+- `madcat.glb` **MADCAT**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
+- `raptor.glb` **Raptor 180**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
+- `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
+- `vakantieboot.glb` **Vakantieboot AM 780**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`); texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010). *eigen werk; texturen CC0 (ambientCG)*
+
+#### `assets/dieren/` (7)
+
+- `kip.glb` **Kip**: “ANIMAL & FOOD | Chicken Model (CS2)” — kill6lucius, Sketchfab. *CC BY 4.0*
+- `pad.glb` **Pad**: “Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/e9bae0fdbd614c7e94098a7c20e8706a>
+- `teckel-1-zwart.glb` **Teckel 1: zwart met bruine aftekening**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
+- `teckel-2-donkerbruin.glb` **Teckel 2: donkerbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
+- `teckel-3-bruin.glb` **Teckel 3: bruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
+- `teckel-4-roodbruin.glb` **Teckel 4: roodbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
+- `teckel-5-lichtbruin.glb` **Teckel 5: lichtbruin met beige en grijze vlekken**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
+
+#### `assets/drank/` (11)
+
+- `blik.glb` **Bierblikje**: “Beer can” — Arte Hexe, Sketchfab. *CC BY 4.0*
+- `fristi.glb` **Fristi Rood Fruit, blikje 250 ml**: “Soda Can 250ml” — sebastian204, Sketchfab. *CC BY 4.0*
+- `heineken-blik.glb` **Heineken, blik**: “Realistic Heineken can” — mihadshok9, Sketchfab. *CC BY 4.0*
+- `heineken-fles.glb` **Heineken, flesje**: “Heineken Bottle” — liontrike, Sketchfab. *CC BY 4.0*
+- `heineken-krat.glb` **Heineken, krat met flesjes**: “beer crate 12x750ml” — milansaman21, Sketchfab; groen met het Heineken-logo en twaalf flesjes (“Heineken Bottle”, liontrike). *CC BY 4.0*
+- `krat.glb` **Bierkrat**: “Beer crate” — 3DDomino, Sketchfab. *CC BY 4.0*
+- `kronenbourg-1664-fles.glb` **Kronenbourg 1664-flesje 25 cl**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)*
+- `kronenbourg-fles.glb` **Kronenbourg-flesje 33 cl , 60,5 x 215 mm**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)*
+- `kronenbourg-panier.glb` **Kronenbourg-mandje 6 x 33 cl**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)*
+- `whisky-glas.glb` **Klein whiskyglaasje , met een vinger whisky**: zelf gemaakt (`tools/whisky-glas/whisky-glas.py`). *Eigen werk*
+- `whisky.glb` **Jack Daniel's Old No.7**: “Jack Daniels Whiskey No.7 Bottle” — 3DDave247, Sketchfab. *CC BY 4.0*
+
+#### `assets/drone/` (1)
+
+- `drone.glb` **DJI Mini**: “DJI 3 mini Pro” — wishmaster88, Sketchfab. *CC BY 4.0*
+
+#### `assets/elektronica/` (17)
+
+- `garmin-echomap-plus-92sv.glb` **Garmin ECHOMAP Plus 92sv kaartplotter/sonar**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk; naam en logo zijn merken van Garmin*
+- `garmin-gpsmap-8410xsv.glb` **Garmin GPSMAP 8410xsv kaartplotter/sonar**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk; naam en logo zijn merken van Garmin*
+- `garmin-gpsmap-923.glb` **Garmin GPSMAP 923 kaartplotter**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk; naam en logo zijn merken van Garmin*
+- `gls10.glb` **Garmin LiveScope GLS 10 sonarmodule**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo en opschriften zijn merken van Garmin*
+- `kabel-netwerk-adapter.glb` **Garmin netwerk-adapterkabel klein naar groot**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
+- `kabel-netwerk.glb` **Garmin Marine Network-kabel 2 m, kleine stekkers**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
+- `kabel-stroom.glb` **Stroomkabel GLS 10 , 2,7 m**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
+- `kabel-transducer-lvs32.glb` **Transducerkabel LVS32 , 6,1 m, 21-pens stekker**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
+- `kabel-transducer-lvs34.glb` **Transducerkabel LVS34 , 6,1 m, 21-pens stekker**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
+- `livescope-plus-set.glb` **Garmin LiveScope Plus System: GLS 10 + LVS34 met perspective mount**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo Garmin*
+- `livescope-plus-set.tel.glb` **Garmin LiveScope Plus System**: zelf gemaakt (`tools/livescope/telefoon.mjs`). *Eigen werk; logo Garmin*
+- `livescope-set.glb` **Garmin Panoptix LiveScope System: GLS 10 + LVS32 met shaftbeugel**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo Garmin*
+- `livescope-set.tel.glb` **Garmin Panoptix LiveScope System**: zelf gemaakt (`tools/livescope/telefoon.mjs`). *Eigen werk; logo Garmin*
+- `lowrance-eagle-5.glb` **Lowrance EAGLE 5 fishfinder**: zelf gemaakt (`tools/schermen/lowrance.py`). *Eigen werk; naam en logo zijn merken van Navico Group (Lowrance)*
+- `lowrance-splitshot-hd.glb` **Lowrance SplitShot HD skimmer-transducer**: zelf gemaakt (`tools/schermen/lowrance.py`). *Eigen werk; naam is een merk van Navico Group (Lowrance)*
+- `lvs32.glb` **Garmin Panoptix LiveScope LVS32 transducer met shaftbeugel**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo Garmin*
+- `lvs34.glb` **Garmin LiveScope Plus LVS34 transducer met shaftbeugel en handknop**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo Garmin*
+
+#### `assets/geluid/` (33)
+
+- `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
+- `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
+- `boef.mp3` **Doffe klap tegen een kip**: “Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort). *CC0* — <https://freesound.org/s/388031/>
+- `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
+- `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
+- `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
+- `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
+- `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
+- `kip-dichtbij.mp3` **Kip dichtbij**: “R01-58-Close Chicken Vocals.wav” — craigsmith, Freesound. *CC0* — <https://freesound.org/people/craigsmith/sounds/479593/>
+- `kip-schrik.mp3` **Geschrokken kip**: “Chicken Single Alarm Call” van Rudmer_Rotteveel — Freesound #316920. *CC0* — <https://freesound.org/s/316920/>
+- `kippen.mp3` **Kippen**: “Chicken Clucking” — Filmscore, Freesound. *CC0* — <https://freesound.org/people/Filmscore/sounds/823065/>
+- `klap.mp3` **Klap**: “PUNCH-BOXING-02” van newagesoup — Freesound #348243. *CC0* — <https://freesound.org/s/348243/>
+- `knap.mp3` **Knap**: “Stick Snap 1.wav” van worthahep88 — Freesound #319231. *CC0* — <https://freesound.org/s/319231/>
+- `krekels-avond.mp3` **Krekels 's avonds**: “Crickets, very distant barks summer night” — Daphne_in_Wonderland, Freesound. *CC0* — <https://freesound.org/people/Daphne_in_Wonderland/sounds/383479/>
+- `motor.mp3` **Motor**: “car_idle_loop.wav” van AndrewAlexander — Freesound #369053. *CC0* — <https://freesound.org/s/369053/>
+- `motorstart.mp3` **Motor starten**: “Car Ignition Key - Engine Starting Running 3” van RutgerMuller — Freesound #50896. *CC0* — <https://freesound.org/s/50896/>
+- `muziek-reggae.mp3` **Muziek uit de JBL: reggae**: “Reggae Loop.wav” van BaDoink — Freesound #531863. *CC0* — <https://freesound.org/s/531863/>
+- `muziek-zomer.mp3` **Muziek uit de JBL: zomer**: “Summer [Guitar Hip-Hop Beat]” van Seth_Makes_Sounds — Freesound #820076. *CC0* — <https://freesound.org/s/820076/>
+- `oef.mp3` **Oef**: “Oof (original)” van unfa — Freesound #719053. *CC0* — <https://freesound.org/s/719053/>
+- `pad-roep.mp3` **Roepende padden in de avond**: “Common Toad (Bufo bufo) (W BUFO BUFO R3 C2)”, opgenomen in Radnor (Wales) — British Library via Wikimedia Commons (File:Common Toad (Bufo bufo) (W BUFO BUFO R3 C2).ogg), stuk 1,5–11,5 s, gefilterd en genormaliseerd. *CC BY 4.0* — <https://commons.wikimedia.org/wiki/File:Common_Toad_%28Bufo_bufo%29_%28W_BUFO_BUFO_R3_C2%29.ogg>
+- `plons-meerval.mp3` **Plons van een meerval**: Uit Bobs eigen dril-video. *eigen opname*
+- `poep.mp3` **Poep**: “cows poop 140313_0126.wav” van klankbeeld — Freesound #223084, stuk 5,70–6,15 s. *CC BY 4.0 (naamsvermelding: klankbeeld en freesound.org)* — <https://freesound.org/s/223084/>
+- `portofoon-piep.mp3` **Portofoon: roger-piep**: “Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon). *CC0* — <https://freesound.org/s/701326/>
+- `portofoon-ruis.mp3` **Portofoon: korte ruis**: “Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop). *CC0* — <https://freesound.org/s/760245/>
+- `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
+- `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
+- `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
+- `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
+- `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
+- `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
+- `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
+- `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
+- `zwiep.mp3` **Zwiep**: “Swing Woosh” van Jofae — Freesound #389590. *CC0* — <https://freesound.org/s/389590/>
+
+#### `assets/hengels/` (8)
+
+- `bigbells.glb` **Black Cat Big Bells, zwart/geel**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+- `hengel.glb` **Karperhengel**: “Fishing Rod” — emelyarules, Sketchfab (3,30 m, kolf in de oorsprong, top naar +z; de ingebouwde molen is eruit geknipt). *CC BY 4.0*
+- `madcat-mcl.glb` **Mad Cat Smart Alarm MCL , beetmelder**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+- `molen.glb` **Molen**: “Spinning Reel” — SiBeRiEIIIkA, Sketchfab. *CC BY 4.0*
+- `penn-spinfisher.glb` **Penn Spinfisher VII 6500**: zelf gemaakt (`tools/molen/penn-spinfisher.py`). *Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)*
+- `penn-spinfisher.tel.glb` **Penn Spinfisher VII 6500**: zelf gemaakt (`tools/molen/penn-spinfisher.py`). *Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)*
+- `ragot-steun.glb` **Ragot meerval-hengelsteun**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+- `sand-spike.glb` **Ultimate Sand Spike**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+
+#### `assets/kamperen/` (4)
+
+- `fox-camolite.glb` **Fox Camolite Sleep System**: zelf gemaakt (`tools/bed/fox-camolite.py`); camo uit de productfoto van Fox, fleece: “Fabric082A” — ambientCG (CC0). *eigen werk + CC0; camopatroon © Fox*
+- `jbl-charge-6.glb` **JBL Charge 6 bluetooth-speaker**: zelf gemaakt (`tools/jbl/jbl-charge-6.py`); op Sketchfab geen Charge 6 gevonden. *Eigen werk; texturen uit productfoto's (© JBL/Harman), het JBL-logo is een merk van Harman*
+- `ridgemonkey-emmer.glb` **RidgeMonkey Perspective Collapsible Bucket 10 L**: zelf gemaakt (`tools/emmer/ridgemonkey-perspective.py`). *Eigen werk; RidgeMonkey-logo is merk van RidgeMonkey*
+- `trakker-tempest.glb` **Trakker Tempest RS Brolly, karpertent**: zelf gemaakt (`tools/tent/trakker-tempest.py`); doek: “Fabric082A” — ambientCG (CC0). *eigen werk + CC0*
+
+#### `assets/karate/` (1)
+
+- `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
+
+#### `assets/mensen/` (7)
+
+- `bewegingen.glb` **Bewegingen**: Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2); 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. *CC0* — <https://quaternius.itch.io/universal-animation-library>
+- `bob.glb` **Bob**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `dave.glb` **Dave**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0 + CC BY 4.0 (pet)* — <https://github.com/slopwarefactory/terra>
+- `jan.glb` **Jan**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `nicole.glb` **Nicole**: Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `paul.glb` **Paul**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0). *CC0* — <https://github.com/slopwarefactory/terra>
+- `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+
+#### `assets/meubels/` (20)
+
+- `adirondack.glb` **Adirondack-stoel**: “Adirondack Chair” van MoralesRandy — Sketchfab. *CC BY 4.0*
+- `band.glb` **Autoband**: “Old Tyre” — Poly Haven. *CC0*
+- `campingstoel.glb` **Campingstoel**: “Camping Chair” — lpfeffer, Sketchfab. *CC BY 4.0*
+- `drol.glb` **Hoopje van een Pleurisbeest**: “Poop” van bilgehan.korkmaz — Sketchfab. *CC BY 4.0*
+- `emmer.glb` **Emmer**: “CC0 - Bucket 3” van plaggy — Sketchfab. *CC0*
+- `ipad.glb` **iPad aan de steiger**: “Tablet” van jqueary1991 — Sketchfab. *CC BY 4.0*
+- `klapstoel.glb` **Klapstoel**: “Folding Chair (Downloadable)” van divisnaveen — Sketchfab. *CC BY 4.0*
+- `krukje.glb` **Klapkrukje**: “Folding Wooden Stool” — Poly Haven. *CC0*
+- `kuipfauteuil.glb` **Groene kunststof kuipfauteuil**: zelf gemaakt (`tools/meubels/kuipfauteuil.py`). *Eigen werk*
+- `kunststofstoel.glb` **Kunststof tuinstoel**: “Plastic Monobloc Chair 01” — Poly Haven. *CC0*
+- `ligbed.glb` **Ligbed**: “Sun lounger 3D” van rodestrela — Sketchfab. *CC BY 4.0*
+- `parasol.glb` **Parasol**: “White outdoor Umbrella” van Ngo.Phuoc.Truong — Sketchfab. *CC BY 4.0*
+- `picknicktafel.glb` **Picknicktafel**: “Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab c7d39c0bcee04553894d0de081d3aa9c, verlengd met tools/meubels/picknicktafel-lang.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/c7d39c0bcee04553894d0de081d3aa9c>
+- `plant-groot.glb` **Potplant**: “Potted Plant 01” — Poly Haven. *CC0*
+- `plant-pot.glb` **Potplant**: “Potted Plant 02” — Poly Haven. *CC0*
+- `prullenbak.glb` **Prullenbak**: “Black Trash Can” van Jerovdl — Sketchfab. *CC BY 4.0*
+- `rotanstoel.glb` **Rotan stoel**: “Rattan Dining Chair” van fqrhmn — Sketchfab. *CC BY 4.0*
+- `tafeltje.glb` **Kunststof tafeltje**: “Low-Poly Plastic Stool / Small Outdoor Table” van lucas.n.cerone — Sketchfab. *CC BY 4.0*
+- `veer-bruin.glb` **Kippenveer**: “3 Great Feathers Pack” van incg5764 — Sketchfab. *CC BY 4.0*
+- `veer-licht.glb` **Kippenveer**: “3 Great Feathers Pack” van incg5764 — Sketchfab. *CC BY 4.0*
+
+#### `assets/portret/` (4)
+
+- `bob.png` **Portret Bob**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
+- `dave.png` **Portret Dave**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
+- `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
+- `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
+
+#### `assets/spullen/` (18)
+
+- `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
+- `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
+- `afdekzeil.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil.py`); weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py). *Eigen werk; textuur ambientCG CC0*
+- `alecto-fr300oe-lader.glb` **Laadstation Alecto FR300OE met adapter en snoer 1,8 m**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
+- `alecto-fr300oe-set.glb` **Alecto FR300OE: vier portofoons in twee laadstations**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
+- `alecto-fr300oe-set.tel.glb` **Alecto FR300OE-set**: zelf gemaakt (`tools/livescope/telefoon.mjs`). *Eigen werk (Alecto is een merk van Commaxx)*
+- `alecto-fr300oe.glb` **Portofoon Alecto FR300OE**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
+- `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
+- `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
+- `koelvries-wormen.glb` **Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
+- `koelvries.glb` **Koel-vriescombinatie Bosch Serie 4 KGV33VWEA**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
+- `madcat-boei.glb` **MADCAT Inflatable Tubeless meerval-boei**: zelf gemaakt (`tools/boei/boei.py`). *Eigen werk; merkopdruk MADCAT/DAM uit productfoto*
+- `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `vistas-koeltas.glb` **Vistas: Trakker NXG Chilla Bag Standard**: zelf gemaakt (`tools/tassen/vistas-koeltas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `vistas-rugzak.glb` **Vistas: Trakker NXG 45 Litre Rucksack**: zelf gemaakt (`tools/tassen/vistas-rugzak.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `vistas-tackletas.glb` **Vistas: Trakker NXG Compact Tackle Bag**: zelf gemaakt (`tools/tassen/vistas-tackletas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `voerschep.glb` **Ultimate Bait Scoop with Handle**: zelf gemaakt (`tools/voerschep/voerschep.py`). *Eigen werk (Ultimate-logo is merk van Ultimate)*
+
+#### `assets/vis/` (6)
+
+- `brasem.glb` **Brasem**: “Bream (Abramis Brama)” — Nullifiedit, Sketchfab. *CC BY 4.0*
+- `karper.glb` **Karper**: “Carp Fish” — huykhoi2407, Sketchfab. *CC BY 4.0*
+- `meerval.glb` **Meerval**: “Wels catfish” — faerbogdan99, Sketchfab. *CC BY 4.0*
+- `snoekbaars.glb` **Snoekbaars**: “Zander (Sander lucioperca)” — Nullifiedit, Sketchfab. *CC BY 4.0*
+- `voorn.glb` **Voorn**: “Common Roach” — robert.meier.art, Sketchfab. *CC BY 4.0*
+- `zonnebaars.glb` **Zonnebaars**: “CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/). *CC0*
+
+#### `assets/zwembad/` (3)
+
+- `kabel.glb` **Drijvende kabel van de Dolphin S300i**: zelf gemaakt (`tools/zwembad/kabel.py`). *Eigen werk*
+- `robot.glb` **Zwembadrobot Maytronics Dolphin S300i**: zelf gemaakt (`tools/zwembad/robot.py`). *Eigen werk; logo's Maytronics/Dolphin*
+- `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
+
+#### (los in assets/) (22)
+
+- `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
+- `baksteen-normaal.ktx2` **Reliëf van de baksteen, KTX2 voor het spel**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
+- `baksteen.jpg` **Baksteen van de toren en de bijgebouwen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren). *CC0*
+- `baksteen.ktx2` **Baksteen van de toren en de bijgebouwen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren). *CC0*
+- `bodem.jpg` **Rivierbodem**: “river_small_rocks” — Poly Haven. *CC0*
+- `bodem.ktx2` **Rivierbodem, KTX2 voor het spel**: “river_small_rocks” — Poly Haven. *CC0*
+- `gedrag.json` **Gedrag per asset: per dier een bereik voor trek**: zelf gemaakt. *eigen werk*
+- `gras.jpg` **Gras**: “sparse_grass” — Poly Haven. *CC0*
+- `gras.ktx2` **Gras , KTX2 voor het spel**: “sparse_grass” — Poly Haven. *CC0*
+- `grepen.json` **Grepen: hoe een personage elk voorwerp vasthoudt**: zelf gemaakt (`tools/greepbank/`). *eigen werk*
+- `grind.jpg` **Grind**: “gravel_floor_02” — Poly Haven. *CC0*
+- `grind.ktx2` **Grind , KTX2 voor het spel**: “gravel_floor_02” — Poly Haven. *CC0*
+- `lucht.jpg` **Lucht**: “Kloofendal 48d Partly Cloudy (Pure Sky)” — Poly Haven. *CC0*
+- `lucht.ktx2` **Lucht, KTX2 voor de telefoon**: “Kloofendal 48d Partly Cloudy (Pure Sky)” — Poly Haven. *CC0*
+- `oever.jpg` **Modderige oever**: “brown_mud_rocks_01” — Poly Haven. *CC0*
+- `oever.ktx2` **Modderige oever, KTX2 voor het spel**: “brown_mud_rocks_01” — Poly Haven. *CC0*
+- `overkant.jpg` **Luchtfoto van de omgeving**: IGN BD ORTHO via de Géoplateforme (WMTS), tools/overkant/haal.py. *Licence Ouverte Etalab 2.0*
+- `overkant.ktx2` **Luchtfoto van de omgeving , KTX2 voor het spel**: IGN BD ORTHO via de Géoplateforme (WMTS), tools/overkant/haal.py. *Licence Ouverte Etalab 2.0*
+- `pleister-normaal.jpg` **Stucwerk**: “Beige Wall 002” — Poly Haven. *CC0*
+- `pleister-normaal.ktx2` **Stucwerk , KTX2 voor het spel**: “Beige Wall 002” — Poly Haven. *CC0*
+- `pleister.jpg` **Stucwerk van het witte huis**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
+- `pleister.ktx2` **Stucwerk van het witte huis, KTX2 voor het spel**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
+<!-- bronnen:eind -->
+
+---
+
+## README bijhouden
+
+Deze README hoort altijd te kloppen met het spel. Wie iets toevoegt of verandert (een missie of spelstand, een bestand in `src/` of
+`tools/`, een asset, een knop of toets), werkt in dezelfde pull request de README bij en draait daarna:
+
+```
+node tools/readme.cjs           # zet de bronnenlijst opnieuw uit assets/bronnen.json en controleert de README
+node tools/readme.cjs --check   # alleen controleren, niets schrijven (eindcode 1 als er iets mist)
+```
+
+De controle meldt elk bestand in `src/` en elke map en elk script in `tools/` dat nergens in de README staat, elk genoemd pad dat niet
+(meer) bestaat, en een verouderde bronnenlijst.

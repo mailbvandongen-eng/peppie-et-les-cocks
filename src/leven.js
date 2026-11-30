@@ -29,16 +29,25 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     bot.quaternion.premultiply(qP).premultiply(qY).premultiply(qPi); bot.updateWorldMatrix(false, true);
   }
   const bot = (w, n) => { let b = null; w.m.object.traverse((o) => { if (!b && o.isBone && o.name === n) b = o; }); return b; };
+  /** De drank die w nu in zijn hand heeft (s.inHand) laat hij los: een drankje van tafel gaat terug op zijn plek op tafel, zijn eigen fles gaat weg
+   *  (zoals wie zit of weg is ook geen fles heeft); een slok of proost die bezig was, stopt. Eén opruimplek voor elke uitgang (lokaal 1-12: eerst bleef
+   *  een flesje in de lucht hangen als iemand midden in een slok ging vechten, teruglopen, meelopen of opstaan). */
+  function legWeg(w, s) {
+    const d = s.inHand; s.inHand = null; s.slok = -1; s.wacht = 0; s.proost = 0; s.getikt = s.geslikt = false;
+    if (!d) return;
+    if (s.inHandTafel && s.rustTafel) { d.position.copy(s.rustTafel); if (s.rustTafelQ) d.quaternion.copy(s.rustTafelQ); else d.rotation.set(0, d.rotation.y, 0); d.updateMatrixWorld(true); } else d.visible = false;
+  }
 
   return {
     /** Elke frame na mixer.update: w = { m, g, zit }, speler = Vector3 of null. */
     stap(w, dt, speler) {
-      const s = staat(w), m = w.m;
+      const s = staat(w), m = w.m; s.gestapt = true;   // voor ruimOp: wie deze beeld niet gestapt wordt, laat los
       s.nek ??= bot(w, "DEF-neck"); s.kop ??= bot(w, "DEF-head");
       // de hand met de drank: wie staat, heeft een flesje in zijn rechterhand; wie zit, pakt het van tafel
       const tafel = w.zit && !w.eigen;   // zit hij aan de picknicktafel (drank op tafel) of heeft hij zijn eigen drank in de hand (steigertalk)
       const drank = tafel ? tafelDrank() : w.eigen ?? (s.fles ??= (() => { const f = (w.m.naam === "wim" && fristi ? fristi : fles).clone(true);   /* Wim drinkt alleen Fristi, ook staand en als hij meeloopt (lokaal 30-11) */ f.traverse((o) => { if (o.isMesh) o.castShadow = true; }); w.g.parent.add(f); return f; })());
       if (s.fles) s.fles.visible = !w.zit && !w.eigen && w.g.visible;
+      if (s.inHand && s.inHand !== drank) legWeg(w, s);   // een ander drankje dan net (opgestaan van tafel midden in een slok, eigen drank gewisseld): het vorige netjes weg
       // kletsen (steigertalk): af en toe vertelt hij wat, met handen en voeten
       if (w.klets) { s.kletsT = (s.kletsT ?? tussen(1, 6)) - dt; if (s.kletsT <= 0) { s.praat = Math.random() < 0.55 ? 4 : 0; s.kletsT = tussen(3, 9); } }
       // kijken: draai het hoofd (en een beetje de nek) naar je toe, als je binnen 7 m bent en niet achter hem
@@ -58,8 +67,9 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       // een slok: hand naar de drank, naar de mond, even houden, en terug (proosten: eerst naar jou toe heffen)
       if (s.wacht > 0 && (s.wacht -= dt) <= 0) s.slok = 0;   // proosten: eerst omgedraaid, dan pas heffen
       if (s.slok < 0 && !(s.wacht > 0) && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = tussen(14, 35); }
-      if (!drank) return;
-      const rust = tafel ? (s.rustTafel ??= drank.position.clone()) : w.zit ? m.plek("DEF-hips").addScaledVector(voor(w), 0.34).addScaledVector(rechts(w), 0.16).add(V(0, 0.14, 0)) : m.plek("DEF-hips").addScaledVector(voor(w), 0.22).addScaledVector(rechts(w), 0.2).add(V(0, 0.02, 0));
+      if (!drank) { if (s.inHand) legWeg(w, s); return; }
+      if (tafel && (s.slok <= 0 || !s.rustTafel)) { (s.rustTafel ??= V(0, 0, 0)).copy(drank.position); (s.rustTafelQ ??= new THREE.Quaternion()).copy(drank.quaternion); }   // de plek op tafel zoals hij er nu staat (vóór de slok; eerst één keer bij de eerste slok, ook als de drank daarna verplaatst werd)
+      const rust = tafel ? s.rustTafel : w.zit ? m.plek("DEF-hips").addScaledVector(voor(w), 0.34).addScaledVector(rechts(w), 0.16).add(V(0, 0.14, 0)) : m.plek("DEF-hips").addScaledVector(voor(w), 0.22).addScaledVector(rechts(w), 0.2).add(V(0, 0.02, 0));
       let hand = null, kantel = 0;
       if (s.slok >= 0) {
         if (s.slok === 0) s.start = m.plek("DEF-handR");
@@ -73,8 +83,9 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
         const aanMond = s.proost ? [0.62, 0.8] : [0.4, 0.7]; kantel = t > aanMond[0] - 0.05 && t < aanMond[1] + 0.05 ? Math.sin(Math.PI * klem((t - aanMond[0] + 0.05) / (aanMond[1] - aanMond[0] + 0.1), 0, 1)) : 0;
         if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15 && !w.geenTik) geluid.speel("proost", { gain: 0.8 }); }
         if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); }
-        if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !tafel; if (tafel) { drank.position.copy(rust); drank.rotation.set(0, drank.rotation.y, 0); } }
+        if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !tafel; if (tafel) { drank.position.copy(rust); drank.quaternion.copy(s.rustTafelQ); } }
       } else if (!tafel) { hand = rust; s.vast = true; }
+      s.inHand = hand && s.vast ? drank : null; s.inHandTafel = tafel;   // wat hij nu vasthoudt (zie legWeg en ruimOp)
       if (hand) {
         m.arm("R", hand, V(0, -1, 0).addScaledVector(rechts(w), 0.6));
         // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
@@ -94,5 +105,10 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     /** Een slok (op verzoek, bijvoorbeeld jouw knop). */
     slok(w) { const s = staat(w); if (s.slok < 0 && !(s.wacht > 0)) { s.slok = 0; s.proost = 0; } },
     verberg() { for (const s of L.values()) if (s.fles) s.fles.visible = false; },
+    /** Eén keer per beeld, ná alle stap()-aanroepen: wie vorig beeld nog gestapt werd en nu niet meer (hij vecht, loopt terug, helpt, is weg,
+     *  jij gaat iets anders doen), laat zijn drank los (legWeg) en zijn fles gaat weg. Zo blijft er nooit een drankje hangen waar iemand stond. */
+    ruimOp() { for (const [w, s] of L) { if (s.vorig && !s.gestapt) { legWeg(w, s); if (s.fles) s.fles.visible = false; } s.vorig = s.gestapt; s.gestapt = false; } },
+    /** De drank is niet meer in de hand van w: de aanroeper zet hem zelf neer (zitten: naast de stoel als je de hengel pakt). */
+    los(w) { const s = staat(w); s.inHand = null; s.slok = -1; s.wacht = 0; s.proost = 0; s.getikt = s.geslikt = false; s.gestapt = true; },
   };
 }

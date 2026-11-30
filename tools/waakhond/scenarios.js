@@ -90,7 +90,7 @@
   // 7. met een biertje proosten (Dave bij de middelste steiger)
   sc.proost = { zaad: 707, speler: "paul", async doe({ S, W, T, wacht, loopNaar, knop, moment }) {
     const dave = S.C.dave, zak = W.spullen.zak.getWorldPosition(new T.Vector3()), weg = plat(dave.g.position).sub(plat(zak)).normalize();   // aan de kant van Dave weg van de zak (bij de zak wint knop A "Schep")
-    await loopNaar(plat(dave.g.position).addScaledVector(weg, 1.3), { wat: "naast Dave", r: 1.0, max: 40 });
+    await loopNaar(plat(dave.g.position).addScaledVector(weg, 1.3), { wat: "naast Dave", r: 1.5, max: 40 });
     if (!(await knop("A", "Proost"))) return;
     for (let i = 0; i < 6; i++) { await wacht(0.7); moment(); }
   } };
@@ -104,6 +104,76 @@
     if (!open) { notitie("het zeil is na 90 s niet open"); return; }
     for (const [lx, lz, wat] of [[0, 0, "het midden van het zeil"], [0.6, 1.7, "de verre rand van het zeil"], [-0.8, -1.6, "de andere rand"], [0, -3.2, "naast het zeil"]]) { const q = o.localToWorld(V(lx, 0, lz)); q.y = 0; await loopNaar(q, { wat, max: 20 }); moment(); await wacht(0.5); }
   } };
+  // 9. drinken (1-12, Pauls melding: een bierflesje blijft hangen op de plek waar Paul of Dave stond): proosten tot het eind en weglopen, en een slok
+  //    onderbreken door een gevecht, door meelopen ("Ga je mee?"), door opstaan van de stoel en door de "terug naar je plek"-routine (menu en opnieuw).
+  sc.drinken = { zaad: 1001, speler: "paul", async doe({ S, W, T, V, wacht, tot, loopNaar, knop, moment, notitie, snel }) {
+    const dave = S.C.dave, wim = S.C.wim, zak = W.spullen.zak.getWorldPosition(new T.Vector3()), u = W.huis.u;
+    const tafel = new T.Box3().setFromObject(W.tafel).getCenter(new T.Vector3());
+    // naast Dave, aan de kant weg van de zak; zegt de A-knop daar niet "Proost" (de zak of de bak is dichterbij, dan wint voeren), dan een andere kant (lokaal 1-12)
+    const knopA = () => { const e = document.querySelector("#knopA"); return e && !e.hidden ? e.textContent.trim() : null; };
+    const naarDave = async () => { const weg = plat(dave.g.position).sub(plat(zak)).normalize(); let ok = false;
+      for (const a of [0, 0.8, -0.8, 1.6, -1.6, Math.PI]) { const d = weg.clone().applyAxisAngle(new T.Vector3(0, 1, 0), a), q = plat(dave.g.position).addScaledVector(d, 1.3);
+        if (W.inWater(q.x, q.z) && W.opSteiger(q.x, q.z) == null) continue; ok = await loopNaar(q, { wat: "naast Dave", r: 2.0, max: 40 }); await wacht(0.2); if (ok && knopA() === "Proost") return true; }
+      return ok; };
+    const naarWim = () => { const weg = plat(wim.g.position).sub(plat(tafel)).normalize(); return loopNaar(plat(wim.g.position).addScaledVector(weg, 0.9), { wat: "naast Wim", r: 1.3, max: 50 }); };
+    const kijk = async (sec, stap = 0.5) => { for (let t = 0; t < sec; t += stap) { await wacht(stap); moment(); } };
+    const slaan = async (n) => { for (let i = 0; i < n; i++) { S.invoer.slaTik = true; await wacht(0.6); } };
+    const rust = async (w, wat) => { const ok = await tot(() => !w.vecht && !w.terugLoop && !w.volgt, 70); if (!ok) notitie(`${wat} is na 70 s niet terug op zijn plek`); moment(); await kijk(2); };
+    // a. proosten met Dave tot het eind, dan weglopen
+    if (await naarDave()) { if (await knop("A", "Proost")) { await kijk(5.5); await loopNaar(plat(S.loop.pos).addScaledVector(u, -4), { wat: "4 m weg van Dave" }); await kijk(2); } }
+    // b. proosten met Dave en hem midden in zijn slok slaan: hij vecht, jij rent weg, hij loopt terug naar zijn plek
+    if (await naarDave()) { if (await knop("A", "Proost")) { await wacht(2.4); moment(); await slaan(3); await kijk(1.5);
+      await loopNaar(plat(S.loop.pos).addScaledVector(u, -14), { ren: true, wat: "weg van Dave (14 m)", max: 15 }); moment(); await rust(dave, "Dave"); } }
+    // c. Wim aan tafel: proosten (hij pakt zijn Fristi van tafel) en hem midden in de slok meevragen; daarna "Blijf hier" (hij loopt terug)
+    if (await naarWim()) { if (await knop("A", "Proost")) { await wacht(1.2); moment();
+      if (await knop("B", "Ga je mee?")) { await kijk(1); await loopNaar(plat(S.loop.pos).addScaledVector(u, -5), { wat: "5 m met Wim erachter" }); await kijk(2.5);
+        if (!(await knop("B", "Blijf hier"))) { wim.volgt = false; notitie("knop Blijf hier kwam niet; Wim volgt niet meer"); }
+        await rust(wim, "Wim"); await tot(() => wim.zit, 20); await kijk(2); } } }
+    // d. Wim aan tafel: proosten en hem midden in de slok slaan (hij staat op van de bank en vecht)
+    if (await naarWim()) { if (await knop("A", "Proost")) { await wacht(1.3); moment(); await slaan(3); await kijk(1.5);
+      await loopNaar(plat(S.loop.pos).addScaledVector(u, -14), { ren: true, wat: "weg van Wim (14 m)", max: 15 }); moment(); await rust(wim, "Wim"); } }
+    // e. proosten met Dave en midden in de proost naar het menu en opnieuw beginnen (de "terug naar je plek"-routine: iedereen terug, jij in de tuin)
+    if (await naarDave()) { if (await knop("A", "Proost")) { await wacht(1.8); moment(); document.querySelector("#terug").click(); await wacht(0.5); document.querySelector('#menu [data-missie="vrij"]').click(); await kijk(3); } }
+    // f. zelf op een stoel zitten, een slok nemen en midden in de slok opstaan; dan weglopen
+    if (!snel) { const p0 = S.loop.pos, stoelen = W.fys.dingen.filter((x) => /stoel|adirondack/.test(x.soort) && W.zit.stoelBij(V(x.body.position.x, x.body.position.y, x.body.position.z)) === x);
+      const st = stoelen.sort((a, b) => a.g.position.distanceTo(p0) - b.g.position.distanceTo(p0))[0];
+      if (st && (await loopNaar(naast(S, st.g.position, 0.8), { wat: "de stoel (" + st.soort + ")", max: 50 })) && (await knop("B", "Zitten"))) { await wacht(1.5); if (await knop("A", "Slok")) { await wacht(1.0); moment(); S.invoer.opstaanTik = true; await kijk(1.5);
+        await loopNaar(plat(S.loop.pos).addScaledVector(u, -3), { wat: "3 m weg van de stoel" }); await kijk(2); } } }
+  } };
+
+  // 10. voeren met halibut (1-12, Pauls melding: de halibut-fles blijft in de lucht hangen; bij het omscheppen valt hij van de steiger):
+  //     de bak vullen, halibut gieten, de fles terugzetten, omscheppen, de schep neerleggen en weglopen.
+  const bijBakEnZak = (S, W, T) => { const vr = W.spullen.voeren, zak = plat(W.spullen.zak.getWorldPosition(new T.Vector3())), bak = plat(vr.bakInfo().c), m = zak.clone().lerp(bak, 0.5);
+    for (const r of [0.7, 0.9, 1.1, 0.5]) for (let a = 0; a < 6.28; a += 0.4) { const q = m.clone().add(new T.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r)); if (q.distanceTo(zak) < 1.5 && q.distanceTo(bak) < 1.5 && W.opSteiger(q.x, q.z) != null && !W.botst?.(q.x, q.z)) return q; }
+    return m; };
+  const kijkTot = async ({ wacht, moment }, f, max, stap = 0.3) => { for (let t = 0; t < max; t += stap) { if (f()) return true; await wacht(stap); moment(); } return f(); };
+  sc.halibut = { zaad: 1101, speler: "paul", async doe(h) { const { S, W, T, wacht, loopNaar, knop, moment, notitie } = h, vr = W.spullen.voeren, u = W.huis.u;
+    if (!(await loopNaar(bijBakEnZak(S, W, T), { wat: "tussen de zak en de bak", r: 0.2, max: 50 }))) return;
+    if (!(await knop("A", "Schep"))) return; await wacht(0.5);
+    if (!(await knop("A", "Bak vullen"))) return; if (!(await kijkTot(h, () => !vr.bezig, 30))) notitie("bak vullen is na 30 s niet klaar");
+    if (!(await knop("B", "Neerleggen"))) return; await wacht(0.5); moment();
+    if (!(await knop("B", "Halibut"))) return; if (!(await kijkTot(h, () => !vr.bezig, 45))) notitie("halibut gieten is na 45 s niet klaar"); await wacht(1.5); moment();
+    if (!(await knop("A", "Schep"))) { if (!(await loopNaar(bijBakEnZak(S, W, T), { wat: "terug tussen zak en bak", r: 0.2 })) || !(await knop("A", "Schep"))) return; } await wacht(0.5);
+    if (!(await knop("A", "Omscheppen"))) return; if (!(await kijkTot(h, () => !vr.bezig, 30, 0.2))) notitie("omscheppen is na 30 s niet klaar"); await wacht(1); moment();
+    if (!(await knop("B", "Neerleggen"))) return; await wacht(0.5); moment();
+    await loopNaar(plat(S.loop.pos).addScaledVector(u, -3), { wat: "3 m weg van de bak" }); await wacht(2); moment();
+  } };
+  // 11. voeren onderbreken: midden in het gieten naar het menu en opnieuw beginnen, en met de schep in de hand hetzelfde
+  sc.halibutStop = { zaad: 1102, speler: "paul", async doe(h) { const { S, W, T, wacht, tot, loopNaar, knop, moment, notitie } = h, vr = W.spullen.voeren;
+    const opnieuw = async () => { document.querySelector("#terug").click(); await wacht(0.5); document.querySelector('#menu [data-missie="vrij"]').click(); for (let i = 0; i < 6; i++) { await wacht(0.5); moment(); } };
+    if (!(await loopNaar(bijBakEnZak(S, W, T), { wat: "tussen de zak en de bak", r: 0.2, max: 50 }))) return;
+    if (!(await knop("A", "Schep"))) return; await wacht(0.5);
+    if (!(await knop("A", "Bak vullen"))) return; await tot(() => !vr.bezig, 30);
+    if (!(await knop("B", "Neerleggen"))) return; await wacht(0.5);
+    if (!(await knop("B", "Halibut"))) return;
+    if (!(await tot(() => vr.act?.fles && vr.act.i >= 5 && vr.act.t > 2, 40))) notitie("het gieten begon niet binnen 40 s"); moment();
+    S.invoer.slaTik = true; await wacht(0.8); moment();   // een klap uitdelen midden in het gieten
+    await opnieuw();
+    if (!(await loopNaar(bijBakEnZak(S, W, T), { wat: "terug tussen de zak en de bak", r: 0.2, max: 60 }))) return;
+    if (!(await knop("A", "Schep"))) return; await wacht(1); moment();
+    await opnieuw();
+  } };
+
   // Zelftest (alleen met --zelftest): doet de twee oude fouten na en kijkt of de waakhond ze ziet. Dit is het enige stuk dat iets aan het spel
   // verschuift, en alleen in deze onzichtbare browser: Wim in zithouding op de grond naast de bank, en Paul in zithouding op het water zonder boot.
   sc.zelftest = { zaad: 909, speler: "paul", zelftest: true, async doe({ S, W, T, V, wacht, moment }) {
