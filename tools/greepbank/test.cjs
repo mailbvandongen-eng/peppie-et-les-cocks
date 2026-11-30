@@ -12,6 +12,7 @@
 //   --maak kern               eerst de grepen van de recepten (kern-grepen.js) opnieuw maken en in assets/grepen.json zetten
 //   --maak <pad,pad>          alleen die recepten            --json <bestand>    alle metingen als JSON
 //   --stil                    alleen de regels met fouten    --limiet 60         seconden per combinatie; erover = fout
+//   --dekking                 zonder browser: heeft alles wat je vasthoudt (elke vis) een greep? (R29)
 //   --vol                     de testbank zoals Paul hem ziet (alle personages, tekenlus) en gewone prioriteit; alleen om te vergelijken
 // Regel R22: de testbank draait in de zuinige stand (testbank.html?zuinig=1&wie=<--personages>): alleen die personages (plus Paul,
 // de referentie), geen assetlijst, geen tekenlus; er wordt alleen getekend voor --beeld (window.greepbank.teken()). Chrome draait op
@@ -35,6 +36,29 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Een belofte met een tijdslimiet (ms): erover = een fout "tijd". */
 const metLimiet = (belofte, ms) => { let klok; return Promise.race([belofte, new Promise((_, nee) => { klok = setTimeout(() => nee(new Error("tijd")), ms); })]).finally(() => clearTimeout(klok)); };
 
+// --dekking (regel R29, 2-12): zonder browser. Heeft alles wat je vasthoudt een greep? Elke vis in assets/grepen.json "vissen" moet
+// in voorwerpen.js VISSEN staan en voor elke houding die hij kan krijgen grepen in assets/grepen.json hebben; elk model in assets/vis/
+// dat gevangen wordt (src/main.js VISSEN, src/spullen.js VISMODEL, src/ultralight.js) ook. Wat ontbreekt = fout (uitgang 1): de
+// asset gaat niet door de straat. Losse spullen (botsing "los" in bronnen.json) zonder greep: een waarschuwing.
+if (process.argv.includes("--dekking")) {
+  const G = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/grepen.json"), "utf8")), VW = fs.readFileSync(path.join(__dirname, "voorwerpen.js"), "utf8"), F = [], L = [];
+  const lijst = new Set([...VW.matchAll(/pad: "(vis\/[^"]+)", naam: "[^"]*", houdingen/g)].map((m) => m[1]));
+  const greep = (pad, h) => { const v = G.voorwerpen?.[pad]; const ids = v?.handelingen?.[h]?.grepen ?? []; return ids.length && ids.every((id) => v.grepen.some((g) => g.id === id)); };
+  const soorten = G.vissen?.soorten ?? {}; if (!Object.keys(soorten).length) F.push(`assets/grepen.json heeft geen "vissen": niemand weet hoe je een vis vasthoudt`);
+  for (const [soort, s] of Object.entries(soorten)) { if (!lijst.has(s.model)) F.push(`${soort}: ${s.model} staat niet in tools/greepbank/voorwerpen.js VISSEN (de greepbank toetst hem dan niet)`);
+    for (const h of s.houdingen ?? []) { if (!G.vissen.houdingen?.[h.handeling]) F.push(`${soort}: houding "${h.handeling}" staat niet in vissen.houdingen`); if (!greep(s.model, h.handeling)) F.push(`${soort}: ${s.model} heeft geen greep voor "${h.handeling}" in assets/grepen.json (maak hem: node tools/greepbank/test.cjs --maak ${s.model})`); } }
+  // wat het spel vangt en in de hand neemt: de soorten in src/main.js VISSEN en de blackbass van de ultralight
+  const spel = [...fs.readFileSync(path.join(ROOT, "src/main.js"), "utf8").matchAll(/\["([A-Z][a-z]+)", [\d.]+, [\d.]+, [\d.]+\]/g)].map((m) => m[1]);
+  if (/vis\/blackbass\.glb/.test(fs.readFileSync(path.join(ROOT, "src/ultralight.js"), "utf8"))) spel.push("Blackbass");
+  for (const soort of new Set(spel)) if (!soorten[soort]) F.push(`${soort} wordt gevangen en vastgehouden, maar staat niet in assets/grepen.json "vissen"`);
+  const B = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/bronnen.json"), "utf8"));
+  for (const [pad, b] of Object.entries(B)) if (b?.botsing?.soort === "los" && !G.voorwerpen?.[pad]?.grepen?.length) L.push(`${pad}: los (op te pakken), maar nog geen greep in assets/grepen.json`);
+  for (const x of F) console.log("✗ " + x); for (const x of L) console.log("· " + x);
+  console.log(F.length ? `
+${F.length} fout(en): niet alles wat je vasthoudt heeft een greep (regel R29)` : `
+alles wat je vasthoudt heeft een greep (${Object.keys(soorten).length} vissoorten)` + (L.length ? `; ${L.length} losse spullen nog zonder greep (waarschuwing)` : ""));
+  process.exit(F.length ? 1 : 0);
+}
 (async () => {
   const pp = puppeteer(), O = { executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: ["--window-size=1000,700", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 1000, height: 700 } };
   const b = await (opt.vol ? pp.launch(O) : rustig.lanceer(pp, O));

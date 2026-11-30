@@ -272,9 +272,12 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       const s = v.snel * (Math.abs(dh) > 1.2 ? 0.35 : 1), nx = q.x + Math.sin(v.h) * s * dt, nz = q.z + Math.cos(v.h) * s * dt, ny = q.y + Math.max(-0.08, Math.min(0.08, d.y)) * dt;
       if (magIn(v, nx, ny, nz)) q.set(nx, ny, nz); else if (magIn(v, q.x, ny, q.z)) { q.y = ny; nieuwDoel(v); } else { nieuwDoel(v); if (!magIn(v, q.x, q.y, q.z)) { const c = V(ZB.x + 1.2, (BIN.y0 + BIN.y1) / 2, ZB.z + 0.4); q.lerp(c, Math.min(1, dt * 0.5)); } }   // klem: zit hij ergens in, dan schuift hij terug naar het midden
       v.g.rotation.set(Math.sin(v.fase * 0.5) * 0.04, v.h + Math.sin(v.fase) * 0.09, 0); }
-    // de vis in je handen: op twee open handen voor je buik, de kop naar links (alleen bij vrij rondlopen, dan is speler.m er)
+    // de vis in je handen (alleen bij vrij rondlopen, dan is speler.m er). Lokaal 2-12 (R29): zoals een visser hem vasthoudt, per soort en
+    // lengte (assets/grepen.json "vissen"; W.houdVis in main.js): horizontaal voor de borst met een handpalm onder de kop en een onder de buik,
+    // of met de duim in de bek. Zonder greep (geen grepen.json) nog de oude twee open handen.
     const H = BAD.handG; if (H) H.visible = !!(BAD.inHand && speler.m);
-    if (H && H.visible) { const m = speler.m, y = speler.yaw, f = V(Math.sin(y), 0, Math.cos(y)), r = V(-Math.cos(y), 0, Math.sin(y)), L = BAD.inHand.lengte;
+    if (H && H.visible && W.houdVis?.(speler.m, H.children[0], BAD.inHand.soort, BAD.inHand.lengte)) { /* de handen liggen op de vis */ }
+    else if (H && H.visible) { const m = speler.m, y = speler.yaw, f = V(Math.sin(y), 0, Math.cos(y)), r = V(-Math.cos(y), 0, Math.sin(y)), L = BAD.inHand.lengte;
       const c = m.plek("DEF-spine002").clone().addScaledVector(f, 0.3 + Math.min(0.12, L * 0.05)).add(V(0, -0.12, 0)); H.position.copy(c); H.rotation.set(0, Math.atan2(-r.x, -r.z), 0);
       const onder = c.clone().add(V(0, -H.userData.half * 0.85, 0)), a = Math.min(0.32, L * 0.28);
       m.arm("L", onder.clone().addScaledVector(r, -a), V(0, -1, 0).addScaledVector(r, -0.6)); m.arm("R", onder.clone().addScaledVector(r, a), V(0, -1, 0).addScaledVector(r, 0.6));

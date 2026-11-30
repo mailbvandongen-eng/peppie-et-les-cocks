@@ -76,6 +76,11 @@ Telefoon of pc kies je niet zelf: een toestel met een aanraakscherm als hoofdbed
 - **Greepbank**: het tabblad *Personages & grepen* in de testbank. Hier maak en toets je hoe een personage een voorwerp vasthoudt;
   het resultaat komt in `assets/grepen.json`. Rechtstreeks openen met `tools/testbank.html#greep/<personage>/<pad>/<handeling>`,
   bijvoorbeeld `#greep/paul/drank/fristi.glb/vasthouden`.
+- **Vissen vasthouden** (regel R29): in `assets/grepen.json` staat onder `vissen` per soort en lengte welke houding een vis krijgt
+  (*voor je borst*: een handpalm onder de kop en een onder de buik; *lippen*: de duim in de bek en een hand onder de buik; *aan de bek*: hangend
+  aan de duim in de bek). De grepen per model maakt `tools/greepbank/vis-grepen.js` (`node tools/greepbank/test.cjs --maak vis/meerval.glb`),
+  de vis legt `zetVis` in `src/grepen.js` (spel en greepbank). `node tools/greepbank/test.cjs --dekking` keurt af wat je vasthoudt zonder greep;
+  de waakhond meet een vis in de hand met het scenario `visVast`.
 - Voor scripts heeft de testbank een **zuinige stand**: `tools/testbank.html?zuinig=1&wie=paul,wim#greep/...` laadt alleen die
   personages (plus Paul), tekent alleen als een script erom vraagt (`await window.testbank.teken()`), en kent verder `px=0.5`
   (pixelverhouding) en `schaduw=1`. Zie `tools/asset-manager/regels.md` (R22).
@@ -366,7 +371,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/bronnen.json` | **bron en licentie per asset** (naam, bron, maker, licentie), en per model `botsing`: blok, romp, los of geen (met reden), zie R28 in `tools/asset-manager/regels.md`. Elk nieuw asset komt hier eerst in. |
 | `assets/catalogus.json` | de catalogus voor de assets-pagina en de testbank, gemaakt door `tools/assets.cjs` |
 | `assets/gedrag.json` | gedrag per dier en per persoon: trek in voer, tempo, poepen, de kip in het water, rommel aan de haak, uitglijden, plassen, de pad. Elk dier rolt bij de start zijn eigen waarden binnen het bereik. |
-| `assets/grepen.json` | grepen per voorwerp: waar de handpalm zit en hoe krom elke vinger is (uit de greepbank) |
+| `assets/grepen.json` | grepen per voorwerp: waar de handpalm zit en hoe krom elke vinger is (uit de greepbank); onder `vissen` hoe je elke vissoort vasthoudt, per lengte |
 
 ### `tools/` (gereedschap)
 

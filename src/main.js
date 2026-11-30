@@ -39,7 +39,7 @@ import { maakWaterplanten } from "./planten.js";
 import { bouwStructuur } from "./structuur.js";
 import { Aasgedrag, Dril, DodeDril /* rommel aan de haak (S15, lokaal 1-12) */ } from "./meerval.js";
 import { maakMeervalhengel } from "./meervalhengel.js";
-import { maakHanden, houd } from "./grepen.js";
+import { maakHanden, houd, visGreep, zetVis } from "./grepen.js";   /* visGreep, zetVis: lokaal 2-12 (R29) */
 
 const $ = (q) => document.querySelector(q);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -327,6 +327,11 @@ W.grepen = await fetch(`assets/grepen.json?v=${window.VERSIE ?? ""}`).then((r) =
 const GREPEN_AAN = new URLSearchParams(location.search).get("grepen") !== "uit";
 W.houd = (m, item, pad, handeling, opt = {}) => { const vw = GREPEN_AAN && W.grepen?.voorwerpen?.[pad]; if (!vw?.grepen?.length || !m) return false;
   try { m.H ??= maakHanden(m); return houd(m.H, item, vw, handeling, { modus: "hand", ...opt }).grepen.length > 0; } catch (e) { if (!W.houdFout) { W.houdFout = true; console.warn("greep:", pad, e.message); } return false; } };
+// een vis vasthouden (lokaal 2-12, regel R29): houding per soort en lengte uit assets/grepen.json "vissen", de vis voor het lijf (zetVis),
+// de handen erop met de grepen uit de greepbank. item = het model op zijn lengte (kop langs zijn z). Geeft false zonder greep.
+W.houdVis = (m, item, soort, lengte, opt = {}) => { const k = visGreep(W.grepen, soort, lengte), vw = k && GREPEN_AAN && W.grepen?.voorwerpen?.[k.pad]; if (!vw?.grepen?.length || !m || !item) return false;
+  try { m.H ??= maakHanden(m); const hz = W.grepen.vissen?.houdingen?.[k.handeling], gr = zetVis(m, item, vw, k.handeling, opt.zit && hz?.zittend ? { ...hz, ...hz.zittend } : hz);   /* zittend (in de bellyboat): hoger en meer opzij */ return houd(m.H, item, vw, k.handeling, { modus: "wereld", trek: false, volg: false, grepen: gr }).grepen.length > 0; }   /* geen trek: dan trok houd de vis tegen de schouder (waakhond: tot 8 cm door het lijf) */
+  catch (e) { if (!W.visFout) { W.visFout = true; console.warn("visgreep:", soort, e.message); } return false; } };
 W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -724,7 +729,7 @@ function stapBelly(dt) {
   const ulAan = strepen() && wimH.actief === 2 && !drilB;
   if (ulAan) {   // Wim met de ultralight: uitgooien, de worm laten zakken, blackbass (src/ultralight.js)
     const bijKant = spel.vrij && W.oever(b.pos.x, b.pos.z) < 7;
-    const u = W.ul.stap(dt, { invoer, boot, yaw: b.yaw, stuur: s, top: (op, bocht) => bellyHengel(b, f, op, bocht), hand: (doel) => peppie.m.arm("R", doel, V(0, -1, 0)), hand2: (doel) => peppie.m.arm("L", doel, V(0, -1, 0)), borst: peppie.m.plek("DEF-spine003").clone(), kop: peppie.m.plek("DEF-head").clone(), vangst: (v) => vangst(v) });
+    const u = W.ul.stap(dt, { invoer, boot, yaw: b.yaw, stuur: s, top: (op, bocht) => bellyHengel(b, f, op, bocht), hand: (doel) => peppie.m.arm("R", doel, V(0, -1, 0)), hand2: (doel) => peppie.m.arm("L", doel, V(0, -1, 0)), houdVis: (vis, L) => W.houdVis(peppie.m, vis, "Blackbass", L, { zit: true }) /* lokaal 2-12 (R29) */, borst: peppie.m.plek("DEF-spine003").clone(), kop: peppie.m.plek("DEF-head").clone(), vangst: (v) => vangst(v) });
     top = u.top; b.top.copy(top); lijn.visible = !!u.lijn; if (u.lijn) zetLijn(u.lijn[0], u.lijn[1], u.lijn[2]);
     knoppen({ A: u.A, B: bijKant && !W.ul.bezig ? "Uitstappen" : u.B, hoogte: W.ul.fase === "zakt" || W.ul.fase === "ligt" }); if (u.A === " ") hud.A.classList.add("rood");
     if (invoer.Btik) { if (bijKant && !W.ul.bezig) { W.ul.stop(); uitstappen(); return; } if (u.B) wisselHengel(); }
