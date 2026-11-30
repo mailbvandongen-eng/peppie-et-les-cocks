@@ -105,7 +105,7 @@ Object.assign(RECEPTEN, {
   "drank/fristi.glb": blik("recept: blikje van 5,7 cm, cilindergreep om het midden; openen: links houdt vast, rechts trekt het lipje op", [0.062, 0.068, 0.074]),
   "drank/heineken-blik.glb": blik("recept: blik van 6 cm, cilindergreep om het midden; openen: links houdt vast, rechts trekt het lipje op", [0.052, 0.058, 0.064]),
   // het bierblikje van het spel, in de greepbank op de maat van een echt blik van 33 cl (zie voorwerpen.js)
-  "vis/blik.glb": blik("recept: blik van 6,6 cm, cilindergreep om het midden", [0.052, 0.058, 0.064], false),
+  "drank/blik.glb": blik("recept: blik van 6,6 cm, cilindergreep om het midden", [0.052, 0.058, 0.064], false),
   // Heineken-flesje (6 × 23 cm): om het lijf, onder de schouder; de kroonkurk tussen duim en vingers (in het echt met een opener)
   "drank/heineken-fles.glb": { soort: "power-cylinder", spiegel: [1, 0, 0], regel: "recept: flesje van 6 cm, cilindergreep om het lijf onder de schouder; openen: links om het lijf, rechts om de kroonkurk",
     handelingen: { vasthouden: ["greep"], drinken: ["greep"], proosten: ["greep"], neerzetten: ["greep"], openen: ["links", "dop"] },
@@ -119,7 +119,7 @@ Object.assign(RECEPTEN, {
   "drank/heineken-krat.glb": { soort: "handgat", spiegel: [1, 0, 0], regel: "recept: twee handen, de vingers door de handgaten in de korte kanten (auto.js zoekt de gaten); fles pakken: links aan het handgat, rechts om de hals",
     handelingen: { dragen: ["rechts", "links"], neerzetten: ["rechts", "links"], "fles-pakken": ["links", "fles"], "erop-zitten": [] },
     grepen: [{ id: "rechts", maak: handgat("R") }, { id: "links", maak: handgatLinks([1, 0, 0]) }, { id: "fles", stand: [["fles-pakken", 0]], varianten: omHals() }] },
-  "vis/krat.glb": { soort: "handgat", spiegel: [0, 0, 1], regel: "recept: twee handen, de vingers door de handgaten in de korte kanten (auto.js zoekt de gaten)",
+  "drank/krat.glb": { soort: "handgat", spiegel: [0, 0, 1], regel: "recept: twee handen, de vingers door de handgaten in de korte kanten (auto.js zoekt de gaten)",
     handelingen: { dragen: ["rechts", "links"], neerzetten: ["rechts", "links"], "erop-zitten": [] },
     grepen: [{ id: "rechts", maak: handgat("R") }, { id: "links", maak: handgatLinks([0, 0, 1]) }] },
 });

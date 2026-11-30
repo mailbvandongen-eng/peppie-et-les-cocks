@@ -21,7 +21,7 @@ voordat hij het spel in gaat.
 
 - Spelcode (`src/`) mag je lokaal aanpassen als de klus erom vraagt: klein, op zichzelf staand, met `(lokaal, datum)` in de code, en bijgeschreven in
   `tools/lokaal/wijzigingen-spelcode.md` (regel R20). Niet zonder opdracht: `lib/`, `index.html`, `assets/bronnen.json`, `assets/catalogus.json`, `assets.html`.
-- Voorlopig wordt er niets gecommit of gepusht en maak je geen issues of pull requests: alles blijft lokaal tot het hele systeem goed getest is.
+- Je commit en pusht niet zelf en maakt geen issues of pull requests: dat gebeurt alleen op verzoek van de eigenaar.
 - De pc blijft rustig: hooguit één headless browser tegelijk (klein venster, daarna sluiten), één Blender tegelijk.
 - Ruwe productfoto's blijven lokaal; omzeil geen botbeveiliging; persoonlijke gegevens gaan nooit mee in een verzoek naar buiten.
 

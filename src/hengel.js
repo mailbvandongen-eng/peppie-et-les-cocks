@@ -2,27 +2,10 @@
 import * as THREE from "three";
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-/** Alle punten van een model, in de wereld. */
-function punten(obj) {
-  obj.updateMatrixWorld(true); const p = [];
-  obj.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < a.count; i += 1) p.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); });
-  return p;
-}
-/** Zet een model in een groep: gedraaid zodat zijn lengte langs +z ligt, geschaald naar `lengte`, onderkant op 0. */
-function recht(scene, lengte, hoek = null) {
-  const p = punten(scene), n = p.length; let mx = 0, mz = 0; for (const q of p) { mx += q.x / n; mz += q.z / n; }
-  let xx = 0, zz = 0, xz = 0; for (const q of p) { xx += (q.x - mx) ** 2; zz += (q.z - mz) ** 2; xz += (q.x - mx) * (q.z - mz); }
-  const h = hoek ?? Math.atan2(2 * xz, zz - xx) / 2; // de hoofdas in het grondvlak, gemeten vanaf +z
-  const draai = new THREE.Group(); draai.add(scene); draai.rotation.y = -h;
-  const g = new THREE.Group(); g.add(draai); g.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(g), m = b.getSize(new THREE.Vector3()), s = lengte / Math.max(m.x, m.z);
-  draai.scale.setScalar(s); draai.position.set(-((b.min.x + b.max.x) / 2) * s, -b.min.y * s, -((b.min.z + b.max.z) / 2) * s);
-  if (m.x > m.z) { const om = new THREE.Group(); om.add(g); om.rotation.y = Math.PI / 2; const w = new THREE.Group(); w.add(om); return w; }
-  return g;
-}
+// De bestanden hebben hun ware grootte en stand zelf (issue #16, regel R1; lokaal 1-12): het spel meet en schaalt ze niet meer.
+// Tot 1-12 legde recht() ze hier recht en op maat (hoofdas uit de punten, schaal op een gevraagde lengte).
 
-
-/** Laad de modellen; geeft { maakHengel, vorm(naam, lengte) } terug. */
+/** Laad de modellen; geeft { maakHengel, vorm(naam) } terug. */
 /**
  * De werpmolen onder de hengel (de statische hengels vanaf de kant) (lokaal 30-11): de Penn Spinfisher VII 6500, assets/hengels/penn-spinfisher.glb.
  * Dat bestand heeft vaste assen en de ware grootte, dus hier wordt niets meer gemeten of geschaald: de oorsprong is het midden van de bovenkant
@@ -31,54 +14,59 @@ function recht(scene, lengte, hoek = null) {
  * y = -0,019: de onderkant van de reelhouder onder de as van de hengel. Lege knopen 'lijn-uit' (lijnrol) en 'spoel-voor' voor de lijn naar het eerste oog.
  */
 function molenOnder(bron, z, links = false, y = -0.019) {
-  const g = new THREE.Group(); g.name = "molen"; g.add(bron.clone(true)); g.position.set(0, y, z); if (links) g.scale.x = -1;
+  const g = new THREE.Group(); g.name = "molen"; const recht = bron.clone(true), gespiegeld = spiegelOpdruk(bron.clone(true)); recht.name = "molen-recht"; gespiegeld.name = "molen-links";
+  g.add(recht, gespiegeld); g.position.set(0, y, z); zetLinks(g, links);
   return g;
+}
+/** Wim (linkshandig): de molen gespiegeld (slinger rechts), met de opdruk die wél leesbaar blijft (lokaal 1-12). */
+function zetLinks(g, links) { g.scale.x = links ? -1 : 1; const r = g.getObjectByName("molen-recht"), l = g.getObjectByName("molen-links"); if (r && l) { r.visible = !links; l.visible = links; } }
+/**
+ * De opdruk (PENN, SPINFISHER VII 6500, HT-100: de stukken met een materiaal "opdruk-…") van een kopie van de molen in u omkeren,
+ * binnen het eigen vlak van de textuur van elk stuk. Wordt de molen voor Wim gespiegeld (scale.x = -1), dan staat de tekst daardoor
+ * weer goed om in plaats van in spiegelschrift (lokaal 1-12). Geeft o terug.
+ */
+export function spiegelOpdruk(o) {
+  o.traverse((x) => { if (!x.isMesh || !/^opdruk/.test(x.material?.name ?? "") || !x.geometry.attributes.uv) return;
+    const geo = x.geometry.clone(), uv = geo.attributes.uv; let a = Infinity, b = -Infinity; for (let i = 0; i < uv.count; i++) { a = Math.min(a, uv.getX(i)); b = Math.max(b, uv.getX(i)); }
+    for (let i = 0; i < uv.count; i++) uv.setX(i, a + b - uv.getX(i)); uv.needsUpdate = true; x.geometry = geo; });
+  return o;
 }
 export async function laadVisspullen(scene) {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
   const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), M = {};
-  await Promise.all(["hengel", "karper", "stoel", "blik", "krat", "molen"].map(async (n) => { M[n] = await L.loadAsync(`assets/vis/${n}.glb?v=${window.VERSIE ?? ""}`); }));
+  // de visspullen staan sinds 1-12 in de map van wat ze zijn (regel R26): hengel en molen in hengels/, de stoel in meubels/, blik en krat in drank/
+  const PAD = { hengel: "hengels/hengel.glb", molen: "hengels/molen.glb", stoel: "meubels/campingstoel.glb", blik: "drank/blik.glb", krat: "drank/krat.glb", karper: "vis/karper.glb" };
+  await Promise.all(Object.entries(PAD).map(async ([n, pad]) => { M[n] = await L.loadAsync(`assets/${pad}?v=${window.VERSIE ?? ""}`); }));
   // de nieuwe molen voor onder de hengel (lokaal 30-11); op de telefoon de lichte uitvoering (regel R17)
   M.penn = await L.loadAsync(`assets/hengels/penn-spinfisher${matchMedia("(pointer: coarse)").matches ? ".tel" : ""}.glb?v=${window.VERSIE ?? ""}`);
   for (const g of Object.values(M)) g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const HENGEL = 3.3;
-  const molenVorm = recht(M.molen.scene, 0.21); // een grote molen (big pit), zoals op de kant voor meerval en karper { const b = new THREE.Box3().setFromObject(molenVorm); molenVorm.position.y = -(b.max.y - b.min.y); }
-  /** lengte in meters; boven = reel bovenop (een werpmolen/baitcaster, zoals Bob en de anderen gebruiken); links = voor een linkshandige (Wim): de slinger van de molen eronder aan de andere kant (lokaal 30-11). */
-  const maakHengel = (LENGTE = HENGEL, { boven = false, dik = 0.5, links = false } = {}) => {
-    const bron = M.hengel.scene.clone(true); let mesh = null; bron.updateMatrixWorld(true); bron.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
-    // (de punten in het bestand zijn ingepakt als hele getallen: eerst uitpakken naar gewone meters)
-    const bronP = mesh.geometry.attributes.position, n = bronP.count, v = new THREE.Vector3(), uitgepakt = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { v.fromBufferAttribute(bronP, i).applyMatrix4(mesh.matrixWorld); uitgepakt.set([v.x, v.y, v.z], i * 3); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(uitgepakt, 3)); geo.setIndex(mesh.geometry.index);
+  const molenVorm = M.molen.scene; // de reel bovenop: hengels/molen.glb, ± 17 cm, lengte langs +z, onderkant op 0 (maat en stand in het bestand, lokaal 1-12)
+  /** lengte in meters; boven = reel bovenop (een werpmolen/baitcaster, zoals Bob en de anderen gebruiken); links = voor een linkshandige (Wim): de slinger van de molen eronder aan de andere kant (lokaal 30-11).
+   *  dik = factor op de dikte van het bestand (1 = de stok van 3,30 m zoals hij is; tot 1-12 was het 0,5 van een ruwe maat). */
+  const maakHengel = (LENGTE = HENGEL, { boven = false, dik = 1, links = false } = {}) => {
+    // hengels/hengel.glb is de stok van 3,30 m op ware grootte: kolf in de oorsprong, top naar +z, molenkant en ogen naar -y, zonder de ingebouwde molen
+    // (lokaal 1-12; tot dan rekende maakHengel hier de as uit het ruwe model, versmalde hem en knipte de molen eruit). Hier alleen nog lengte en dikte.
+    let mesh = null; M.hengel.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+    const bronP = mesh.geometry.attributes.position, n = bronP.count, pos = new Float32Array(n * 3), lz = LENGTE / HENGEL;
+    for (let i = 0; i < n; i++) pos.set([bronP.getX(i) * dik, bronP.getY(i) * dik, bronP.getZ(i) * lz], i * 3);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setIndex(mesh.geometry.index);
     if (mesh.geometry.attributes.uv) geo.setAttribute("uv", mesh.geometry.attributes.uv);
-    const p = geo.attributes.position;
-    // de twee verste punten zijn handvat en top; het handvat is het eind bij de molen (daar zitten de meeste punten)
-    let a = v.fromBufferAttribute(p, 0).clone(), b = a.clone(), c = new THREE.Vector3();
-    for (let keer = 0; keer < 3; keer++) { let d = -1; const van = keer % 2 ? b : a, naar = keer % 2 ? a : b; for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i); const dd = v.distanceToSquared(van); if (dd > d) { d = dd; naar.copy(v); } } }
-    // het handvat is het dikke eind, de top het dunne: vergelijk hoe ver de punten bij elk eind van de as af liggen
-    { const as0 = b.clone().sub(a), L0 = as0.length(); as0.normalize(); let ver = -1, da = 0, na = 0, db = 0, nb = 0;
-      for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).sub(a); const langs = v.dot(as0), d = v.clone().addScaledVector(as0, -langs).length(); if (langs < L0 * 0.04) { da += d; na++; } else if (langs > L0 * 0.96) { db += d; nb++; } if (d > ver) { ver = d; c.copy(v).add(a); } } // c = wat het verst uitsteekt (molen en ogen): die kant moet naar onderen
-      if (db / Math.max(1, nb) > da / Math.max(1, na)) [a, b] = [b, a]; }
-    const as = b.clone().sub(a), len = as.length(); as.normalize();
-    const zij = c.clone().sub(a); zij.addScaledVector(as, -zij.dot(as)).normalize();
-    const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(zij.clone().negate(), as), zij.clone().negate(), as).invert();
-    geo.applyMatrix4(new THREE.Matrix4().makeTranslation(-a.x, -a.y, -a.z)).applyMatrix4(basis).scale((HENGEL / len) * dik, (HENGEL / len) * dik, LENGTE / len); // een karperhengel is lang en dun; een meervalhengel korter en dikker
-    // de molen die in het hengelmodel zelf zit eruit: alles wat ver van de as af steekt (een grote schijf bij de kolf); er komt een echte molen onder
-    { const q = geo.attributes.position, idx = geo.index.array, hou = [], r = (i) => Math.hypot(q.getX(i), q.getY(i));
-      for (let i = 0; i < idx.length; i += 3) if (Math.max(r(idx[i]), r(idx[i + 1]), r(idx[i + 2])) < 0.03) hou.push(idx[i], idx[i + 1], idx[i + 2]);
-      geo.setIndex(hou); }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mesh.material); m.castShadow = true; m.frustumCulled = false;
     const g = new THREE.Group(); g.add(m); scene.add(g);
     // een echte molen onder het handvat (die van het hengelmodel is na het versmallen te klein om te zien)
     const onder = new THREE.Object3D(); onder.position.set(0, -0.1, 0.88 * (LENGTE / HENGEL)); g.add(onder);   // een punt onder de hengel: daar moet de molen hangen
-    // boven (reel bovenop) blijft zoals het was (het oude vis/molen.glb); eronder hangt de Penn Spinfisher in de reelhouder (op 0,88 m bij een hengel van 3,3 m), spoel naar de top (lokaal 30-11)
-    { if (boven) { const mo = new THREE.Group(); mo.add(molenVorm.clone()); mo.rotation.z = Math.PI; mo.position.set(0, 0.03, LENGTE * 0.12); mo.scale.setScalar(0.85); g.add(mo); } else g.add(molenOnder(M.penn.scene, 0.88 * (LENGTE / HENGEL), links)); }
+    // boven (reel bovenop) blijft zoals het was (het oude molenmodel, nu hengels/molen.glb); eronder hangt de Penn Spinfisher in de reelhouder (op 0,88 m bij een hengel van 3,3 m), spoel naar de top (lokaal 30-11)
+    let molenG = null;
+    { if (boven) { const mo = new THREE.Group(); mo.add(molenVorm.clone()); mo.rotation.z = Math.PI; mo.position.set(0, 0.03, LENGTE * 0.12); g.add(mo); } else { molenG = molenOnder(M.penn.scene, 0.88 * (LENGTE / HENGEL), links); g.add(molenG); } }
     // Het handvat met de reelhouder is stijf: de hengel buigt pas voorbij de molen (lokaal 30-11). Eerst boog hij vanaf het eind van de kolf, waardoor de
     // reelhouder bij een beet of een dril onder de molen vandaan zakte: de molen leek stil te hangen en de hengel los te bewegen. De top zakt even ver als voorheen.
     const STIJF = boven ? LENGTE * 0.2 : 1.05 * (LENGTE / HENGEL);
     const y0 = Float32Array.from(geo.attributes.position.array);
     const h = { g, bocht: 0, top: new THREE.Vector3(),
+      /** Voor een linkshandige (Wim) zit de slinger aan de andere kant. Roep aan als een ander de hengel pakt. (lokaal 30-11) */
+      links(aan) { if (molenG) zetLinks(molenG, aan); },
       /** Buig de hengel (0 = recht): de top zakt, het meest aan het eind. */
       buig(k) { if (Math.abs(k - h.bocht) < 0.004) return; h.bocht = k; const q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const s = Math.max(0, (y0[i * 3 + 2] - STIJF) / (LENGTE - STIJF)); q.array[i * 3 + 1] = y0[i * 3 + 1] - k * LENGTE * s ** 2.0; } q.needsUpdate = true; },
       /** Leg hem neer: handvat op p, wijzend naar richting d. Geeft de top (in de wereld) terug. */
@@ -86,8 +74,64 @@ export async function laadVisspullen(scene) {
         if (!boven && onder.getWorldPosition(V(0, 0, 0)).y > V(0, 0, 0.88 * (LENGTE / HENGEL)).applyMatrix4(g.matrixWorld).y) { g.rotateZ(Math.PI); g.updateMatrixWorld(true); } /* de molen hangt altijd onder de hengel */ return h.top.set(0, -h.bocht * LENGTE, LENGTE * (1 - h.bocht * h.bocht * 0.6)).applyMatrix4(g.matrixWorld); }, lengte: LENGTE };
     return h;
   };
-  const vormen = {};
-  /** Een kopie van een model, rechtgelegd (lengte langs +z, onderkant op 0). */
-  const vorm = (naam, lengte) => { vormen[naam + lengte] ??= recht(M[naam].scene.clone(true), lengte); const g = new THREE.Group(); g.add(vormen[naam + lengte].clone(true)); return g; };
+  /** Een kopie van een model, zoals het in het bestand staat (ware grootte, onderkant op 0; lokaal 1-12: geen lengte meer, het spel schaalt niet). */
+  const vorm = (naam) => { const g = new THREE.Group(); g.add(M[naam].scene.clone(true)); return g; };
   return { maakHengel, vorm, karper: M.karper, HENGEL };
+}
+
+// ---------- de hengel in de hand (S12, S18; lokaal 1-12) ----------
+// Waar de statische hengel zit t.o.v. het lijf, per houding. Het spel (src/main.js, src/zitten.js, src/steigertalk.js) en de greepbank
+// (tools/greepbank/handelingen.js) gebruiken allebei deze tabel, zodat wat de greepbank meet (nergens door het lijf) ook zo in het spel staat.
+// De handen komen er daarna met de grepen op (W.houd, assets/grepen.json "hengels/hengel.glb").
+//   p     = de reelhouder (op MOLEN_Z van het eind van de kolf) t.o.v. het borstbeen (DEF-spine003): [opzij naar de kant van de hengelhand,
+//           omhoog, naar voren], in meter bij Paul (een ander personage naar zijn armlengte)
+//   steil = rad boven de horizon (π/2 = recht omhoog), gier = rad de top naar de andere kant (de kolf gaat dan naar buiten), bocht = hoe krom
+// weg:  van de kant af lopen: één hand, de punt recht omhoog, de kolf hangt vóór de dij (Paul 30-11; tools/basis/onderzoek-hengel-houdingen.md (a))
+// naar: naar de kant toe lopen (en staan aan de kant): de kolf onder de onderarm langs de heup, de punt 30° omhoog naar het water (b)
+// zitten: op een stoel; de reelhouder boven de rechterknie, de kolf langs de buitenkant van de dij naar achteren, de punt 22° omhoog (d)
+export const HOUDING = {
+  weg: { p: [0.25, -0.22, 0.26], steil: 1.66, gier: 0.1, bocht: 0 },
+  naar: { p: [0.33, -0.24, 0.26], steil: 0.55, gier: 0.2, bocht: 0.02 },
+  zitten: { p: [0.33, -0.16, 0.38], steil: 0.38, gier: 0.25, bocht: 0.03 },
+  // wachten aan de kant met twee handen (de linker aan de slinger): de hengel schuin vóór het lijf langs (gier 0,8), anders kan de andere hand
+  // er niet bij; draai = 1: het lijf staat daarvoor een kwartslag gedraaid, zodat de hengel toch recht naar het water wijst (c). De stand is
+  // die de greepbank (zoekStand) vond: beide handen erbij, polsen binnen de grenzen, hengel en molen vrij van het lijf.
+  wachten: { p: [0.2, -0.13, 0.3], steil: 0.62, gier: 0.8, bocht: 0.02, draai: 1 },
+};
+/** Drillen (pompen): w = -1 (laag, indraaien) .. 1 (hoog, de hengel omhoog getrokken); bocht = hoe krom de vis hem trekt. */
+export const drilHouding = (w, bocht = 0.22) => ({ p: [0.2 + 0.04 * Math.abs(w), -0.1 + 0.05 * Math.max(0, w) + 0.01 * Math.min(0, w), 0.3 + 0.04 * Math.min(0, w)], steil: 0.75 + 0.22 * w, gier: 0.75, bocht, draai: 1 });
+/** Inwerpen over de kop met twee handen (de greepbank, handelingen.js hengelWerpen: klaar, op, achter, laden, duw, los, uit), t in s; los op 1,15 s.
+ *  De standen zijn die de greepbank (zoekStand) bij Paul vond rond de wensen van hengelWerpen: beide handen erbij, hengel en molen vrij van het lijf. */
+export const WORP = [[0, { p: [0.28, 0.09, 0.4], steil: 0.9, gier: 0.1, bocht: 0.02 }], [0.25, null], [0.5, { p: [0.3, 0.2, 0.3], steil: 1.32, gier: 0.15, bocht: 0.01 }], [0.75, { p: [0.26, 0.34, 0.14], steil: 1.9, gier: 0.35, bocht: 0 }],
+  [0.85, { p: [0.26, 0.34, 0.14], steil: 1.93, gier: 0.35, bocht: 0.05 }], [1.0, { p: [0.36, 0.28, 0.24], steil: 1.45, gier: 0.2, bocht: -0.04 }], [1.15, { p: [0.3, 0.2, 0.44], steil: 1.0, gier: 0.15, bocht: -0.06 }], [1.4, { p: [0.22, 0.01, 0.495], steil: 0.55, gier: 0.1, bocht: 0.02 }]];
+WORP.forEach((k, i) => { k[1] ??= WORP[i - 1][1]; });
+/** De worphouding op tijdstip t (s), vloeiend tussen de sleutelstanden. */
+export function worpHouding(t) { let i = 1; while (i < WORP.length - 1 && t > WORP[i][0]) i++; const [t0, a] = WORP[i - 1], [t1, b] = WORP[i], u = Math.min(1, Math.max(0, (t - t0) / Math.max(1e-6, t1 - t0))); return mengHouding(a, b, u * u * (3 - 2 * u)); }
+/** Waar de reelhouder op de hengel zit (m van het eind van de kolf, bij een hengel van 3,30 m). */
+export const MOLEN_Z = 0.88;
+/** Een houding tussen a (u = 0) en b (u = 1). */
+export const mengHouding = (a, b, u) => ({ p: a.p.map((x, i) => x + (b.p[i] - x) * u), steil: a.steil + (b.steil - a.steil) * u, gier: a.gier + (b.gier - a.gier) * u, bocht: a.bocht + (b.bocht - a.bocht) * u, draai: (a.draai ?? 0) + ((b.draai ?? 0) - (a.draai ?? 0)) * u });
+/** Hoe het lijf moet staan (yaw) zodat de hengel in houding s naar richting yaw wijst (s.draai = 1; anders kijkt het lijf zelf die kant op). */
+export const lijfYaw = (yaw, s, links = false) => yaw - (links ? -1 : 1) * (s.gier ?? 0) * (s.draai ?? 0);
+const _o = new THREE.Vector3(0, 1, 0), _m4 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Vector3();
+/** De armlengte van dit personage t.o.v. Paul (0,547 m van schouder tot pols), één keer gemeten. */
+export const armMaat = (m) => (m._armMaat ??= (() => { m.object.updateMatrixWorld(true); const a = m.plek("DEF-upper_armR"), b = m.plek("DEF-forearmR"), c = m.plek("DEF-handR"); return (a.distanceTo(b) + b.distanceTo(c)) / 0.547; })());
+/**
+ * Leg hengel h (uit maakHengel) in de houding s (zie HOUDING) bij personage m, dat naar yaw kijkt. links = linkshandig (Wim): alles
+ * gespiegeld, de hengel in de linkerhand. Roep aan na mixer.update; daarna de handen met W.houd (modus "wereld"). Geeft de top (wereld).
+ */
+export function legInHand(h, m, yaw, s, links = false) {
+  const f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), zij = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(links ? -1 : 1), k = armMaat(m);
+  m.object.updateMatrixWorld(true);
+  const p = m.plek("DEF-spine003", _p).addScaledVector(zij, s.p[0] * k).addScaledVector(f, s.p[2] * k); p.y += s.p[1] * k;
+  const kop = f.clone().multiplyScalar(Math.cos(s.gier)).addScaledVector(zij, -Math.sin(s.gier)), d = kop.clone().multiplyScalar(Math.cos(s.steil)).setY(Math.sin(s.steil)).normalize();
+  const linksVan = _q.crossVectors(_o, kop).normalize(), y = new THREE.Vector3().crossVectors(d, linksVan).normalize(), x = new THREE.Vector3().crossVectors(y, d).normalize();
+  h.buig(s.bocht); h.g.quaternion.setFromRotationMatrix(_m4.makeBasis(x, y, d)); h.g.position.copy(p).addScaledVector(d, -MOLEN_Z * (h.lengte / 3.3)); h.g.updateMatrixWorld(true);
+  return h.top.set(0, -h.bocht * h.lengte, h.lengte * (1 - h.bocht * h.bocht * 0.6)).applyMatrix4(h.g.matrixWorld);
+}
+/** De ellebogen bij de hengel (voor W.houd, opt.buig): die van de hengelhand naar achteren en iets naar buiten (de onderarm in het verlengde
+ *  van de kolf), de andere naar buiten. hoog = 0..1: de hengelhand komt omhoog (drillen, inwerpen). */
+export function elleboogHengel(yaw, links = false, hoog = 0) {
+  const f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), zij = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(links ? -1 : 1), k = links ? "L" : "R", a = links ? "R" : "L";
+  return { [k]: new THREE.Vector3(0, -0.45 - 0.5 * hoog, 0).addScaledVector(zij, 0.45).addScaledVector(f, -1 + 1.3 * hoog), [a]: new THREE.Vector3(0, -0.7, 0).addScaledVector(zij, -0.9).addScaledVector(f, -0.3) };
 }

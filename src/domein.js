@@ -48,7 +48,10 @@ export function bouwDomein(W, scene) {
   const O = V(1.05, 0, -2.0), t = V(0.954, 0, 0.299).normalize(), u = V(0.299, 0, -0.954).normalize(), yaw = Math.atan2(u.x, u.z);
   const D = new THREE.Group(); D.position.copy(O); D.rotation.y = yaw; scene.add(D); D.updateMatrixWorld(true);
   const wereld = (x, y, z) => V(x, y, z).applyMatrix4(D.matrixWorld);
-  const lokaal = (p) => D.worldToLocal(p.clone());
+  // Het domein staat stil: de omgekeerde matrix één keer uitrekenen in plaats van bij elke aanroep (worldToLocal keert elke keer een matrix om en
+  // werkt de hele boom bij; vloer, steigers en tegels vragen dit honderden keren per beeld voor kippen, teckels, pellets en mensen). (lokaal 1-12)
+  const _inv = new THREE.Matrix4(); let _invVan = null;
+  const lokaal = (p) => { if (_invVan === null || !_invVan.equals(D.matrixWorld)) { D.updateWorldMatrix(true, false); _inv.copy(D.matrixWorld).invert(); _invVan = D.matrixWorld.clone(); } return p.clone().applyMatrix4(_inv); };
   // ---------- het gazon en de wal: een fijn eigen grondstuk (0,5 m) in plaats van het grove raster (3 m) ----------
   // Op de foto's loopt het gazon vlak tot de oever en dan een wal van een meter steil naar het water, met stenen treden.
   const VK = { x0: -46, x1: 46, z0: -32, z1: 30, stap: 0.5 }, basisH = W.hoogte, zacht = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
@@ -102,6 +105,9 @@ export function bouwDomein(W, scene) {
   // door de tegels: mensen, dieren, bloempotten. (lokaal 30-11)
   const vlakken = [], opVlak = (x, z) => { const l = lokaal(V(x, 0, z)); let y = null; for (const [x0, z0, x1, z1, h] of vlakken) if (l.x >= x0 && l.x <= x1 && l.z >= z0 && l.z <= z1 && (y === null || h > y)) y = h; return y; };
   const vlakLokaal = (lx, lz) => { let y = null; for (const [x0, z0, x1, z1, h] of vlakken) if (lx >= x0 && lx <= x1 && lz >= z0 && lz <= z1 && (y === null || h > y)) y = h; return y; };
+  /** Waar een meubel op komt te staan: het hoogste stuk vloer (tegels/terras, anders gras) onder zijn voetafdruk (± rx, ± rz lokaal), zodat geen poot erdoor zakt.
+   *  Eerst stond alles op de hoogte van het gras in het midden: door de tegels heen, en op de wal met de poten aan de hoge kant in het gras. (lokaal 1-12) */
+  const vloerOnder = (lx, lz, rx = 0.3, rz = rx) => { let y = -Infinity; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) { const x = lx + a * rx, z = lz + b * rz; y = Math.max(y, vlakLokaal(x, z) ?? gy(x, z)); } return y; };
   /** Een zadeldak: nok langs x (of langs z als langsZ), goot op hoogte y. */
   function zadeldak(cx, y, cz, lx, lz, nok, m, gevel, langsZ = false, over = 0.45) {
     const g = new THREE.Group(); g.position.set(cx, y, cz); if (langsZ) g.rotation.y = Math.PI / 2; D.add(g);
@@ -227,11 +233,15 @@ export function bouwDomein(W, scene) {
   // het zwembad: helder blauw, lichte tegelrand, rolafdekking aan de korte kant, een robot op de rand
   const ZB = { x: 11, z: 8, b: 10, d: 5 };   // voor het bakstenen gebouw, recht boven de linker steiger (luchtfoto, video ref/linker-steiger.mp4)
   const yZ = Math.max(gy(ZB.x, ZB.z), gy(ZB.x - 6, ZB.z - 4), gy(ZB.x + 6, ZB.z + 4)) + 0.06;
-  { const rand = 1.5, tm = mat("zwembadrand", { map: T("rand") });
+  // (lokaal 1-12) tegelrand 1,8 m rondom, ook aan de huiskant (Pauls foto voorbeeld/zwembad.JPEG, gemeten met de perspectief van het bad zelf, 5 m breed:
+  // voor 1,65, huiskant 1,8, overkant 1,8, korte kant bij de trap 2,0 m); het brede terras van 4,3 m aan de huiskant staat niet op de foto.
+  // Van de huiskant lopen twee paadjes van één tegel breed naar het gebouw.
+  { const rand = 1.8, tm = mat("zwembadrand", { map: T("rand") });
     doos(ZB.x, yZ - 0.6, ZB.z - ZB.d / 2 - rand / 2, ZB.b + 2 * rand, 1.2, rand, tm); doos(ZB.x, yZ - 0.6, ZB.z + ZB.d / 2 + rand / 2, ZB.b + 2 * rand, 1.2, rand, tm);
     for (const k of [-1, 1]) doos(ZB.x + k * (ZB.b / 2 + rand / 2), yZ - 0.6, ZB.z, rand, 1.2, ZB.d, tm);
-    // aan de huiskant een breder tegelterras
-    doos(ZB.x, yZ - 0.6, ZB.z - ZB.d / 2 - rand - 1.4, ZB.b + 2 * rand, 1.2, 2.8, tm);
+    // de twee tegelpaadjes naar het gebouw (foto): bij de trapkant (x ± 8) en net voorbij de rol (x ± 17,1), 45 cm breed, tot 30 cm voor de gevel
+    for (const px of [8.0, 17.1]) { const z1 = ZB.z - ZB.d / 2 - rand, z0 = 0.3, n_ = Math.round((z1 - z0) / 0.5);
+      for (let i = 0; i < n_; i++) { const zt = z0 + (i + 0.5) * (z1 - z0) / n_; doos(px, gy(px, zt) + 0.005, zt, 0.45, 0.05, (z1 - z0) / n_ - 0.01, tm); } }
     const bak = mat("bak", { map: T("zwembad"), roughness: 0.35 }); doos(ZB.x, yZ - 1.55, ZB.z, ZB.b, 0.1, ZB.d, bak); for (const k of [-1, 1]) { doos(ZB.x, yZ - 0.8, ZB.z + k * (ZB.d / 2 - 0.05), ZB.b, 1.5, 0.1, bak); doos(ZB.x + k * (ZB.b / 2 - 0.05), yZ - 0.8, ZB.z, 0.1, 1.5, ZB.d, bak); }
     const water = new THREE.Mesh(new THREE.PlaneGeometry(ZB.b, ZB.d).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#3fa6e0", roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.42, emissive: "#0a4f86", emissiveIntensity: 0.18 })); zet(water, ZB.x, yZ - 0.12, ZB.z).castShadow = false;
     // de rol met de lichtblauwe lamellenafdekking: aan de korte kant die van de picknicktafel af ligt (Pauls foto voorbeeld/zwembad.JPEG; lokaal 30-11,
@@ -247,24 +257,24 @@ export function bouwDomein(W, scene) {
       const zl = z0 + br + 0.03; cil(x0 - 0.35, yZ + 0.45, zl, 0.022, 0.022, 0.9, Mrvs, 8); cil(x0 + 0.75, yZ - 0.25, zl, 0.022, 0.022, 1.2, Mrvs, 8);
       const l = cil(x0 + 0.2, yZ + 0.72, zl, 0.022, 0.022, 1.25, Mrvs, 8); l.rotation.z = Math.PI / 2 - 0.5; }
     blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);
-    vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand - 2.8, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom en het tegelterras aan de huiskant
+    vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom (zonder het oude terras, lokaal 1-12)
 
   // ---------- meubels ----------
   /** Kuipstoel (grijs op de steiger, turquoise bij het bad): een dichte kunststof stoel met hoge rug en armleuningen. */
   // elk meubel wordt hieronder nog uit vormen opgebouwd (als reserve); src/meubels.js zet er het echte model in (assets/meubels)
   const hengelsteunen = [];   // de lange hengels met molen komen uit main (spul.maakHengel)
   const meubels = [], reg = (g, soort, kleur = null) => { meubels.push({ g, soort, kleur }); return g; };
-  function kuipstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("kuip" + kleur, { color: kleur, roughness: 0.55 }); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot;
+  function kuipstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("kuip" + kleur, { color: kleur, roughness: 0.55 }); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.4, 0.02, 0.62, 0.06, 0.55, m, g); doos(0, 0.66, -0.3, 0.7, 0.62, 0.08, m, g); for (const k of [-1, 1]) { doos(k * 0.33, 0.48, -0.02, 0.07, 0.42, 0.62, m, g); doos(k * 0.3, 0.2, 0.22, 0.12, 0.4, 0.12, m, g); doos(k * 0.3, 0.2, -0.25, 0.12, 0.4, 0.12, m, g); } return reg(g, "kunststofstoel", kleur); }
-  function adirondack(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("adi" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot;
+  function adirondack(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("adi" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot;
     for (let i = 0; i < 5; i++) doos(-0.24 + i * 0.12, 0.36, 0.05, 0.1, 0.04, 0.55, m, g); for (let i = 0; i < 5; i++) { const l = doos(-0.24 + i * 0.12, 0.72, -0.32, 0.1, 0.8 + (i === 2 ? 0.08 : 0), 0.03, m, g); l.rotation.x = -0.35; }
     for (const k of [-1, 1]) { doos(k * 0.36, 0.58, -0.02, 0.14, 0.03, 0.7, m, g); doos(k * 0.36, 0.28, 0.25, 0.05, 0.56, 0.06, m, g); doos(k * 0.3, 0.2, -0.2, 0.05, 0.4, 0.4, m, g); } return reg(g, "adirondack", kleur); }
-  function stapelstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("st" + kleur, { color: kleur, roughness: 0.5 }); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot;
+  function stapelstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("st" + kleur, { color: kleur, roughness: 0.5 }); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.44, 0, 0.46, 0.05, 0.46, m, g); doos(0, 0.72, -0.22, 0.46, 0.5, 0.04, m, g); for (const a of [-1, 1]) for (const b of [-1, 1]) doos(a * 0.21, 0.22, b * 0.2, 0.04, 0.44, 0.04, m, g); return reg(g, "klapstoel", kleur); }
-  function biezenstoel(x, z, rot, y = null) { const g = new THREE.Group(); zet(g, x, y ?? gy(x, z), z); g.rotation.y = rot; doos(0, 0.45, 0, 0.42, 0.06, 0.4, mat("bies", { color: "#b58d55", roughness: 0.95 }), g);
+  function biezenstoel(x, z, rot, y = null) { const g = new THREE.Group(); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot; doos(0, 0.45, 0, 0.42, 0.06, 0.4, mat("bies", { color: "#b58d55", roughness: 0.95 }), g);
     for (const a of [-1, 1]) { doos(a * 0.2, 0.22, 0.18, 0.04, 0.45, 0.04, Mwit, g); doos(a * 0.2, 0.5, -0.18, 0.04, 1.0, 0.04, Mwit, g); } for (const y_ of [0.72, 0.86]) doos(0, y_, -0.19, 0.4, 0.06, 0.02, Mwit, g); doos(0, 0.12, 0, 0.4, 0.025, 0.025, Mwit, g); return reg(g, "rotanstoel", null); }
-  function tafeltje(x, z, kleur, y = null, b = 0.7) { const g = new THREE.Group(), m = mat("taf" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? gy(x, z), z); doos(0, 0.7, 0, b, 0.04, b, m, g); for (const a of [-1, 1]) for (const c of [-1, 1]) doos(a * (b / 2 - 0.05), 0.35, c * (b / 2 - 0.05), 0.03, 0.7, 0.03, m, g); return reg(g, "tafeltje", kleur); }
-  function parasol(x, z, kleur, open, y = null) { const g = new THREE.Group(); zet(g, x, y ?? gy(x, z), z); cil(0, 0.07, 0, 0.32, 0.36, 0.14, Mzwart, 18, g); cil(0, 1.25, 0, 0.022, 0.022, 2.5, mat("paal", { color: "#c4c4c4", metalness: 0.5 }), 8, g);
+  function tafeltje(x, z, kleur, y = null, b = 0.7) { const g = new THREE.Group(), m = mat("taf" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? vloerOnder(x, z), z); doos(0, 0.7, 0, b, 0.04, b, m, g); for (const a of [-1, 1]) for (const c of [-1, 1]) doos(a * (b / 2 - 0.05), 0.35, c * (b / 2 - 0.05), 0.03, 0.7, 0.03, m, g); return reg(g, "tafeltje", kleur); }
+  function parasol(x, z, kleur, open, y = null) { const g = new THREE.Group(); zet(g, x, y ?? vloerOnder(x, z), z); cil(0, 0.07, 0, 0.32, 0.36, 0.14, Mzwart, 18, g); cil(0, 1.25, 0, 0.022, 0.022, 2.5, mat("paal", { color: "#c4c4c4", metalness: 0.5 }), 8, g);
     const m = mat("par" + kleur, { color: kleur, roughness: 0.8, side: THREE.DoubleSide }); if (open) zet(new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.45, 8, 1, true), m), 0, 2.4, 0, g); else zet(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.4, 8), m), 0, 1.9, 0, g); return reg(g, "parasol", null); }
   function band(x, y, z, rot, ouder = D) { if (y < DEK) z += 0.13;   /* een stootband hangt buiten tegen de rand */ const g = new THREE.Group(); g.rotation.y = rot; zet(g, x, y, z, ouder); g.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 16), Mband)); return reg(g, "band"); }
   function emmer(x, y, z, kleur) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.15, 0, 0.15, 0.12, 0.3, mat("em" + kleur, { color: kleur, roughness: 0.5 }), 14, g); return reg(g, "emmer", kleur); }
@@ -273,17 +283,25 @@ export function bouwDomein(W, scene) {
     if (palm) for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.9).translate(0, 0.45, 0), blad); b.rotation.set(0.5 + Math.random() * 0.5, (i / 9) * 6.28, 0, "YXZ"); zet(b, 0, 0.55, 0, g); }
     else for (let i = 0; i < 6; i++) bol(Math.sin(i) * 0.15, 0.75 + (i % 3) * 0.08, Math.cos(i) * 0.15, 0.2, mat("plant", { color: "#4c8a3a" }), g);
     return reg(g, palm ? "plant-groot" : "plant-pot"); }
-  function lig(x, z, rot) { const g = new THREE.Group(), m = mat("lig", { color: "#5c6166", roughness: 0.75 }); zet(g, x, gy(x, z), z); g.rotation.y = rot; doos(0, 0.32, 0.2, 0.65, 0.05, 1.4, m, g); const r = doos(0, 0.52, -0.7, 0.65, 0.05, 0.7, m, g); r.rotation.x = -0.7; for (const a of [-1, 1]) doos(a * 0.3, 0.16, 0, 0.04, 0.32, 1.9, Mzwart, g); return reg(g, "ligbed", "#4a4f54"); }
+  function lig(x, z, rot) { const g = new THREE.Group(), m = mat("lig", { color: "#5c6166", roughness: 0.75 }); zet(g, x, vloerOnder(x, z, 0.33, 0.95), z); g.rotation.y = rot; doos(0, 0.32, 0.2, 0.65, 0.05, 1.4, m, g); const r = doos(0, 0.52, -0.7, 0.65, 0.05, 0.7, m, g); r.rotation.x = -0.7; for (const a of [-1, 1]) doos(a * 0.3, 0.16, 0, 0.04, 0.32, 1.9, Mzwart, g); return reg(g, "ligbed", "#4a4f54"); }
   function prullenbak(x, y, z) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.38, 0, 0.24, 0.22, 0.76, mat("prul", { color: "#7c8084", metalness: 0.6, roughness: 0.4 }), 16, g); cil(0, 0.78, 0, 0.26, 0.26, 0.05, M.prul, 16, g); return reg(g, "prullenbak", null); }
   function hengelsteun(x, y, z, rot) { const g = new THREE.Group(); zet(g, x, y, z); g.rotation.y = rot; cil(0, 0.6, 0, 0.012, 0.012, 1.2, Mzwart, 8, g);
     const v = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), Mzwart); v.rotation.z = Math.PI; zet(v, 0, 1.22, 0, g); hengelsteunen.push(g); return g; }
 
   // tuin bij het huis
-  for (const [x, z, palm] of [[4.6, 5, true], [4.6, 11.8, true], [17.4, 11.8, true], [5.2, 4.2, false]]) pot(x, z, palm);
+  // (lokaal 1-12) de potten zoals op Pauls foto: de grote rode pot met palm op de hoek bij de trap aan de rivierkant, een kleinere rode pot op de rand
+  // aan de trapkant; de hoek aan de huiskant van de trap is leeg (daar stonden eerst een palm en een kleine pot)
+  for (const [x, z, palm] of [[4.6, 11.8, true], [17.4, 11.8, true], [5.0, 9.7, false]]) pot(x, z, palm);
+  // de groene kuipfauteuils van de foto (assets/meubels/kuipfauteuil.glb, lokaal 1-12): één op de tegelrand aan de rivierkant bij de rol, één ernaast
+  // omgevallen in het gras (op zijn kop, op de schuine bovenrand), één op het gras voorbij de trapkant, met zijn rug naar het bad
+  function kuipfauteuil(x, z, rot, om = false) { const g = new THREE.Group(); g.rotation.order = "YXZ"; g.rotation.y = rot;
+    if (om) { g.rotation.x = Math.PI - 0.374; zet(g, x, vloerOnder(x, z) + 0.505, z); }   // de schuine bovenrand (70 → 39 cm) plat op de grond
+    else zet(g, x, vloerOnder(x, z, 0.39, 0.4), z); return reg(g, "kuipfauteuil"); }
+  kuipfauteuil(13.8, 11.9, Math.PI - 0.5); kuipfauteuil(11.6, 13.0, 0.4, true); kuipfauteuil(0.7, 11.5, 0.2);
   // aan de huiskant van het bad: metalen stoelen (grijsgroen), witte ronde tafeltjes, donkergrijze ligbedden (zie ref/huis-zwembad-1.jpg)
-  function metaalstoel(x, z, rot) { const g = new THREE.Group(), m = mat("metaalstoel", { color: "#93a9a8", roughness: 0.45, metalness: 0.4 }); zet(g, x, gy(x, z), z); g.rotation.y = rot;
+  function metaalstoel(x, z, rot) { const g = new THREE.Group(), m = mat("metaalstoel", { color: "#93a9a8", roughness: 0.45, metalness: 0.4 }); zet(g, x, vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.44, 0.02, 0.5, 0.03, 0.48, m, g); const r = doos(0, 0.78, -0.24, 0.5, 0.62, 0.03, m, g); r.rotation.x = -0.15; for (const a of [-1, 1]) { const p1 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p1.rotation.x = 0.5; const p2 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p2.rotation.x = -0.5; } return reg(g, "klapstoel", "#93a9a8"); }
-  function rondTafeltje(x, z) { const g = new THREE.Group(), w = mat("witmetaal", { color: "#f2f2f0", roughness: 0.4, metalness: 0.3 }); zet(g, x, gy(x, z), z); cil(0, 0.5, 0, 0.26, 0.26, 0.02, w, 20, g); for (let i = 0; i < 3; i++) { const p_ = cil(Math.sin(i * 2.1) * 0.13, 0.25, Math.cos(i * 2.1) * 0.13, 0.012, 0.012, 0.52, w, 6, g); p_.rotation.set(Math.cos(i * 2.1) * 0.45, 0, -Math.sin(i * 2.1) * 0.45); } return g; }
+  function rondTafeltje(x, z) { const g = new THREE.Group(), w = mat("witmetaal", { color: "#f2f2f0", roughness: 0.4, metalness: 0.3 }); zet(g, x, vloerOnder(x, z), z); cil(0, 0.5, 0, 0.26, 0.26, 0.02, w, 20, g); for (let i = 0; i < 3; i++) { const p_ = cil(Math.sin(i * 2.1) * 0.13, 0.25, Math.cos(i * 2.1) * 0.13, 0.012, 0.012, 0.52, w, 6, g); p_.rotation.set(Math.cos(i * 2.1) * 0.45, 0, -Math.sin(i * 2.1) * 0.45); } return g; }
   metaalstoel(14.6, 3.0, Math.PI + 0.3); metaalstoel(16.0, 3.1, Math.PI - 0.2); rondTafeltje(15.3, 2.6); rondTafeltje(20.2, 2.8);
   for (const x of [17.6, 18.9]) lig(x, 3.4, Math.PI + 0.1);
   // grote struiken: voor de schuur (laurier) en aan de voet van de toren
@@ -293,25 +311,33 @@ export function bouwDomein(W, scene) {
   // de picknicktafel op het gras bij de middelste steiger
   // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
   let picknick; { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
-    doos(0, 0.74, 0, 2.0, 0.05, 0.8, m, g); for (const k of [-1, 1]) { doos(0, 0.44, k * 0.7, 2.0, 0.04, 0.28, m, g); for (const a of [-1, 1]) { const p = doos(a * 0.75, 0.37, 0, 0.07, 0.04, 1.7, m, g); p.position.y = 0.36; p.rotation.x = 0; doos(a * 0.75, 0.37, k * 0.35, 0.07, 0.74, 0.07, m, g); } } }
+    /* 3,4 m lang met drie onderstellen, zoals op Pauls foto en het model (lokaal 1-12; was 2,0 m) */
+    doos(0, 0.74, 0, 3.4, 0.05, 0.8, m, g); for (const k of [-1, 1]) { doos(0, 0.44, k * 0.7, 3.4, 0.04, 0.28, m, g); for (const a of [-1, 0, 1]) { const p = doos(a * 1.42, 0.37, 0, 0.07, 0.04, 1.7, m, g); p.position.y = 0.36; p.rotation.x = 0; doos(a * 1.42, 0.37, k * 0.35, 0.07, 0.74, 0.07, m, g); } } }
   // (de bollen-struiken langs de gevel zijn weg: die staan niet op Bobs foto's, 28-11)
 
   // ---------- de steigers ----------
-  const DEK = 0.42; // hoogte van het dek boven het water
+  const DEK = 0.42; // hoogte van de BOVENKANT van het dek boven het water: daar sta je op (lokaal 1-12; eerst was dit het midden van de 7 cm dikke planken en zakte iedereen 3,5 cm in het hout)
+  const DIK = 0.07;   // dikte van de planken
   const steigers = [];
   /** Een steiger: dekstukken [cx, cz, bx, bz, draai] (lokaal), banden aan de waterkant, palen, en een stenen trap het talud op. */
   function steiger(naam, x, delen, { hout, trap = null }) { const z0 = oeverZ(x), g = new THREE.Group(); zet(g, x, 0, z0); const stukken = [];
     for (const [cx, cz, bx, bz, r = 0, hoger = 0] of delen) { const s = new THREE.Group(); s.position.set(cx, hoger, cz); s.rotation.y = r; s.userData.dek = DEK + hoger; g.add(s);
-      doos(0, DEK, 0, bx, 0.07, bz, hout, s).receiveShadow = true; doos(0, DEK - 0.12, bz / 2 - 0.04, bx, 0.18, 0.08, hout, s); doos(-bx / 2 + 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s); doos(bx / 2 - 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s);
+      doos(0, DEK - DIK / 2, 0, bx, DIK, bz, hout, s).receiveShadow = true; doos(0, DEK - 0.12, bz / 2 - 0.04, bx, 0.18, 0.08, hout, s); doos(-bx / 2 + 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s); doos(bx / 2 - 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s);
       for (let i = 0; i <= Math.ceil(bx / 2); i++) for (const k of [-1, 1]) cil(-bx / 2 + 0.1 + i * ((bx - 0.2) / Math.ceil(bx / 2)), DEK - 1.3, k * (bz / 2 - 0.1), 0.08, 0.08, 2.6, mat("paal", { color: "#3e3226" }), 8, s);
       stukken.push(s); }
-    if (trap) { const [tx_, n] = trap, st = hout, achter = Math.min(...delen.map((d) => d[1] - d[3] / 2)), yTop = gy(x + tx_, z0 + achter - n * 0.42) + 0.04;
-      for (let i = 0; i < n; i++) { const top = DEK + ((yTop - DEK) * (i + 1)) / n; doos(tx_, (top - 0.4) / 2, achter - 0.21 - i * 0.42, 1.3, top + 0.4, 0.44, st, g); } }
+    // trap = [x, aantal treden, hoger]: hoger = de hoogte van het stuk aan de landkant boven DEK (lokaal 1-12: de rechter steiger begint aan de landkant met een
+    // verhoogd deel van 30 cm, 47-67 cm boven het gras ernaast; daar komt een trapje van twee treden het talud op, anders kon je er niet op)
+    if (trap) { const [tx_, n, hoog = 0] = trap, st = hout, achter = Math.min(...delen.map((d) => d[1] - d[3] / 2)), yTop = gy(x + tx_, z0 + achter - n * 0.42) + 0.04, y0 = DEK + hoog;
+      for (let i = 0; i < n; i++) { const top = y0 + ((yTop - y0) * (i + 1)) / n, zc = achter - 0.21 - i * 0.42; doos(tx_, (top - 0.4) / 2, zc, 1.3, top + 0.4, 0.44, st, g);
+        vlakken.push([x + tx_ - 0.65, z0 + zc - 0.22, x + tx_ + 0.65, z0 + zc + 0.22, top]); } }   // elke trede is vloer: je loopt de trap op in plaats van door de treden (lokaal 1-12)
     g.updateMatrixWorld(true); const inv = stukken.map((s) => ({ s, b: s.children[0].geometry.parameters }));
     const st_ = { naam, x, z0, groep: g, dek: DEK, stukken,
       /** Lokaal punt (in domein-assen) op dit dek? */
       /** De hoogte van het dek op dit punt (een steiger kan een verhoogd stuk hebben), of null. Bij twee stukken: het hoogste. */
-      op(px, pz) { let h = null; for (const { s, b } of inv) { const l = s.worldToLocal(wereld(px, s.userData.dek, pz)); if (Math.abs(l.x) < b.width / 2 + 0.05 && Math.abs(l.z) < b.depth / 2 + 0.05) h = Math.max(h ?? -Infinity, s.userData.dek); } return h; },
+      // eerst de stukken waar het punt echt op ligt; alleen daarbuiten telt een rand van 5 cm (zodat je op de rand aan het water kunt staan). Eerst telde die
+      // rand altijd, en gaf een punt 5 cm naast het verhoogde deel de hoogte van het verhoogde deel (lokaal 1-12)
+      op(px, pz) { let h = null, rand = null; for (const st of inv) { const { s, b } = st; if (!st.m) { s.updateWorldMatrix(true, false); st.m = new THREE.Matrix4().copy(s.matrixWorld).invert().multiply(D.matrixWorld); } const l = V(px, s.userData.dek, pz).applyMatrix4(st.m),   /* stilstaand stuk: matrix één keer (lokaal 1-12) */ dx = Math.abs(l.x) - b.width / 2, dz = Math.abs(l.z) - b.depth / 2;
+        if (dx <= 0 && dz <= 0) h = Math.max(h ?? -Infinity, s.userData.dek); else if (dx < 0.05 && dz < 0.05) rand = Math.max(rand ?? -Infinity, s.userData.dek); } return h ?? rand; },
       punt(lx, lz) { return V(x + lx, DEK, z0 + lz); } };
     steigers.push(st_); return st_; }
 
@@ -335,7 +361,7 @@ export function bouwDomein(W, scene) {
     // het RVS-trapje aan het lage deel
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.6 + k * 0.22, y + 0.05, 2.25, g); cil(3.6 + k * 0.22, y - 0.6, 2.45, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de rechter steiger: donker hout onder hoge bomen, drie banden, oranje vlaggetjes, turquoise en witte stoelen
-  const SR = steiger("rechts", -21, [[0, 1.65, 6.4, 1.6], [-0.3, 0.2, 4.6, 1.3, 0, 0.3]], { hout: houtR, trap: null });   // laag deel aan het water en een verhoogd deel naar het gras (Bobs foto vanaf het water, 29-11)
+  const SR = steiger("rechts", -21, [[0, 1.65, 6.4, 1.6], [-0.3, 0.2, 4.6, 1.3, 0, 0.3]], { hout: houtR, trap: [-0.3, 2, 0.3] });   // laag deel aan het water en een verhoogd deel naar het gras (Bobs foto vanaf het water, 29-11)
   { const y = DEK, g = SR.groep; for (const lx of [-2.9, 0.4, 2.9]) band(lx, y - 0.22, 2.45, 0, g);   // drie banden aan de voorkant
     // op het lage deel een turquoise Adirondack en een blauwe koelbox; op het gras erachter twee bordeauxrode klapstoelen, een turquoise stoel en een tafeltje
     adirondack(SR.x + 1.4, SR.z0 + 1.7, Math.PI * 1.05, "#45d1c6", y); emmer(SR.x - 0.6, y + 0.3, SR.z0 + 0.4, "#2f8fd8");

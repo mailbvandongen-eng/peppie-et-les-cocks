@@ -1,0 +1,13 @@
+# Waakhond (issue #19): een robot die het spel speelt en bugs zoekt
+
+`node tools/waakhond/waakhond.cjs [--scenario rondlopen,krat,wim,boot,pellets,vissen,proost,zeil] [--snel] [--uit map] [--zelftest]` — één onzichtbare Chrome, elk scenario in een vers geladen spel met een vast zaadje voor de willekeur, 30 beelden per seconde (`--snel`: 20, kortere waits).
+Hij verandert niets aan het spel: hij leest `window.__spel` en stuurt alleen invoer (stuurknop, A/B, slaan). Wel neemt hij in de pagina de klok over, tekent hij alleen voor een schermafdruk en blokkeert hij de steigertalk-server (`pagina.js`).
+Regels (per beeld of elke seconde, gemeten met code): zitvlak op een zitting (3 cm, niet de grond of het water) · voeten tegen `W.vloer` (2 cm) en `W.vloer` tegen wat je ziet · pootjes en stilliggende voorwerpen, hoopjes, pellets tegen de vloer · niet verspringen (> 1 m per beeld) · handpalm bij wat je vasthoudt (4 cm) · niet door het lijf (`tools/greepbank/lijf.js`, 1,5 cm) · drank niet schever dan 20° buiten een slok · niemand op het water zonder boot · geen boten door elkaar (5 cm) · geen paginafouten.
+Uitvoer: `rapport.md`, `rapport.json` en een schermafdruk per nieuwe fout (alleen bij een fout) in `$TMP/lot/waakhond` (of `--uit`, `WAAKHOND_UIT`). Eindcode 0 = schoon, 1 = fouten, 2 = de waakhond liep vast.
+`--zelftest` doet de twee oude fouten na (Wim op de grond naast de bank, Paul in zithouding op het water) en slaagt alleen als hij ze allebei ziet.
+Omgeving zoals `tools/test.cjs`/`assets.cjs`/greepbank: `PW_CORE` (playwright-core), `CHROMIUM` of `CHROME`, `MOOI=1` (zonder `?snel`), `SPEL_URL` (een draaiende server; anders leest hij de bestanden zelf via `http://spel.test/`). Op Linux gaat `--no-sandbox` vanzelf mee.
+Een volledige ronde duurt een paar minuten (zie het rapport); tekenen kost zonder videokaart ± 1 s per beeld en gebeurt daarom alleen voor een schermafdruk.
+Nieuwe regel: een functie in `controle()` in `pagina.js` die `meld(regel, wie, waarde, tekst, plek)` aanroept; nieuw scenario: een `sc.naam = { zaad, speler, async doe(h) {…} }` in `scenarios.js` en de naam in `ALLE` in `waakhond.cjs`.
+Elke fout die Paul daarna nog ziet, wordt een nieuwe regel. Wat hij vindt is een melding, geen oplossing: de oorzaak staat er als wegwijzer bij ("Zoeken in").
+Onderzoek: `--eval bestand.js` draait een eigen stuk code in de pagina (met `H.hulp()`), in plaats van het scenario.
+Reparaties 1-12: voorwerpen met een InstancedMesh (de flesjes in het krat) worden per exemplaar gemeten (eerst lag de vorm tot 1 m naast het krat en "stak het krat in het lijf"); een slok herken je aan de opening van de fles bij het hoofd, niet aan het midden.

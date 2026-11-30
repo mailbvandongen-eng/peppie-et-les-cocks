@@ -1,0 +1,289 @@
+// Voeren met de voerschep (S11) en halibut over de pellets in de grote zwarte bak (S17). (lokaal, 1-12)
+// Zie tools/basis/onderzoek-voeren.md en onderzoek-halibut-en-omscheppen.md.
+// - Voeren: een onderhandse zwaai met één hand (de arm als een slinger langs het lijf naar achteren en naar voren); de pellets
+//   vertrekken met de snelheid van het bakje zelf op het moment van loslaten. Sta je bij de zwarte bak en zit er voer in, dan
+//   schep je eerst uit de bak. Vervangt de bovenhandse worp (OverhandThrow).
+// - Bak vullen: drie scheppen uit de zak in de zwarte bak (de prullenbak op de middelste steiger, src/domein.js).
+// - Halibut: het personage pakt de fles van het dek (greep uit de greepbank), houdt hem ondersteboven boven de bak en giet:
+//   een dikke straal die een paar tellen doorloopt; de pellets worden donker en glimmend. Daarna zet hij de fles terug.
+// - Omscheppen: met de schep een paar slagen door de bak, de vrije hand op de rand.
+// Voorwerpen bewegen alleen in een hand (W.houd: de hand op de greep, modus "wereld" = het voorwerp staat waar de beweging het
+// wil en de arm gaat erheen; kan de arm er niet bij, dan komt het voorwerp naar de hand: nooit zwevend).
+import * as THREE from "three";
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const tussen = (a, b) => a + Math.random() * (b - a);
+const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const glad = (t) => { t = klem(t); return t * t * (3 - 2 * t); };
+const D2R = Math.PI / 180;
+/** Waarde op tijd t langs sleutels [[t, w], ...], glad tussen twee sleutels. */
+const langs = (k, t) => { if (t <= k[0][0]) return k[0][1]; for (let i = 0; i < k.length - 1; i++) { const [a, va] = k[i], [b, vb] = k[i + 1]; if (t <= b) return va + (vb - va) * glad((t - a) / (b - a)); } return k[k.length - 1][1]; };
+const KLIP = { /* korte namen uit src/mensen.js CLIP */ staan: "Idle_Loop", lopen: "Walk_Loop", knielPak: "PickUp_Kneeling", gieten: "Farm_Watering" };
+const SCHEP = "spullen/voerschep.glb", FLES = "aas/halibut-dynamite-open.glb";
+
+// De zwaai (s, graden): de arm (schouder → handpalm) draait als een slinger; phi = hoek van de arm met de loodlijn (+ = naar voren),
+// alfa = de pols (de stand van de schep t.o.v. dwars op de arm; + = het bakje omhoog). Loslaten als de arm 18° voor het lijf is (het bakje gaat dan ± 40° omhoog),
+// op het snelste moment van de zwaai; de pellets nemen de snelheid van het bakje mee.
+const ZWAAI = { duur: 1.4, phi: [[0, 22], [0.4, -42], [0.78, 100], [1.4, 22]], alfa: [[0, -22], [0.4, 40], [0.56, 6], [0.62, -22], [0.8, -55], [1.4, -22]], romp: [[0, 0], [0.4, -14], [0.62, 8], [1.0, 0]], los: 18 };
+
+export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust, werp, pelMat }) {
+  const midden = schepM.getObjectByName("schep-midden");
+  // de bak: het losse meubel "prullenbak" (src/fysica.js); hij kan verplaatst worden, dus elke keer opnieuw kijken waar hij staat
+  const bakDing = () => W.fys?.dingen?.find((d) => d.soort === "prullenbak");
+  const bakG = bakDing()?.g;
+  const LX = dom.wereld(1, 0, 0).sub(dom.wereld(0, 0, 0)).setY(0).normalize(), LZ = dom.wereld(0, 0, 1).sub(dom.wereld(0, 0, 0)).setY(0).normalize();
+  const bak = { vol: 0, geweekt: 0, gemengd: 0 };
+  const BAK = { bodem: 0.502, dik: 0.02, rand: 0.76, r: 0.197 };   // de zwarte zak in de bak: bodem op 50 cm, rand op 76 cm (gemeten in meubels/prullenbak.glb)
+  /** Waar de bak is, of null als hij weg is (gedragen, omgevallen, in het water). */
+  const bakInfo = () => { const d = bakDing(); if (!d || W.fys.vast === d) return null; const g = d.g; g.updateMatrixWorld(true); const c = g.getWorldPosition(V());
+    if (V(0, 1, 0).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion())).y < 0.97 || W.inWater(c.x, c.z) && W.opSteiger(c.x, c.z) === null) return null;
+    return { c, top: c.y + BAK.bodem + BAK.dik * bak.vol, rand: c.y + BAK.rand }; };
+
+  // ---- wat je ziet in de bak: een laag pellets, losse bolletjes erop en (na het gieten) een plas halibut ----
+  const laagMat = (pelMat ?? new THREE.MeshStandardMaterial({ color: "#7a3a1c" })).clone(); if (laagMat.map) { laagMat.map = laagMat.map.clone(); laagMat.map.wrapS = laagMat.map.wrapT = THREE.RepeatWrapping; laagMat.map.repeat.set(1.6, 1.6); laagMat.map.needsUpdate = true; }
+  const laagKleur = laagMat.color.clone();
+  const laag = new THREE.Mesh(new THREE.CircleGeometry(BAK.r, 28), laagMat); laag.rotation.x = -Math.PI / 2; laag.visible = false; laag.receiveShadow = true;
+  const bolMat = new THREE.MeshStandardMaterial({ color: "#7a3a1c", roughness: 0.7 }), bolKleur = bolMat.color.clone();
+  const NB = 80, bollen = new THREE.InstancedMesh(new THREE.SphereGeometry(0.011, 6, 5), bolMat, NB); bollen.count = 0;
+  { const o = new THREE.Object3D(); for (let i = 0; i < NB; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * (BAK.r - 0.012); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.updateMatrix(); bollen.setMatrixAt(i, o.matrix); } }
+  const vloeiMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.30, 0.05, 0.0), roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 });
+  const plas = new THREE.Mesh(new THREE.CircleGeometry(1, 24), vloeiMat); plas.rotation.x = -Math.PI / 2; plas.visible = false;
+  const inBak = new THREE.Group(); inBak.add(laag, bollen, plas); bakG?.add(inBak);
+  function toonBak() {
+    const y = BAK.bodem + BAK.dik * bak.vol; laag.visible = bak.vol > 0.01; laag.position.y = y; bollen.position.y = y + 0.004; bollen.count = Math.round(NB * klem(bak.vol));
+    const donker = klem(bak.geweekt) * (0.55 + 0.45 * klem(bak.gemengd));   // gieten maakt donker waar het valt; omscheppen verdeelt het
+    laagMat.color.copy(laagKleur).multiplyScalar(1 - 0.6 * donker); laagMat.roughness = 0.9 - 0.75 * donker; laagMat.metalness = 0.05 + 0.2 * donker;
+    bolMat.color.copy(bolKleur).multiplyScalar(1 - 0.55 * donker); bolMat.roughness = 0.7 - 0.6 * donker;
+    const pr = 0.03 + 0.12 * klem(bak.geweekt) * (1 - klem(bak.gemengd)); plas.visible = laag.visible && bak.geweekt > 0.02 && bak.gemengd < 0.98; plas.scale.set(pr, pr, 1); plas.position.y = y + 0.006; }
+  toonBak();
+
+  // ---- pellets in de schep, pellets die in de bak vallen, de straal halibut ----
+  const pelGeo = new THREE.SphereGeometry(0.011, 6, 5), schepPel = new THREE.InstancedMesh(pelGeo, bolMat, 10); schepPel.count = 0; schepPel.frustumCulled = false; scene.add(schepPel);
+  const val = new THREE.InstancedMesh(pelGeo, bolMat, 40); val.count = 0; val.frustumCulled = false; scene.add(val); const vallers = [];
+  const NS = 260, straal = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), vloeiMat, NS); straal.count = 0; straal.frustumCulled = false; scene.add(straal); const druppels = [];
+  const tmp = new THREE.Object3D(), Y = V(0, 1, 0);
+
+  // ---- de voorwerpen ----
+  const flesRust = { parent: fles.parent, p: fles.position.clone(), q: fles.quaternion.clone() };
+  { const dop = fles.getObjectByName("dop"); if (dop) fles.parent.attach(dop); }   // de dop ligt los naast de fles en blijft op het dek liggen
+  schepM.updateMatrixWorld(true);
+  const lok = (o, w) => o.worldToLocal(w.clone());
+  const middenL = lok(schepM, midden.getWorldPosition(V()));
+  const palmVan = (pad, item, terug) => { const g = W.grepen?.voorwerpen?.[pad]?.grepen?.find((x) => x.primair) ?? W.grepen?.voorwerpen?.[pad]?.grepen?.[0]; return g ? V().fromArray(g.palm.pos) : terug; };
+  const mondL = V(0, 0.178, 0);
+  const voer = { inHand: false, vol: false, bron: 0 };
+  let act = null;
+
+  /** Zet een voorwerp in de wereld (houdt rekening met zijn ouder). */
+  const zetW = (o, p, q) => { if (o.parent !== scene) scene.attach(o); o.position.copy(p); o.quaternion.copy(q); o.updateMatrixWorld(true); };
+  /** De stand van de schep: d = van de steel naar het bakje, op = de open kant; het punt pt (wereld) is het bakje (wat = "bak") of de handpalm ("greep"). */
+  function schepStand(pt, d, op, wat = "greep", rol = 0) {
+    const X = d.clone().normalize().negate(), Yl = op.clone().addScaledVector(X, -op.dot(X)).normalize(); if (rol) Yl.applyAxisAngle(X, rol);
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Yl, V().crossVectors(X, Yl)));
+    const l = wat === "bak" ? middenL : palmVan(SCHEP, schepM, schepM.getObjectByName("greep").position);
+    return { p: pt.clone().sub(l.clone().applyQuaternion(q)), q };
+  }
+  /** Houd een voorwerp vast waar het nu staat (de arm gaat erheen; kan hij er niet bij, dan komt het voorwerp naar de hand). */
+  const houdW = (m, item, pad, h, buig) => W.houd?.(m, item, pad, h, { modus: "wereld", trek: false, buig: buig ? { R: buig } : undefined });
+  /** Houd een voorwerp in de hand zoals de beweging de hand zet; zonder grepen (?grepen=uit) aan het handbot. */
+  function houdH(m, item, pad, h) {
+    if (W.houd?.(m, item, pad, h)) return; const hb = m.object.getObjectByName("DEF-handR"); hb.updateMatrixWorld(true);
+    const q = hb.getWorldQuaternion(new THREE.Quaternion()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI)));
+    zetW(item, hb.getWorldPosition(V()).sub(palmVan(pad, item, V()).applyQuaternion(q)), q); }
+  const assen = (yaw) => ({ f: V(Math.sin(yaw), 0, Math.cos(yaw)), r: V(-Math.cos(yaw), 0, Math.sin(yaw)) });
+  /** Voorover leunen uit de rug (graden); de mixer zet het bot elk beeld terug (mensen.js), dus dit geldt één beeld. */
+  function leun(m, f, graden) { if (Math.abs(graden) < 0.5) return; const as = m.plek("DEF-spine001", V()), top = m.plek("DEF-upper_armL", V()).add(m.plek("DEF-upper_armR", V())).multiplyScalar(0.5), van = top.sub(as).normalize();
+    m.buig("DEF-spine001", van, van.clone().multiplyScalar(Math.cos(graden * D2R)).addScaledVector(f, Math.sin(graden * D2R)).normalize()); }
+  /** Romp om de lengteas draaien (graden, + = de rechterschouder naar voren). */
+  function draaiRomp(m, r, graden) { if (Math.abs(graden) < 0.5) return; m.buig("DEF-spine001", r.clone(), r.clone().applyAxisAngle(Y, -graden * D2R)); }
+  function houding(m, naam, tijd = null) { if (m.huidig !== KLIP[naam]) m.zet(naam, tijd == null ? 1 : 0, tijd ?? null); if (tijd != null && m.actie) { m.actie.timeScale = 0; m.actie.time = Math.min(tijd, m.actie.getClip().duration - 1e-3); } }
+  const linksOpRand = (m, b, sterk) => { if (sterk < 0.01 || !b) return; const { f, r } = assen(act.yaw), p = b.c.clone().addScaledVector(f, -0.24).addScaledVector(r, -0.17).setY(b.rand + 0.06), h = m.plek("DEF-handL", V());
+    m.arm("L", h.lerp(p, sterk), V(0, -1, 0).addScaledVector(r, -0.7)); };
+  const elleboog = (r, f) => V(0, -1, 0).addScaledVector(f, -0.35).addScaledVector(r, 0.4);
+
+  // ---------- de zwaai ----------
+  /** De stand van de schep op tijd t van de zwaai, vanaf schouder sch (wereld). */
+  function zwaaiStand(sch, f, r, t) {
+    const phi = langs(ZWAAI.phi, t) * D2R, alfa = langs(ZWAAI.alfa, t) * D2R, a = f.clone().multiplyScalar(Math.sin(phi)).addScaledVector(Y, -Math.cos(phi)), p = phi + alfa;
+    const greep = sch.clone().addScaledVector(r, 0.05 * act.k).addScaledVector(a, act.arm), d = f.clone().multiplyScalar(Math.cos(p)).addScaledVector(Y, Math.sin(p)), op = Y.clone().multiplyScalar(Math.cos(p)).addScaledVector(f, -Math.sin(p));
+    return schepStand(greep, d, op); }
+  /** De snelheid van het bakje op tijd t (uit de zwaai zelf, niet uit twee beelden: dan hangt hij niet af van hoe snel het spel loopt). */
+  function zwaaiSnelheid(sp, t) { const { f, r } = assen(act.yaw), sch = sp.m.plek("DEF-upper_armR", V()), h = 0.004, b = (x) => { const s = zwaaiStand(sch, f, r, x); return middenL.clone().applyQuaternion(s.q).add(s.p); };
+    return b(t + h).sub(b(t - h)).divideScalar(2 * h); }
+  function zwaaiPose(sp, t, menging = 1, van = null) {
+    const m = sp.m, { f, r } = assen(act.yaw);
+    draaiRomp(m, r, langs(ZWAAI.romp, t));
+    const s = zwaaiStand(m.plek("DEF-upper_armR", V()), f, r, t);
+    if (van && menging < 1) { s.p.lerpVectors(van.p, s.p, menging); s.q.slerpQuaternions(van.q, s.q, menging); }
+    zetW(schepM, s.p, s.q); houdW(m, schepM, SCHEP, "voeren", elleboog(r, f));
+  }
+  const schepNu = () => ({ p: schepM.getWorldPosition(V()), q: schepM.getWorldQuaternion(new THREE.Quaternion()) });
+  const meet = (m) => { const a = m.plek("DEF-upper_armR", V()), b = m.plek("DEF-forearmR", V()), c = m.plek("DEF-handR", V()); return { arm: (a.distanceTo(b) + b.distanceTo(c)) * 0.96 + 0.06 * m.object.scale.x / 0.9945, k: m.object.scale.x / 0.9945 }; };
+
+  /** Schep in de bak (of de zak): het bakje gaat schuin naar beneden in het voer, schept, en komt vol en vlak omhoog. */
+  function schepUit(sp, u, plek, top, van) {
+    const { f, r } = assen(act.yaw), b = plek.clone().setY(0).sub(V(sp.g.position.x, 0, sp.g.position.z)).normalize();
+    const pitch = langs([[0, -10], [0.35, -50], [0.7, -40], [1, -5]], u) * D2R, d = b.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(Y, Math.sin(pitch));
+    const op = Y.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(b, -Math.sin(pitch));
+    const pos = plek.clone().setY(top + langs([[0, 0.3], [0.35, 0.0], [0.7, -0.005], [1, 0.25]], u)).addScaledVector(b, langs([[0, 0], [0.35, 0.07], [0.7, -0.06], [1, -0.05]], u));
+    const s = schepStand(pos, d, op, "bak"); const w = glad(u / 0.25); if (van && w < 1) { s.p.lerpVectors(van.p, s.p, w); s.q.slerpQuaternions(van.q, s.q, w); }
+    leun(sp.m, f, langs([[0, 0], [0.35, 18], [0.8, 14], [1, 4]], u)); zetW(schepM, s.p, s.q); houdW(sp.m, schepM, SCHEP, "voeren", elleboog(r, f));
+  }
+
+  /** Een reeks stappen: elke stap { duur, start(sp), stap(u, t, dt, sp), klaar(sp) → true = eerder klaar, eind(sp) }. */
+  function begin(soort, stappen, sp) { const L = sp.loop; act = { soort, stappen, i: 0, t: 0, nieuw: true, yaw: L.yaw, ...meet(sp.m) }; }
+  function stapAct(dt, sp) {
+    const s = act.stappen[act.i]; if (act.nieuw) { act.nieuw = false; s.start?.(sp); }
+    act.t += dt; const u = s.duur ? klem(act.t / s.duur) : 0; s.stap?.(u, act.t, dt, sp);
+    if ((s.duur && act.t >= s.duur) || s.klaar?.(sp)) { s.eind?.(sp); act.i++; act.t = 0; act.nieuw = true; if (act.i >= act.stappen.length) { const a = act; act = null; a.eind?.(sp); } }
+  }
+  /** Naar een plek lopen en daarna een kant op kijken. */
+  const loopNaar = (doel, yaw) => [{ klaar: (sp) => Math.hypot(doel().x - sp.loop.pos.x, doel().z - sp.loop.pos.z) < 0.04,
+    stap(u, t, dt, sp) { const L = sp.loop, d = doel(), dx = d.x - L.pos.x, dz = d.z - L.pos.z, l = Math.hypot(dx, dz), st = Math.min(l, 1.2 * dt); if (l < 1e-4) return;
+      L.pos.x += dx / l * st; L.pos.z += dz / l * st; L.pos.y = W.vloer(L.pos.x, L.pos.z); act.yaw = L.yaw = Math.atan2(dx, dz); houding(sp.m, l > 0.15 ? "lopen" : "staan"); vastHouden(sp); } },
+    draai(yaw)];
+  const draai = (yaw, duur = 0.4) => ({ duur, start() { this.y0 = act.yaw; }, stap(u, t, dt, sp) { const y = yaw(), dy = Math.atan2(Math.sin(y - this.y0), Math.cos(y - this.y0)); act.yaw = sp.loop.yaw = this.y0 + dy * glad(u); houding(sp.m, "staan"); vastHouden(sp); } });
+  /** Tijdens lopen en draaien: wat je vasthebt blijft in je hand (de schep, of de fles tijdens het gieten). */
+  const vastHouden = (sp) => { if (act?.fles) houdH(sp.m, fles, FLES, "vasthouden"); else if (voer.inHand) houdH(sp.m, schepM, SCHEP, "vasthouden"); };
+
+  // ---------- 1. voeren ----------
+  function voeren(sp) {
+    const b = bakInfo(), uitBak = b && bak.vol > 0.05 && Math.hypot(b.c.x - sp.loop.pos.x, b.c.z - sp.loop.pos.z) < 1.3, yaw0 = sp.loop.yaw, st = [];
+    if (uitBak && !voer.vol) st.push(draai(() => Math.atan2(b.c.x - sp.loop.pos.x, b.c.z - sp.loop.pos.z), 0.35),
+      { duur: 1.1, start() { this.van = schepNu(); }, stap(u, t, dt, s) { schepUit(s, u, b.c, b.top, this.van); if (u > 0.7 && !voer.vol) { voer.vol = true; voer.bron = bak.geweekt * (0.55 + 0.45 * bak.gemengd); } } },
+      draai(() => yaw0, 0.35));
+    st.push({ duur: ZWAAI.duur, start() { this.van = schepNu(); this.vorig = null; voer.vol = true; },
+      stap(u, t, dt, s) { zwaaiPose(s, t, glad(t / 0.3), this.van); const p = midden.getWorldPosition(V());
+        if (!this.los && langs(ZWAAI.phi, t) >= ZWAAI.los && t > 0.4) { this.los = true; const tl = t - (langs(ZWAAI.phi, t) - ZWAAI.los) / 400, v = zwaaiSnelheid(s, tl); act.vLos = v.clone();
+          for (let i = 0; i < 24; i++) werp(p.clone().add(V(tussen(-0.03, 0.03), tussen(0, 0.02), tussen(-0.03, 0.03))), v.clone().multiplyScalar(tussen(0.88, 1.08)).add(V(tussen(-0.35, 0.35), tussen(-0.25, 0.25), tussen(-0.35, 0.35))), voer.bron);
+          voer.vol = false; geluid.speel("zwiep", { gain: 0.35, rate: 1.2 }); }
+        this.vorig = p; } });
+    if (!uitBak && !voer.vol) voer.bron = 0;
+    begin("voeren", st, sp);
+  }
+
+  // ---------- 2. de bak vullen: drie scheppen uit de zak ----------
+  function vullen(sp) {
+    const b = bakInfo(), z = zak.getWorldPosition(V()), zakTop = (() => { const p = zak.getObjectByName("pellets"); const bb = new THREE.Box3().setFromObject(p ?? zak); return bb.max.y - 0.005; })();
+    const plek = () => { const q = b.c.clone().lerp(z, 0.5); return q.addScaledVector(V().subVectors(z, b.c).setY(0).normalize().applyAxisAngle(Y, Math.PI / 2), -0.52); };   // tussen bak en zak, een halve meter ervoor
+    const kijk = () => { const p = plek(), q = b.c.clone().lerp(z, 0.5); return Math.atan2(q.x - p.x, q.z - p.z); };
+    const st = [...loopNaar(plek, kijk)];
+    for (let n = 0; n < 3; n++) st.push(
+      { duur: 1.4, start() { this.van = schepNu(); },   // door de knieën (PickUp_Kneeling tot halverwege) en uit de zak scheppen
+        stap(u, t, dt, s) { houding(s.m, "knielPak", langs([[0, 0], [0.35, 0.55], [0.75, 0.55], [1, 0.1]], u)); s.m.mixer.update(0); schepUit(s, u, z, zakTop, this.van); if (u > 0.7) voer.vol = true; } },
+      { duur: 0.9, start() { this.van = schepNu(); },   // over de bak en omkiepen
+        stap(u, t, dt, s) { houding(s.m, "staan"); const { f, r } = assen(act.yaw), bb = b.c.clone().sub(V(s.g.position.x, 0, s.g.position.z)).setY(0).normalize();
+          const pos = b.c.clone().setY(b.rand + 0.12), rol = langs([[0, 0], [0.45, 0], [0.75, 2.4], [1, 0]], u), s_ = schepStand(pos, bb, Y, "bak", rol), w = glad(u / 0.4);
+          s_.p.lerpVectors(this.van.p, s_.p, w); s_.q.slerpQuaternions(this.van.q, s_.q, w); zetW(schepM, s_.p, s_.q); houdW(s.m, schepM, SCHEP, "voeren", elleboog(r, f));
+          if (u > 0.62 && voer.vol) { voer.vol = false; const p = midden.getWorldPosition(V()); for (let i = 0; i < 18; i++) vallers.push({ p: p.clone().add(V(tussen(-0.03, 0.03), 0, tussen(-0.03, 0.03))), v: V(tussen(-0.2, 0.2), tussen(-0.3, 0.1), tussen(-0.2, 0.2)), n }); geluid.speel("pellets-bak", { gain: 0.4 }); } } });
+    st.push({ duur: 0.5, start() { this.van = schepNu(); }, stap(u, t, dt, s) { zwaaiPose(s, 0, glad(u), this.van); } });
+    begin("vullen", st, sp);
+  }
+
+  // ---------- 3. halibut gieten ----------
+  function giet(sp) {
+    const b = bakInfo(), F0 = () => flesRust.parent.localToWorld(flesRust.p.clone());
+    // waar hij staat om de fles te pakken (PickUp_Kneeling: de rechterhand komt ± 48 cm voor en 8 cm rechts van de voeten; hij kijkt naar het water,
+    // de fles staat daar op het dek) en waar hij giet (55 cm voor de bak, met zijn gezicht naar de bak)
+    const pakYaw = () => Math.atan2(LZ.x, LZ.z);
+    const pakPlek = () => { const { f, r } = assen(pakYaw()); return F0().addScaledVector(f, -0.48).addScaledVector(r, -0.08); };
+    const gietYaw = () => { const p = sp.loop.pos; return Math.atan2(b.c.x - p.x, b.c.z - p.z); };
+    const gietPlek = () => { const d = pakPlek().sub(b.c).setY(0); if (d.length() < 0.1) d.copy(LZ); return b.c.clone().addScaledVector(d.normalize(), 0.55).setY(0); };
+    const pak = (op) => ({ duur: 1.93, start() { this.gepakt = !op; },
+      stap(u, t, dt, s) { const m = s.m, T = t; houding(m, "knielPak", T); m.mixer.update(0); m.object.updateMatrixWorld(true);
+        const w = op ? langs([[0.35, 0], [0.8, 1], [1.05, 1], [1.45, 0]], T) : langs([[0.35, 0], [0.8, 1], [1.05, 1], [1.45, 0]], T);
+        if (!op && T >= 0.8 && !this.gelegd) { this.gelegd = true; act.fles = false; flesRust.parent.attach(fles); fles.position.copy(flesRust.p); fles.quaternion.copy(flesRust.q); fles.updateMatrixWorld(true); geluid.speel("fles-neer", { gain: 0.4 }); }
+        if (op && T >= 0.8) act.fles = true;
+        if (act.fles && !op && T > 0.45) { houdH(m, fles, FLES, "vasthouden"); const k = glad((T - 0.45) / 0.33), rp = F0(), rq = flesRust.parent.getWorldQuaternion(new THREE.Quaternion()).multiply(flesRust.q);   // de fles gaat met de hand naar zijn plek op het dek
+          zetW(fles, fles.getWorldPosition(V()).lerp(rp, k), fles.getWorldQuaternion(new THREE.Quaternion()).slerp(rq, k)); houdW(m, fles, FLES, "vasthouden"); return; }
+        if (act.fles) { houdH(m, fles, FLES, "vasthouden"); return; }
+        if (w > 0) { const h0 = m.plek("DEF-handR", V()); houdW(m, fles, FLES, "vasthouden"); if (w < 1) { const { f, r } = assen(act.yaw); m.arm("R", h0.lerp(m.plek("DEF-handR", V()), w), elleboog(r, f)); } } } });
+    const st = [...loopNaar(pakPlek, pakYaw), pak(true), ...loopNaar(gietPlek, gietYaw),
+      { duur: 6.2, start() { this.mond0 = fles.localToWorld(mondL.clone()); this.puls = 0; },
+        stap(u, t, dt, s) { const m = s.m, { f, r } = assen(act.yaw), bk = bakInfo() ?? b;
+          houding(m, "gieten", langs([[0, 0], [0.7, 0.95], [5.6, 2.3], [6.2, 2.85]], t)); m.mixer.update(0); m.object.updateMatrixWorld(true);
+          const kant = langs([[0, 0], [0.8, -138], [5.0, -138], [5.6, -128], [6.2, 0]], t) + (t > 0.8 && t < 5 ? Math.sin(t * 5) * 6 : 0), th = kant * D2R;
+          const schud = t > 5.0 && t < 5.6 ? Math.sin((t - 5) * Math.PI * 6.7) * 0.04 : 0;
+          const doel = bk.c.clone().addScaledVector(f, Math.cos(t * 2) * 0.08 - 0.03).addScaledVector(r, Math.sin(t * 2) * 0.08).setY(bk.rand + 0.17 + schud);
+          const mond = this.mond0.clone().lerp(doel, langs([[0, 0], [0.8, 1], [5.6, 1], [6.2, 0]], t));
+          // de fles om de voorwaartse as gekanteld (pronatie: de bovenkant naar links), de handpalm komt dan boven-links van de fles
+          const a = Y.clone().multiplyScalar(Math.cos(th)).addScaledVector(r, Math.sin(th)), Xl = r.clone().multiplyScalar(-Math.cos(th)).addScaledVector(Y, Math.sin(th));   // x van de fles: −r gedraaid, de handpalm blijft aan de kant van de hand
+          const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xl, a, V().crossVectors(Xl, a)));
+          leun(m, f, langs([[0, 0], [0.8, 12], [5.6, 12], [6.2, 0]], t)); m.object.updateMatrixWorld(true);
+          zetW(fles, mond.clone().sub(mondL.clone().applyQuaternion(q)), q); houdW(m, fles, FLES, "gieten", V(0, -0.3, 0).addScaledVector(r, 1));
+          linksOpRand(m, bk, langs([[0, 0], [0.8, 1], [5.6, 1], [6.2, 0]], t));
+          // de straal: alleen als de fles verder dan 110° gekanteld is; met pulsen (klokken: lucht moet de fles in)
+          const mw = fles.localToWorld(mondL.clone());
+          if (-kant > 110 && t < 5.0) { this.puls += dt; const tempo = 150 * (0.55 + 0.45 * Math.abs(Math.sin(this.puls * Math.PI * 3.5)));
+            for (let k = Math.floor((this.puls - dt) * tempo); k < Math.floor(this.puls * tempo); k++) druppels.push({ p: mw.clone().add(V(tussen(-0.004, 0.004), 0, tussen(-0.004, 0.004))), v: a.clone().multiplyScalar(0.45).add(V(tussen(-0.04, 0.04), 0, tussen(-0.04, 0.04))), bk });
+            if (Math.floor((this.puls - dt) * 3.5) !== Math.floor(this.puls * 3.5)) geluid.speel("klokken", { gain: 0.5, rate: tussen(0.9, 1.1) }); }
+          else if (t > 5.0 && t < 5.6 && Math.random() < dt * 12) druppels.push({ p: mw.clone(), v: a.clone().multiplyScalar(0.2), bk }); } },
+      ...loopNaar(pakPlek, pakYaw), pak(false), draai(gietYaw, 0.6)];
+    begin("giet", st, sp);
+  }
+
+  // ---------- 4. omscheppen ----------
+  function omscheppen(sp) {
+    const b = bakInfo(), plek = () => { const c = b.c, p = sp.loop.pos, d = V(p.x - c.x, 0, p.z - c.z); if (d.length() < 0.1) d.copy(LZ); return c.clone().addScaledVector(d.normalize(), 0.56); };
+    const kijk = () => { const p = sp.loop.pos; return Math.atan2(b.c.x - p.x, b.c.z - p.z); };
+    const SLAG = 1.0, N = 5, RONDJE = 0.9;
+    const st = [...loopNaar(plek, kijk), { duur: N * SLAG + 2 * RONDJE + 0.8, start() { this.van = schepNu(); },
+      stap(u, t, dt, s) { const m = s.m, { f, r } = assen(act.yaw), bk = bakInfo() ?? b, top = bk.top; houding(m, "staan");
+        let pos, pitch, rol = 0; const tt = t - 0.4;
+        if (tt < 0) { pos = bk.c.clone().addScaledVector(f, -0.04).setY(top + 0.25); pitch = -45; }
+        else if (tt < N * SLAG) { const i = Math.floor(tt / SLAG), x = (tt % SLAG) / SLAG, hoek = (i - 2) * 0.35, zij = r.clone().applyAxisAngle(Y, 0), ver = f.clone().applyAxisAngle(Y, hoek);
+          pos = bk.c.clone().addScaledVector(ver, langs([[0, 0.12], [0.35, 0.1], [0.65, -0.07], [1, 0.12]], x)).setY(top + langs([[0, 0.12], [0.3, 0.005], [0.6, 0.0], [0.8, 0.13], [1, 0.12]], x));
+          pitch = langs([[0, -55], [0.3, -60], [0.6, -35], [0.8, -20], [1, -55]], x); rol = langs([[0, 0], [0.62, 0], [0.82, 2.1], [1, 0]], x);
+          if (x > 0.6 && x < 0.62 + dt / SLAG) geluid.speel("pellets-roeren", { gain: 0.4, rate: tussen(0.9, 1.1) }); }
+        else if (tt < N * SLAG + 2 * RONDJE) { const w = (tt - N * SLAG) / RONDJE * Math.PI * 2; pos = bk.c.clone().addScaledVector(f, Math.cos(w) * 0.1).addScaledVector(r, Math.sin(w) * 0.1).setY(top + 0.01); pitch = -60; }
+        else { pos = bk.c.clone().addScaledVector(f, -0.04).setY(top + 0.25); pitch = -30; }
+        bak.gemengd = Math.max(bak.gemengd, klem(tt / (N * SLAG + 2 * RONDJE)));
+        const bb = bk.c.clone().sub(V(s.g.position.x, 0, s.g.position.z)).setY(0).normalize(), p = pitch * D2R, d = bb.clone().multiplyScalar(Math.cos(p)).addScaledVector(Y, Math.sin(p)), op = Y.clone().multiplyScalar(Math.cos(p)).addScaledVector(bb, -Math.sin(p));
+        const s_ = schepStand(pos, d, op, "bak", rol), w = glad(t / 0.4) * (1 - glad((t - (N * SLAG + 2 * RONDJE + 0.4)) / 0.4)); if (t < 0.4) { s_.p.lerpVectors(this.van.p, s_.p, glad(t / 0.4)); s_.q.slerpQuaternions(this.van.q, s_.q, glad(t / 0.4)); }
+        leun(m, f, 16 * w); m.object.updateMatrixWorld(true); zetW(schepM, s_.p, s_.q); houdW(m, schepM, SCHEP, "voeren", elleboog(r, f)); linksOpRand(m, bk, w); } },
+      { duur: 0.5, start() { this.van = schepNu(); }, stap(u, t, dt, s) { zwaaiPose(s, 0, glad(u), this.van); } }];
+    begin("om", st, sp);
+  }
+
+  // ---------- de schep pakken en neerleggen (zoals eerst: bij de zak) ----------
+  function pakSchep() { voer.inHand = true; voer.vol = false; scene.attach(schepM); }
+  function legSchep() { voer.inHand = false; voer.vol = false; schepRust.add(schepM); schepM.position.set(0, 0, 0); schepM.rotation.set(0, 0, 0); }
+
+  return {
+    bak, voer, get bezig() { return act?.soort ?? null; }, get act() { return act; }, bakInfo,
+    /** De knoppen bij de zak en de bak (en voeren met de schep in de hand, waar je ook bent). */
+    acties(pos) {
+      if (act) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };
+      const bijZak = zak.getWorldPosition(V()).distanceTo(pos) < 1.7, b = bakInfo(), bijBak = b && Math.hypot(b.c.x - pos.x, b.c.z - pos.z) < 1.7;
+      const bez = (f) => ({ doe: () => { act = { soort: "wacht", f }; } });
+      if (!voer.inHand) return { A: bijZak ? { tekst: "Schep", doe: pakSchep } : null, B: bijBak && bak.vol > 0.05 && bak.geweekt < 0.99 && fles.parent === flesRust.parent ? { tekst: "Halibut", ...bez(giet) } : null, voeren: false };
+      const A = bijBak && bijZak && bak.vol < 0.99 ? { tekst: "Bak vullen", ...bez(vullen) } : bijBak && bak.geweekt > 0.05 && bak.gemengd < 0.99 ? { tekst: "Omscheppen", ...bez(omscheppen) } : { tekst: "Voeren", ...bez(voeren) };
+      return { A, B: bijZak || bijBak ? { tekst: "Neerleggen", doe: legSchep } : null, voeren: true };
+    },
+    /** dt; speler = { pos, yaw, m, g, loop } (m, g, loop alleen bij vrij rondlopen). */
+    stap(dt, sp) {
+      if (act?.soort === "wacht") { const f = act.f; act = null; if (sp.m && sp.loop) f(sp); }
+      if (act && (!sp.m || !sp.loop)) { act = null; if (fles.parent !== flesRust.parent) { flesRust.parent.attach(fles); fles.position.copy(flesRust.p); fles.quaternion.copy(flesRust.q); } }   // iets anders gaan doen: alles terug
+      if (act) { sp.loop.wankel = Math.max(sp.loop.wankel ?? 0, 0.1); stapAct(dt, sp); if (sp.g) { sp.g.position.copy(sp.loop.pos); sp.g.rotation.set(0, sp.loop.yaw, 0); } }
+      else if (voer.inHand && sp.m) houdH(sp.m, schepM, SCHEP, "vasthouden");
+      else if (voer.inHand && schepM.parent === scene) { /* niet vrij rondlopen: de schep blijft waar hij was */ }
+      // pellets in de schep
+      if (voer.inHand && voer.vol) { schepPel.count = 10; for (let i = 0; i < 10; i++) { const a = i * 2.4, rr = 0.012 + 0.025 * ((i * 7) % 10) / 10; tmp.position.copy(middenL).add(V(Math.cos(a) * rr * 1.6, 0.012 + (i % 3) * 0.006, Math.sin(a) * rr)); tmp.position.applyMatrix4(schepM.matrixWorld); tmp.updateMatrix(); schepPel.setMatrixAt(i, tmp.matrix); } schepPel.instanceMatrix.needsUpdate = true; }
+      else schepPel.count = 0;
+      // pellets die in de bak vallen
+      const b = bakInfo(); let n = 0;
+      for (let i = vallers.length - 1; i >= 0; i--) { const q = vallers[i]; q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); const top = b ? b.top : -9;
+        if (q.p.y <= top + 0.01 || q.p.y < -1) { vallers.splice(i, 1); if (b) { bak.vol = Math.min(1, bak.vol + 1 / 54); bak.gemengd = Math.min(bak.gemengd, bak.vol > 0 ? bak.gemengd : 0); } continue; }
+        tmp.position.copy(q.p); tmp.updateMatrix(); val.setMatrixAt(n++, tmp.matrix); }
+      val.count = n; val.instanceMatrix.needsUpdate = true;
+      // de straal halibut: druppels langs een boog naar beneden, gerekt in hun looprichting; waar ze op de pellets vallen worden die donker
+      n = 0; for (let i = druppels.length - 1; i >= 0; i--) { const q = druppels[i]; q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); const bk = b ?? q.bk;
+        if (q.p.y <= bk.top + 0.004) { druppels.splice(i, 1); if (Math.hypot(q.p.x - bk.c.x, q.p.z - bk.c.z) < BAK.r + 0.05) { bak.geweekt = Math.min(1, bak.geweekt + 1 / 620); bak.gemengd = Math.max(0, bak.gemengd - 1 / 300); } continue; }
+        if (n >= NS) continue; const sn = q.v.length(); tmp.position.copy(q.p); tmp.quaternion.setFromUnitVectors(Y, q.v.clone().normalize()); tmp.scale.set(0.0055, Math.max(0.012, sn * 0.022), 0.0055); tmp.updateMatrix(); straal.setMatrixAt(n++, tmp.matrix); }
+      straal.count = n; straal.instanceMatrix.needsUpdate = true; tmp.quaternion.identity(); tmp.scale.set(1, 1, 1);
+      toonBak();
+    },
+    /** Voor de tests: een handeling meteen beginnen (zonder knop). */
+    doe: { voeren, vullen, giet, omscheppen, pakSchep, legSchep },
+  };
+}

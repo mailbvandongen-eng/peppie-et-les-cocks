@@ -7,3 +7,5 @@ BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}
 for f in alecto-fr300oe alecto-fr300oe-lader alecto-fr300oe-set; do
   GLTF_NM="$2" node tools/portofoon/optimaliseer.mjs "$1/$f.glb" assets/spullen/$f.glb | grep -v prune
 done
+# lichte uitvoering voor de telefoon (R17: de set heeft meer dan 20.000 driehoeken)
+GLTF_NM="$2" node tools/livescope/telefoon.mjs assets/spullen/alecto-fr300oe-set.glb assets/spullen/alecto-fr300oe-set.tel.glb | grep -v prune

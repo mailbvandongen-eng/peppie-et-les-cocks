@@ -4,9 +4,13 @@
 # Bronnen: visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle (één productfoto 600 x 254, "lengte 25 cm, rubberen
 #   handvat, lus aan het einde, tuitvormige schep voor verder gooien") en ultimateangling.com (zelfde tekst; de serie
 #   "Bait Scoops & Handles" heeft handvatten van 15 en 25 cm met universele schroefdraad). De foto blijft buiten de repo.
-# Maten: de 25 cm is hier opgevat als het handvat (hals + steel + greep = 25 cm); uit de foto-verhoudingen (greep ~3,6 x
-#   zo lang als dik, steel ~13 x zo lang als dik) en een greep van 2,6 cm dik komt de steel op 11 cm en de greep op 9,5 cm.
-#   Het schepje zelf ~10 x 6,2 cm, 4 cm diep achteraan; totaal ~35 cm zonder lus.
+# Maten (herzien 1-12, ware grootte; de eigenaar vond de eerste versie met een bakje van 6,5 cm veel te klein):
+#   Alle winkels noemen alleen "lengte 25 cm" (ultimateangling.com en/da/ie, visdeal.nl), zonder maat van het bakje.
+#   Ultimate verkoopt hetzelfde handvat ook los als "Spoon Handle 25 cm" (en 15 cm) met universele schroefdraad: de 25 cm is
+#   dus het handvat (van de schroefring tot de eindkap), niet het geheel. In de productfoto is het bakje dan, langs de as gemeten
+#   en gecorrigeerd voor het perspectief (het bakje ligt dichter bij de camera), ± 17 cm lang en ± 9 cm breed; dat past bij
+#   vergelijkbare scheppen (Trakker Bait Scoop L: 21,8 x 8,1 cm). Bakje 17 x 9 cm, 6 cm diep achteraan, hals 2,5 cm,
+#   handvat 25 cm (greep 10 cm, 2,6 cm dik): totaal 44,5 cm zonder lus, ± 19,5 cm van tuit tot schroefring.
 # Wat op de foto te zien is en hier gebouwd is:
 #   - glanzend zwart schepje in tuitvorm: diep en rond achteraan, de rand loopt in een S-boog af naar een lage, brede tuit
 #     vooraan; dunne rand met een klein omgerold lipje; bolle bodem; geen gaatjes.
@@ -16,8 +20,11 @@
 #   - donkergrijze rubber greep met kraag aan de steelkant, lengtegroeven en een ronde eindkap; plat zwart lusje (koord).
 # Nodes: 'voerschep' (mesh), lege nodes 'greep' (midden van de greep, lokale +x langs de steel) en 'schep-midden'
 #   (midden van de schepholte, ~1 cm boven de binnenbodem).
+#   1-12: de greep (dikte, lengte) en de knoop 'greep' liggen precies waar ze in de eerste versie lagen (zelfde plek en stand in het
+#   bestand), zodat de grepen in assets/grepen.json en tools/greepbank blijven kloppen; daarvoor ligt de schep met dezelfde
+#   kanteling op de grond (de hoogte van de steelas wordt zo gekozen) en is de oorsprong niet meer het midden van de buitenmaat.
 # Assen: spel-assen (x rechts, y omhoog, z naar voren) -> Blender (x, -z, y). Steel naar +x, opening omhoog, ligt op de
-#   grond zoals hij neervalt (bolle bodem en greepeinde raken de grond), midden op x = z = 0.
+#   grond zoals hij neervalt (bolle bodem en greepeinde raken de grond), z = 0 in het midden; x zo dat 'greep' op zijn oude plek blijft.
 import bpy, bmesh, sys, os, math
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
@@ -65,11 +72,11 @@ def raster(V, ni, nj, sluit_j=True, sluit_i=False):
     return f
 
 # ================= het schepje =================
-CX = -0.038                      # bodempunt (diepste punt) van de schep; achterkant op x = 0
-RB, RF, HW = 0.038, 0.064, 0.031 # straal naar achter, naar de tuit, halve breedte
-HB, HF = 0.045, 0.010            # randhoogte achter en bij de tuit
+CX = -0.061                      # bodempunt (diepste punt) van de schep; achterkant op x = 0
+RB, RF, HW = 0.061, 0.109, 0.045 # straal naar achter, naar de tuit, halve breedte
+HB, HF = 0.060, 0.014            # randhoogte achter en bij de tuit
 YB = 0.0                         # onderkant bodem
-T = 0.0022                       # wanddikte
+T = 0.0025                       # wanddikte
 NSE = 2.5                        # superellips-exponent van de doorsnede (steile wand, vlakke bodem)
 NF = 72                          # punten rond
 def r_plan(phi):
@@ -111,7 +118,7 @@ def schep():
 schep()
 
 # logo als dun plaatje net boven de buitenwand (+z-kant, achterste helft zoals op de foto, leest van tuit naar steel)
-LX0, LX1, LY0, LY1 = CX - 0.004, CX + 0.028, 0.0125, 0.0205
+LX0, LX1, LY0, LY1 = CX - 0.006, CX + 0.045, 0.0165, 0.0275
 def logo():
     ph = np.linspace(math.radians(15), math.radians(130), 56); al = np.linspace(0.35, 1.5, 22)
     V, UV = [], []
@@ -129,7 +136,7 @@ def logo():
 logo()
 
 # ================= hals, steel en greep (draaiprofielen langs de x-as) =================
-YA = 0.040                       # hoogte van de steelas (bovenkant hals sluit aan op de rand)
+YA = float(os.environ.get('VS_YA', 0.0438))   # hoogte van de steelas (bovenkant hals sluit aan op de rand); zie de kanteling onderaan
 def draai(prof, m, seg=32, sy=None, groef=None):
     """prof [(x, r)]; sy(x) = verhouding hoogte/breedte; groef(x, th) = factor op r."""
     V = []
@@ -163,20 +170,21 @@ hals = glad([(-0.0035, 0.0125), (0.004, 0.0112), (0.012, 0.0095), (0.020, 0.0084
 draai(hals, PLASTIC, 40, sy=lambda x: 0.70 + 0.30 * min(1, max(0, (x + 0.0035) / 0.026)))
 # goudkleurig ringetje
 draai([(0.0245, 0.0060), (0.0246, 0.0081), (0.0252, 0.0083), (0.0262, 0.0083), (0.0268, 0.0081), (0.0269, 0.0060)], GOUD, 32)
-GR0, GR1 = 0.158, 0.247
+GR1 = 0.0269 + 0.250 - 0.012      # handvat 25 cm: van de schroefring (0,0269) tot het eind van de kap (GR1 + 1,2 cm)
+GR0 = GR1 - 0.089
 # bus met schroefdraad (zwart), overgang naar de dunne steel
 draai(glad([(0.0268, 0.0071), (0.032, 0.0070), (0.039, 0.0068), (0.0415, 0.0060), (0.0435, 0.0056)], 4)
       + [(GR0 + 0.002, 0.0056)], STEEL, 28)
 # greep: kraag aan de steelkant, licht bolle greep met lengtegroeven, ronde eindkap
 kraag = [(GR0, 0.0057), (GR0 + 0.0006, 0.0120), (GR0 + 0.0025, 0.0152), (GR0 + 0.0060, 0.0156), (GR0 + 0.0085, 0.0140),
          (GR0 + 0.0110, 0.0118), (GR0 + 0.016, 0.0117)]
-lijf = [(0.182, 0.0124), (0.204, 0.0132), (0.225, 0.0130), (0.239, 0.0124), (GR1 - 0.002, 0.0118)]
+lijf = [(GR0 + 0.024, 0.0124), (GR0 + 0.046, 0.0132), (GR0 + 0.067, 0.0130), (GR0 + 0.081, 0.0124), (GR1 - 0.002, 0.0118)]
 eind = [(GR1 + 0.0015 + 0.0105 * math.sin(math.radians(a)), 0.0118 * math.cos(math.radians(a))) for a in range(15, 91, 15)]
 gprof = glad(kraag + lijf, 4) + eind
 def groef(x, th):
     w = min(1, max(0, (x - (GR0 + 0.018)) / 0.006)) * min(1, max(0, ((GR1 - 0.004) - x) / 0.006))
     return 1 - 0.055 * w * (0.5 + 0.5 * math.cos(14 * th)) ** 6
-draai(gprof, RUBBER, 112, groef=groef)
+draai(gprof, RUBBER, 70, groef=groef)   # 70 rond (5 per groef): de schep blijft onder 20.000 driehoeken (R17)
 XEIND = GR1 + 0.0015 + 0.0105
 
 # ================= rustand: kantelen tot bodem en greepeinde op de grond liggen =================
@@ -192,7 +200,10 @@ for _ in range(60):
     else: hi = th
 TH = 0.5 * (lo + hi); R = rot(TH)
 q = alle @ R.T
-dx = -0.5 * (q[:, 0].min() + q[:, 0].max()); dy = -q[:, 1].min()
+# de greep blijft waar hij in de eerste versie lag: kanteling 5,74 graden en 'greep' op x = 0,1279 (zie de kop)
+TH_OUD, GX_OUD = math.asin(0.100), 0.1279
+print('KANTELING_AFWIJKING %.3f graden' % math.degrees(TH - TH_OUD))
+dy = -q[:, 1].min(); dx = GX_OUD - (np.array([GR0 + 0.047, YA, 0.0]) @ R.T)[0]
 def zet(v): return np.asarray(v, float) @ R.T + np.array([dx, dy, 0.0])
 print('kanteling %.2f graden' % math.degrees(TH))
 
@@ -252,9 +263,9 @@ def leeg(naam, p, q=None):
     e = bpy.data.objects.new(naam, None); e.empty_display_size = 0.02; e.location = P(*p)
     if q is not None: e.rotation_mode = 'QUATERNION'; e.rotation_quaternion = q
     sc.collection.objects.link(e)
-gp = zet([0.205, YA, 0.0])
+gp = zet([GR0 + 0.047, YA, 0.0])
 leeg('greep', gp, Quaternion((0, -1, 0), -TH))    # kanteling -TH om spel-z (= Blender -y): lokale +x langs de steel
-sm = zet([CX - 0.006, YB + T + 0.010, 0.0])
+sm = zet([CX - 0.010, YB + T + 0.010, 0.0])
 leeg('schep-midden', sm)
 print('greep', gp.round(4), 'schep-midden', sm.round(4))
 bb = np.array([list(o.matrix_world @ vv.co) for vv in me.vertices])

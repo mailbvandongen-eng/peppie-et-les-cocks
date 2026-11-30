@@ -7,11 +7,11 @@ import * as THREE from "three";
 import * as B from "./handelingen.js";
 import { MOLEN_Z } from "./handelingen.js";
 import { maakMeervalhengel } from "../../src/meervalhengel.js";
-import { laadVisspullen } from "../../src/hengel.js";
+import { laadVisspullen, spiegelOpdruk } from "../../src/hengel.js";
 import { GLTFLoader } from "../../lib/three-addons.js";
 import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
 
-// src/hengel.js laadt "assets/vis/…" vanaf de hoofdmap van het spel; de greepbank staat in tools/, dus daar "../assets/…".
+// src/hengel.js laadt "assets/hengels/…", "assets/drank/…" vanaf de hoofdmap van het spel; de greepbank staat in tools/, dus daar "../assets/…".
 // (zonder src te veranderen: de loader van three krijgt een adresvertaling)
 let spul = null, vertaald = false, boten = null;
 const spelPaden = () => { if (vertaald) return; vertaald = true; const oud = THREE.DefaultLoadingManager.urlModifier; THREE.DefaultLoadingManager.setURLModifier((u) => { u = oud ? oud(u) : u; return /^assets\//.test(u) ? "../" + u : u; }); };
@@ -53,7 +53,7 @@ function molenMaten(Q, delen = null) {
 }
 /** Zet de goede molen op hengel g (de groep van src/hengel.js) en haal die van het spel eraf. Geeft de maten (zie molenMaten). */
 async function zetMolen(g, links) {
-  const bron = (await laadMolen()).clone(true); bron.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  const bron = (await laadMolen()).clone(true); if (links) spiegelOpdruk(bron);   /* Wim: de opdruk niet in spiegelschrift (1-12) */ bron.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   // de molen van het spel: eerst opmeten (klopt hij?), dan eraf
   g.updateMatrixWorld(true); const gi = g.matrixWorld.clone().invert(), spel = g.children.filter((o) => !o.isMesh && o.getObjectByProperty("isMesh", true)), SP = spel.flatMap((o) => puntenVan(o, gi));
   for (const o of spel) o.removeFromParent();
@@ -75,9 +75,12 @@ async function zetMolen(g, links) {
 
 export const VOORWERPEN = [
   { pad: "spullen/voerschep.glb", naam: "Voerschep", handelingen: { vasthouden: B.inHand(), voeren: B.voeren() } },
+  // (1-12, S17) de halibutfles: greep uit aas-grepen.js; het gieten zelf (ondersteboven boven de zwarte bak) doet het spel (src/spullen.js)
+  { pad: "aas/halibut-dynamite-open.glb", naam: "Marine Halibut 300 ml (open)", uitleg: "5,2 × 17,8 cm, dop los ernaast: cilindergreep om het lijf. src/spullen.js: pakken van het dek, gieten boven de grote zwarte bak, terugzetten",
+    handelingen: { vasthouden: B.drankVast() } },
   { pad: "spullen/alecto-fr300oe.glb", naam: "Portofoon Alecto FR300OE", uitleg: "20,5 cm met antenne, lijf 6 × 3,8 cm, één hand. Vasthouden: display naar je toe. Praten: de handpalm tegen de rug, de vingers op de spreektoets, rechtop schuin vóór de mond, de elleboog omlaag. Aan de riem: zonder hand, met de clip aan de broekband op de rechterheup (knoop riemclip). In de lader: op de zitplaats (knoop zit-links) van spullen/alecto-fr300oe-lader.glb. Nog niet in src/",
     handelingen: { vasthouden: B.portofoonVast(), praten: B.portofoonPraten(), "aan de riem": B.portofoonRiem(), "in de lader": B.portofoonLader() } },
-  { pad: "vis/hengel.glb", naam: "Hengel met molen (3,30 m)", uitleg: "src/hengel.js (maakHengel): werphengel van 3,30 m; de molen (hengels/penn-spinfisher.glb, Penn Spinfisher VII 6500) hangt in de reelhouder onder de hengel, de spoel naar de top, de slinger links; Wim linkshandig (alles gespiegeld, slinger rechts)",
+  { pad: "hengels/hengel.glb", naam: "Hengel met molen (3,30 m)", uitleg: "src/hengel.js (maakHengel): werphengel van 3,30 m; de molen (hengels/penn-spinfisher.glb, Penn Spinfisher VII 6500) hangt in de reelhouder onder de hengel, de spoel naar de top, de slinger links; Wim linkshandig (alles gespiegeld, slinger rechts)",
     maak: async (scene, naam) => {
       const h = (await visspullen(scene)).maakHengel(undefined, { links: naam === "wim" }); h.g.visible = true;   // het spel spiegelt de molen zelf (maakHengel, optie links)
       const m = await zetMolen(h.g, naam === "wim");
@@ -89,7 +92,9 @@ export const VOORWERPEN = [
       return { item: h.g, extra: { hengel: h, molen: m, melding: m.melding } };
     },
     spiegel: (naam) => naam === "wim",
-    handelingen: { vasthouden: B.hengelLopen(), wachten: B.hengelWachten(), inwerpen: B.hengelWerpen(), drillen: B.hengelDrillen() } },
+    // vasthouden = staan aan de kant; lopen/rennen/sprinten/zitten/wachten/drillen = de houdingen van het spel (src/hengel.js HOUDING, drilHouding; 1-12);
+    // inwerpen = de wensen van src/hengel.js WORP, hier met zoekStand vrij van het lijf gezocht (het spel neemt de wensen zoals ze zijn)
+    handelingen: { vasthouden: B.hengelHouding("naar"), lopen: B.hengelGaan("lopen"), rennen: B.hengelGaan("rennen"), sprinten: B.hengelGaan("sprinten"), zitten: B.hengelZitten(), wachten: B.hengelHouding("wachten"), inwerpen: B.hengelWerpen(), drillen: B.hengelDrilSpel() } },
   { pad: "proc/meervalhengel", naam: "Meervalhengel (1,80 m)", uitleg: "src/meervalhengel.js; Wim draait links (gespiegeld)",
     // de hengel bouwt het spel zelf; Wim heeft de linkshandige (draaiknop links) en houdt hem gespiegeld vast
     maak: (scene, naam) => { const h = maakMeervalhengel(scene, { links: naam === "wim", blank: "groen" }); h.g.visible = true; return { item: h.g, extra: { hengel: h } }; },
@@ -115,19 +120,12 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: B.voorHeup(), drinken: B.slokOpening(false, 1.45), proosten: B.slokOpening(true, 1.45), "voor je borst": B.voorBorst() } },
   { pad: "drank/kronenbourg-panier.glb", naam: "Kronenbourg panier 6 × 33 cl", uitleg: "kartonnen draagmand 19 × 27 × 12 cm, vol ± 3,3 kg: één hand, drie vingers door het greepgat (6,8 × 2,8 cm: vier passen er niet door) en om de strook gekruld (knoop \"greep\", automatisch: draaggat), de arm langs het lijf. Nog niet in src/",
     handelingen: { "aan de hand": B.aanHengsel() } },
-  // het bierblikje en het krat uit vis/: het spel schaalt die zelf (spul.vorm in src/hengel.js, zie src/main.js)
-  { pad: "vis/blik.glb", naam: "Bierblikje (vis/)", uitleg: "het spel maakt hem met spul.vorm(\"blik\", 0.066) × 1,9 (src/main.js r.208/504); dat geeft een blik van 9,6 × 18,9 cm. De greepbank toont hem op de maat van een echt blik van 33 cl (lijf 6,6 cm dik)",
-    maak: async (scene) => {
-      // zoals het spel: vorm("blik", 0.066) × 1,9. vorm() (recht() in src/hengel.js) schaalt op de grondmaat van een scheef gedraaide
-      // omhullende doos, niet op het blik zelf: nameten wat er uitkomt, en op de maat van een echt blik zetten (regel R1)
-      const b = (await visspullen(scene)).vorm("blik", 0.066); b.scale.setScalar(1.9); scene.add(b); b.updateMatrixWorld(true);
-      const P = puntenVan(b), box = new THREE.Box3().setFromPoints(P), dik = box.max.x - box.min.x, hoog = box.max.y - box.min.y, ECHT = 0.066;
-      b.scale.multiplyScalar(ECHT / dik); b.updateMatrixWorld(true);
-      const melding = Math.abs(dik - ECHT) > 0.005 ? `in het spel (src/main.js r.208 en r.504: spul.vorm("blik", 0.066) × 1,9) is dit blikje ${(dik * 100).toFixed(1)} cm dik en ${(hoog * 100).toFixed(1)} cm hoog; een echt blik van 33 cl is 6,6 × 11,5 cm. De greepbank toont de echte maat (schaal ${(1.9 * ECHT / dik).toFixed(2)} in plaats van 1,9).` : "";
-      return { item: b, extra: { melding } }; },
+  // het bierblikje en het krat (sinds 1-12 in drank/, op ware grootte in het bestand: het spel schaalt ze niet meer, spul.vorm in src/hengel.js)
+  { pad: "drank/blik.glb", naam: "Bierblikje", uitleg: "het spel maakt hem met spul.vorm(\"blik\") (src/hengel.js, src/main.js), zoals hij in het bestand staat (ware grootte, R1)",
+    maak: async (scene) => { const b = (await visspullen(scene)).vorm("blik"); scene.add(b); return { item: b, extra: {} }; },
     handelingen: { vasthouden: B.drankVast(), drinken: B.slok(false), proosten: B.slok(true), neerzetten: B.neerzetten({ rond: true }) } },
-  { pad: "vis/krat.glb", naam: "Bierkrat (vis/)", uitleg: "spul.vorm(\"krat\", 0.4) zoals in src/main.js r.206: 31 × 28 × 40 cm (gemeten; een echt pijpjeskrat is 30 × 28 × 40 cm); twee handen in de handgaten (12,8 × 4,8 cm) van de korte kanten; leeg: omgekeerd om op te zitten",
-    maak: async (scene) => { const k = (await visspullen(scene)).vorm("krat", 0.4); scene.add(k); return { item: k, extra: {} }; },
+  { pad: "drank/krat.glb", naam: "Bierkrat", uitleg: "spul.vorm(\"krat\") zoals in src/main.js (ware grootte in het bestand); twee handen in de handgaten van de korte kanten; leeg: omgekeerd om op te zitten",
+    maak: async (scene) => { const k = (await visspullen(scene)).vorm("krat"); scene.add(k); return { item: k, extra: {} }; },
     handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee(), "erop-zitten": B.eropZitten({ omgekeerd: true }) } },
 ];
 /** Handelingen voor elk ander voorwerp (uit de catalogus). */

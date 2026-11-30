@@ -17,4 +17,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         sys.stderr.flush()
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8080), H).serve_forever()
+class S(http.server.ThreadingHTTPServer):
+    request_queue_size = 256   # het spel vraagt honderden bestanden tegelijk; met de standaard (5) weigerde hij verbindingen als meerdere browsers laadden
+    daemon_threads = True
+
+
+S(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8080), H).serve_forever()

@@ -16,6 +16,19 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
   wereld.broadphase = new CANNON.SAPBroadphase(wereld); wereld.allowSleep = true;
   wereld.defaultContactMaterial.friction = 0.45; wereld.defaultContactMaterial.restitution = 0.08;
   const dingen = [];
+  /** Zet een los meubel bij het begin echt op de vloer (W.vloer: steiger, tegels, gras). Het lichaam slaapt tot je het aanraakt, dus waar het hier staat,
+   *  blijft het staan. Op het gras (de wal) kantelt het mee met de helling, op steiger en tegels staat het recht; dan zo hoog dat geen poot erdoor zakt.
+   *  Eerst stond elk meubel op de grashoogte van zijn midden: door de tegels, en op de wal met de poten aan de hoge kant in het gras. (lokaal 1-12) */
+  function zetOpVloer(g, lok, maat, pos, q) {
+    const yaw = new THREE.Euler().setFromQuaternion(g.quaternion, "YXZ").y, qy = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yaw), c = Math.cos(yaw), s = Math.sin(yaw), hx = maat.x / 2, hz = maat.z / 2;
+    const punt = (a, b) => { const lx = lok.x + a * hx, lz = lok.z + b * hz; return [pos.x + lx * c + lz * s, pos.z - lx * s + lz * c]; };
+    const h = {}; let gras = true; for (const a of [-1, 0, 1]) for (const b_ of [-1, 0, 1]) { const [x, z] = punt(a, b_); h[a + "," + b_] = W.vloer(x, z); if (W.opSteiger(x, z) != null || dom.opVlak?.(x, z) != null || W.inWater(x, z)) gras = false; }
+    let tilt = new THREE.Quaternion();
+    if (gras) { const kant = (k, as) => [-1, 0, 1].reduce((t, j) => t + (as === "x" ? h[k + "," + j] : h[j + "," + k]), 0) / 3, klem = (v) => Math.max(-0.6, Math.min(0.6, v));
+      const sx = (kant(1, "x") - kant(-1, "x")) / (2 * hx), sz = (kant(1, "z") - kant(-1, "z")) / (2 * hz); tilt.setFromEuler(new THREE.Euler(klem(-Math.atan(sz)), 0, klem(Math.atan(sx)), "XYZ")); }
+    g.quaternion.copy(qy).multiply(tilt);
+    let y = -Infinity; for (const a of [-1, 0, 1]) for (const b_ of [-1, 0, 1]) { const v = V(lok.x + a * hx, lok.y - maat.y / 2, lok.z + b_ * hz).applyQuaternion(g.quaternion); y = Math.max(y, W.vloer(pos.x + v.x, pos.z + v.z) - v.y); }
+    pos.y = y; g.position.copy(pos); q.copy(g.quaternion); g.updateMatrixWorld(true); }
   // de losse spullen: uit hun groep in de wereld zetten, met een doos om hun vorm
   const b = new THREE.Box3(), maat = V(), mid = V(), q = new THREE.Quaternion();
   for (const m of meubels) {
@@ -27,20 +40,28 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     scene.attach(g); const qOud = g.quaternion.clone(); g.quaternion.identity(); g.updateMatrixWorld(true); b.setFromObject(model); b.getSize(maat); b.getCenter(mid); g.quaternion.copy(qOud); g.updateMatrixWorld(true);
     const half = new CANNON.Vec3(Math.max(0.05, maat.x / 2), Math.max(0.05, maat.y / 2), Math.max(0.05, maat.z / 2));
     const lok = mid.clone().sub(g.position);   // het midden van de doos t.o.v. de oorsprong van het meubel (onderkant)
+    zetOpVloer(g, lok, maat, pos, q);
     const body = new CANNON.Body({ mass: GEWICHT[m.soort] ?? 3, shape: new CANNON.Box(half), linearDamping: 0.15, angularDamping: 0.3, allowSleep: true, sleepSpeedLimit: 0.15, sleepTimeLimit: 0.6 });
     body.shapeOffsets[0].set(lok.x, lok.y, lok.z);
-    body.position.set(pos.x, pos.y + 0.01, pos.z); body.quaternion.set(q.x, q.y, q.z, q.w);
+    body.position.set(pos.x, pos.y + 0.002, pos.z); body.quaternion.set(q.x, q.y, q.z, q.w);
     wereld.addBody(body); body.sleep();
-    dingen.push({ g, soort: m.soort, body, half, drijft: DRIJFT.has(m.soort), nat: false });
+    dingen.push({ g, soort: m.soort, body, half, lok, drijft: DRIJFT.has(m.soort), nat: false });   // lok: het midden van de doos t.o.v. de oorsprong (lokaal 1-12)
   }
   // de vaste ondergrond: de dekken van de steigers (planken als dozen) en het terrein rond de spullen (hoogteveld)
   for (const s of dom.steigers) for (const stuk of s.stukken) { const dek = stuk.children[0], p = dek.geometry.parameters; dek.updateMatrixWorld(true);
     const body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(p.width / 2, p.height / 2, p.depth / 2)) }); const wp = dek.getWorldPosition(V()), wq = dek.getWorldQuaternion(new THREE.Quaternion());
     body.position.set(wp.x, wp.y, wp.z); body.quaternion.set(wq.x, wq.y, wq.z, wq.w); wereld.addBody(body); }
+  // de tegelrand en het terras van het zwembad, het stenen terras en de treden van de trap (dom.vlakken): vaste dozen met de bovenkant op hun hoogte, in de
+  // assen van het domein. Eerst kende de natuurkunde alleen het gras, en zakte wat je daar neerzette of wat erop viel 6-11 cm door de tegels. (lokaal 1-12)
+  const qDom = dom.groep.getWorldQuaternion(new THREE.Quaternion());
+  for (const [x0, z0, x1, z1, top] of dom.vlakken ?? []) { const c = dom.wereld((x0 + x1) / 2, top - 0.3, (z0 + z1) / 2), body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3((x1 - x0) / 2, 0.3, (z1 - z0) / 2)) });
+    body.position.set(c.x, c.y, c.z); body.quaternion.set(qDom.x, qDom.y, qDom.z, qDom.w); wereld.addBody(body); }
   if (dingen.length) {
-    const xs = dingen.map((d) => d.body.position.x), zs = dingen.map((d) => d.body.position.z), R = 14, S = 0.75;
+    // het gras als hoogteveld, fijn genoeg (30 cm) om de wal te volgen; onder de vlakken en steigers ligt het een eind onder hun bovenkant, zodat daar de dozen gelden
+    const xs = dingen.map((d) => d.body.position.x), zs = dingen.map((d) => d.body.position.z), R = 14, S = 0.3;
     const x0 = Math.min(...xs) - R, x1 = Math.max(...xs) + R, z0 = Math.min(...zs) - R, z1 = Math.max(...zs) + R, nx = Math.ceil((x1 - x0) / S) + 1, nz = Math.ceil((z1 - z0) / S) + 1;
-    const data = []; for (let i = 0; i < nx; i++) { const rij = []; for (let j = 0; j < nz; j++) rij.push(Math.max(-4, W.hoogte(x0 + i * S, z1 - j * S))); data.push(rij); }
+    const gras = (x, z) => { const h = Math.max(-4, W.hoogte(x, z)), op = W.opSteiger(x, z) ?? dom.opVlak?.(x, z); return op == null ? h : Math.min(h, op - 0.12); };
+    const data = []; for (let i = 0; i < nx; i++) { const rij = []; for (let j = 0; j < nz; j++) rij.push(gras(x0 + i * S, z1 - j * S)); data.push(rij); }
     const veld = new CANNON.Body({ mass: 0, shape: new CANNON.Heightfield(data, { elementSize: S }) });
     veld.quaternion.setFromEuler(-Math.PI / 2, 0, 0); veld.position.set(x0, 0, z1); wereld.addBody(veld);
   }
@@ -59,11 +80,14 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** Het dichtstbijzijnde losse ding binnen bereik (vóór je). */
     dichtste(p, yaw, r = 1.3) { let best = null, bd = r; const fx = Math.sin(yaw), fz = Math.cos(yaw);
       for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); const maatL = l - ((dx * fx + dz * fz) / (l || 1)) * 0.3; if (maatL < bd && Math.abs(d.body.position.y - p.y) < 1.4) { bd = maatL; best = d; } } return best; },
-    pak(d) { vast = d; d.body.type = CANNON.Body.KINEMATIC; d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.collisionResponse = false; },
+    pak(d) { vast = d; f.voor = null; d.body.type = CANNON.Body.KINEMATIC; d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.collisionResponse = false; },
     /** Waar hangt wat je draagt: laag voor je, dicht tegen je lijf (een vol krat hangt op heuphoogte). haal (0..1) = uithalen voor een worp met twee
      *  handen: het ding komt omhoog naar je borst en iets naar je toe. Ook gebruikt door de armen, zodat de handen nooit een beeld achterlopen. (lokaal 30-11) */
     haal: 0,
-    draagPlek(p, yaw) { if (!vast) return null; const h = f.haal, af = 0.2 + vast.half.z - 0.05 * h; return V(p.x + Math.sin(yaw) * af, p.y + Math.max(0.62, 1.0 - vast.half.y * 2) + 0.3 * h, p.z + Math.cos(yaw) * af); },
+    /** voor = hoe ver het lijf op die hoogte naar voren steekt (gemeten door wie draagt, main.js stapVrij); de dichte kant van het ding komt daar. (lokaal 1-12) */
+    voor: null,
+    draagPlek(p, yaw, midden = false) { if (!vast) return null; const h = f.haal, af = (f.voor ?? 0.2 - 0.05 * h) + vast.half.z, s = Math.sin(yaw), c = Math.cos(yaw), l = midden ? { x: 0, z: 0 } : vast.lok ?? { x: 0, z: 0 };   /* het midden van de doos op af vóór je, de oorsprong van het ding daar vandaan (lokaal 1-12) */
+      return V(p.x + s * af - (c * l.x + s * l.z), p.y + Math.max(0.62, 1.0 - vast.half.y * 2) + 0.3 * h, p.z + c * af - (-s * l.x + c * l.z)); },
     /** Neerzetten (zacht, vóór je) of gooien (met vaart). */
     laatLos(gooi, yaw) { const d = vast; if (!d) return; vast = null; d.body.type = CANNON.Body.DYNAMIC; d.body.collisionResponse = true; d.body.wakeUp();
       const fx = Math.sin(yaw), fz = Math.cos(yaw);

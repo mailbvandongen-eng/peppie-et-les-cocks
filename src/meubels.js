@@ -15,7 +15,7 @@ export async function plaatsMeubels(meubels) {
   for (const { g, soort, kleur } of meubels) {
     const bron = model[soort]; if (!bron) continue;
     const m = bron.clone(true);
-    m.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true;
+    m.traverse((o) => { if (!o.isMesh) return; if (o.material?.name === "onzichtbaar") { o.visible = false; return; }   /* botsvorm onzichtbaar (R5; kuipfauteuil, lokaal 1-12) */ o.castShadow = true; o.receiveShadow = true;
       if (kleur && KLEURBAAR.has(soort)) { const k = soort + kleur; o.material = (kleuren[k + o.material.uuid] ??= (() => { const c = o.material.clone(); c.color.set(kleur); return c; })()); } });
     for (const c of g.children) c.visible = false;   // de reserve uit
     g.add(m);

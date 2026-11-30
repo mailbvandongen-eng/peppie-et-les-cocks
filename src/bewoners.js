@@ -9,16 +9,16 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
 const qA = new THREE.Quaternion(), X = V(1, 0, 0);
 
-export function maakBewoners({ jan, nicole, teckels, grond, mag, plek }) {
+export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = () => true }) {   // vlak(p): staat iemand daar met beide voeten op één hoogte? (lokaal 1-12)
   for (const w of [jan, nicole]) { const p = plek(); w.g.position.set(p.x, grond(p.x, p.z), p.z); w.g.visible = true; w.m.zet("staan"); }
   const bot = (w, n) => { let b = null; w.m.object.traverse((o) => { if (!b && o.isBone && o.name === n) b = o; }); return b; };
   const J = { w: jan, doel: plek(), rust: 0, houding: "rug", t: 0, ruggen: ["DEF-spine001", "DEF-spine002", "DEF-spine003"].map((n) => bot(jan, n)), voor: 0 };
   const N = { w: nicole, doel: null, drol: null, hurk: 0, t: 0 };
   const voorV = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), rechtsV = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
   function loopNaar(w, doel, snel, dt) {
-    const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.3) return true;
-    const nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt; if (mag(nx, nz)) { p.x = nx; p.z = nz; } else return true;
-    let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z); return false;
+    const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.3) { p.y = grond(p.x, p.z); return true; }   /* stilstaan: de voeten ook opzij (lokaal 1-12) */
+    const nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt; if (mag(nx, nz)) { p.x = nx; p.z = nz; } else { p.y = grond(p.x, p.z); return true; }
+    let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z, w.g.rotation.y); /* met de looprichting: de voeten voor en achter (lokaal 1-12) */ return false;
   }
   return {
     /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */
@@ -48,7 +48,7 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek }) {
           J.zwaai = Math.max(0, (J.zwaai ?? 0) - dt); if (J.zwaai <= 0 && Math.random() < dt / 9) J.zwaai = 1.6;
           if (J.zwaai > 0) draai("DEF-upper_armR", Z, -Math.sin((J.zwaai / 1.6) * Math.PI) * 1.1);   // een arm hoog opzij
           const heup = bot(w, "DEF-hips"); if (heup) heup.position.y -= Math.max(0, golf) * 0.014 / (w.m.object.scale.y || 1);
-          if (loopNaar(w, J.doel, 0.5 * (fase < 0.5 ? 0.65 : 1.25), dt)) { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
+          if (loopNaar(w, J.doel, 0.5 * (fase < 0.5 ? 0.65 : 1.25), dt)) if (!vlak(w.g.position)) J.doel = plek(); else { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
         } }
       // ---------- Nicole ----------
       { const w = N.w; N.t += dt;
@@ -56,7 +56,7 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek }) {
         if (!N.drol && teckels.drollen.length) { let best = null, bd = Infinity; for (const d of teckels.drollen) { const l = d.position.distanceTo(w.g.position); if (l < bd) { bd = l; best = d; } } N.drol = best; }
         if (N.hurk > 0) { N.hurk -= dt; w.m.zet("hurken"); w.m.mixer.update(dt); if (N.hurk <= 0) { if (N.drol) teckels.ruimOp(N.drol); N.drol = null; N.wacht = tussen(1, 3); } }
         else if (N.drol) { w.m.zet("lopen"); w.m.mixer.update(dt); if (loopNaar(w, N.drol.position.clone().addScaledVector(voorV(w), -0.35), 1.1, dt)) N.hurk = 2.2; }
-        else { N.wacht = (N.wacht ?? 0) - dt; if (N.wacht > 0) { w.m.zet("staan"); w.m.mixer.update(dt); } else { N.doel ??= plek(); w.m.zet("lopen"); w.m.mixer.update(dt); if (loopNaar(w, N.doel, 0.9, dt)) { N.doel = null; N.wacht = tussen(4, 12); } } } }
+        else { N.wacht = (N.wacht ?? 0) - dt; if (N.wacht > 0) { w.m.zet("staan"); w.m.mixer.update(dt); } else { N.doel ??= plek(); w.m.zet("lopen"); w.m.mixer.update(dt); if (loopNaar(w, N.doel, 0.9, dt)) { N.doel = vlak(w.g.position) ? null : plek(); N.wacht = N.doel ? 0 : tussen(4, 12); }   /* stilstaan alleen waar beide voeten op één hoogte staan (lokaal 1-12) */ } } }
     },
   };
 }

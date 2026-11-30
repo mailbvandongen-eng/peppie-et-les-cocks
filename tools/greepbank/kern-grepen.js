@@ -4,7 +4,7 @@
 // referentiehand (Paul). Draaien: node tools/greepbank/test.cjs --maak kern   (schrijft assets/grepen.json en toetst daarna).
 // Nieuwe voorwerpen met een eigen greep: een recept erbij in RECEPTEN; de rest gaat met "Automatisch" in de greepbank.
 import * as THREE from "three";
-import { legPalm, ontlast, sluitVingers, zetInHand, tijdelijk, botsVorm, rond, diep, palmStand, knijpStand, knijpPalm } from "./auto.js";
+import { legPalm, ontlast, sluitVingers, zetInHand, tijdelijk, botsVorm, rond, diep, palmStand, knijpStand, knijpPalm, afstand } from "./auto.js";
 import { VINGERS, vingerPunten, handSchaal, zetVingers, palmWereld } from "./grepen.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -20,6 +20,42 @@ export function omAs(hand, { c, wijs, uit, r, schuin = 0, dy = 0 }) {
   const x = R ? w.clone().multiplyScalar(co).addScaledVector(b, -si) : w.clone().multiplyScalar(-co).addScaledVector(b, si), y = w.clone().multiplyScalar(si).addScaledVector(b, co);
   const pos = V(...c).addScaledVector(n, r + 0.0005).addScaledVector(y, -dy);
   return { pos: pos.toArray().map(rond), quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)).toArray().map(rond) };
+}
+/**
+ * De vingers om de reelhouder van een hengel (1-12; Paul: "hij heeft de hengel niet goed beet", de vingers lagen gestrekt over de hengel).
+ * sluitVingers sluit elke vinger tot hij iets raakt; onder de reelhouder hangt de molen (voet, steel, huis), dus een vinger die tegen de
+ * steel of het huis stuit, bleef gestrekt 5 cm onder de hengel hangen. Hier per vinger (wijs → pink) het rooster van buigingen
+ * (eerste kootje, middelste kootje; het topje buigt mee als het middelste) en spreidingen: de stand waarin hij nergens in het voorwerp
+ * steekt (≤ 0,8 mm), niet door een vinger die al ligt, en zijn kootjes het dichtst tegen de hengel, de molenvoet of de steel liggen
+ * (niet tegen het huis of de spoel: daar hoort hij niet omheen). Daarna de duim: bovenop of opzij langs de hengel, niet eronderdoor.
+ * Geeft de vingers (allemaal modus "vast": sluitVingers laat ze zo).
+ */
+export function vingersOmHengel(H, item, greep, { stap = 0.05, spreid = [-0.6, -0.3, 0, 0.3, 0.6, 0.9, 1.2] } = {}) {
+  const vorm = botsVorm(item), inMolen = (v, namen) => { for (let x = v.o; x && x !== item; x = x.parent) if (namen.includes(x.name)) return true; return false; };
+  const klem = vorm.filter((v) => !inMolen(v, ["molen"]) || inMolen(v, ["voet", "steel"])), gat = (q) => { const a = afstand(klem, q.p); return a.binnen ? 0 : Math.max(0, a.d - q.r); };
+  return tijdelijk(H, item, () => {
+    zetInHand(H, item, greep); const k = greep.hand, inv = item.matrixWorld.clone().invert(), vg = {}, liggen = [];
+    vg.duim = { tegen: 0, spreid: 0.3, g: [0, 0, 0], krom: 0, modus: "vast" }; zetVingers(H, k, vg, "duim");
+    const prijs = (f, metGat) => { let pen = 0, g = 0, bots = 0; for (const q of vingerPunten(H, k, f)) { pen += Math.max(0, diep(vorm, q) - 0.0008); if (metGat) g += (q.j >= 1 ? 1 : 0.3) * gat(q); for (const o of liggen) bots += Math.max(0, q.r + o.r - 0.001 - q.p.distanceTo(o.p)); } return { pen, g, bots }; };
+    for (const f of ["wijs", "middel", "ring", "pink"]) {
+      let best = null;
+      for (const sp of spreid) for (let a = 0; a <= 1.0001; a += stap) for (let b = 0; b <= 1.0001; b += stap) {
+        vg[f] = { g: [a, b, Math.min(1, b)], spreid: sp, modus: "vast" }; zetVingers(H, k, vg, f);
+        const p = prijs(f, true), c = p.g + 1000 * (p.pen + p.bots) + 0.002 * Math.abs(sp - 0.3);
+        if (!best || c < best.c) best = { c, a, b, sp };
+      }
+      vg[f] = { g: [best.a, best.b, Math.min(1, best.b)].map(rond), spreid: rond(best.sp), krom: rond((best.a + 2 * Math.min(1, best.b)) / 3), modus: "vast" }; zetVingers(H, k, vg, f); liggen.push(...vingerPunten(H, k, f));
+    }
+    let bd = null;
+    for (let te = 0; te <= 1.0001; te += 0.1) for (let s = -0.2; s <= 1.0001; s += 0.15) for (let kr = 0; kr <= 0.8001; kr += 0.1) {
+      vg.duim = { tegen: te, spreid: s, g: [kr, kr, kr], krom: kr, modus: "vast" }; zetVingers(H, k, vg, "duim");
+      const P = vingerPunten(H, k, "duim"); let pen = 0, g = 0, bots = 0; for (const q of P) { pen += Math.max(0, diep(vorm, q) - 0.0008); if (q.j >= 1) g += gat(q); for (const o of liggen) bots += Math.max(0, q.r + o.r - 0.001 - q.p.distanceTo(o.p)); }
+      const tip = P.at(-1).p.clone().applyMatrix4(inv), c = g + 1000 * (pen + bots) + 2 * Math.max(0, 0.005 - tip.y);
+      if (!bd || c < bd.c) bd = { c, te, s, kr };
+    }
+    vg.duim = { tegen: rond(bd.te), spreid: rond(bd.s), g: [bd.kr, bd.kr, bd.kr].map(rond), krom: rond(bd.kr), modus: "vast" };
+    return vg;
+  });
 }
 export const vrij = (duim = {}, rest = {}) => Object.fromEntries(VINGERS.map((f) => [f, f === "duim" ? { krom: 0.5, spreid: 0.3, tegen: 0.8, modus: "vrij", ...duim } : { krom: 0.6, spreid: 0, modus: "vrij", ...(rest[f] ?? {}) }]));
 
@@ -85,19 +121,26 @@ export const RECEPTEN = {
   // Hengel met vaste-spoelmolen onder de hengel: de hengelhand om de reelhouder (4 cm dik), het voetje (de steel) van de
   // molen tussen middel- en ringvinger, de duim bovenop. molen-worp: dezelfde hand, de wijsvinger los van de hengel naar de lijn.
   // slinger: de andere hand met de vingertoppen om de knop. kolf: de andere hand lager om de kolf (inwerpen met twee handen).
-  "vis/hengel.glb": { soort: "power-cylinder", spiegel: [1, 0, 0], regel: "recept: hengelhand om de reelhouder, het voetje van de molen tussen middel- en ringvinger",
-    handelingen: { vasthouden: ["molen"], wachten: ["molen", "slinger"], drillen: ["molen", "slinger"], inwerpen: ["molen-worp", "kolf"] },
+  "hengels/hengel.glb": { soort: "power-cylinder", spiegel: [1, 0, 0], regel: "recept: hengelhand om de reelhouder, het voetje van de molen tussen middel- en ringvinger",
+    handelingen: { vasthouden: ["molen"], lopen: ["molen"], rennen: ["molen"], sprinten: ["molen"], zitten: ["molen"], wachten: ["molen", "slinger"], drillen: ["molen", "slinger"], inwerpen: ["molen-worp", "kolf"] },
     grepen: [
       { id: "molen", stand: [["vasthouden", 0], ["wachten", 0], ["drillen", 1.12], ["drillen", 3.37], ["inwerpen", 0], ["inwerpen", 0.8], ["inwerpen", 1.15], ["inwerpen", 1.6]], als: ["molen-worp"],
         // de eis van deze greep: de steel van de molen (gemeten op het model: extra.molen.steel, recht onder de hengel) tussen middel- en ringvinger
+        // én (1-12, Paul: "de vingers gestrekt over de hengel") de vingers sluiten OM de reelhouder: het middelste kootje van elke vinger ligt
+        // tegen de hengel of de steel (hooguit 6 mm lucht), en de duim ligt bovenop/opzij langs de hengel, niet eronderdoor
         keur: ({ H, item, hand, greep, extra }) => { const st = extra.molen.steel, midden = (st.min.z + st.max.z) / 2, onder = extra.molen.voet.max.y - 0.002; if ((greep.vingers.middel.krom ?? 0) < 0.45 || (greep.vingers.ring.krom ?? 0) < 0.45) return -14; /* de vingers moeten onder de hengel door */
           // waar een vinger onder de hengel langs de steel gaat (het hart van zijn huid, in de assen van de hengel): de middelvinger
           // helemaal vóór het midden van de steel, de ringvinger erachter. Dat ze er niet doorheen gaan, bewaakt het dichtdoen zelf.
           const inv = item.matrixWorld.clone().invert(), z = (f, kant) => { let b = kant > 0 ? -Infinity : Infinity; for (const q of vingerPunten(H, hand, f)) { const p = q.p.clone().applyMatrix4(inv); if (p.y > onder || Math.abs(p.x) > st.max.x + q.r) continue; b = kant > 0 ? Math.max(b, p.z) : Math.min(b, p.z); } return b; };
-          const zm = z("middel", -1), zr = z("ring", 1); if (!isFinite(zm) || !isFinite(zr)) return -14; const mis = Math.max(0, midden + 0.003 - zm) + Math.max(0, zr - (midden - 0.003)); return mis > 0 ? -8 - mis * 1000 : 0; },
-        varianten: ({ extra }) => lijst([-0.35, -0.15, 0.05, 0.25], [0.3, 0.45, 0.6], [-0.05, -0.044, -0.038, -0.032, -0.026, -0.02, -0.014, -0.008, -0.002]).map(([rol, schuin, d]) => ({ hand: "R", primair: true, soort: "power-cylinder", zoekSpreid: true, groep: rol + "/" + schuin,
-          palm: omAs("R", { c: [0, 0, (extra.molen.steel.min.z + extra.molen.steel.max.z) / 2 + d], wijs: [0, 0, 1], uit: [-Math.cos(rol), Math.sin(rol), 0], r: 0.02, schuin, dy: 0.006 }),
-          vingers: vrij({}, { wijs: { spreid: 0.4 }, middel: { spreid: 0.8 }, ring: { spreid: 0.8 }, pink: { spreid: 0.3 } }) })) },
+          const zm = z("middel", -1), zr = z("ring", 1); if (!isFinite(zm) || !isFinite(zr)) return -14; const mis = Math.max(0, midden + 0.003 - zm) + Math.max(0, zr - (midden - 0.003));
+          // om de hengel: het middelste kootje (j = 1) van elke vinger, afstand van zijn huid tot de as van de hengel (straal ± 2 cm)
+          let los = 0; for (const f of ["wijs", "middel", "ring", "pink"]) { const l = vingerPunten(H, hand, f).filter((q) => q.j === 1); let d = 0; for (const q of l) { const p = q.p.clone().applyMatrix4(inv); d += Math.hypot(p.x, p.y) - q.r; } los += Math.max(0, d / l.length - 0.026); }
+          const dt = vingerPunten(H, hand, "duim").at(-1).p.clone().applyMatrix4(inv), duim = Math.max(0, -0.004 - dt.y);
+          return (mis > 0 ? -8 - mis * 1000 : 0) - los * 600 - duim * 400; },
+        // (1-12) de vingers uit vingersOmHengel (om de reelhouder, de steel tussen middel- en ringvinger), de handpalm precies zoals omAs hem legt
+        varianten: ({ H, item, extra }) => lijst([0.2, 0.4], [0, 0.15], [-0.012, -0.006, 0]).map(([rol, schuin, d]) => { const g = { hand: "R", primair: true, soort: "power-cylinder", legPalm: false, groep: rol + "/" + schuin,
+          palm: omAs("R", { c: [0, 0, (extra.molen.steel.min.z + extra.molen.steel.max.z) / 2 + d], wijs: [0, 0, 1], uit: [-Math.cos(rol), Math.sin(rol), 0], r: 0.02, schuin, dy: 0.004 }) };
+          return { ...g, vingers: vingersOmHengel(H, item, g) }; }) },
       // inwerpen: dezelfde handpalm; de wijsvinger laat de hengel los en haakt de lijn vóór de steel (half gestrekt naar de spoel)
       { id: "molen-worp", varianten: ({ klaar }) => { const m = structuredClone(klaar.molen), w = m.vingers.wijs, g = w.g ?? [w.krom, w.krom, w.krom];
           return [{ ...m, primair: true, legPalm: false, vingers: { ...m.vingers, wijs: { krom: rond((g[0] * 0.8 + g[1] * 0.7 + 0.08) / 3), g: [rond(g[0] * 0.8), rond(g[1] * 0.7), 0.08], spreid: 0 /* niet gespreid (30-11): gespreid naar de duim hield hij bij Bobs dikkere hand de middelvinger van de hengel */, modus: "vast", los: true } } }]; } },

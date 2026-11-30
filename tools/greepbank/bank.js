@@ -2,6 +2,8 @@
 // assets/grepen.json. Draait als modus "Personages & grepen" in tools/testbank.html (zelfde scène, camera en panelen).
 // Adres: testbank.html#greep/<personage>/<pad van het voorwerp>/<handeling>; de rest (selectie, camera) staat in localStorage,
 // zodat de pagina na het herladen (live-server bij opslaan) precies terugkomt.
+// Zuinige stand voor scripts (testbank.html?zuinig=1&wie=paul,wim, regel R22): alleen de gevraagde personages (plus de referentie),
+// geen catalogus, en de toets in stap() alleen als er echt getekend wordt (stap(dt, { rood: true })).
 import * as THREE from "three";
 import { GLTFLoader } from "../../lib/three-addons.js";
 import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
@@ -20,15 +22,18 @@ const kloon = (x) => (x === undefined ? undefined : structuredClone(x));
 const lees = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const schrijfLS = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash }) {
+export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash, zuinig = false, wie = null }) {
+  // de personages die er zijn: alle, of alleen de gevraagde; de referentie altijd (de grepen zijn voor zijn hand gemaakt)
+  const PERS = wie?.length ? PERSONAGES.filter((n) => n === REFERENTIE || wie.includes(n)) : PERSONAGES;
+  for (const n of wie ?? []) if (!PERSONAGES.includes(n)) console.warn(`greepbank: onbekend personage "${n}" (er zijn: ${PERSONAGES.join(", ")})`);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const meld = (t) => { const e = document.querySelector("#laden"); if (e) e.textContent = t; };
   meld("personages laden…");
   // ---------- personages en bewegingen (zoals laadMensen in src/mensen.js, met paden vanaf tools/) ----------
   const bew = loader.loadAsync("../assets/mensen/bewegingen.glb").then((g) => { for (const c of g.animations) { c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion") || /DEF-hips\.position$/.test(t.name)); registreerClip(c.name, c); } });
-  await Promise.all([bew, ...PERSONAGES.map((n) => laadModel(n, `../assets/mensen/${n}.glb`))]);
+  await Promise.all([bew, ...PERS.map((n) => laadModel(n, `../assets/mensen/${n}.glb`))]);
   const figuren = {};
-  for (const n of PERSONAGES) {
+  for (const n of PERS) {
     const m = maakMens(n);
     if (n === "wim") { m.object.scale.multiplyScalar(1.07); zetBril(m, "zwart"); }   // zoals main.js: Wim lang, met bril; Paul met GoPro
     if (n === "paul") zetGoPro(m);
@@ -42,10 +47,11 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
   let data = lees("greepbank-werk", null) ?? kloon(origineel);
   data.voorwerpen ??= {};
   let catalogus = [];
-  try { catalogus = (await (await fetch("../assets/catalogus.json")).json()).filter((c) => c.bestand.endsWith(".glb")); } catch {}
+  if (!zuinig) try { catalogus = (await (await fetch("../assets/catalogus.json")).json()).filter((c) => c.bestand.endsWith(".glb")); } catch {}
 
   // ---------- toestand ----------
   const S = Object.assign({ naam: "paul", pad: VOORWERPEN[0].pad, handeling: "vasthouden", alle: false, greep: null, tc: "translate", assen: false, snelheid: 1, t: 0, speelt: true, volg: null }, lees("greepbank-staat", {}));
+  if (!PERS.includes(S.naam)) S.naam = REFERENTIE;
   const bewaarStaat = () => schrijfLS("greepbank-staat", { ...S, cam: { doel: st.doel.toArray(), hoek: st.hoek, hoogte: st.hoogte, afstand: st.afstand } });
   const bewaarWerk = () => { schrijfLS("greepbank-werk", data); toonBestand(); };
   const def = (pad) => VOORWERPEN.find((v) => v.pad === pad) ?? { pad, naam: catalogus.find((c) => c.bestand === pad)?.naam ?? pad.split("/").pop().replace(".glb", ""), handelingen: ALGEMEEN };
@@ -53,7 +59,7 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
   const vw = () => (data.voorwerpen[S.pad] ??= { soort: "power-cylinder", grepen: [], handelingen: {} });
   const beweging = () => def(S.pad).handelingen[S.handeling] ?? Object.values(def(S.pad).handelingen)[0];
   const spiegelt = (F) => !!def(S.pad).spiegel?.(F.naam);
-  const zichtbaar = () => (S.alle ? PERSONAGES : [S.naam]).map((n) => figuren[n]);
+  const zichtbaar = () => (S.alle ? PERS : [S.naam]).map((n) => figuren[n]);
   const actief = () => figuren[S.naam];
 
   // ---------- hulpmiddelen in de scène ----------
@@ -66,7 +72,7 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
   tc.addEventListener("objectChange", () => { schrijfGreep({ palm: { pos: proxy.position.toArray().map(rond), quat: proxy.quaternion.toArray().map(rond) } }, true); });
   const rood = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: "#ff2020", depthTest: false, transparent: true, opacity: 0.85 }), 800);
   rood.renderOrder = 6; rood.frustumCulled = false; rood.count = 0; sc.add(rood);
-  const armLijnen = {}; for (const n of PERSONAGES) for (const k of ["R", "L"]) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V()]), new THREE.LineBasicMaterial({ color: "#ff2020", depthTest: false })); l.renderOrder = 7; l.visible = false; l.frustumCulled = false; sc.add(l); armLijnen[n + k] = l; }
+  const armLijnen = {}; for (const n of PERS) for (const k of ["R", "L"]) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V()]), new THREE.LineBasicMaterial({ color: "#ff2020", depthTest: false })); l.renderOrder = 7; l.visible = false; l.frustumCulled = false; sc.add(l); armLijnen[n + k] = l; }
 
   // ---------- voorwerpen in de hand van elk personage ----------
   const glbs = {}; let maakBoot = null, water = null;
@@ -192,7 +198,7 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
   $("#gbToevoeg").onchange = async (e) => { const p = e.target.value; e.target.value = ""; if (!p) return; const x = lees("greepbank-extra", []); if (!x.includes(p)) schrijfLS("greepbank-extra", [...x, p]); kiesVoorwerp(p); };
 
   function toonAlles() {
-    const P = $("#gbPers"); P.innerHTML = ""; for (const n of PERSONAGES) P.append(knop(NAMEN[n], n === S.naam, () => { S.naam = n; ververs(true); }));
+    const P = $("#gbPers"); P.innerHTML = ""; for (const n of PERS) P.append(knop(NAMEN[n], n === S.naam, () => { S.naam = n; ververs(true); }));
     $("#gbAlle").checked = S.alle;
     const L = $("#gbVw"); L.innerHTML = ""; for (const p of lijstVoorwerpen()) { const k = knop(def(p).naam, p === S.pad, () => kiesVoorwerp(p), p); k.classList.add("item"); L.append(k); }
     const Hd = $("#gbHand"); Hd.innerHTML = ""; for (const h of Object.keys(def(S.pad).handelingen)) Hd.append(knop(h, h === S.handeling, () => { S.handeling = h; S.t = 0; ververs(); }));
@@ -337,7 +343,7 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
   // ---------- elke frame ----------
   let teller = 0, staatT = 0;
   const _o = new THREE.Object3D();
-  function stap(dt) {
+  function stap(dt, { rood: tekent = false } = {}) {
     const b = beweging(); if (!b) return;
     if (S.speelt && !sleept) S.t = (S.t + dt * S.snelheid) % b.duur;
     $("#gbSchuif").value = String(S.t / b.duur); $("#gbTijd").textContent = `${S.t.toFixed(2)} / ${b.duur.toFixed(1)} s`;
@@ -367,15 +373,16 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
       F.m.object.updateMatrixWorld(true);
       for (const k of ["R", "L"]) { const l = armLijnen[F.naam + k], uit = F.res.buiten?.[k]; l.visible = !!uit; if (uit) { const p = l.geometry.attributes.position; p.setXYZ(0, ...F.H[k].arm.A.getWorldPosition(V()).toArray()); p.setXYZ(1, ...F.res.doel[k].toArray()); p.needsUpdate = true; } }
     }
-    for (const n of PERSONAGES) if (!zichtbaar().includes(figuren[n])) { for (const h of Object.values(figuren[n].hulp ?? {})) h.visible = false; if (figuren[n].boot) figuren[n].boot.g.visible = false; }
+    for (const n of PERS) if (!zichtbaar().includes(figuren[n])) { for (const h of Object.values(figuren[n].hulp ?? {})) h.visible = false; if (figuren[n].boot) figuren[n].boot.g.visible = false; }
     if (water) water.visible = !!b.boot;
-    for (const n of PERSONAGES) if (!zichtbaar().includes(figuren[n])) { armLijnen[n + "R"].visible = armLijnen[n + "L"].visible = false; for (const a of Object.values(figuren[n].assen ?? {})) a.visible = false; }
+    for (const n of PERS) if (!zichtbaar().includes(figuren[n])) { armLijnen[n + "R"].visible = armLijnen[n + "L"].visible = false; for (const a of Object.values(figuren[n].assen ?? {})) a.visible = false; }
     // de toets (toets.js): alles nameten; rood = huid van een vinger die te diep in het voorwerp steekt (om de paar frames, het is rekenwerk)
-    if (teller++ % 3 === 0) {
+    // zuinige stand: niet elke stap, alleen vlak voor een beeld (tekenEen in testbank.html); de scripts meten zelf met toets()
+    if (zuinig ? tekent : teller++ % 3 === 0) {
       let i = 0; const regels = [];
       for (const F of zichtbaar()) { if (!F.item || !F.res) continue; F.vorm ??= botsVorm(F.item);
         // het lijf natrekken is zwaarder rekenwerk (de hele huid): tijdens het afspelen om de 15 beelden, daartussen de vorige uitkomst
-        const T = (F.toets = toets(F.H, F.vorm, F.res, { soort: vw().soort, zit: !!b.zit, hangt: !!b.hangt, lijf: (teller - 1) % 15 === 0 || !F.toets?.lijf ? true : F.toets.lijf }));
+        const T = (F.toets = toets(F.H, F.vorm, F.res, { soort: vw().soort, zit: !!b.zit, hangt: !!b.hangt, lijf: zuinig || (teller - 1) % 15 === 0 || !F.toets?.lijf ? true : F.toets.lijf }));
         for (const g of F.res.grepen) { const grens = GRENS.vingerErin / 1000 * handSchaal(F.H, g.hand); for (const f of VINGERS) for (const q of vingerPunten(F.H, g.hand, f)) if (diepte(F.vorm, q) > grens && i < rood.instanceMatrix.count) { _o.position.copy(q.p); _o.scale.setScalar(q.r); _o.updateMatrix(); rood.setMatrixAt(i++, _o.matrix); } }
         for (const t of T.fouten) meldingen.push(`✗ ${NAMEN[F.naam]}: ${t}`); for (const t of T.letOp) meldingen.push(`${NAMEN[F.naam]}: ${t}`);
         for (const M of Object.values(T.handen)) regels.push(`${NAMEN[F.naam]} · ${alsRegel(M)}`); }
@@ -404,13 +411,14 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
     vangtMuis: () => sleept || (tc.enabled && tc.axis !== null && tcHelper.visible),
     /** Open vanaf een adres: [personage, ...pad, handeling]. */
     async open(delen) {
-      if (delen.length >= 3) { const n = delen[0], h = delen[delen.length - 1], p = delen.slice(1, -1).join("/"); if (PERSONAGES.includes(n)) S.naam = n; if (p) S.pad = p; if (h) S.handeling = h; }
+      if (delen.length >= 3) { const n = delen[0], h = delen[delen.length - 1], p = delen.slice(1, -1).join("/"); if (PERS.includes(n)) S.naam = n; if (p) S.pad = p; if (h) S.handeling = h; }
       if (!def(S.pad).handelingen[S.handeling]) S.handeling = Object.keys(def(S.pad).handelingen)[0];
       await ververs(true);
     },
     toon(aan) { if (!aan && water) water.visible = false; for (const F of Object.values(figuren)) { if (!aan && F.boot) F.boot.g.visible = false; if (!aan) for (const h of Object.values(F.hulp ?? {})) h.visible = false; F.g.visible = aan && zichtbaar().includes(F); if (F.item) F.item.visible = aan && zichtbaar().includes(F); if (F.extra?.pellets && !aan) F.extra.pellets.visible = false; } tcHelper.visible = aan && tcHelper.visible; rood.visible = aan; if (!aan) { tc.detach(); for (const l of Object.values(armLijnen)) l.visible = false; for (const F of Object.values(figuren)) for (const a of Object.values(F.assen ?? {})) a.visible = false; } },
     /** Voor tests en scripts (tools/greepbank/test.cjs): zet personage, voorwerp, handeling en tijdstip, en reken één frame door. */
     async zetStand({ naam = S.naam, pad = S.pad, handeling = S.handeling, t = 0, alle = false } = {}) {
+      if (!figuren[naam]) throw new Error(`personage "${naam}" is niet geladen (geladen: ${PERS.join(", ")}; zie wie= in het adres)`);
       const nieuw = pad !== S.pad || alle !== S.alle || naam !== S.naam || !figuren[naam].item;
       Object.assign(S, { naam, pad, handeling, alle, speelt: false, t, greep: null, tc: "uit", volg: null });
       if (!def(pad).handelingen[handeling]) throw new Error(`${pad} heeft geen handeling "${handeling}"`);
@@ -443,7 +451,7 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash })
       st.doel.copy(p); st.afstand = afstand; st.hoek = Math.atan2(kies.d.x, kies.d.z); st.hoogte = Math.max(-0.3, Math.min(1.4, Math.asin(kies.d.y))); S.volg = null;
       return { hand: k, zicht: Math.min(1, kies.zicht) };
     },
-    duur: () => beweging().duur, voorwerpen: () => lijstVoorwerpen().map((p) => ({ pad: p, naam: def(p).naam, handelingen: Object.keys(def(p).handelingen) })), personages: PERSONAGES, alsRegel,
+    duur: () => beweging().duur, voorwerpen: () => lijstVoorwerpen().map((p) => ({ pad: p, naam: def(p).naam, handelingen: Object.keys(def(p).handelingen) })), personages: PERS, zuinig, alsRegel,
     /** Vervang de werkdata (voor scripts die grepen maken). */
     zetData(d) { data = d; data.voorwerpen ??= {}; aangepast.clear(); },
     get data() { return data; }, S, figuren,

@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { Chirp } from "./chirp.js";
 import { Aasgedrag } from "./meerval.js";
+import { HOUDING, legInHand, elleboogHengel } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
@@ -81,9 +82,15 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       if (!T.aan) return;
       T.t += dt;
       for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); leven.stap(w, dt, speler?.g?.position ?? null); }
-      // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint
-      const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
-      hengel.buig(T.beet ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04); const top = hengel.leg(kolf, rest.clone().sub(kolf).normalize());
+      // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint.
+      // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
+      // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),
+      // de hand via de greep uit de greepbank (W.houd). Zit hij er niet (of speelt iemand anders hem over het net), dan ligt de hengel op de steun.
+      const bocht = T.beet ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible);
+      let top; hengel.links?.(!!wim);   // Wims molen: de slinger rechts
+      if (wim) { top = legInHand(hengel, wim.m, yawWater, { ...HOUDING.zitten, bocht }, true); W.houd(wim.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: true, buig: elleboogHengel(yawWater, true) }); }
+      else { const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
+        hengel.buig(bocht); top = hengel.leg(kolf, rest.clone().sub(kolf).normalize()); }
       deeper.position.set(deeperPlek.x, Math.sin(T.t * 1.7) * 0.012 + 0.01, deeperPlek.z);
       const p = lijn.geometry.attributes.position; for (let i = 0; i < 12; i++) { const f = i / 11, q = top.clone().lerp(deeper.position, f); q.y -= Math.sin(f * Math.PI) * 0.6; p.setXYZ(i, q.x, q.y, q.z); } p.needsUpdate = true;
       // onder de Deeper: het aasvisje op ± 3 m, en wat er langs komt

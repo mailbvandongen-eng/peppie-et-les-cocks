@@ -52,13 +52,40 @@
         0.3,
         0.45
       ]
+    },
+    "water": {
+      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is.",
+      "afdrijven_ms": [
+        0.12,
+        0.3
+      ],
+      "peddelt_ms": [
+        0.04,
+        0.12
+      ],
+      "spartelt": [
+        0.25,
+        0.7
+      ],
+      "kakelt_s": [
+        1.5,
+        4.5
+      ],
+      "drijft_s": [
+        35,
+        70
+      ],
+      "nieuwe_kip_s": [
+        8,
+        25
+      ]
     }
   },
   "dieren/teckel": {
     "voer": {
       "trek": [
         0.4,
-        1.0
+        1
       ],
       "ruikt_m": [
         12,
@@ -74,7 +101,7 @@
       ],
       "rent": [
         0.5,
-        1.0
+        1
       ],
       "vol_na": [
         6,
@@ -100,12 +127,190 @@
       ],
       "hoorbaar": [
         0.6,
-        1.0
+        1
       ],
       "maat": [
         0.9,
         1.2
       ]
     }
+  },
+  "vis/meerval.glb": {
+    "kip": {
+      "uitleg": "Een meerval en een spartelende kip (S8, 1-12). Alleen een grote meerval (groot_vanaf_m) doet mee, en alleen waar het water diep genoeg is (min_diepte_m, bij de kip). Elke meerval rolt één keer zijn eigen waarden: ziet_m = van hoe ver hij de kip opmerkt; hapt = kans dat hij gaat (hij beslist één keer per kip); komt_s = hoe lang hij erover doet om onder de kip boven te komen.",
+      "groot_vanaf_m": 1.4,
+      "min_diepte_m": 0.7,
+      "ziet_m": [
+        5,
+        12
+      ],
+      "hapt": [
+        0.05,
+        0.3
+      ],
+      "komt_s": [
+        2.5,
+        6
+      ]
+    }
+  },
+  "dieren/beverrat": {
+    "kip": {
+      "uitleg": "Een beverrat en een kip in het water (S8, 1-12). Er is geen modelbestand: het spel bouwt hem (src/main.js maakRat, zelfde als in de beverratten-missie). Elke keer dat er een kip drijft, beslist een beverrat één keer, na kijkt_s: grijpt = kans dat hij komt, als de oever binnen ziet_m van de kip is; zwemt_ms = hoe hard hij zwemt (slepen gaat op 60 % daarvan).",
+      "ziet_m": [
+        10,
+        30
+      ],
+      "grijpt": [
+        0.2,
+        0.6
+      ],
+      "zwemt_ms": [
+        0.5,
+        0.9
+      ],
+      "kijkt_s": [
+        3,
+        10
+      ]
+    }
+  },
+  "vangbare_rommel": {
+    "uitleg": "Rommel aan de haak (S15, 1-12): een lijst los van de map waar een asset staat. kans.kant = kans per beet vanaf de kant dat het geen vis maar rommel is; kans.belly = kans per keer aanslaan zonder vis terwijl het aas op de bodem ligt (bellyboat). gewicht = hoe vaak dit ding vergeleken met de andere; kg = hoe zwaar het met water erin aan de lijn hangt (alleen de dril); grappen = de melding als je hem binnen hebt. Zonder asset (null) slaat het spel hem over tot hij er is.",
+    "kans": {
+      "kant": 0.1,
+      "belly": 0.3
+    },
+    "lijst": [
+      {
+        "naam": "Blikje",
+        "asset": "drank/blik.glb",
+        "gewicht": 4,
+        "kg": 0.4,
+        "grappen": [
+          "Een blikje. Leeg, natuurlijk.",
+          "Blik aan de haak. Was dit die van Bob?",
+          "Een blikje! Statiegeld bestaat hier niet."
+        ]
+      },
+      {
+        "naam": "Oude molen",
+        "asset": "hengels/molen.glb",
+        "gewicht": 2,
+        "kg": 0.6,
+        "grappen": [
+          "Een oude molen! Waar is de visser gebleven?",
+          "Een molen. Draaien doet hij niet meer.",
+          "Je molen van vorig jaar is terug."
+        ]
+      },
+      {
+        "naam": "Schoen",
+        "asset": null,
+        "gewicht": 3,
+        "kg": 0.9,
+        "opmerking": "nog geen asset (via de asset manager)",
+        "grappen": [
+          "Een schoen. De andere zit er vast nog in."
+        ]
+      },
+      {
+        "naam": "Tak",
+        "asset": null,
+        "gewicht": 3,
+        "kg": 1.5,
+        "opmerking": "nog geen asset; de takken onder water in het spel zijn geen los model",
+        "grappen": [
+          "Een tak. Wel een mooie."
+        ]
+      },
+      {
+        "naam": "Dildo",
+        "asset": null,
+        "gewicht": 1,
+        "kg": 0.3,
+        "opmerking": "Paul 30-11: moet nog als asset via de asset manager; het roze ding in src/kippen.js is zelfgebouwd en geen asset",
+        "grappen": [
+          "…die vertellen we niet aan Nicole."
+        ]
+      }
+    ]
+  },
+  "mensen": {
+    "uitleg": "Gedrag van de vier Cocks (S17, lokaal 1-12). uitglijden.kans = de kans per keer halibut gieten of omscheppen dat hij uitglijdt (er ligt olie op het dek) en in het water valt; Paul beslist de getallen (voorstel uit tools/basis/onderzoek-halibut-en-omscheppen.md). uitglijden.nat_s = hoe lang de kleren daarna donker (nat) blijven.",
+    "uitglijden": {
+      "kans": {
+        "paul": 0.03,
+        "bob": 0.03,
+        "wim": 0.03,
+        "dave": 0.1
+      },
+      "nat_s": [
+        40,
+        70
+      ]
+    },
+    "plassen": {
+      "uitleg": "Dave plast af en toe van de rand van een steiger (S19, lokaal 1-12; src/dave.js, voorstel uit tools/basis/onderzoek-plassen-van-steiger.md, Paul beslist de getallen). Alleen als Dave een bot is. elke_s = hoe lang hij zonder drinken wacht tot de volgende keer (per keer een nieuwe waarde); per_bier = elk biertje sinds de vorige keer vermenigvuldigt die wachttijd hiermee (0,5 = twee keer zo snel); slokken_per_bier = hoeveel slokken een flesje is (geteld aan zijn hand bij zijn mond); duur_s = hoe lang de straal loopt; afstand_m = waar de straal neerkomt, gemeten vanaf de rand van de steiger; hoek_graden = hoe ver de straal omhoog begint; tenen_m = hoe ver zijn tenen van de rand staan; max_pad_m = hoe ver hij er hooguit voor loopt.",
+      "dave": {
+        "elke_s": [
+          240,
+          600
+        ],
+        "per_bier": 0.5,
+        "slokken_per_bier": [
+          7,
+          10
+        ],
+        "duur_s": [
+          8,
+          14
+        ],
+        "afstand_m": [
+          1.4,
+          1.8
+        ],
+        "hoek_graden": [
+          20,
+          35
+        ],
+        "tenen_m": [
+          0.2,
+          0.3
+        ],
+        "max_pad_m": 30
+      }
+    }
+  },
+  "dieren/pad.glb": {
+    "_uitleg": "De pad bij het zwembad (src/pad.js, lokaal 1-12). schrik_m = binnen deze afstand springt hij het water in; hup_m = binnen deze afstand eerst een sprongetje naar de rand; terug_s = na zoveel seconden kan hij weer op de rand zitten; weg_m = zo ver moet je dan weg zijn; roep_s = tijd tussen twee roepen; keel_s = tijd tussen twee keer keelpompen; donker = vanaf welke nachtmate (0 dag, 1 nacht) hij er is.",
+    "schrik_m": [
+      1.6,
+      2.4
+    ],
+    "hup_m": [
+      3.0,
+      4.5
+    ],
+    "terug_s": [
+      40,
+      90
+    ],
+    "weg_m": [
+      6,
+      9
+    ],
+    "roep_s": [
+      9,
+      22
+    ],
+    "keel_s": [
+      3,
+      8
+    ],
+    "donker": [
+      0.45,
+      0.6
+    ]
   }
 }

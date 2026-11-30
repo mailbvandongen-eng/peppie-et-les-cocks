@@ -94,12 +94,26 @@ Lees dit bestand aan het begin van elke klus en nog een keer vlak voor het afron
   hengels en molens in `hengels/`, vissen in `vis/`, drank in `drank/`, meubels in `meubels/`. Controle in stap 1: past de asset bij de andere in zijn map?
   *Herkomst: de molen stond in de testbank onder "vis" (Paul, 30-11).*
 
+- **R27. Wat iemand draagt, zit op het lijf en beweegt mee.** Een pet, hoed, bril, band of camera op het hoofd (en zo ook wat aan romp of riem hangt) wordt gepast op het lijf zelf: gemeten op de huid en het haar (de punten die aan dat bot hangen), niet op een vaste maat of alleen het bot. Het hangt aan het bot en beweegt in elke houding mee. Niet zwevend (gat ≤ 1 cm waar het hoort te rusten), nergens doorheen (geen huid of haar door de stof), en op de echte plek: een pet 2-3 cm boven de wenkbrauwen en net boven de oren, klep recht naar voren en iets omlaag; een bril met de glazen voor de ogen, op de neus, de poten over de slapen op de oren. Veranderen de lijven, dan past het zich bij het opzetten opnieuw (`src/mensen.js`: `kopMaat`, `pasDeksel`, `pasBril`). Controle: meet het per personage in staan, zitten, drinken (hoofd naar achteren) en rennen, en kijk van voren, opzij en schuin naast de foto's.
+  *Herkomst: de pet van Dave stond na de nieuwe lijven 3 cm naar achteren, met het voorhoofd door de voorkant; Wims bril zat met de poten in zijn hoofd (Paul, 30-11).*
+
 ## Werkafspraken
 
 - **R20. Spelcode mag lokaal, en elke wijziging wordt genoteerd.** (Paul, 30-11.) Wijzigingen in `src/` bouwen we lokaal alvast; in de pull request
   beschrijven we ze stuk voor stuk en beslist de eigenaar van de spelcode per onderdeel ja of nee. Daarom: houd elke wijziging klein en op zichzelf staand,
   zet er `(lokaal, datum)` bij in de code, en schrijf hem bij in `tools/lokaal/wijzigingen-spelcode.md` (wat, waarom, welke bestanden en regels, hoe je het test).
   Een wijziging die daar niet staat, bestaat niet. `lib/`, `index.html` en de catalogusbestanden blijven dicht zonder opdracht.
-- **R21. Voorlopig niets committen.** Tot het hele systeem lokaal goed getest is: geen commit, geen push, geen issues, geen pull requests. (Tijdelijke afspraak van 2026-11-29.)
+- **R21. Committen en pushen alleen als Paul het zegt.** Werk blijft lokaal tot Paul het in het spel heeft gezien en om een pull request vraagt. Altijd op een eigen tak met een pull request, nooit rechtstreeks naar `main`. (De eerste pull request is #15 van 30-11; daarvoor gold: niets committen.)
 - **R22. De pc blijft rustig.** Hooguit één headless browser tegelijk, klein venster, na gebruik sluiten; één Blender tegelijk.
+  Testen gebeurt altijd in de **zuinige stand** en op **lage prioriteit** (Paul, 1-12: "tests mogen mijn pc niet storen").
+  - `node tools/greepbank/test.cjs …` en `node tools/greepbank/alles.cjs …` doen dat vanzelf: de testbank opent als
+    `tools/testbank.html?zuinig=1&wie=<--personages>#greep/paul/<pad>/<handeling>` (alleen die personages plus Paul als referentie,
+    geen assetlijst, geen bronnen.json of catalogus, geen schaduwen, en geen tekenlus), en Chrome draait op "below normal" op de helft
+    van de kernen (`tools/greepbank/rustig.cjs`; op Linux nice 10). Beelden alleen met `--beeld`. `--vol` (de gewone testbank, gewone
+    prioriteit) is er alleen om te vergelijken.
+  - Een eigen script dat de testbank opent, gebruikt hetzelfde adres met `?zuinig=1&wie=…`, start Chrome met
+    `require("<spelmap>/tools/greepbank/rustig.cjs").lanceer(puppeteer, opties)` in plaats van `puppeteer.launch(opties)`, en vraagt een beeld
+    met `await window.testbank.teken()` (precies één beeld), dan twee `requestAnimationFrame`'s wachten en pas dan de schermafdruk.
+    Zonder dat `teken()` blijft het beeld staan: er is geen tekenlus.
+  - Gemeten 1-12: stilstaand verbruikt de gewone testbank ruim één kern (16,5 s CPU in 15 s), de zuinige 0,5 s; laden 3,0 → 0,5 s.
 - **R23. Eén server.** De spelmap draait lokaal op http://127.0.0.1:8080 via `python tools/lokaal/server.py`: zonder automatisch herladen en zonder dat de browser iets bewaart. Poort 8081 bestaat niet meer; start geen tweede server.

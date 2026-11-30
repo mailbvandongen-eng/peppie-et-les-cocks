@@ -12,6 +12,10 @@
 //   --maak kern               eerst de grepen van de recepten (kern-grepen.js) opnieuw maken en in assets/grepen.json zetten
 //   --maak <pad,pad>          alleen die recepten            --json <bestand>    alle metingen als JSON
 //   --stil                    alleen de regels met fouten    --limiet 60         seconden per combinatie; erover = fout
+//   --vol                     de testbank zoals Paul hem ziet (alle personages, tekenlus) en gewone prioriteit; alleen om te vergelijken
+// Regel R22: de testbank draait in de zuinige stand (testbank.html?zuinig=1&wie=<--personages>): alleen die personages (plus Paul,
+// de referentie), geen assetlijst, geen tekenlus; er wordt alleen getekend voor --beeld (window.greepbank.teken()). Chrome draait op
+// lage prioriteit en een deel van de kernen (rustig.cjs; GREEPBANK_KERNEN=n, GREEPBANK_RUSTIG=0 om uit te zetten).
 // Nodig: de spelmap op http://127.0.0.1:8080 (regel R23: de enige server; een andere: GREEPBANK_URL), Chrome (CHROME) en
 // puppeteer-core (PUPPETEER_CORE, anders <tmp>/node_modules of de spelmap).
 // Uitgang 1 als er fouten zijn. Eén Chrome, venster 1000 × 700, na afloop gesloten (regel R22).
@@ -22,23 +26,26 @@ function puppeteer() {
   throw new Error("puppeteer-core niet gevonden (zet PUPPETEER_CORE op de map van puppeteer-core)");
 }
 const CHROME = process.env.CHROME ?? ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/chromium", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => fs.existsSync(p));
-const KERN = ["spullen/voerschep.glb", "drank/fristi.glb", "vis/hengel.glb", "proc/meervalhengel"];
+const rustig = require("./rustig.cjs");
+const KERN = ["spullen/voerschep.glb", "drank/fristi.glb", "hengels/hengel.glb", "proc/meervalhengel"];
 
 const arg = process.argv.slice(2), opt = { personages: null, tijden: 9, beeld: null, maak: null, json: null, stil: false, limiet: 60 }, wat = [];
-for (let i = 0; i < arg.length; i++) { const a = arg[i]; if (a === "--stil") opt.stil = true; else if (a.startsWith("--")) opt[a.slice(2)] = arg[++i]; else if (a === "kern") wat.push(...KERN); else wat.push(a); }
+for (let i = 0; i < arg.length; i++) { const a = arg[i]; if (a === "--stil" || a === "--vol") opt[a.slice(2)] = true; else if (a.startsWith("--")) opt[a.slice(2)] = arg[++i]; else if (a === "kern") wat.push(...KERN); else wat.push(a); }
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Een belofte met een tijdslimiet (ms): erover = een fout "tijd". */
 const metLimiet = (belofte, ms) => { let klok; return Promise.race([belofte, new Promise((_, nee) => { klok = setTimeout(() => nee(new Error("tijd")), ms); })]).finally(() => clearTimeout(klok)); };
 
 (async () => {
-  const b = await puppeteer().launch({ executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: ["--window-size=1000,700", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 1000, height: 700 } });
+  const pp = puppeteer(), O = { executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: ["--window-size=1000,700", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 1000, height: 700 } };
+  const b = await (opt.vol ? pp.launch(O) : rustig.lanceer(pp, O));
   let fouten = 0, p = null, main = null;
   /** Een verse pagina met de greepbank (ook na een combinatie die vastliep: de oude pagina gaat dicht). */
   const open = async () => {
     if (p) await metLimiet(p.close({ runBeforeUnload: false }), 5000).catch(() => {});
     p = await b.newPage(); p.on("pageerror", (e) => console.log("PAGINAFOUT", e.message));
     await p.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch {} });   // geen werkdata van een eerdere keer: wat in grepen.json staat telt
-    await p.goto(`${URL0}/tools/testbank.html?t=${Date.now()}#greep/paul/drank/fristi.glb/vasthouden`, { waitUntil: "load" });
+    const zuinig = opt.vol ? "" : `zuinig=1&${opt.personages ? `wie=${opt.personages}&` : ""}`;
+    await p.goto(`${URL0}/tools/testbank.html?${zuinig}t=${Date.now()}#greep/paul/drank/fristi.glb/vasthouden`, { waitUntil: "load" });
     await p.waitForFunction(() => window.greepbank && Object.values(window.greepbank.figuren).some((F) => F.item), { timeout: 180000 }); main = await p.$("main");
   };
   try {
@@ -88,6 +95,7 @@ const metLimiet = (belofte, ms) => { let klok; return Promise.race([belofte, new
         const beeld = async (t, soort, nr, welk, bestand) => { await p.evaluate(async (naam, pad, handeling, t, soort, nr, welk) => { const gb = window.greepbank, st = window.__st; await gb.zetStand({ naam, pad, handeling, t }); const F = gb.figuren[naam];
           if (soort === "heel") { const k = gb.palmAs(naam).k; st.doel.set(F.g.position.x, F.g.position.y + 1.0, 0.2); st.afstand = 3.3; st.hoogte = 0.12; st.hoek = (k === "R" ? -1 : 1) * (welk ? 1.75 : 0.5); }
           else gb.kijkHand(naam, nr, welk);
+          if (gb.teken) await gb.teken();   // zuinige stand: precies één beeld; daarna laat Chrome het zien
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))); }, naam, pad, handeling, t, soort, nr, welk); await main.screenshot({ path: bestand }); };
         // de hand(en) op het midden van de handeling; het hele personage op begin, midden, eind en de sleutelmomenten
         const tm = handeling === "vasthouden" ? 0 : r.duur * 0.45;

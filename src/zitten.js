@@ -4,6 +4,7 @@
 // De stoel draait naar het water; je zit waar de stoel staat, dus zet hem eerst waar je wilt (oppakken en neerzetten).
 import * as THREE from "three";
 import { Aasgedrag } from "./meerval.js";
+import { HOUDING, legInHand, elleboogHengel } from "./hengel.js";   // de hengel in de hand (lokaal 1-12, S12/S18)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
@@ -36,7 +37,7 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
       const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yawWater); stoel.body.quaternion.set(q.x, q.y, q.z, q.w); stoel.body.velocity.setZero(); stoel.body.angularVelocity.setZero(); stoel.body.type = 4; stoel.body.sleep();   // 4 = kinematisch: blijft staan
       Object.assign(Z, { aan: true, w, stoel, plek: p, beet: null, t: 0 });
       // zitten: de heup op de zitting (± 45 cm boven de onderkant van de stoel), naar het water
-      w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = "zitten"; w.klets = false;
+      w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); hengel.links?.(w.m.naam === "wim"); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = "zitten"; w.klets = false;
       w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.46 + 0.08 - hp.y, p.z - hp.z));
       w.eigen ??= (() => { const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); return d; })(); w.eigen.visible = true;
       // de steun rechts voor je, de hengel erover naar het water; het aas ligt op de bodem
@@ -57,10 +58,17 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
       camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(d); },
     stap(dt) {
       if (!Z.aan) return; Z.t += dt; const w = Z.w;
-      w.m.mixer.update(dt); leven.stap(w, dt, null);
-      // de hengel: kolf op de grond achter de steun, over de V, top naar het water; bij een beet trekt hij krom
-      const steun = Z.stokVoet.clone().add(V(0, 1.02, 0)), kolf = steun.clone().addScaledVector(naarWater, -1.3); kolf.y = Z.stokVoet.y + 0.04;
-      hengel.buig(Z.beet ? 0.3 + Math.sin(Z.t * 10) * 0.08 : 0.05); const top = hengel.leg(kolf, steun.clone().sub(kolf).normalize());
+      w.m.mixer.update(dt);
+      // de hengel: kolf op de grond achter de steun, over de V, top naar het water; bij een beet trekt hij krom.
+      // (lokaal 1-12, S18) Bij een beet pak je hem zittend op: de reelhouder in je hand boven de knie, de kolf langs de buitenkant van je dij
+      // (src/hengel.js HOUDING.zitten, gemeten in de greepbank: nergens door het lijf), de hand via de greep uit de greepbank. Je drank zet je
+      // zolang naast de stoel neer (regel R19: wie iets vasthoudt, doet met die hand niets anders); Wim (linkshandig) houdt hem gewoon vast.
+      const links = w.m.naam === "wim", vast = !!Z.beet && !!W.houd;
+      if (!vast || links) leven.stap(w, dt, null); else if (w.eigen) { const d = Z.plek.clone().addScaledVector(rechts, -0.42).addScaledVector(naarWater, 0.12); d.y = W.vloer(d.x, d.z); w.eigen.position.copy(d); w.eigen.rotation.set(0, yawWater, 0); }
+      let top;
+      if (vast) { top = legInHand(hengel, w.m, yawWater, { ...HOUDING.zitten, bocht: 0.3 + Math.sin(Z.t * 10) * 0.08 }, links); W.houd(w.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: links, buig: elleboogHengel(yawWater, links) }); }
+      else { const steun = Z.stokVoet.clone().add(V(0, 1.02, 0)), kolf = steun.clone().addScaledVector(naarWater, -1.3); kolf.y = Z.stokVoet.y + 0.04;
+        hengel.buig(Z.beet ? 0.3 + Math.sin(Z.t * 10) * 0.08 : 0.05); top = hengel.leg(kolf, steun.clone().sub(kolf).normalize()); }
       const p = lijn.geometry.attributes.position, eind = Z.aasPunt.clone().setY(Z.beet ? -0.02 : 0.0);
       for (let i = 0; i < 14; i++) { const f = i / 13, q = top.clone().lerp(eind, f); q.y -= Math.sin(f * Math.PI) * (Z.beet ? 0.05 : 0.7); p.setXYZ(i, q.x, q.y, q.z); } p.needsUpdate = true;
       // het aas op de bodem: wat er langs komt (meerval, brasem, karper) kan het pakken

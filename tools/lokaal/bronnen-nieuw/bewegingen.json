@@ -1,0 +1,9 @@
+{
+ "mensen/bewegingen.glb": {
+  "naam": "Bewegingen (lopen, zitten, staan, vissen, zwemmen, klimmen, vallen …)",
+  "bron": "Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2). De 32 oude bewegingen ongewijzigd; 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. Botnamen omgezet naar het DEF-skelet met tools/mensen/bewegingen.mjs",
+  "url": "https://quaternius.itch.io/universal-animation-library-2",
+  "maker": "Quaternius (met Gonzalo Furnier)",
+  "licentie": "CC0"
+ }
+}

@@ -4,7 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Testbank — Peppie et les Cocks</title>
 <!-- Testbank: elk model uit assets/ bekijken en uitproberen (animaties afspelen, onderdelen aan/uit, Paul ernaast voor de maat).
-     Lokaal leest hij alle .glb's uit de mappenlijst van de server (ook nieuwe, nog niet in bronnen.json); op GitHub Pages uit assets/catalogus.json. -->
+     Lokaal leest hij alle .glb's uit de mappenlijst van de server (ook nieuwe, nog niet in bronnen.json); op GitHub Pages uit assets/catalogus.json.
+     Zuinige stand voor scripts (regel R22): testbank.html?zuinig=1&wie=paul,wim#greep/paul/<pad>/<handeling>
+       zuinig=1    geen assetlijst, geen bronnen.json of catalogus, lucht en gras pas bij het eerste beeld, geen schaduwen en GEEN tekenlus:
+                   er wordt alleen getekend als een script erom vraagt met  await window.testbank.teken()  (= window.greepbank.teken()),
+                   precies één beeld. Daarna twee requestAnimationFrame's wachten en dan de schermafdruk.
+       wie=a,b     alleen deze personages laden en opbouwen (de referentie, Paul, komt er altijd bij: de grepen zijn voor zijn hand)
+       px=0.5      pixelverhouding van het beeld in de zuinige stand (standaard 1, hoger kan niet)
+       schaduw=1   toch schaduwen in de zuinige stand
+     Zonder parameters werkt alles zoals altijd. -->
 <style>
   * { box-sizing: border-box }
   body { margin: 0; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; background: #16302c; color: #eef; display: grid; grid-template-columns: 280px 1fr 300px; height: 100vh; overflow: hidden }
@@ -65,18 +73,27 @@ import * as THREE from "three";
 import { GLTFLoader } from "../lib/three-addons.js";
 import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
 const $ = (s) => document.querySelector(s);
+// zuinige stand (zie boven): voor scripts, zodat een test de pc niet bezighoudt met tekenen
+const Q = new URLSearchParams(location.search), ZUINIG = Q.has("zuinig") && Q.get("zuinig") !== "0";
+const WIE = Q.get("wie") ? Q.get("wie").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) : null, SCHADUW = !ZUINIG || Q.get("schaduw") === "1";
 
 // ---------- scène: lucht als licht, gras, zon met schaduw ----------
-const main = $("main"), r = new THREE.WebGLRenderer({ antialias: true });
-r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; main.prepend(r.domElement);
+const main = $("main"), r = new THREE.WebGLRenderer({ antialias: true, ...(ZUINIG ? { powerPreference: "low-power" } : {}) });
+r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = SCHADUW; r.shadowMap.type = THREE.PCFSoftShadowMap; main.prepend(r.domElement);
+if (ZUINIG) r.setPixelRatio(Math.max(0.25, Math.min(1, +(Q.get("px") ?? 1) || 1)));
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.01, 500);
-const zon = new THREE.DirectionalLight("#fff", 2.2); zon.position.set(3, 6, 4); zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); zon.shadow.bias = -0.0004; zon.shadow.normalBias = 0.02; sc.add(zon, zon.target);
+const zon = new THREE.DirectionalLight("#fff", 2.2); zon.position.set(3, 6, 4); zon.castShadow = SCHADUW; zon.shadow.mapSize.set(2048, 2048); zon.shadow.bias = -0.0004; zon.shadow.normalBias = 0.02; sc.add(zon, zon.target);
 sc.add(new THREE.HemisphereLight("#dfeeff", "#5d6b45", 0.5));
 const tl = new THREE.TextureLoader();
-tl.load("../assets/lucht.jpg", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; sc.background = t; sc.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; sc.environmentIntensity = 0.7; });
-const gras = tl.load("../assets/gras.jpg", (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(30, 30); });
-const grond = new THREE.Mesh(new THREE.CircleGeometry(30, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: gras, color: "#8fa070", roughness: 1 }));
+const grond = new THREE.Mesh(new THREE.CircleGeometry(30, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#8fa070", roughness: 1 }));
 grond.receiveShadow = true; sc.add(grond);
+// lucht (ook het licht van de omgeving) en gras; in de zuinige stand pas bij het eerste beeld
+let luchtKlaar = null;
+const laadLucht = () => (luchtKlaar ??= Promise.all([
+  new Promise((ok) => tl.load("../assets/lucht.jpg", (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; sc.background = t; sc.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; sc.environmentIntensity = 0.7; ok(); }, undefined, ok)),
+  new Promise((ok) => { grond.material.map = tl.load("../assets/gras.jpg", (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(30, 30); ok(); }, undefined, ok); grond.material.needsUpdate = true; }),
+]));
+if (!ZUINIG) laadLucht();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 // ---------- camera: slepen = draaien, rechts = schuiven, wiel = zoomen ----------
@@ -102,12 +119,14 @@ async function zoekLokaal(map, diepte = 0) {
     else if (!naam.includes(".") && diepte < 3) uit = uit.concat(await zoekLokaal(vol + "/", diepte + 1)); }
   return [...new Set(uit)];
 }
-let bronnen = {}; try { bronnen = await (await fetch("../assets/bronnen.json?" + Date.now())).json(); } catch {}
-let paden = [];
+let bronnen = {}, paden = [];
 const ASSETS = new URL("../assets/", location).pathname;   // lokaal "/assets/", op GitHub Pages "/peppie-et-les-cocks/assets/"
-try { paden = (await zoekLokaal(ASSETS)).map((p) => p.slice(ASSETS.length)); } catch {}
-if (!paden.length) { const cat = await (await fetch("../assets/catalogus.json")).json(); paden = cat.map((c) => c.bestand).filter((b) => b.endsWith(".glb")); }   // geen mappenlijst (zoals op GitHub Pages): de catalogus
-paden.sort();
+if (!ZUINIG) {   // de zuinige stand heeft geen lijst nodig
+  try { bronnen = await (await fetch("../assets/bronnen.json?" + Date.now())).json(); } catch {}
+  try { paden = (await zoekLokaal(ASSETS)).map((p) => p.slice(ASSETS.length)); } catch {}
+  if (!paden.length) { const cat = await (await fetch("../assets/catalogus.json")).json(); paden = cat.map((c) => c.bestand).filter((b) => b.endsWith(".glb")); }   // geen mappenlijst (zoals op GitHub Pages): de catalogus
+  paden.sort();
+}
 const lijst = $("#lijst");
 function toonLijst() {
   const q = $("#zoek").value.toLowerCase(); lijst.innerHTML = ""; let map = null;
@@ -173,7 +192,7 @@ async function naarGreep(delen) {
   greepAan = true; $("#modusGreep").classList.add("aan"); $("#modusAssets").classList.remove("aan");
   for (const [a, b] of [["#assetsLinks", true], ["#assetsRechts", true], ["#greepLinks", false], ["#greepRechts", false]]) $(a).hidden = b;
   if (model) model.visible = false; if (paul) paul.visible = false; $("#tip").hidden = true;
-  if (!greep) { const { startGreepbank } = await import("./greepbank/bank.js"); greep = await startGreepbank({ sc, cam, st, r, links: $("#greepLinks"), rechts: $("#greepRechts"), zetHash }); }
+  if (!greep) { const { startGreepbank } = await import("./greepbank/bank.js"); greep = await startGreepbank({ sc, cam, st, r, links: $("#greepLinks"), rechts: $("#greepRechts"), zetHash, zuinig: ZUINIG, wie: WIE }); greep.teken = tekenEen; }
   window.greepbank = greep; window.__st = st; greep.toon(true); await greep.open(delen ?? []);
 }
 function naarAssets() {
@@ -185,9 +204,13 @@ function naarAssets() {
 $("#modusGreep").onclick = () => { if (!greepAan) naarGreep(huidig && (grijpbaar?.includes(huidig) || greepData?.voorwerpen?.[huidig]) ? ["paul", ...huidig.split("/"), "vasthouden"] : null); };
 $("#modusAssets").onclick = () => { if (greepAan) naarAssets(); };
 
-function teken() { const w = main.clientWidth, h = main.clientHeight; if (r.domElement.width !== w || r.domElement.height !== h) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+const maat = () => { const w = main.clientWidth, h = main.clientHeight, px = r.getPixelRatio(); if (r.domElement.width !== Math.floor(w * px) || r.domElement.height !== Math.floor(h * px)) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } };
+function teken() { maat();
   const dt = Math.min(klok.getDelta(), 0.1); if (greepAan) greep?.stap(dt); else mixer?.update(dt); if (st.draai) st.hoek += dt * 0.4; zetCam(); r.render(sc, cam); requestAnimationFrame(teken); }
-teken(); toonLijst();
+/** Zuinige stand: precies één beeld, op verzoek van een script (de stand zoals hij is; in de greepbank met de rode vingertoppen van de toets). */
+async function tekenEen() { await laadLucht(); maat(); if (greepAan) greep?.stap(0, { rood: true }); zetCam(); r.render(sc, cam); }
+window.testbank = { zuinig: ZUINIG, wie: WIE, teken: tekenEen };
+if (ZUINIG) lijst.textContent = "zuinige stand: geen lijst"; else { teken(); toonLijst(); }
 const route = () => { const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("greep/") || h === "greep") { naarGreep(h.split("/").slice(1)); return; }
   if (greepAan) naarAssets(); if (h && h !== huidig) laad(h); };

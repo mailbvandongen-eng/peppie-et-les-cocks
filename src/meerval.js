@@ -113,3 +113,17 @@ export class Dril {
     return "bezig";
   }
 }
+
+/** Rommel aan de haak (S15, lokaal 1-12): dood gewicht. Geen gevecht: hij trekt niet, duikt niet en de slip loopt niet; de hengel staat krom van
+ *  het gewicht en je draait hem zwaar binnen. Zelfde vorm als Dril (stap, trek, af, fase, op, lijn), zodat de bellyboat er niets van merkt.
+ *  ding = { kg } (assets/gedrag.json "vangbare_rommel"); diep = hoe ver het onder de top ligt. */
+export class DodeDril {
+  constructor(ding, diep) { this.vis = ding; this.kg = ding.kg ?? 0.5; this.lijn = diep + 0.4; this.fase = "rust"; this.trek = 0; this.af = 0; this.op = 0.35; this.uithoudings = 0; this.t = 0; }
+  stap(dt, { draait, op, neer }) {
+    this.t += dt; const opOud = this.op, zwaar = Math.min(1, 0.25 + this.kg * 0.5);
+    if (op) this.op = Math.min(1, this.op + dt * 1.6); if (neer) this.op = Math.max(0, this.op - dt * 2.5); if (!op && !neer) this.op += (0.35 - this.op) * dt * 0.6;
+    if (draait) this.lijn -= (0.75 - zwaar * 0.3) * dt; this.lijn -= Math.max(0, this.op - opOud) * 0.5;
+    this.trek = draait ? 0.2 + zwaar * 0.3 : 0.1 + zwaar * 0.15; this.lijn = Math.max(0, this.lijn);
+    return this.lijn < 0.9 ? "binnen" : "bezig";
+  }
+}

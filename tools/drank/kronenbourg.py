@@ -145,9 +145,9 @@ def fles_delen(soort, n, grof=False, y0=0.0):
 def losse_fles(soort, beeld, bestand):
     leeg(); glas, et, dop = fles_delen(soort, 32)
     w = knoop('fles')
-    knoop('glas', w, naar_mesh('glas', glas, mat('glas', beeld, 0.07, 0.25), 80))   # glad en een beetje spiegelend: zo glimt het in het licht van het spel, zonder ingebakken glimstrepen
+    knoop('glas', w, naar_mesh('glas', glas, mat('glas', beeld, 0.06, 0.0), 80))   # glad glas (niet metaalachtig: met metallic 0,25 werd het dof olijf, 'klei'; controle 30-11): glimt in het licht van het spel, zonder ingebakken glimstrepen
     knoop('etiket', w, naar_mesh('etiket', et, mat('etiket', beeld, 0.55)))
-    knoop('dop', w, naar_mesh('dop', dop, mat('dop', beeld, 0.4, 0.15)))
+    knoop('dop', w, naar_mesh('dop', dop, mat('dop', beeld, 0.35, 0.0)))   # gelakte witte kroonkurk: niet metaalachtig, anders wordt het wit grijs
     exporteer(bestand)
 
 def exporteer(bestand):
@@ -264,7 +264,7 @@ for b in (glas, et, dop):
     if not n_glas: n_glas = len(fm.faces)
 fm.faces.ensure_lookup_table()
 for i, f in enumerate(fm.faces): f.material_index = 0 if i < n_glas else 1
-FLES = naar_mesh('fles', fm, mat('fles-glas', 'kronenbourg-fles.jpg', 0.07, 0.25), 80); FLES.materials.append(mat('fles', 'kronenbourg-fles.jpg', 0.45))   # 80: de schouder blijft rond (geen harde ringen)
+FLES = naar_mesh('fles', fm, mat('fles-glas', 'kronenbourg-fles.jpg', 0.06, 0.0), 80); FLES.materials.append(mat('fles', 'kronenbourg-fles.jpg', 0.45))   # 80: de schouder blijft rond (geen harde ringen)
 fl = knoop('flessen', wortel); k = 0
 for rij, kant in ((FZ, 0.0), (-FZ, math.pi)):
     for bx in (-FX, 0, FX):

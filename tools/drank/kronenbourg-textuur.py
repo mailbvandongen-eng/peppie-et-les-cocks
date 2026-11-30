@@ -120,6 +120,11 @@ ET_H = (19.7, 64.0); ET_R = (13.4, 17.9)       # mm onder de bovenkant; straal b
 A = np.zeros((1024, 1024, 3), np.float32)
 # de kleur van het glas: de mediaan van het lijf van de losse fles op de foto (96, 126, 45)
 KLEUR_K = np.median(p3[900:1500, 150:380].reshape(-1, 3), axis=0) * 1.1     # iets lichter: de foto is van achteren doorgelicht, het spel licht van voren
+# (controle 30-11) met alleen de mediaan oogde de fles in het spel dof olijfgroen ("klei"); de fotostudio laat het bier erdoor
+# oplichten, dat geeft het heldere geelgroen. Daarom verzadigder: (106, 139, 50) wordt (81, 114, 25), even licht als het oude
+# glas met metallic 0,25 in het spel, maar zuiver flessengroen. (Lichter, het middengroen van de foto (117, 165, 36), werd in de
+# testbank fel limoen: de foto is doorgelicht, het spel belicht van voren.)
+KLEUR_K = (KLEUR_K.mean() + (KLEUR_K - KLEUR_K.mean()) * 1.35) * 0.75
 glas, rij_k = glas_rondom(p3, y0, mid, half, 640, (0.34, 0.50), kleur=KLEUR_K, voor=(0.52, 0.83), dicht=(int(ET_H[0] / H_K * 640) - 2, int(ET_H[1] / H_K * 640) + 3))
 A[0:640] = glas
 p1 = lees('off-panier-1.jpg'); p7 = lees('off-panier-7.jpg')
@@ -160,8 +165,11 @@ def etiket_k(breed, hoog):
 A[640:896] = etiket_k(1024, 256)
 # dop: bovenkant uit het bovenaanzicht (off-panier-6), de rand uit de voorkant
 p6 = lees('off-panier-6.jpg'); u = (np.arange(128) + 0.5) / 128 * 2 - 1
-A[896:1024, 0:128] = haal(p6, 652 + 147 * u[None, :], 1483 + 140 * u[:, None])
+# (controle 30-11) midden en straal van de opdruk nagemeten (de ring is rond, Ø 194 px): het oude vak stond 13 px links-onder het
+# midden, daardoor liep de rode rand maar aan één kant
+A[896:1024, 0:128] = haal(p6, 665 + 132 * u[None, :], 1470 + 132 * u[:, None])
 rand = haal(p1, 1758.5 + np.zeros((40, 1)), (572 + np.arange(40) * 1.45)[:, None])
+rand = 255 - (255 - rand) * 0.4     # (controle 30-11) de kroonkurk is wit gelakt; op de foto staat de rand grijs in de schaduw (180 wordt 225), de lichtband blijft
 A[896:1024, 128:256] = cv2.resize(rand, (128, 128), interpolation=cv2.INTER_LINEAR)
 A[896:1024, 256:384] = rij_k[600:630].mean(0) * 0.7     # onderkant: donkerder glas
 bewaar(A, 'kronenbourg-fles.jpg')

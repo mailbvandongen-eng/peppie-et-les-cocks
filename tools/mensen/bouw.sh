@@ -11,8 +11,6 @@ for n in $namen; do
   blender -b --python-use-system-env -P tools/mensen/mens.py -- $TMP/$n.glb "$cfg" 2>&1 | grep -E "driehoeken|maat|Error|rror" || true
   $GT meshopt $TMP/$n.glb $UIT/$n.glb --level medium >/dev/null
 done
-if false; then
-  blender -b --python-use-system-env -P tools/mensen/bewegingen.py -- $TMP/bewegingen.glb 2>&1 | grep -E "acties|rror" || true
-  $GT resample $TMP/bewegingen.glb $TMP/bew2.glb >/dev/null && $GT meshopt $TMP/bew2.glb $UIT/bewegingen.glb >/dev/null
-fi
+# bewegingen: het oude bouwscript (bewegingen.py) ontbreekt; aanvullen gaat met tools/mensen/bewegingen.mjs (1-12), zie de uitleg daar:
+#   GLTF_NM=<node_modules> node tools/mensen/bewegingen.mjs UAL1.glb UAL2.glb $UIT/bewegingen.glb $TMP/bewegingen.glb && cp $TMP/bewegingen.glb $UIT/
 ls -la $UIT
