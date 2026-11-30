@@ -265,7 +265,7 @@ await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potte
 W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
 // de lange hengels op de hengelsteunen van de middelste steiger: de kolf op het dek, de hengel over de steun, de molen eronder
 for (const st of dom.hengelsteunen) { st.updateMatrixWorld(true); const steun = st.localToWorld(V(0, 1.22, 0)), voor = st.localToWorld(V(0, 1.22, 1)).sub(steun).normalize();
-  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; }
+  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; (W.steunHengels ??= []).push(h.g); /* staan stil: mogen in de bundel (lokaal 2-12) */ }
 const kippen = new Kippen(scene, {
   grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, 0.1, yaw),   // met de randen: een kip met een poot op de tegelrand staat erop (lokaal 1-12)
   mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
@@ -1021,7 +1021,7 @@ function lus() {
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.teckels.stap(dt, sp_); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt)); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
-  schaduwVoorBeeld(); renderer.render(scene, camera); if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
+  W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ schaduwVoorBeeld(); renderer.render(scene, camera); if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
   if (spel.modus === "drone" && piloot.lijst.length) { const el = $("#pip"), r = el.getBoundingClientRect(), H = renderer.domElement.clientHeight;
     const a = piloot.lijst[0].basis, b = piloot.lijst[1].basis, mid = a.clone().lerp(b, 0.5); pipCam.position.copy(mid).addScaledVector(u, -3.3).add(V(0, 2.1, 0)); pipCam.lookAt(mid.x, mid.y + 0.95, mid.z); pipCam.aspect = r.width / r.height; pipCam.updateProjectionMatrix();
@@ -1038,6 +1038,27 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
 water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
+// (lokaal 2-12, plan-snelheid stap 4-6) Bundelen: wat stilstaat in het domein (huis, steigers, terras, meubels die je niet kunt oppakken, de vakantieboot,
+// de hengels op de steunen) wordt per vak van 12 m en per materiaal één mesh (src/bundel.js); herhalingen worden een InstancedMesh; op de telefoon
+// worden vakken met kleine dingen verder dan 60 m niet getekend en het interieur van de vakantieboot pas binnen 15 m. Wat je kunt oppakken of wat
+// beweegt blijft los. Schakelaars om te vergelijken: ?bundeloud (niet samenvoegen), ?instoud (geen instancing), ?lodoud (geen afstandsgrens).
+{ const q = new URLSearchParams(location.search), samen = !q.has("bundeloud"), inst = !q.has("instoud"), lod = !q.has("lodoud");
+  if (samen || inst || lod) { const { bundel, registreer } = await import("./bundel.js");
+    for (const d of W.fys.dingen) registreer(d.g, { soort: "los" });   // oppakken, gooien, zitten, drijven
+    // stijf: bewegen als één geheel, de onderdelen per materiaal samen en als kind eraan (rijden: draaien de wielen, dan gaat de auto uit de bundel)
+    if (samen) { for (const a of Object.values(W.autos ?? {})) if (a) registreer(a, { soort: "stijf" }); for (const a of aangemeerd) registreer(a.b, { soort: "stijf" });
+      // de andere hengels (in de handen, in de boten): de molen (± 16 onderdelen) beweegt met de hengel mee; de stok zelf kan buigen (hengel.buig), die blijft los
+      const steun = new Set(W.steunHengels ?? []), hengels = new Set(); scene.traverse((o) => { if (o.name === "molen" && o.parent && !steun.has(o.parent)) hengels.add(o.parent); });
+      for (const h of hengels) { registreer(h, { soort: "stijf" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); } }
+    else for (const a of Object.values(W.autos ?? {})) if (a) registreer(a, { soort: "los" });
+    { const zie = new Set(), zoek = (o, diep) => { if (!o || typeof o !== "object" || zie.has(o) || diep > 3) return; zie.add(o);   // Pauls spullen (zak, schep, fles, zeil, jbl, zwembad, voeren): los
+        if (o.isObject3D) { if (o !== dom.groep && o !== scene) registreer(o, { soort: "los" }); return; } if (o.isMaterial || o.isTexture || o.isBufferGeometry || ArrayBuffer.isView(o) || typeof o === "function") return;
+        for (const k of Object.keys(o)) { try { zoek(o[k], diep + 1); } catch {} } }; zoek(W.spullen, 0); }
+    for (const h of W.steunHengels ?? []) { registreer(h, { soort: "statisch" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); }   // de stok zelf kan buigen (hengel.buig): los
+    const binnen = telefoon && lod ? W.vakantieboot?.getObjectByName("binnen") : null; if (binnen) registreer(binnen, { soort: "ver", af: 15 });
+    // de zwembadrobot (56 losse onderdelen die bewegen): op de telefoon pas binnen 30 m, en niet in de spiegeling van de rivier (hij ligt onder water in het zwembad)
+    const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
+    W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
 window.__spel = { C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, C, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);

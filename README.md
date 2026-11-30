@@ -59,6 +59,9 @@ Achter het adres, bijvoorbeeld `http://127.0.0.1:8080/?snel`:
 | `?grepen=uit` | handen niet met de grepen uit `assets/grepen.json` om voorwerpen leggen, maar met de oude armsturing (om te vergelijken). |
 | `?kamer=naam` | samen spelen in een eigen kamer op de steigertalk-server in plaats van de gewone kamer `lot` (de tests gebruiken dit, zodat ze nooit een echte speler bezet houden). |
 | `?schaduwoud` | tijdelijk, voor een voor/na-meting: de oude schaduwinstelling. |
+| `?bundeloud` | tijdelijk, voor een voor/na-meting: niet samenvoegen wat stilstaat (en de boten, auto's en molens niet als één geheel bundelen; `src/bundel.js`). |
+| `?instoud` | tijdelijk, voor een voor/na-meting: herhalingen niet als InstancedMesh tekenen. |
+| `?lodoud` | tijdelijk, voor een voor/na-meting: geen afstandsgrens en de volle glasweergave op de telefoon (kleine dingen verder dan 60 m, het interieur van de vakantieboot, de zwembadrobot en glas met transmissie zoals voorheen). |
 
 Telefoon of pc kies je niet zelf: een toestel met een aanraakscherm als hoofdbediening krijgt de telefoonstand
 (zie `tools/basis/pc-en-telefoon.md`).
@@ -260,6 +263,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/main.js` | het hart: beeld en licht, laden, het menu, de bediening, de camera, alle spelstanden (vrij rondlopen, vissen vanaf de kant, bellyboat, zitten, steigertalk, rijden, groene boot en de oude missies), de dril en de hoofdlus |
 | `src/wereld.js` | de Lot (170 m breed) met oevers, bos, heggen en de huizen van het dorp uit `data/lot.json`; de rivierbodem als hoogteveld met diepe kolken |
 | `src/domein.js` | het huis aan de Lot met de toren, de schuur, het zwembad, het terras en de drie steigers, naar Bobs foto's en de luchtfoto |
+| `src/bundel.js` | minder tekenopdrachten voor hetzelfde beeld: wat stilstaat wordt per vak van 12 m en per materiaal samengevoegd, herhalingen worden een InstancedMesh, boten/auto's/molens die als één geheel bewegen worden per materiaal gebundeld, en op de telefoon worden kleine dingen ver weg niet getekend. Wat je kunt oppakken of wat beweegt blijft los (plan-snelheid stap 4-6) |
 | `src/grond.js` | de grond met echte texturen: gras, modder en stenen aan de oever, de kiezelbodem van de rivier |
 | `src/verte.js` | de overkant en de heuvels van het Lotdal uit de echte hoogtes en luchtfoto van IGN (`data/overkant.json`, `assets/overkant.jpg`) |
 | `src/water.js` | het water: helder, met spiegeling, golfjes en zonneglinstering |
