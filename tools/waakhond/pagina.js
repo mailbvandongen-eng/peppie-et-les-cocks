@@ -70,6 +70,10 @@
   }
   /** Het laagste punt (wereld) van deze lijst huidpunten. */
   function laagste(lijst) { const v = _v(); let best = null; for (const [mesh, i] of lijst) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (!best || v.y < best.y) best = v.clone(); } return best; }
+  /** De onderkant van de billen: het laagste huidpunt van billen en dijen binnen 13 cm (vlak gemeten) van het heupbot, zoals m.billen in src/mensen.js en de greepbank.
+   *  (2-12) Eerst telden alle dijpunten mee, en in de zithouding is het laagste daarvan de onderkant van de knie, 35-40 cm vóór de billen: op een stoel
+   *  meldde hij dan "zweeft 42 cm" (Paul, Dave, Bob: ze zaten wel goed) en bij Wim "op de grond" terwijl hij in het echt vóór de zitting zweefde. */
+  function billen(info, heup) { const v = _v(); let best = null; for (const [mesh, i] of info.zit) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (Math.hypot(v.x - heup.x, v.z - heup.z) < 0.13 && (!best || v.y < best.y)) best = v.clone(); } return best ?? laagste(info.zit); }
 
   // ---------- wat er te zien is onder een punt ----------
   // Alle zichtbare vaste vormen (geen mensen, dieren, gras, losse kleine dingen of de grote vlakken van terrein en rivier), met hun doos.
@@ -90,13 +94,13 @@
   const mooiNaam = (o) => { const d = []; for (let x = o; x && x !== scene && d.length < 3; x = x.parent) { const n = x.name || (x.isMesh ? x.material?.name : "") || ""; if (n && !/^(Scene|Object_\d+|mesh_\d+)$/i.test(n)) d.push(n); } return d.join(" < ") || "naamloos voorwerp"; };
   const down = () => V(0, -1, 0);
   /** Het hoogste zichtbare oppervlak onder (x, z), beneden y0. uit = voorwerpen (Object3D) om over te slaan. Geeft { y, naam, grond }. */
-  let _bx = null;
+  let _bx = null, _bl = null;
   function zichtbaar(x, z, y0, uit = [], zonderLos = false) {
     let y = W.hoogte(x, z), nm = "gras (terrein)", grond = true;
     if (W.inWater(x, z) && y < 0) { y = 0; nm = "rivierwater"; }
     const skip = (o) => { for (let q = o; q; q = q.parent) if (uit.includes(q)) return true; return false; };
     const o = V(x, y0, z);
-    for (const k of kandidaten()) { let b = k.box; if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z || b.min.y > y0 || b.max.y < y - 0.05) continue; if (skip(k.o) || (zonderLos && k.los)) continue;
+    for (const k of kandidaten()) { let b = k.los ? (_bl ??= new T.Box3()).setFromObject(k.o).expandByScalar(0.05) : k.box;   /* een los ding (stoel) kan sinds de lijst verplaatst zijn: de steigertalk zet de stoelen meters verderop, en dan "zweefde" wie erop zat tot 1 s lang (2-12) */ if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z || b.min.y > y0 || b.max.y < y - 0.05) continue; if (skip(k.o) || (zonderLos && k.los)) continue;
       if (!k.o.isSkinnedMesh) { _bx ??= new T.Box3(); b = _bx.setFromObject(k.o).expandByScalar(0.02); if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z || b.min.y > y0 || b.max.y < y - 0.05) continue; }
       ray.set(o, down()); ray.far = y0 - y + 0.2; const h = ray.intersectObject(k.o, false)[0]; if (h && h.point.y > y) { y = h.point.y; nm = mooiNaam(k.o); grond = false; } }
     return { y, naam: nm, grond };
@@ -163,11 +167,15 @@
   let vorigeT = 0, vorigeModus = null;
   const vastgehouden = () => {
     const l = [], P = S.peppie;
-    if (W.fys.vast) l.push({ wie: P, item: W.fys.vast.g, naam: W.fys.vast.soort, handen: W.fys.vast.knuppel ? ["R"] : ["L", "R"] });   // de stoelpoot houd je in één hand (src/stoelbreuk.js, 2-12)
+    if (W.fys.vast) l.push({ wie: P, item: W.fys.vast.g, naam: W.fys.vast.soort, handen: W.fys.vast.knuppel ? [W.breuk?.hand?.(P) ?? "R"] : ["L", "R"] });   // de stoelpoot houd je in één hand (src/stoelbreuk.js, 2-12); een linkshandige (Wim) links
     if (S.spel.modus === "belly") { const h = S.mhR.g.visible ? S.mhR.g : S.mhL.g.visible ? S.mhL.g : null; if (h) l.push({ wie: P, item: h, naam: "meervalhengel", handen: ["L", "R"] }); }
     if (S.spel.modus === "kant") { let best = null, bd = 3; for (const o of scene.children) { if (!o.visible || !o.getObjectByName?.("molen")) continue; const d = o.getWorldPosition(_v()).distanceTo(P.g.position); if (d < bd) { bd = d; best = o; } } if (best) l.push({ wie: P, item: best, naam: "hengel", handen: ["R", "L"] }); }
     for (const w of mensen()) { if (!w.g.visible) continue; const acc = new Set([w.m.pet, w.m.bril, w.m.hoed, w.m.gopro].filter(Boolean));
       w.m.object.traverse((o) => { if (o.isBone || !o.parent?.isBone || acc.has(o) || o.isSkinnedMesh) return; const bn = o.parent.name; if (!/hand|f_|thumb/.test(bn)) return; let heeft = false; o.traverse((q) => { if (q.isMesh && !acc.has(q)) heeft = true; }); if (heeft && zichtbaarObj(o)) l.push({ wie: w, item: o, naam: dragerPad(o) || mooiNaam(o.children[0] ?? o), handen: [bn.endsWith("L") ? "L" : "R"] }); }); }
+    // een vis in je handen (2-12, R29): in het zwembad-spel (src/spullen.js) en bij het landen met de ultralight (src/ultralight.js); welke handen: de houding uit grepen.json "vissen"
+    { const handenVan = (soort, L) => { const s_ = W.grepen?.vissen?.soorten?.[soort], h = s_?.houdingen?.find((x) => L < (x.tot ?? Infinity)) ?? s_?.houdingen?.at(-1); return h?.handeling === "aan de bek" ? ["R"] : ["L", "R"]; };
+      const B = W.spullen?.zwembad?.BAD; if (S.spel.modus === "vrij" && B?.inHand && B.handG?.visible) l.push({ wie: P, item: B.handG.children[0] ?? B.handG, naam: `vis (${B.inHand.soort} ${Math.round(B.inHand.lengte * 100)} cm)`, handen: handenVan(B.inHand.soort, B.inHand.lengte), vis: true });
+      const U = W.ul?.__S; if (S.spel.modus === "belly" && W.ul?.fase === "landen" && U?.vis && W.ul.__vis?.visible && U.t >= 1.6 && U.t < 4.4) l.push({ wie: P, item: W.ul.__vis, naam: `vis (blackbass ${Math.round(U.vis.lengte * 100)} cm)`, handen: handenVan("Blackbass", U.vis.lengte), vis: true }); }
     for (const o of scene.children) { const pad = o.userData?.pad; if (!pad || !/^drank\//.test(pad) || !zichtbaarObj(o)) continue; const c = new T.Box3().setFromObject(o).getCenter(_v());
       let best = null, bd = 0.3; for (const w of mensen()) { if (!w.g.visible) continue; for (const k of ["R", "L"]) { const d = palm(w, k).distanceTo(c); if (d < bd) { bd = d; best = { w, k }; } } }
       if (!best) continue; const bx = new T.Box3().setFromObject(o), onder = bx.min.y, z = zichtbaarVlak(c.x, c.z, (bx.max.x - bx.min.x) * 0.35, (bx.max.z - bx.min.z) * 0.35, onder + 0.05, [o]); if (onder - z.y < 0.02) continue;   // staat op iets (de tafel; mag een paar mm erin staan): niet in de hand
@@ -178,7 +186,10 @@
   /** Punten op het oppervlak van een voorwerp, in zijn eigen assen (één keer per voorwerp). */
   function opp(item) {
     const al = oppCache.get(item); if (al) return al;   // een WeakMap, niet userData: een kloon (clone() kopieert userData als JSON) kreeg anders kale punten zonder clone() (1-12)
-    item.updateMatrixWorld(true); const inv = item.matrixWorld.clone().invert(), vorm = []; item.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh || !zichtbaarObj(m)) return; if (!m.isInstancedMesh) { vorm.push({ g: m.geometry, o: m }); return; }
+    item.updateMatrixWorld(true); const inv = item.matrixWorld.clone().invert(), vorm = []; item.traverse((m) => { if (!m.isMesh || !zichtbaarObj(m)) return;
+      if (m.isSkinnedMesh) { m.skeleton?.update(); const P = m.geometry.attributes.position, f = new Float32Array(P.count * 3), v = _v(); for (let i = 0; i < P.count; i++) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; }   /* een vis (skelet): de huid zoals hij nu staat, in de wereld (2-12, R29; eerst telde een skinned mesh niet mee en had een vis geen punten) */
+        const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(f, 3)); if (m.geometry.index) g.setIndex(m.geometry.index.clone()); vorm.push({ g, o: { matrixWorld: new T.Matrix4() } }); return; }
+      if (!m.isInstancedMesh) { vorm.push({ g: m.geometry, o: m }); return; }
       for (let i = 0; i < m.count; i++) { const mi = new T.Matrix4(); m.getMatrixAt(i, mi); vorm.push({ g: m.geometry, o: { matrixWorld: m.matrixWorld.clone().multiply(mi) } }); } });   // een InstancedMesh (de flesjes in het krat): elk exemplaar op zijn eigen plek; eerst lag de vorm één keer op de plek zonder zijn matrix, tot 1 m naast het krat, en "stak het krat in het lijf" (1-12)
     let pts = []; if (lijf) pts = lijf.oppervlak(vorm, 0.012, 3000); else for (const v_ of vorm) { const P = v_.g.attributes.position; for (let i = 0; i < P.count; i++) pts.push(_v().fromBufferAttribute(P, i).applyMatrix4(v_.o.matrixWorld)); }
     const stap = Math.max(1, Math.floor(pts.length / 2500)); const lok = []; for (let i = 0; i < pts.length; i += stap) lok.push(pts[i].clone().applyMatrix4(inv));
@@ -212,7 +223,7 @@
       if (binnen || rijdt || s.clipT < 0.3) return;
       if (zit) {   // wie zit, heeft iets onder zijn billen
         if (H.beeld % 3 !== 0 && !zwaar) return;
-        const b = laagste(info.zit); if (!b) return; const z = zichtbaar(b.x, b.z, b.y + 0.25, [w.m.object, ...vasteDingen]), gat = b.y - z.y;
+        const b = billen(info, heup); if (!b) return; const z = zichtbaarVlak(b.x, b.z, 0.02, 0.02, b.y + 0.25, [w.m.object, ...vasteDingen]), gat = b.y - z.y;   // negen stralen: één straal viel tussen de latten van de monobloc door (2-12)
         if (z.grond && inBoot(b.x, b.z)) { /* in een bellyboat zit je laag, met je billen in het water: goed zolang je binnen de boot zit */ }
         else if (z.grond) meld("zit", naam(w), gat, `${naam(w)} zit op ${z.naam === "rivierwater" ? "het water" : "de grond"} (${ondergrond(b.x, b.z)}), niet op een zitting (zitvlak ${gat >= 0 ? cm(gat) + " cm erboven" : cm(-gat) + " cm erin"})`, b, { onder: z.naam });
         else if (Math.abs(gat) > 0.03) meld("zit", naam(w), gat, gat > 0 ? `${naam(w)} zweeft ${cm(gat)} cm boven ${z.naam}` : `${naam(w)} zakt ${cm(-gat)} cm in ${z.naam}`, b, { onder: z.naam });
@@ -221,6 +232,13 @@
         return;
       }
       if (S.spel.modus === "belly" && w === S.peppie) return;
+      // niemand staat in een stoel of in een kapotte stoel (2-12, Paul: "op die foto staat hij DOOR de stoel heen"): punten van het oppervlak van
+      // stoelen, fauteuils en wrakken binnen 1,2 m mogen niet meer dan 3 cm in zijn lijf of benen zitten (wie zit, valt hierboven al af)
+      if (lijf && (H.beeld % 10 === 0 || zwaar)) { let L = null, diep = 0, bot = "", waar = null, wat = "";
+        for (const d of W.fys?.dingen ?? []) { if (d === W.fys.vast || !/stoel|fauteuil|adirondack|wrak/.test(d.soort) || d.soort === "stoelpoot") continue; if (Math.hypot(d.g.position.x - p.x, d.g.position.z - p.z) > 1.2) continue;
+          const item = d.soort === "wrak" ? d.g.getObjectByName("kapotte stoel") ?? d.g : d.g; L ??= lijf.lijfVorm(w.m);
+          for (const q of oppWereld(item)) { if (!L.box.containsPoint(q) || !L.binnen(q)) continue; const a = L.afstand(q); if (a.d > diep) { diep = a.d; bot = a.bot; waar = q; wat = d.soort; } } }
+        if (diep > 0.03) meld("in-meubel", `${naam(w)} ${wat}`, diep, `${naam(w)} staat in ${wat === "wrak" ? "de kapotte stoel" : "een " + wat}: ${cm(diep)} cm in ${lijf.DEEL(bot)}`, waar, { bot }); }
       // voeten tegen de vloer: geen enkel beeld erdoor, en niet langer dan een halve seconde (allebei) erboven
       let laag = null;
       for (const k of ["L", "R"]) { const v = laagste(info.voet[k]); if (!v) continue; if (W.inWater(v.x, v.z) && W.opSteiger(v.x, v.z) == null) continue; const d = v.y - W.vloer(v.x, v.z); if (!laag || d < laag.d) laag = { d, v }; }
@@ -410,7 +428,7 @@
   const L = (lx, lz) => { const p = W.domein.wereld(lx, 0, lz); p.y = 0; return p; };
 
   // ---------- scenario's draaien ----------
-  H.hulp = () => ({ S, W, T, V, beeld, wacht, tot, loopNaar, knop, zichtbaar, laagste, huidInfo, boten, rompWereld, vastgehouden, oppWereld, palm, lokaal, ondergrond, foto,
+  H.hulp = () => ({ S, W, T, V, beeld, wacht, tot, loopNaar, knop, zichtbaar, laagste, billen, huidInfo, meld, lijf: () => lijf, opp, boten, rompWereld, vastgehouden, oppWereld, palm, lokaal, ondergrond, foto,
     /** Onderzoek: teken één beeld met camera cam (alleen voor --eval) en bewaar het als naam.png in de uitvoermap. */
     teken: (cam, naam_, scherp = 2) => { const tf = echtNu(), pr = S.renderer.getPixelRatio(); tekenAan = true; try { S.renderer.setPixelRatio(scherp); renderEcht(scene, cam); H.fotos.push({ naam: naam_, url: S.renderer.domElement.toDataURL("image/png") }); } finally { tekenAan = false; S.renderer.setPixelRatio(pr); H.klok.fotos += echtNu() - tf; } } });
   H.scenarios = {};

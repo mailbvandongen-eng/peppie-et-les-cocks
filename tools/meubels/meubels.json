@@ -11,7 +11,9 @@
    "naam": "klapstoel",
    "bron": "sf:07c949bd80c24a3ca1982ca93a719c5d",
    "hoogte": 0.82,
-   "stoel": true
+   "stoel": true,
+   "extra": 3.14159,
+   "_extra": "2-12: de automatische draai (hoogste stuk = rugleuning) pakte bij dit model de verkeerde kant; zonder een halve slag stond de voorkant naar achter en zat Wim verkeerd om"
   },
   {
    "naam": "adirondack",

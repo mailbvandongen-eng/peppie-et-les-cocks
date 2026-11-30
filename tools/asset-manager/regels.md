@@ -111,6 +111,36 @@ Lees dit bestand aan het begin van elke klus en nog een keer vlak voor het afron
   (`LOS` en `GEWICHT` in `src/fysica.js`). Zonder die stap loopt of vaart iedereen er nog doorheen. Controle in stap 5: staat de soort erin, en klopt hij met het gebruik?
   *Herkomst: Paul, 30-11: elk nieuw asset moet automatisch meedoen met "alles heeft een harde kant" (Bob, PR #42), zonder te botsen met Bobs code.*
 
+- **R29. Alles wat je vasthoudt, krijgt een greep die de greepbank toetst, ook een vis.** Een voorwerp dat iemand in de hand neemt (drank, gereedschap,
+  hengel, en elke vis die je vangt) heeft grepen in `assets/grepen.json`, gemaakt en getoetst in de greepbank, voor alle vier de Cocks (Paul, Bob, Dave, Wim):
+  de handpalm ligt óp het voorwerp (binnen 7 mm, `GRENS.palmZweeft`; bij een knijpgreep de toppen van duim en wijsvinger binnen 3 mm), geen vinger
+  er dieper dan 3 mm in, het voorwerp niet in het lijf en het lijf niet in het voorwerp (hooguit 5 mm, `GRENS.lijf`), pols en elleboog binnen menselijke grenzen.
+  In het spel meet de waakhond hetzelfde (handpalm binnen 4 cm van wat je vasthoudt, niets meer dan 1,5 cm door het lijf), ook voor een vis (scenario `visVast`).
+  Een vis houd je vast zoals vissers dat doen: groot (meerval, karper) horizontaal voor de borst, een handpalm onder de kop of borstvin en een onder de buik;
+  een meerval vaak met de duim in de bek; klein en baarsachtig (blackbass) met de duim in de bek, hangend. Welke houding bij welke soort en lengte hoort,
+  staat als data in `assets/grepen.json` "vissen" (niet in code); de grepen per model komen uit `tools/greepbank/vis-grepen.js`, de vis legt `zetVis` in `src/grepen.js`.
+  Controle in stap 6: `node tools/greepbank/test.cjs --dekking` (zonder browser: elke vis die gevangen wordt staat in "vissen" en heeft grepen voor elke houding;
+  anders uitgang 1 en de asset is **afgekeurd**), daarna `node tools/greepbank/test.cjs vis/<model>.glb` (alle handelingen, alle vier) zonder ✗.
+  Een nieuwe vis: een rij in "vissen", het model in `tools/greepbank/voorwerpen.js` VISSEN, `--maak vis/<model>.glb`, de toets, en de waakhond `--scenario visVast`.
+  *Herkomst: Paul, 2-12: "vissen vasthouden moet ook een verbetering ondergaan. Dat de asset manager dit toelaat snap ik niet." Er was geen enkele visgreep: het zwembad-spel
+  legde de vis op twee open handen, de ultralight zette alleen de pols bij de bek. De controle zag het niet, want de greepbank kende geen vissen, `--dekking` bestond niet,
+  en de waakhond keek niet naar een vis in de hand (en telde een model met een skelet niet mee).*
+
+- **R30. Op alles waar je op kunt zitten, zitten alle vier de Cocks goed.** Elk zitbaar asset (stoel, klapstoel, monobloc, kuipfauteuil, adirondack,
+  en elk nieuw zitmeubel: soort met `stoel`, `adirondack` of `fauteuil` in `W.fys`) wordt getest met Paul, Bob, Dave én Wim (Wim is dikker en langer):
+  de onderkant van de billen ligt hooguit 3 cm van de zitting (niet erboven zweven, er niet in zakken, niet ernaast of ervóór);
+  niets van de stoel steekt meer dan 1,5 cm in het lijf (geen rugleuning door buik of rug, geen voorrand in de dij, geen poot door de kuit);
+  beide voeten staan op de vloer (-2 tot +2,5 cm). De voorkant van het model is +z (R1/stap 3); de zitting meet het spel zelf op het model
+  (`zittingVan` in `src/zitten.js`), en iedereen wordt met dezelfde som neergezet (`zetOpStoel`: billen op de zitting met `m.billen`, het midden van het lijf
+  boven het midden van de zitting, de rug tegen de achterrand, de voeten met beensturing op de vloer). Een stoel waarbij dat niet klopt, krijgt een knoop
+  `zit` of wordt in zijn bouwscript rechtgezet (`tools/meubels/meubels.json`, `extra`), niet een uitzondering per persoon in de code.
+  Controle in stap 7: `node tools/waakhond/waakhond.cjs --scenario zitten` (elke soort stoel × alle vier, plus de steigertalk; beelden `zitten-<soort>-<naam>-opzij/voor.png`).
+  Een melding `zit-stoel`, `door-stoel` of `voet-stoel` = de stoel is **afgekeurd** tot het klopt.
+  *Herkomst: Paul, 2-12: "in steigertalk zit Wim verkeerd op de klapstoel. Asset manager heeft zijn werk weer niet gedaan." De klapstoel stond in zijn bestand
+  achterstevoren (de automatische draai in `maak.py` pakte de verkeerde kant), en het spel zette de heup op een vaste 54 cm boven het midden van de stoel:
+  Wim zat vóór de zitting, met de rugleuning door zijn lijf, en alle voeten zakten 2-16 cm door de vloer. De waakhond meldde "Wim op de grond, 41 cm erboven",
+  maar mat de onderkant van de knie in plaats van de billen; daarom leek het een meetfout en is het afgedaan. Er was geen test die elke stoel met elke persoon afliep.*
+
 ## Werkafspraken
 
 - **R20. Spelcode mag lokaal, en elke wijziging wordt genoteerd.** (Paul, 30-11.) Wijzigingen in `src/` bouwen we lokaal alvast; in de pull request

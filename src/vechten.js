@@ -20,7 +20,8 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
 export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false }) {
-  // wapen() = je hebt iets in je hand om mee te slaan (de stoelpoot, src/stoelbreuk.js): dan een zwaai met de arm, verder en zwaarder (lokaal 2-12)
+  // wapen() = je hebt iets in je hand om mee te slaan (de stoelpoot, src/stoelbreuk.js): dan een zwaai met de arm, verder en zwaarder (lokaal 2-12).
+  // Geeft wapen() "L" (de poot in je linkerhand: Wim is linkshandig), dan de gespiegelde zwaai (zwaaiL, src/mensen.js spiegelClip).
   // mag(w, x, z): mag maat w daar staan? (niet door de picknicktafel, een auto of een ander heen; Bob 30-11)
   const schuif = (w, d) => { const p = w.g.position, nx = p.x + d.x, nz = p.z + d.z; if (mag(w, nx, nz)) { p.x = nx; p.z = nz; return true; } if (mag(w, nx, p.z)) { p.x = nx; return true; } if (mag(w, p.x, nz)) { p.z = nz; return true; } return false; };
   const actie = { t: 0, duur: 0, raakOp: 0, geraakt: true, soort: null, combo: 0, comboT: 0, zwaar: false, straks: null };
@@ -31,7 +32,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     if (actie.t > 0) { actie.straks = soort; return; }
     let beweging, duur, raak, tempo, zwaar;
     const nr = actie.comboT > 0 && actie.soort === soort ? (actie.combo + 1) % 3 : 0;
-    if (soort === "sla" && wapen()) { [beweging, duur, raak, tempo] = ["zwaai", 0.94, 0.5, 1.6]; zwaar = true; actie.vaart = 0; }   // Sword_Attack (1,5 s) op 1,6× (lokaal 2-12)
+    if (soort === "sla" && wapen()) { [beweging, duur, raak, tempo] = [wapen() === "L" ? "zwaaiL" : "zwaai", 0.94, 0.5, 1.6]; zwaar = true; actie.vaart = 0; }   // Sword_Attack (1,5 s) op 1,6× (lokaal 2-12); in je linkerhand (wapen() "L", linkshandig) gespiegeld
     else if (soort === "sla") { [beweging, duur, raak, tempo] = SLAGEN[nr]; zwaar = nr === 2; actie.vaart = 0; }
     // schoppen past bij hoe hard je beweegt (lokaal 30-11): rennend een gedraaide karatetrap met vaart, lopend een voorwaartse trap uit de pas,
     // stilstaand de gewone reeks. In beide gevallen loop je door (actie.vaart, zie main.js stapVrij).

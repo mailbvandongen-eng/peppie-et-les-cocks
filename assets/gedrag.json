@@ -237,7 +237,10 @@
     ]
   },
   "mensen": {
-    "uitleg": "Gedrag van de vier Cocks (S17, lokaal 1-12). uitglijden.kans = de kans per keer halibut gieten of omscheppen dat hij uitglijdt (er ligt olie op het dek) en in het water valt; Paul beslist de getallen (voorstel uit tools/basis/onderzoek-halibut-en-omscheppen.md). uitglijden.nat_s = hoe lang de kleren daarna donker (nat) blijven.",
+    "uitleg": "Gedrag van de vier Cocks (S17, lokaal 1-12). uitglijden.kans = de kans per keer halibut gieten of omscheppen dat hij uitglijdt (er ligt olie op het dek) en in het water valt; Paul beslist de getallen (voorstel uit tools/basis/onderzoek-halibut-en-omscheppen.md). uitglijden.nat_s = hoe lang de kleren daarna donker (nat) blijven. linkshandig = wie links is (Wim): die houdt een stoelpoot in zijn linkerhand, zwaait links en trekt hem er links uit (src/stoelbreuk.js, src/vechten.js; lokaal 2-12).",
+    "linkshandig": [
+      "wim"
+    ],
     "uitglijden": {
       "kans": {
         "paul": 0.03,
@@ -282,13 +285,17 @@
       }
     },
     "stoelbreuk": {
-      "uitleg": "Door een kunststof stoeltje zakken (Paul 2-12; src/stoelbreuk.js). kans = de kans per keer gaan zitten dat de stoel bezwijkt, per speler (wie er niet in staat, zakt er nooit door); stoelen = op welke soorten stoel (W.fys.dingen soort; de kuipfauteuils tellen niet mee). wacht_s = hoe lang hij eerst gewoon zit; zak_s = hoe lang het inzakken duurt; grond_s = hoe lang hij daarna op de grond zit voor hij opkrabbelt. poot_kans = de kans dat er een stoelpoot in zijn kont blijft steken; bot_trek_s = na hoeveel seconden een bot hem er zelf uittrekt (speel je zelf, dan met knop A). mank_s = hoe lang hij daarna mank loopt; mank_tempo = zijn loopsnelheid dan (1 = gewoon). De kapotte stoel blijft liggen tot het volgende spel (opnieuw laden): je kunt hem oppakken, niet meer op zitten.",
+      "uitleg": "Door een kunststof stoeltje zakken (Paul 2-12; src/stoelbreuk.js). kans = de kans per keer gaan zitten dat de stoel bezwijkt, per speler (wie er niet in staat, zakt er nooit door); stoelen = op welke soorten stoel (W.fys.dingen soort: de kunststof tuinstoelen en de groene kuipfauteuils, Paul 2-12: \"doe maar die witte en groene stoeltjes\"). poot_m = per soort stoel de hoogte (m) waaronder de poten afbreken (niet genoemd: 40 % van de hoogte van de stoel; de kuipfauteuil: 20 cm, net onder de ronde voorrand en het schort, zodat alleen de vier hoekpoten loskomen). wacht_s = hoe lang hij eerst gewoon zit; zak_s = hoe lang het inzakken duurt; grond_s = hoe lang hij daarna op de grond zit voor hij opkrabbelt. poot_kans = de kans dat er een stoelpoot in zijn kont blijft steken; bot_trek_s = na hoeveel seconden een bot hem er zelf uittrekt (speel je zelf, dan met knop A). mank_s = hoe lang hij daarna mank loopt; mank_tempo = zijn loopsnelheid dan (1 = gewoon). De kapotte stoel blijft liggen tot het volgende spel (opnieuw laden): je kunt hem oppakken, niet meer op zitten.",
       "kans": {
         "wim": 0.12
       },
       "stoelen": [
-        "kunststofstoel"
+        "kunststofstoel",
+        "kuipfauteuil"
       ],
+      "poot_m": {
+        "kuipfauteuil": 0.2
+      },
       "wacht_s": [
         0.8,
         2.5

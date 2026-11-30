@@ -118,11 +118,16 @@ met cannon-es.
 Bij een losse stoel: **Zitten** (B). Je zit met je eigen drank, je hengel staat op een steun naast je met het aas op de bodem.
 **Slok** (A) wanneer je wilt. Gaat de beetmelder en buigt de top: **Sla aan!** (A) en je staat op en drilt hem. Met **Opstaan** stop je.
 De stoel draait naar het water; zet hem dus eerst neer waar je wilt zitten. Op een omgevallen stoel kun je niet zitten.
+Iedereen zit op elke stoel met dezelfde som (`zetOpStoel` in `src/zitten.js`, ook in de steigertalk): de zitting wordt op het model zelf gemeten,
+de onderkant van de billen (`m.billen`) komt erop, het midden van het lijf boven het midden van de zitting, de rug tegen de achterrand, en de voeten
+gaan met beensturing op de vloer (de knieën omhoog als de stoel laag is of iemand lang, zoals Wim). Een stoel met een knoop `zit` zegt zelf waar de heup komt.
+Regel R30: elke stoel wordt met alle vier getest (`node tools/waakhond/waakhond.cjs --scenario zitten`).
 
-**Door de stoel zakken** (Wim): gaat Wim op een kunststof tuinstoel zitten (niet de kuipfauteuils), dan bezwijkt die soms. De poten knikken uit,
-de stoel klapt plat en Wim zit met zijn kont op de grond, en krabbelt op. Soms blijft er een stoelpoot in zijn kont steken: **Poot eruit** (A),
+**Door de stoel zakken** (Wim): gaat Wim op een kunststof tuinstoel of een groene kuipfauteuil bij het zwembad zitten, dan bezwijkt die soms
+(bij de kuipfauteuil breken alleen de vier hoekpoten af en zakt de kuip op de grond). De poten knikken uit,
+de stoel klapt plat en Wim zit met zijn kont op de grond, krabbelt op en stapt naast de kapotte stoel (die is hard: je loopt er niet doorheen). Soms blijft er een stoelpoot in zijn kont steken: **Poot eruit** (A),
 of als bot trekt hij hem er na een tijdje zelf uit. Daarna is de poot een los ding: oppakken, ermee **slaan** (een zwaai, je reikt verder)
-en **gooien**. Wim loopt daarna ± 20 s mank. De kapotte stoel blijft liggen tot je het spel opnieuw laadt (op te pakken, niet om op te zitten).
+en **gooien**. Wim is linkshandig: hij houdt de poot in zijn linkerhand en zwaait gespiegeld (wie links is: `mensen.linkshandig`). Wim loopt daarna ± 20 s mank. De kapotte stoel blijft liggen tot je het spel opnieuw laadt (op te pakken, niet om op te zitten).
 Kans en tijden: `assets/gedrag.json`, `mensen.stoelbreuk`.
 
 ### Steigertalk
@@ -308,7 +313,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/vechten.js` | slaan, schoppen en terugvechten |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
-| `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien), daarna mank lopen |
+| `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
 | `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
