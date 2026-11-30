@@ -1598,10 +1598,10 @@
   "naam": "Nicole",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 596,
+  "kb": 404,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 20317,
+  "driehoeken": 20277,
   "texturen": 8,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_nicole.glb.jpg"
