@@ -13,11 +13,11 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await wachtSpel(0.3);
   // 1. Dave meevragen op de steiger
   await p.evaluate(() => { const s = window.__spel, w = s.dave, D = s.W.domein, binnen = D.wereld(0, 0, -1).sub(D.wereld(0, 0, 0)).normalize(); s.loop.pos.copy(w.g.position).addScaledVector(binnen, 1.0); });
-  await wachtSpel(0.3); console.log("bij Dave:", await p.evaluate(() => [document.querySelector("#knopA").textContent, document.querySelector("#knopB").textContent]));
+  await wachtSpel(0.3); console.log("bij Dave:", await p.evaluate(() => [document.querySelector("#knopA").dataset.t, document.querySelector("#knopB").dataset.t]));
   await p.evaluate(() => { window.__spel.invoer.Btik = true; }); await wachtSpel(0.3); console.log("Dave volgt:", await p.evaluate(() => !!window.__spel.dave.volgt));
   // 2. naar de RAV4 (Dave komt achter je aan)
   await p.evaluate(() => { const s = window.__spel, a = s.W.autos.rav4.position, D = s.W.domein, zij = D.wereld(1, 0, 0).sub(D.wereld(0, 0, 0)).normalize(); s.loop.pos.set(a.x + zij.x * 2, 0, a.z + zij.z * 2); });
-  await wachtSpel(3); console.log("Dave afstand:", await p.evaluate(() => { const s = window.__spel, a = s.dave.g.position, b = s.loop.pos; return Math.hypot(a.x - b.x, a.z - b.z).toFixed(1); }), "knop:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wachtSpel(3); console.log("Dave afstand:", await p.evaluate(() => { const s = window.__spel, a = s.dave.g.position, b = s.loop.pos; return Math.hypot(a.x - b.x, a.z - b.z).toFixed(1); }), "knop:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.screenshot({ path: "/tmp/lot/rij1.png", timeout: 180000 });
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wachtSpel(0.3); console.log("modus:", await p.evaluate(() => window.__spel.spel.modus));
   // 3. rijden: 4 seconden gas, iets naar rechts

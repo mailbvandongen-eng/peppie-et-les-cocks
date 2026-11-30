@@ -15,9 +15,9 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   console.log("losse spullen:", await p.evaluate(() => window.__spel.W.fys.dingen.map((d) => d.soort).join(", ")));
   // 1. pak een stoel van de middelste steiger
   console.log(await p.evaluate(() => { const s = window.__spel, d = s.W.fys.dingen.find((d) => d.soort === "kunststofstoel"), q = d.body.position; s.loop.pos.set(q.x - 0.9, s.W.opSteiger(q.x - 0.9, q.z) ?? q.y, q.z); s.loop.yaw = Math.PI / 2; return "naast stoel"; }));
-  await wacht(0.3); console.log("knop:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wacht(0.3); console.log("knop:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wacht(0.4);
-  console.log("vast:", await p.evaluate(() => window.__spel.W.fys.vast?.soort), "knoppen:", await p.evaluate(() => [document.querySelector("#knopA").textContent, document.querySelector("#knopB").textContent]));
+  console.log("vast:", await p.evaluate(() => window.__spel.W.fys.vast?.soort), "knoppen:", await p.evaluate(() => [document.querySelector("#knopA").dataset.t, document.querySelector("#knopB").dataset.t]));
   await shot("fys1", "s.peppie.g.position");
   // 2. naar de rand en gooien
   await p.evaluate(() => { const s = window.__spel, D = s.W.domein, u = D.wereld(0, 0, 1).sub(D.wereld(0, 0, 0)); s.loop.yaw = Math.atan2(u.x, u.z); s.invoer.Btik = true; });
