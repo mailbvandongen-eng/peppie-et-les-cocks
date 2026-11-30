@@ -138,19 +138,19 @@
   "vis/meerval.glb": {
     "kip": {
       "uitleg": "Een meerval en een spartelende kip (S8, 1-12). Alleen een grote meerval (groot_vanaf_m) doet mee, en alleen waar het water diep genoeg is (min_diepte_m, bij de kip). Elke meerval rolt één keer zijn eigen waarden: ziet_m = van hoe ver hij de kip opmerkt; hapt = kans dat hij gaat (hij beslist één keer per kip); komt_s = hoe lang hij erover doet om onder de kip boven te komen.",
-      "groot_vanaf_m": 1.4,
+      "groot_vanaf_m": 1.1,
       "min_diepte_m": 0.7,
       "ziet_m": [
-        5,
-        12
+        10,
+        25
       ],
       "hapt": [
-        0.05,
-        0.3
+        0.35,
+        0.75
       ],
       "komt_s": [
         2.5,
-        6
+        5
       ]
     }
   },
@@ -162,16 +162,16 @@
         30
       ],
       "grijpt": [
-        0.2,
-        0.6
+        0.1,
+        0.35
       ],
       "zwemt_ms": [
         0.5,
         0.9
       ],
       "kijkt_s": [
-        3,
-        10
+        8,
+        20
       ]
     }
   },

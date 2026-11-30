@@ -1,0 +1,38 @@
+// Losse controllers (Bob 30-11): een PlayStation-, Xbox- of telefooncontroller (Backbone, Razer Kishi, GameSir) via de
+// Gamepad-API van de browser, ook in Safari op de iPhone. Alle merken gebruiken dezelfde "standaard"-indeling; het schema
+// staat in tools/besturing.md. Zodra je de controller gebruikt, verdwijnen de joystick en de vechtknoppen van het scherm
+// (de knoppen voor de actie van het moment blijven staan: die laten zien wat ✕ en ○ nu doen).
+const DOOD = 0.18;   // speling van de sticks
+const as = (v) => (Math.abs(v) < DOOD ? 0 : (v - Math.sign(v) * DOOD) / (1 - DOOD));
+
+export function maakController({ invoer, cam, klem, acties }) {
+  const vorig = new Map(); let actief = 0;
+  addEventListener("gamepadconnected", () => { actief = 3; document.body.classList.add("pad"); });
+  addEventListener("gamepaddisconnected", () => { if (![...(navigator.getGamepads?.() ?? [])].some(Boolean)) { document.body.classList.remove("pad"); invoer.padX = invoer.padY = 0; } });
+  addEventListener("pointerdown", () => { if (actief) { actief = 0; document.body.classList.remove("pad"); } }, true);   // tik je op het scherm, dan zijn de schermknoppen er weer
+  return {
+    get aan() { return actief > 0; },
+    /** elk beeld: de controller uitlezen */
+    stap(dt) {
+      const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; if (!pads.length) return;
+      const g = pads[0], knop = (i) => !!g.buttons[i]?.pressed, oud = vorig.get(g.index) ?? [], nu = g.buttons.map((b) => b.pressed); vorig.set(g.index, nu);
+      const druk = (i) => nu[i] && !oud[i];   // net ingedrukt
+      // linkerstick: lopen / sturen (omhoog = vooruit)
+      const lx = as(g.axes[0] ?? 0), ly = as(g.axes[1] ?? 0); invoer.padX = lx; invoer.padY = -ly;
+      // rechterstick: rondkijken (of de sonar draaien in de bellyboat met de scope)
+      const rx = as(g.axes[2] ?? 0), ry = as(g.axes[3] ?? 0);
+      if (rx || ry) { if (acties.sonar?.()) invoer.sonarSleep += rx * dt * 1.2; else { cam.yaw -= rx * dt * 2.4; cam.pitch = klem(cam.pitch + ry * dt * 1.4, -0.2, 1.2); } cam.sleep = 1; }
+      // knoppen (standaardindeling): 0 ✕/A, 1 ○/B, 2 □/X, 3 △/Y, 4 L1, 5 R1, 6 L2, 7 R2, 8 Share/Select, 9 Options/Start, 10 L3, 11 R3, 12-15 kruistoetsen
+      const anders = (...i) => i.some((k) => !!nu[k] !== !!oud[k]);   // alleen bij een wijziging overschrijven, anders werken de schermknoppen niet meer
+      if (anders(0, 7)) invoer.A = knop(0) || knop(7); if (druk(0) || druk(7)) invoer.Atik = true;   // ✕ = de actie (instappen, werpen, aanslaan …); R2 vasthouden = indraaien
+      if (anders(1)) invoer.B = knop(1); if (druk(1)) invoer.Btik = true;                         // ○ = de tweede actie (uitstappen, proosten …)
+      if (druk(2)) invoer.slaTik = true; if (druk(3)) invoer.schopTik = true;      // □ = slaan, △ = schoppen
+      if (anders(5, 12)) invoer.op = knop(5) || knop(12); if (anders(4, 13)) invoer.neer = knop(4) || knop(13);          // R1 / ↑ = aas omhoog, L1 / ↓ = aas omlaag
+      invoer.padRen = knop(6) || knop(10);                                         // L2 of L3 vasthouden = rennen
+      if (druk(14)) acties.slip?.(-0.1); if (druk(15)) acties.slip?.(0.1);          // ← → = slip losser / vaster
+      if (druk(8)) acties.weergave?.(); if (druk(9)) acties.menu?.(); if (druk(16) || druk(17)) acties.talk?.();   // Share = weergave, Options = menu, PS/touchpad = steigertalk
+      if (druk(11)) cam.pitch = 0.28;                                              // R3 = camera recht
+      if (lx || ly || rx || ry || nu.some(Boolean)) { actief = 1; document.body.classList.add("pad"); }
+    },
+  };
+}

@@ -20,16 +20,16 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   // 2. pellets: naar de zak, schep pakken, voeren, halibut
   const naarZak = () => p.evaluate(() => { const s = window.__spel, z = s.W.spullen.zak.getWorldPosition(new s.THREE.Vector3()); s.loop.pos.set(z.x + 0.6, z.y, z.z + 0.6); s.loop.yaw = 0; });
   await naarZak(); await wacht(0.3);
-  console.log("bij de zak:", await p.evaluate(() => [document.querySelector("#knopA").textContent, document.querySelector("#knopB").textContent]));
+  console.log("bij de zak:", await p.evaluate(() => [document.querySelector("#knopA").dataset.t, document.querySelector("#knopB").dataset.t]));
   await p.evaluate(() => { window.__spel.invoer.Btik = true; }); await wacht(1.6); await kijk("spul2", "s.W.spullen.zak", 1.8, 1.0);
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wacht(0.3);
   await p.evaluate(() => { const s = window.__spel, d = s.W.domein, u = d.wereld(0, 0, 1).sub(d.wereld(0, 0, 0)); s.loop.pos.addScaledVector(u, 1.0).add(d.wereld(1, 0, 0).sub(d.wereld(0, 0, 0)).multiplyScalar(-2.2)); s.loop.yaw = Math.atan2(u.x, u.z); }); await wacht(0.3);
-  console.log("met schep:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  console.log("met schep:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wacht(0.62); await kijk("spul3", "s.peppie.g", 2.6, 1.2); console.log("pellets in de lucht:", await p.evaluate(() => window.__spel.scene?.children?.length ?? 0));
   if (ALLEEN2) { await b.close(); return; }
   // 3. tent, 4. JBL aan
   await p.evaluate(() => { const s = window.__spel, j = s.W.spullen.jbl.getWorldPosition(new s.THREE.Vector3()); s.loop.pos.set(j.x + 1.5, j.y, j.z + 1.5); }); await wacht(0.3);
-  console.log("bij de tent:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  console.log("bij de tent:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await kijk("spul4", "s.W.spullen.jbl", 5, 2.2);
   // 5. de robot
   await wacht(2); await kijk("spul5", "s.W.domein.groep.children.find((o) => o.getObjectByName && o.getObjectByName('kabel-aansluiting'))", 3.2, 2.4);

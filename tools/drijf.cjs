@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   if (!ALLEEN_PROOST) await p.waitForTimeout(2000); if (!ALLEEN_PROOST) await p.screenshot({ path: "/tmp/lot/drijf.png", timeout: 180000 }); await p.evaluate(() => { window.__spel.spel.modus = "vrij"; });
   // 2. proosten: Paul naast Dave op de steiger
   await p.evaluate(() => { const s = window.__spel, w = s.dave, D = s.W.domein, binnen = D.wereld(0, 0, -1).sub(D.wereld(0, 0, 0)).normalize(); s.loop.pos.copy(w.g.position).addScaledVector(binnen, 1.0);   /* naast Dave, op de steiger */ });
-  await wachtSpel(0.3); console.log("knop:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wachtSpel(0.3); console.log("knop:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wachtSpel(2.3);
   console.log("jij hebt een fles:", await p.evaluate(() => !!window.__spel.peppie.eigen?.visible));
   console.log("posities:", await p.evaluate(() => { const s = window.__spel, a = s.peppie.g.position, c = s.dave.g.position; return `paul ${a.x.toFixed(1)},${a.z.toFixed(1)} dave ${c.x.toFixed(1)},${c.z.toFixed(1)}`; }));

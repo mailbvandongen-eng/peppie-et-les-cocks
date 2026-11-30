@@ -21,7 +21,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
     await p.waitForTimeout(3000); await p.screenshot({ path: `/tmp/lot/${naam}.png`, timeout: 240000 }); }
   // Paul pakt de krat op de middelste steiger
   await p.evaluate(() => { const s = window.__spel; s.spel.modus = "vrij"; const k = s.W.fys.dingen.find((d) => d.soort === "krat"), q = k.body.position, D = s.W.domein, binnen = D.wereld(0, 0, -1).sub(D.wereld(0, 0, 0)).normalize(); s.loop.pos.set(q.x + binnen.x * 0.7, q.y, q.z + binnen.z * 0.7); s.loop.yaw = Math.atan2(-binnen.x, -binnen.z); });
-  await wachtSpel(0.3); console.log("knop bij krat:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wachtSpel(0.3); console.log("knop bij krat:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wachtSpel(0.6); console.log("draagt:", await p.evaluate(() => window.__spel.W.fys.vast?.soort));
   await p.evaluate(() => { const s = window.__spel, a = s.peppie.g.position, r = new s.THREE.Vector3(-Math.cos(s.loop.yaw), 0, Math.sin(s.loop.yaw)); s.spel.modus = "kijk"; s.camera.position.copy(a).addScaledVector(r, 2.2).add(new s.THREE.Vector3(0, 1.3, 0)); s.camera.lookAt(a.x, a.y + 1.0, a.z); });
   await p.waitForTimeout(3000); await p.screenshot({ path: "/tmp/lot/krat.png", timeout: 240000 });
