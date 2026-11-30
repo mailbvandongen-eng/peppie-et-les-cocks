@@ -100,7 +100,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
           S.onder = true; S.p.y = WATER - 0.6; S.v.setY(0).multiplyScalar(groot ? 0.3 : 0.8); zet(groot ? "zakt" : "glijdt"); }
       } else if (S.fase === "zakt" || S.fase === "glijdt") {   // na de plons: onder water, en dan weer boven
         const k = S.t / (S.fase === "zakt" ? 1.0 : 1.3); S.p.addScaledVector(S.v, dt); S.v.multiplyScalar(1 - dt * 1.5);
-        w.m.zet(S.fase === "zakt" ? "watertrappen" : "zwemmen"); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x; w.g.position.z = S.p.z; hoofdOp(w, WATER - 0.7 + k * 0.85, 8, dt);
+        w.m.zet("schoolslag", 0.4); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x; w.g.position.z = S.p.z; hoofdOp(w, WATER - 0.7 + k * 0.85, 8, dt);
         if (S.fase === "glijdt") { w.g.updateMatrixWorld(true); pijl(w); }
         if (k >= 1) { S.onder = false; zet("zwemt"); }
       } else if (S.fase === "zwemt" || S.fase === "klimt") {
@@ -116,8 +116,8 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         else S.snel *= 1 - dt * 2;
         const n = S.p.clone().addScaledVector(f, Math.max(0, S.snel) * dt); if (inBad(n, 0.35)) S.p.copy(n); else S.snel = 0;
         if (invoer.Atik) S.onder = !S.onder;
-        const zwemt = kracht > 0.15 || S.snel > 0.08; w.m.zet(zwemt ? "schoolslag" : "watertrappen", zwemt ? 0.8 + 0.3 * kracht : 1); w.m.mixer.update(dt);
-        w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : zwemt ? WATER + 0.02 : WATER + 0.12, 4, dt);
+        const zwemt = kracht > 0.15 || S.snel > 0.08; w.m.zet("schoolslag", zwemt ? 0.8 + 0.3 * kracht : 0.3);   // stil: dezelfde echte slag, heel langzaam (dobberen, liggend in het water); Swim_Idle_Loop had de armen wijd op schouderhoogte (Bob 30-11: "die gekke ruststand") w.m.mixer.update(dt);
+        w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + 0.04, 4, dt);
         if (zwemt) { if (!S.onder && Math.random() < dt * 2) spetter?.(w.m.plek("DEF-handR").setY(WATER), 3, 0.2); }
         S.p.y = w.m.plek("DEF-head").y;
         A = S.onder ? "Boven" : "Duiken";
