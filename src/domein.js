@@ -48,7 +48,10 @@ export function bouwDomein(W, scene) {
   const O = V(1.05, 0, -2.0), t = V(0.954, 0, 0.299).normalize(), u = V(0.299, 0, -0.954).normalize(), yaw = Math.atan2(u.x, u.z);
   const D = new THREE.Group(); D.position.copy(O); D.rotation.y = yaw; scene.add(D); D.updateMatrixWorld(true);
   const wereld = (x, y, z) => V(x, y, z).applyMatrix4(D.matrixWorld);
-  const lokaal = (p) => D.worldToLocal(p.clone());
+  // Het domein staat stil: de omgekeerde matrix één keer uitrekenen in plaats van bij elke aanroep (worldToLocal keert elke keer een matrix om en
+  // werkt de hele boom bij; vloer, steigers en tegels vragen dit honderden keren per beeld voor kippen, teckels, pellets en mensen). (lokaal 1-12)
+  const _inv = new THREE.Matrix4(); let _invVan = null;
+  const lokaal = (p) => { if (_invVan === null || !_invVan.equals(D.matrixWorld)) { D.updateWorldMatrix(true, false); _inv.copy(D.matrixWorld).invert(); _invVan = D.matrixWorld.clone(); } return p.clone().applyMatrix4(_inv); };
   // ---------- het gazon en de wal: een fijn eigen grondstuk (0,5 m) in plaats van het grove raster (3 m) ----------
   // Op de foto's loopt het gazon vlak tot de oever en dan een wal van een meter steil naar het water, met stenen treden.
   const VK = { x0: -46, x1: 46, z0: -32, z1: 30, stap: 0.5 }, basisH = W.hoogte, zacht = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
@@ -333,7 +336,7 @@ export function bouwDomein(W, scene) {
       /** De hoogte van het dek op dit punt (een steiger kan een verhoogd stuk hebben), of null. Bij twee stukken: het hoogste. */
       // eerst de stukken waar het punt echt op ligt; alleen daarbuiten telt een rand van 5 cm (zodat je op de rand aan het water kunt staan). Eerst telde die
       // rand altijd, en gaf een punt 5 cm naast het verhoogde deel de hoogte van het verhoogde deel (lokaal 1-12)
-      op(px, pz) { let h = null, rand = null; for (const { s, b } of inv) { const l = s.worldToLocal(wereld(px, s.userData.dek, pz)), dx = Math.abs(l.x) - b.width / 2, dz = Math.abs(l.z) - b.depth / 2;
+      op(px, pz) { let h = null, rand = null; for (const st of inv) { const { s, b } = st; if (!st.m) { s.updateWorldMatrix(true, false); st.m = new THREE.Matrix4().copy(s.matrixWorld).invert().multiply(D.matrixWorld); } const l = V(px, s.userData.dek, pz).applyMatrix4(st.m),   /* stilstaand stuk: matrix één keer (lokaal 1-12) */ dx = Math.abs(l.x) - b.width / 2, dz = Math.abs(l.z) - b.depth / 2;
         if (dx <= 0 && dz <= 0) h = Math.max(h ?? -Infinity, s.userData.dek); else if (dx < 0.05 && dz < 0.05) rand = Math.max(rand ?? -Infinity, s.userData.dek); } return h ?? rand; },
       punt(lx, lz) { return V(x + lx, DEK, z0 + lz); } };
     steigers.push(st_); return st_; }
