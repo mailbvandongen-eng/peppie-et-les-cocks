@@ -5,11 +5,6 @@
   "bron": "“Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab",
   "licentie": "CC BY 4.0"
  },
- "bomen/esdoorn.glb": {
-  "naam": "Esdoorns en struiken",
-  "bron": "“Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
  "bomen/wilg.glb": {
   "naam": "Treurwilg",
   "bron": "“Willow” — evolveduk, Sketchfab",
@@ -892,5 +887,15 @@
   "bron": "Zelf gebouwd in Blender (tools/stalenbootje/stalenbootje.py) naar twee foto's van Bob (tools/basis/foto/stalen-bootje-*.jpg) en Pauls beschrijving; maten gemeten tegen de kuipfauteuils op de foto (onzeker, zie het script); texturen (verf, roest, lasnaden, hout) met code gemaakt, 512 px; merk en type onbekend",
   "maker": "eigen werk",
   "licentie": "Eigen werk"
+ },
+ "bomen/eztree-boom.glb": {
+  "naam": "Eiken en essen (zes bomen)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0"
+ },
+ "bomen/eztree-struik.glb": {
+  "naam": "Struiken (drie)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), presets Bush 1 en 3; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0"
  }
 }
