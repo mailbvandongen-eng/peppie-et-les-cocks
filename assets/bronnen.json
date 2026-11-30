@@ -982,5 +982,10 @@
   "naam": "Blackbass (grote baars)",
   "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
   "licentie": "CC BY-NC 4.0"
+ },
+ "mensen/schoolslag.glb": {
+  "naam": "Schoolslag (één slag, echte opname)",
+  "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
+  "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)"
  }
 }
