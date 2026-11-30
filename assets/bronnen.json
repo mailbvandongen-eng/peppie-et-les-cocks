@@ -1507,7 +1507,7 @@
   "licentie": "Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor",
   "botsing": {
    "soort": "romp",
-   "waar": "een boot; nog niet in het spel"
+   "waar": "de karperboot die langsvaart (src/langsvaart.js): W.botsBoot en W.rompVrij met deze omtrek"
   }
  },
  "boten/karperboot.tel.glb": {
@@ -1546,6 +1546,72 @@
    "soort": "geen",
    "reden": "vis: in het water of in de hand"
   }
+ },
+ "spullen/bel.glb": {
+  "naam": "Restaurantbelletje (verchroomde tafelbel met drukknopje op een houten voet), 8,5 cm breed, 5,4 cm hoog; knopen 'bel' en 'knop'",
+  "bron": "“Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116); op ware grootte, texturen 256 (tools/restaurant/bel.py)",
+  "maker": "clintonabbott.art",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein (8,5 cm), staat vast op de picknicktafel (src/spullen.js)"
+  }
+ },
+ "spullen/menukaart.glb": {
+  "naam": "Menukaart “Chez Jan et Nicole” (A5, rechtop in een eiken houdertje), 14,8 x 21 cm; knopen 'menukaart' en 'houder'",
+  "bron": "Zelf gebouwd in Blender (tools/restaurant/menukaart.py, tekst: tools/restaurant/menukaart-tekst.py); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0); naam van chezjanetnicole.nl, geen gerechten",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; texturen CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat kaartje op de picknicktafel, staat vast (src/spullen.js)"
+  }
+ },
+ "spullen/menukaart.tel.glb": {
+  "naam": "Menukaart “Chez Jan et Nicole”, lichte uitvoering voor de telefoon (texturen half zo groot)",
+  "bron": "Zelfde bouwscript als spullen/menukaart.glb (tools/restaurant/menukaart.py), KTX2 op halve maat",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; texturen CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van menukaart.glb"
+  }
+ },
+ "elektronica/ventilator.glb": {
+  "naam": "Oscillerende tafelventilator naar de Clatronic VL 3602 (wit, rooster 30 cm), 34 x 24 x 48 cm; knopen 'kop' (zwaait) en 'bladen' (draaien), animaties 'zwaaien' en 'bladen'",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van de Clatronic VL 3602 (amazon.nl B00OUV5406, testsieger.de) en de maat van de winkels (34 x 24,5 x 48 cm) (tools/ventilator/ventilator.py); wit plastic ambientCG Plastic010 (CC0)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein apparaat (48 cm) in de raamopening van het torentje, buiten het looppad (issue #39); nog niet in het spel"
+  }
+ },
+ "elektronica/ventilator.tel.glb": {
+  "naam": "Tafelventilator Clatronic VL 3602, lichte uitvoering voor de telefoon (minder roosterdraden, texturen 256)",
+  "bron": "Zelfde bouwscript als elektronica/ventilator.glb (tools/ventilator/ventilator.py ... tel)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; textuur CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van ventilator.glb"
+  }
+ },
+ "spullen/schepnet.glb": {
+  "naam": "Heel oud schepnetje (vangnet) van Nicole: verbleekt net met gaten, roestige beugel, verweerd houten handvat; 115 cm lang, beugel 36 cm; knopen 'greep' en 'beugel-midden'",
+  "bron": "Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0)",
+  "maker": "FrodoUndead",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand van Nicole (knoop 'greep'); nog niet in het spel"
+  }
+ },
+ "geluid/bel.mp3": {
+  "naam": "Ding van het restaurantbelletje (één tik)",
+  "bron": "“Service Bell Ding” van Qvantor — Freesound #879808 (ingekort tot 1,9 s, mono, 64 kbps)",
+  "maker": "Qvantor",
+  "licentie": "CC0"
  },
  "geluid/buitenboord.mp3": {
   "naam": "Buitenboordmotor op constant toerental (de karperboot die langsvaart, loopt rond)",

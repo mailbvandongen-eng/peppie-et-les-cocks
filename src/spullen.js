@@ -288,6 +288,19 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     leeg() { for (const v of BAD.vissen) v.g?.removeFromParent(); BAD.vissen.length = 0; badBewaar(); },
   };
 
+  // ---------- het restaurantbelletje en de menukaart op de picknicktafel (Paul, lokaal 1-12) ----------
+  // Vast op het blad (kind van de tafel, geen natuurkunde), op de middellijn aan het eind waar Wim (zit-3) niet zit. Tik je erop (A), dan klinkt "ding".
+  // De hoogte wordt gemeten met een straal recht omlaag op het tafelmodel, zodat ze óp het hout staan (R16).
+  let belP = null;
+  if (W.tafel) { const T = W.tafel, tel = matchMedia("(pointer: coarse)").matches;
+    const [belG, kaartG] = await Promise.all(["spullen/bel.glb", `spullen/menukaart${tel ? ".tel" : ""}.glb`].map(laad));
+    T.updateMatrixWorld(true); const wim = T.getObjectByName("zit-3"), e = wim ? -Math.sign(T.worldToLocal(wim.getWorldPosition(V())).x || 1) : 1;
+    const opBlad = (o, lx, lz, ry) => { const w = T.localToWorld(V(lx, 0, lz)), raak = new THREE.Raycaster(V(w.x, w.y + 2, w.z), V(0, -1, 0), 0, 3).intersectObject(T, true)[0];
+      o.position.copy(T.worldToLocal(V(w.x, raak ? raak.point.y : (W.tafelBlad ?? w.y + 0.765), w.z))); o.rotation.y = ry; schaduw(o); T.add(o); return o; };
+    // elk midden op een plank (z = ±0,065), niet boven een kier tussen de planken (z = 0 en ±0,13); de kaart met de voorkant naar een lange kant, iets naar het midden gedraaid
+    const bel = opBlad(belG.scene, e * 1.2, 0.065, 0.4); opBlad(kaartG.scene, e * 1.38, -0.065, -e * 0.5);
+    bel.updateMatrixWorld(true); belP = bel.getWorldPosition(V()); }
+
   return {
     jbl, zak, zwembad, voeren: VR,   // VR: src/voeren.js (lokaal 1-12)
     /** Het afdekzeil (Paul, lokaal 30-11); naar(t, speler) zet doek en speler stil op tijd t van de clip (voor de tests). */
@@ -303,6 +316,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       if (bijJbl) A = { tekst: muziek.aan ? "Stil" : "Muziek", doe: () => { muziek.aan = !muziek.aan; if (muziek.aan) muziek.nr = (muziek.nr + 1) % muziek.lijst.length; } };
       { const v = VR.acties(pos); if (v.voeren || v.A || v.B) { A = v.A ?? A; B = v.B ?? B; } if (VR.bezig) return v; }   // schep, bak vullen, voeren, halibut, omscheppen (src/voeren.js, lokaal 1-12)
       if (!A && !VR.voer.inHand && bijZeil(pos)) A = { tekst: zeil.open ? "Opvouwen" : "Uitklappen", doe: beginZeil };   // het afdekzeil (Paul, lokaal 30-11)
+      if (!A && belP && Math.hypot(belP.x - pos.x, belP.z - pos.z) < 1.4) A = { tekst: "Bel", doe: () => geluid.speel("bel", { gain: 0.7 }) };   // het restaurantbelletje (lokaal 1-12)
       return { A, B, voeren: VR.voer.inHand };
     },
     /** dt; speler = { pos, yaw, m, g, loop } (m, g en loop alleen bij vrij rondlopen: voor het afdekzeil) */
