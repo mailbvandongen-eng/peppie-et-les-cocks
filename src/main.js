@@ -104,6 +104,7 @@ const W = bouwWereld(data, scene);
 W.water.visible = false;
 await maakVerte({ scene, W });   // de echte overkant en heuvels (IGN-luchtfoto en hoogtes)
 const water = maakWater(renderer, scene, camera, W, { telefoon });
+for (const b of W.bomenLijst) b.y = W.hoogte(b.x, b.z);
 const bomen = await laadBomen(renderer, scene, W.bomenLijst, { telefoon });
 const planten = maakWaterplanten(scene, W, { telefoon });
 await laadMensen((v) => $("#laden").style.setProperty("--v", v));
@@ -153,7 +154,7 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
   // de oprit: een grindpad dat achter het huis langs om het ovale gazon loopt, met de parkeerplek linksboven (luchtfoto, 29-11).
   // Punten in domeinmaat (x langs de gevel, z naar de rivier positief), gemeten op de luchtfoto (13,3 px per meter).
   { const t = new THREE.TextureLoader().load(`assets/grind.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 });
+    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
     const lijn = [[-6.8, -33.8], [-4.8, -28.2], [-1.7, -22.6], [0.9, -16.5], [5.8, -13.9], [14.9, -13.9], [22.4, -15.0], [25.4, -18.0], [25.8, -23.3], [23.9, -27.1]];
     const curve = new THREE.CatmullRomCurve3(lijn.map(([x, z]) => new THREE.Vector3(x, 0, z))), N = 120, B = 1.8, pos = [], uv = [], idx = [];
     for (let i = 0; i <= N; i++) { const f = i / N, q = curve.getPointAt(f), r = curve.getTangentAt(f), n = new THREE.Vector3(-r.z, 0, r.x);

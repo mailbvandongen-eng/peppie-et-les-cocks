@@ -201,7 +201,10 @@ export function bouwDomein(W, scene) {
   // het bakstenen gebouw met het rode dak, rechts naast de toren (IGN: 6 m diep, het laatste stuk 9,1 m), met de grijsblauwe deur en het bordje
   const yBak = gebouw(4.1, 15.2, -6.0, 0, 2.6, Mb, Mrood, 1.7);   // lager dan het witte huis, met een laag dak (foto)
   gebouw(6.8, 15.2, -9.1, -6.0, 2.9, Mb, Mrood, 1.4, true);
-  { const z = 0; doos(6.0, yBak + 1.05, z + 0.04, 1.0, 2.1, 0.06, mat("deurgrijs", { color: "#8ea0a8" })); doos(6.0, yBak + 1.05, z + 0.02, 1.25, 2.3, 0.04, Mlicht); doos(7.4, yBak + 1.6, z + 0.05, 0.45, 0.5, 0.03, mat("bord", { color: "#3d4a52" })); doos(7.0, yBak + 2.4, z + 0.08, 0.12, 0.18, 0.1, Mzwart);
+  { const z = 0, Mgroen = mat("deurgroen", { color: "#8fa592", roughness: 0.6 });   /* de deur zoals op Bobs foto: een brede lichte omlijsting (links breder), onder een groen paneel, boven glas in een groen kozijn */
+    doos(5.85, yBak + 1.2, z + 0.02, 1.75, 2.45, 0.04, Mlicht); doos(6.05, yBak + 0.48, z + 0.05, 0.9, 0.96, 0.05, Mgroen); doos(6.05, yBak + 1.52, z + 0.05, 0.9, 1.12, 0.05, Mgroen); doos(6.05, yBak + 1.54, z + 0.075, 0.74, 0.98, 0.02, mat("deurglas", { color: "#3a4a50", roughness: 0.15, metalness: 0.4 }));
+    { const bord = new THREE.Shape(); bord.moveTo(-0.22, 0); bord.lineTo(0.22, 0); bord.lineTo(0.22, 0.42); bord.absarc(0, 0.42, 0.22, 0, Math.PI, false); bord.lineTo(-0.22, 0);   // het bordje met een boogje
+      const m_ = new THREE.Mesh(new THREE.ExtrudeGeometry(bord, { depth: 0.025, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.01, bevelSegments: 1 }), mat("bord", { color: "#3d4a52" })); zet(m_, 7.25, yBak + 1.0, z + 0.03); } doos(7.0, yBak + 2.4, z + 0.08, 0.12, 0.18, 0.1, Mzwart);
     raam(10.4, yBak + 1.4, z, 0.9, 1.1); raam(13.6, yBak + 1.4, z, 0.9, 1.1, { dicht: true }); }
   // de bakstenen schuur in het westen: rood dak, blauwgrijze deur, bordje
   const ySchuur = gebouw(21.7, 33, -3.9, 2.5, 3.1, Mb, Mrood, 2.1);   // plek en maat uit IGN BD TOPO (29-11): 6,7 m van het huis, 11,3 × 6,4 m
@@ -337,8 +340,8 @@ export function bouwDomein(W, scene) {
   { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
     for (let z = -50; z <= -6; z += 2.6) boom(39.5 + Math.sin(z) * 0.4, z, 19 + ruis(z, 1) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
     // de grote bomen op de luchtfoto: een dicht bos ten westen van het huis tot aan de oever, een groep achter het huis en de oprit, en bomen in het noordoosten
-    for (const [x, z, h] of [[-30, -14, 16], [-36, -22, 17], [-26, -26, 15], [-40, -8, 15], [-33, -32, 16], [-20, -32, 13], [-44, 2, 14], [-40, 24, 13], [-34, 25, 12], [-6, -44, 15], [8, -42, 13], [16, -40, 12], [20, -46, 14], [36, -40, 13], [42, -30, 14], [44, -46, 15], [27, 10, 9], [34, 12, 10], [38, 4, 11]]) boom(x + ruis(z, 4) * 1.5, Math.min(z, oeverZ(x) - 2.5), h + ruis(x, 5) * 2, "esdoorn");
-    for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"], [-2.5, -38, 15, "esdoorn"], [3, -35, 12, "esdoorn"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
+    for (const [x, z, h] of [[-35, -14, 16], [-41, -22, 17], [-32, -28, 15], [-45, -8, 15], [-38, -34, 16], [-24, -42, 13], [-48, 2, 14], [-42, 24, 13], [-36, 26, 12], [-8, -52, 15], [6, -51, 13], [16, -50, 12], [24, -54, 14], [37, -44, 13], [46, -32, 14], [46, -50, 15]]) boom(x + ruis(z, 4) * 1.5, Math.min(z, oeverZ(x) - 2.5), h + ruis(x, 5) * 2, "esdoorn");
+    for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
     for (const [a, b] of [[-38, -25.5], [-16.5, -6.5], [3, 12.5], [21, 34]]) for (let x = a; x < b; x += 1.6 + ruis(x, 3) * 1.4) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, 2.2 + ruis(x, 9) * 2.4, "struik"); }
