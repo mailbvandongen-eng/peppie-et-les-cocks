@@ -163,7 +163,7 @@
   let vorigeT = 0, vorigeModus = null;
   const vastgehouden = () => {
     const l = [], P = S.peppie;
-    if (W.fys.vast) l.push({ wie: P, item: W.fys.vast.g, naam: W.fys.vast.soort, handen: ["L", "R"] });
+    if (W.fys.vast) l.push({ wie: P, item: W.fys.vast.g, naam: W.fys.vast.soort, handen: W.fys.vast.knuppel ? ["R"] : ["L", "R"] });   // de stoelpoot houd je in één hand (src/stoelbreuk.js, 2-12)
     if (S.spel.modus === "belly") { const h = S.mhR.g.visible ? S.mhR.g : S.mhL.g.visible ? S.mhL.g : null; if (h) l.push({ wie: P, item: h, naam: "meervalhengel", handen: ["L", "R"] }); }
     if (S.spel.modus === "kant") { let best = null, bd = 3; for (const o of scene.children) { if (!o.visible || !o.getObjectByName?.("molen")) continue; const d = o.getWorldPosition(_v()).distanceTo(P.g.position); if (d < bd) { bd = d; best = o; } } if (best) l.push({ wie: P, item: best, naam: "hengel", handen: ["R", "L"] }); }
     for (const w of mensen()) { if (!w.g.visible) continue; const acc = new Set([w.m.pet, w.m.bril, w.m.hoed, w.m.gopro].filter(Boolean));
@@ -203,6 +203,7 @@
       if (zicht && s.zicht && s.pos && !overgang) { const d = Math.hypot(p.x - s.pos.x, p.z - s.pos.z, (p.y - s.pos.y) * 0.5); if (d > 1.0) meld("verspringen", naam(w), d, `${naam(w)} verspringt ${d.toFixed(2)} m in één beeld`, p, { van: [r2(s.pos.x), r2(s.pos.y), r2(s.pos.z)] }); }
       s.zicht = zicht; s.pos = p.clone(); if (!zicht) { s.voet = []; return; }
       if (s.clip !== w.m.huidig) { s.clip = w.m.huidig; s.clipT = 0; s.voet = []; } else s.clipT += dt;
+      if (w.stoelBreuk) { s.voet = []; return; }   // zakt door een kunststof stoeltje (src/stoelbreuk.js): billen op de grond en benen omhoog horen erbij (2-12)
       const info = huidInfo(w), heup = w.m.heup.getWorldPosition(_v());
       const binnen = W.inHuis(heup.x, heup.z, 0), zit = ZIT.has(w.m.huidig), rijdt = S.spel.modus === "rij" && w === S.peppie;
       // niemand op het water zonder boot

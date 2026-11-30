@@ -211,6 +211,45 @@
     await meet(S.W.talk ? [S.C.dave, S.C.bob, S.C.wim] : [], 10, "steigertalk");
   } };
 
+  // 13. stoelbreuk (2-12, Paul: Wim zakt door een kunststof stoeltje; src/stoelbreuk.js): de kans en de poot-kans op 1, Wim gaat zitten, zakt erdoor,
+  //     de poot blijft in zijn kont, hij trekt hem eruit (knop A), loopt mank, slaat Dave ermee en gooit hem weg. Met beelden van elk moment.
+  sc.stoelBreekt = { zaad: 1302, speler: "wim", async doe({ S, W, T, V, wacht, tot, loopNaar, knop, moment, notitie }) {
+    const R = W.gedrag?.mensen?.stoelbreuk; if (!R || !W.breuk) { notitie("geen stoelbreuk (gedrag.json mensen.stoelbreuk of W.breuk ontbreekt)"); return; }
+    R.kans = { ...R.kans, wim: 1 }; R.poot_kans = 1; R.wacht_s = [0.6, 0.6];
+    const wim = S.peppie, hulp = H.hulp(), r = S.renderer, cam = new T.PerspectiveCamera(45, r.domElement.width / r.domElement.height, 0.05, 300);
+    const foto = (naam, af = 2.4, hoog = 0.9, hoek = 0.6, op = null) => { const h = op ?? wim.m.heup.getWorldPosition(new T.Vector3()), y = wim.g.rotation.y + hoek; cam.position.set(h.x + Math.sin(y) * af, h.y + hoog, h.z + Math.cos(y) * af); cam.lookAt(h.x, h.y - 0.1, h.z); cam.updateMatrixWorld(); hulp.teken(cam, "stoelBreekt-" + naam); };
+    const p0 = S.loop.pos, stoelen = W.fys.dingen.filter((x) => x.soort === "kunststofstoel" && W.zit.stoelBij(V(x.body.position.x, x.body.position.y, x.body.position.z)) === x);
+    if (!stoelen.length) { notitie("geen kunststof stoeltje met water ervoor"); return; }
+    const st = stoelen.sort((a, b) => a.g.position.distanceTo(p0) - b.g.position.distanceTo(p0))[0];
+    await loopNaar(naast(S, st.g.position, 0.8), { wat: "het kunststof stoeltje", max: 60 });
+    if (!(await knop("B", "Zitten"))) return; await wacht(0.3); moment(); foto("0-zit");
+    if (!(await tot(() => W.breuk.bezig, 5))) { notitie("de stoel bezwijkt niet (kans 1)"); return; }
+    await wacht(0.25); foto("1-zakt-erdoor", 2.6, 0.7, 1.2); await wacht(0.3); foto("2-op-de-grond", 2.6, 0.8, 1.3); moment();
+    if (!W.breuk.poten.length) notitie("geen poot in zijn kont (poot_kans 1)");
+    if (!(await tot(() => S.spel.modus === "vrij", 8))) { notitie("na 8 s nog niet opgestaan: modus " + S.spel.modus); return; }
+    await wacht(0.5); moment(); foto("3-poot-in-kont", 1.7, 0.4, Math.PI - 0.7);
+    if (st.soort !== "wrak") notitie("de kapotte stoel is geen wrak: " + st.soort); if (W.zit.stoelBij(st.g.position) === st) notitie("je kunt nog op de kapotte stoel zitten");
+    if (!(wim.mankT > 0)) notitie("Wim loopt niet mank na het opstaan");
+    if (!(await knop("A", "Poot eruit"))) return; await wacht(0.35); foto("4-uittrekken", 1.8, 0.5, Math.PI - 1.0); await wacht(0.8); moment();
+    const poot = W.fys.vast; if (!poot?.knuppel) { notitie("na het uittrekken heb je de poot niet in je hand"); return; } foto("5-poot-in-de-hand", 2.0, 0.6, 0.7);
+    // mank lopen: de stuurknop 1,5 s naar voren (het beeld midden in de pas), dan naar de dichtstbijzijnde maat
+    S.invoer.y = 1; await wacht(1.0); foto("6-mank-lopen", 3.0, 0.6, 1.4); await wacht(0.5); S.invoer.y = 0; moment();
+    if (!(wim.mankT > 0)) notitie("Wim loopt niet meer mank tijdens het lopen");
+    // de poot als wapen: de dichtstbijzijnde maat een klap geven, en dan de poot weggooien
+    if (!Object.values(S.C).some((w) => w !== wim && w.g.visible && !w.weg && !w.zit)) { notitie("geen staande maat om te slaan"); return; }
+    const maat = Object.values(S.C).filter((w) => w !== wim && w.g.visible && !w.weg && !w.zit)   /* niet wie aan tafel zit: de tafel staat ertussen */.sort((a, b) => a.g.position.distanceTo(S.loop.pos) - b.g.position.distanceTo(S.loop.pos))[0];
+    await loopNaar(naast(S, maat.g.position, 1.1), { wat: "naast " + maat.m.naam, r: 1.3, max: 60 });
+    S.loop.yaw = Math.atan2(maat.g.position.x - S.loop.pos.x, maat.g.position.z - S.loop.pos.z); await wacht(0.1);
+    S.invoer.slaTik = true; await wacht(0.45); foto("7-slaan-met-de-poot", 2.8, 0.6, 1.5); await wacht(0.6); moment();
+    if (!maat.vecht) notitie(`${maat.m.naam} is niet geraakt door de klap met de poot (afstand ${maat.g.position.distanceTo(S.loop.pos).toFixed(2)} m)`);
+    if (!(await knop("B", "Gooien"))) return; await wacht(0.35); foto("8-gooien", 3.2, 0.8, 1.6); await wacht(2); moment();
+    if (W.fys.vast) notitie("na het gooien heb je de poot nog vast");
+    // de bundel (src/bundel.js) mag het wrak en de poot niet opslokken: hun meshes blijven zichtbaar en los
+    for (const [wat, g] of [["wrak", st.g], ["poot", poot.g]]) g.traverse((o) => { if (!o.isMesh) return; let a = o, los = false; for (; a; a = a.parent) if (a.userData.bundel?.soort === "los") los = true; if (!los) notitie(`${wat}: een mesh zonder "los" (kan in de bundel komen)`); });
+    const kapot = st.g.getObjectByName("kapotte stoel"); if (!kapot) notitie("de kapotte stoel heeft geen stukken"); else kapot.traverse((o) => { if (o.isMesh && o.layers.mask === 0) notitie("wrak: een stuk is door de bundel verborgen"); });
+    await wacht(2); moment();
+  } };
+
   // Zelftest (alleen met --zelftest): doet de twee oude fouten na en kijkt of de waakhond ze ziet. Dit is het enige stuk dat iets aan het spel
   // verschuift, en alleen in deze onzichtbare browser: Wim in zithouding op de grond naast de bank, en Paul in zithouding op het water zonder boot.
   sc.zelftest = { zaad: 909, speler: "paul", zelftest: true, async doe({ S, W, T, V, wacht, moment }) {

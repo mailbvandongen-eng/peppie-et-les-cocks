@@ -280,6 +280,28 @@
         ],
         "max_pad_m": 30
       }
+    },
+    "stoelbreuk": {
+      "uitleg": "Door een kunststof stoeltje zakken (Paul 2-12; src/stoelbreuk.js). kans = de kans per keer gaan zitten dat de stoel bezwijkt, per speler (wie er niet in staat, zakt er nooit door); stoelen = op welke soorten stoel (W.fys.dingen soort; de kuipfauteuils tellen niet mee). wacht_s = hoe lang hij eerst gewoon zit; zak_s = hoe lang het inzakken duurt; grond_s = hoe lang hij daarna op de grond zit voor hij opkrabbelt. poot_kans = de kans dat er een stoelpoot in zijn kont blijft steken; bot_trek_s = na hoeveel seconden een bot hem er zelf uittrekt (speel je zelf, dan met knop A). mank_s = hoe lang hij daarna mank loopt; mank_tempo = zijn loopsnelheid dan (1 = gewoon). De kapotte stoel blijft liggen tot het volgende spel (opnieuw laden): je kunt hem oppakken, niet meer op zitten.",
+      "kans": {
+        "wim": 0.12
+      },
+      "stoelen": [
+        "kunststofstoel"
+      ],
+      "wacht_s": [
+        0.8,
+        2.5
+      ],
+      "zak_s": 0.45,
+      "grond_s": 1.6,
+      "poot_kans": 0.5,
+      "bot_trek_s": [
+        5,
+        9
+      ],
+      "mank_s": 20,
+      "mank_tempo": 0.6
     }
   },
   "dieren/pad.glb": {

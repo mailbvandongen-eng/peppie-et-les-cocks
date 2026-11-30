@@ -97,6 +97,8 @@ de blauwe knop (**B**) rechtsonder krijgen steeds de tekst van wat je op die ple
 
 - Wie je niet speelt, is een bot: ze kijken naar je als je dichtbij komt, nemen af en toe een slok (Wim van zijn Fristi, de rest bier) en
   zitten bijvoorbeeld aan de picknicktafel.
+- Wie praat en een drankje in de hand heeft, gebaart met de vrije arm; de hand met de drank blijft rustig en rechtop (staand op heuphoogte,
+  zittend voor de buik boven de dij).
 - **Proost** (A) als je naast iemand staat: jullie heffen allebei je drank en de flesjes tikken.
 - **Ga je mee?** (B): hij loopt achter je aan, zit naast je in de auto en wacht aan de kant als je gaat varen of zitten. **Blijf hier** (B)
   laat hem weer gaan.
@@ -117,11 +119,19 @@ Bij een losse stoel: **Zitten** (B). Je zit met je eigen drank, je hengel staat 
 **Slok** (A) wanneer je wilt. Gaat de beetmelder en buigt de top: **Sla aan!** (A) en je staat op en drilt hem. Met **Opstaan** stop je.
 De stoel draait naar het water; zet hem dus eerst neer waar je wilt zitten. Op een omgevallen stoel kun je niet zitten.
 
+**Door de stoel zakken** (Wim): gaat Wim op een kunststof tuinstoel zitten (niet de kuipfauteuils), dan bezwijkt die soms. De poten knikken uit,
+de stoel klapt plat en Wim zit met zijn kont op de grond, en krabbelt op. Soms blijft er een stoelpoot in zijn kont steken: **Poot eruit** (A),
+of als bot trekt hij hem er na een tijdje zelf uit. Daarna is de poot een los ding: oppakken, ermee **slaan** (een zwaai, je reikt verder)
+en **gooien**. Wim loopt daarna ± 20 s mank. De kapotte stoel blijft liggen tot je het spel opnieuw laadt (op te pakken, niet om op te zitten).
+Kans en tijden: `assets/gedrag.json`, `mensen.stoelbreuk`.
+
 ### Steigertalk
 
 Met de knop 🍺 (vanaf elke plek): met z'n vieren op de middelste steiger, ieder met zijn eigen drank, en slap lullen. Ondertussen ligt
 er een hengel uit met levend aas en een Deeper-werpsonar; het sonarbeeld zie je op een iPad aan de steiger. Komt er een meerval op het
 aasvisje af, dan zie je dat op de iPad. **Slok** (A), **Proost** (B), bij een beet **Sla aan!** (A), en **Opstaan** om te stoppen.
+Na een halve tot een hele minuut vertelt iemand een verhaal, regel voor regel in de chatbox (alleen bij jou, niet over het net). Nu één verhaal:
+Jan, de buurman, die levend aas kan regelen. Nieuwe verhalen komen in `VERHALEN` bovenin `src/steigertalk.js`.
 
 ### Vissen vanaf de kant
 
@@ -283,6 +293,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/vechten.js` | slaan, schoppen en terugvechten |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
+| `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien), daarna mank lopen |
 | `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
