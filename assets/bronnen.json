@@ -1546,5 +1546,10 @@
    "soort": "geen",
    "reden": "vis: in het water of in de hand"
   }
+ },
+ "mensen/schoolslag.glb": {
+  "naam": "Schoolslag (één slag, echte opname)",
+  "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
+  "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)"
  }
 }
