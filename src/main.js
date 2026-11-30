@@ -707,7 +707,8 @@ function stapBelly(dt) {
     else if (strepen()) { const r = (x, z) => Math.hypot(x - bron.x, z - bron.z);
       chirp.stap(0.1, { onder: W.diepte(bron.x, bron.z), vissen: vb.alle().map((v) => ({ r: r(v.x, v.z), d: v.d, lengte: v.lengte })).filter((q) => q.r < 8),
         school: vb.scholen.flatMap((q) => { if (r(q.x, q.z) > 8) return []; const out = []; for (let i = 0; i < q.n; i++) { const o = vb.schoolPunt(q, i); out.push({ r: r(o.x, o.z), d: o.d }); } return out; }),
-        aas: drilB ? null : { r: r(top.x, top.z), d: b.aas }, temp: 14.8 + Math.sin(b.klok * 0.4) * 0.05, snelheid: Math.abs(b.v) * 1.944, tijd });
+        aas: drilB ? null : { r: r(top.x, top.z), d: b.aas }, temp: 14.8 + Math.sin(b.klok * 0.4) * 0.05, snelheid: Math.abs(b.v) * 1.944, tijd,
+        kabel: W.kabel ? W.gedrag?.["elektronica/lowrance-eagle-5.glb"]?.losse_kabel : null });   // het gevonden kabeltje zit los: het scherm hapert af en toe (src/chirp.js losseKabel, Paul 1-12)
     } else scope.teken({ bodem: (v) => W.diepte(bron.x + fb.x * v, bron.z + fb.z * v), vissen: inBeeld, aas: drilB || av === null ? null : { v: av, d: b.aas }, wolk: b.wolk ? (() => { const wv = zie(b.wolk.x, b.wolk.z); return wv === null ? null : { v: wv, d: b.wolk.d, t: b.wolk.t }; })() : null,
       school: vb.scholen.flatMap((q) => { const out = []; for (let i = 0; i < q.n; i++) { const o = vb.schoolPunt(q, i), v = zie(o.x, o.z); if (v !== null) out.push({ v, d: o.d }); } return out; }), planten: planten.inBundel(zie),
       takken: (W.takLijnen?.() ?? []).map((t_) => { const va = zie(t_.a[0], t_.a[2]), vb_ = zie(t_.b[0], t_.b[2]); return va === null && vb_ === null ? null : { v0: va ?? vb_, d0: t_.a[1], v1: vb_ ?? va, d1: t_.b[1] }; }).filter(Boolean),

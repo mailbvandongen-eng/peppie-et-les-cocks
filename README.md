@@ -142,7 +142,7 @@ Dave een groene MADCAT. Loop erheen en **Instappen** (A).
   - Paul, Bob en Dave hebben een **livescope** (Garmin LiveScope, nagebouwd naar Bobs opname): een vooruitkijkend sonarbeeld. Draai de
     transducer door over het beeld te vegen. Je ziet scholen witvis, kleine meervallen ("kikkervisjes": dikke kop, dunne staart), bolle
     karpers, en in de diepe kolken de reuzen. Onder water staan oude muren en takken van omgevallen bomen.
-  - Wim heeft de **strepenkijker** (een Lowrance Eagle 5 met SplitShot-transducer): een gewone CHIRP-sonar die recht omlaag kijkt en van rechts naar links schuift; een vis wordt een
+  - Wim heeft de **strepenkijker** (een Lowrance Eagle 5 met SplitShot-transducer): een gewone CHIRP-sonar die recht omlaag kijkt en van rechts naar links schuift; een vis wordt een Zijn stroomkabeltje moet hij eerst op het terrein vinden (`src/kabel.js`); daarna zit het een beetje los: om de 20 à 60 s knippert het scherm even of valt het een paar tellen uit (`losse_kabel` in `assets/gedrag.json`).
     boogje of een streep.
   - Een korte tik op het sonarscherm bedient de knoppen van het toestel (bereik, gevoeligheid, pauze).
 - Vaar tot de vis onder je hengeltop hangt, laat het aas zakken (▼) of haal het op (▲) tot zijn diepte, en tik (rode knop A) tot hij pakt.
@@ -343,6 +343,8 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/kijk.cjs`, `tools/portret.cjs`, `tools/telefoon.cjs` | beelden om de kwaliteit te controleren: het domein vanuit vaste standpunten, de vier Cocks van voren, de bellyboat op een iPhone |
 | `tools/huis.cjs`, `tools/huis.html` | het huis vanuit de standpunten van Bobs foto's (lichte kijkpagina) |
 | `tools/model.cjs`, `tools/model.html` | één model los in beeld |
+| `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
+| `tools/raak.cjs` | niet door de picknicktafel lopen of slaan, Jan en Nicole zijn te raken (Bob) |
 | `tools/scope.cjs`, `tools/scope.html` | de livescope naast Bobs echte opname |
 | `tools/zwaar.cjs` | wat het spel laadt bij het opstarten en hoeveel geheugen texturen en modellen gebruiken |
 | `tools/ktx2/` | texturen in de modellen en hun GPU-geheugen (`lijst.mjs`, `geheugen.cjs`) |

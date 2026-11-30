@@ -19,15 +19,28 @@ export class Chirp {
    * Eén stap. onder = diepte onder de transducer; vissen = [{ r (afstand opzij in m), d (diepte), lengte }]; school = [{ r, d }];
    * aas = { r, d } of null; vaart in m/s (hoe snel het beeld doorschuift hangt bij Garmin niet van je vaart af: we schuiven vast).
    */
-  stap(dt, { onder, vissen = [], school = [], aas = null, temp = 14.8, tijd = "12:50", snelheid = 0 }) {
-    this.t += dt; if (this.pauze) return this.tekenScherm({ onder, temp, tijd, snelheid });
+  stap(dt, { onder, vissen = [], school = [], aas = null, temp = 14.8, tijd = "12:50", snelheid = 0, kabel = null }) {
+    this.t += dt; if (this.pauze) { this.tekenScherm({ onder, temp, tijd, snelheid }); return this.losseKabel(dt, kabel); }
     // bereik (Auto): de bodem op ± 3/4 van de hoogte
     const doel = Math.max(4, Math.ceil((onder * 1.3 + 1) / 2) * 2); if (Math.abs(doel - this.bereik) >= 2) this.bereik = doel;
     // nieuwe kolommen: ± 18 per seconde
     this.wacht += dt * 18; const n = Math.floor(this.wacht); this.wacht -= n;
     if (!this.vol) { this.vol = true; for (let s = 0; s < KOLOMMEN; s++) { this.t += 0.055; this.kolom({ onder, vissen, school, aas }); } }
     for (let s = 0; s < n; s++) this.kolom({ onder, vissen, school, aas });
-    this.tekenScherm({ onder, temp, tijd, snelheid });
+    this.tekenScherm({ onder, temp, tijd, snelheid }); this.losseKabel(dt, kabel);
+  }
+  /** Wims stroomkabeltje zit een beetje los (Paul 1-12): af en toe knippert het scherm, soms valt het een paar tellen helemaal uit.
+   *  Alleen als k meekomt: main.js geeft het pas mee als Wim het kabeltje gevonden heeft (src/kabel.js). De waarden staan in
+   *  assets/gedrag.json bij "elektronica/lowrance-eagle-5.glb" → "losse_kabel". De sonar meet door, alleen het scherm gaat even op zwart. */
+  losseKabel(dt, k) {
+    if (!k) return; const rol = (w) => (Array.isArray(w) ? w[0] + Math.random() * (w[1] - w[0]) : w);
+    if (this.kabelT === undefined) { this.kabelT = rol(k.tussen_s ?? [20, 60]); this.kabelUit = 0; this.kabelFlits = 0; }
+    if (this.kabelUit > 0) this.kabelUit -= dt;
+    else if (this.kabelFlits > 0) this.kabelFlits -= dt;
+    else if ((this.kabelT -= dt) <= 0) { this.kabelT = rol(k.tussen_s ?? [20, 60]); if (Math.random() < (k.kans_uit ?? 0.2)) this.kabelUit = rol(k.uit_s ?? [1.5, 4]); else this.kabelFlits = rol(k.knipper_s ?? [0.4, 1.5]); }
+    const zwart = this.kabelUit > 0 || (this.kabelFlits > 0 && Math.random() < (k.knipper_zwart ?? 0.55));
+    if (zwart) { const x = this.x; x.fillStyle = "#000"; x.fillRect(0, 0, this.c.width, this.c.height);
+      if (this.kabelUit <= 0 && Math.random() < 0.35) { x.fillStyle = "rgba(255,255,255,0.06)"; x.fillRect(0, Math.random() * this.c.height, this.c.width, 2 + Math.random() * 6); } }   // een zwakke streep bij het knipperen
   }
   kolom({ onder, vissen, school, aas }) {
     const R = this.bereik, v = new Float32Array(RIJEN), rij = (d) => (d / R) * RIJEN, g = (this.gain / 50) ** 0.8, t = this.t * 50 + Math.random() * 9;

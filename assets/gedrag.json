@@ -312,5 +312,24 @@
       0.45,
       0.6
     ]
+  },
+  "elektronica/lowrance-eagle-5.glb": {
+    "losse_kabel": {
+      "uitleg": "Wims Lowrance Eagle 5: alleen gewone sonar (strepen), geen livescope. Het stroomkabeltje zit een beetje los (Paul 1-12). Pas als Wim het kabeltje gevonden heeft (src/kabel.js) hapert het scherm om de tussen_s seconden: met kans kans_uit valt het uit_s seconden helemaal op zwart, anders knippert het knipper_s seconden (knipper_zwart = deel van de beelden dat dan zwart is). De sonar meet ondertussen door.",
+      "tussen_s": [
+        20,
+        60
+      ],
+      "kans_uit": 0.2,
+      "uit_s": [
+        1.5,
+        4
+      ],
+      "knipper_s": [
+        0.4,
+        1.5
+      ],
+      "knipper_zwart": 0.55
+    }
   }
 }
