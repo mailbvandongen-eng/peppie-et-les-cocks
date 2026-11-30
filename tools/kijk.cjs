@@ -8,6 +8,9 @@ const STANDPUNTEN = [
   ["water-huis", [8, 1.2, 48], [8, 3, 0]],
   ["boven", [2, 70, 14], [2, 0, 13.9]],
   ["luchtfoto", [4, 95, 22], [4, 0, -8]],
+  ["drone4", [3, 48, 58], [3, 0, -4]],
+  ["drone5", [24, 34, 44], [-6, 0, -6]],
+  ["drone3", [6, 42, 40], [6, 0, -40]],
   ["gazon", [-6, 1.7, 9], [-30, 3, 2]],
   ["oprit", [16, 7, -8], [-2, 0, -27]],
   ["achterkant", [9, 1.7, -17], [6, 2.2, -6]],
@@ -30,7 +33,7 @@ const STANDPUNTEN = [
 (async () => {
   const kies = process.argv.slice(2);
   const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-  const p = await b.newPage({ viewport: { width: 1100, height: 620 } });
+  const p = await b.newPage({ viewport: { width: 1200, height: 675 } });
   await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
   p.on("pageerror", (e) => console.log("FOUT", e.message)); p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("C", m.text().slice(0, 400)); });
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
