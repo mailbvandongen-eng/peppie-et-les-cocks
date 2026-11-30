@@ -25,7 +25,12 @@ en hoeft een mens alleen nog te kijken als de straat zelf twijfelt.
 ## Gereedschap
 
 - Testbank: `tools/testbank.html` (Assets / Personages & grepen), lokaal op http://127.0.0.1:8080/tools/testbank.html (start de server met `python tools/lokaal/server.py`).
-- Greepcode: `tools/greepbank/` · grepen: `assets/grepen.json` · numerieke test: `tools/greepbank/test.cjs`.
+- Greepcode: `tools/greepbank/` · grepen: `assets/grepen.json` · numerieke test: `tools/greepbank/test.cjs` · alle tilbare voorwerpen: `tools/greepbank/alles.cjs`.
+- Testen altijd zuinig en op lage prioriteit (R22): de twee scripts doen dat vanzelf (zuinige testbank `testbank.html?zuinig=1&wie=paul,wim`,
+  Chrome op "below normal" en de helft van de kernen via `tools/greepbank/rustig.cjs`). Bijvoorbeeld:
+  `node tools/greepbank/test.cjs kern --stil` · `node tools/greepbank/test.cjs drank/fristi.glb --personages paul,wim` ·
+  `node tools/greepbank/alles.cjs <klassen.json> <uitmap> --pad a.glb,b.glb` · beelden alleen met `--beeld`.
+  Eigen scripts: `?zuinig=1&wie=…` in het adres, Chrome starten met `rustig.lanceer(puppeteer, opties)`, en `await window.testbank.teken()` vóór een schermafdruk.
 - Catalogus: `assets/bronnen.json` → `node tools/assets.cjs` (alleen in overleg, zie R20/R21).
 
 ## Zuinig werken (Paul, 30-11: "1,3 miljoen tokens voor de Kronenbourg is heftig")

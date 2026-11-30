@@ -8,7 +8,8 @@ const { ALL_EXTENSIONS, EXTMeshGPUInstancing } = require("@gltf-transform/extens
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS); const doc = await io.read(IN);
   // het glas van de flesjes in de mand: donkerder (in elkaars schaduw, geen licht door het bier): op de fabrikantfoto is het glas
   // in de mand (41, 74, 19) tegen (96, 126, 45) bij de losse fles
-  for (const m of doc.getRoot().listMaterials()) if (m.getName() === "fles-glas") m.setBaseColorFactor([0.3, 0.46, 0.3, 1]);
+  // (controle 30-11) niet meer: de fles in de mand moet er hetzelfde uitzien als de losse fles; de schaduw komt van het licht in het spel
+  // for (const m of doc.getRoot().listMaterials()) if (m.getName() === "fles-glas") m.setBaseColorFactor([0.3, 0.46, 0.3, 1]);
   const ext = doc.createExtension(EXTMeshGPUInstancing), buf = doc.getRoot().listBuffers()[0];
   const nodes = doc.getRoot().listNodes().filter((n) => /^fles-\d+$/.test(n.getName()) && n.getMesh());
   const ouder = doc.getRoot().listNodes().find((n) => n.getName() === "flessen");

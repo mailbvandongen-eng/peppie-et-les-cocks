@@ -10,13 +10,13 @@ const tussen = (a, b) => a + Math.random() * (b - a);
 const KLEUREN = ["1-zwart", "2-donkerbruin", "3-bruin", "4-roodbruin", "5-lichtbruin"];
 const LENGTE = [0.62, 0.55, 0.6, 0.5, 0.58];   // van neus tot staart; elk beest een eigen maat
 
-export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx }) {
+export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, vloer = grond }) {   // vloer: de vloer op één punt (voor hoopjes); grond telt de randen onder de pootjes mee (lokaal 1-12)
   const modellen = await Promise.all(KLEUREN.map((k) => laad(`dieren/teckel-${k}.glb`)));
   const [drolM, veerB, veerL] = await Promise.all(["meubels/drol.glb", "meubels/veer-bruin.glb", "meubels/veer-licht.glb"].map((p) => laad(p)));
   const { SkeletonUtils } = await import("../lib/three-addons.js");
   const drollen = [], lijst = [];
   modellen.forEach((g, i) => {
-    const o = SkeletonUtils.clone(g.scene), groep = new THREE.Group(); groep.add(o); scene.add(groep);
+    const o = SkeletonUtils.clone(g.scene), groep = new THREE.Group(); groep.rotation.order = "YXZ"; /* x = kantelen in zijn eigen looprichting (lokaal 1-12) */ groep.add(o); scene.add(groep);
     o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
     const mixer = new THREE.AnimationMixer(o), acties = {}; for (const c of g.animations) acties[c.name] = mixer.clipAction(c);
     acties.staan?.play(); mixer.update(0.01);
@@ -34,12 +34,12 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx })
   });
   const zet = (t, n, snel = 1) => { const a = t.acties[n]; if (!a) return; a.timeScale = snel; if (t.nu === n) return; a.reset().play(); t.acties[t.nu]?.crossFadeTo(a, 0.2, false); t.nu = n; };
   function poep(t) { const d = drolM.scene.clone(true); d.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-    const q = t.groep.position, ach = V(-Math.sin(t.groep.rotation.y), 0, -Math.cos(t.groep.rotation.y)).multiplyScalar(0.3); d.position.set(q.x + ach.x, grond(q.x + ach.x, q.z + ach.z), q.z + ach.z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); }
+    const q = t.groep.position, ach = V(-Math.sin(t.groep.rotation.y), 0, -Math.cos(t.groep.rotation.y)).multiplyScalar(0.3); d.position.set(q.x + ach.x, vloer(q.x + ach.x, q.z + ach.z), q.z + ach.z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); }
 
   return {
     lijst, drollen,
     /** Een hoopje op (x, z) van een ander dier (een kip: maat ± 0,4). Nicole ruimt het net zo op. (lokaal 30-11) */
-    drolOp(x, z, maat = 1) { const d = drolM.scene.clone(true); d.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); d.scale.setScalar(maat); d.position.set(x, grond(x, z), z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); return d; },
+    drolOp(x, z, maat = 1) { const d = drolM.scene.clone(true); d.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); d.scale.setScalar(maat); d.position.set(x, vloer(x, z), z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); return d; },
     /** (voor de test) laat hem nu een hoopje doen */
     __poep: (t) => poep(t),
     /** Ruim een hoopje op (Nicole, of jij). */
@@ -75,7 +75,10 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx })
           let d = Math.atan2(dx, dz) - t.groep.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); t.groep.rotation.y += d * Math.min(1, dt * 7);
           zet(t, snel > 2 ? "rennen" : "lopen", snel > 2 ? 1.1 : 1.2);
         }
-        p.y = grond(p.x, p.z);
+        // de pootjes voor en achter (tot ± 27 cm, ook rennend) op de vloer: op de helling of met de voorpoten op een rand kantelt hij mee (lokaal 1-12; eerst stond hij met zijn
+        // midden op de vloer en zakten de voorpoten tot 18 cm in de wal of de tegelrand)
+        { const f = V(Math.sin(t.groep.rotation.y), 0, Math.cos(t.groep.rotation.y)), hv = vloer(p.x + f.x * 0.27, p.z + f.z * 0.27), ha = vloer(p.x - f.x * 0.27, p.z - f.z * 0.27);
+          if (Math.abs(hv - ha) < 0.32) { p.y = (hv + ha) / 2; t.groep.rotation.x = Math.max(-0.6, Math.min(0.6, -Math.atan2(hv - ha, 0.54))); } else { p.y = grond(p.x, p.z); t.groep.rotation.x = 0; } }
         t.mixer.update(dt);
         // de veren in de bek
         if (t.veren > 0) { t.veren -= dt; t.pluk.visible = true; t.kop?.updateWorldMatrix(true, false); const q = t.kop ? t.kop.getWorldPosition(V()) : p.clone().add(V(0, 0.3, 0)); const f = V(Math.sin(t.groep.rotation.y), 0, Math.cos(t.groep.rotation.y));

@@ -1,0 +1,20 @@
+{
+ "meubels/picknicktafel.glb": {
+  "naam": "Picknicktafel, 3,4 m lang met doorlopende banken en drie onderstellen (zoals op Pauls foto voorbeeld/zwembad.JPEG); zitplekken zit-1 … zit-8, knoop blad",
+  "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab c7d39c0bcee04553894d0de081d3aa9c, verlengd met tools/meubels/picknicktafel-lang.mjs",
+  "maker": "mark-peters",
+  "licentie": "CC BY 4.0"
+ },
+ "dieren/pad.glb": {
+  "naam": "Pad (gewone pad, Bufo spinosus), 12 cm, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik",
+  "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs",
+  "maker": "denis_cliofas",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/pad-roep.mp3": {
+  "naam": "Roepende padden in de avond (gewone pad, Bufo bufo; 10 s, mono)",
+  "bron": "“Common Toad (Bufo bufo) (W BUFO BUFO R3 C2)”, opgenomen in Radnor (Wales) — British Library via Wikimedia Commons (File:Common Toad (Bufo bufo) (W BUFO BUFO R3 C2).ogg), stuk 1,5–11,5 s, gefilterd en genormaliseerd",
+  "maker": "British Library",
+  "licentie": "CC BY 4.0"
+ }
+}

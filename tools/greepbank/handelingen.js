@@ -6,6 +6,7 @@ import { houd, palmWereld, VINGERS, vingerPunten, palmPunten } from "./grepen.js
 import { polsHoeken, armStand, GRENS } from "./toets.js";
 import { lijfVorm, oppervlak } from "./lijf.js";
 import { botsVorm, afstand } from "./auto.js";
+import { HOUDING, mengHouding, legInHand, elleboogHengel, drilHouding } from "../../src/hengel.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const glad = (t) => t * t * (3 - 2 * t);
@@ -235,7 +236,7 @@ export const voorHeup = ({ rond = false } = {}) => ({ duur: 2.5, clip: "staan", 
 export const voorBorst = () => ({ duur: 2.5, clip: "staan", modus: "wereld",
   stap(c) { const f = voor(c), p = c.m.plek("DEF-spine003").addScaledVector(f, 0.3).addScaledVector(rechts(c), 0.08).add(V(0, -0.15, 0)); zetItem(c, p); return { R: V(0, -1, 0).addScaledVector(rechts(c), 0.6) }; } });
 
-// ---------- de gewone hengel (vis/hengel.glb via src/hengel.js: 3,30 m, de molen hangt ONDER de hengel in de reelhouder) ----------
+// ---------- de gewone hengel (hengels/hengel.glb via src/hengel.js: 3,30 m, de molen hangt ONDER de hengel in de reelhouder) ----------
 // Zo houd je een werphengel met vaste-spoelmolen vast (Shimano/Daiwa "how to hold a spinning rod", Sea Angler, MDC "Casting"):
 // de hengelhand om de reelhouder, het voetje van de molen tussen middel- en ringvinger, de duim bovenop; de kolf loopt onder de
 // onderarm door naar achteren (langs de heup). De andere hand draait aan de slinger (wachten, drillen) of pakt bij het inwerpen
@@ -327,6 +328,29 @@ export const hengelWerpen = () => ({ duur: 2.2, clip: "staan", modus: "wereld", 
     let i = 1; while (i < K.length - 1 && t > K[i][0]) i++;
     const s = mengStand(stand(K[i - 1]), stand(K[i]), glad(klem((t - K[i - 1][0]) / Math.max(1e-6, K[i][0] - K[i - 1][0]), 0, 1)));
     zetStandHengel(c, a, s); return hengelBuig(c, a, klem((s.steil - 0.9) / 1.0, 0, 1));
+  } });
+
+// ----- de houdingen van het spel zelf (S12/S18, 1-12): src/hengel.js HOUDING + legInHand, dezelfde code als in het spel -----
+// Lopen, rennen en sprinten duren drie lussen van de beweging: de eerste lus "weg" (van de kant af: de punt recht omhoog), de tweede
+// gaat vloeiend over naar "naar" (naar de kant toe: de kolf onder de onderarm, de punt naar het water), de derde "naar". Zo meet de
+// toets elke stand van de overgang op elk moment van de pas (test.cjs --tijden 40 of meer).
+const lusDuur = { lopen: 1.3333, rennen: 0.9167, sprinten: 0.6667 };
+/** Met de hengel lopen (clip lopen, rennen of sprinten), één hand, de houding vloeiend van "weg" naar "naar". */
+export const hengelGaan = (clip = "lopen") => { const L = lusDuur[clip] ?? 1.3333; return { duur: 3 * L, clip, modus: "wereld", trek: false, volg: false, sleutel: [L, 2 * L],
+  stap: (c, t) => { const s = glad(klem((t - L) / L, 0, 1)); legInHand(c.extra.hengel, c.m, c.g.rotation.y, mengHouding(HOUDING.weg, HOUDING.naar, s), !!c.spiegel); return elleboogHengel(c.g.rotation.y, !!c.spiegel); } }; };
+/** Staan met de hengel in één houding uit de tabel (staan aan de kant = "naar"). */
+export const hengelHouding = (naam, clip = "staan") => ({ duur: 2.5, clip, modus: "wereld", trek: false, volg: false,
+  stap: (c) => { legInHand(c.extra.hengel, c.m, c.g.rotation.y, HOUDING[naam], !!c.spiegel); return elleboogHengel(c.g.rotation.y, !!c.spiegel); } });
+/** Drillen zoals het spel (src/hengel.js drilHouding): pompen, w van -1 (laag) naar 1 (hoog) en terug in 4,5 s, de hengel krom. */
+export const hengelDrilSpel = () => ({ duur: 4.5, clip: "staan", modus: "wereld", trek: false, volg: false, sleutel: [1.12, 3.37],
+  stap: (c, t) => { const w = Math.sin(t * 1.4); legInHand(c.extra.hengel, c.m, c.g.rotation.y, drilHouding(w, 0.3 + 0.1 * w), !!c.spiegel); return elleboogHengel(c.g.rotation.y, !!c.spiegel, 0.15 * (1 + w)); } });
+/** Zittend op een stoel (zitten.js, steigertalk.js): HOUDING.zitten; de stoel eronder (regel R12) is een bankje op zithoogte. */
+export const hengelZitten = () => ({ duur: 2.5, clip: "zitten", modus: "wereld", trek: false, volg: false,
+  stap: (c) => {
+    const heup = c.m.plek("DEF-hips"), bank = c.hulp("bank", () => { const g = new THREE.Group(), hout = new THREE.MeshStandardMaterial({ color: "#7a5c3a", roughness: 0.85 });
+      const z = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.42), hout); z.position.y = -0.02; g.add(z); for (const x of [-0.2, 0.2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1, 0.3), hout); p.position.set(x, -0.52, 0); g.add(p); } return g; });
+    bank.position.copy(heup).addScaledVector(voor(c), -0.02).setY(heup.y - 0.1); bank.rotation.set(0, c.g.rotation.y, 0); bank.children.slice(1).forEach((p) => { p.scale.y = heup.y - 0.1 - c.g.position.y - 0.04; p.position.y = -0.04 - p.scale.y / 2; }); bank.updateMatrixWorld(true);
+    legInHand(c.extra.hengel, c.m, c.g.rotation.y, HOUDING.zitten, !!c.spiegel); return elleboogHengel(c.g.rotation.y, !!c.spiegel);
   } });
 
 // ---------- drank: neerzetten, uit de fles drinken, inschenken, openen; kratten neerzetten, een flesje uit het krat pakken ----------

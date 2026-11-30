@@ -1,0 +1,33 @@
+{
+ "_uitleg": "Klus ware grootte (issue #16, 1-12): vijf visspullen verhuisd uit vis/ (R26) en op ware grootte gezet (R1, stap A: de maat die het spel ze gaf). Bij het samenvoegen: de oude regel (veld \"was\") vervalt, deze komt ervoor in de plaats. Het veld \"was\" niet meenemen in assets/bronnen.json.",
+ "hengels/hengel.glb": {
+  "naam": "Karperhengel",
+  "bron": "“Fishing Rod” — emelyarules, Sketchfab (3,30 m, kolf in de oorsprong, top naar +z; de ingebouwde molen is eruit geknipt)",
+  "licentie": "CC BY 4.0",
+  "was": "vis/hengel.glb"
+ },
+ "hengels/molen.glb": {
+  "naam": "Molen",
+  "bron": "“Spinning Reel” — SiBeRiEIIIkA, Sketchfab",
+  "licentie": "CC BY 4.0",
+  "was": "vis/molen.glb"
+ },
+ "meubels/campingstoel.glb": {
+  "naam": "Campingstoel",
+  "bron": "“Camping Chair” — lpfeffer, Sketchfab",
+  "licentie": "CC BY 4.0",
+  "was": "vis/stoel.glb"
+ },
+ "drank/blik.glb": {
+  "naam": "Bierblikje",
+  "bron": "“Beer can” — Arte Hexe, Sketchfab",
+  "licentie": "CC BY 4.0",
+  "was": "vis/blik.glb"
+ },
+ "drank/krat.glb": {
+  "naam": "Bierkrat",
+  "bron": "“Beer crate” — 3DDomino, Sketchfab",
+  "licentie": "CC BY 4.0",
+  "was": "vis/krat.glb"
+ }
+}

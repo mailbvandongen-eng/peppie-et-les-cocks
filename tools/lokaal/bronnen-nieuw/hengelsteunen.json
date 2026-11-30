@@ -1,0 +1,30 @@
+{
+ "hengels/sand-spike.glb": {
+  "naam": "Ultimate Sand Spike (strandsteun, aluminium, 120 cm)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto en maat van visdeal.nl (Ultimate Sand Spike 3072018: 120 cm, aluminium, lichtgevende houders) (tools/hengelsteun/hengelsteunen.py); profiel en houders gemeten op de foto",
+  "url": "https://visdeal.nl/t/strandsteunen/ultimate-sand-spike-3072018",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/ragot-steun.glb": {
+  "naam": "Ragot meerval-hengelsteun (115 cm, V-kop met EVA)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto en maten van visdeal.nl (Ragot meerval-hengelsteun: 115 cm, 1,7 kg, V-kop met EVA, verstelbare achtersteun) (tools/hengelsteun/hengelsteunen.py)",
+  "url": "https://visdeal.nl/t/hengelsteunen/ragot-meerval-hengelsteun",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/bigbells.glb": {
+  "naam": "Black Cat Big Bells, zwart/geel (aanraakbel voor de hengeltop)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van trek-expert.nl (6700005) en leurredelapeche.fr (klem met twee bellen); geen maten gepubliceerd, bel ⌀ 40 mm aangenomen (tools/hengelsteun/hengelsteunen.py)",
+  "url": "https://trek-expert.nl/6700005-meerval-aanraakkers-black-cat-big-bells-zwart-geel-tu",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/madcat-mcl.glb": {
+  "naam": "Mad Cat Smart Alarm MCL (single), beetmelder",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van hengelsportfauna.nl (0001562346) en fishing-mart.com.pl; geen maten gepubliceerd, kastje 48 x 76 x 28 mm geschat uit de foto en de twee AAA-cellen (tools/hengelsteun/hengelsteunen.py)",
+  "url": "https://www.hengelsportfauna.nl/p/mad-cat-smart-alarm-mcl-single-0001562346",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ }
+}

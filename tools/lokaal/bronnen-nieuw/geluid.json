@@ -1,0 +1,44 @@
+{
+ "geluid/poep.mp3": {
+  "naam": "Poep (hoopje valt)",
+  "bron": "“cows poop 140313_0126.wav” van klankbeeld — Freesound #223084, stuk 5,70–6,15 s",
+  "url": "https://freesound.org/people/klankbeeld/sounds/223084/",
+  "maker": "klankbeeld",
+  "licentie": "CC BY 4.0 (naamsvermelding: klankbeeld en freesound.org)"
+ },
+ "geluid/zeil-stap.mp3": {
+  "naam": "Stap op het dekzeil",
+  "bron": "“Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s",
+  "url": "https://freesound.org/people/PappaBert/sounds/529343/",
+  "maker": "PappaBert",
+  "licentie": "CC0"
+ },
+ "geluid/boot-bots.mp3": {
+  "naam": "Boten botsen (PVC tegen PVC)",
+  "bron": "“air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed)",
+  "url": "https://freesound.org/people/j1987/sounds/532130/",
+  "maker": "j1987",
+  "licentie": "CC0"
+ },
+ "geluid/hengelbel.mp3": {
+  "naam": "Belletje op de hengeltop",
+  "bron": "“FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s",
+  "url": "https://freesound.org/people/Omiranda14/sounds/789548/",
+  "maker": "Omiranda14",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/portofoon-piep.mp3": {
+  "naam": "Portofoon: roger-piep",
+  "bron": "“Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon)",
+  "url": "https://freesound.org/people/SEF7/sounds/701326/",
+  "maker": "SEF7",
+  "licentie": "CC0"
+ },
+ "geluid/portofoon-ruis.mp3": {
+  "naam": "Portofoon: korte ruis",
+  "bron": "“Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop)",
+  "url": "https://freesound.org/people/LukaCafuka/sounds/760245/",
+  "maker": "LukaCafuka",
+  "licentie": "CC0"
+ }
+}

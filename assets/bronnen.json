@@ -65,31 +65,6 @@
   "bron": "“Carp Fish” — huykhoi2407, Sketchfab",
   "licentie": "CC BY 4.0"
  },
- "vis/hengel.glb": {
-  "naam": "Karperhengel",
-  "bron": "“Fishing Rod” — emelyarules, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
- "vis/molen.glb": {
-  "naam": "Molen",
-  "bron": "“Spinning Reel” — SiBeRiEIIIkA, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
- "vis/stoel.glb": {
-  "naam": "Campingstoel",
-  "bron": "“Camping Chair” — lpfeffer, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
- "vis/blik.glb": {
-  "naam": "Bierblikje",
-  "bron": "“Beer can” — Arte Hexe, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
- "vis/krat.glb": {
-  "naam": "Bierkrat",
-  "bron": "“Beer crate” — 3DDomino, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
  "mensen/paul.glb": {
   "naam": "Paul",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
@@ -111,8 +86,9 @@
   "licentie": "CC0"
  },
  "mensen/bewegingen.glb": {
-  "naam": "Bewegingen (lopen, zitten, staan …)",
-  "bron": "Universal Animation Library — Quaternius",
+  "naam": "Bewegingen (lopen, zitten, staan, vissen, zwemmen, klimmen, vallen …)",
+  "bron": "Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2). De 32 oude bewegingen ongewijzigd; 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. Botnamen omgezet naar het DEF-skelet met tools/mensen/bewegingen.mjs",
+  "maker": "Quaternius (met Gonzalo Furnier)",
   "licentie": "CC0"
  },
  "lucht.jpg": {
@@ -261,8 +237,9 @@
   "licentie": "CC0"
  },
  "meubels/picknicktafel.glb": {
-  "naam": "Picknicktafel",
-  "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab",
+  "naam": "Picknicktafel, 3,4 m lang met doorlopende banken en drie onderstellen (zoals op Pauls foto voorbeeld/zwembad.JPEG); zitplekken zit-1 … zit-8, knoop blad",
+  "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab c7d39c0bcee04553894d0de081d3aa9c, verlengd met tools/meubels/picknicktafel-lang.mjs",
+  "maker": "mark-peters",
   "licentie": "CC BY 4.0"
  },
  "kamperen/trakker-tempest.glb": {
@@ -426,8 +403,9 @@
   "licentie": "Eigen werk; productfoto/logo Maytronics"
  },
  "spullen/voerschep.glb": {
-  "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje",
-  "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
+  "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje, ware grootte (handvat 25 cm, bakje 17 × 9 cm)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle en de maat van ultimateangling.com (handvat 25 cm) (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
+  "maker": "eigen werk",
   "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)"
  },
  "dieren/teckel-1-zwart.glb": {
@@ -661,34 +639,40 @@
   "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)"
  },
  "drank/kronenbourg-fles.glb": {
-  "naam": "Kronenbourg-flesje 33 cl (nog niet afgecontroleerd)",
-  "bron": "Zelf gebouwd in Blender (tools/drank/) naar de productfoto's van Kronenbourg en world.openfoodfacts.org (product 3080216039763); etiket nagemaakt van de productfoto",
-  "licentie": "eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
+  "naam": "Kronenbourg-flesje 33 cl (4,2 %), 60,5 x 215 mm",
+  "bron": "Zelf gebouwd in Blender (tools/drank/kronenbourg.py) naar de productfoto's van Kronenbourg op world.openfoodfacts.org (product 3080216039763); glas, halsetiket en dop uit die foto's (tools/drank/kronenbourg-textuur.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
  },
  "drank/kronenbourg-1664-fles.glb": {
-  "naam": "Kronenbourg 1664-flesje (nog niet afgecontroleerd)",
-  "bron": "Zelf gebouwd in Blender (tools/drank/) naar de productfoto's op hellobier.nl/kronenbourg-1664; etiket nagemaakt van de productfoto",
-  "licentie": "eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)"
+  "naam": "Kronenbourg 1664-flesje 25 cl (nog een vraag aan Paul: Blonde of Blanc)",
+  "bron": "Zelf gebouwd in Blender (tools/drank/kronenbourg.py) naar de winkelfoto op hellobier.nl/kronenbourg-1664 en het fabrikantbeeld op world.openfoodfacts.org (3080216025018); maat geschat (196 mm); etiket nagetekend naar de winkelfoto, achteretiket met streepjescode zelf gezet",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)"
  },
  "drank/kronenbourg-panier.glb": {
-  "naam": "Kronenbourg-mandje 6 x 33 cl (kartonnen draagkarton met zes flesjes; nog niet afgecontroleerd)",
-  "bron": "Zelf gebouwd in Blender (tools/drank/) naar de foto's op world.openfoodfacts.org (product 3080216039763)",
-  "licentie": "eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
+  "naam": "Kronenbourg-mandje 6 x 33 cl (kartonnen draagmand met zes flesjes, 191 x 274 x 124 mm)",
+  "bron": "Zelf gebouwd in Blender (tools/drank/kronenbourg.py) naar de foto's op world.openfoodfacts.org (product 3080216039763); bedrukking uit die foto's",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
  },
  "spullen/alecto-fr300oe.glb": {
-  "naam": "Portofoon Alecto FR300OE (nog niet afgecontroleerd)",
-  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's en de handleiding van Alecto",
-  "licentie": "eigen werk (Alecto is een merk van Commaxx)"
+  "naam": "Portofoon Alecto FR300OE (PMR446, oranje/zwart, met riemclip; 62 x 205 x 45 mm)",
+  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's en maten van alectohome.com (FR300OE: 205 mm hoog) en mediamarkt.nl; display, logo, poortklep, spreektoets en SOS-knop uit de productfoto's geknipt, de voorkant met speakerveld getekend naar de gemeten maten (tools/portofoon/textuur.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
  },
  "spullen/alecto-fr300oe-lader.glb": {
-  "naam": "Laadstation voor de Alecto FR300OE (nog niet afgecontroleerd)",
-  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's en de handleiding van Alecto",
-  "licentie": "eigen werk (Alecto is een merk van Commaxx)"
+  "naam": "Laadstation Alecto FR300OE (voor 2 portofoons) met adapter en snoer 1,8 m",
+  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's van alectohome.com, maten gemeten met de portofoon (205 mm) als maat; aannames: diepte 85 mm (geschat), hoek van de zitplaatsen 15 graden (uit de foto's), de adapter (geen foto)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
  },
  "spullen/alecto-fr300oe-set.glb": {
-  "naam": "Set van vier Alecto FR300OE-portofoons met laadstations (nog niet afgecontroleerd)",
-  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py)",
-  "licentie": "eigen werk (Alecto is een merk van Commaxx)"
+  "naam": "Alecto FR300OE: vier portofoons in twee laadstations, met adapters en snoeren",
+  "bron": "Samengesteld uit de portofoon en het laadstation (tools/portofoon/alecto-fr300oe.py); dezelfde aannames als het laadstation",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
  },
  "grepen.json": {
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
@@ -699,5 +683,198 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk"
+ },
+ "elektronica/gls10.glb": {
+  "naam": "Garmin LiveScope GLS 10 sonarmodule (zwarte doos, 245 x 149 x 65 mm)",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (installatiehandleidingen Panoptix LiveScope en LiveScope Plus LVS34, garmin.com/en-US/p/682121); opschriften uit de productfoto van Garmin geknipt; onder- en achterkant effen (geen foto)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo en opschriften zijn merken van Garmin"
+ },
+ "elektronica/lvs32.glb": {
+  "naam": "Garmin Panoptix LiveScope LVS32 transducer met shaftbeugel (136,4 x 96,5 x 44,5 mm)",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (static.garmin.com/pumac/Panoptix_Livescope_Install_EN.pdf, Panoptix_LiveScope_Perspective_Mode_Mount_Install_EN-US.pdf, garmin.com/en-GB/p/591379)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo Garmin"
+ },
+ "elektronica/lvs34.glb": {
+  "naam": "Garmin LiveScope Plus LVS34 transducer met shaftbeugel en handknop (161,7 x 77,5 x 47,8 mm)",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (Livescope_Plus_LVS34_Install_EN-US.pdf, Livescope_Plus_LVS34_Transom_Mount_Kit_Install_EN-US.pdf, garmin.com/en-US/p/806410); zijaanzicht uit een lijntekening (minder zeker)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo Garmin"
+ },
+ "elektronica/kabel-transducer-lvs32.glb": {
+  "naam": "Transducerkabel LVS32 (dubbele kabel), 6,1 m, 21-pens stekker",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto's en maten van Garmin",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "elektronica/kabel-transducer-lvs34.glb": {
+  "naam": "Transducerkabel LVS34 (ronde kabel), 6,1 m, 21-pens stekker",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto's en maten van Garmin",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "elektronica/kabel-stroom.glb": {
+  "naam": "Stroomkabel GLS 10 (Garmin 010-11425-01, rode schroefstekker, zekering 7,5 A), 2,7 m",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto (300 px) en het aansluitschema van Garmin; lengte 2,7 m uit de handleiding (een winkel noemt 1,8 m)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "elektronica/kabel-netwerk.glb": {
+  "naam": "Garmin Marine Network-kabel 2 m, kleine stekkers (010-12528-00)",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto van Garmin",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "elektronica/kabel-netwerk-adapter.glb": {
+  "naam": "Garmin netwerk-adapterkabel klein naar groot (RJ45), 0,5 m (010-12531-01)",
+  "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto van Garmin",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "elektronica/livescope-set.glb": {
+  "naam": "Garmin Panoptix LiveScope System: GLS 10 + LVS32 met shaftbeugel, barrelmount en kabels (010-01864-00; zonder de spiegelmount)",
+  "bron": "Samengesteld uit de losse assets (tools/livescope/livescope.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo Garmin"
+ },
+ "elektronica/livescope-set.tel.glb": {
+  "naam": "Garmin Panoptix LiveScope System, lichte uitvoering voor de telefoon",
+  "bron": "Uit elektronica/livescope-set.glb met tools/livescope/telefoon.mjs (minder driehoeken, textuur 512 px)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo Garmin"
+ },
+ "elektronica/livescope-plus-set.glb": {
+  "naam": "Garmin LiveScope Plus System: GLS 10 + LVS34 met perspective mount, shaftbeugel, barrelmount en kabels (010-02706-00)",
+  "bron": "Samengesteld uit de losse assets (tools/livescope/livescope.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo Garmin"
+ },
+ "elektronica/livescope-plus-set.tel.glb": {
+  "naam": "Garmin LiveScope Plus System, lichte uitvoering voor de telefoon",
+  "bron": "Uit elektronica/livescope-plus-set.glb met tools/livescope/telefoon.mjs (minder driehoeken, textuur 512 px)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; logo Garmin"
+ },
+ "spullen/alecto-fr300oe-set.tel.glb": {
+  "naam": "Alecto FR300OE-set, lichte uitvoering voor de telefoon",
+  "bron": "Uit spullen/alecto-fr300oe-set.glb met tools/livescope/telefoon.mjs (minder driehoeken, textuur 512 px)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
+ },
+ "geluid/poep.mp3": {
+  "naam": "Poep (hoopje valt)",
+  "bron": "“cows poop 140313_0126.wav” van klankbeeld — Freesound #223084, stuk 5,70–6,15 s",
+  "maker": "klankbeeld",
+  "licentie": "CC BY 4.0 (naamsvermelding: klankbeeld en freesound.org)"
+ },
+ "geluid/zeil-stap.mp3": {
+  "naam": "Stap op het dekzeil",
+  "bron": "“Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s",
+  "maker": "PappaBert",
+  "licentie": "CC0"
+ },
+ "geluid/boot-bots.mp3": {
+  "naam": "Boten botsen (PVC tegen PVC)",
+  "bron": "“air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed)",
+  "maker": "j1987",
+  "licentie": "CC0"
+ },
+ "geluid/hengelbel.mp3": {
+  "naam": "Belletje op de hengeltop",
+  "bron": "“FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s",
+  "maker": "Omiranda14",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/portofoon-piep.mp3": {
+  "naam": "Portofoon: roger-piep",
+  "bron": "“Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon)",
+  "maker": "SEF7",
+  "licentie": "CC0"
+ },
+ "geluid/portofoon-ruis.mp3": {
+  "naam": "Portofoon: korte ruis",
+  "bron": "“Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop)",
+  "maker": "LukaCafuka",
+  "licentie": "CC0"
+ },
+ "meubels/kuipfauteuil.glb": {
+  "naam": "Groene kunststof kuipfauteuil (zwembad, Pauls foto)",
+  "bron": "Zelf gebouwd in Blender naar Pauls foto voorbeeld/zwembad.JPEG (tools/meubels/kuipfauteuil.py); merk en model onbekend, de leboncoin-advertentie 3210261537 was niet te openen (403)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "drank/whisky-glas.glb": {
+  "naam": "Klein whiskyglaasje (shotglas 5,7 cm, ± 53 ml), met een vinger whisky",
+  "bron": "Zelf gebouwd in Blender (tools/whisky-glas/whisky-glas.py), op de maat van het Jack Daniel's Cameo-shotglas van Licensed Barware (2 oz, 2 1/4 inch hoog, walmart.com/ip/596444940); zonder opdruk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/hengel.glb": {
+  "naam": "Karperhengel",
+  "bron": "“Fishing Rod” — emelyarules, Sketchfab (3,30 m, kolf in de oorsprong, top naar +z; de ingebouwde molen is eruit geknipt)",
+  "licentie": "CC BY 4.0"
+ },
+ "hengels/molen.glb": {
+  "naam": "Molen",
+  "bron": "“Spinning Reel” — SiBeRiEIIIkA, Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "meubels/campingstoel.glb": {
+  "naam": "Campingstoel",
+  "bron": "“Camping Chair” — lpfeffer, Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "drank/blik.glb": {
+  "naam": "Bierblikje",
+  "bron": "“Beer can” — Arte Hexe, Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "drank/krat.glb": {
+  "naam": "Bierkrat",
+  "bron": "“Beer crate” — 3DDomino, Sketchfab",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/dave-plas.mp3": {
+  "naam": "Straal in het water (Dave aan de rand van de steiger)",
+  "bron": "“tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd)",
+  "maker": "tim.kahn",
+  "licentie": "CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)"
+ },
+ "hengels/sand-spike.glb": {
+  "naam": "Ultimate Sand Spike (strandsteun, aluminium, 120 cm)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto en maat van visdeal.nl (Ultimate Sand Spike 3072018: 120 cm, aluminium, lichtgevende houders) (tools/hengelsteun/hengelsteunen.py); profiel en houders gemeten op de foto",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/ragot-steun.glb": {
+  "naam": "Ragot meerval-hengelsteun (115 cm, V-kop met EVA)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto en maten van visdeal.nl (Ragot meerval-hengelsteun: 115 cm, 1,7 kg, V-kop met EVA, verstelbare achtersteun) (tools/hengelsteun/hengelsteunen.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/bigbells.glb": {
+  "naam": "Black Cat Big Bells, zwart/geel (aanraakbel voor de hengeltop)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van trek-expert.nl (6700005) en leurredelapeche.fr (klem met twee bellen); geen maten gepubliceerd, bel ⌀ 40 mm aangenomen (tools/hengelsteun/hengelsteunen.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "hengels/madcat-mcl.glb": {
+  "naam": "Mad Cat Smart Alarm MCL (single), beetmelder",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van hengelsportfauna.nl (0001562346) en fishing-mart.com.pl; geen maten gepubliceerd, kastje 48 x 76 x 28 mm geschat uit de foto en de twee AAA-cellen (tools/hengelsteun/hengelsteunen.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "dieren/pad.glb": {
+  "naam": "Pad (gewone pad, Bufo spinosus), 12 cm, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik",
+  "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs",
+  "maker": "denis_cliofas",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/pad-roep.mp3": {
+  "naam": "Roepende padden in de avond (gewone pad, Bufo bufo; 10 s, mono)",
+  "bron": "“Common Toad (Bufo bufo) (W BUFO BUFO R3 C2)”, opgenomen in Radnor (Wales) — British Library via Wikimedia Commons (File:Common Toad (Bufo bufo) (W BUFO BUFO R3 C2).ogg), stuk 1,5–11,5 s, gefilterd en genormaliseerd",
+  "maker": "British Library",
+  "licentie": "CC BY 4.0"
  }
 }

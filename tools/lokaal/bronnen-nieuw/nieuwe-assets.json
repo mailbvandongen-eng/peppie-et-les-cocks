@@ -1,0 +1,20 @@
+{
+ "meubels/kuipfauteuil.glb": {
+  "naam": "Groene kunststof kuipfauteuil (zwembad, Pauls foto)",
+  "bron": "Zelf gebouwd in Blender naar Pauls foto voorbeeld/zwembad.JPEG (tools/meubels/kuipfauteuil.py); merk en model onbekend, de leboncoin-advertentie 3210261537 was niet te openen (403)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ },
+ "spullen/voerschep.glb": {
+  "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje, ware grootte (handvat 25 cm, bakje 17 × 9 cm)",
+  "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle en de maat van ultimateangling.com (handvat 25 cm) (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)"
+ },
+ "drank/whisky-glas.glb": {
+  "naam": "Klein whiskyglaasje (shotglas 5,7 cm, ± 53 ml), met een vinger whisky",
+  "bron": "Zelf gebouwd in Blender (tools/whisky-glas/whisky-glas.py), op de maat van het Jack Daniel's Cameo-shotglas van Licensed Barware (2 oz, 2 1/4 inch hoog, walmart.com/ip/596444940); zonder opdruk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk"
+ }
+}
