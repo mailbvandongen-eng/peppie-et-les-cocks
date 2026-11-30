@@ -169,6 +169,10 @@ Vaar het aas uit naar de MADCAT-boei en **Uitleggen** (A): de lijn loopt dan van
 **Uitstappen** (B). Pakt er een meerval, dan gaat de beetmelder: ren naar die hengel en **Sla aan!** (A, rood) voor de dril vanaf de kant.
 Op de top van elke meervalhengel zit een Black Cat Big Bells: bij een beet slingeren de twee bellen en rinkelt de hengelbel mee.
 
+Achter de middelste steiger staan twee karperhengels in Ultimate Sand Spikes in het gras, links en rechts, zodat je in het midden tussendoor naar de steiger loopt.
+De steunen staan schuin naar het water, de lijnen lopen van de toppen het water in. Op elke hengel zit een Mad Cat Smart Alarm MCL (beetmelder, boven de bovenste houder)
+en een Black Cat Big Bells op de top. Bij een beet piept de melder, brandt het lampje en rinkelen de bellen; er bijt daar nog geen vis (alleen `W.grasHengels.beet(i)`).
+
 De portofoon-geluiden (ruis en roger-piep) staan klaar in `geluid.portofoon()` (`src/main.js`), maar het spel heeft nog geen handeling met de portofoon.
 
 ### Auto rijden
@@ -303,6 +307,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
 | `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
 | `src/hengel.js` | de hengel en molen voor vissen vanaf de kant, en hoe je de hengel vasthoudt bij wachten, werpen en drillen |
+| `src/grashengels.js` | de twee karperhengels in Sand Spikes in het gras achter de middelste steiger, met beetmelder en bellen |
 | `src/groeneboot.js` | de groene boot: lijnen uitvaren naar de MADCAT-boei, beetmelders en Big Bells-hengelbellen op de steiger |
 | `src/rijden.js` | rijden met de RAV4 of de Vito over de echte wegen |
 | `src/kippen.js` | de kippen, de roze verrassing en de kip in het water |

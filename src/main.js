@@ -269,9 +269,10 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
 await Kippen.laad();
 await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potten, banden (src/meubels.js)
 W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
-// de lange hengels op de hengelsteunen van de middelste steiger: de kolf op het dek, de hengel over de steun, de molen eronder
-for (const st of dom.hengelsteunen) { st.updateMatrixWorld(true); const steun = st.localToWorld(V(0, 1.22, 0)), voor = st.localToWorld(V(0, 1.22, 1)).sub(steun).normalize();
-  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; (W.steunHengels ??= []).push(h.g); /* staan stil: mogen in de bundel (lokaal 2-12) */ }
+// (lokaal 2-12, Paul 1-12) de lange hengels van de middelste steiger staan nu in twee Sand Spikes in het gras achter die steiger, met beetmelder en bellen (src/grashengels.js)
+{ const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  W.grasHengels = await (await import("./grashengels.js")).maakGrasHengels({ scene, dom, W, geluid, maakHengel: () => spul.maakHengel(), laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) });
+  W.steunHengels = W.grasHengels.hengels.map((r) => r.h.g); /* staan stil: mogen in de bundel (lokaal 2-12); melder en bellen blijven los */ }
 const kippen = new Kippen(scene, {
   grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, 0.1, yaw),   // met de randen: een kip met een poot op de tegelrand staat erop (lokaal 1-12)
   mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
@@ -1073,7 +1074,7 @@ water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water z
     { const zie = new Set(), zoek = (o, diep) => { if (!o || typeof o !== "object" || zie.has(o) || diep > 3) return; zie.add(o);   // Pauls spullen (zak, schep, fles, zeil, jbl, zwembad, voeren): los
         if (o.isObject3D) { if (o !== dom.groep && o !== scene) registreer(o, { soort: "los" }); return; } if (o.isMaterial || o.isTexture || o.isBufferGeometry || ArrayBuffer.isView(o) || typeof o === "function") return;
         for (const k of Object.keys(o)) { try { zoek(o[k], diep + 1); } catch {} } }; zoek(W.spullen, 0); }
-    for (const h of W.steunHengels ?? []) { registreer(h, { soort: "statisch" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); }   // de stok zelf kan buigen (hengel.buig): los
+    for (const h of W.steunHengels ?? []) { registreer(h, { soort: "statisch" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); } for (const o of W.grasHengels?.steunen ?? []) registreer(o, { soort: "statisch" }); for (const o of W.grasHengels?.los ?? []) registreer(o, { soort: "los" });   /* (lokaal 2-12) de Sand Spikes mee, melder en bellen los */   // de stok zelf kan buigen (hengel.buig): los
     const binnen = telefoon && lod ? W.vakantieboot?.getObjectByName("binnen") : null; if (binnen) registreer(binnen, { soort: "ver", af: 15 });
     // de zwembadrobot (56 losse onderdelen die bewegen): op de telefoon pas binnen 30 m, en niet in de spiegeling van de rivier (hij ligt onder water in het zwembad)
     const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }

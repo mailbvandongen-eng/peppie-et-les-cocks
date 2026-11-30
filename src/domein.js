@@ -363,7 +363,7 @@ export function bouwDomein(W, scene) {
     emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, yh(-1.6), SM.z0 + 1.1, "#5a5f63"); { const k = new THREE.Group(); zet(k, -1.7, yh(-1.7), 1.15, g); doos(0, 0.15, 0, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), k); reg(k, "krukje"); const a = new THREE.Group(); zet(a, -2.6, yh(-2.6), 1.3, g); a.rotation.y = 0.2; doos(0, 0.12, 0, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), a); reg(a, "curver"); }
     prullenbak(SM.x - 4.0, yh(-4.0), SM.z0 + 0.2);
     { const k = new THREE.Group(); zet(k, 0.6, yh(0.6), 0.9, g); k.rotation.y = 0.3; doos(0, 0.14, 0, 0.4, 0.28, 0.27, mat("krat", { color: "#1f7a3a", roughness: 0.5 }), k); reg(k, "krat"); }   // een krat Heineken (Paul), om mee te sjouwen
-    for (const [lx, r] of [[3.9, 0.2], [-3.9, -0.15], [-4.15, 0.25]]) hengelsteun(SM.x + lx, yh(lx), SM.z0 + 2.1, r);
+    // (lokaal 2-12, Paul 1-12) hier stonden drie hengelsteunen met hengels; die hengels staan nu in twee Sand Spikes in het gras achter deze steiger (src/grashengels.js)
     // het RVS-trapje aan het lage deel
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.6 + k * 0.22, y + 0.05, 2.25, g); cil(3.6 + k * 0.22, y - 0.6, 2.45, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de rechter steiger: donker hout onder hoge bomen, drie banden, oranje vlaggetjes, turquoise en witte stoelen
