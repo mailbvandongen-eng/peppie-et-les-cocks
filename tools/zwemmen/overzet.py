@@ -1,4 +1,5 @@
 # blender -b -P overzet.py -- <in.bvh> <van> <tot> <naam> <figuur.glb> <uit.glb>
+# LET OP: noem de beweging "Breaststroke_Loop" (met de naam "schoolslag" bewaarde de exporter alleen de beginhouding). Daarna: node tools/zwemmen/kaal.mjs (lijf eruit) en gltf-transform meshopt.
 # Zet een CMU-opname (BVH, rusthouding T) over op het skelet van het spel (DEF-botten, rusthouding T): per bot de draaiing
 # ten opzichte van de rusthouding, in wereldassen. Eén beweging, op de plek (de heup draait mee, verschuift niet).
 import bpy, sys, math
@@ -44,7 +45,7 @@ for fr in range(VAN, TOT + 1, stap):
 print("SLEUTELS", n)
 # alleen het skelet met deze ene beweging wegschrijven
 for o in list(bpy.data.objects):
-    if o != T: bpy.data.objects.remove(o)   # alleen het skelet: de beweging, geen lijf
+    if o != T and o.parent != T: bpy.data.objects.remove(o)   # het lijf gaat mee (anders bewaart de exporter de beweging niet); tools/zwemmen/kaal.mjs haalt het er daarna uit
 sc.frame_start, sc.frame_end = 1, n; sc.render.fps = int(120 / stap)
 bpy.ops.export_scene.gltf(filepath=UIT, export_format="GLB", export_animations=True, export_animation_mode="ACTIVE_ACTIONS", export_force_sampling=True, export_skins=True, export_def_bones=False)
 print("KLAAR", UIT)
