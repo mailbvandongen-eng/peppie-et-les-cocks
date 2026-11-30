@@ -15,8 +15,8 @@ def T(n):
         if len(p)==4 and p[0].isdigit(): d[int(p[0])]+=list(map(float,p[1:]))
     return d
 def macro(age,mus,w): return T(f'universal-male-{age}-{mus}-{w}')
-avg = V + 0.65*macro('young','averagemuscle','averageweight') + 0.35*macro('old','averagemuscle','averageweight')
-heavy = V + 0.65*(0.5*macro('young','averagemuscle','maxweight')+0.5*macro('young','minmuscle','maxweight')) + 0.35*(0.5*macro('old','averagemuscle','maxweight')+0.5*macro('old','minmuscle','maxweight'))
+avg = V + macro('young','averagemuscle','averageweight')
+heavy = V + 0.5*macro('young','averagemuscle','maxweight') + 0.5*macro('young','minmuscle','maxweight')   # geen 'oud': dat geeft een bochel (Bob 30-11)
 joint=lambda g: V[idx(g)].mean(0)
 J={k:joint(f'joint-{k}') for k in ['l-shoulder','l-elbow','l-hand','r-shoulder','r-elbow','r-hand','ground','head','neck']}
 print('hoogte', avg[body][:,1].min(), avg[body][:,1].max(), {k:v.round(2).tolist() for k,v in J.items()})
