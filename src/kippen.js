@@ -69,7 +69,7 @@ export class Kippen {
     for (const k of this.lijst) { if (k.vlucht) continue; const dx = k.g.position.x - p.x, dz = k.g.position.z - p.z, d = Math.hypot(dx, dz); if (d > bereik || d < 1e-3 || (dx * r.x + dz * r.z) / d < 0.2) continue;
       k.vlucht = { v: V(r.x * tussen(3, 5) * kracht + (dx / d) * 0.6, tussen(5, 7.5) * kracht, r.z * tussen(3, 5) * kracht + (dz / d) * 0.6), spin: tussen(-12, 12), t: 0 };
       k.ren = 1; k.fladder = 3; k.wacht = 0; n++; }
-    if (n) this.geluid?.("kakel"); return n; }
+    if (n) this.geluid?.("schrik"); return n; }
   /** dt; speler = { x, z, v } (v = loopsnelheid) of null. */
   stap(dt, speler) {
     this.t += dt; const vr = this.verrassing;
