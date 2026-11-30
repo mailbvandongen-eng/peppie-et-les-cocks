@@ -9,6 +9,8 @@ const STANDPUNTEN = [
   ["boven", [2, 70, 14], [2, 0, 13.9]],
   ["luchtfoto", [4, 95, 22], [4, 0, -8]],
   ["gazon", [-6, 1.7, 9], [-30, 3, 2]],
+  ["oprit", [16, 7, -8], [-2, 0, -27]],
+  ["achterkant", [9, 1.7, -17], [6, 2.2, -6]],
   ["linker-steiger-water", [16, 1.0, 30], [16, 1.5, 16]],
   ["middel-steiger-kant", [-1, 2.6, 10], [-1, 0.5, 22]],
   ["rechter-steiger-water", [-21, 1.2, 33], [-21, 1.2, 20]],
@@ -31,7 +33,7 @@ const STANDPUNTEN = [
   const p = await b.newPage({ viewport: { width: 1100, height: 620 } });
   await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
   p.on("pageerror", (e) => console.log("FOUT", e.message)); p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("C", m.text().slice(0, 400)); });
-  await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
+  await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(() => { document.querySelector("#menu").hidden = true; window.__spel.spel.modus = "kijk"; });
   for (const [naam, oog, doel] of STANDPUNTEN) { if (kies.length && !kies.includes(naam)) continue;
     await p.evaluate(([oog, doel]) => { const s = window.__spel, d = s.W.domein, V = (a) => { const w = d.wereld(a[0], 0, a[2]); w.y = Math.max(0, s.W.hoogte(w.x, w.z)) + a[1]; return w; };
