@@ -207,20 +207,22 @@ export function bouwDomein(W, scene) {
   // achter de toren het lage bakstenen deel tot de achtergevel
   gebouw(-0.5, 6.9, -6.0, -4.6, 2.6, Mb, Mrood, 1.0, true);   // achter de toren (IGN: 6 m diep)
   // het bakstenen gebouw met het rode dak, rechts naast de toren (IGN: 6 m diep, het laatste stuk 9,1 m), met de grijsblauwe deur en het bordje
-  const yBak = gebouw(4.1, 15.2, -6.0, 0, 2.6, Mb, Mrood, 1.7);   // lager dan het witte huis, met een laag dak (foto)
-  gebouw(6.8, 15.2, -9.1, -6.0, 2.9, Mb, Mrood, 1.4, true);
+  const Moranje = mat("oranjepan", { map: T("pannen", [15, 72, 52]) });   /* felle oranje pannen (dronefoto's, Bob 30-11) */
+  const yBak = gebouw(4.1, 15.2, -6.0, 0, 2.6, Mb, Moranje, 1.7, false, true);   /* schilddak (dronefoto's) */   // lager dan het witte huis, met een laag dak (foto)
+  gebouw(6.8, 15.2, -9.1, -6.0, 2.9, Mb, Moranje, 1.4, true, true);
   { const z = 0, Mgroen = mat("deurgroen", { color: "#8fa592", roughness: 0.6 });   /* de deur zoals op Bobs foto: een brede lichte omlijsting (links breder), onder een groen paneel, boven glas in een groen kozijn */
     doos(5.85, yBak + 1.2, z + 0.02, 1.75, 2.45, 0.04, Mlicht); doos(6.05, yBak + 0.48, z + 0.05, 0.9, 0.96, 0.05, Mgroen); doos(6.05, yBak + 1.52, z + 0.05, 0.9, 1.12, 0.05, Mgroen); doos(6.05, yBak + 1.54, z + 0.075, 0.74, 0.98, 0.02, mat("deurglas", { color: "#3a4a50", roughness: 0.15, metalness: 0.4 }));
     { const bord = new THREE.Shape(); bord.moveTo(-0.22, 0); bord.lineTo(0.22, 0); bord.lineTo(0.22, 0.42); bord.absarc(0, 0.42, 0.22, 0, Math.PI, false); bord.lineTo(-0.22, 0);   // het bordje met een boogje
       const m_ = new THREE.Mesh(new THREE.ExtrudeGeometry(bord, { depth: 0.025, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.01, bevelSegments: 1 }), mat("bord", { color: "#3d4a52" })); zet(m_, 7.25, yBak + 1.0, z + 0.03); } doos(7.0, yBak + 2.4, z + 0.08, 0.12, 0.18, 0.1, Mzwart);
     raam(10.4, yBak + 1.4, z, 0.9, 1.1); raam(13.6, yBak + 1.4, z, 0.9, 1.1, { dicht: true }); }
   // de bakstenen schuur in het westen: rood dak, blauwgrijze deur, bordje
-  const ySchuur = gebouw(21.7, 33, -3.9, 2.5, 3.1, Mb, Mrood, 2.1);   // plek en maat uit IGN BD TOPO (29-11): 6,7 m van het huis, 11,3 × 6,4 m
-  gebouw(21.8, 26.6, -6.1, -3.9, 2.6, Mb, Mrood, 1.2);   // het aanbouwtje erachter
+  const ySchuur = gebouw(21.7, 33, -3.9, 2.5, 3.1, Mp, Moranje, 2.1, false, true);   /* het gastenhuis: crème stucwerk met een oranje schilddak (dronefoto's 30-11) */   // plek en maat uit IGN BD TOPO (29-11): 6,7 m van het huis, 11,3 × 6,4 m
+  gebouw(21.8, 26.6, -6.1, -3.9, 2.6, Mp, Moranje, 1.2, false, true);   // het aanbouwtje erachter
   gebouw(28.9, 34.5, -21.3, -13.5, 2.9, Mb, Mrood, 1.6);   // het schuurtje achter de schuur
   gebouw(45.1, 49.6, -16.9, 3.1, 2.4, Mb, Mrood, 1.4, true);   // het lange lage gebouw in het westen (20 m)
   { const z = 2.5; doos(25, ySchuur + 1.05, z + 0.04, 1.0, 2.1, 0.06, M.deurgrijs); doos(25, ySchuur + 1.05, z + 0.02, 1.25, 2.3, 0.04, Mlicht);
-    raam(22.8, ySchuur + 1.4, z, 0.8, 1.05); raam(30.5, ySchuur + 1.4, z, 0.9, 1.1); }
+    raam(22.8, ySchuur + 1.05, z, 1.0, 2.05, { deur: true }); raam(28.0, ySchuur + 1.4, z, 0.9, 1.1); raam(31.0, ySchuur + 1.4, z, 0.9, 1.1);
+    { const dy = ySchuur + 0.32; doos(29.3, dy, z + 1.6, 5.2, 0.08, 3.0, Mhout); for (const [x_, z_] of [[26.9, 0.3], [31.7, 0.3], [26.9, 2.9], [31.7, 2.9]]) doos(x_, dy / 2, z + z_, 0.12, dy, 0.12, Mhout); for (let i = 0; i < 2; i++) doos(26.4, ySchuur + 0.1 + i * 0.14, z + 1.6, 0.5 - i * 0.2, 0.06, 1.2, Mhout); } }   /* houten terras voor het rechterdeel, met een trapje (dronefoto's) */
 
   // ---------- terras, zwembad, tuin ----------
   // houten terras voor de openslaande deuren
@@ -373,13 +375,15 @@ export function bouwDomein(W, scene) {
   // ---------- bomen: populieren achter het huis, grote bomen in het oosten en rond de rechter steiger (echte modellen: src/natuur.js) ----------
   const bomen = [];
   { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
-    for (let z = -50; z <= -6; z += 2.6) boom(39.5 + Math.sin(z) * 0.4, z, 19 + ruis(z, 1) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
+    for (let x = -55; x <= -12; x += 2.8) boom(x + Math.sin(x) * 0.5, -72 + Math.cos(x) * 1.5, 22 + ruis(x, 1) * 5, "populier");   // twee rijen populieren ver achteraan, voorbij het weiland (dronefoto's 30-11)
+    for (let x = 22; x <= 62; x += 2.8) boom(x + Math.sin(x) * 0.5, -64 + Math.cos(x) * 1.5, 22 + ruis(x, 2) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
     // de grote bomen op de luchtfoto: een dicht bos ten westen van het huis tot aan de oever, een groep achter het huis en de oprit, en bomen in het noordoosten
     for (const [x, z, h] of [[-35, -14, 16], [-41, -22, 17], [-32, -28, 15], [-45, -8, 15], [-38, -34, 16], [-24, -42, 13], [-48, 2, 14], [-42, 24, 13], [-36, 26, 12], [-8, -52, 15], [6, -51, 13], [16, -50, 12], [24, -54, 14], [37, -44, 13], [46, -32, 14], [46, -50, 15]]) boom(x + ruis(z, 4) * 1.5, Math.min(z, oeverZ(x) - 2.5), h + ruis(x, 5) * 2, "esdoorn");
     for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
-    for (const [a, b] of [[-38, -25.5], [-16.5, -6.5], [3, 12.5], [21, 34]]) for (let x = a; x < b; x += 1.6 + ruis(x, 3) * 1.4) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, 2.2 + ruis(x, 9) * 2.4, "struik"); }
+    for (const [a, b, d] of [[-38, -25.5, 1], [-16.5, -3, 0.6], [3, 12.5, 1], [21, 34, 0.8]]) for (let x = a; x < b; x += (1.6 + ruis(x, 3) * 1.4) * d) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, (2.2 + ruis(x, 9) * 2.4) * (d < 1 ? 1.35 : 1), "struik"); }   // tussen de rechter en de middelste steiger dichter en hoger (dronefoto's)
+    for (const [x, h] of [[2.5, 14], [21.5, 12.5]]) boom(x, oeverZ(x) - 3.2, h, "esdoorn");   // de twee grote ronde bomen op de oever: tussen de middelste steiger en het zwembad, en rechts van de linker steiger
     for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-36, 6, 15, "esdoorn"], [-33, 14, 13, "esdoorn"], [-41, -2, 15, "esdoorn"], [-35, 19, 10, "wilg"], [-35, 12, 14, "esdoorn"], [-25, -6, 12, "esdoorn"],   /* het gazon ten westen van het huis is open (luchtfoto): het bos begint pas bij ± 30 m */ [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
   // ---------- de wereld laten weten wat waar is ----------
