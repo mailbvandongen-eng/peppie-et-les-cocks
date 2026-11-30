@@ -62,8 +62,14 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   const dieren = () => [...kippen.lijst.map((k) => ({ d: k, p: k.g.position, kip: true, a: aard(k, "dieren/kip.glb") })), ...(W.teckels?.lijst ?? []).map((t) => ({ d: t, p: t.groep.position, kip: false, a: aard(t, "dieren/teckel") }))];
   const vrij = (e) => (e.kip ? !e.d.vlucht : !e.d.jacht) && e.a.vol <= 0;
   /** Er valt voer op (x, z): elk dier dat het ruikt en trek heeft, besluit zelf of hij gaat (kans = zijn trek), en wanneer. */
-  const lok = (x, z) => { for (const e of dieren()) if (vrij(e) && !e.a.komt && Math.hypot(e.p.x - x, e.p.z - z) < e.a.ruikt_m && Math.random() < e.a.trek) e.a.komt = { x: x + tussen(-0.6, 0.6), z: z + tussen(-0.6, 0.6), na: e.a.aarzelt_s * tussen(0.4, 1.3) }; };
-  const stuur = (e) => { const k = e.a.komt, ren = Math.random() < e.a.rent; e.a.komt = null; e.d.doel = { x: k.x, z: k.z }; e.d.wacht = 0; if (e.kip) e.d.ren = ren ? 1 : 0; else e.d.rent = ren ? 2.5 : 0; };
+  const lok = (x, z) => { for (const e of dieren()) if (vrij(e) && !e.a.komt && !e.a.pel && Math.hypot(e.p.x - x, e.p.z - z) < e.a.ruikt_m && Math.random() < e.a.trek) e.a.komt = { x: x + tussen(-0.6, 0.6), z: z + tussen(-0.6, 0.6), na: e.a.aarzelt_s * tussen(0.4, 1.3) }; };
+  // (lokaal nr. 77) Een dier kiest één pellet en houdt die vast tot hij op is; daarna de dichtste van hetzelfde hoopje. Eerst koos elk dier om de paar
+  // seconden een willekeurige pellet uit alles wat er lag (ook midden onder het eten) en rende hij er 2,5 s lang heen: wie er eerder was, bleef rennen en trilde over zijn doel.
+  const dichtste = (x, z, max) => { let b = null, bd = max; for (const l of ligt) { const d = Math.hypot(l.p.x - x, l.p.z - z); if (d < bd) { bd = d; b = l; } } return b; };
+  const naarPel = (e, l, ren) => { const dx = e.p.x - l.p.x, dz = e.p.z - l.p.z, d = Math.hypot(dx, dz) || 1, af = e.kip ? 0.1 : 0.24;   // met de bek bij de pellet, niet met het midden erop
+    e.a.pel = l; e.d.doel = e.a.pelDoel = { x: l.p.x + (dx / d) * af, z: l.p.z + (dz / d) * af }; e.d.wacht = 0; e.d.eet = true; if (e.kip) e.d.ren = ren ? 1 : 0; else e.d.rent = ren ? 2.5 : 0; };
+  const stuur = (e) => { const k = e.a.komt, ren = Math.random() < e.a.rent && Math.hypot(k.x - e.p.x, k.z - e.p.z) > 2, l = dichtste(k.x, k.z, 1.2); e.a.komt = null;
+    if (l) naarPel(e, l, ren); else { e.d.doel = { x: k.x, z: k.z }; e.d.wacht = 0; if (e.kip) e.d.ren = ren ? 1 : 0; else e.d.rent = ren ? 2.5 : 0; } };
 
   // (lokaal 1-12, S11/S17) schep, bak, fles en de handelingen staan in src/voeren.js; hier alleen de pellets die vliegen (en daarna blijven liggen)
   const voer = { geweekt: 0 };
@@ -332,9 +338,13 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
         tmp.position.copy(f.p); tmp.updateMatrix(); bol.setMatrixAt(n++, tmp.matrix); }
       lokT -= dt;
       { const D = ligt.length || W.teckels ? dieren() : [];
-        for (const e of D) { const a = e.a; if (a.vol > 0) a.vol -= dt; if (a.moet >= 0 && (a.moet -= dt) < 0 && (e.kip ? !e.d.vlucht : !e.d.jacht)) poepNu(e, speler); if (a.komt && (a.komt.na -= dt) <= 0) { if (vrij(e)) stuur(e); else a.komt = null; }
-          // zolang er nog ligt: af en toe (ieder op zijn eigen moment) kijkt hij opnieuw, als hij nog trek heeft
-          if (ligt.length && !a.komt && vrij(e) && (a.kijk -= dt) <= 0) { a.kijk = a.terug_s * tussen(0.6, 1.5); const l = ligt[(Math.random() * ligt.length) | 0]; if (Math.hypot(e.p.x - l.p.x, e.p.z - l.p.z) < a.ruikt_m && Math.random() < a.trek * 0.6) a.komt = { x: l.p.x + tussen(-0.3, 0.3), z: l.p.z + tussen(-0.3, 0.3), na: tussen(0, 1.5) }; } }
+        for (const e of D) { const a = e.a; if (a.vol > 0) a.vol -= dt; if (a.moet >= 0 && (a.moet -= dt) < 0 && (e.kip ? !e.d.vlucht : !e.d.jacht)) poepNu(e, speler); if (a.komt && (a.komt.na -= dt) <= 0) { if (vrij(e) && !a.pel) stuur(e); else a.komt = null; }
+          // zijn pellet (nr. 77): op of weg, dan de dichtste binnen 80 cm (hetzelfde hoopje); ging hij iets anders doen (wegrennen, poepen, verder scharrelen), dan laat hij hem los
+          if (a.pel) { const weg = e.d.doel !== a.pelDoel && Math.hypot(e.p.x - a.pel.p.x, e.p.z - a.pel.p.z) > 0.5;
+            if (!vrij(e) || weg) { a.pel = null; e.d.eet = false; }
+            else if (!ligt.includes(a.pel)) { const l = dichtste(e.p.x, e.p.z, 0.8); if (l) naarPel(e, l, false); else { a.pel = null; e.d.eet = false; } } }
+          // zolang er nog ligt: af en toe (ieder op zijn eigen moment) kijkt hij opnieuw, als hij nog trek heeft en niet al met een pellet bezig is
+          if (ligt.length && !a.komt && !a.pel && vrij(e) && (a.kijk -= dt) <= 0) { a.kijk = a.terug_s * tussen(0.6, 1.5); const l = ligt[(Math.random() * ligt.length) | 0]; if (Math.hypot(e.p.x - l.p.x, e.p.z - l.p.z) < a.ruikt_m && Math.random() < a.trek * 0.6) a.komt = { x: l.p.x + tussen(-0.3, 0.3), z: l.p.z + tussen(-0.3, 0.3), na: tussen(0, 1.5) }; } }
         for (let i = ligt.length - 1; i >= 0; i--) { const l = ligt[i]; l.t -= dt; let weg = l.t <= 0;
           if (!weg) for (const e of D) if (vrij(e) && Math.hypot(e.p.x - l.p.x, e.p.z - l.p.z) < 0.45 && Math.random() < dt * 2.5) { weg = true; const a = e.a; if (++a.gegeten >= a.vol_na) { a.gegeten = 0; a.vol = a.vol_s * tussen(0.7, 1.3); } if (++a.buik >= a.poep.per_pellets && a.moet < 0) { a.buik = 0; a.moet = a.poep.na_s * tussen(0.6, 1.4); } break; }
           if (weg) { ligt.splice(i, 1); continue; } tmp.position.copy(l.p); tmp.updateMatrix(); bol.setMatrixAt(n++, tmp.matrix); } }
