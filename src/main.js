@@ -254,12 +254,14 @@ const kippen = new Kippen(scene, {
   const autoMaat = new Map(), inAuto = (x, z, r) => { for (const g of Object.values(W.autos ?? {})) { if (!g?.visible) continue; let m = autoMaat.get(g);
       if (!m) { const rot = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); g.rotation.copy(rot); g.updateMatrixWorld(true); m = { hx: (bb.max.x - bb.min.x) / 2, hz: (bb.max.z - bb.min.z) / 2, cx: (bb.max.x + bb.min.x) / 2 - g.position.x, cz: (bb.max.z + bb.min.z) / 2 - g.position.z }; autoMaat.set(g, m); }
       const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), lx = dx * c - dz * s - m.cx, lz = dx * s + dz * c - m.cz; if (Math.abs(lx) < m.hx + r && Math.abs(lz) < m.hz + r) return true; } return false; };
-  W.botst = (x, z, van) => { if (inAuto(x, z, 0.2) && !(van && inAuto(van.x, van.z, 0.2))) return true;
+  W.botst = (x, z, van, zelf = null) => { if (inAuto(x, z, 0.2) && !(van && inAuto(van.x, van.z, 0.2))) return true;
     for (const k of blokken) if (binnen(k, x, z, R) && !(van && binnen(k, van.x, van.z, R))) return true;
-    for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) { if (w === peppie || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && Math.hypot(van.x - p.x, van.z - p.z) < 0.55)) return true; }
+    for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) { if (w === zelf || (w === peppie && !zelf) || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && Math.hypot(van.x - p.x, van.z - p.z) < 0.55)) return true; }
     return false; }; }
 for (const w of Object.values(C)) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };   // met de randen (lokaal 1-12)
-W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), speler: () => ({ w: peppie, loop }), anderen: () => rest, terug: (w) => w.terug?.(),
+W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), speler: () => ({ w: peppie, loop }), anderen: () => [...rest, ...(W.bewonersLijst ?? [])], terug: (w) => w.terug?.(),
+  // een maat die geraakt wordt of op je afkomt, gaat niet door de tafel, een auto, een muur of een ander heen (Bob 30-11)
+  mag: (w, x, z) => !W.inTafel?.(x, z) && !W.inHuis(x, z) && !W.botst?.(x, z, w.g.position, w) && Math.hypot(x - loop.pos.x, z - loop.pos.z) > 0.5,
   // jij krijgt een klap: even wankelen, een stukje achteruit
   geraakt: (zwaar, w) => { loop.wankel = zwaar ? 0.9 : 0.5; peppie.m.zet(zwaar ? "schrik" : "klapHoofd", 1.2, 0); geluid.speel("oef", { gain: 0.7 });
     const n = loop.pos.clone().add(V(loop.pos.x - w.g.position.x, 0, loop.pos.z - w.g.position.z).normalize().multiplyScalar(zwaar ? 0.6 : 0.3));
@@ -284,7 +286,7 @@ W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem,
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   W.teckels = await maakTeckels({ scene, kippen, grond: (x, z) => W.vloerLoper(x, z, null, 0.28), mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.28), vloer: W.vloer, plek: kippen.plek, fx, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); W.drollen = W.teckels.drollen; }   // grond en mag: voeten tot 28 cm van het midden, met de randen (lokaal 1-12)
 // Jan en Nicole, de bewoners: Jan loopt mank en staat met zijn hand in zijn rug of voorover; Nicole ruimt de hoopjes op (src/bewoners.js)
-{ const jan = mens("jan"), nicole = mens("nicole"); zetBril(nicole.m, "zwart"); W.bewonersLijst = [jan, nicole];
+{ const jan = mens("jan"), nicole = mens("nicole"); zetBril(nicole.m, "zwart"); W.bewonersLijst = [jan, nicole]; for (const w of W.bewonersLijst) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };
   W.bewoners = maakBewoners({ jan, nicole, teckels: W.teckels, grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, yaw == null ? 0.22 : 0.25, yaw), vlak: (p) => { let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.785) { const h = W.vloer(p.x + Math.sin(a) * 0.3, p.z + Math.cos(a) * 0.3); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 0.08; }, mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.3), plek: kippen.plek }); }   // met de randen, zoals jij (lokaal 1-12)
 // de nacht: maan, een groene lamp op de steiger, hoofdlampjes, verlichte ramen, krekels (src/nacht.js)
 W.nacht = maakNacht({ scene, renderer, zon, hemel, dom, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], speler: () => peppie });
@@ -976,7 +978,7 @@ function lus() {
         t.vast = gelukt ? 0 : (t.vast ?? 0) + dt; let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 6); w.m.zet("lopen"); }
       w.m.mixer.update(dt); continue; }
     w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
-  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.teckels.stap(dt, sp_); W.bewoners.stap(dt); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
+  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.teckels.stap(dt, sp_); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt)); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   renderer.render(scene, camera);
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet

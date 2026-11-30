@@ -19,7 +19,9 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
-export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw }) {
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true }) {
+  // mag(w, x, z): mag maat w daar staan? (niet door de picknicktafel, een auto of een ander heen; Bob 30-11)
+  const schuif = (w, d) => { const p = w.g.position, nx = p.x + d.x, nz = p.z + d.z; if (mag(w, nx, nz)) { p.x = nx; p.z = nz; return true; } if (mag(w, nx, p.z)) { p.x = nx; return true; } if (mag(w, p.x, nz)) { p.z = nz; return true; } return false; };
   const actie = { t: 0, duur: 0, raakOp: 0, geraakt: true, soort: null, combo: 0, comboT: 0, zwaar: false, straks: null };
 
   /** Haal uit: soort = "sla" of "schop". Tik je door, dan volgt de volgende meteen. */
@@ -91,7 +93,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     stapMaat(w, dt) {
       const v = w.vecht; if (!v) return false;
       const { loop } = speler(), sp = loop.pos; v.t += dt;
-      if (v.duw) { w.g.position.addScaledVector(v.duw, dt); v.duw.multiplyScalar(Math.max(0, 1 - dt * 5)); if (v.duw.lengthSq() < 0.01) v.duw = null; }
+      if (v.duw) { if (!schuif(w, v.duw.clone().multiplyScalar(dt))) v.duw.multiplyScalar(0.3); v.duw.multiplyScalar(Math.max(0, 1 - dt * 5)); if (v.duw.lengthSq() < 0.01) v.duw = null; }
       w.g.position.y = w.grondY?.() ?? w.g.position.y;
       const afst = Math.hypot(sp.x - w.g.position.x, sp.z - w.g.position.z);
       if (v.fase === "geraakt") { if (v.t > 0.55) { v.fase = "boos"; v.t = 0; } return true; }
@@ -107,7 +109,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
         if (!v.raakte && v.slag <= v.raakOp) { v.raakte = true; if (afst < 1.25) { geraakt(v.zwaar, w); geluid.speel("klap", { gain: 0.8, rate: tussen(0.85, 1) }); } }
         return true;
       }
-      if (afst > 1.0) { const d = V(sp.x - w.g.position.x, 0, sp.z - w.g.position.z).normalize(); w.g.position.addScaledVector(d, Math.min(afst - 0.95, dt * (afst > 3 ? 3.2 : 1.6))); w.m.zet(afst > 3 ? "rennen" : "lopen"); }
+      if (afst > 1.0) { const d = V(sp.x - w.g.position.x, 0, sp.z - w.g.position.z).normalize(); schuif(w, d.multiplyScalar(Math.min(afst - 0.95, dt * (afst > 3 ? 3.2 : 1.6)))); w.m.zet(afst > 3 ? "rennen" : "lopen"); }
       else { w.m.zet("vechtklaar"); if ((v.aanvalT -= dt) <= 0) { const [b, duur, rk, tempo] = SLAGEN[Math.random() < 0.6 ? 0 : 1]; v.zwaar = Math.random() < 0.2; v.slag = duur / (tempo * 0.8); v.raakOp = v.slag - rk / (tempo * 0.8); v.raakte = false; v.aanvalT = tussen(1.1, 2.0); w.m.zet(b, tempo * 0.8, 0); geluid.speel("zwiep", { gain: 0.5 }); } }
       return true;
     },
