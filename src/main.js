@@ -101,7 +101,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
@@ -116,6 +116,11 @@ const geluid = { ctx: null,
     if (!l && sterk > 0.02) { const s_ = c.createBufferSource(), g = c.createGain(); s_.buffer = b; s_.loop = true; g.gain.value = 0; s_.connect(g); g.connect(c.destination); s_.start(); l = this.lus[n] = { s: s_, g }; }
     if (l) { l.g.gain.setTargetAtTime(sterk, c.currentTime, 0.05); l.s.playbackRate.setTargetAtTime(rate, c.currentTime, 0.1); } },
   stem(wanneer) { const l = this.stemmen.filter((s_) => s_.wanneer === wanneer && s_.buf); if (!l.length || this.ctx.currentTime < (this.stilTot ?? 0)) return; const s_ = l[(Math.random() * l.length) | 0], b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.connect(this.ctx.destination); b.start(); this.stilTot = this.ctx.currentTime + s_.buf.duration + 4; },
+  /** De portofoon (Alecto FR300OE) bij het indrukken van de spreektoets: korte ruis en de roger-piep (lokaal 2-12). Staat klaar: het spel heeft
+   *  nog geen handeling met de portofoon; wie die bouwt, roept geluid.portofoon() aan. De twee opnames worden pas bij de eerste keer gehaald. */
+  portofoon(gain = 0.8) { const c = this.ctx; if (!c) return;
+    Promise.all(["portofoon-ruis", "portofoon-piep"].map((n) => this.buf[n] ?? fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => (this.buf[n] = b))))
+      .then(([ruis]) => { this.speel("portofoon-ruis", { gain }); setTimeout(() => this.speel("portofoon-piep", { gain }), ruis.duration * 1000); }).catch(() => {}); },
   // kippen: getok, gekakel en de haan (zacht, en alleen als je er dichtbij bent)
   tok(v = 1) { this.stuk("kip-dichtbij", 1.4, 0.5 * v); },
   tokOud(v = 1) { for (let i = 0; i < 2 + ((Math.random() * 3) | 0); i++) this.toon({ freq: 520 + Math.random() * 80, freq2: 380, duur: 0.07, type: "square", gain: 0.018 * v, start: i * 0.16 }); },
