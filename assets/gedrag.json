@@ -353,5 +353,20 @@
       ],
       "knipper_zwart": 0.55
     }
+  },
+  "boten/karperboot.glb": {
+    "langsvaart": {
+      "uitleg": "De karperboot van Lot Experience vaart af en toe langs (Paul 1-12, src/langsvaart.js). Hij vertrekt bij thuis (hun kaartpunt op lotexperience.com/en/contact/; stroomafwaarts van ons, vanaf de steiger links), vaart midden over de rivier stroomopwaarts tot voorbij_m meter voorbij het huis en verdwijnt. eerste_s = na hoeveel seconden spel hij de eerste keer komt; tussen_s = wachttijd tot de volgende rit heen; terug_kans = kans dat hij na een rit heen later terugvaart naar huis, na terug_na_s seconden; snelheid_ms = vaart in meter per seconde; geluid_m = tot hoe ver je de motor hoort, geluid_sterk = hoe hard vlakbij (0-1); schipper = naam van een figuur uit assets/mensen (null = geen: er is nog geen losse figuur voor hem).",
+      "thuis": { "lat": 44.384707, "lon": 0.505122 },
+      "eerste_s": [60, 180],
+      "tussen_s": [300, 720],
+      "terug_kans": 0.6,
+      "terug_na_s": [120, 360],
+      "snelheid_ms": [2.2, 3.0],
+      "voorbij_m": 420,
+      "geluid_m": 380,
+      "geluid_sterk": 0.9,
+      "schipper": null
+    }
   }
 }

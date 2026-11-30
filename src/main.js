@@ -352,6 +352,8 @@ $("#nachtKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); gel
 // de groene boot: lijnen uitvaren naar de boei, met twee hengels op de linker steiger (src/groeneboot.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   W.groen = await maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel: () => spul.maakHengel(), laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); W.kabel = await maakWimKabel({ scene, dom, W, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); W.ul = await maakUltralight({ scene, W, geluid, spetter: (...a) => spetter(...a), planten, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
+// de karperboot van Lot Experience vaart af en toe langs, midden over de rivier (src/langsvaart.js, Paul 1-12); het model komt pas bij de eerste rit
+W.langs = (await import("./langsvaart.js")).maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot: () => (spel.modus === "belly" ? belly.pos : null) });
 // rijden: de RAV4 en de Vito op de parkeerplaats (src/rijden.js)
 W.rij = maakRijden({ autos: W.autos, W, geluid, bomen: W.bomenLijst });
 // zelf zitten: op een losse stoel, je hengel uit en wachten (src/zitten.js)
@@ -629,7 +631,7 @@ const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob
 // je voer tot 63 cm in een andere boot).
 { const vormen = new Map(), _q = V(), _wq = new THREE.Quaternion(), _e = new THREE.Euler();
   /** De omtrek van een boot in zijn eigen assen (één keer per boot): de bolle omhullende van de punten tussen 0,6 m onder en 0,3 m boven de waterlijn. */
-  const vormVan = (o) => { let v = vormen.get(o); if (v) return v; o.updateMatrixWorld(true); const inv = o.matrixWorld.clone().invert(), pts = [];
+  const vormVan = (o) => { let v = vormen.get(o) ?? o.userData.omtrek /* een vaste omtrek uit de catalogus (botsing.omtrek): de karperboot, src/langsvaart.js */; if (v) return v; o.updateMatrixWorld(true); const inv = o.matrixWorld.clone().invert(), pts = [];
     o.traverse((m) => { if (!m.isMesh || !m.visible) return; const P = m.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 3000)); for (let i = 0; i < P.count; i += st) { _q.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).applyMatrix4(inv); if (_q.y > -0.6 && _q.y < 0.3) pts.push([_q.x, _q.z]); } });
     pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const kr = (o_, a, b) => (a[0] - o_[0]) * (b[1] - o_[1]) - (a[1] - o_[1]) * (b[0] - o_[0]), lo = [], hi = [];
     for (const p of pts) { while (lo.length >= 2 && kr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
@@ -644,7 +646,7 @@ const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob
   const inElkaar = (A, B) => { let min = Infinity, as = null; for (const P of [A, B]) for (let i = 0; i < P.length; i++) { const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length]; let nx = z2 - z1, nz = x1 - x2; const l = Math.hypot(nx, nz); if (l < 1e-6) continue; nx /= l; nz /= l;
       let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const [x, z] of A) { const d = x * nx + z * nz; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, z] of B) { const d = x * nx + z * nz; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
       const o1 = b1 - a0, o2 = a1 - b0; if (o1 <= 0 || o2 <= 0) return null; if (o1 < min) { min = o1; as = [nx, nz]; } if (o2 < min) { min = o2; as = [-nx, -nz]; } } return { d: min, nx: as[0], nz: as[1] }; };
-  const alle = () => [...aangemeerd.map((a) => ({ o: a.b, los: a })), { o: dom.boot }, W.vakantieboot ? { o: W.vakantieboot } : null].filter((k) => k && k.o.visible);
+  const alle = () => [...aangemeerd.map((a) => ({ o: a.b, los: a })), { o: dom.boot }, W.vakantieboot ? { o: W.vakantieboot } : null, W.langsboot ? { o: W.langsboot } /* de karperboot die langsvaart */ : null].filter((k) => k && k.o.visible);
   /** Raakt een boot op (x, z) een andere boot? eigen = de boot waar je zelf in zit (die telt niet mee, en zijn eigen romp is de vorm); vorm = { o, yaw }: de romp
    *  van o met deze draai op (x, z) (de bellyboat waarin je vaart). Zonder eigen en vorm: een cirkel met straal r. Geeft { x, z (teruggezet tot net ernaast), nx, nz (van de andere boot af), los }. */
   W.botsBoot = (x, z, r, eigen = null, vorm = null) => {
@@ -1104,6 +1106,7 @@ function lus() {
     w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
   W.breuk?.stap(dt);   // stoelbreuk: een bot die doorzakt, de poot eruit trekken, de poot als knuppel in de hand (src/stoelbreuk.js)
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
+  W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.teckels.stap(dt, sp_); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt)); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.grasHengels?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ schaduwVoorBeeld(); renderer.render(scene, camera); if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)

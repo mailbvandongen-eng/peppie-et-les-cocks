@@ -212,6 +212,15 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - **Jan** loopt mank en blijft vaak staan, met een hand in zijn rug of voorovergebogen met zijn handen op zijn knieën.
 - **Nicole** loopt de hoopjes van de teckels af en ruimt ze op.
 
+### De karperboot van Lot Experience
+
+Af en toe vaart de Alu Shark van Lot Experience langs. Hij komt van hun eigen plek: het kaartpunt op lotexperience.com,
+44.384707 N, 0.505122 O, ± 450 m stroomafwaarts van ons. Vanaf de steiger zie je hem dus van links komen. Hij vaart rustig
+midden over de rivier langs het domein, stroomopwaarts, en verdwijnt rechts. Soms komt hij later terug, weer naar huis.
+Je hoort zijn buitenboordmotor aanzwellen en wegsterven, en achter de motor en langs de boeg zie je wat schuim. Je eigen boot ketst
+op hem af. Ligt er iets op zijn pad, dan houdt hij in en wijkt uit, maar alleen waar het diep genoeg is. Er zit nog geen schipper
+in, want er is nog geen losse figuur voor. Hoe vaak, hoe snel en hoe ver staat in `assets/gedrag.json` ("boten/karperboot.glb").
+
 ### Nacht
 
 Met 🌙 / ☀️ (linksboven) wissel je tussen dag en nacht. 's Nachts is het donker met alleen de maan, brandt er een groene lamp op de
@@ -314,6 +323,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/hengel.js` | de hengel en molen voor vissen vanaf de kant, en hoe je de hengel vasthoudt bij wachten, werpen en drillen |
 | `src/grashengels.js` | de twee karperhengels in Sand Spikes in het gras achter de middelste steiger, met beetmelder en bellen |
 | `src/groeneboot.js` | de groene boot: lijnen uitvaren naar de MADCAT-boei, beetmelders en Big Bells-hengelbellen op de steiger |
+| `src/langsvaart.js` | de karperboot van Lot Experience die af en toe midden over de rivier langsvaart (en soms terug), met motorgeluid en kielzog |
 | `src/rijden.js` | rijden met de RAV4 of de Vito over de echte wegen |
 | `src/kippen.js` | de kippen, de roze verrassing en de kip in het water |
 | `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |

@@ -1546,5 +1546,15 @@
    "soort": "geen",
    "reden": "vis: in het water of in de hand"
   }
+ },
+ "geluid/buitenboord.mp3": {
+  "naam": "Buitenboordmotor op constant toerental (de karperboot die langsvaart, loopt rond)",
+  "bron": "“River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps",
+  "maker": "nomadas",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  }
  }
 }
