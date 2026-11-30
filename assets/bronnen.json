@@ -5,11 +5,6 @@
   "bron": "“Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab",
   "licentie": "CC BY 4.0"
  },
- "bomen/esdoorn.glb": {
-  "naam": "Esdoorns en struiken",
-  "bron": "“Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
  "bomen/wilg.glb": {
   "naam": "Treurwilg",
   "bron": "“Willow” — evolveduk, Sketchfab",
@@ -972,5 +967,15 @@
   "naam": "Reliëf van de baksteen, KTX2 voor het spel (gemaakt van baksteen-normaal.jpg met tools/ktx2/omzetten.mjs)",
   "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
   "licentie": "CC0"
+ },
+ "bomen/eztree-boom.glb": {
+  "naam": "Eiken en essen (zes bomen)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0"
+ },
+ "bomen/eztree-struik.glb": {
+  "naam": "Struiken (drie)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), preset Bush 1; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0"
  }
 }

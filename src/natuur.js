@@ -5,8 +5,10 @@
 import * as THREE from "three";
 
 const SOORTEN = {
-  esdoorn: { bestand: "esdoorn", varianten: ["large_1", "large_2", "large_3", "medium_1", "medium_2", "medium_3"].map((v) => ({ naam: v, dicht: new RegExp(`Acer_${v}_LOD2`), ver: new RegExp(`Acer_${v}_Billboard`) })), dichtbij: 75 },
-  struik: { bestand: "esdoorn", varianten: ["small_1", "small_2", "small_3", "Sapling_1", "Sapling_2", "Sapling_3"].map((v) => ({ naam: v, dicht: new RegExp(`Acer_${v}_LOD2`), ver: null })), dichtbij: 70 },
+  // Bob 30-11: de esdoorns waren van dichtbij een oerwoud van platte vlakken. Nu bomen uit EZ-Tree (Daniel Greenheck, MIT) met
+  // echte schors (Poly Haven, CC0): eiken en essen, gemaakt met tools/bomen/ (afbeeldingen 512 px, zuinig voor de iPhone).
+  esdoorn: { bestand: "eztree-boom", varianten: [1, 2, 3, 4, 5, 6].map((i) => ({ naam: `boom${i}`, dicht: new RegExp(`^boom${i}_`), ver: null })), dichtbij: 75 },
+  struik: { bestand: "eztree-struik", varianten: [1, 2, 3].map((i) => ({ naam: `struik${i}`, dicht: new RegExp(`^struik${i}_`), ver: null })), dichtbij: 70 },
   populier: { bestand: "populier", varianten: [{ naam: "pop", dicht: /./, ver: null }], dichtbij: 140 },
   wilg: { bestand: "wilg", varianten: [{ naam: "wilg", dicht: /./, ver: null }], dichtbij: 90 },
 };
@@ -36,7 +38,8 @@ export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {
     const bomen = lijst.filter((b) => b.soort === soortNaam); if (!bomen.length) continue;
     const per = S.varianten.map(() => []); for (const b of bomen) per[Math.floor(hash(b.x, b.z) * S.varianten.length)].push(b);
     S.varianten.forEach((va, i) => { const mijn = per[i]; if (!mijn.length) return;
-      const pak = (re) => { const uit = []; sc.traverse((o) => { if (o.isMesh && re.test(o.name)) { const mat = o.material.clone(); if (mat.alphaTest || mat.transparent || mat.alphaMode === "MASK" || /leaf|Cluster|branch|Billboard|lf/i.test(mat.name)) Object.assign(mat, { alphaTest: 0.45, transparent: false, side: THREE.DoubleSide }); mat.metalness = 0; mat.roughness = 0.9; const geo = o.geometry.clone(); geo.morphAttributes = {}; uit.push({ geo: geo.applyMatrix4(o.matrixWorld), mat }); } }); return uit; };
+      const pak = (re) => { const uit = []; sc.traverse((o) => { if (o.isMesh && re.test(o.name)) { const mat = o.material.clone(); if (mat.alphaTest || mat.transparent || mat.alphaMode === "MASK" || /leaf|Cluster|branch|Billboard|lf/i.test(mat.name)) Object.assign(mat, { alphaTest: 0.45, transparent: false, side: THREE.DoubleSide }); mat.metalness = 0; mat.roughness = 0.9; const geo = o.geometry.clone(); geo.morphAttributes = {}; for (const n of ["position", "normal"]) { const a = geo.attributes[n]; if (a && !(a.array instanceof Float32Array)) { const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); geo.setAttribute(n, new THREE.BufferAttribute(f, 3)); } }   /* meshopt slaat de punten op als kleine gehele getallen: eerst naar gewone getallen, anders lopen ze vast bij het schalen (scherven) */
+          uit.push({ geo: geo.applyMatrix4(o.matrixWorld), mat }); } }); return uit; };
       const dicht = pak(va.dicht); if (!dicht.length) return;
       // op de grond zetten: stamvoet in de oorsprong, hoogte 1
       const b = new THREE.Box3(); for (const d of dicht) { d.geo.computeBoundingBox(); b.union(d.geo.boundingBox); }
