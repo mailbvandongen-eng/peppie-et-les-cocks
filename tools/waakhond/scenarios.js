@@ -33,8 +33,9 @@
   sc.wim = { zaad: 303, speler: "paul", async doe({ S, W, T, wacht, tot, loopNaar, moment, notitie }) {
     const wim = S.C.wim; if (!wim.zit) notitie("Wim zit aan het begin niet");
     const tafel = new T.Box3().setFromObject(W.tafel).getCenter(new T.Vector3()), p = wim.g.position.clone(), weg = plat(p).sub(plat(tafel)).normalize();
-    await loopNaar(plat(p).addScaledVector(weg, 0.9), { wat: "naast Wim", max: 40 });
-    for (let i = 0; i < 3; i++) { S.invoer.slaTik = true; await wacht(0.6); }
+    await loopNaar(plat(p).addScaledVector(weg, 0.9), { wat: "naast Wim", r: 1.3, max: 40 });   /* (2-12) r 1,3: aan het eind van de bank kwam hij er niet dichter bij en sloeg hij in de lucht */
+    S.loop.yaw = Math.atan2(wim.g.position.x - S.loop.pos.x, wim.g.position.z - S.loop.pos.z);   // naar Wim toe kijken
+    for (let i = 0; i < 4 && !wim.vecht; i++) { S.invoer.slaTik = true; await wacht(0.6); }
     if (!wim.vecht) notitie("Wim is na drie klappen niet aan het vechten"); moment();
     await wacht(1.5); moment();
     const vlucht = plat(S.loop.pos).addScaledVector(W.huis.u, -14);   // van de rivier af, het gras op
@@ -172,6 +173,42 @@
     if (!(await loopNaar(bijBakEnZak(S, W, T), { wat: "terug tussen de zak en de bak", r: 0.2, max: 60 }))) return;
     if (!(await knop("A", "Schep"))) return; await wacht(1); moment();
     await opnieuw();
+  } };
+
+  // 12. samen spelen (2-12, de tweede bug: Paul in zithouding op het water zonder bellyboat): een echte speler (hier Dave, nagebootst in W.samen.online,
+  //     zoals de steigertalk-server hem doorgeeft: alleen plek, richting en houding) vaart in zijn bellyboat en stapt uit op de steiger.
+  //     De mensen-regels slaan echte spelers over (w.extern), dus dit scenario kijkt zelf: boot onder hem, zijn aangemeerde boot weg, en na het uitstappen andersom.
+  sc.samenBoot = { zaad: 1201, speler: "paul", async doe({ S, W, V, wacht, moment, notitie }) {
+    const dave = S.C.dave, u = W.huis.u, bb = S.peppie.g.parent.children.filter((o) => o.getObjectByName?.("stang")), varend = bb[3], aan = bb[5];   // 0-3 varend paul,bob,wim,dave; 4-7 aangemeerd wim,dave,bob,paul
+    const water = W.steiger.eind.clone().addScaledVector(u, 7), yaw = Math.atan2(u.x, u.z);
+    W.samen.online.set("dave", { naam: "dave", p: [water.x, 0.14 - dave.m.zithoogte(), water.z], yaw, houding: "Sitting_Idle_Loop", talk: false });
+    await wacht(1.5); moment();
+    const d = Math.hypot(varend.position.x - dave.g.position.x, varend.position.z - dave.g.position.z);
+    if (!varend.visible || d > 0.4) notitie(`Dave zit in zijn bellyboat, maar zijn boot is ${varend.visible ? d.toFixed(2) + " m naast hem" : "onzichtbaar"}`);
+    if (aan.visible) notitie("Dave vaart, maar zijn aangemeerde boot ligt er ook nog");
+    const kant = W.steiger.eind.clone().addScaledVector(u, -1), vb = varend.position.clone();
+    W.samen.online.set("dave", { naam: "dave", p: [kant.x, W.vloer(kant.x, kant.z), kant.z], yaw, houding: "Idle_Loop", talk: false });
+    await wacht(1.5); moment();
+    if (varend.visible) notitie("Dave is uitgestapt, maar zijn varende boot is nog zichtbaar");
+    if (!aan.visible || Math.hypot(aan.position.x - vb.x, aan.position.z - vb.z) > 1) notitie("na het uitstappen ligt Daves boot niet waar hij uitstapte");
+    W.samen.online.delete("dave"); dave.extern = false;
+  } };
+
+  // 13. praten met een biertje in de hand (30-11, Pauls wens S5): wie praat, gebaart met de vrije arm; de hand met de drank blijft rustig
+  //     (voor de borst of op heuphoogte, rechtop). Staand (Dave, jij ernaast: hij praat) en zittend (steigertalk: de bots kletsen).
+  //     Naast de vaste regels (drank-kantel, in-hand, door-lijf) meet dit scenario zelf hoeveel de drank tegenover het lijf heen en weer gaat.
+  sc.praten = { zaad: 1301, speler: "paul", async doe({ S, W, T, wacht, loopNaar, moment, notitie }) {
+    const dave = S.C.dave, zak = W.spullen.zak.getWorldPosition(new T.Vector3()), weg = plat(dave.g.position).sub(plat(zak)).normalize();
+    const drankBij = (w) => { if (w.eigen?.visible) return w.eigen; const h = w.m.plek("DEF-handR"); let best = null, bd = 0.3;
+      for (const o of S.peppie.g.parent.children) { if (!o.visible || o === w.g || o.isLight) continue; const b = new T.Box3().setFromObject(o), m = b.getSize(new T.Vector3()); if (b.isEmpty() || Math.max(m.x, m.y, m.z) > 0.4) continue; const d = b.getCenter(new T.Vector3()).distanceTo(h); if (d < bd) { bd = d; best = o; } } return best; };
+    const meet = async (lijst, sec, wat) => { const sp = new Map(); for (let t = 0; t < sec; t += 0.1) { await wacht(0.1); if (Math.round(t * 10) % 10 === 0) moment();
+        for (const w of lijst) { const d = drankBij(w); if (!d) continue; w.g.updateMatrixWorld(true); const c = w.g.worldToLocal(new T.Box3().setFromObject(d).getCenter(new T.Vector3())); const s = sp.get(w) ?? { min: c.clone(), max: c.clone(), n: 0 }; s.min.min(c); s.max.max(c); s.n++; sp.set(w, s); } }
+      for (const [w, s] of sp) { const d = s.max.clone().sub(s.min), cm = Math.round(d.length() * 100); notitie(`${wat}: de drank van ${w.m.naam} gaat ${cm} cm heen en weer tegenover zijn lijf (${s.n} metingen)${cm > 8 ? " — te onrustig" : ""}`); } };
+    // a. staand: naast Dave (binnen 2,6 m gaat hij praten)
+    if (await loopNaar(plat(dave.g.position).addScaledVector(weg, 1.4), { wat: "naast Dave", r: 1.5, max: 40 })) { await wacht(1.5); await meet([dave], 5, "staand praten"); }
+    // b. zittend: de steigertalk, de drie bots kletsen met hun drank in de hand
+    S.start("talk"); await wacht(2); moment();
+    await meet(S.W.talk ? [S.C.dave, S.C.bob, S.C.wim] : [], 10, "steigertalk");
   } };
 
   // Zelftest (alleen met --zelftest): doet de twee oude fouten na en kijkt of de waakhond ze ziet. Dit is het enige stuk dat iets aan het spel

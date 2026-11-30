@@ -8,7 +8,7 @@
 const fs = require("fs"), path = require("path"), os = require("os");
 const ROOT = path.resolve(__dirname, "../..");
 const arg = process.argv.slice(2), heeft = (n) => arg.includes(n), waarde = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
-const ALLE = ["rondlopen", "krat", "wim", "boot", "pellets", "vissen", "proost", "zeil", "drinken", "halibut", "halibutStop"];
+const ALLE = ["rondlopen", "krat", "wim", "boot", "pellets", "vissen", "proost", "zeil", "drinken", "halibut", "halibutStop", "samenBoot", "praten"];
 if (heeft("--help") || heeft("-h")) { console.log(fs.readFileSync(path.join(__dirname, "README.md"), "utf8")); process.exit(0); }
 if (heeft("--lijst")) { console.log(ALLE.join("\n")); process.exit(0); }
 const ZELF = heeft("--zelftest"), KIES = ZELF ? ["zelftest"] : (waarde("--scenario") ?? ALLE.join(",")).split(",").map((s) => s.trim()).filter(Boolean), SNEL = heeft("--snel");

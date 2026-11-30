@@ -343,7 +343,7 @@ W.zit = maakZitten({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maak
 { const lijst = $("#chat"), toon = (m) => { const r = document.createElement("div"); r.innerHTML = `<b></b> <span></span>`; r.firstChild.textContent = m.naam[0].toUpperCase() + m.naam.slice(1) + ":"; r.lastChild.textContent = m.tekst; lijst.append(r);
     while (lijst.children.length > 6) lijst.firstChild.remove(); setTimeout(() => r.classList.add("oud"), 15000); };
   W.samen = maakSamen({ kamer: new URLSearchParams(location.search).get("kamer") ?? (location.hostname === "spel.test" ? "test" : "lot") /* de testmachine speelt in een eigen kamer: nooit Paul of Dave bezet houden in het echte spel */, opChat: (m) => toon(m), opBezet: () => { naarMenu(); kijkWieSpeelt(); }, opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
-      for (const w of Object.values(C)) if (w.extern && !W.samen.online.has(w.m.naam)) { w.extern = false; if (spel.modus === "vrij") kiesSpeler(spelerNaam); } } });
+      for (const w of Object.values(C)) if (w.extern && !W.samen.online.has(w.m.naam)) { w.extern = false; externBoot(w, false); if (spel.modus === "vrij") kiesSpeler(spelerNaam); else if (rest.includes(w)) plekken[rest.indexOf(w)]?.(w); else if (w === cocks) legCocks(false); } } });   /* ook buiten "vrij" terug naar zijn plek: eerst bleef hij staan of zitten waar hij uitlogde, bv. op het water (lokaal 1-12) */
   $("#chatKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); const f = $("#chatInvoer"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); });
   $("#chatInvoer").addEventListener("submit", (e) => { e.preventDefault(); const i = e.target.querySelector("input"); if (i.value.trim()) W.samen.chat(i.value.trim()); i.value = ""; e.target.hidden = true; i.blur(); }); }
 
@@ -612,6 +612,13 @@ const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob
       const dt = Math.max(1e-3, t - v.t), naar = -((x - v.x) * uit.nx + (z - v.z) * uit.nz) / dt;   // m/s naar de andere boot toe
       if (naar > 0.12) { geluid.speel("boot-bots", { gain: Math.min(1, 0.12 + naar * 0.55), rate: 0.92 + Math.random() * 0.16 }); v.klonk = t; } }
     vorig.set(eigen ?? "los", { x: uit ? uit.x : x, z: uit ? uit.z : z, t, met, klonk: v?.klonk }); }; }
+/** Een echte speler (samen spelen) die in zijn bellyboat zit: de server stuurt alleen plek en houding, dus zijn boot zetten we hier zelf onder hem
+ *  (zittend op het water = in zijn bellyboat; zijn aangemeerde boot is dan weg, zoals bij hemzelf). Stapt hij uit of logt hij uit, dan blijft zijn boot
+ *  liggen waar hij uitstapte. (lokaal 1-12: Paul zat bij de anderen in zithouding op het water zonder boot) */
+function externBoot(w, inBoot) { const b = BB[w.m.naam], a = aangemeerd.find((x) => x.soort === w.m.naam); if (!b || b === bb) return;
+  if (inBoot) { const y = w.g.rotation.y, z = b.zit.clone().add(V(0, 0.02, -0.05)).applyAxisAngle(V(0, 1, 0), y); b.g.visible = true; b.g.position.set(w.g.position.x - z.x, 0, w.g.position.z - z.z); b.g.rotation.set(0, y, 0); if (a) a.b.visible = false; w.inBoot = true; return; }
+  if (!w.inBoot) return; w.inBoot = false; b.g.visible = false;
+  if (a) { const v = W.vrijeBootPlek(a.b, b.g.position.x, b.g.position.z, b.g.rotation.y); a.b.position.set(v.x, 0.02, v.z); a.b.rotation.y = b.g.rotation.y; a.thuis.copy(a.b.position); a.yaw0 = b.g.rotation.y; a.duw.set(0, 0, 0); a.b.visible = true; } }
 /** Kies wie je speelt. */
 function kiesSpeler(naam) { hengel.links?.(naam === "wim");   /* Wim is linkshandig: de slinger van de molen aan de andere kant (lokaal 30-11) */
   spelerNaam = naam;
@@ -1004,7 +1011,8 @@ function lus() {
   W.samen.stap(dt, { p: peppie.g.position, yaw: peppie.g.rotation.y, houding: peppie.m.huidig, talk: spel.modus === "talk" || spel.modus === "zit" });
   for (const [naam, o] of W.samen.online) { const w = C[naam]; if (!w || w === peppie || !o.p) continue;   // een echte speler: zijn figuur doet wat hij doet
     w.extern = true; w.g.visible = true; w.eigen = null; w.klets = false; const doel = V(o.p[0], o.p[1], o.p[2]); if (w.g.position.distanceTo(doel) > 6) w.g.position.copy(doel); else w.g.position.lerp(doel, Math.min(1, dt * 8));
-    let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw, m: spel.modus === "vrij" ? peppie.m : null, g: peppie.g, loop });   // m, g, loop: voor het afdekzeil (Paul, lokaal 30-11)
+    let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt);
+    externBoot(w, /^Sitting/.test(o.houding ?? "") && W.inWater(w.g.position.x, w.g.position.z) && W.opSteiger(w.g.position.x, w.g.position.z) === null); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw, m: spel.modus === "vrij" ? peppie.m : null, g: peppie.g, loop });   // m, g, loop: voor het afdekzeil (Paul, lokaal 30-11)
   for (const w of Object.values(C)) { if (w === peppie) continue; const o = W.samen.online.get(w.m.naam), drinkt = w.extern && o?.talk;   // een echte speler op de steiger: zijn drank in de hand
     if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; const h = w.m.plek("DEF-handR"); w.netDrank.position.copy(h).add(V(0, -0.08, 0)); w.netDrank.rotation.set(0, w.g.rotation.y, 0); }
     else if (w.netDrank) w.netDrank.visible = false; }
