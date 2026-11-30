@@ -5,11 +5,6 @@
   "bron": "“Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab",
   "licentie": "CC BY 4.0"
  },
- "bomen/esdoorn.glb": {
-  "naam": "Esdoorns en struiken",
-  "bron": "“Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab",
-  "licentie": "CC BY 4.0"
- },
  "bomen/wilg.glb": {
   "naam": "Treurwilg",
   "bron": "“Willow” — evolveduk, Sketchfab",
@@ -984,5 +979,20 @@
   "bron": "Zelfde bouwscript als boten/karperboot.glb (tools/karperboot/bouw.sh + licht.mjs): zonder normal maps, texturen 512 px (KTX2)",
   "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
   "licentie": "Eigen werk; texturen CC0 (ambientCG)"
+ },
+ "bomen/eztree-boom.glb": {
+  "naam": "Eiken en essen (zes bomen)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0"
+ },
+ "bomen/eztree-struik.glb": {
+  "naam": "Struiken (drie)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), preset Bush 1; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0"
+ },
+ "vis/blackbass.glb": {
+  "naam": "Blackbass (grote baars)",
+  "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
+  "licentie": "CC BY-NC 4.0"
  }
 }

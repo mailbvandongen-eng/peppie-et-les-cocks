@@ -41,5 +41,5 @@ export function maakWaterplanten(scene, W, { telefoon = false, bereik = 260 } = 
 
   /** Wat de livescope ziet: plantenpluimen in de bundel. zie(x, z) → afstand voor de transducer of null. */
   function inBundel(zie) { const uit = []; for (const [x, z, h] of kruidP) { const v = zie(x, z); if (v === null) continue; const bodem = W.diepte(x, z); uit.push({ v, bodem, top: bodem - h }); } return uit; }
-  return { inBundel, aantal: { kruid: kruidP.length, lelie: lelieP.length, riet: rietP.length } };
+  return { inBundel, punten: [...kruidP, ...lelieP, ...rietP].map(([x, z]) => [x, z]), aantal: { kruid: kruidP.length, lelie: lelieP.length, riet: rietP.length } };   // punten: waar de planten staan (de blackbass zit ertussen)
 }

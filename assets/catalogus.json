@@ -283,18 +283,32 @@
   "oud": false
  },
  {
-  "bestand": "bomen/esdoorn.glb",
+  "bestand": "bomen/eztree-boom.glb",
   "map": "bomen",
-  "naam": "Esdoorns en struiken",
-  "bron": "“Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab",
-  "licentie": "CC BY 4.0",
-  "kb": 1887,
+  "naam": "Eiken en essen (zes bomen)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0",
+  "kb": 798,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 20390,
-  "texturen": 28,
-  "maxpx": 1024,
-  "voorbeeld": "assets/_voorbeeld/bomen_esdoorn.glb.jpg"
+  "driehoeken": 25276,
+  "texturen": 6,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/bomen_eztree-boom.glb.jpg"
+ },
+ {
+  "bestand": "bomen/eztree-struik.glb",
+  "map": "bomen",
+  "naam": "Struiken (drie)",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), preset Bush 1; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "licentie": "MIT / CC0",
+  "kb": 394,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 4950,
+  "texturen": 3,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/bomen_eztree-struik.glb.jpg"
  },
  {
   "bestand": "bomen/populier.glb",
@@ -1326,7 +1340,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 54,
+  "kb": 56,
   "nieuw": true,
   "oud": false
  },
@@ -2307,6 +2321,20 @@
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/spullen_voerschep.glb.jpg"
+ },
+ {
+  "bestand": "vis/blackbass.glb",
+  "map": "vis",
+  "naam": "Blackbass (grote baars)",
+  "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
+  "licentie": "CC BY-NC 4.0",
+  "kb": 314,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 16128,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/vis_blackbass.glb.jpg"
  },
  {
   "bestand": "vis/brasem.glb",

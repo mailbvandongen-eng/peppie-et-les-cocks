@@ -1,0 +1,20 @@
+<!doctype html><html><body style="margin:0"><canvas id=c width=1600 height=600></canvas>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three"; import { Tree } from "./ez-tree.es.js"; import { GLTFExporter } from "./jsm/exporters/GLTFExporter.js";
+window.maak = async (lijst) => {
+  const r = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true }); r.setClearColor("#9cc4e8");
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight("#ffffff", "#556644", 1.5)); const z = new THREE.DirectionalLight("#fff", 2.2); z.position.set(30, 60, 40); sc.add(z);
+  const uit = []; let x = 0;
+  const meng = (a, b) => { for (const k in b) { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) meng(a[k] ??= {}, b[k]); else a[k] = b[k]; } };
+  for (const [preset, seed, naam, extra] of lijst) { const t = new Tree(); t.loadPreset(preset); t.options.seed = seed; if (extra) { const e = JSON.parse(JSON.stringify(extra)); if (e.leaves?.sizeMaal) { e.leaves.size = t.options.leaves.size * e.leaves.sizeMaal; delete e.leaves.sizeMaal; } meng(t.options, e); } t.generate(); t.name = naam;
+    const bb = new THREE.Box3().setFromObject(t), h = bb.max.y - bb.min.y; t.position.x = x + (bb.max.x - bb.min.x) / 2; x += Math.max(bb.max.x - bb.min.x, 12) * 1.1; sc.add(t);
+    const n = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+    uit.push({ naam, preset, seed, h: +h.toFixed(1), breed: +(bb.max.x - bb.min.x).toFixed(1), tris: Math.round(n(t.branchesMesh.geometry) + n(t.leavesMesh.geometry)) }); }
+  const cam = new THREE.PerspectiveCamera(40, 1600 / 600, 1, 4000); cam.position.set(x / 2, 30, x * 0.8); cam.lookAt(x / 2, 20, 0); r.render(sc, cam);
+  window.__boom = sc; window.__lijst = lijst; return uit; };
+window.exporteer = async (namen) => { const ex = new GLTFExporter(), g = new THREE.Group();
+  for (const n of namen) { const t = window.__boom.getObjectByName(n), k = new THREE.Group(); k.name = n;
+    for (const [m, deel] of [[t.branchesMesh, "stam"], [t.leavesMesh, "blad"]]) { const c = new THREE.Mesh(m.geometry, m.material); c.name = n + "_" + deel; k.add(c); } g.add(k); }
+  const buf = new Uint8Array(await ex.parseAsync(g, { binary: true })); let s = ""; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768)); return btoa(s); };
+</script></body></html>

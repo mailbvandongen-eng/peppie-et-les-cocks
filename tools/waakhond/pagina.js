@@ -404,7 +404,7 @@
     if (!ok) H.notitie(`kwam niet aan bij ${wat || lokaal(p).join(", ")} (staat op ${lokaal(S.loop.pos).join(", ")}, nog ${Math.hypot(p.x - S.loop.pos.x, p.z - S.loop.pos.z).toFixed(1)} m)`); return ok; };
   const vaarNaar = async (p, { r = 1.5, max = 40, gas = 1, wat = "" } = {}) => { doel = { soort: "vaar", p, r, gas }; const ok = await tot(() => doel.klaar, max); doel = null; const I = S.invoer; I.x = I.y = 0; beeld();
     if (!ok) H.notitie(`voer niet tot bij ${wat || lokaal(p).join(", ")}`); return ok; };
-  const knopTekst = (k) => { const e = document.querySelector(k === "A" ? "#knopA" : "#knopB"); return e && !e.hidden ? e.textContent.trim() : null; };
+  const knopTekst = (k) => { const e = document.querySelector(k === "A" ? "#knopA" : "#knopB"); return e && !e.hidden ? (e.dataset.t ?? e.textContent).trim() : null;   /* knoppen hebben een icoon; de actie staat in data-t (30-11) */ };
   /** Druk op knop A of B (één tik), als hij de verwachte tekst heeft. */
   const knop = async (k, verwacht = null) => { beeld(); const tk = knopTekst(k); if (verwacht && tk !== verwacht) { H.notitie(`knop ${k} zegt "${tk ?? "(geen knop)"}" in plaats van "${verwacht}"`); return false; } S.invoer[k + "tik"] = true; beeld(); return true; };
   const L = (lx, lz) => { const p = W.domein.wereld(lx, 0, lz); p.y = 0; return p; };
