@@ -270,7 +270,7 @@ for (const st of dom.hengelsteunen) { st.updateMatrixWorld(true); const steun = 
   const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; (W.steunHengels ??= []).push(h.g); /* staan stil: mogen in de bundel (lokaal 2-12) */ }
 const kippen = new Kippen(scene, {
   grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, 0.1, yaw),   // met de randen: een kip met een poot op de tegelrand staat erop (lokaal 1-12)
-  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
+  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && !W.inBlok?.(x, z, 0.05) /* niet door stoelen, emmers en zo (Bob 30-11) */ && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
   plek: () => { for (let i = 0; i < 40; i++) { if (Math.random() < 0.12) { const s = kies(W.steigers), p = dom.wereld(s.x + tussen(-2.5, 2.5), 0, s.z0 + tussen(0, 1)); if (W.opSteiger(p.x, p.z) !== null) return { x: p.x, z: p.z }; }
     const lx = tussen(-18, 22), p = dom.wereld(lx, 0, tussen(1.5, dom.oeverZ(lx) - 1)); if (!W.inHuis(p.x, p.z, 0.3) && W.oever(p.x, p.z) < -0.8) return { x: p.x, z: p.z }; } const p = W.tuin; return { x: p.x, z: p.z }; },
   aantal: telefoon ? 13 : 18,
@@ -296,7 +296,10 @@ const kippen = new Kippen(scene, {
   W.botst = (x, z, van, zelf = null) => { if (inAuto(x, z, 0.2) && !(van && inAuto(van.x, van.z, 0.2))) return true;
     for (const k of blokken) if (binnen(k, x, z, R) && !(van && binnen(k, van.x, van.z, R))) return true;
     for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) { if (w === zelf || (w === peppie && !zelf) || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && Math.hypot(van.x - p.x, van.z - p.z) < 0.55)) return true; }
-    return false; }; }
+    return false; };
+  // (Bob 30-11: "alle objecten hebben een harde kant") voor wie niet als speler loopt: alleen meubels, en alleen mensen
+  W.inBlok = (x, z, r = 0.1) => blokken.some((k) => binnen(k, x, z, r));
+  W.iemandBij = (x, z, r = 0.45, zelf = null) => [...Object.values(C), ...(W.bewonersLijst ?? [])].some((w) => w !== zelf && w.g.visible && Math.hypot(x - w.g.position.x, z - w.g.position.z) < r); }
 for (const w of Object.values(C)) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };   // met de randen (lokaal 1-12)
 W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), speler: () => ({ w: peppie, loop }), anderen: () => [...rest, ...(W.bewonersLijst ?? [])], terug: (w) => w.terug?.(),
   // een maat die geraakt wordt of op je afkomt, gaat niet door de tafel, een auto, een muur of een ander heen (Bob 30-11)
@@ -617,6 +620,9 @@ const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob
     for (const k of alle()) { if (k.o === eigen || k.o === vorm?.o) continue; const raak = inElkaar(zelf, hier(k.o));
       if (raak) { const uit = { x: x + raak.nx * (raak.d + 0.005), z: z + raak.nz * (raak.d + 0.005), nx: raak.nx, nz: raak.nz, los: k.los ?? null }; bonk(eigen, x, z, uit, k.o); return uit; } }
     bonk(eigen, x, z, null, null); return null; };
+  /** Ligt de hele romp van boot o op (x, z, yaw) vrij van de steigers en de kant? (Bob 30-11: de groene boot voer door de steiger) */
+  W.rompVrij = (o, x, z, yaw, diep = 0.25) => { const P = romp(o, x, z, yaw); for (let i = 0; i < P.length; i++) { const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length];
+      for (const t of [0, 0.5]) { const px = x1 + (x2 - x1) * t, pz = z1 + (z2 - z1) * t; if (W.opSteiger(px, pz) !== null || (W.diepte(px, pz) ?? 0) < diep) return false; } } return true; };
   /** Een vrije plek voor boot o vlak bij (x, z): waar hij niemand raakt (3 cm ruimte) en in het water ligt (na het uitstappen). */
   W.vrijeBootPlek = (o, x, z, yaw) => { const ruim = (P) => { let cx = 0, cz = 0; for (const [a, b] of P) { cx += a; cz += b; } cx /= P.length; cz /= P.length; return P.map(([a, b]) => { const dx = a - cx, dz = b - cz, l = Math.hypot(dx, dz) || 1; return [a + (dx / l) * 0.03, b + (dz / l) * 0.03]; }); };
     for (let r = 0; r < 4; r += 0.1) for (let a = 0; a < 6.28; a += r ? 0.12 / r + 0.1 : 7) { const px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
@@ -661,7 +667,7 @@ function stapBelly(dt) {
     let nx = b.pos.x + f.x * b.v * dt, nz = b.pos.z + f.z * b.v * dt;
     const raak = W.botsBoot(nx, nz, 0.7, eigenBoot()?.b, { o: boot, yaw: b.yaw });   // tegen een andere boot: terugveren, en de aangemeerde boot krijgt een zetje (lokaal 30-11); met de hele romp van je boot (lokaal 1-12)
     if (raak) { nx = raak.x; nz = raak.z; const naar = -(f.x * raak.nx + f.z * raak.nz) * Math.sign(b.v || 1); if (naar > 0) { if (raak.los) raak.los.duw.set(-raak.nx, 0, -raak.nz).multiplyScalar(Math.min(0.5, Math.abs(b.v) * 0.35)); b.v *= -0.45; } b.w += (f.x * raak.nz - f.z * raak.nx) * 0.6; }
-    if (W.diepte(nx, nz) > 0.7) b.pos.set(nx, 0, nz); else b.v = 0; }
+    if (W.diepte(nx, nz) > 0.7 && (W.rompVrij(boot, nx, nz, b.yaw) || !W.rompVrij(boot, b.pos.x, b.pos.z, b.yaw))) b.pos.set(nx, 0, nz); else b.v *= -0.2; }   /* niet door de steiger of de kant (Bob 30-11) */
   const vaart = b.v;
   // de transducerstang heb je altijd vast: vegen over het beeld (of over de livescope) draait hem, ook tijdens het varen
   const kn = invoer.toets; if (strepen()) invoer.sonarSleep = 0; b.sonar -= invoer.sonarSleep * 2.2; invoer.sonarSleep = 0; if (kn.KeyQ || kn.KeyZ) b.sonar += 1.4 * dt; if (kn.KeyC) b.sonar -= 1.4 * dt; b.sonar = klem(b.sonar, -2.6, 2.6);
@@ -899,7 +905,7 @@ function volgMaat(w, dt) {
   if (spel.modus !== "vrij") { if (w.m.huidig !== CLIP_STAAN) w.m.zet("staan"); return; }   // varen, zitten, vissen: hij wacht en kijkt
   const p = w.g.position, doel = loop.pos.clone().addScaledVector(voor(loop.yaw), -1.6), d = Math.hypot(doel.x - p.x, doel.z - p.z);
   if (d > 25) { p.copy(doel); return; }   // te ver achter: hij is er al
-  const mag = (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < 0.4) && !W.inHuis(x, z);
+  const mag = (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < 0.4) && !W.inHuis(x, z) && !W.botst(x, z, p, w);   /* ook niet door meubels, auto's of mensen (Bob 30-11) */
   if (d > 0.6) { const v = d > 4 || loop.v > 4.5 ? 5 : d > 1.5 ? 3.2 : 1.4, nx = p.x + ((doel.x - p.x) / d) * Math.min(d, v * dt), nz = p.z + ((doel.z - p.z) / d) * Math.min(d, v * dt);
     if (mag(nx, nz)) W.stapNaar(p, nx, nz); w.plekYaw = Math.atan2(doel.x - p.x, doel.z - p.z); w.g.rotation.y = w.plekYaw; w.m.zet(v > 4 ? "sprinten" : v > 2 ? "rennen" : "lopen"); }
   else { if (w.m.huidig !== CLIP_STAAN) w.m.zet("staan"); w.plekYaw = Math.atan2(loop.pos.x - p.x, loop.pos.z - p.z); }
