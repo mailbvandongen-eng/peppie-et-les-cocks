@@ -69,6 +69,8 @@ export async function laadMensen(voortgang) {
   }
 }
 
+// de echte lengtes (Bob 30-11); het model is 1,81 m. Het gewicht zit in de vorm (tools/ubc/mensen.json, bouw.py).
+const LENGTE = { paul: 1.80, dave: 1.80, bob: 1.75, wim: 1.90, jan: 1.78 };
 /** Een nieuwe mens. rol = voetganger | fatbiker | schutter, of een vaste naam. */
 export function maakMens(rol = "voetganger") {
   // fatbikers: de meesten in het zwart met een capuchon, zoals op straat
@@ -77,7 +79,7 @@ export function maakMens(rol = "voetganger") {
   const object = SkeletonUtils.clone(modellen[naam]);
   let hoog = null, laag = null;
   object.traverse((o) => { if (o.isMesh) { if (o.name.includes("Laag")) laag = o; else hoog = o; } });
-  const schaal = ["paul", "dave", "bob", "wim", "jan", "nicole"].includes(rol) ? 1 : rol === "kind" ? 0.74 : rol === "tiener" ? 0.84 : rol === "schutter" || rol === "karateka" || rol === "heks" ? 1 : 0.94 + Math.random() * 0.12;
+  const schaal = LENGTE[rol] ? LENGTE[rol] / 1.81 : ["nicole"].includes(rol) ? 1 : rol === "kind" ? 0.74 : rol === "tiener" ? 0.84 : rol === "schutter" || rol === "karateka" || rol === "heks" ? 1 : 0.94 + Math.random() * 0.12;
   object.scale.setScalar(schaal);
   if (rol === "kind") object.scale.set(schaal * 1.12, schaal * 0.95, schaal * 1.12); // een kind van acht: kleiner en steviger
   const mixer = new THREE.AnimationMixer(object);

@@ -1,0 +1,23 @@
+# MakeHuman (CC0): de basisvorm en het verschil tussen gemiddeld en zwaar gewicht (man, gemiddeld/weinig spieren, jong/oud gemengd)
+import numpy as np, gzip, json
+D='/root/tools/homo-assets/dl-mpfb/x/data'
+V=np.array([list(map(float,l.split()[1:4])) for l in open(f'{D}/3dobjs/base.obj') if l.startswith('v ')])
+G=json.load(open(f'{D}/mesh_metadata/basemesh_vertex_groups.json'))
+def idx(g):
+    r=[]; 
+    for a,b in G[g]: r+=list(range(a,b+1))
+    return np.array(r)
+body=idx('body')
+def T(n):
+    d=np.zeros_like(V)
+    for l in gzip.open(f'{D}/targets/macrodetails/{n}.target.gz','rt'):
+        p=l.split()
+        if len(p)==4 and p[0].isdigit(): d[int(p[0])]+=list(map(float,p[1:]))
+    return d
+def macro(age,mus,w): return T(f'universal-male-{age}-{mus}-{w}')
+avg = V + 0.65*macro('young','averagemuscle','averageweight') + 0.35*macro('old','averagemuscle','averageweight')
+heavy = V + 0.65*(0.5*macro('young','averagemuscle','maxweight')+0.5*macro('young','minmuscle','maxweight')) + 0.35*(0.5*macro('old','averagemuscle','maxweight')+0.5*macro('old','minmuscle','maxweight'))
+joint=lambda g: V[idx(g)].mean(0)
+J={k:joint(f'joint-{k}') for k in ['l-shoulder','l-elbow','l-hand','r-shoulder','r-elbow','r-hand','ground','head','neck']}
+print('hoogte', avg[body][:,1].min(), avg[body][:,1].max(), {k:v.round(2).tolist() for k,v in J.items()})
+np.savez('/tmp/mh/mh.npz', avg=avg[body], heavy=heavy[body], **{k.replace('-','_'):v for k,v in J.items()})

@@ -8,7 +8,7 @@ import bpy, sys, json, math
 import numpy as np
 from mathutils import Vector
 a = sys.argv[sys.argv.index('--') + 1:]; OUT = a[0]; C = json.loads(a[1]); import os; ZONDER = os.environ.get('ZONDER', '')
-UBC = '/tmp/ubc2'; UAL = '/tmp/fbs/ual1/UAL1.glb'
+UBC = '/tmp/ubc2'; UAL = '/tmp/fbs/ual1/UAL1.glb'; MH_NPZ = '/tmp/mh/mh.npz'   # gemaakt door tools/ubc/mh.py (bouw.sh doet dat)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
 # ---------- het skelet van de bewegingen (DEF) ----------
@@ -73,21 +73,88 @@ lijf = [o for o in meshes if o.name.lower().startswith(('superhero', 'regular', 
 
 # ---------- vorm: buik, borst ----------
 P = np.array([list(v.co) for v in lijf.data.vertices]); N = np.array([list(v.normal) for v in lijf.data.vertices])
-if C.get('buik', 0) and 'buik' not in ZONDER:
+G = lambda x, m, s: np.exp(-((x - m) / s) ** 2)
+X0, Y0, Z0 = P[:, 0].copy(), P[:, 1].copy(), P[:, 2].copy(); ax0 = np.abs(X0)
+if os.environ.get('MAAT'):
+    for z_ in np.arange(0.5, 1.8, 0.05):
+        s_ = P[(abs(P[:, 2] - z_) < 0.012) & (abs(P[:, 0]) < 0.24)]
+        if len(s_): print('MAAT %.2f' % z_, 'x±%.3f' % abs(s_[:, 0]).max(), 'y %.3f..%.3f' % (s_[:, 1].min(), s_[:, 1].max()))
+if C.get('gewicht') and C.get('lijf') != 'vrouw':
+    # Bob 30-11: "karakters met een dikke buik zijn nu atleten met een bult". Het lijf naar lengte en gewicht (BMI): een zachte,
+    # ronde romp in plaats van een V; de buik naar voren en opzij, een dikke taille, ronde rug, zachte borst, dikkere nek,
+    # armen en dijen; daarna de spierlijnen gladgestreken. f = 0 bij een BMI van 21, 1 bij 33.
+    # Bob 30-11: "een dikke buik is geen bult met inhammen, dat is gewoon een half rond lichaam. Zoek voorbeelden op." De vorm komt
+    # daarom uit MakeHuman (CC0; de lichaamsvormen zijn gemeten aan echte mensen): het verschil tussen een gemiddeld en een zwaar
+    # mannenlichaam (macro 'weight', half jong half oud, gemiddeld/weinig spieren), voorbereid door tools/ubc/mh.py. Dat verschil
+    # wordt per punt van de romp en de benen overgezet (de dichtstbijzijnde punten van het MakeHuman-lijf, gewogen).
+    MH = np.load(MH_NPZ)
+    mavg, mzw = MH['avg'], MH['heavy']; grond, top = float(MH['ground'][1]), float(mavg[:, 1].max()); sc = (Z0.max() - Z0.min()) / (top - grond)
+    def naarUbc(q): return np.stack([q[:, 0] * sc, -q[:, 2] * sc, (q[:, 1] - grond) * sc], 1)
+    A_, Zw = naarUbc(mavg), naarUbc(mzw) - naarUbc(mavg)
+    # de armen van MakeHuman (A-houding) niet gebruiken: alles dicht bij de lijn schouder-elleboog-hand
+    def seg(p_, a_, b_):
+        ab = b_ - a_; t = np.clip(((p_ - a_) @ ab) / (ab @ ab), 0, 1); return np.linalg.norm(p_ - (a_ + t[:, None] * ab), axis=1)
+    J = {k: naarUbc(MH[k][None])[0] for k in ('l_shoulder', 'l_elbow', 'l_hand', 'r_shoulder', 'r_elbow', 'r_hand')}
+    darm = np.minimum.reduce([seg(A_, J[f'{k}_shoulder'] * [1.25, 1, 1], J[f'{k}_elbow']) for k in 'lr'] + [seg(A_, J[f'{k}_elbow'], J[f'{k}_hand'] + (J[f'{k}_hand'] - J[f'{k}_elbow']) * 0.6) for k in 'lr'])
+    ok = darm > 0.075; A_, Zw = A_[ok], Zw[ok]
+    # op elkaar leggen: hoogte via kruis en schouder, diepte via het midden van de taille
+    def kruis(q): s_ = q[(np.abs(q[:, 0]) < 0.025) & (q[:, 2] > 0.5) & (q[:, 2] < 1.0)]; return s_[:, 2].min()
+    k_u, k_m = kruis(np.stack([X0, Y0, Z0], 1)), kruis(A_); sh_u, sh_m = 1.40, float(np.mean([J['l_shoulder'][2], J['r_shoulder'][2]]))
+    zmap = lambda z: np.where(z < k_m, z * k_u / k_m, k_u + (z - k_m) * (sh_u - k_u) / (sh_m - k_m)); A_[:, 2] = zmap(A_[:, 2])
+    tu = (np.abs(Z0 - 1.05) < 0.03) & (ax0 < 0.1); tm = (np.abs(A_[:, 2] - 1.05) < 0.03) & (np.abs(A_[:, 0]) < 0.1)
+    A_[:, 1] += (Y0[tu].min() + Y0[tu].max()) / 2 - (A_[tm, 1].min() + A_[tm, 1].max()) / 2
+    print('MH kruis', round(k_u, 3), round(k_m, 3), 'schouder', round(sh_m, 3))
+    bmi = C['gewicht'] / C.get('lengte', 1.8) ** 2; f = float(np.clip((bmi - 20) / 7, 0, 1.9)); print('BMI', round(bmi, 1), 'f', round(f, 2))
+    wat = np.clip((0.27 - ax0) / 0.06, 0, 1) * ~((ax0 > 0.17) & (Z0 > 1.33)) * np.clip((1.64 - Z0) / 0.08, 0, 1) * np.where(Z0 < 0.78, 0.6, 1)   # romp, nek en benen, niet de armen en het hoofd
+    sel = np.where(wat > 0)[0]; Q0 = np.stack([X0, Y0, Z0], 1)
+    for i0 in range(0, len(sel), 400):
+        j = sel[i0:i0 + 400]; d2 = ((Q0[j, None, :] - A_[None, :, :]) ** 2).sum(2); nb = np.argpartition(d2, 6, axis=1)[:, :6]
+        dn = np.take_along_axis(d2, nb, 1); w_ = 1 / (np.sqrt(dn) + 0.004); w_ /= w_.sum(1, keepdims=True)
+        P[j] = Q0[j] + (w_[:, :, None] * Zw[nb]).sum(1) * f * wat[j, None]
+    romp = wat * (Z0 > 0.74)
+    # armen en dijen: dikker, maar als zachte buizen in plaats van spierbundels. Per plakje langs de as: het midden en de
+    # gemiddelde straal; elke punt gaat grotendeels naar die gemiddelde straal (weg met biceps en schouderbol) en dan dikker.
+    def buis(sel, as_, d1, d2, w_, rond=0.75):
+        idx = np.where(sel)[0]
+        if not len(idx): return
+        t = P[idx, as_]; bak = np.round(t / 0.02).astype(int)
+        for b_ in np.unique(bak):
+            m_ = bak == b_; j = idx[m_]; c1, c2 = P[j, d1].mean(), P[j, d2].mean(); v1, v2 = P[j, d1] - c1, P[j, d2] - c2; r = np.hypot(v1, v2) + 1e-6; rg = r.mean()
+            nr = (r + (rg - r) * rond) * w_(t[m_].mean()); P[j, d1] = c1 + v1 / r * nr; P[j, d2] = c2 + v2 / r * nr
+    for k in (1, -1):
+        buis((X0 * k > 0.2) & (X0 * k < 0.6) & (Z0 > 1.28) & (Z0 < 1.62), 0, 1, 2, lambda x: 1 + min(f, 1.3) * (0.16 * np.clip((0.48 - abs(x)) / 0.2, 0, 1) + 0.18), 0.85)   # arm langs x
+    arm = (ax0 > 0.2) & (Z0 > 1.3) & (Z0 < 1.6) & (ax0 < 0.62); been = (Z0 < 0.78) & (Z0 > 0.3) & (ax0 < 0.25)
+    # de spierlijnen gladstrijken: buren gemiddeld (punten op naden samen, anders scheurt het), alleen romp, armen, dijen
+    _, groep = np.unique(np.round(np.array([list(v.co) for v in lijf.data.vertices]), 5), axis=0, return_inverse=True); groep = groep.ravel()
+    ng = groep.max() + 1; ed = np.array([e.vertices[:] for e in lijf.data.edges]); ga, gb = groep[ed[:, 0]], groep[ed[:, 1]]
+    glad = np.clip(romp + arm + been, 0, 1) * (Z0 < 1.6)
+    gw = np.zeros(ng); np.maximum.at(gw, groep, glad)
+    Q = np.zeros((ng, 3)); cnt = np.zeros(ng); np.add.at(Q, groep, P); np.add.at(cnt, groep, 1); Q /= cnt[:, None]
+    n_ = np.zeros(ng); np.add.at(n_, ga, 1); np.add.at(n_, gb, 1)
+    for k_ in range(12):   # Taubin: om en om gladstrijken en terugduwen, dan krimpt het lijf niet
+        som = np.zeros((ng, 3)); np.add.at(som, ga, Q[gb]); np.add.at(som, gb, Q[ga])
+        gem = som / np.maximum(n_, 1)[:, None]; Q = Q + (gem - Q) * ((0.5 if k_ % 2 == 0 else -0.53) * gw)[:, None]
+    # de borstspieren en de schouderbollen echt weg: daar gewoon gladstrijken (dat mag wat krimpen)
+    spier = np.clip(G(Z0, 1.32, 0.11) * (Y0 < 0.03) * (ax0 < 0.2) + G(Z0, 1.43, 0.08) * G(ax0, 0.22, 0.07), 0, 1)
+    sw = np.zeros(ng); np.maximum.at(sw, groep, spier)
+    for _ in range(6):
+        som = np.zeros((ng, 3)); np.add.at(som, ga, Q[gb]); np.add.at(som, gb, Q[ga]); gem = som / np.maximum(n_, 1)[:, None]; Q = Q + (gem - Q) * (0.6 * sw)[:, None]
+    P = Q[groep]
+elif C.get('buik', 0) and 'buik' not in ZONDER:
     # een ronde buik naar voren (alleen op de plek van de punten, niet op de normalen: die verschillen op de naden en dan scheurt het)
     voor = np.clip(-(P[:, 1] - 0.04) / 0.14, 0, 1)
     dz = P[:, 2] - 1.0; sz = np.where(dz > 0, 0.2, 0.13)                     # boven loopt hij lang uit, onder zakt hij wat af
     w = np.exp(-(dz / sz) ** 2 - (P[:, 0] / 0.17) ** 2) * voor * (np.abs(P[:, 0]) < 0.3) * (P[:, 2] > 0.78)
     zij = np.exp(-(dz / 0.16) ** 2) * (np.abs(P[:, 0]) < 0.3) * (P[:, 2] > 0.78) * (P[:, 2] < 1.3)   # en wat breder in de zij
     P[:, 1] -= w * C['buik'] * 0.55; P[:, 0] *= 1 + zij * C['buik'] * 0.45
-if C.get('borst', 1) != 1:   # breedte van romp en schouders (Dave slank, Wim breed)
+if C.get('borst', 1) != 1 and not C.get('gewicht'):   # breedte van romp en schouders (Dave slank, Wim breed)
     romp = (P[:, 2] > 0.9) & (P[:, 2] < 1.55) & (np.abs(P[:, 0]) < 0.24); f = 1 + (C['borst'] - 1) * np.clip((P[:, 2] - 0.9) / 0.3, 0, 1)
     P[romp, 0] *= f[romp]; P[romp, 1] *= (1 + (f[romp] - 1) * 0.6)
 # minder gespierd (Bob 29-11): de borstspieren platter en de schouders smaller, voor iedereen
 borst = (P[:, 2] > 1.2) & (P[:, 2] < 1.5) & (np.abs(P[:, 0]) < 0.2) & (P[:, 1] < -0.02)
 w = np.exp(-((P[:, 2] - 1.36) / 0.09) ** 2) * borst; P[:, 1] = P[:, 1] + (-0.02 - P[:, 1]) * 0.3 * w
-schouder = (np.abs(P[:, 0]) > 0.15) & (np.abs(P[:, 0]) < 0.3) & (P[:, 2] > 1.3) & (P[:, 2] < 1.52)
-w = np.exp(-((P[:, 2] - 1.43) / 0.07) ** 2) * schouder; P[:, 0] = np.sign(P[:, 0]) * (np.abs(P[:, 0]) - (np.abs(P[:, 0]) - 0.15) * 0.22 * w)
+schouder = (np.abs(P[:, 0]) > 0.15) & (np.abs(P[:, 0]) < 0.34) & (P[:, 2] > 1.28) & (P[:, 2] < 1.56)
+w = np.exp(-((P[:, 2] - 1.43) / 0.07) ** 2) * schouder; P[:, 0] = np.sign(P[:, 0]) * (np.abs(P[:, 0]) - (np.abs(P[:, 0]) - 0.15) * (0.32 if C.get("gewicht") else 0.22) * w)
 for v, p in zip(lijf.data.vertices, P): v.co = Vector(p)
 lijf.data.update()
 # het haar op een vrouwenhoofd (het haar uit de kit is gemaakt voor het mannenhoofd): op de maat van haar schedel zetten
@@ -183,15 +250,15 @@ X, Y, Z = V_[:, 0], V_[:, 1], V_[:, 2]; ax = np.abs(X)
 romp = (ax < 0.24) & (Z > 0.5); arm = (ax >= 0.2) & (Z > 1.2) & ~((ax < 0.24) & (Z < 1.35))
 # de romp: van de as af (iets voor het midden), meer naar de zoom toe
 my = 0.02; dx, dy = X, Y - my; r = np.hypot(dx, dy) + 1e-6
-los = np.where(stof == 1, 0.014 + 0.022 * np.clip((1.12 - Z) / 0.2, 0, 1), 0) * romp
+los = np.where(stof == 1, 0.005 + 0.007 * np.clip((1.12 - Z) / 0.2, 0, 1), 0) * romp   # Bob 30-11: geen pofkleren meer, het shirt volgt het lijf
 kz = np.array([kraag(x_, y_) for x_, y_ in zip(X, Y)]); los *= np.clip((kz - Z) / 0.07, 0, 1)   # bij de kraag sluit het shirt aan (geen gaatjes)
 # de broek: elke pijp om zijn eigen as, wijder naar de pijp toe; boven bij de band iets ruimer
 been = (stof == 2) & (Z < ZOOM); bx = np.where(X > 0, 0.1, -0.1); br = np.hypot(X - bx, Y - 0.01) + 1e-6
-wijd = np.where(been & (Z < 0.86), 0.018 + 0.03 * np.clip((0.86 - Z) / 0.26, 0, 1), np.where(been, 0.016, 0))
+wijd = np.where(been & (Z < 0.86), 0.006 + 0.01 * np.clip((0.86 - Z) / 0.26, 0, 1), np.where(been, 0.005, 0))
 # de mouwen (shirt op de arm) en de blote armen (om de as van de arm: langs x, op schouderhoogte)
 ay, az = 0.06, 1.44; ar = np.hypot(Y - ay, Z - az) + 1e-6
 mouw = (stof == 1) & arm; bloot = (stof == 0) & arm & (ax < 0.66)
-armR = np.where(mouw, 0.016 + 0.014 * np.clip((ax - 0.22) / 0.1, 0, 1), 0) - np.where(bloot, ar * 0.1, 0)
+armR = np.where(mouw, 0.005 + 0.004 * np.clip((ax - 0.22) / 0.1, 0, 1), 0) - np.where(bloot, ar * (0 if C.get('gewicht') else 0.1), 0)
 P2 = V_.copy()
 P2[:, 0] += np.where(romp, dx / r * los, 0) + np.where(been, (X - bx) / br * wijd, 0)
 P2[:, 1] += np.where(romp, dy / r * los, 0) + np.where(been, (Y - 0.01) / br * wijd, 0) + np.where(arm, (Y - ay) / ar * armR, 0)
