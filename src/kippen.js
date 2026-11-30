@@ -156,6 +156,10 @@ export class Kippen {
     if (!vr.aan && (vr.t -= dt) <= 0) { const p = this.plek(); this.verras(p.x, p.z); }
     if (vr.aan && (vr.duur -= dt) <= 0) { vr.aan = false; vr.g.visible = false; vr.t = tussen(70, 140); }
     this.stapVeren(dt);
+    // kippen lokken (Bob 30-11): sta je een paar seconden stil, dan komen de kippen in de buurt nieuwsgierig kijken; ze scharrelen
+    // en pikken om je voeten (dan kun je ze een schop verkopen). Loop je weer, dan zijn ze het kwijt.
+    this.stil = speler && speler.v < 0.2 ? (this.stil ?? 0) + dt : 0;
+    const lokt = this.stil > 2.5, rondJe = () => { const a = Math.random() * 6.283, r = tussen(0.6, 1.4); return { x: speler.x + Math.cos(a) * r, z: speler.z + Math.sin(a) * r }; };
     for (const k of this.lijst) {
       if (k.nat) { this.stapNat(k, dt); continue; }   // in het water (S8, lokaal 1-12)
       // de lucht in getrapt: een boog, fladderend en tollend; bij de landing rent hij weg
@@ -166,14 +170,18 @@ export class Kippen {
         if (nat && q.y <= grond && f.v.y < 0) { this.inWater(k); continue; }
         if (q.y <= grond && f.v.y < 0) { q.y = grond; k.g.rotation.x = 0; k.vlucht = null; k.doel = this.mag(q.x, q.z) ? { x: q.x + f.v.x * 0.6, z: q.z + f.v.z * 0.6 } : this.plek(); if (!this.mag(q.x, q.z)) { const p2 = this.plek(); q.set(p2.x, this.grond(p2.x, p2.z), p2.z); } k.ren = 1; k.wacht = 0; this.geluid?.("kakel"); }
         continue; }
-      const p = k.g.position; let dx = k.doel.x - p.x, dz = k.doel.z - p.z, l = Math.hypot(dx, dz);
+      const p = k.g.position;
+      if (!lokt) k.lok = false;
+      else if (!k.lok && !k.ren && Math.hypot(p.x - speler.x, p.z - speler.z) < 14 && Math.random() < dt / 2.5) { const d = rondJe(); if (this.mag(d.x, d.z)) { k.lok = true; k.doel = d; k.wacht = 0; } }
+      let dx = k.doel.x - p.x, dz = k.doel.z - p.z, l = Math.hypot(dx, dz);
       // wegrennen voor de speler als die snel dichtbij komt
-      if (speler) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3.2 : 1.1) && sl > 0.01) { k.doel = { x: p.x + (sx / sl) * 3, z: p.z + (sz / sl) * 3 }; k.ren = 1; k.fladder = speler.v > 2.5 ? 0.6 : 0; k.wacht = 0; dx = k.doel.x - p.x; dz = k.doel.z - p.z; l = Math.hypot(dx, dz); if (k.fladder && Math.random() < 0.3) this.geluid?.("kakel"); } }
+      if (speler && speler.v > 0.2) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3.2 : 1.1) && sl > 0.01) { k.doel = { x: p.x + (sx / sl) * 3, z: p.z + (sz / sl) * 3 }; k.ren = 1; k.fladder = speler.v > 2.5 ? 0.6 : 0; k.wacht = 0; dx = k.doel.x - p.x; dz = k.doel.z - p.z; l = Math.hypot(dx, dz); if (k.fladder && Math.random() < 0.3) this.geluid?.("kakel"); } }
       const bijVerrassing = vr.aan && Math.hypot(p.x - vr.g.position.x, p.z - vr.g.position.z) < 0.9;
       if (l < 0.15 || k.wacht > 0) {
         // staan en pikken
         k.v = 0; if (k.wacht > 0) k.wacht -= dt; else { k.wacht = bijVerrassing ? tussen(0.5, 1.5) : tussen(1, 5); k.pik = Math.random() < 0.8 ? 1 : 0; }
-        if (k.wacht <= 0) { k.ren = 0; const vp = this.voer?.length && Math.random() < 0.22 ? this.voer[(Math.random() * this.voer.length) | 0] : null; k.doel = vp ? { x: vp.x + tussen(-0.35, 0.35), z: vp.z + tussen(-0.35, 0.35) } : vr.aan && Math.random() < 0.6 ? { x: vr.g.position.x + tussen(-0.6, 0.6), z: vr.g.position.z + tussen(-0.6, 0.6) } : Math.random() < 0.7 ? { x: p.x + tussen(-2.5, 2.5), z: p.z + tussen(-2.5, 2.5) } : this.plek(); }
+        if (k.wacht <= 0 && k.lok) { const d = rondJe(); k.doel = this.mag(d.x, d.z) ? d : k.doel; }   // nieuwsgierig: blijft om je heen scharrelen
+        else if (k.wacht <= 0) { k.ren = 0; const vp = this.voer?.length && Math.random() < 0.22 ? this.voer[(Math.random() * this.voer.length) | 0] : null; k.doel = vp ? { x: vp.x + tussen(-0.35, 0.35), z: vp.z + tussen(-0.35, 0.35) } : vr.aan && Math.random() < 0.6 ? { x: vr.g.position.x + tussen(-0.6, 0.6), z: vr.g.position.z + tussen(-0.6, 0.6) } : Math.random() < 0.7 ? { x: p.x + tussen(-2.5, 2.5), z: p.z + tussen(-2.5, 2.5) } : this.plek(); }
       } else {
         const snel = (k.ren ? 2.6 : 0.55) * (k.tempo ?? 1), nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt;
         if (this.mag(nx, nz)) { p.x = nx; p.z = nz; k.v = snel; } else { k.doel = this.plek(); k.v = 0; }
