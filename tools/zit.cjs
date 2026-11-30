@@ -14,13 +14,13 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   console.log(await p.evaluate(() => { const s = window.__spel, D = s.W.domein, sm = D.steigers.find((x) => x.naam === "midden"), m = D.wereld(sm.x, 0, sm.z0 + 1);
     const st = s.W.fys.dingen.filter((d) => /stoel/.test(d.soort)).sort((a, b) => a.body.position.distanceTo(m) - b.body.position.distanceTo(m))[0], q = st.body.position;
     const binnen = D.wereld(0, 0, -1).sub(D.wereld(0, 0, 0)).normalize(); s.loop.pos.set(q.x + binnen.x * 0.8, q.y, q.z + binnen.z * 0.8); return "naast " + st.soort; }));
-  await wachtSpel(0.3); console.log("knoppen:", await p.evaluate(() => [document.querySelector("#knopA").textContent, document.querySelector("#knopB").textContent, document.querySelector("#knopB").hidden]));
+  await wachtSpel(0.3); console.log("knoppen:", await p.evaluate(() => [document.querySelector("#knopA").dataset.t, document.querySelector("#knopB").dataset.t, document.querySelector("#knopB").hidden]));
   await p.evaluate(() => { window.__spel.invoer.Btik = true; }); await wachtSpel(1.5);
-  console.log("modus:", await p.evaluate(() => window.__spel.spel.modus), "knop:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  console.log("modus:", await p.evaluate(() => window.__spel.spel.modus), "knop:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.screenshot({ path: "/tmp/lot/zit1.png", timeout: 180000 });
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wachtSpel(1.4); await p.screenshot({ path: "/tmp/lot/zit2.png", timeout: 180000 });
   await wachtSpel(2); await p.evaluate(() => window.__spel.W.zit.testBeet()); await wachtSpel(0.4);
-  console.log("bij beet:", await p.evaluate(() => document.querySelector("#knopA").textContent)); await p.screenshot({ path: "/tmp/lot/zit3.png", timeout: 180000 });
+  console.log("bij beet:", await p.evaluate(() => document.querySelector("#knopA").dataset.t)); await p.screenshot({ path: "/tmp/lot/zit3.png", timeout: 180000 });
   await p.evaluate(() => { window.__spel.invoer.Atik = true; });
   await p.waitForFunction(() => window.__spel.spel.modus === "kant", null, { timeout: 600000, polling: 200 });
   console.log("na aanslaan:", await p.evaluate(() => window.__spel.spel.modus + " " + window.__spel.kant.fase + " " + window.__spel.kant.vis?.soort));

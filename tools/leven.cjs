@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await p.evaluate(async () => { const s = window.__spel, d = s.W.domein; s.kiesSpeler("paul"); document.querySelector("#menu").hidden = true; await s.start("vrij");
     const q = d.wereld(-5.2, 0, d.oeverZ(-6.5) - 4.4); s.loop.pos.set(q.x, s.W.hoogte(q.x, q.z), q.z); const w = s.wim; s.loop.yaw = Math.atan2(w.g.position.x - q.x, w.g.position.z - q.z); s.cam.yaw = s.loop.yaw + Math.PI; });
   await p.waitForTimeout(4000); await p.screenshot({ path: "/tmp/lot/leven1.png" });
-  console.log("knop:", await p.evaluate(() => [document.querySelector("#knopA")?.textContent, document.querySelector("#knopA")?.hidden]));
+  console.log("knop:", await p.evaluate(() => [document.querySelector("#knopA")?.dataset.t, document.querySelector("#knopA")?.hidden]));
   await p.evaluate(() => { const s = window.__spel, w = s.wim, f = new s.THREE.Vector3(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), r = new s.THREE.Vector3(-f.z, 0, f.x);
     s.spel.modus = "kijk"; const h = w.m.plek("DEF-head"); s.camera.position.copy(h).addScaledVector(f, 1.3).addScaledVector(r, 1.0).add(new s.THREE.Vector3(0, 0.1, 0)); s.camera.lookAt(h.x, h.y - 0.3, h.z); s.W.leven.proost(w); });
   const fps = await p.evaluate(() => new Promise((ok) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else ok(n / 2); }; requestAnimationFrame(f); })); console.log("fps", fps);
