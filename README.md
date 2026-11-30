@@ -310,7 +310,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/aas/` | aas en voer: dauwwormen, madendoos en maden, zakken witvisvoer, pellets, halibut |
 | `assets/autos/` | de RAV4 en de Vito |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
-| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje |
+| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
 | `assets/dieren/` | kip, de vijf teckels, de pad |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
@@ -385,6 +385,7 @@ Per asset een map:
 | `tools/portofoon/` | Alecto-portofoons en lader |
 | `tools/schermen/` | de Garmin-schermen van Paul, Bob en Dave (`schermen.py`) en Wims Lowrance Eagle 5 met SplitShot HD-transducer (`lowrance.py`) |
 | `tools/stalenbootje/` | het stalen bootje |
+| `tools/karperboot/` | de karperboot Alu Shark van Lot Experience: `karperboot.py` (Blender), `tex.py` (texturen op kleur), `licht.mjs` (telefoonversie), `bouw.sh` (alles achter elkaar, met KTX2), `render.cjs` (renders naast de foto's), bronnen en maten in `bronnen.md` |
 | `tools/tassen/` | de Trakker-vistassen |
 | `tools/teckel/` | vachtkleuren en varianten van de teckels |
 | `tools/tent/` | Trakker-karpertent (met stofsimulatie) |
@@ -475,7 +476,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (186 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (188 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -505,9 +506,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `populier.glb` **Italiaanse populier**: “Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab. *CC BY 4.0*
 - `wilg.glb` **Treurwilg**: “Willow” — evolveduk, Sketchfab. *CC BY 4.0*
 
-#### `assets/boten/` (5)
+#### `assets/boten/` (7)
 
 - `blackcat.glb` **Black Cat Battle Boat**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
+- `karperboot.glb` **Karperboot Alu Shark van Lot Experience**: zelf gemaakt (`tools/karperboot/karperboot.py`); Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py. *Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor*
+- `karperboot.tel.glb` **Karperboot Alu Shark van Lot Experience**: zelf gemaakt (`tools/karperboot/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG)*
 - `madcat.glb` **MADCAT**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `raptor.glb` **Raptor 180**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
