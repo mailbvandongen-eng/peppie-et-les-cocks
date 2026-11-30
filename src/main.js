@@ -617,7 +617,7 @@ function bellyHengel(b, f, op, bocht, duik = 0) { const m = peppie.m, buik = m.p
 const bodycam = { aan: false, schok: 0 };
 /** Je eigen hoofd weg als je door je eigen ogen kijkt (anders zit het in beeld). */
 function eigenHoofd(weg) { const hoofd = peppie.m.object.getObjectByName("DEF-head"); if (hoofd) hoofd.scale.setScalar(weg ? 0.001 : peppie.m.hoofdMaat ?? 1); for (const a of [peppie.m.pet, peppie.m.bril, peppie.m.hoed, peppie.m.gopro]) if (a) a.visible = !weg; }
-function zetBodycam(aan) { bodycam.aan = aan; eigenHoofd(aan || belly.weergave === "zelf"); hud.scope.hidden = aan; $("#slip").hidden = !aan; }
+function zetBodycam(aan) { bodycam.aan = aan; bodycam.oog = bodycam.kijk = null; eigenHoofd(aan || belly.weergave === "zelf"); hud.scope.hidden = aan; $("#slip").hidden = !aan; }
 function stapBelly(dt) {
   const b = belly, s = stuur(), f = voor(b.yaw), rechts = V(-f.z, 0, f.x); b.klok += dt;
   // varen met de motor: gas geven en sturen, met wat traagheid zoals een bellyboat op een elektromotor
@@ -629,7 +629,7 @@ function stapBelly(dt) {
   const vaart = b.v;
   // de transducerstang heb je altijd vast: vegen over het beeld (of over de livescope) draait hem, ook tijdens het varen
   const kn = invoer.toets; if (strepen()) invoer.sonarSleep = 0; b.sonar -= invoer.sonarSleep * 2.2; invoer.sonarSleep = 0; if (kn.KeyQ || kn.KeyZ) b.sonar += 1.4 * dt; if (kn.KeyC) b.sonar -= 1.4 * dt; b.sonar = klem(b.sonar, -2.6, 2.6);
-  boot.visible = true; boot.position.set(b.pos.x, 0.0 + Math.sin(b.klok * 1.7) * 0.02, b.pos.z); boot.rotation.set(Math.sin(b.klok * 1.3) * 0.025 + (drilB ? drilB.trek * 0.06 : 0), b.yaw, Math.sin(b.klok * 1.1) * 0.025); bb.stang.rotation.y = b.sonar; bb.schroef.rotation.z += dt * (Math.abs(vaart) * 30); bb.motor.rotation.y = -s.x * 0.5;
+  boot.visible = true; boot.position.set(b.pos.x, 0.0 + Math.sin(b.klok * 1.7) * 0.02, b.pos.z); boot.rotation.set(Math.sin(b.klok * 1.3) * 0.025 + (drilB ? drilB.trek * 0.015 : 0), b.yaw, Math.sin(b.klok * 1.1) * 0.025); bb.stang.rotation.y = b.sonar; bb.schroef.rotation.z += dt * (Math.abs(vaart) * 30); bb.motor.rotation.y = -s.x * 0.5;
   boot.updateMatrixWorld(true);
   peppie.m.zet("zitten"); peppie.m.mixer.update(dt); peppie.g.position.copy(boot.localToWorld(bb.zit.clone().add(V(0, 0.02, -0.05)))).add(V(0, -peppie.m.zithoogte(), 0)); peppie.g.rotation.set(-0.2 + (drilB ? -drilB.op * 0.25 : 0), b.yaw, 0, "YXZ"); // achterover in de hoge stoel; bij het pompen nog verder
   const bodem = W.diepte(b.pos.x, b.pos.z);
@@ -695,7 +695,12 @@ function stapBelly(dt) {
   // de camera: tijdens de dril door je eigen ogen (bodycam); anders volgt hij de boot (tenzij je net zelf rondkeek)
   if (bodycam.aan) { const oog = peppie.m.plek("DEF-head").clone().addScaledVector(f, 0.1).add(V(0, 0.1, 0)), sch = bodycam.schok; // een camera op het hoofd (bij de hoofdlamp)
    
-    camera.position.copy(oog).add(V((Math.random() - 0.5) * sch, (Math.random() - 0.5) * sch, (Math.random() - 0.5) * sch)); camera.lookAt(top.clone().lerp(oog, 0.15).add(V(0, -0.25 - (drilB?.fase === "duik" ? 0.3 : 0), 0)));
+    // Bob 30-11: de blik bleef niet op de hengel (het beeld ging op en neer en zakte naar je arm). Nu: het oog glijdt rustig mee
+    // (geen schok), en je kijkt langs de hengel naar de top en net daarvoorbij, nooit ver omlaag. Zo houd je je focus op de hengel.
+    bodycam.oog = bodycam.oog ? bodycam.oog.lerp(oog, Math.min(1, dt * 4)) : oog.clone();
+    const langs = top.clone().sub(bodycam.oog).normalize(), doel = top.clone().addScaledVector(langs, 1.2); doel.y = Math.max(doel.y, bodycam.oog.y - 0.45);
+    bodycam.kijk = bodycam.kijk ? bodycam.kijk.lerp(doel, Math.min(1, dt * 3)) : doel.clone();
+    const tril = drilB?.fase === "duik" ? sch * 0.12 : 0; camera.position.copy(bodycam.oog).add(V((Math.random() - 0.5) * tril, (Math.random() - 0.5) * tril, 0)); camera.lookAt(bodycam.kijk);
     zon.target.position.copy(b.pos); zon.position.copy(b.pos).add(V(40, 70, 25)); return; }
   if (belly.weergave === "zelf") { // door je eigen ogen: de hengel op de stang, het scherm, de bekerhouder en de tassen
     const oog = peppie.m.plek("DEF-head").clone().addScaledVector(f, 0.06).add(V(0, 0.08, 0)), ky = b.yaw + cam.zYaw, kp = cam.zPitch;
