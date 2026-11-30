@@ -42,6 +42,9 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
       if (!inBad(f.doel, 0.4)) f.doel = null; else { const d = f.doel.clone().sub(f.p), l = d.length(); f.p.addScaledVector(d, Math.min(1, (f.snel * dt) / l)); f.g.position.copy(f.p); f.g.lookAt(f.p.clone().add(d)); f.g.rotateY(Math.sin(f.t * 7) * 0.12); } }
   }
   // ---------- de zwemmer ----------
+  /** Waar je na het eruit klimmen staat: vanaf de waterrand naar buiten de eerste plek waar je echt kunt lopen (Bob 1-12: je bleef boven de rand hangen en alles zat vast). */
+  function landPlek(r) { for (let d = 0.45; d < 3; d += 0.1) { const q = r.p.clone().addScaledVector(r.naar, -d); if (inBad(q, -0.2)) continue; if (W.magLoper?.(q.x, q.z, null, 0.3) === false || W.botst?.(q.x, q.z, null)) continue; q.y = W.vloer?.(q.x, q.z) ?? ZB.y; return q; }
+    const q = r.p.clone().addScaledVector(r.naar, -1.2); q.y = W.vloer?.(q.x, q.z) ?? ZB.y; return q; }
   const S = { fase: "uit", t: 0, p: V(), v: V(), yaw: 0, onder: false, slag: 0, snel: 0, naar: V(), emmer: 0 };
   const zet = (f) => { S.fase = f; S.t = 0; };
   function draai(w, naam, as, hoek) { const b = w.m.object.getObjectByName(naam); if (!b) return; b.parent.updateWorldMatrix(true, false); const wq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(), a = as.clone().applyQuaternion(w.g.quaternion).applyQuaternion(wq).normalize(); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(a, hoek)); b.updateWorldMatrix(false, true); }
@@ -78,6 +81,8 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
     inEmmer(v) { S.emmer++; (S.lijst ??= []).push(v); },
     /** Sta je op de tegelrand, vlak bij het water? Geeft { p, naar } of null. */
     bijRand(p) { if (inBad(p, -0.05)) return null; const r = rand(p); return Math.hypot(p.x - r.p.x, p.z - r.p.z) < 1.15 ? r : null; },
+    /** In het water vallen (je liep het bad in): meteen zwemmen. */
+    val(w, p) { S.p.copy(p); S.p.y = WATER - 0.3; S.v.set(0, 0, 0); S.yaw = w.g.rotation.y; S.onder = false; spetter?.(p.clone().setY(WATER), 30, 0.7); geluid.speel("plons-meerval", { gain: 0.5, rate: 1.2 }); zet("zakt"); },
     /** De vissen uit de emmer in het bad. */
     loslaten(p) { const r = rand(p); for (const v of S.lijst ?? []) laatLos(v, r.p.clone().addScaledVector(r.naar, tussen(0.4, 1.2))); S.lijst = []; S.emmer = 0; },
     /** Springen: soort = "bommetje" of "kopsprong"; w = de speler. */
@@ -122,7 +127,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         S.p.y = w.m.plek("DEF-head").y;
         A = S.onder ? "Boven" : "Duiken";
         const r = rand(S.p), aanRand = Math.hypot(S.p.x - r.p.x, S.p.z - r.p.z) < 0.7; if (aanRand && !S.onder) B = "Eruit";
-        if (B && invoer.Btik) { S.klimVan = w.g.position.clone(); S.klimNaar = r.p.clone().addScaledVector(r.naar, -0.5); S.klimNaar.y = ZB.y; S.yaw = Math.atan2(-r.naar.x, -r.naar.z); zet("klimt"); spetter?.(r.p.clone().setY(WATER), 10, 0.4); }
+        if (B && invoer.Btik) { S.klimVan = w.g.position.clone(); S.klimNaar = landPlek(r); S.yaw = Math.atan2(-r.naar.x, -r.naar.z); zet("klimt"); spetter?.(r.p.clone().setY(WATER), 10, 0.4); }
       }
       return { klaar: null, A, B, hoofd: w.m.plek("DEF-head"), onderWater: S.onder };
     },

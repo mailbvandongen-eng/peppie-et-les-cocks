@@ -953,6 +953,7 @@ function volgMaat(w, dt) {
   p.y = W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), w.m.huidig === CLIP_STAAN ? 0.13 : 0.3, w.g.rotation.y); }   // met de randen: zie W.vloerLoper (lokaal 1-12)
 const CLIP_STAAN = "Idle_Loop";
 function stapVrij(dt) {
+  if (W.zwem?.inBad(loop.pos, 0.05)) { W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
   if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
@@ -1044,7 +1045,7 @@ function stapTalk(dt) {
 function beginZwem() { hud.missie.textContent = ""; hud.tel.textContent = ""; $("#vecht").hidden = true; }
 function stapZwem(dt) {
   const r = W.zwem.stap(dt, { w: peppie, stuur: stuur(), invoer, camYaw: cam.yaw });
-  if (r.klaar) { loop.pos.copy(r.klaar).setY(0); peppie.m.zet("staan"); $("#onderwater").hidden = true; start("vrij", { hier: true }); return; }
+  if (r.klaar) { loop.pos.copy(r.klaar).setY(0); peppie.m.zet("staan"); { const ow = $("#onderwater"); if (ow) ow.hidden = true; } start("vrij", { hier: true }); return; }
   knoppen({ A: r.A ?? null, B: r.B ?? null }); loop.pos.copy(peppie.g.position);
   // de camera: achter je aan, iets lager; onder water een blauwe waas
   cam.sleep = Math.max(0, cam.sleep - dt * 0.5); cam.afstand += (4.2 - cam.afstand) * Math.min(1, dt * 2); volg((r.hoofd ?? peppie.g.position).clone().add(V(0, 0.2, 0)));
