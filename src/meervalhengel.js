@@ -11,7 +11,7 @@ export function maakMeervalhengel(scene, { links = false, lengte = 1.8, blank = 
   const straal = (z) => z < 0.02 ? 0.016 : z < 0.32 ? 0.0165 : z < 0.46 ? 0.0115 : z < 0.6 ? 0.015 : 0.0105 - 0.0078 * ((z - 0.6) / (L - 0.6)) ** 0.8;
   const ringZ = []; for (let i = 0; i <= N; i++) { const f = i / N; ringZ.push(f < 0.4 ? (f / 0.4) * HANDVAT : HANDVAT + ((f - 0.4) / 0.6) * (L - HANDVAT)); }
   const pos = new Float32Array((N + 1) * (ZIJ + 1) * 3), kleur = new Float32Array(pos.length), idx = [];
-  const blankKleur = blank === "geel" ? [0.95, 0.78, 0.08] : [0.32, 0.78, 0.18];
+  const blankKleur = blank === "geel" ? [0.95, 0.78, 0.08] : blank === "zwart" ? [0.05, 0.05, 0.06] : blank === "wit" ? [0.9, 0.9, 0.86] : [0.32, 0.78, 0.18];   // zwart: Wims lichte meervalhengel, wit: zijn ultralight
   const kl = (z) => z < 0.32 ? [0.12, 0.12, 0.12] : z < 0.46 ? [0.3, 0.3, 0.32] : z < 0.6 ? [0.12, 0.12, 0.12] : z > L - 0.05 ? [0.95, 0.95, 0.9] : blankKleur; // Black Cat Solid: een massieve glasblank, fel groen (zwaar) of geel (licht)
   for (let i = 0; i <= N; i++) for (let j = 0; j <= ZIJ; j++) kleur.set(kl(ringZ[i]), (i * (ZIJ + 1) + j) * 3);
   for (let i = 0; i < N; i++) for (let j = 0; j < ZIJ; j++) { const a = i * (ZIJ + 1) + j, b = a + ZIJ + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }

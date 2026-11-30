@@ -2295,6 +2295,20 @@
   "voorbeeld": "assets/_voorbeeld/spullen_voerschep.glb.jpg"
  },
  {
+  "bestand": "vis/blackbass.glb",
+  "map": "vis",
+  "naam": "Blackbass (grote baars)",
+  "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
+  "licentie": "CC BY-NC 4.0",
+  "kb": 314,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 16128,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/vis_blackbass.glb.jpg"
+ },
+ {
   "bestand": "vis/brasem.glb",
   "map": "vis",
   "naam": "Brasem",
