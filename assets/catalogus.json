@@ -1621,6 +1621,20 @@
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
  },
  {
+  "bestand": "mensen/schoolslag.glb",
+  "map": "mensen",
+  "naam": "Schoolslag (één slag, echte opname)",
+  "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
+  "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)",
+  "kb": 117,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 0,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/mensen_schoolslag.glb.jpg"
+ },
+ {
   "bestand": "mensen/wim.glb",
   "map": "mensen",
   "naam": "Wim",
