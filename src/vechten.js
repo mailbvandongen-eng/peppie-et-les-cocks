@@ -52,7 +52,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop";
     const n = kippen.trap(loop.pos, f, trap ? 1.4 : 1.0, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
     duw?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1));   // stoelen, emmers en zo krijgen een zet
-    if (n) geluid.speel(trap ? "trap" : "klap", { gain: 0.5 });
+    if (n) geluid.speel("boef", { gain: trap ? 0.9 : 0.6, rate: 0.9 + Math.random() * 0.15 });   // een doffe klap tegen de veren (Bob 30-11)
     for (const w of anderen()) {
       if (!w.g.visible) continue; const d = w.g.position.clone().sub(loop.pos).setY(0), l = d.length();
       if (l > (trap ? 1.45 : 1.15) || l < 1e-3 || d.dot(f) / l < 0.35) continue;
