@@ -123,7 +123,7 @@ export function maakMens(rol = "voetganger") {
       if (!c) return;
       if (direct) { mixer.stopAllAction(); this.actie = null; }
       const a = mixer.clipAction(c);
-      a.reset(); a.timeScale = snelheid;
+      a.reset(); a.setEffectiveWeight(1); a.timeScale = snelheid;   // (Bob 30-11: armen wijd en glijden) altijd met het volle gewicht beginnen: een eerder gezet gewicht van 0 (zeil, src/spullen.js) bleef anders staan, en dan speelde er niets
       if (EENMALIG.has(cn)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
       if (vanaf === "eind") a.time = c.duration - 0.01;
       else if (vanaf !== null) a.time = vanaf;
