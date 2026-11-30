@@ -1002,10 +1002,10 @@
   "naam": "Bob",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 368,
+  "kb": 369,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 17884,
+  "driehoeken": 17920,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_bob.glb.jpg"
@@ -1019,7 +1019,7 @@
   "kb": 454,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 19138,
+  "driehoeken": 19146,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_dave.glb.jpg"
@@ -1033,7 +1033,7 @@
   "kb": 435,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 19561,
+  "driehoeken": 19581,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_jan.glb.jpg"
@@ -1061,7 +1061,7 @@
   "kb": 603,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 30503,
+  "driehoeken": 30543,
   "texturen": 19,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
@@ -1075,7 +1075,7 @@
   "kb": 440,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 19561,
+  "driehoeken": 19581,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_wim.glb.jpg"
