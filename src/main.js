@@ -1045,7 +1045,7 @@ function stapTalk(dt) {
 function beginZwem() { hud.missie.textContent = ""; hud.tel.textContent = ""; $("#vecht").hidden = true; }
 function stapZwem(dt) {
   const r = W.zwem.stap(dt, { w: peppie, stuur: stuur(), invoer, camYaw: cam.yaw });
-  if (r.klaar) { loop.pos.copy(r.klaar).setY(0); peppie.m.zet("staan"); $("#onderwater").hidden = true; start("vrij", { hier: true }); return; }
+  if (r.klaar) { loop.pos.copy(r.klaar).setY(0); peppie.m.zet("staan"); { const ow = $("#onderwater"); if (ow) ow.hidden = true; } start("vrij", { hier: true }); return; }
   knoppen({ A: r.A ?? null, B: r.B ?? null }); loop.pos.copy(peppie.g.position);
   // de camera: achter je aan, iets lager; onder water een blauwe waas
   cam.sleep = Math.max(0, cam.sleep - dt * 0.5); cam.afstand += (4.2 - cam.afstand) * Math.min(1, dt * 2); volg((r.hoofd ?? peppie.g.position).clone().add(V(0, 0.2, 0)));
