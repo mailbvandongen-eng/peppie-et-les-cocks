@@ -27,6 +27,24 @@ function maakPlaatje(renderer, delen, maat) {
   return { geo, mat: new THREE.MeshBasicMaterial({ map: rt.texture, alphaTest: 0.45, side: THREE.DoubleSide, transparent: false }) };
 }
 
+// Bomen uit beeld (Bob 30-11: "die bomen staan behoorlijk in de weg"). Zoals in de meeste spellen met een camera achter de
+// speler: bladeren en takken vlak voor de camera, en alles in een buis tussen de camera en je figuur, worden met een
+// fijn rasterpatroon doorzichtig (dithering, dus geen gedoe met de tekenvolgorde). Je figuur blijft altijd te zien.
+const ZICHT = { uSpeler: { value: new THREE.Vector3(0, -999, 0) } };
+function doorzicht(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSpeler = ZICHT.uSpeler;
+    sh.vertexShader = "varying vec3 vWereldZ;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  { vec4 wz = vec4(transformed, 1.0);\n  #ifdef USE_INSTANCING\n  wz = instanceMatrix * wz;\n  #endif\n  vWereldZ = (modelMatrix * wz).xyz; }");
+    sh.fragmentShader = "uniform vec3 uSpeler;\nvarying vec3 vWereldZ;\n" + sh.fragmentShader.replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+  { vec3 doel = uSpeler + vec3(0.0, 1.0, 0.0), ab = doel - cameraPosition; float L = length(ab); vec3 rr = ab / max(L, 1e-3);
+    float t = dot(vWereldZ - cameraPosition, rr), dl = length(vWereldZ - (cameraPosition + rr * clamp(t, 0.0, L)));
+    float weg = (t > 0.0 && t < L - 0.5 && uSpeler.y > -900.0) ? 1.0 - smoothstep(0.9, 2.0, dl) : 0.0;
+    weg = max(weg, 1.0 - smoothstep(1.4, 3.2, distance(vWereldZ, cameraPosition)));
+    float ruisZ = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    if (weg * 0.92 > ruisZ) discard; }`);
+  };
+  mat.customProgramCacheKey = () => "doorzicht";
+}
 export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {}) {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
   const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), modellen = {};
@@ -47,7 +65,7 @@ export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {
       for (const d of dicht) zet(d.geo); let ver = null; // ook voor de esdoorns een eigen plaatje: hun meegeleverde kruisjes tonen strepen
       const maat = new THREE.Box3(); for (const d of dicht) { d.geo.computeBoundingBox(); maat.union(d.geo.boundingBox); }
       if (!ver) ver = maakPlaatje(renderer, dicht, maat);
-      const n = mijn.length, dm = dicht.map((d) => { const m = new THREE.InstancedMesh(d.geo, d.mat, n); m.castShadow = true; m.receiveShadow = false; m.count = 0; m.frustumCulled = false; scene.add(m); return m; });
+      const n = mijn.length, dm = dicht.map((d) => { doorzicht(d.mat); const m = new THREE.InstancedMesh(d.geo, d.mat, n); m.castShadow = true; m.receiveShadow = false; m.count = 0; m.frustumCulled = false; scene.add(m); return m; });
       const vm = new THREE.InstancedMesh(ver.geo, ver.mat, n); vm.count = 0; vm.frustumCulled = false; vm.castShadow = false; scene.add(vm);
       // de vaste matrix per boom (plek, draai, maat; de populieren iets in de grond, want hun wortels steken uit)
       const mats = mijn.map((bm) => { const zak = soortNaam === "populier" ? 0.025 * bm.h : 0.01 * bm.h; return new THREE.Matrix4().compose(v.set(bm.x, bm.y - zak, bm.z), q.setFromAxisAngle(Y, hash(bm.z, bm.x) * 6.28), s3.setScalar(bm.h * (0.92 + hash(bm.x + 1, bm.z) * 0.16))); });
@@ -60,5 +78,7 @@ export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {
     for (const g of groepen) { let nd = 0, nv = 0; const d2 = g.dichtbij * g.dichtbij;
       for (let i = 0; i < g.bomen.length; i++) { const b = g.bomen[i], dx = b.x - cp.x, dz = b.z - cp.z; if (dx * dx + dz * dz < d2) { for (const m of g.dm) m.setMatrixAt(nd, g.mats[i]); nd++; } else g.vm.setMatrixAt(nv++, g.mats[i]); }
       for (const m of g.dm) { m.count = nd; m.instanceMatrix.needsUpdate = true; } g.vm.count = nv; g.vm.instanceMatrix.needsUpdate = true; } }
-  return { stap, groepen };
+  /** De plek van je figuur (of null): wat ertussen staat wordt doorzichtig. */
+  const zicht = (p) => { if (p) ZICHT.uSpeler.value.copy(p); else ZICHT.uSpeler.value.set(0, -999, 0); };
+  return { stap, groepen, zicht };
 }
