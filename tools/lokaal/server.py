@@ -22,4 +22,6 @@ class S(http.server.ThreadingHTTPServer):
     daemon_threads = True
 
 
-S(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8080), H).serve_forever()
+# Tweede argument "wifi": ook bereikbaar voor andere toestellen in het eigen netwerk (telefoon), op http://<ip van deze pc>:8080
+adres = "0.0.0.0" if len(sys.argv) > 2 and sys.argv[2] == "wifi" else "127.0.0.1"
+S((adres, int(sys.argv[1]) if len(sys.argv) > 1 else 8080), H).serve_forever()

@@ -22,8 +22,8 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
    *  de tegels, anders het gras. (lokaal 1-12; eerst één vaste dekhoogte voor alles met dek = true, en de grashoogte voor de rest: de zak, de fles en de
    *  schep zakten 18,5 cm in het verhoogde deel van de middelste steiger, de voeding van de zwembadrobot in de tegelrand.) dek blijft voor de oude aanroepen. */
   const zet = (o, x, z, r = 0, dek = false) => { const w = dom.wereld(x, 0, z); o.position.set(x, W.vloer(w.x, w.z), z); o.rotation.y = r; schaduw(o); D.add(o); o.updateMatrixWorld(true); return o; };
-  const [maden, pellets, halibut, schep, tent, robotG, kabelG, voedingG, vakantieboot, zeilG] = await Promise.all(["aas/madenbakje-open.glb", "aas/pellets-10kg-open.glb", "aas/halibut-dynamite-open.glb", "spullen/voerschep.glb",
-    "kamperen/trakker-tempest.glb", "zwembad/robot.glb", "zwembad/kabel.glb", "zwembad/voeding.glb", "boten/vakantieboot.glb", "spullen/afdekzeil-uitklap.glb"].map(laad));   // + het uitklapbare afdekzeil (Paul, lokaal 30-11)
+  const [maden, pellets, halibut, schep, tent, robotG, kabelG, voedingG, vakantieboot, zeilG, stalenG] = await Promise.all(["aas/madenbakje-open.glb", "aas/pellets-10kg-open.glb", "aas/halibut-dynamite-open.glb", "spullen/voerschep.glb",
+    "kamperen/trakker-tempest.glb", "zwembad/robot.glb", "zwembad/kabel.glb", "zwembad/voeding.glb", "boten/vakantieboot.glb", "spullen/afdekzeil-uitklap.glb", "boten/stalen-bootje.glb"].map(laad));   // + het uitklapbare afdekzeil (Paul, lokaal 30-11)
 
   // ---------- 1. de madenbak op de linker steiger; de maden kruipen eruit, de kippen komen pikken ----------
   const SL = st("links"), bak = zet(maden.scene, SL.x + 2.8, SL.z0 + 0.9, 0.6, true);
@@ -77,6 +77,15 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   // ---------- 3b. de vakantieboot (AM 780, 7,80 m, op ware grootte) afgemeerd langs de rechter steiger, tegen de banden ----------
   { const b = vakantieboot.scene; b.traverse((o) => { if (o.isMesh && [o.material].flat().some((m) => m?.name === "onzichtbaar")) o.visible = false; });   // loopvlak, botsvorm, watermasker
     b.position.set(SR.x, 0, SR.z0 + 2.15 + 0.3 + 1.26); b.rotation.y = Math.PI / 2; schaduw(b); D.add(b); b.updateMatrixWorld(true); W.vakantieboot = b; }
+  // ---------- 3c. het stalen roeibootje (Bobs foto), omgekeerd op de kant tussen de picknicktafel en het water (Paul, lokaal 1-12) ----------
+  // Ondersteboven zoals je een roeibootje op het gras laat liggen (geen regen erin), de punt schuin naar het water. Hij volgt de helling van het gras.
+  { const b = stalenG.scene; b.traverse((o) => { if (o.isMesh && ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker/.test(o.name))) o.visible = false; });
+    const lx = -8.6, lz = 18.4, g = new THREE.Group(); g.add(b); b.rotation.set(0, 0, Math.PI); b.updateMatrixWorld(true);   // omgekeerd om de lengteas
+    const bb = new THREE.Box3(); b.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); }); b.position.y = -bb.min.y;   // de rand op de grond
+    const w = (x, z) => { const q = dom.wereld(x, 0, z); return W.vloer(q.x, q.z); }, r = 1.25, cr = Math.cos(r), sr = Math.sin(r);
+    const yv = w(lx + sr * 1.6, lz + cr * 1.6), ya = w(lx - sr * 1.6, lz - cr * 1.6), yl = w(lx + cr * 0.45, lz - sr * 0.45), yr = w(lx - cr * 0.45, lz + sr * 0.45);
+    zet(g, lx, lz, r); g.position.y = Math.min(yv, ya, yl, yr) + 0.01; g.rotation.set(Math.atan2(ya - yv, 3.2), r, Math.atan2(yl - yr, 0.9), "YXZ"); g.updateMatrixWorld(true);
+    blok?.(g); W.stalenBootje = g; }
   blok?.(tentO);
   // de drank in de tent (S9, lokaal 1-12): de whiskyfles, het whiskyglaasje en een Kronenbourg (de gewone pils) rechtop op de grond, vóór de stretcher
   // links van het midden, zodat je ze door de opening ziet (de JBL staat rechts). Plek in de assen van de tent (x opzij, z = -diepte vanaf de opening).
