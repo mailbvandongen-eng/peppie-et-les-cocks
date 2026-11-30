@@ -678,12 +678,12 @@
   "naam": "Stroomkabel GLS 10 (Garmin 010-11425-01, rode schroefstekker, zekering 7,5 A), 2,7 m",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto (300 px) en het aansluitschema van Garmin; lengte 2,7 m uit de handleiding (een winkel noemt 1,8 m)",
   "licentie": "Eigen werk",
-  "kb": 53,
+  "kb": 33,
   "nieuw": true,
   "oud": false,
   "driehoeken": 2886,
   "texturen": 1,
-  "maxpx": 1024,
+  "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/elektronica_kabel-stroom.glb.jpg"
  },
  {
