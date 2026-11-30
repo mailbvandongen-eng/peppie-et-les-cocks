@@ -7,6 +7,8 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
 const STANDPUNTEN = [
   ["water-huis", [8, 1.2, 48], [8, 3, 0]],
   ["boven", [2, 70, 14], [2, 0, 13.9]],
+  ["luchtfoto", [4, 95, 22], [4, 0, -8]],
+  ["gazon", [-6, 1.7, 9], [-30, 3, 2]],
   ["linker-steiger-water", [16, 1.0, 30], [16, 1.5, 16]],
   ["middel-steiger-kant", [-1, 2.6, 10], [-1, 0.5, 22]],
   ["rechter-steiger-water", [-21, 1.2, 33], [-21, 1.2, 20]],
@@ -34,7 +36,7 @@ const STANDPUNTEN = [
   for (const [naam, oog, doel] of STANDPUNTEN) { if (kies.length && !kies.includes(naam)) continue;
     await p.evaluate(([oog, doel]) => { const s = window.__spel, d = s.W.domein, V = (a) => { const w = d.wereld(a[0], 0, a[2]); w.y = Math.max(0, s.W.hoogte(w.x, w.z)) + a[1]; return w; };
       const o = V(oog), t = V(doel); s.camera.position.copy(o); s.camera.lookAt(t); s.zon.target.position.copy(t); s.zon.position.copy(t).add(new s.THREE.Vector3(40, 70, 25)); }, [oog, doel]);
-    await p.waitForTimeout(1500); await p.screenshot({ path: `${UIT}/${naam}.png` }); console.log(naam); }
+    await p.waitForTimeout(1500); await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 300000 }); console.log(naam); }
   console.log(await p.evaluate(() => { const d = window.__spel.W.domein; return JSON.stringify({ oever: [16.5, -1.7, -21, 11].map((x) => +d.oeverZ(x).toFixed(1)), zwembad: d.zwembad }); }));
   await b.close();
 })();

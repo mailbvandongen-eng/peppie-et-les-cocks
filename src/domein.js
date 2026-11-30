@@ -335,12 +335,14 @@ export function bouwDomein(W, scene) {
   // ---------- bomen: populieren achter het huis, grote bomen in het oosten en rond de rechter steiger (echte modellen: src/natuur.js) ----------
   const bomen = [];
   { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
-    for (let x = -34; x <= 36; x += 3.0) boom(x + Math.sin(x) * 0.6, -42 + Math.cos(x) * 1.2, 21 + ruis(x, 1) * 5, "populier");   // de populierenrij achter de oprit (luchtfoto)
+    for (let z = -50; z <= -6; z += 2.6) boom(39.5 + Math.sin(z) * 0.4, z, 19 + ruis(z, 1) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
+    // de grote bomen op de luchtfoto: een dicht bos ten westen van het huis tot aan de oever, een groep achter het huis en de oprit, en bomen in het noordoosten
+    for (const [x, z, h] of [[-30, -14, 16], [-36, -22, 17], [-26, -26, 15], [-40, -8, 15], [-33, -32, 16], [-20, -32, 13], [-44, 2, 14], [-40, 24, 13], [-34, 25, 12], [-6, -44, 15], [8, -42, 13], [16, -40, 12], [20, -46, 14], [36, -40, 13], [42, -30, 14], [44, -46, 15], [27, 10, 9], [34, 12, 10], [38, 4, 11]]) boom(x + ruis(z, 4) * 1.5, Math.min(z, oeverZ(x) - 2.5), h + ruis(x, 5) * 2, "esdoorn");
     for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"], [-2.5, -38, 15, "esdoorn"], [3, -35, 12, "esdoorn"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
     for (const [a, b] of [[-38, -25.5], [-16.5, -6.5], [3, 12.5], [21, 34]]) for (let x = a; x < b; x += 1.6 + ruis(x, 3) * 1.4) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, 2.2 + ruis(x, 9) * 2.4, "struik"); }
-    for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-17, 4, 13, "esdoorn"], [-24, 9, 15, "esdoorn"], [-30, 3, 15, "esdoorn"], [-27, 16, 10, "wilg"], [-17, 13, 9, "wilg"], [-35, 12, 14, "esdoorn"], [-22, -8, 13, "esdoorn"], [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
+    for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-36, 6, 15, "esdoorn"], [-33, 14, 13, "esdoorn"], [-41, -2, 15, "esdoorn"], [-35, 19, 10, "wilg"], [-35, 12, 14, "esdoorn"], [-25, -6, 12, "esdoorn"],   /* het gazon ten westen van het huis is open (luchtfoto): het bos begint pas bij ± 30 m */ [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
   // ---------- de wereld laten weten wat waar is ----------
   D.updateMatrixWorld(true);
