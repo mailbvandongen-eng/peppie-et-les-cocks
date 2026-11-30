@@ -11,14 +11,14 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   const wacht = (g) => p.waitForTimeout((g / Math.min(1, fps * 0.05)) * 1000);
   console.log("🍺 zichtbaar:", await p.evaluate(() => !document.querySelector("#talk").offsetParent === false));
   await p.evaluate(() => document.querySelector("#talk").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
-  await wacht(2); console.log("modus:", await p.evaluate(() => window.__spel.spel.modus), "knoppen:", await p.evaluate(() => [document.querySelector("#knopA").textContent, document.querySelector("#knopB").textContent, !document.querySelector("#opstaan").hidden]));
+  await wacht(2); console.log("modus:", await p.evaluate(() => window.__spel.spel.modus), "knoppen:", await p.evaluate(() => [document.querySelector("#knopA").dataset.t, document.querySelector("#knopB").dataset.t, !document.querySelector("#opstaan").hidden]));
   await p.screenshot({ path: "/tmp/lot/talk1.png", timeout: 180000 });
   // de iPad van dichtbij
   await p.evaluate(() => { const s = window.__spel, i = s.W.talk.ipad, q = i.getWorldPosition(new s.THREE.Vector3()), n = new s.THREE.Vector3(0, 0, 1).applyQuaternion(i.getWorldQuaternion(new s.THREE.Quaternion())); s.spel.modus = "kijk"; s.camera.position.copy(q).addScaledVector(n, 0.5).add(new s.THREE.Vector3(0, 0.05, 0)); s.camera.lookAt(q); });
   await p.waitForTimeout(2000); await p.screenshot({ path: "/tmp/lot/talk2.png", timeout: 180000 }); await p.evaluate(() => { window.__spel.spel.modus = "talk"; });
   // een beet: aanslaan
   await p.evaluate(() => window.__spel.W.talk.testBeet()); await wacht(0.3);
-  console.log("bij beet:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  console.log("bij beet:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wacht(1.5);
   console.log("na aanslaan:", await p.evaluate(() => window.__spel.spel.modus + " " + window.__spel.kant.fase));
   await p.screenshot({ path: "/tmp/lot/talk3.png", timeout: 180000 });

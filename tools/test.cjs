@@ -57,4 +57,6 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
   await beeld("11-rat-na");
   console.log(fout.join("\n") || "geen fouten");
   await b.close();
+  // de budgettest erachteraan (tools/budget.cjs, plan-snelheid stap 1): BUDGET=1 node tools/test.cjs. Zakt hij, dan eindigt de test met 1.
+  if (process.env.BUDGET) { console.log("\nbudget:"); process.exitCode = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "budget.cjs")], { stdio: "inherit" }).status ?? 2; }
 })();

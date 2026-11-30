@@ -1,15 +1,22 @@
 // De grond met echte texturen (Poly Haven, CC0): gras (als detail over de kleur van het gazon), modder en stenen aan de oever,
 // en de kiezelbodem van de rivier, die je door het heldere water ziet. Attribuut "nat": 0 = land, 1 = waterlijn, 2 = rivierbodem.
 import * as THREE from "three";
-const L = new THREE.TextureLoader(), T = {};
-const tex = (n, kleur = true) => (T[n] ??= (() => { const t = L.load(`assets/${n}.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = kleur ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; })());
+const T = {};
+// (lokaal 1-12, plan-snelheid stap 7) KTX2: de texturen blijven gecomprimeerd op de videokaart (± 8× minder geheugen op de telefoon) en zijn
+// kleiner om te downloaden (assets/<naam>.ktx2, gemaakt van de .jpg met tools/ktx2/omzetten.mjs). tex() geeft de uniform { value }; tot de
+// textuur binnen is, staat er een grijze pixel in.
+const leeg = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); leeg.needsUpdate = true;
+const tex = (n, kleur = true) => (T[n] ??= (() => { const u = { value: leeg };
+  import("../lib/three-addons.js").then(({ ktx2Loader }) => ktx2Loader().loadAsync(`assets/${n}.ktx2?v=${window.VERSIE ?? ""}`)).then((t) => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = kleur ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; u.value = t; });
+  return u; })());
 /** nat-waarde uit de afstand tot de oever (positief = in het water). */
 export const natUit = (s) => (s > 0 ? 1 + Math.min(1, s / 1.5) : Math.max(0, 1 + s / 0.8));
 /** Het materiaal; knip = { O, t, u, rects: [[x0, z0, x1, z1]] } in domein-assen: daar wordt niets getekend. */
 export function grondMat(knip = null) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }); m.customProgramCacheKey = () => (knip ? "grond-knip" : "grond");
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tGras: { value: tex("gras", false) }, tBodem: { value: tex("bodem") }, tOever: { value: tex("oever") } });
+    Object.assign(sh.uniforms, { tGras: tex("gras", false), tBodem: tex("bodem"), tOever: tex("oever") });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float nat; varying float vNat; varying vec3 vWg;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvNat = nat; vWg = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     let kop = "#include <common>\nuniform sampler2D tGras, tBodem, tOever; varying float vNat; varying vec3 vWg;", knipCode = "";
     if (knip) { Object.assign(sh.uniforms, { uO: { value: new THREE.Vector2(knip.O.x, knip.O.z) }, uT: { value: new THREE.Vector2(knip.t.x, knip.t.z) }, uU: { value: new THREE.Vector2(knip.u.x, knip.u.z) }, uKnip: { value: knip.rects.map((r) => new THREE.Vector4(...r)) } });

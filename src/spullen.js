@@ -22,8 +22,8 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
    *  de tegels, anders het gras. (lokaal 1-12; eerst één vaste dekhoogte voor alles met dek = true, en de grashoogte voor de rest: de zak, de fles en de
    *  schep zakten 18,5 cm in het verhoogde deel van de middelste steiger, de voeding van de zwembadrobot in de tegelrand.) dek blijft voor de oude aanroepen. */
   const zet = (o, x, z, r = 0, dek = false) => { const w = dom.wereld(x, 0, z); o.position.set(x, W.vloer(w.x, w.z), z); o.rotation.y = r; schaduw(o); D.add(o); o.updateMatrixWorld(true); return o; };
-  const [maden, pellets, halibut, schep, tent, robotG, kabelG, voedingG, vakantieboot, zeilG, stalenG] = await Promise.all(["aas/madenbakje-open.glb", "aas/pellets-10kg-open.glb", "aas/halibut-dynamite-open.glb", "spullen/voerschep.glb",
-    "kamperen/trakker-tempest.glb", "zwembad/robot.glb", "zwembad/kabel.glb", "zwembad/voeding.glb", "boten/vakantieboot.glb", "spullen/afdekzeil-uitklap.glb", "boten/stalen-bootje.glb"].map(laad));   // + het uitklapbare afdekzeil (Paul, lokaal 30-11)
+  const [maden, pellets, halibut, schep, tent, robotG, kabelG, voedingG, vakantieboot, zeilG, stalenG, koelG] = await Promise.all(["aas/madenbakje-open.glb", "aas/pellets-10kg-open.glb", "aas/halibut-dynamite-open.glb", "spullen/voerschep.glb",
+    "kamperen/trakker-tempest.glb", "zwembad/robot.glb", "zwembad/kabel.glb", "zwembad/voeding.glb", "boten/vakantieboot.glb", "spullen/afdekzeil-uitklap.glb", "boten/stalen-bootje.glb", "spullen/koelvries.glb"].map(laad));   // + het uitklapbare afdekzeil (Paul, lokaal 30-11)
 
   // ---------- 1. de madenbak op de linker steiger; de maden kruipen eruit, de kippen komen pikken ----------
   const SL = st("links"), bak = zet(maden.scene, SL.x + 2.8, SL.z0 + 0.9, 0.6, true);
@@ -110,7 +110,12 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   const robot = robotG.scene; schaduw(robot); D.add(robot);
   const rm = new THREE.AnimationMixer(robot), rc = robotG.animations.find((a) => a.name === "rijden"); if (rc) { const a = rm.clipAction(rc); a.play(); } mixers.push(rm);
   const SNEL = 0.229, kop = robot.getObjectByName("kabel-aansluiting");
-  const voeding = voedingG.scene; zet(voeding, ZB.x - ZB.b / 2 - 0.45, ZB.z + ZB.d / 2 + 0.55, -0.5); blok?.(voeding);
+  // De koel-vriescombinatie rechts tegen de muur van het lage bakstenen gebouw aan de zwembadkant (gezien vanaf het zwembad), en de voeding van de
+  // zwembadrobot ernaast. Straks komt hier om de hoek een deur naar een opbergruimte voor het aas en de accu's. (Paul, lokaal 1-12)
+  // Muur: de voorgevel van het gebouw (domein.js, gebouw x 4,1–15,2, z −6,0–0); het raam rechts zit op x 13,15–14,05.
+  const KX = 14.62, VX = 13.75;
+  { const k = koelG.scene; k.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(k), diep = bb.max.z - bb.min.z; zet(k, KX, 0.03 + diep / 2 - (bb.max.z + bb.min.z) / 2, 0); blok?.(k); W.koelkast = k; }
+  const voeding = voedingG.scene; zet(voeding, VX, 0.35, 0); blok?.(voeding);
   const kabelUit = voeding.getObjectByName("kabel-uit");
   const kabel = kabelG.scene; scene.add(kabel); let kabelBotten = [];
   kabel.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; if (o.isBone && /^kabel_\d+$/.test(o.name)) kabelBotten[+o.name.split("_")[1]] = o; });
@@ -134,8 +139,10 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     // de kabel: van de robot recht omhoog naar het water, drijvend naar de rand bij de voeding, over de rand naar de voeding
     robot.updateMatrixWorld(true); voeding.updateMatrixWorld(true);
     const a = kop.getWorldPosition(V()), e = kabelUit.getWorldPosition(V()), wy = dom.wereld(0, waterY, 0).y;
-    const rand = dom.wereld(ZB.x - ZB.b / 2 + 0.05, ZB.y + 0.02, ZB.z + ZB.d / 2 - 0.3), opp = V(a.x, wy, a.z), voorRand = rand.clone().setY(wy);
-    const curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(opp, 0.6), opp, opp.clone().lerp(voorRand, 0.5).setY(wy), voorRand, rand, e]);
+    // over de rand aan de kant van het gebouw, recht tegenover de voeding, en dan over de tegels en het gras naar de voeding (lokaal 1-12)
+    const rand = dom.wereld(VX, ZB.y + 0.02, ZB.z - ZB.d / 2 + 0.3), opp = V(a.x, wy, a.z), voorRand = rand.clone().setY(wy);
+    const grond = (lz) => { const q = dom.wereld(VX, 0, lz); q.y = W.vloer(q.x, q.z) + 0.012; return q; };
+    const curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(opp, 0.6), opp, opp.clone().lerp(voorRand, 0.5).setY(wy), voorRand, rand, grond(ZB.z - ZB.d / 2 - 0.25), grond(2.4), grond(1.0), e]);
     kabelBotten.forEach((b, i) => { const u = i / (kabelBotten.length - 1), p = curve.getPointAt(u), t = curve.getTangentAt(u);
       b.parent.updateMatrixWorld(true); b.parent.worldToLocal(p); b.position.copy(p);
       t.applyQuaternion(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert()); b.quaternion.setFromUnitVectors(V(0, 0, 1), t.normalize()).multiply(kabelRust[i]); });

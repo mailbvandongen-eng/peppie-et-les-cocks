@@ -12,13 +12,22 @@
 #     de rechte U-uitsparing in de rug tot 34–36 cm onder de bovenrand; de onderkant van de zitting bij de voorpoten ± 21 cm.
 #   stoel links vooraan (van voren): rand van arm en rug ± 5,5 cm dik en vlak, bijna rechthoekige kuip, dikke rol aan de voorrand
 #     van de zitting (± 37 cm hoog), de armen lopen schuin af van de rugtop naar de voorrand.
+#   Bobs foto (origin/main tools/basis/foto/stalen-bootje-steiger.jpg, van voren-opzij): de zitting loopt tussen de armen door naar voren
+#     en rolt daar rond over de voorkant naar beneden; er staat vóór op de zitting geen rand.
 #   stoel op het gazon (van opzij): rechte schuine bovenlijn van rug (70 cm) naar voorkant (± 39 cm), trapeziumvormige uitsparing
 #     tussen een brede achterpoot (± 18 cm) en een smallere voorpoot (± 13 cm); verhouding lang : hoog = 1,19.
-# Kleur: sRGB #5E8987, gemeten in de eigen foto (mediaan van vijf vlakken, lineair, per kanaal gedeeld door het witte paaltje van
-#   de rol in hetzelfde licht (wit = 0,85) en per vlak gecorrigeerd voor hoeveel hemel het ziet); bereik #476F6A – #78A1A5.
+# Kleur (1-12, opnieuw gemeten): KLEUR hieronder. Pauls foto, gedeeld door het witte paaltje van de rol (wit = 0,85): mediaan #5F8B8C,
+#   belicht #6C999A (de stoelen staan naast het blauwe bad en de foto is koel); Bobs foto (avondlicht, onbewerkt): mediaan #698E7B,
+#   belicht #8DBFAA, schaduw #558172. Eerst stond hier #5E8987 (alleen Pauls foto): in het spel, onder de blauwe hemel, werd dat blauw
+#   (Paul, 1-12: "blauw"). In het spel kleurt de hemel elke kleur blauwer: #6A9C8E (tint 163°) kwam in beeld uit op #477A79 (tint 179°,
+#   groen : blauw lineair 1,02, net als Pauls koele foto). Bobs foto heeft 148° (1,37). Doel in beeld: het midden, ± 1,2 en ± 165°;
+#   daarom #6A9C84 (tint 151°). Gemeten in het spel, zie tools/lokaal/wijzigingen-spelcode.md.
 # Opbouw: een taps blok met ronde hoeken (de buitenkant), de schuine bovenrand eraf gesneden, de kuip eruit gehaald, van onderen
 #   een kruisvormige uitsparing zodat de vier hoekpoten overblijven; daarna alle randen afgerond (gegoten kunststof heeft geen
 #   scherpe randen). De onderkant van de zitting is dicht, zoals bij een holle gegoten stoel: hij klopt ook als hij omgevallen ligt.
+#   Zitting (1-12, Paul: "er zit een rand op waardoor er water in zou kunnen blijven staan"): geen bak meer. De kuip loopt vóór open
+#   door, de zitting zakt 2° naar voren (achter 38,5 cm, voorrand 36,5 cm) en rolt over de voorrand naar beneden (afgeschuind en daarna
+#   afgerond, ± 5 cm). Regen loopt zo over de voorrand weg; armen en rug lopen ook overal schuin af.
 # Nodes: 'stoel' (mesh), 'zit' (leeg: de plek van het heupbot van wie erin zit; +Y omhoog, +Z = kijkrichting),
 #   'botsing' (onzichtbare botsvorm: de plattegrond als prisma, materiaal 'onzichtbaar', regel R5/R15).
 # Assen: spel-assen (x rechts, y omhoog, z naar voren = de open kant) -> Blender (x, -z, y). Grond op y = 0, midden x = z = 0.
@@ -27,7 +36,7 @@ import numpy as np
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
 OUT = ARGS[0]
-KLEUR = ARGS[1] if len(ARGS) > 1 else '#5E8987'
+KLEUR = ARGS[1] if len(ARGS) > 1 else os.environ.get('STOEL_KLEUR', '#6A9C84')
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 for coll in (bpy.data.meshes, bpy.data.materials):
     for d in list(coll): coll.remove(d)
@@ -43,8 +52,8 @@ RAND_A, RAND_V = 0.640, 0.400    # hoogte van de armrand achter en voor (rechte 
 RAND_ZAK = 0.008
 SCHOUDER_X0, SCHOUDER_X1 = 0.270, 0.385   # de rug steekt tussen de armen 6 cm boven de armrand uit (tot HOOG), met ronde schouders
 WAND = 0.055                     # dikte van de rand van arm en rug
-ZIT_V, ZIT_A = 0.374, 0.366      # zitvlak voor en achter (achter de rol van de voorrand)
-ROL = 0.060                      # dikte van de rol aan de voorrand
+ZIT_V, ZIT_A = 0.365, 0.385      # zitvlak vóór (bij ZV0) en achter (bij KUIP_A): 2° naar voren, zodat regen over de voorrand wegloopt (1-12)
+ROL = 0.045                      # de voorrand van de zitting: zo ver schuin afgesneden (45°) en daarna rond, zoals de dikke rol op de foto
 KUIP_A = -0.185                  # de binnenkant van de rug op de hoogte van het zitvlak (bovenaan: ZA1 + WAND): 25° achterover
 ONDER_V, ONDER_A = 0.215, 0.335  # onderkant van de zitting/het schort bij de voorkant en bij de achterkant
 POOT_X = 0.088                   # breedte van een poot (gezien van voren/achteren), bovenaan
@@ -115,12 +124,18 @@ zs = [-0.6] + list(np.linspace(-0.345, -0.250, 7)) + list(np.linspace(-0.250, ZV
 snij(stoel, hoogteveld('boven', xs, zs, rand_y))
 # ---------- de kuip eruit ----------
 kx0, kx1 = BX0 + (BX1 - BX0) * ZIT_A / HOOG - WAND - 0.030, lerp(BX0, BX1, T) - WAND     # onderin iets nauwer (dikkere wand)
-kuip = loft('kuip', [(0.0, ronde_rechthoek(-kx0, kx0, KUIP_A, ZV0 - ROL + 0.004, 0.06)),
-                     (0.78 - ZIT_A, ronde_rechthoek(-kx1, kx1, lerp(KUIP_A, ZA1 + WAND, (0.78 - ZIT_A) / (HOOG - ZIT_A)), ZV1 - ROL + 0.012, 0.06))])
-# het zitvlak loopt iets af naar achteren: de kuip kantelen om de voorrand
-for v in kuip.data.vertices:
-    z = -v.co.y; v.co.z += ZIT_A + (ZIT_V - ZIT_A) * (z - KUIP_A) / (ZV0 - ROL - KUIP_A)
+def zit_y(z): return ZIT_A + (ZIT_V - ZIT_A) * (z - KUIP_A) / (ZV0 - KUIP_A)     # hoogte van het zitvlak
+KUIP_H = 0.78 - ZIT_A
+# de kuip loopt vóór open door (tot voorbij de voorkant): geen voorwand, dus geen bak waarin water blijft staan (1-12)
+kuip = loft('kuip', [(0.0, ronde_rechthoek(-kx0, kx0, KUIP_A, 0.60, 0.06)),
+                     (KUIP_H, ronde_rechthoek(-kx1, kx1, lerp(KUIP_A, ZA1 + WAND, KUIP_H / (HOOG - ZIT_A)), 0.60, 0.06))])
+for v in kuip.data.vertices:      # het zitvlak loopt af naar voren: de kuip scheef zetten
+    z = -v.co.y; v.co.z += zit_y(z)
 snij(stoel, kuip)
+# de voorrand van de zitting: 45° schuin eraf tussen de armen (zijkanten recht op x = ±kx0, waar de binnenkant van de armen het zitvlak
+# raakt; in het vlak van de armwand gaf de snede een gat), daarna rondt de afronding hieronder hem af tot een dikke rol
+za_ = ZV0 + (ZV1 - ZV0) * zit_y(ZV0) / HOOG - ROL; ya_ = zit_y(za_); zc_, yc_ = za_ + ROL + 0.06, ya_ - ROL - 0.06
+snij(stoel, prisma('voorrand', [(za_, ya_), (zc_, yc_), (zc_, ya_ + 0.05), (za_, ya_ + 0.05)], -kx0, kx0))
 # ---------- van onderen: kruisvormige uitsparing, de vier hoekpoten blijven staan ----------
 def onderblok(naam, x0b, x1b, x0t, x1t, z0b, z1b, z0t, z1t):
     return blok(naam, [(x0b, -0.1, z0b), (x1b, -0.1, z0b), (x1b, -0.1, z1b), (x0b, -0.1, z1b),
@@ -158,8 +173,11 @@ root = bpy.data.objects.new('kuipfauteuil', None); sc.collection.objects.link(ro
 # ---------- zit: waar het heupbot (DEF-hips) van een zittend personage komt ----------
 # De zitbeweging van het spel: het heupbot zit 8,4 cm boven de onderkant van de billen en ± 11 cm voor de achterkant van het lijf;
 # de rug leunt achterover tegen de schuine binnenkant van de rug.
-ZIT_Z = float(os.environ.get('ZIT_Z', KUIP_A + 0.135))
-ZIT_Y = float(os.environ.get('ZIT_Y', lerp(ZIT_A, ZIT_V, (ZIT_Z - KUIP_A) / (ZV0 - ROL - KUIP_A)) + 0.084))
+# 1-12, gemeten in het spel (zitten.js zet de heup nu op deze knoop): de zitting is diep (57 cm, een loungestoel) en de knie van de
+# zitbeweging zit ± 45 cm voor de heup. Met de heup 13,5 cm voor de rug kwamen de kuiten door de ronde voorrand (81 lijfpunten in de
+# stoel; 9,5 cm: 111). Daarom zit hij iets naar voren, zoals je op een diepe stoel met je knieën net over de rand zit.
+ZIT_Z = float(os.environ.get('ZIT_Z', KUIP_A + 0.20))
+ZIT_Y = float(os.environ.get('ZIT_Y', zit_y(ZIT_Z) + 0.090))     # 8,4 cm gaf de dijen 1 cm in de zitting
 zit = bpy.data.objects.new('zit', None); zit.empty_display_size = 0.05; sc.collection.objects.link(zit); zit.parent = root
 zit.location = G(0, ZIT_Y, ZIT_Z)
 
@@ -181,6 +199,20 @@ print('MAAT breed %.1f diep %.1f hoog %.1f cm | onderkant %.4f | midden x %.3f z
     (mx[0] - mn[0]) * 100, (mx[1] - mn[1]) * 100, (mx[2] - mn[2]) * 100, mn[2], (mx[0] + mn[0]) / 2, -(mx[1] + mn[1]) / 2, ZIT_Y, ZIT_Z,
     len(me.polygons), nb))
 bm = bmesh.new(); bm.from_mesh(me); print('DICHT', all(e.is_manifold for e in bm.edges), 'volume %.1f liter' % (bm.calc_volume() * 1000)); bm.free()
+# ---------- controle: blijft er regenwater staan? (1-12) ----------
+# Hoogteveld van boven (om de cm een straal omlaag); een plek waar geen buur lager ligt, is een kuil waar water blijft staan.
+# De oude zitting (bak met een rand van 4,6 cm vóór) gaf hier ± 3000 kuilen; nu moet het 0 zijn.
+import mathutils
+from mathutils.bvhtree import BVHTree
+boom = BVHTree.FromObject(stoel, bpy.context.evaluated_depsgraph_get()); S_ = 0.01
+xs_, zs_ = np.arange(-0.42, 0.4201, S_), np.arange(-0.45, 0.4501, S_); Hk = np.full((len(xs_), len(zs_)), -1.0)
+for i, x in enumerate(xs_):
+    for j, z in enumerate(zs_):
+        hit = boom.ray_cast(mathutils.Vector(G(x, 2.0, z)), mathutils.Vector((0, 0, -1)))
+        if hit[0] is not None: Hk[i, j] = hit[0].z
+kuilen = [(i, j) for i in range(1, len(xs_) - 1) for j in range(1, len(zs_) - 1)
+          if Hk[i, j] > 0.05 and min(Hk[a, b] for a in (i - 1, i, i + 1) for b in (j - 1, j, j + 1) if (a, b) != (i, j)) >= Hk[i, j] - 0.0002]
+print('KUILEN', len(kuilen), '(plekken waar water blijft staan; moet 0 zijn)')
 if os.environ.get('STOEL_DUMP'):      # controle: punten en driehoeken (spel-assen) voor een silhouet naast de foto's
     me.calc_loop_triangles(); import json
     json.dump({'v': [[round(c, 4) for c in (p.co.x, p.co.z, -p.co.y)] for p in me.vertices], 't': [list(t.vertices) for t in me.loop_triangles]}, open(os.environ['STOEL_DUMP'], 'w'))

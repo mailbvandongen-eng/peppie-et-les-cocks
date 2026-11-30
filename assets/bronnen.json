@@ -888,6 +888,86 @@
   "maker": "eigen werk",
   "licentie": "Eigen werk"
  },
+ "elektronica/garmin-gpsmap-8410xsv.glb": {
+  "naam": "Garmin GPSMAP 8410xsv kaartplotter/sonar, 10 inch, op de beugel (toestel 259,9 x 205,1 x 75,1 mm) — Pauls scherm",
+  "bron": "Zelf gebouwd in Blender (tools/schermen/schermen.py) naar de maten van Garmin (GPSMAP 8x10 Specifications, www8.garmin.com/manuals/webhelp/gpsmap8400-8600); plek van aan/uit-knop en logo bij benadering; geen afbeeldingen",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; naam en logo zijn merken van Garmin"
+ },
+ "elektronica/garmin-gpsmap-923.glb": {
+  "naam": "Garmin GPSMAP 923 kaartplotter, 9 inch, op de beugel (toestel 233,0 x 162,3 x 75,8 mm) — Bobs scherm",
+  "bron": "Zelf gebouwd in Blender (tools/schermen/schermen.py) naar de maten van Garmin (GPSMAP 9x3 Specifications, www8.garmin.com/manuals/webhelp/GUID-3E67C80C-0812-4EEC-BC60-699751B9CF6F); plek van aan/uit-knop en logo bij benadering; geen afbeeldingen",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; naam en logo zijn merken van Garmin"
+ },
+ "elektronica/garmin-echomap-plus-92sv.glb": {
+  "naam": "Garmin ECHOMAP Plus 92sv kaartplotter/sonar, 9 inch, op houder en beugel (303 x 178 x 65 mm), met zonnekap — Daves scherm",
+  "bron": "Zelf gebouwd in Blender (tools/schermen/schermen.py) naar de maten van Garmin (ECHOMAP Plus 9-Inch Models en Device Keys, www8.garmin.com/manuals/webhelp/echomapplus); volgorde van de toetsen in de kolom bij benadering; zonnekap naar Bobs foto's; geen afbeeldingen",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; naam en logo zijn merken van Garmin"
+ },
+ "overkant.ktx2": {
+  "naam": "Luchtfoto van de omgeving (6 × 6 km), KTX2 voor het spel (gemaakt van overkant.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "IGN BD ORTHO via de Géoplateforme (WMTS), tools/overkant/haal.py",
+  "licentie": "Licence Ouverte Etalab 2.0"
+ },
+ "gras.ktx2": {
+  "naam": "Gras (detail), KTX2 voor het spel (gemaakt van gras.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“sparse_grass” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "bodem.ktx2": {
+  "naam": "Rivierbodem, KTX2 voor het spel (gemaakt van bodem.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“river_small_rocks” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "oever.ktx2": {
+  "naam": "Modderige oever, KTX2 voor het spel (gemaakt van oever.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“brown_mud_rocks_01” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "elektronica/lowrance-eagle-5.glb": {
+  "naam": "Lowrance EAGLE 5 fishfinder, 5 inch (800 x 480), op de gimbalsteun (toestel 182,1 x 113,2 mm, 127,7 mm hoog op de steun) — Wims strepenkijker",
+  "bron": "Zelf gebouwd in Blender (tools/schermen/lowrance.py) naar de maten uit Lowrance' EAGLE 5 Installatiehandleiding en montagesjabloon (Navico, versie 002, cxjdfr.files.cmp.optimizely.com/download/assets/nl-nl-EAGLE-5_MT_IG_NL_001_w.pdf); diepte achterkast, gimbalsteun, logo en toetsvorm bij benadering; geen afbeeldingen",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; naam en logo zijn merken van Navico Group (Lowrance)"
+ },
+ "elektronica/lowrance-splitshot-hd.glb": {
+  "naam": "Lowrance SplitShot HD skimmer-transducer (130,7 x 44,0 x 35,6 mm, met beugel 60,4 mm hoog) — Wims transducer",
+  "bron": "Zelf gebouwd in Blender (tools/schermen/lowrance.py) naar de maten uit Lowrance' SplitShot HD Transducer Installatiehandleiding (Navico, versie 003, cxjdfr.files.cmp.optimizely.com/download/assets/nl-nl-SplitShot-HD_IG_NL_001_w.pdf); vorm van lijf en beugel vereenvoudigd; geen afbeeldingen",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk; naam is een merk van Navico Group (Lowrance)"
+ },
+ "grind.ktx2": {
+  "naam": "Grind (parkeerplaats), KTX2 voor het spel (gemaakt van grind.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“gravel_floor_02” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "lucht.ktx2": {
+  "naam": "Lucht, KTX2 voor de telefoon (gemaakt van lucht.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Kloofendal 48d Partly Cloudy (Pure Sky)” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "pleister.ktx2": {
+  "naam": "Stucwerk van het witte huis, KTX2 voor het spel (gemaakt van pleister.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel)",
+  "licentie": "CC0"
+ },
+ "pleister-normaal.ktx2": {
+  "naam": "Stucwerk (reliëf), KTX2 voor het spel (gemaakt van pleister-normaal.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Beige Wall 002” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "baksteen.ktx2": {
+  "naam": "Baksteen van de toren en de bijgebouwen, KTX2 voor het spel (gemaakt van baksteen.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren)",
+  "licentie": "CC0"
+ },
+ "baksteen-normaal.ktx2": {
+  "naam": "Reliëf van de baksteen, KTX2 voor het spel (gemaakt van baksteen-normaal.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
+  "licentie": "CC0"
+ },
  "bomen/eztree-boom.glb": {
   "naam": "Eiken en essen (zes bomen)",
   "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
@@ -895,7 +975,7 @@
  },
  "bomen/eztree-struik.glb": {
   "naam": "Struiken (drie)",
-  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), presets Bush 1 en 3; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
+  "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), preset Bush 1; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
   "licentie": "MIT / CC0"
  }
 }
