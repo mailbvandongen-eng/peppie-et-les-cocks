@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Vakantieboot bekijken</title></head>
+<body style="margin:0;background:#a9c9e2;overflow:hidden">
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// kijk.html?v=zij|voor|achter|boven|binnen|kuip|bakboord&m=../../assets/boten/vakantieboot.glb&water=1&hulp=1
+import * as THREE from "three"; import { GLTFLoader } from "../../lib/three-addons.js"; import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+const q = new URLSearchParams(location.search), V = q.get("v") || "voor";
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#b7d3e8");
+s.add(new THREE.HemisphereLight("#e6f2ff", "#5d6a4a", 1.1));
+const zon = new THREE.DirectionalLight("#fff6e8", 2.6); zon.position.set(-6, 10, 5); s.add(zon);
+const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.8;
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get("m") || "../../assets/boten/vakantieboot.glb");
+const HULP = /^(loopvlak|romp-botsing|water-masker)$/;
+g.scene.traverse((o) => { if (HULP.test(o.name)) o.visible = !!q.get("hulp"); if (q.get("hulp") && HULP.test(o.name)) o.material = new THREE.MeshBasicMaterial({ color: "#f0f", wireframe: true }); });
+if (q.get("n")) { const re = new RegExp(q.get("n")); g.scene.traverse((o) => { if (o.isMesh && !re.test(o.name) && !re.test(o.parent?.name || "")) o.visible = false; }); }
+if (q.get("open")) g.scene.traverse((o) => { if (o.name === "deur-kajuit") o.rotation.y = 1.5; if (o.name === "luik-kajuit") o.position.z += 0.5; });
+s.add(g.scene);
+if (q.get("water") !== "0") {
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: "#3d5a52", roughness: 0.15, metalness: 0.0, transparent: true, opacity: 0.82 }));
+  w.rotation.x = -Math.PI / 2; s.add(w);
+}
+const ortho = (V === "boven" || V === "zij" || V === "bakboord") && !q.get("p");
+let c;
+if (ortho) { const h = V === "boven" ? 5.2 : 3.2, a = innerWidth / innerHeight; c = new THREE.OrthographicCamera(-h * a, h * a, h, -h, 0.1, 100); }
+else c = new THREE.PerspectiveCamera(/binnen|salon|achterkajuit/.test(V) ? 70 : Number(q.get("f")||35), innerWidth / innerHeight, 0.05, 200);
+const kijk = {
+  zij: [[-20, 1.2, 0.05], [0, 1.2, 0.05]],            // stuurboord, zoals de steigerfoto
+  bakboord: [[20, 1.2, 0.05], [0, 1.2, 0.05]],
+  voor: [[-7.5, 3.6, 9.5], [0, 1.0, 0.3]],             // schuin van voren (stuurboord)
+  achter: [[6.5, 6.5, -9.5], [0, 1.0, -0.8]],          // schuin van achteren, hoog (bakboord)
+  boven: [[0, 30, 0.05], [0, 0, 0.05]],
+  kuip: [[0.0, 3.2, -6.2], [0, 1.3, -1.6]],
+  binnen: [[0.05, 1.45, 0.25], [0, 0.55, 2.8]],
+  achterkajuit: [[0.0, 0.55, -0.9], [0, 0.3, -3.0]],
+  salon: [[0.1, 1.40, 2.3], [-0.1, 0.7, -1.0]],
+}[V] || [q.get("p").split(",").map(Number), q.get("l").split(",").map(Number)];
+c.position.set(...kijk[0]); if (V === "boven") c.up.set(1, 0, 0); c.lookAt(...kijk[1]);
+if (/binnen|salon|achterkajuit/.test(V)) { s.add(new THREE.PointLight("#fff3df", 3, 6)); s.children.at(-1).position.set(0, 1.7, 0.8); }
+r.render(s, c); window.KLAAR = 1;
+</script></body></html>

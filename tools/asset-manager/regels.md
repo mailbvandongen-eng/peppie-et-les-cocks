@@ -1,0 +1,105 @@
+# Regels van de asset manager
+
+Dit is het geheugen van de asset manager. Elke regel komt uit een ingreep van Paul (of uit een fout die de controle vond)
+en geldt voor de hele klasse voorwerpen, niet alleen voor het ene voorwerp waar hij ontdekt is.
+Lees dit bestand aan het begin van elke klus en nog een keer vlak voor het afronden: het wordt tijdens het werk aangevuld.
+
+## Algemeen
+
+- **R1. Ware grootte, in het bestand zelf.** Elk voorwerp heeft in zijn eigen bestand de maat van het echte product (1 eenheid = 1 m, onderkant op y = 0).
+  Het spel schaalt een model niet meer op maat: geen `recht(...)`, `vorm(naam, lengte)` of `scale.setScalar(...)` om een verkeerde bestandsmaat goed te maken.
+  Schalen in het spel mag alleen voor echte verschillen tussen exemplaren (een vis van 40 of 75 cm, een hogere boom, Wim die 7 % groter is).
+  Vergelijk met de echte maat (productpagina, foto met een bekende maat) en zet het naast een personage.
+  Een bestand dat nog door het spel op maat wordt gebracht, is afgekeurd op stap 3 en gaat eerst terug voor ware grootte, vóór grepen en handelingen.
+  *Herkomst: het bierblikje was zo groot dat het personage erin stond; later bleek dat een rij oude modellen ruw veel te groot of te klein is en pas door spelcode op maat komt (Paul, 30-11: "we moeten van het spel laten schalen af").*
+- **R2. Vier personages.** Alleen paul, bob, dave en wim. Zij hebben hetzelfde skelet (Wims hand is iets groter). Rooie en de visser bestaan niet meer.
+  Geen instellingen per personage: één greep geldt voor iedereen.
+- **R3. Alles wat je in het echt kunt tillen.** Niet alleen blikjes: alles wat een mens aan de waterkant logisch optilt, draagt of vasthoudt, moet kloppen.
+  Wat je niet tilt (boom, auto, koelkast) krijgt een reden en waar zinvol een andere handeling (deur openen, verslepen).
+- **R4. Nooit doen alsof.** Geen vingers door een voorwerp, geen zwevende voorwerpen, geen arm die er niet bij kan. Wat nog zwak is, meld je als zwak.
+- **R5. Hulpvormen zijn onzichtbaar.** Loopvlak, botsvorm en watermasker (materiaal `onzichtbaar`) horen nooit in beeld.
+  *Herkomst: de vakantieboot was in de testbank helemaal roze.*
+- **R6. Vaktermen uitleggen.** Schrijf een regel eerst in gewone woorden (zoals Paul het zegt), daarna pas de vakterm met uitleg.
+
+## Hengels en molens
+
+- **R10. De spoel wijst naar de top van de hengel.** Bij de normale hengel (`vis/hengel.glb` + `vis/molen.glb`, werpmolen) hangt de molen onder de hengel,
+  ligt de spoel in de lengterichting van de hengel en kijkt de open voorkant van de spoel naar de hengeltop: de lijn loopt van de spoel recht naar het eerste oog.
+  Niet naar beneden, niet naar achteren. De molenvoet (het platte metalen plaatje bovenaan de steel, dat in de reelhouder klemt) zit tegen de onderkant van de hengel;
+  de slinger steekt opzij uit (rechtshandig: links; bij Wim andersom).
+  Controleer met een close-up van opzij en van onderen naast een echte foto van een molen op een hengel.
+  *Herkomst: de molen hing onder de hengel maar met de spoel naar beneden.*
+- **R11. Normale hengel is geen meervalhengel.** Normale hengel: hand om de reelhouder, de steel van de molen tussen middel- en ringvinger,
+  wijsvinger naar de lijn bij het inwerpen, andere hand op de kolf. Meervalhengel: reel bovenop, handen op reel en voorgreep.
+
+## Zitten en varen
+
+- **R12. Wie zit, zit ergens op.** Een personage in zithouding heeft altijd het ding onder zich in beeld waar hij op zit: bellyboat, stoel, bank van de picknicktafel, boot.
+  Nooit een zittend personage dat boven water of boven de grond zweeft. Speelt een handeling zich in de bellyboat af (meervalhengel, drinken in de boot),
+  dan zet de greepbank de bellyboat van dat personage eronder, op het water.
+  *Herkomst: Paul zweefde in zithouding boven het water, zonder bellyboat.*
+- **R13. Goed in de bellyboat zitten.** Het personage zit op het zitje tussen de drijvers, rug tegen de rugleuning, billen op het zitvlak (niet erdoor, niet erboven),
+  benen naar voren over de voorkant met de onderbenen in het water; de drijvers zitten naast de heupen, niet door de benen of de armen.
+  Leg het naast de echte beelden (`ref/drie-bellyboten.mp4` en de foto's) en controleer het bij paul, bob, dave en wim, elk in zijn eigen boot
+  (`boten/blackcat.glb`, `madcat.glb`, `raptor.glb`). Meet: afstand bil–zitvlak ≤ 2 cm, geen lichaamsdeel door een drijver.
+  Zit het in het spel zelf fout (`src/bellyboat.js`, `src/main.js`), dan beschrijf je dat in het rapport (R20) en laat je in de greepbank zien hoe het goed is.
+  *Herkomst: alle personages zaten verkeerd op de bellyboat.*
+- **R14. Een zak van 10 kg is een grote zak.** De zak pellets (`aas/pellets-10kg.glb`, `aas/pellets-10kg-open.glb`) is naast een personage veel te klein.
+  Zoek de echte maat van het product op (hoogte, breedte, dikte van een gevulde zak), zet de zak naast een personage en vergelijk met een foto van iemand
+  die zo'n zak draagt: je tilt hem met twee handen of op de schouder, niet als een zakje in één hand. Geldt voor alle zakken, emmers en dozen met een gewicht in de naam:
+  het gewicht moet bij het volume passen. De open zak is opgerold maar blijft even breed en dik.
+  *Herkomst: de zak pellets was na de eerste ronde nog steeds veel te klein.*
+
+- **R15. Wat massief is, kun je niet doorheen.** Elk voorwerp waar je in het echt tegenaan loopt of vaart (auto, boot, bellyboat, tafel, tent, koelkast)
+  krijgt een botsvorm: een eenvoudige onzichtbare vorm (node `botsing`, materiaal `onzichtbaar`, R5) die de omtrek volgt, of een vermelding in het rapport
+  welke maat de spelcode als botsdoos moet gebruiken. Boten botsen ook tegen elkaar en ketsen dan af zoals rubber tegen rubber, ze schuiven niet door elkaar.
+  Controle in stap 2: heeft de asset een botsvorm, en klopt die met de buitenmaat (≤ 5 cm)?
+  *Herkomst: je kon door de auto's heen lopen, en de groene boot en de bellyboten voeren door elkaar.*
+- **R16. Wat ergens op staat, staat op de bovenkant.** Een voorwerp op een steiger, tafel of plank staat op het zichtbare oppervlak, niet op de rekenhoogte eronder.
+  Meet de onderkant van het voorwerp tegen de bovenkant van het hout (≤ 3 mm) en kijk van opzij op ooghoogte van het dek.
+  *Herkomst: het madenbakje zat 3,5 cm in de steigerplanken, zodat alleen de rand en het deksel te zien waren.*
+
+- **R17. Pc vol, telefoon aangepast** (uitwerking en wat het spel al doet: `tools/basis/pc-en-telefoon.md`). Op de pc draait het spel in volle kwaliteit; voor de telefoon komt er een lichtere versie. Elke zware asset
+  (meer dan ± 20.000 driehoeken of 1 MB) krijgt daarom twee uitvoeringen: de volle, en een lichte voor de telefoon (minder driehoeken, kleinere texturen,
+  binnenwerk weggelaten of apart te laden). Meld bij elke asset de driehoeken, de bestandsgrootte en de texturen van beide uitvoeringen.
+  Toestellen waar het op moet draaien (Paul, 30-11): iPhone 16 Pro Max (ruim), iPhone 11 en 12 (4 GB geheugen), en mogelijk een oude iPhone SE
+  (het zwakste toestel: 2 of 3 GB, afhankelijk van het bouwjaar). De lichte uitvoering wordt dus gemaakt voor de iPhone 11/12, en mag op de SE niet vastlopen.
+  De getallen van het budget liggen nog niet vast (wacht op een meting op die toestellen); tot die tijd: zo licht als kan zonder dat je het van dichtbij ziet.
+  *Herkomst: Paul, 30-11: "ik wil dat pc in full mode blijft en aangepast voor telefoon".*
+
+- **R18. De handeling past bij de greep.** Wat je met twee handen oppakt (krat, koelbox, zak, stoel), gooi, draag en zet je ook met twee handen neer:
+  een worp van onderaf of vanaf de borst met beide handen, geen bovenhandse worp met één arm. Wat je met één hand pakt, gooi je met één hand.
+  Elke handeling in de greepbank hoort bij een soort greep; bij het indelen (stap 5) leg je per voorwerp vast welke worp, welk dragen en welk neerzetten erbij hoort.
+  *Herkomst: iets wat met twee handen werd opgepakt, werd met één hand gegooid.*
+- **R19. Volle handen gebaren niet mee.** Wie iets vasthoudt (bier, hengel, schep), maakt geen praat- of zwaaigebaren met die hand alsof hij leeg is:
+  het voorwerp blijft rechtop en rustig (drank morst niet), en gebaren doet hij met de vrije arm. Heeft hij beide handen nodig, dan zet hij het voorwerp
+  eerst neer (op een tafeltje, de grond, de bekerhouder) en pakt hij het daarna weer op.
+  Controle in stap 7: bij elke beweging die het spel afspeelt terwijl iemand iets vasthoudt (praten, proosten, juichen, schrikken) meten hoe ver het voorwerp
+  kantelt (drank ≤ 20° uit het lood, behalve bij drinken) en hoe wild de hand beweegt.
+  *Herkomst: iemand stond te praten met armgebaren terwijl hij een biertje in zijn hand had.*
+
+- **R24. Geluid hoort bij de klus.** Elke nieuwe asset of handeling die in het echt geluid maakt (bel, beetmelder, portofoon, plons, klap, dier) is pas af
+  met zijn geluid erbij. Eerst kijken wat er al in `assets/geluid/` staat; anders een echte opname zoeken met een vrije licentie (Freesound, Sonniss, Pixabay, Kenney),
+  nooit zelf gemaakte piepjes of ruis. Het geluid komt met bron, maker en licentie in het rapport (klaar om in `assets/bronnen.json` te plakken),
+  op telefoonformaat (mono, kort, klein bestand). Meld per klus welke geluiden erbij horen, welke er al waren en welke je hebt toegevoegd.
+  *Herkomst: Paul, 30-11: "en worden de geluiden dan ook geregeld?"*
+
+- **R25. Gedrag hoort bij de asset, en geen twee dieren doen hetzelfde.** Wat een levende asset doet (waar komt hij op af, hoe graag, hoe snel, van hoe ver,
+  wanneer heeft hij genoeg) staat per asset in `assets/gedrag.json` als een bereik [laagste, hoogste]; elk dier krijgt bij het begin zijn eigen vaste waarde daarin.
+  Nooit "allemaal tegelijk" of "allemaal even snel": elk dier beslist voor zichzelf, op zijn eigen moment. Een nieuwe levende asset is pas af met zijn regel in dat bestand,
+  en de controle kijkt of een groep zich gespreid gedraagt (bij tien keer voeren: nooit nul en nooit allemaal).
+  *Herkomst: bij een tweede schep pellets ging er niemand of iedereen, en allemaal even snel (Paul, 30-11).*
+
+- **R26. Een asset staat in de map van wat het ís.** De map is de categorie die je in de testbank en de catalogus ziet. Een molen is geen vis, een stoel geen visspul:
+  hengels en molens in `hengels/`, vissen in `vis/`, drank in `drank/`, meubels in `meubels/`. Controle in stap 1: past de asset bij de andere in zijn map?
+  *Herkomst: de molen stond in de testbank onder "vis" (Paul, 30-11).*
+
+## Werkafspraken
+
+- **R20. Spelcode mag lokaal, en elke wijziging wordt genoteerd.** (Paul, 30-11.) Wijzigingen in `src/` bouwen we lokaal alvast; in de pull request
+  beschrijven we ze stuk voor stuk en beslist de eigenaar van de spelcode per onderdeel ja of nee. Daarom: houd elke wijziging klein en op zichzelf staand,
+  zet er `(lokaal, datum)` bij in de code, en schrijf hem bij in `tools/lokaal/wijzigingen-spelcode.md` (wat, waarom, welke bestanden en regels, hoe je het test).
+  Een wijziging die daar niet staat, bestaat niet. `lib/`, `index.html` en de catalogusbestanden blijven dicht zonder opdracht.
+- **R21. Voorlopig niets committen.** Tot het hele systeem lokaal goed getest is: geen commit, geen push, geen issues, geen pull requests. (Tijdelijke afspraak van 2026-11-29.)
+- **R22. De pc blijft rustig.** Hooguit één headless browser tegelijk, klein venster, na gebruik sluiten; één Blender tegelijk.
+- **R23. Eén server.** De spelmap draait lokaal op http://127.0.0.1:8080 via `python tools/lokaal/server.py`: zonder automatisch herladen en zonder dat de browser iets bewaart. Poort 8081 bestaat niet meer; start geen tweede server.

@@ -24,7 +24,7 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx })
     // (de maat meten aan de botten: de box van een skinned mesh klopt niet met wat je ziet)
     const maat = () => { groep.updateMatrixWorld(true); const b = new THREE.Box3(); o.traverse((x) => { if (x.isBone) b.expandByPoint(x.getWorldPosition(V())); }); return b; };
     let b = maat(), m = b.getSize(V()); const k = LENGTE[i] / Math.max(m.x, m.z, 1e-3); o.scale.multiplyScalar(k);
-    b = maat(); o.position.y -= b.min.y - 0.02;   // pootjes op de grond
+    b = maat(); o.position.y -= b.min.y;   // pootjes óp de grond (stond 2 cm erboven: ze zweefden, lokaal 30-11)
     let kop = null; o.traverse((x) => { if (!kop && x.isBone && /^Head/.test(x.name)) kop = x; });
     // de veren in de bek: een plukje echte veren aan de kop (alleen zichtbaar na een kip)
     const pluk = new THREE.Group(); for (let v = 0; v < 6; v++) { const veer = (v % 2 ? veerL : veerB).scene.clone(true); veer.rotation.set(tussen(-1.2, 1.2), tussen(0, 6.3), Math.PI / 2 + tussen(-0.6, 0.6)); veer.position.set(tussen(-0.02, 0.02), tussen(-0.01, 0.02), tussen(-0.01, 0.02)); pluk.add(veer); }
@@ -38,6 +38,8 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx })
 
   return {
     lijst, drollen,
+    /** Een hoopje op (x, z) van een ander dier (een kip: maat ± 0,4). Nicole ruimt het net zo op. (lokaal 30-11) */
+    drolOp(x, z, maat = 1) { const d = drolM.scene.clone(true); d.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); d.scale.setScalar(maat); d.position.set(x, grond(x, z), z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); return d; },
     /** (voor de test) laat hem nu een hoopje doen */
     __poep: (t) => poep(t),
     /** Ruim een hoopje op (Nicole, of jij). */
@@ -67,6 +69,7 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx })
           else zet(t, t.snuf < 0.45 ? "eten" : t.snuf < 0.75 ? "staan-rondkijken" : "staan");
           if (t.wacht <= 0) t.doel = Math.random() < 0.6 ? { x: p.x + tussen(-4, 4), z: p.z + tussen(-4, 4) } : plek();
         } else {
+          snel *= t.tempo ?? 1;   // de aard van deze teckel (assets/gedrag.json, lokaal 30-11)
           const nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt;
           if (mag(nx, nz)) { p.x = nx; p.z = nz; t.v = snel; } else { t.doel = plek(); t.jacht = null; t.v = 0; }
           let d = Math.atan2(dx, dz) - t.groep.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); t.groep.rotation.y += d * Math.min(1, dt * 7);

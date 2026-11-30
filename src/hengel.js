@@ -23,15 +23,28 @@ function recht(scene, lengte, hoek = null) {
 
 
 /** Laad de modellen; geeft { maakHengel, vorm(naam, lengte) } terug. */
+/**
+ * De werpmolen onder de hengel (de statische hengels vanaf de kant) (lokaal 30-11): de Penn Spinfisher VII 6500, assets/hengels/penn-spinfisher.glb.
+ * Dat bestand heeft vaste assen en de ware grootte, dus hier wordt niets meer gemeten of geschaald: de oorsprong is het midden van de bovenkant
+ * van de molenvoet (het platte plaatje dat in de reelhouder klemt), +y wijst naar de hengel, +z is de open voorkant van de spoel (naar de hengeltop),
+ * +x is de slinger (links van een rechtshandige). links = true spiegelt hem voor een linkshandige (slinger rechts).
+ * y = -0,019: de onderkant van de reelhouder onder de as van de hengel. Lege knopen 'lijn-uit' (lijnrol) en 'spoel-voor' voor de lijn naar het eerste oog.
+ */
+function molenOnder(bron, z, links = false, y = -0.019) {
+  const g = new THREE.Group(); g.name = "molen"; g.add(bron.clone(true)); g.position.set(0, y, z); if (links) g.scale.x = -1;
+  return g;
+}
 export async function laadVisspullen(scene) {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
   const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), M = {};
   await Promise.all(["hengel", "karper", "stoel", "blik", "krat", "molen"].map(async (n) => { M[n] = await L.loadAsync(`assets/vis/${n}.glb?v=${window.VERSIE ?? ""}`); }));
+  // de nieuwe molen voor onder de hengel (lokaal 30-11); op de telefoon de lichte uitvoering (regel R17)
+  M.penn = await L.loadAsync(`assets/hengels/penn-spinfisher${matchMedia("(pointer: coarse)").matches ? ".tel" : ""}.glb?v=${window.VERSIE ?? ""}`);
   for (const g of Object.values(M)) g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const HENGEL = 3.3;
   const molenVorm = recht(M.molen.scene, 0.21); // een grote molen (big pit), zoals op de kant voor meerval en karper { const b = new THREE.Box3().setFromObject(molenVorm); molenVorm.position.y = -(b.max.y - b.min.y); }
-  /** lengte in meters; boven = reel bovenop (een werpmolen/baitcaster, zoals Bob en de anderen gebruiken). */
-  const maakHengel = (LENGTE = HENGEL, { boven = false, dik = 0.5 } = {}) => {
+  /** lengte in meters; boven = reel bovenop (een werpmolen/baitcaster, zoals Bob en de anderen gebruiken); links = voor een linkshandige (Wim): de slinger van de molen eronder aan de andere kant (lokaal 30-11). */
+  const maakHengel = (LENGTE = HENGEL, { boven = false, dik = 0.5, links = false } = {}) => {
     const bron = M.hengel.scene.clone(true); let mesh = null; bron.updateMatrixWorld(true); bron.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
     // (de punten in het bestand zijn ingepakt als hele getallen: eerst uitpakken naar gewone meters)
     const bronP = mesh.geometry.attributes.position, n = bronP.count, v = new THREE.Vector3(), uitgepakt = new Float32Array(n * 3);
@@ -58,15 +71,19 @@ export async function laadVisspullen(scene) {
     const m = new THREE.Mesh(geo, mesh.material); m.castShadow = true; m.frustumCulled = false;
     const g = new THREE.Group(); g.add(m); scene.add(g);
     // een echte molen onder het handvat (die van het hengelmodel is na het versmallen te klein om te zien)
-    const onder = new THREE.Object3D(); onder.position.set(0, -0.1, 0.52); g.add(onder);   // een punt onder de hengel: daar moet de molen hangen
-    { const mo = new THREE.Group(); mo.add(molenVorm.clone()); if (boven) { mo.rotation.z = Math.PI; mo.position.set(0, 0.03, LENGTE * 0.12); mo.scale.setScalar(0.85); } else mo.position.set(0, -0.012, 0.52); g.add(mo); }
+    const onder = new THREE.Object3D(); onder.position.set(0, -0.1, 0.88 * (LENGTE / HENGEL)); g.add(onder);   // een punt onder de hengel: daar moet de molen hangen
+    // boven (reel bovenop) blijft zoals het was (het oude vis/molen.glb); eronder hangt de Penn Spinfisher in de reelhouder (op 0,88 m bij een hengel van 3,3 m), spoel naar de top (lokaal 30-11)
+    { if (boven) { const mo = new THREE.Group(); mo.add(molenVorm.clone()); mo.rotation.z = Math.PI; mo.position.set(0, 0.03, LENGTE * 0.12); mo.scale.setScalar(0.85); g.add(mo); } else g.add(molenOnder(M.penn.scene, 0.88 * (LENGTE / HENGEL), links)); }
+    // Het handvat met de reelhouder is stijf: de hengel buigt pas voorbij de molen (lokaal 30-11). Eerst boog hij vanaf het eind van de kolf, waardoor de
+    // reelhouder bij een beet of een dril onder de molen vandaan zakte: de molen leek stil te hangen en de hengel los te bewegen. De top zakt even ver als voorheen.
+    const STIJF = boven ? LENGTE * 0.2 : 1.05 * (LENGTE / HENGEL);
     const y0 = Float32Array.from(geo.attributes.position.array);
     const h = { g, bocht: 0, top: new THREE.Vector3(),
       /** Buig de hengel (0 = recht): de top zakt, het meest aan het eind. */
-      buig(k) { if (Math.abs(k - h.bocht) < 0.004) return; h.bocht = k; const q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const s = Math.max(0, y0[i * 3 + 2] / LENGTE); q.array[i * 3 + 1] = y0[i * 3 + 1] - k * LENGTE * s ** 2.0; } q.needsUpdate = true; },
+      buig(k) { if (Math.abs(k - h.bocht) < 0.004) return; h.bocht = k; const q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const s = Math.max(0, (y0[i * 3 + 2] - STIJF) / (LENGTE - STIJF)); q.array[i * 3 + 1] = y0[i * 3 + 1] - k * LENGTE * s ** 2.0; } q.needsUpdate = true; },
       /** Leg hem neer: handvat op p, wijzend naar richting d. Geeft de top (in de wereld) terug. */
       leg(p, d) { g.position.copy(p); g.quaternion.setFromUnitVectors(V(0, 0, 1), d.clone().normalize()); const zij2 = V(0, 1, 0).applyQuaternion(g.quaternion); if (zij2.y < 0) g.rotateZ(Math.PI); g.updateMatrixWorld(true);
-        if (!boven && onder.getWorldPosition(V(0, 0, 0)).y > V(0, 0, 0.52).applyMatrix4(g.matrixWorld).y) { g.rotateZ(Math.PI); g.updateMatrixWorld(true); } /* de molen hangt altijd onder de hengel */ return h.top.set(0, -h.bocht * LENGTE, LENGTE * (1 - h.bocht * h.bocht * 0.6)).applyMatrix4(g.matrixWorld); }, lengte: LENGTE };
+        if (!boven && onder.getWorldPosition(V(0, 0, 0)).y > V(0, 0, 0.88 * (LENGTE / HENGEL)).applyMatrix4(g.matrixWorld).y) { g.rotateZ(Math.PI); g.updateMatrixWorld(true); } /* de molen hangt altijd onder de hengel */ return h.top.set(0, -h.bocht * LENGTE, LENGTE * (1 - h.bocht * h.bocht * 0.6)).applyMatrix4(g.matrixWorld); }, lengte: LENGTE };
     return h;
   };
   const vormen = {};

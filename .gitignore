@@ -1,3 +1,11 @@
 ref/
 tools/curver/foto/
 server/node_modules/
+
+# ruwe foto's, downloads, tussenbestanden en proefbeelden: blijven lokaal
+tools/vakantieboot/foto/
+tools/vakantieboot/dl/
+tools/vakantieboot/render/
+tools/vakantieboot/vakantieboot-ruw.glb
+voorbeeld/
+__pycache__/

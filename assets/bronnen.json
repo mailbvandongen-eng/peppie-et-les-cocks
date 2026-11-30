@@ -391,12 +391,12 @@
   "licentie": "eigen werk; productfoto ter referentie"
  },
  "aas/pellets-10kg.glb": {
-  "naam": "Zak van 10 kg pellets: Deconinck Red Halibut Pellet 6 mm 10 kg, dichtgedraaid (staand)",
+  "naam": "Zak van 10 kg pellets: Deconinck Red Halibut Pellet 6 mm 10 kg, dichtgedraaid (staand) — vergroot op 30-11 (inhoud x 4: elke maat x 1,59), besluit van Paul",
   "bron": "zelf gebouwd in Blender naar de omtrek op de productfoto (tools/voer/pellets.py); textuur = de productfoto van deconinck-fishing.com (product 42706), recht van voren geprojecteerd, achterkant zonder etiket (tools/voer/textuur.py)",
   "licentie": "eigen werk; productfoto ter referentie"
  },
  "aas/pellets-10kg-open.glb": {
-  "naam": "Zak van 10 kg pellets (Deconinck Red Halibut 6 mm), open met pellets bovenin",
+  "naam": "Zak van 10 kg pellets (Deconinck Red Halibut 6 mm), open met pellets bovenin — vergroot op 30-11 (inhoud x 4: elke maat x 1,59), besluit van Paul",
   "bron": "zelf gebouwd in Blender (tools/voer/pellets.py open); zak uit de productfoto van deconinck-fishing.com (product 42706), pellets bovenin uit dezelfde foto",
   "licentie": "eigen werk; productfoto ter referentie"
  },
@@ -639,5 +639,65 @@
   "naam": "Reliëf van de baksteen",
   "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
   "licentie": "CC0"
+ },
+ "boten/vakantieboot.glb": {
+  "naam": "Vakantieboot AM 780 (kajuitboot van 7,80 m, op ware grootte, met interieur en loopvlak)",
+  "bron": "Zelf gebouwd in Blender (tools/vakantieboot/vakantieboot.py) naar de maten en foto's van de AM 780 (AM Yacht) en de boot op chezjanetnicole.nl/vakantieboot; maten en bronnen in tools/vakantieboot/spec.md en bronnen.md; texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010)",
+  "licentie": "eigen werk; texturen CC0 (ambientCG)"
+ },
+ "spullen/afdekzeil-uitklap.glb": {
+  "naam": "Afdekzeil wit 3 x 4 m, uitklapbaar (opgevouwen pak dat vouw voor vouw opengaat; beweging 'uitklappen')",
+  "bron": "Zelf gebouwd in Blender (tools/zeil/afdekzeil-uitklap.py, uitklap_beweging.py) uit het bestaande afdekzeil; weefseltextuur uit ambientCG Fabric014",
+  "licentie": "eigen werk; textuur CC0 (ambientCG)"
+ },
+ "hengels/penn-spinfisher.glb": {
+  "naam": "Penn Spinfisher VII 6500 (werpmolen, zwart met goud), op ware grootte met vaste assen: voet boven, spoel naar +z, slinger +x",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van Penn (via tackledirect.com); maten geschat uit die foto's, de spoeldoorsnee gesteund door Penn's opgave van 107 cm lijn per slag bij 5,6:1 (tools/molen/penn-spinfisher.py); opdruk nagetekend (tools/molen/maak_opdruk.py)",
+  "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)"
+ },
+ "hengels/penn-spinfisher.tel.glb": {
+  "naam": "Penn Spinfisher VII 6500, lichte uitvoering voor de telefoon",
+  "bron": "Zelfde bouwscript als hengels/penn-spinfisher.glb (tools/molen/penn-spinfisher.py), minder driehoeken en een kleinere opdruk",
+  "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)"
+ },
+ "drank/kronenbourg-fles.glb": {
+  "naam": "Kronenbourg-flesje 33 cl (nog niet afgecontroleerd)",
+  "bron": "Zelf gebouwd in Blender (tools/drank/) naar de productfoto's van Kronenbourg en world.openfoodfacts.org (product 3080216039763); etiket nagemaakt van de productfoto",
+  "licentie": "eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
+ },
+ "drank/kronenbourg-1664-fles.glb": {
+  "naam": "Kronenbourg 1664-flesje (nog niet afgecontroleerd)",
+  "bron": "Zelf gebouwd in Blender (tools/drank/) naar de productfoto's op hellobier.nl/kronenbourg-1664; etiket nagemaakt van de productfoto",
+  "licentie": "eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)"
+ },
+ "drank/kronenbourg-panier.glb": {
+  "naam": "Kronenbourg-mandje 6 x 33 cl (kartonnen draagkarton met zes flesjes; nog niet afgecontroleerd)",
+  "bron": "Zelf gebouwd in Blender (tools/drank/) naar de foto's op world.openfoodfacts.org (product 3080216039763)",
+  "licentie": "eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
+ },
+ "spullen/alecto-fr300oe.glb": {
+  "naam": "Portofoon Alecto FR300OE (nog niet afgecontroleerd)",
+  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's en de handleiding van Alecto",
+  "licentie": "eigen werk (Alecto is een merk van Commaxx)"
+ },
+ "spullen/alecto-fr300oe-lader.glb": {
+  "naam": "Laadstation voor de Alecto FR300OE (nog niet afgecontroleerd)",
+  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's en de handleiding van Alecto",
+  "licentie": "eigen werk (Alecto is een merk van Commaxx)"
+ },
+ "spullen/alecto-fr300oe-set.glb": {
+  "naam": "Set van vier Alecto FR300OE-portofoons met laadstations (nog niet afgecontroleerd)",
+  "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py)",
+  "licentie": "eigen werk (Alecto is een merk van Commaxx)"
+ },
+ "grepen.json": {
+  "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
+  "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
+  "licentie": "eigen werk"
+ },
+ "gedrag.json": {
+  "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
+  "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
+  "licentie": "eigen werk"
  }
 }

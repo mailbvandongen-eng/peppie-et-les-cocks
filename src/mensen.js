@@ -83,17 +83,26 @@ export function maakMens(rol = "voetganger") {
   object.scale.setScalar(schaal);
   if (rol === "kind") object.scale.set(schaal * 1.12, schaal * 0.95, schaal * 1.12); // een kind van acht: kleiner en steviger
   const mixer = new THREE.AnimationMixer(object);
+  // De mixer schrijft een bot alleen opnieuw als zijn waarde verandert (three.js PropertyMixer). Alles wat het spel ná de beweging aan een bot
+  // draait (bukken, leunen, hoofd meedraaien, arm- en vingersturing) bleef daardoor staan als de beweging op dat bot stilstond, en telde dan elk
+  // beeld op: Jan boog door tot tussen zijn benen, wie een krat droeg brak zijn rug. Daarom: vóór elke stap van de beweging de botten terug naar
+  // de stand die de beweging zelf het laatst gaf. Zo geldt elke bijsturing precies één beeld. (lokaal 30-11)
+  { const botten = []; object.traverse((o) => { if (o.isBone) botten.push(o); }); const stand = botten.map(() => new THREE.Quaternion()); let gezet = false, stap = mixer.update.bind(mixer);
+    mixer.update = (dt) => { if (gezet) for (let i = 0; i < botten.length; i++) botten[i].quaternion.copy(stand[i]); const r = stap(dt); for (let i = 0; i < botten.length; i++) stand[i].copy(botten[i].quaternion); gezet = true; return r; }; }
   let heup = null;
   const bot = {};
   object.traverse((o) => { if (o.isBone) { bot[o.name] = o; if (/DEF-hips/.test(o.name)) heup = o; } });
   const m = {
     naam, object, mixer, hoog, laag, heup, schaal, huidig: null, actie: null,
     /** Speel een houding; overgang van 0,25 s. snelheid = afspeelsnelheid. */
-    zet(soort, snelheid = 1, vanaf = null) {
+    /** direct = true: meteen helemaal in deze houding, zonder overgang. Nodig als je vlak daarna de houding opmeet (waar zit de heup?):
+     *  met een overgang van een kwart seconde meet je nog bijna de vorige houding, en zakt iemand die gaat zitten daarna door de stoel. (lokaal 30-11) */
+    zet(soort, snelheid = 1, vanaf = null, direct = false) {
       const cn = CLIP[soort] ?? soort;
       if (this.huidig === cn && vanaf === null) { if (this.actie) this.actie.timeScale = snelheid; return; }
       const c = clips[cn];
       if (!c) return;
+      if (direct) { mixer.stopAllAction(); this.actie = null; }
       const a = mixer.clipAction(c);
       a.reset(); a.timeScale = snelheid;
       if (EENMALIG.has(cn)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }

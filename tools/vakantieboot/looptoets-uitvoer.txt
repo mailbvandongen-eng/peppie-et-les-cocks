@@ -1,0 +1,106 @@
+== maten
+   breedte romphuid 2.452 m, over de berghouten 2.520 m (spec 2,52), zichtbaar breedst 2.520 m
+   romp z -3.330 .. 3.746 = 7.076 m (spec 7,09); platform tot z -4.050; romp+platform 7.796 m (spec 7,80); alles tot z 4.250
+   dek aan de steven (x 0, z 3,72): 1.060 (voordek)
+   voordek z 3,45: 1.072 (voordek)
+   kuipboordrand op het hart (z -3,30): 1.176 (kuipboord)
+   kuipboordrand zij (x 1,00, z -2,90): 0.914 (kuipboord)
+   zijdek z +0,40: 1.127 (zijdek.001)
+   zwemplatform (0, -3,90): 0.300 (platform-teak)
+   opstapkist (0, -3,50): 0.730 (motorkist-deksel-teak)
+   kuipvloer (0, -2,0): 0.850 (kuipvloer)
+   kajuitvloer (0, 0): -0.200 (kajuitvloer)
+   dak (0, 1,0): 1.900 (opbouw)
+   breedte over berghout in de hekbocht: z -3.33: 0.89, z -3.25: 1.58, z -3.1: 2.09, z -2.9: 2.30, z -2.7: 2.36, z -2.5: 2.37
+   bolder-midden-links: knoop (1.18, 1.12, 0.40), mesh tot |x| 1.196, top 1.183
+   bolder-achter-links: knoop (0.72, 1.20, -3.20), mesh tot |x| 0.824, top 1.236
+   bolder-voor: knoop (0.00, 1.08, 3.45), mesh tot |x| 0.016, top 1.133
+
+== loopvlak: 32120 cellen van 2 cm (12.8 m2), 1494 driehoeken
+   te weinig vrije hoogte: 0 cellen (geen)
+   zwevend (geen zichtbaar oppervlak binnen 0,10 eronder): geen
+   per klasse (cellen, kleinste vrije hoogte): staan 9125 / 1.88; dek/rand/bank buiten (bukken) 13865 / 1.04; kooi (liggen) 5016 / 0.51; trap (helling) 285 / 1.98; V-kooi (liggen) 1154 / 0.55; zitting (zitten) 2419 / 1.29; ingang achterkajuit (kruipen) 36 / 0.86; badkamer (deur 1,77: bukken tot 1,70) 220 / 1.73
+
+== knooppunten
+   instap-links (1.09, 1.18, -2.40): op het loopvlak, vrije hoogte 9.00 (dek/rand/bank buiten (bukken))
+   instap-rechts (-1.09, 1.18, -2.40): op het loopvlak, vrije hoogte 9.00 (dek/rand/bank buiten (bukken))
+   instap-achter (0.00, 0.30, -3.85): op het loopvlak, vrije hoogte 9.00 (staan)
+   opstap-achter (0.00, 0.73, -3.45): op het loopvlak, vrije hoogte 9.00 (staan)
+   opstap-spiegel (0.00, 1.18, -3.29): op het loopvlak, vrije hoogte 9.00 (dek/rand/bank buiten (bukken))
+   opstap-kuip (-0.96, 1.06, -2.20): op het loopvlak, vrije hoogte 9.00 (dek/rand/bank buiten (bukken))
+   trap-boven (0.20, 0.85, -1.45): op het loopvlak, vrije hoogte 1.95 (staan)
+   trap-onder (0.20, -0.20, -1.05): op het loopvlak, vrije hoogte 9.00 (staan)
+   badkamer (-0.36, -0.17, -1.16): op het loopvlak, vrije hoogte 1.87 (badkamer (deur 1,77: bukken tot 1,70))
+   kooi-achter (0.30, 0.15, -1.90): op het loopvlak, vrije hoogte 9.00 (kooi (liggen))
+   kooi-voor (0.00, 0.25, 2.60): op het loopvlak, vrije hoogte 0.99 (V-kooi (liggen))
+   zit-salon (0.55, 0.25, 0.50): op het loopvlak, vrije hoogte 9.00 (zitting (zitten))
+   zwemtrap (0.60, 0.30, -3.88): scharnier op de platformrand, dichtstbijzijnde platformcel op 0.18 m
+   stoel-stuur: zitpunt 1.30, kussen eronder 1.293 (stuurstoel-zitkussen)
+   stoel-bijrijder: zitpunt 1.30, kussen eronder 1.293 (bijrijderstoel-zitkussen)
+
+== routes (kortste weg over het loopvlak, stap <= 0,30 of benoemde sprong)
+   instap-links -> trap-boven: 1.80 m, 90 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.91 (staan) bij (0.57, 0.85, -2.31)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (0.57, 0.85, -2.31), over 0.06 m (berghout/voorkant)
+       rechtop: 15 cellen < 1,83 vrij (laagste 1.41 bij (0.93, 1.27, -2.31))
+       breedte: knie/heup min 0.46 op +0.66 bij (0.53, 0.85, -2.23) (tafelblad|bijrijderstoel-schaal); schouder min 1.82 op +1.50 bij (0.97, 1.27, -2.39) (bimini-doek|-)
+   instap-rechts -> trap-boven: 2.22 m, 111 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.91 (staan) bij (-0.57, 0.85, -2.41)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (-0.57, 0.85, -2.41), over 0.06 m (berghout/voorkant)
+       rechtop: 15 cellen < 1,83 vrij (laagste 1.41 bij (-0.93, 1.27, -2.41))
+       breedte: knie/heup min 0.38 op +0.66 bij (-0.27, 0.85, -2.25) (stuurstoel-schaal|tafelblad); schouder min 1.72 op +1.40 bij (-0.97, 1.27, -2.41) (bimini-frame|bimini-frame)
+   instap-achter -> trap-boven: 3.00 m, 150 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.93 (staan) bij (-0.25, 0.85, -2.71)
+       sprong +0.43 platform 0,30 -> opstapkist 0,73 (opstap-achter) bij (-0.21, 0.73, -3.65), over 0.06 m (berghout/voorkant)
+       sprong +0.45 opstapkist 0,73 -> kuipboordrand 1,18 (opstap-spiegel) bij (-0.19, 1.18, -3.31), over 0.06 m (berghout/voorkant)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (-0.25, 0.85, -2.71), over 0.06 m (berghout/voorkant)
+       rechtop: 27 cellen < 1,83 vrij (laagste 1.51 bij (-0.19, 1.27, -3.19))
+       breedte: knie/heup min 0.39 op +0.40 bij (-0.25, 0.85, -2.69) (bankkussen-bies|tafelpoot); schouder min 1.84 op +1.40 bij (-0.19, 1.27, -3.13) (bimini-frame|bimini-frame)
+   instap-links -> kooi-voor: 6.12 m, 306 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.90 (staan) bij (0.35, -0.20, -0.81)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (0.57, 0.85, -2.31), over 0.06 m (berghout/voorkant)
+       sprong +0.45 kajuitvloer -0,20 -> zitting/V-kooi 0,25 bij (0.33, 0.25, 1.37), over 0.04 m (berghout/voorkant)
+       rechtop: 15 cellen < 1,83 vrij (laagste 1.41 bij (0.93, 1.27, -2.31))
+       breedte: knie/heup min 0.46 op +0.66 bij (0.53, 0.85, -2.23) (tafelblad|bijrijderstoel-schaal); schouder min 0.57 op +1.40 bij (0.35, 0.38, -1.27) (luik-geleider|luik-geleider.001)
+       over de lange bank (zitting z < 1,30): 0 cellen
+   instap-links -> kooi-achter: 3.24 m, 162 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.91 (staan) bij (0.57, 0.85, -2.31)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (0.57, 0.85, -2.31), over 0.06 m (berghout/voorkant)
+       sprong +0.35 kajuitvloer -0,20 -> matras achterkooi 0,15 (kruipen) bij (0.45, 0.15, -1.15), over 0.06 m (berghout/voorkant)
+       rechtop: 15 cellen < 1,83 vrij (laagste 1.41 bij (0.93, 1.27, -2.31))
+       breedte: knie/heup min 0.46 op +0.66 bij (0.53, 0.85, -2.23) (tafelblad|bijrijderstoel-schaal); schouder min 0.57 op +1.40 bij (0.35, 0.38, -1.27) (luik-geleider|luik-geleider.001)
+   instap-rechts -> trap-onder: 2.62 m, 131 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.91 (staan) bij (-0.57, 0.85, -2.41)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (-0.57, 0.85, -2.41), over 0.06 m (berghout/voorkant)
+       rechtop: 15 cellen < 1,83 vrij (laagste 1.41 bij (-0.93, 1.27, -2.41))
+       breedte: knie/heup min 0.38 op +0.66 bij (-0.27, 0.85, -2.25) (stuurstoel-schaal|tafelblad); schouder min 0.58 op +1.40 bij (0.07, 0.38, -1.27) (luik-geleider|luik-geleider.001)
+   instap-rechts -> badkamer: 3.16 m, 158 cellen, grootste gewone stap 0.090, krapste vrije hoogte 1.73 (badkamer (deur 1,77: bukken tot 1,70)) bij (-0.33, -0.17, -1.05)
+       sprong -0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (-0.57, 0.85, -2.41), over 0.06 m (berghout/voorkant)
+       rechtop: 16 cellen < 1,83 vrij (laagste 1.41 bij (-0.93, 1.27, -2.41))
+       breedte: knie/heup min 0.38 op +0.66 bij (-0.27, 0.85, -2.25) (stuurstoel-schaal|tafelblad); schouder min 0.52 op +1.40 bij (-0.33, -0.17, -1.09) (badkamer-binnenwand|badkamer-voorwand); 2 x zijwaarts (0,42-0,53 op schouderhoogte)
+   trap-onder -> kombuis (gangpad z 0): 1.50 m, 75 cellen, grootste gewone stap 0.000, krapste vrije hoogte 1.90 (staan) bij (-0.01, -0.20, -0.81)
+       breedte: knie/heup min 0.73 op +0.40 bij (0.09, -0.20, -0.97) (trapboom|zitbank-kussen); schouder min 1.45 op +1.40 bij (0.11, -0.20, -1.03) (ingang-wang|vleugel.001)
+   trap-onder -> zit-salon: 1.86 m, 93 cellen, grootste gewone stap 0.000, krapste vrije hoogte 1.90 (staan) bij (0.21, -0.20, -0.81)
+       sprong +0.45 kajuitvloer -0,20 -> zitting/V-kooi 0,25 bij (0.35, 0.25, 0.31), over 0.06 m (berghout/voorkant)
+       breedte: knie/heup min 0.57 op +1.00 bij (0.21, -0.20, -1.05) (ingang-wang|ingang-wang.001); schouder min 0.57 op +1.40 bij (0.21, -0.20, -1.05) (ingang-wang|ingang-wang.001)
+   trap-onder -> kooi-voor: 4.04 m, 202 cellen, grootste gewone stap 0.000, krapste vrije hoogte 1.90 (staan) bij (0.21, -0.20, -0.81)
+       sprong +0.45 kajuitvloer -0,20 -> zitting/V-kooi 0,25 bij (0.33, 0.25, 1.37), over 0.06 m (berghout/voorkant)
+       breedte: knie/heup min 0.44 op +0.40 bij (0.23, -0.20, 1.37) (salontafel-poot|zitbank-kussen); schouder min 0.57 op +1.40 bij (0.21, -0.20, -1.05) (ingang-wang|ingang-wang.001)
+       over de lange bank (zitting z < 1,30): 0 cellen
+   trap-boven -> opstap-kuip: 2.08 m, 104 cellen, grootste gewone stap 0.210, krapste vrije hoogte 1.91 (staan) bij (-0.35, 0.85, -2.27)
+       sprong +0.42 kuipbank 1,27 -> kuipvloer 0,85 (van de zitting af) bij (-0.65, 1.27, -2.31), over 0.06 m (berghout/voorkant)
+       rechtop: 15 cellen < 1,83 vrij (laagste 1.41 bij (-0.91, 1.27, -2.31))
+       breedte: knie/heup min 0.39 op +0.40 bij (-0.57, 0.85, -2.31) (bankkussen-bies|stuurstoel-schaal); schouder min 1.85 op +1.50 bij (-0.95, 1.27, -2.31) (-|bimini-doek)
+   instap-rechts -> voordek z 3,2: 6.74 m, 337 cellen, grootste gewone stap 0.018, krapste vrije hoogte 1.22 (dek/rand/bank buiten (bukken)) bij (-1.09, 1.16, -1.55)
+       breedte: knie/heup min 0.18 op +0.40 bij (-1.01, 1.13, 1.49) (reling|ramen); schouder min 1.63 op +1.40 bij (-1.09, 1.15, -1.43) (-|bimini-frame)
+       klauterpassage (gemeld, geen fout): 13 metingen, bv. 0.35 op +0.40 bij (-1.09, 1.18, -1.95) (bimini-frame|stuurstoel-schaal); 0.20 op +0.40 bij (-1.01, 1.13, 1.47) (reling|ramen); 0.18 op +0.40 bij (-1.01, 1.13, 1.49) (reling|ramen); 0.20 op +0.40 bij (-1.01, 1.13, 1.51) (reling|ramen)
+   instap-rechts -> zijdek sb z 0,4: 2.88 m, 144 cellen, grootste gewone stap 0.018, krapste vrije hoogte 1.22 (dek/rand/bank buiten (bukken)) bij (-1.09, 1.16, -1.55)
+       breedte: knie/heup min 0.35 op +0.40 bij (-1.09, 1.18, -1.95) (bimini-frame|stuurstoel-schaal); schouder min 1.63 op +1.40 bij (-1.09, 1.15, -1.43) (-|bimini-frame)
+       klauterpassage (gemeld, geen fout): 1 metingen, bv. 0.35 op +0.40 bij (-1.09, 1.18, -1.95) (bimini-frame|stuurstoel-schaal)
+   instap-links -> zijdek bb z 0,4: 2.88 m, 144 cellen, grootste gewone stap 0.018, krapste vrije hoogte 1.22 (dek/rand/bank buiten (bukken)) bij (1.09, 1.16, -1.55)
+       breedte: knie/heup min 0.13 op +0.40 bij (1.09, 1.18, -1.97) (bijrijderstoel-schaal|bimini-frame); schouder min 1.63 op +1.40 bij (1.09, 1.15, -1.43) (bimini-frame|-)
+       klauterpassage (gemeld, geen fout): 6 metingen, bv. 0.28 op +0.40 bij (1.09, 1.18, -2.19) (bijrijderstoel-naad|bimini-frame); 0.27 op +0.40 bij (1.09, 1.18, -2.17) (bijrijderstoel-schaal|bimini-frame); 0.23 op +0.40 bij (1.09, 1.18, -2.15) (bijrijderstoel-schaal|bimini-frame); 0.16 op +0.40 bij (1.09, 1.18, -1.99) (bijrijderstoel-schaal|bimini-frame)
+
+== zonder sprongen (moet NIET bereikbaar zijn)
+   trap-onder -> zitting/V-kooi 0,25: niet bereikbaar
+   trap-onder -> matras achterkooi 0,15: niet bereikbaar
+   trap-boven -> matras achterkooi 0,15: niet bereikbaar
+   instap-achter -> opstapkist 0,73: niet bereikbaar
+   trap-boven -> zwemplatform 0,30: niet bereikbaar
+
+resultaat: alles in orde (cellen met te weinig vrije hoogte: 0)
+waarschuwing 'rechtop' (staand < 1,83 vrij, alleen met bukken; zie spec): instap-links -> trap-boven: 15 cellen; instap-rechts -> trap-boven: 15 cellen; instap-achter -> trap-boven: 27 cellen; instap-links -> kooi-voor: 15 cellen; instap-links -> kooi-achter: 15 cellen; instap-rechts -> trap-onder: 15 cellen; instap-rechts -> badkamer: 16 cellen; trap-boven -> opstap-kuip: 15 cellen

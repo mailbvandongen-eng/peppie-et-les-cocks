@@ -126,12 +126,94 @@ prim('box', 'klem', ALU, P(B + R + 0.02, 0.78, 0.1 + R - 0.01), schaal=(0.09, 0.
 prim('cil', 'paal', RVS, (0, 0, -0.12), schaal=(0.011, 0.011, 0.95), ouder=stang, seg=12)
 prim('cil', 'greep', RUBBER, (-0.04, 0, 0.38), rot=(0, 90 * D2R, 0), schaal=(0.017, 0.017, 0.12), ouder=stang, seg=12)
 prim('box', 'transducer', ZW, (0, -0.04, -0.58), schaal=(0.06, 0.17, 0.07), rond=0.015, ouder=stang)
-# ---------- hengelsteunen achter, de bekerhouder op de linker ponton ----------
+# ---------- hengelsteunen achter ----------
 for x in (-0.42, 0.42):
     prim('cil', 'hengelsteun', ZW, P(x, -0.62, 0.5), schaal=(0.022, 0.022, 0.42), seg=14)
     prim('cil', 'steunvoet', ALU, P(x, -0.62, 0.31), schaal=(0.035, 0.035, 0.03), seg=14)
-prim('box', 'bekerplank', ZW, P(-B + 0.02, 0.36, 0.1 + R + 0.012), schaal=(0.2, 0.12, 0.018), rond=0.005)
-prim('cil', 'bekerhouder', ZW, P(-B - 0.02, 0.36, 0.1 + R + 0.06), schaal=(0.042, 0.042, 0.075), seg=18)
+# ---------- de bekerhouder op de linker ponton: Scotty 311 Cup Holder (12bb.eu, "Scotty - Cup Holder - Oar Lock Adapter") ----------
+# Gemonteerd zoals op een bellyboat: Scotty 341 lijmpad op de ponton, daarop de 241 dekmount, daarin de paaladapter van de 311.
+# Maten in mm. Scotty en 12bb geven geen bekermaten op: ze zijn gemeten op de productfoto van Scotty (schaal: de 25,4 mm nok van de
+# gunnel mount uit het maatblad INS_310_311.pdf), nauwkeurig op zo'n 4-5 mm, en kloppen met de buitenmaat 114 x 121 mm van de winkels.
+#   buiten 104 rond aan de rand, binnen 98; buitenhoogte 102, binnendiepte 99; wand 2,5-3
+#   onderin een smallere kom (binnen 82, buiten 87, 21 hoog) met gripribbels; de rand ervan ligt 78 onder de bovenrand
+#   sleuf voor het oor van een mok: boven 36 breed, onder 28, rond einde 77 onder de rand
+#   rek voor kunstaas en gereedschap: platte rand van 10 breed over 190 graden met 6 sleuven en het blokje met het Scotty-plaatje
+# De oorsprong van 'bekerhouder' is het midden van de binnenbodem (+Y omhoog in het spel): daar zet het spel de drank op.
+def scotty311(naam, pos, draai, m, m_plaatje):
+    mm, N = 0.001, 40; bm = bmesh.new()
+    HS, HR, RB, WT = 22.0, 99.0, 14.0, 18.0     # onderkant sleuf, rand, halve breedte onder en boven
+    def halfw(h): return 0.0 if h <= HS else (math.sqrt(max(0.0, RB * RB - (HS + RB - h) ** 2)) if h < HS + RB else RB + (WT - RB) * (h - HS - RB) / (HR - HS - RB))
+    def ring(r, h):
+        if r < 0.01: v = bm.verts.new((0, 0, h * mm)); return [v] * (N + 1)
+        a = math.asin(min(1.0, halfw(h) / r)); vs = [bm.verts.new((math.cos(t) * r * mm, math.sin(t) * r * mm, h * mm)) for t in (a + (2 * math.pi - 2 * a) * j / N for j in range(N + (1 if a > 0 else 0)))]
+        return vs if a > 0 else vs + [vs[0]]
+    def vlak(vs, glad):
+        u = []; [u.append(v) for v in vs if v not in u]
+        if len(u) < 3: return None
+        f = bm.faces.new(u); f.smooth = glad; return f
+    def schil(profiel, glad=True):   # een stuk van de doorsnede (straal, hoogte) rondgedraaid; elk stuk eigen punten = scherpe knik ertussen
+        rs = [ring(r, h) for r, h in profiel]
+        for a_, b_ in zip(rs, rs[1:]):
+            for j in range(N): vlak((a_[j], a_[j + 1], b_[j + 1], b_[j]), glad)
+        return rs
+    Hs = [HS + RB * (1 - math.cos(i * 15 * D2R)) for i in range(7)] + [HS + RB + (HR - HS - RB) * i / 3 for i in (1, 2, 3)]
+    ro = lambda h: 48.5 + 3.5 * (h - HS) / (HR - HS); ri = lambda h: 46.0 + 3.0 * (h - HS) / (HR - HS)
+    schil([(0, -3), (41.5, -3)], False); schil([(41.5, -3), (43.5, -1)]); schil([(43.5, -1), (43.5, 18)]); schil([(43.5, 18), (48.3, 21)])
+    buit = schil([(48.3, 21)] + [(ro(h), h) for h in Hs])[1:]
+    schil([(52, 99), (49, 99)], False)
+    binn = schil([(ri(h), h) for h in reversed(Hs)] + [(46, 21)])[:-1][::-1]
+    schil([(46, 21), (41, 21)], False)
+    schil([(41, 21), (41, 18), (40, 16.5), (41, 15), (41, 13.5), (40, 12), (41, 10.5), (41, 9), (40, 7.5), (41, 6), (41, 0)])
+    schil([(41, 0), (0, 0)], False)
+    # de snijkanten van de sleuf: langs de ene kant omlaag, onderlangs rond, langs de andere kant omhoog
+    K = len(Hs); paren = [(buit[k][N], binn[k][N]) for k in range(K - 1, 0, -1)] + [(buit[0][0], binn[0][0])] + [(buit[k][0], binn[k][0]) for k in range(1, K)]
+    paren = [(bm.verts.new(a_.co), bm.verts.new(b_.co)) for a_, b_ in paren]
+    for (a0, b0), (a1, b1) in zip(paren, paren[1:]):
+        f = vlak((a0, a1, b1, b0), True); f.normal_update(); c = f.calc_center_median()
+        if f.normal.dot(Vector((0.05, 0, max(c.z, (HS + RB + 4) * mm))) - c) < 0: f.normal_flip()
+    def sector(r0, r1, g0, g1, h0, h1, doel=None):   # een hoekig stuk ring (graden), dicht aan alle kanten
+        b = doel or bm; n = max(1, math.ceil((g1 - g0) / 6)); st = []
+        for i in range(n + 1):
+            t = (g0 + (g1 - g0) * i / n) * D2R; c, s = math.cos(t), math.sin(t)
+            st.append([b.verts.new((c * r * mm, s * r * mm, h * mm)) for r, h in ((r0, h0), (r1, h0), (r1, h1), (r0, h1))])
+        for (A, B_, C, D), (A2, B2, C2, D2) in zip(st, st[1:]):
+            for q in ((B_, B2, C2, C), (D, C, C2, D2), (A2, A, D, D2), (A, A2, B2, B_)): b.faces.new(q)
+        b.faces.new(st[0]); b.faces.new((st[-1][1], st[-1][0], st[-1][3], st[-1][2]))
+    for g0, g1 in ((24, 105), (135, 214)): sector(51.5, 54, g0, g1, 95, 99); sector(60, 62, g0, g1, 95, 99)
+    for g0, g1 in ((24, 30), (52, 58), (80, 86), (158, 164), (186, 192), (208, 214)): sector(54, 60, g0, g1, 95, 99)
+    sector(51.5, 64, 105, 135, 74, 99)
+    pb = bmesh.new(); sector(54.5, 62.5, 108, 132, 99, 99.7, pb)
+    for b, nm, mt in ((bm, naam, m), (pb, 'scottyplaatje', m_plaatje)):
+        bmesh.ops.rotate(b, cent=(0, 0, 0), matrix=Matrix.Rotation(draai, 3, 'Z'), verts=b.verts)
+        me = bpy.data.meshes.new(nm); b.to_mesh(me); b.free(); me.materials.append(mt)
+        o = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(o); o.location = pos
+def lijmpad(naam, m, x0, z0, hu=0.055, hv=0.075, rc=0.02, r_op=R, r_neer=R - 0.008):
+    # een pvc-lap met ronde hoeken die om de buis ligt (u = dwars over de buis, v = in de lengte)
+    mp = [(hu - rc, hv - rc), (-(hu - rc), hv - rc), (-(hu - rc), -(hv - rc)), (hu - rc, -(hv - rc))]; rand = []
+    for q in range(4):
+        (cu, cv), (nu, nv) = mp[q], mp[(q + 1) % 4]; e = (q + 1) * 90 * D2R
+        for i in range(6): t = (q * 90 + i * 18) * D2R; rand.append((cu + math.cos(t) * rc, cv + math.sin(t) * rc))
+        for i in (1, 2, 3): rand.append((cu + (nu - cu) * i / 4 + math.cos(e) * rc, cv + (nv - cv) * i / 4 + math.sin(e) * rc))   # de lap volgt de ronding
+    bm = bmesh.new(); as_, top_ = P(x0, z0, 0.1), P(x0, z0, 0.1 + R); pt = lambda u, v, r: bm.verts.new(P(x0 + math.sin(u / R) * r, z0 + v, 0.1 + math.cos(u / R) * r))
+    def vlak(vs, glad):
+        f = bm.faces.new(vs); f.normal_update(); c = f.calc_center_median(); d = c - (as_ if glad else top_)   # boven: van de as af; rand: van het midden af
+        if glad: d.y = 0
+        if f.normal.dot(d) < 0: f.normal_flip()
+        f.smooth = glad
+    mid = pt(0, 0, r_op); n = len(rand); rgs = [[pt(u * s, v * s, r_op) for u, v in rand] for s in (1 / 3, 2 / 3, 1)]
+    for j in range(n): vlak((mid, rgs[0][j], rgs[0][(j + 1) % n]), True)
+    for a_, b_ in zip(rgs, rgs[1:]):
+        for j in range(n): vlak((a_[j], a_[(j + 1) % n], b_[(j + 1) % n], b_[j]), True)
+    bov = [pt(u, v, r_op) for u, v in rand]; ond = [pt(u, v, r_neer) for u, v in rand]
+    for j in range(n): vlak((bov[j], bov[(j + 1) % n], ond[(j + 1) % n], ond[j]), False)
+    me = bpy.data.meshes.new(naam); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(naam, me); bpy.context.scene.collection.objects.link(o)
+BX, BZ, TOP = -B, 0.36, 0.1 + R                    # midden op de linker ponton; TOP = bovenkant van de buis (0,29; de gladgemaakte romp komt tot 0,287)
+lijmpad('lijmpad', ZWM, BX, BZ)                                                                         # Scotty 341, 110 x 150, 3 dik op de romp
+prim('box', 'dekmount', ZW, P(BX, BZ, TOP + 0.022), schaal=(0.051, 0.102, 0.048), rond=0.005)           # Scotty 241, 51 x 102 x 46, 2 in de lap gezakt
+prim('cil', 'bekerpost', ZW, P(BX, BZ, TOP + 0.051), schaal=(0.021, 0.021, 0.010), seg=24)             # tandkraag van de paaladapter
+prim('cil', 'bekervoet', ZWM, P(BX, BZ, TOP + 0.06175), schaal=(0.025, 0.025, 0.0135), seg=24)         # nok onder de beker, 50 rond
+scotty311('bekerhouder', P(BX, BZ, TOP + 0.071), 45 * D2R, ZWM, RVS)                                    # binnenbodem op y = 0,361; sleuf naar de zitter
 # ---------- de motor: beugel op de boog achter, kop met helmstok, schacht, onderwaterhuis, schroef ----------
 mot = leeg('motor', P(0.34, -0.98, 0), root)
 prim('box', 'beugel', ALU, (0, -0.06, 0.3), schaal=(0.09, 0.05, 0.12), ouder=mot, rond=0.01)

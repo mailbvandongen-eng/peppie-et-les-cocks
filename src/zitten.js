@@ -36,11 +36,11 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
       const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yawWater); stoel.body.quaternion.set(q.x, q.y, q.z, q.w); stoel.body.velocity.setZero(); stoel.body.angularVelocity.setZero(); stoel.body.type = 4; stoel.body.sleep();   // 4 = kinematisch: blijft staan
       Object.assign(Z, { aan: true, w, stoel, plek: p, beet: null, t: 0 });
       // zitten: de heup op de zitting (± 45 cm boven de onderkant van de stoel), naar het water
-      w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0); w.m.mixer.update(0.01); w.zit = true; w.houding = "zitten"; w.klets = false;
+      w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = "zitten"; w.klets = false;
       w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.46 + 0.08 - hp.y, p.z - hp.z));
       w.eigen ??= (() => { const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); return d; })(); w.eigen.visible = true;
       // de steun rechts voor je, de hengel erover naar het water; het aas ligt op de bodem
-      Z.stokVoet = p.clone().addScaledVector(rechts, 0.75).addScaledVector(naarWater, 0.55); Z.stokVoet.y = W.opSteiger(Z.stokVoet.x, Z.stokVoet.z) ?? W.hoogte(Z.stokVoet.x, Z.stokVoet.z);
+      Z.stokVoet = p.clone().addScaledVector(rechts, 0.75).addScaledVector(naarWater, 0.55); Z.stokVoet.y = W.vloer(Z.stokVoet.x, Z.stokVoet.z);
       stok.position.copy(Z.stokVoet); stok.rotation.set(0, yawWater, 0); stok.visible = true; hengel.g.visible = true; lijn.visible = true;
       Z.aasPunt = waterVoor(p).addScaledVector(rechts, tussen(-3, 3)); Z.bodem = W.diepte(Z.aasPunt.x, Z.aasPunt.z) || 5;
       geluid.speel("plons-meerval", { gain: 0.2, rate: 1.8 });

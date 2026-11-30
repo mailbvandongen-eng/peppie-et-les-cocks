@@ -97,6 +97,11 @@ export function bouwDomein(W, scene) {
 
   // ---------- gebouwen ----------
   const blokken = []; // [x0, z0, x1, z1] in lokale assen: hier kun je niet doorheen lopen
+  // Vlakken waar je óp staat: alles wat boven het gras uitsteekt en waar je overheen loopt of iets op zet (de tegelrand en het terras van het zwembad,
+  // het houten terras). [x0, z0, x1, z1, y] in lokale assen, y = de bovenkant. Zonder dit stond alles op de hoogte van het gras eronder en zakte het
+  // door de tegels: mensen, dieren, bloempotten. (lokaal 30-11)
+  const vlakken = [], opVlak = (x, z) => { const l = lokaal(V(x, 0, z)); let y = null; for (const [x0, z0, x1, z1, h] of vlakken) if (l.x >= x0 && l.x <= x1 && l.z >= z0 && l.z <= z1 && (y === null || h > y)) y = h; return y; };
+  const vlakLokaal = (lx, lz) => { let y = null; for (const [x0, z0, x1, z1, h] of vlakken) if (lx >= x0 && lx <= x1 && lz >= z0 && lz <= z1 && (y === null || h > y)) y = h; return y; };
   /** Een zadeldak: nok langs x (of langs z als langsZ), goot op hoogte y. */
   function zadeldak(cx, y, cz, lx, lz, nok, m, gevel, langsZ = false, over = 0.45) {
     const g = new THREE.Group(); g.position.set(cx, y, cz); if (langsZ) g.rotation.y = Math.PI / 2; D.add(g);
@@ -216,7 +221,7 @@ export function bouwDomein(W, scene) {
 
   // ---------- terras, zwembad, tuin ----------
   // houten terras voor de openslaande deuren
-  { const y = gy(-8.4, 1.5) + 0.12; const t_ = doos(-8.4, y - 0.1, 1.5, 6.6, 0.12, 3.0, mat("terrastegel", { map: T("rand") })); /* stenen tegels (foto), geen hout */ t_.receiveShadow = true; }
+  { const y = gy(-8.4, 1.5) + 0.12; const t_ = doos(-8.4, y - 0.1, 1.5, 6.6, 0.12, 3.0, mat("terrastegel", { map: T("rand") })); /* stenen tegels (foto), geen hout */ t_.receiveShadow = true; vlakken.push([-8.4 - 3.3, 1.5 - 1.5, -8.4 + 3.3, 1.5 + 1.5, y - 0.04]); }
   // het zwembad: helder blauw, lichte tegelrand, rolafdekking aan de korte kant, een robot op de rand
   const ZB = { x: 11, z: 8, b: 10, d: 5 };   // voor het bakstenen gebouw, recht boven de linker steiger (luchtfoto, video ref/linker-steiger.mp4)
   const yZ = Math.max(gy(ZB.x, ZB.z), gy(ZB.x - 6, ZB.z - 4), gy(ZB.x + 6, ZB.z + 4)) + 0.06;
@@ -227,13 +232,20 @@ export function bouwDomein(W, scene) {
     doos(ZB.x, yZ - 0.6, ZB.z - ZB.d / 2 - rand - 1.4, ZB.b + 2 * rand, 1.2, 2.8, tm);
     const bak = mat("bak", { map: T("zwembad"), roughness: 0.35 }); doos(ZB.x, yZ - 1.55, ZB.z, ZB.b, 0.1, ZB.d, bak); for (const k of [-1, 1]) { doos(ZB.x, yZ - 0.8, ZB.z + k * (ZB.d / 2 - 0.05), ZB.b, 1.5, 0.1, bak); doos(ZB.x + k * (ZB.b / 2 - 0.05), yZ - 0.8, ZB.z, 0.1, 1.5, ZB.d, bak); }
     const water = new THREE.Mesh(new THREE.PlaneGeometry(ZB.b, ZB.d).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#3fa6e0", roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.42, emissive: "#0a4f86", emissiveIntensity: 0.18 })); zet(water, ZB.x, yZ - 0.12, ZB.z).castShadow = false;
-    // de rol met de blauwe afdekking aan de oostkant
-    const rol = cil(ZB.x - ZB.b / 2 - 0.8, yZ + 0.45, ZB.z, 0.34, 0.34, ZB.d + 0.4, mat("afdek", { color: "#2f8fd8", roughness: 0.5 }), 18); rol.rotation.x = Math.PI / 2;
-    for (const k of [-1, 1]) { doos(ZB.x - ZB.b / 2 - 0.8, yZ + 0.25, ZB.z + k * (ZB.d / 2 + 0.3), 0.08, 0.5, 0.08, Mrvs); const w = cil(ZB.x - ZB.b / 2 - 0.8, yZ + 0.45, ZB.z + k * (ZB.d / 2 + 0.36), 0.42, 0.42, 0.04, mat("wiel", { color: "#d9dde0" }), 16); w.rotation.x = Math.PI / 2; }
+    // de rol met de lichtblauwe lamellenafdekking: aan de korte kant die van de picknicktafel af ligt (Pauls foto voorbeeld/zwembad.JPEG; lokaal 30-11,
+    // eerst stond hij aan de andere korte kant), op witte steunen
+    { const xr = ZB.x + ZB.b / 2 + 0.8, wit = mat("rolsteun", { color: "#eef0f1", roughness: 0.5 });
+      const rol = cil(xr, yZ + 0.45, ZB.z, 0.34, 0.34, ZB.d + 0.4, mat("afdek", { color: "#9cc9ee", roughness: 0.55 }), 18); rol.rotation.x = Math.PI / 2;
+      for (const k of [-1, 1]) { doos(xr, yZ + 0.25, ZB.z + k * (ZB.d / 2 + 0.3), 0.08, 0.5, 0.08, wit); const w = cil(xr, yZ + 0.45, ZB.z + k * (ZB.d / 2 + 0.36), 0.42, 0.42, 0.04, mat("wiel", { color: "#d9dde0" }), 16); w.rotation.x = Math.PI / 2; } }
     // (de zwembadrobot is een echt model van Paul en rijdt door het bad: src/spullen.js)
-    // een RVS-trapje in het bad
-    for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 6, 12, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, ZB.x + ZB.b / 2 - 1.2 + k * 0.25, yZ + 0.02, ZB.z - ZB.d / 2 + 0.25); }
-    blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]); }
+    // de trap in het bad (Pauls foto; lokaal 30-11, in plaats van het RVS-laddertje): vier brede treden in de hoek van de korte kant bij de picknicktafel,
+    // aan de huiskant, met één RVS-leuning aan de open zijde
+    { const x0 = ZB.x - ZB.b / 2 + 0.1, z0 = ZB.z - ZB.d / 2 + 0.1, br = 1.6, tm = mat("zwembadtrap", { color: "#dfeef6", roughness: 0.45 });
+      for (let i = 0; i < 4; i++) { const top = yZ - 0.22 - i * 0.28, onder = yZ - 1.5; doos(x0 + 0.16 + i * 0.32, (top + onder) / 2, z0 + br / 2, 0.32, top - onder, br, tm); }
+      const zl = z0 + br + 0.03; cil(x0 - 0.35, yZ + 0.45, zl, 0.022, 0.022, 0.9, Mrvs, 8); cil(x0 + 0.75, yZ - 0.25, zl, 0.022, 0.022, 1.2, Mrvs, 8);
+      const l = cil(x0 + 0.2, yZ + 0.72, zl, 0.022, 0.022, 1.25, Mrvs, 8); l.rotation.z = Math.PI / 2 - 0.5; }
+    blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);
+    vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand - 2.8, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom en het tegelterras aan de huiskant
 
   // ---------- meubels ----------
   /** Kuipstoel (grijs op de steiger, turquoise bij het bad): een dichte kunststof stoel met hoge rug en armleuningen. */
@@ -254,7 +266,7 @@ export function bouwDomein(W, scene) {
     const m = mat("par" + kleur, { color: kleur, roughness: 0.8, side: THREE.DoubleSide }); if (open) zet(new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.45, 8, 1, true), m), 0, 2.4, 0, g); else zet(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.4, 8), m), 0, 1.9, 0, g); return reg(g, "parasol", null); }
   function band(x, y, z, rot, ouder = D) { if (y < DEK) z += 0.13;   /* een stootband hangt buiten tegen de rand */ const g = new THREE.Group(); g.rotation.y = rot; zet(g, x, y, z, ouder); g.add(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 16), Mband)); return reg(g, "band"); }
   function emmer(x, y, z, kleur) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.15, 0, 0.15, 0.12, 0.3, mat("em" + kleur, { color: kleur, roughness: 0.5 }), 14, g); return reg(g, "emmer", kleur); }
-  function pot(x, z, palm = true) { const g = new THREE.Group(); zet(g, x, gy(x, z), z); cil(0, 0.28, 0, 0.3, 0.2, 0.56, Mterra, 14, g); cil(0, 0.55, 0, 0.31, 0.31, 0.05, Mterra, 14, g);
+  function pot(x, z, palm = true) { const g = new THREE.Group(); zet(g, x, vlakLokaal(x, z) ?? gy(x, z), z);   /* op de tegels als hij daar staat (lokaal 30-11) */ cil(0, 0.28, 0, 0.3, 0.2, 0.56, Mterra, 14, g); cil(0, 0.55, 0, 0.31, 0.31, 0.05, Mterra, 14, g);
     const blad = mat("palmblad", { color: "#3f7a32", roughness: 0.8, side: THREE.DoubleSide });
     if (palm) for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.9).translate(0, 0.45, 0), blad); b.rotation.set(0.5 + Math.random() * 0.5, (i / 9) * 6.28, 0, "YXZ"); zet(b, 0, 0.55, 0, g); }
     else for (let i = 0; i < 6; i++) bol(Math.sin(i) * 0.15, 0.75 + (i % 3) * 0.08, Math.cos(i) * 0.15, 0.2, mat("plant", { color: "#4c8a3a" }), g);
@@ -356,7 +368,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { groep: D, meubels, hengelsteunen, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { groep: D, meubels, hengelsteunen, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 
@@ -380,6 +392,12 @@ function maakGroeneBoot(mat, cil, doos, zet) {
     const rand = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 80, 0.035, 6, true), mat("bootrand", { color: "#3a8a7a", roughness: 0.5 })); g.add(rand); }
   // zitbanken van hout en de beugels op de zijkant
   const bank = mat("bank", { color: "#b48a5a", roughness: 0.8 }); for (const [z, b] of [[-1.35, 1.15], [0.05, 1.25], [0.95, 1.05]]) doos(0, 0.2, z, b, 0.05, 0.28, bank, g);
+  // een vierde plank, doormidden gebroken (Paul, lokaal 30-11): in de grootste open ruimte, tussen de achterste en de middelste bank, net vóór de voeten van wie
+  // achterin bij de motor zit. De twee helften hangen aan de boorden en zakken naar het midden; daar zit de breuk, met een paar splinters.
+  { const zb = -0.25, lang = 0.54, breuk = mat("bankbreuk", { color: "#d8b98a", roughness: 0.9 });
+    for (const [k, hoek] of [[-1, 0.27], [1, 0.19]]) { const h = new THREE.Group(); h.position.set(k * 0.61, 0.2, zb + k * 0.012); h.rotation.z = k * hoek; g.add(h);   // scharnier aan het boord
+      doos(-k * lang / 2, 0, 0, lang, 0.05, 0.26, bank, h); doos(-k * (lang - 0.004), 0, 0, 0.01, 0.048, 0.25, breuk, h);   // de plank en het verse hout van de breuk
+      for (const [dz, l, r] of [[-0.08, 0.07, 0.25], [0.02, 0.1, -0.15], [0.09, 0.05, 0.4]]) { const sp = doos(-k * (lang + l / 2 - 0.01), 0.005, dz, l, 0.012, 0.02, breuk, h); sp.rotation.y = r * k; sp.rotation.z = -k * 0.12; } } }
   const ring = mat("ring", { color: "#c8ccd0", metalness: 0.8, roughness: 0.3 }); for (const z of [-0.6, 0.5]) for (const k of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 6, 12, Math.PI), ring); r.rotation.set(0, Math.PI / 2, Math.PI); zet(r, k * (breed(0.5 + z / 3.6) + 0.02), 0.22, z, g); }
   // de motor: accu-bak, kop met helmstok, schacht het water in
   const mz = -L / 2 - 0.05; doos(0, 0.45, mz - 0.05, 0.16, 0.22, 0.12, mat("motorkop", { color: "#1d1f22", roughness: 0.4 }), g); const helm = doos(0, 0.5, mz + 0.4, 0.05, 0.05, 0.75, mat("motorkop"), g); helm.rotation.x = -0.15;

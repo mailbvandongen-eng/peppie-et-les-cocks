@@ -54,6 +54,7 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
         const gas = stuur.y, draai = stuur.x;
         B.v += (gas * 2.4 - B.v) * Math.min(1, dt * 0.9); B.yaw -= draai * 0.9 * dt * Math.min(1, 0.3 + Math.abs(B.v) / 2);
         const f = V(Math.sin(B.yaw), 0, Math.cos(B.yaw)), n = boot.position.clone().addScaledVector(f, B.v * dt);
+        { const raak = W.botsBoot?.(n.x, n.z, 0.75, boot); if (raak) { n.x = raak.x; n.z = raak.z; if (-(f.x * raak.nx + f.z * raak.nz) * Math.sign(B.v || 1) > 0) { if (raak.los) raak.los.duw.set(-raak.nx, 0, -raak.nz).multiplyScalar(Math.min(0.6, Math.abs(B.v) * 0.4)); B.v *= -0.45; } } }   // tegen een andere boot: afketsen (lokaal 30-11)
         if (W.inWater(n.x, n.z) && (W.diepte(n.x, n.z) ?? 0) > 0.35 && !(W.opSteiger(n.x, n.z) !== null)) { boot.position.x = n.x; boot.position.z = n.z; } else B.v *= -0.2;
         boot.position.y = 0.02 + Math.sin(B.t * 1.6) * 0.02; boot.rotation.set(Math.sin(B.t * 1.1) * 0.015, B.yaw, Math.sin(B.t * 1.4) * 0.02 - draai * 0.03 * Math.abs(B.v));
         // jij zit achterin bij de motor

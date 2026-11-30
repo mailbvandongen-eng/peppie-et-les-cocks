@@ -13,7 +13,7 @@ const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.
  * fles: een model (Heineken) om in de hand te geven; tafelDrank(): het drankje op de picknicktafel dat nu zichtbaar is (of null);
  * geluid: { speel(naam, {gain}) }.
  */
-export function maakLeven({ fles, tafelDrank, geluid }) {
+export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null }) {
   const L = new Map();
   const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
   const voor = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
@@ -37,7 +37,7 @@ export function maakLeven({ fles, tafelDrank, geluid }) {
       s.nek ??= bot(w, "DEF-neck"); s.kop ??= bot(w, "DEF-head");
       // de hand met de drank: wie staat, heeft een flesje in zijn rechterhand; wie zit, pakt het van tafel
       const tafel = w.zit && !w.eigen;   // zit hij aan de picknicktafel (drank op tafel) of heeft hij zijn eigen drank in de hand (steigertalk)
-      const drank = tafel ? tafelDrank() : w.eigen ?? (s.fles ??= (() => { const f = fles.clone(true); f.traverse((o) => { if (o.isMesh) o.castShadow = true; }); w.g.parent.add(f); return f; })());
+      const drank = tafel ? tafelDrank() : w.eigen ?? (s.fles ??= (() => { const f = (w.m.naam === "wim" && fristi ? fristi : fles).clone(true);   /* Wim drinkt alleen Fristi, ook staand en als hij meeloopt (lokaal 30-11) */ f.traverse((o) => { if (o.isMesh) o.castShadow = true; }); w.g.parent.add(f); return f; })());
       if (s.fles) s.fles.visible = !w.zit && !w.eigen && w.g.visible;
       // kletsen (steigertalk): af en toe vertelt hij wat, met handen en voeten
       if (w.klets) { s.kletsT = (s.kletsT ?? tussen(1, 6)) - dt; if (s.kletsT <= 0) { s.praat = Math.random() < 0.55 ? 4 : 0; s.kletsT = tussen(3, 9); } }
@@ -78,7 +78,13 @@ export function maakLeven({ fles, tafelDrank, geluid }) {
       if (hand) {
         m.arm("R", hand, V(0, -1, 0).addScaledVector(rechts(w), 0.6));
         // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
-        if (s.vast) { m.vuist("R"); const h = m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.1 * kantel, w.g.rotation.y, 0, "YXZ"); }
+        if (s.vast) { const h = m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.35 * kantel, w.g.rotation.y, 0, "YXZ");   /* was 1,1 rad: te vlak om uit te drinken */
+          // aan de mond: de opening van het flesje of blikje (de bovenkant) komt op de lippen, hoe ver hij ook kantelt; eerst kwam hij ergens op het hoofd uit (lokaal 30-11)
+          if (kantel > 0) { const op = V(0, 1, 0).applyQuaternion(drank.quaternion), aanLip = m.plek("DEF-head").addScaledVector(voor(w), 0.095).add(V(0, 0.022, 0)).addScaledVector(op, -hoog);   /* de lippen: dezelfde plek als in de greepbank (handelingen.js lip), het hoofdbot zit op kaakhoogte, de mond ± 3 cm erboven */ drank.position.lerp(aanLip, Math.min(1, kantel * 1.6)); }
+          // de hand om de drank volgens de greepbank (assets/grepen.json): de drank blijft staan waar hij hierboven is gezet (rechtop, of gekanteld aan de mond),
+          // de pols en de vingers gaan naar de greep op het flesje of blikje. Is er geen greep vastgelegd, dan de vuist van vroeger. (lokaal 30-11)
+          drank.updateMatrixWorld(true);
+          if (!houd?.(m, drank, drank.userData.pad ?? "drank/heineken-fles.glb", kantel > 0.05 ? "drinken" : "vasthouden", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(rechts(w), 0.6) } })) m.vuist("R"); }
       }
     },
     /** Proost met w: hij heft zijn drank naar je en neemt een slok. */

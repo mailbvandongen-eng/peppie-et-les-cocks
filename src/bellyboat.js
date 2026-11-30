@@ -125,9 +125,10 @@ export function maakBellyboat2(soort = "paul", { scherm = null } = {}) {
   const g = bron.clone(true), vind = (n) => { let r = null; g.traverse((o) => { if (!r && o.name === n) r = o; }); return r; };
   g.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; if (o.material?.name === "Scherm") o.material = scherm ? new THREE.MeshBasicMaterial({ map: scherm, toneMapped: false }) : new THREE.MeshBasicMaterial({ color: "#0a1a60" }); });
   const zit = vind("zit"), stang = vind("stang"), motor = vind("motor"), schroef = vind("schroef");
-  // de drank in de bekerhouder: een biertje, bij Wim een pak Fristi
+  // de drank in de bekerhouder (Scotty 311): een biertje, bij Wim een blikje Fristi. De oorsprong van "bekerhouder" is het midden van de
+  // binnenbodem van de beker en de oorsprong van de drank is het midden van zijn onderkant: de drank staat dus precies op de bodem, rechtop.
   const houder = vind("bekerhouder"); if (houder) { g.updateMatrixWorld(true); const p = new THREE.Vector3(); houder.getWorldPosition(p); g.worldToLocal(p);
-    const d = new THREE.Group(); d.position.set(p.x, p.y + 0.03, p.z); g.add(d); const M_ = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, ...o });
-    const dr = DRANK[soort === "wim" ? "fristi" : "bier"]; if (dr) { const k = dr.clone(true); k.position.y = 0.0; d.add(k); } }
+    const d = new THREE.Group(); d.name = "drank"; d.position.copy(p); g.add(d);
+    const dr = DRANK[soort === "wim" ? "fristi" : "bier"]; if (dr) d.add(dr.clone(true)); }
   return { g, stang, motor, schroef, scherm: null, zit: zit ? zit.position.clone() : new THREE.Vector3(0, 0.12, -0.18), hengelVoet: new THREE.Vector3(0, 0.4, 0.2) };
 }

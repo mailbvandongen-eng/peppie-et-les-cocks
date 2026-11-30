@@ -60,10 +60,14 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     dichtste(p, yaw, r = 1.3) { let best = null, bd = r; const fx = Math.sin(yaw), fz = Math.cos(yaw);
       for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); const maatL = l - ((dx * fx + dz * fz) / (l || 1)) * 0.3; if (maatL < bd && Math.abs(d.body.position.y - p.y) < 1.4) { bd = maatL; best = d; } } return best; },
     pak(d) { vast = d; d.body.type = CANNON.Body.KINEMATIC; d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.collisionResponse = false; },
+    /** Waar hangt wat je draagt: laag voor je, dicht tegen je lijf (een vol krat hangt op heuphoogte). haal (0..1) = uithalen voor een worp met twee
+     *  handen: het ding komt omhoog naar je borst en iets naar je toe. Ook gebruikt door de armen, zodat de handen nooit een beeld achterlopen. (lokaal 30-11) */
+    haal: 0,
+    draagPlek(p, yaw) { if (!vast) return null; const h = f.haal, af = 0.2 + vast.half.z - 0.05 * h; return V(p.x + Math.sin(yaw) * af, p.y + Math.max(0.62, 1.0 - vast.half.y * 2) + 0.3 * h, p.z + Math.cos(yaw) * af); },
     /** Neerzetten (zacht, vóór je) of gooien (met vaart). */
     laatLos(gooi, yaw) { const d = vast; if (!d) return; vast = null; d.body.type = CANNON.Body.DYNAMIC; d.body.collisionResponse = true; d.body.wakeUp();
       const fx = Math.sin(yaw), fz = Math.cos(yaw);
-      if (gooi) { const k = 7 / Math.sqrt(d.body.mass); d.body.velocity.set(fx * k, 3.2, fz * k); d.body.angularVelocity.set((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 6); geluid?.speel("zwiep", { gain: 0.6 }); }
+      if (gooi) { const k = 7 / Math.sqrt(d.body.mass); d.body.velocity.set(fx * k, 3.2, fz * k); d.body.angularVelocity.set(fz * 1.5 + (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 1, -fx * 1.5 + (Math.random() - 0.5) * 1.5);   /* met twee handen van de borst geduwd: hij kantelt rustig voorover in plaats van wild te tollen (lokaal 30-11) */ geluid?.speel("zwiep", { gain: 0.6 }); }
       else d.body.velocity.set(0, -0.3, 0); },
     /** Een zet (een schop of een klap) vanaf p in richting r. */
     duw(p, r, kracht = 1, bereik = 1.3) { for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); if (l > bereik || (dx * r.x + dz * r.z) / (l || 1) < 0.2) continue;
@@ -71,7 +75,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** dt; speler = { pos (voeten), yaw }. hand: waar je iets vasthoudt (vóór je borst). */
     stap(dt, speler) {
       const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
-      if (vast) { const fx = Math.sin(speler.yaw), fz = Math.cos(speler.yaw), y = p.y + Math.max(0.62, 1.0 - vast.half.y * 2) , af = 0.2 + vast.half.z;   /* laag voor je, dicht tegen je lijf (een vol krat hangt op heuphoogte) */ vast.body.position.set(p.x + fx * af, y, p.z + fz * af); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
+      if (vast) { const q = f.draagPlek(p, speler.yaw); vast.body.position.set(q.x, q.y, q.z); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
       for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, nat = W.inWater(bp.x, bp.z) && bp.y < 0.15;
         if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }

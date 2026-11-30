@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Vakantieboot met Paul</title></head>
+<body style="margin:0;overflow:hidden;background:#b7d3e8">
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// paul.html?c=x,y,z&t=x,y,z&f=fov&p=x,y,z,draaiY,clip[;...]&water=1&binnen=0&ortho=halveHoogte&licht=1&n=regex
+// Laadt de boot (zoals in het spel: hulpmeshes en verborgen onderdelen uit) en zet Paul (assets/mensen/paul.glb, schaal 1)
+// op de opgegeven punten, in een houding uit assets/mensen/bewegingen.glb.
+import * as THREE from "three"; import { GLTFLoader, SkeletonUtils } from "../../lib/three-addons.js"; import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: q.get("aa") !== "0" }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#b7d3e8");
+s.add(new THREE.HemisphereLight("#e6f2ff", "#5d6a4a", 1.1));
+const zon = new THREE.DirectionalLight("#fff6e8", 2.6); zon.position.set(-6, 10, 5); s.add(zon);
+const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.8;
+const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const g = await L.loadAsync(q.get("m") || "../../assets/boten/vakantieboot.glb");
+const HULP = /^(loopvlak|romp-botsing|water-masker)$/;
+g.scene.traverse((o) => {
+  if (HULP.test(o.name) || o.userData?.verborgen) o.visible = false;
+  if (q.get("binnen") === "0" && o.name === "binnen") o.visible = false;
+  if (q.get("hulp") && o.name === "loopvlak") { o.visible = true; o.material = new THREE.MeshBasicMaterial({ color: "#f0f", wireframe: true }); }
+});
+if (q.get("n")) { const re = new RegExp(q.get("n")); g.scene.traverse((o) => { if (o.isMesh && (re.test(o.name) || re.test(o.parent?.name || ""))) o.visible = false; }); }
+s.add(g.scene);
+if (q.get("water") === "1") { const w = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: "#3d5a52", roughness: 0.3 })); w.rotation.x = -Math.PI / 2; w.position.y = -0.002; s.add(w); }
+if (q.get("licht")) for (const [x, y, z] of [[0, 1.55, 0.6], [0, 1.55, -0.6], [0.3, 0.5, -1.9], [0, 1.4, 2.0]]) { const p = new THREE.PointLight("#fff3df", 2.2, 5); p.position.set(x, y, z); s.add(p); }
+if (q.get("p")) {
+  const [paul, bew] = await Promise.all([L.loadAsync("../../assets/mensen/paul.glb"), L.loadAsync("../../assets/mensen/bewegingen.glb")]);
+  paul.scene.traverse((o) => { if (o.isMesh) { if (o.name.includes("Laag")) o.visible = false; Object.assign(o.material, { transparent: false, depthWrite: true, alphaTest: 0.5 }); o.frustumCulled = false; } });
+  const clips = {}; for (const c of bew.animations) { c.tracks = c.tracks.filter((tr) => tr.name.endsWith(".quaternion") || /DEF-hips\.position$/.test(tr.name)); clips[c.name] = c; }
+  for (const deel of q.get("p").split(";")) {
+    const [x, y, z, rot, clip = "Idle_Loop", tijd = "0.4"] = deel.split(","); const m = SkeletonUtils.clone(paul.scene);
+    m.position.set(+x, +y, +z); m.rotation.y = (+rot || 0) * Math.PI / 180; s.add(m);
+    const mx = new THREE.AnimationMixer(m); const a = mx.clipAction(clips[clip] || clips.Idle_Loop); a.play(); mx.update(+tijd);
+  }
+}
+const P = (k, d) => (q.get(k) || d).split(",").map(Number);
+let c;
+if (q.get("ortho")) { const h = +q.get("ortho"), a = innerWidth / innerHeight; c = new THREE.OrthographicCamera(-h * a, h * a, h, -h, 0.05, 200); }
+else c = new THREE.PerspectiveCamera(+(q.get("f") || 35), innerWidth / innerHeight, +(q.get("near") || 0.03), 200);   // near: dieptetoets-precisie (ronde 2)
+c.position.set(...P("c", "-20,1.2,0")); c.lookAt(...P("t", "0,1,0"));
+r.render(s, c); window.KLAAR = 1;
+</script></body></html>

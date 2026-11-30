@@ -1,0 +1,139 @@
+// De voorwerpen in de greepbank: een voorwerp = een pad (assets/... of proc/... voor iets dat het spel zelf bouwt) + zijn handelingen.
+// Nieuwe voorwerpen: voeg hier een regel toe, of kies in de greepbank "Voorwerp toevoegen" (elke .glb uit de catalogus;
+// die krijgt de algemene handelingen hieronder). Wat in assets/grepen.json staat, verschijnt vanzelf in de lijst.
+// Elk voorwerp staat op ware grootte, precies zoals het spel het toont: een .glb zoals hij is (met de schaal van zijn knopen),
+// of, als het spel het model zelf schaalt of bouwt (de visspullen in src/hengel.js), via die code van het spel.
+import * as THREE from "three";
+import * as B from "./handelingen.js";
+import { MOLEN_Z } from "./handelingen.js";
+import { maakMeervalhengel } from "../../src/meervalhengel.js";
+import { laadVisspullen } from "../../src/hengel.js";
+import { GLTFLoader } from "../../lib/three-addons.js";
+import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+
+// src/hengel.js laadt "assets/vis/…" vanaf de hoofdmap van het spel; de greepbank staat in tools/, dus daar "../assets/…".
+// (zonder src te veranderen: de loader van three krijgt een adresvertaling)
+let spul = null, vertaald = false, boten = null;
+const spelPaden = () => { if (vertaald) return; vertaald = true; const oud = THREE.DefaultLoadingManager.urlModifier; THREE.DefaultLoadingManager.setURLModifier((u) => { u = oud ? oud(u) : u; return /^assets\//.test(u) ? "../" + u : u; }); };
+const visspullen = (scene) => (spul ??= (() => { spelPaden(); return laadVisspullen(scene); })());
+/** De bellyboten van het spel (src/bellyboat.js: Paul en Bob de Raptor, Wim de Black Cat, Dave de MADCAT). Geeft maak(naam) → { g, zit }. */
+export const laadBellyboten = () => (boten ??= (async () => { spelPaden(); const B2 = await import("../../src/bellyboat.js"); await B2.laadBoten(); return (naam) => B2.maakBellyboat2(naam); })());
+
+/**
+ * De vaste-spoelmolen (werpmolen) van de hengel, zoals hij hoort (regel R10):
+ * het voetje bovenaan in de reelhouder tegen de onderkant van de hengel, de steel omlaag naar het huis, de spoel-as evenwijdig
+ * aan de hengel en de spoel naar VOREN (naar de top), de slinger opzij: links voor een rechtshandige (rechts houdt de hengel
+ * vast), bij een linkshandige (Wim) gespiegeld.
+ *
+ * De molen is hengels/penn-spinfisher.glb (Penn Spinfisher VII 6500, tools/molen/penn-spinfisher.py). Dat bestand heeft vaste assen
+ * en de ware grootte: oorsprong = midden van de bovenkant van de voet, +y naar de hengel, +z de open voorkant van de spoel, +x de slinger.
+ * Er wordt dus niets meer uit de vorm geraden (tot 30-11 werd vis/molen.glb opgemeten: hoogste vlak = voet, verste punt = slinger).
+ * De greepbank zet hem zelf op de hengel van het spel; wat src/hengel.js er zelf aan hangt gaat eraf (elke groep met een model erin;
+ * de hengel zelf is een los stuk mesh). Wijkt de molen van het spel af (maat, plek of richting), dan staat dat in extra.melding.
+ */
+export const MOLEN = { z: MOLEN_Z, y: -0.019 };   // plek van het voetje op de hengel (onderkant van de reelhouder)
+let molenBron = null;
+const laadMolen = () => (molenBron ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("../assets/hengels/penn-spinfisher.glb").then((g) => g.scene));
+const puntenVan = (o, M = null) => { const P = [], v = new THREE.Vector3(); o.updateMatrixWorld(true); o.traverse((x) => { if (x.isMesh) { const p = x.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld); if (M) v.applyMatrix4(M); P.push(v.clone()); } } }); return P; };
+/** De matrix die de molen (zijn eigen vaste assen) op de hengel zet: alleen verplaatsen, en spiegelen voor een linkshandige. */
+const molenMatrix = (links) => new THREE.Matrix4().makeTranslation(0, MOLEN.y, MOLEN.z).multiply(new THREE.Matrix4().makeScale(links ? -1 : 1, 1, 1));
+/**
+ * De maten van een molen op de hengel (punten in de assen van de hengel), voor de grepen en de toets:
+ * box, voet (het plaatje in de reelhouder), steel (de doorsnede van de steel 1–2,5 cm onder het voetje: op die hoogte gaan de vingers
+ * die om de hengel liggen erlangs), spoel (het verste punt langs de hengel: de voorkant van de spoel) en knop (het midden en de maat van de
+ * slingerknop). Met delen (de benoemde knopen van de Penn: voet, steel, knop) komen voet, steel en knop uit die onderdelen zelf;
+ * zonder (de molen die het spel eraan hing) uit de vorm, zoals vroeger.
+ */
+function molenMaten(Q, delen = null) {
+  const box = new THREE.Box3().setFromPoints(Q), hoog = box.max.y - box.min.y, B = (l) => new THREE.Box3().setFromPoints(l);
+  const voet = delen ? B(delen.voet) : B(Q.filter((p) => p.y > box.max.y - 0.025 * hoog)), steel = B((delen?.steel ?? Q).filter((p) => p.y < box.max.y - 0.011 && p.y > box.max.y - 0.024 && Math.abs(p.x) < 0.02));
+  const kant = Math.abs(box.min.x) > box.max.x ? -1 : 1, ver = Q.reduce((a, p) => (p.x * kant > a.x * kant ? p : a), Q[0]), kn = delen ? B(delen.knop) : B(Q.filter((p) => p.distanceTo(ver) < 0.026 && p.x * kant > ver.x * kant - 0.022));
+  const midZ = (voet.min.z + voet.max.z) / 2, spoelVoor = box.max.z - midZ > midZ - box.min.z;
+  return { box, voet, steel, kant, knop: kn.getCenter(new THREE.Vector3()), knopMaat: kn.getSize(new THREE.Vector3()), spoelVoor, asY: (box.min.y + box.max.y) / 2 };
+}
+/** Zet de goede molen op hengel g (de groep van src/hengel.js) en haal die van het spel eraf. Geeft de maten (zie molenMaten). */
+async function zetMolen(g, links) {
+  const bron = (await laadMolen()).clone(true); bron.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  // de molen van het spel: eerst opmeten (klopt hij?), dan eraf
+  g.updateMatrixWorld(true); const gi = g.matrixWorld.clone().invert(), spel = g.children.filter((o) => !o.isMesh && o.getObjectByProperty("isMesh", true)), SP = spel.flatMap((o) => puntenVan(o, gi));
+  for (const o of spel) o.removeFromParent();
+  const molen = new THREE.Group(); molen.name = "molen"; molen.add(bron); bron.position.set(0, 0, 0); bron.quaternion.identity(); bron.scale.set(1, 1, 1);
+  molen.matrix.copy(molenMatrix(links)); molen.matrixAutoUpdate = false; g.add(molen); g.updateMatrixWorld(true);
+  const deel = (n) => puntenVan(bron.getObjectByName(n), gi), plek = (n) => bron.getObjectByName(n).getWorldPosition(new THREE.Vector3()).applyMatrix4(gi);
+  const M = molenMaten(puntenVan(bron, gi), { voet: deel("voet"), steel: deel("steel"), knop: deel("knop") });
+  M.lijnUit = plek("lijn-uit"); M.spoelPunt = plek("spoel-voor");   // waar de lijn de molen verlaat (lijnrol) en het midden van de spoelvoorkant
+  // vergelijk met het spel (regel R10: voetje tegen de onderkant, spoel naar de top, ware grootte, in de reelhouder)
+  let melding = "";
+  if (SP.length) { const s = molenMaten(SP), mis = [], lang = (x) => x.box.max.z - x.box.min.z;
+    if (Math.abs(lang(s) - lang(M)) > 0.01) mis.push(`${(lang(s) * 100).toFixed(0)} cm lang (hoort ${(lang(M) * 100).toFixed(0)} cm)`);
+    if (Math.abs((s.box.min.z + s.box.max.z) / 2 - (M.box.min.z + M.box.max.z) / 2) > 0.03) mis.push(`op ${(((s.box.min.z + s.box.max.z) / 2) * 100).toFixed(0)} cm van de kolf (de reelhouder zit op ${(MOLEN.z * 100).toFixed(0)} cm)`);
+    if (s.kant !== M.kant) mis.push("de slinger zit aan de andere kant (rechtshandig: links, bij Wim andersom)");
+    if (s.box.max.y > 0.03) mis.push("steekt boven de hengel uit (hoort eronder te hangen, het voetje tegen de onderkant)");
+    if (mis.length) melding = `in het spel (src/hengel.js) zit de molen nog anders: ${mis.join("; ")}. De greepbank toont hoe hij hoort.`; }
+  return { molen, ...M, matrix: molen.matrix.clone(), melding };
+}
+
+export const VOORWERPEN = [
+  { pad: "spullen/voerschep.glb", naam: "Voerschep", handelingen: { vasthouden: B.inHand(), voeren: B.voeren() } },
+  { pad: "spullen/alecto-fr300oe.glb", naam: "Portofoon Alecto FR300OE", uitleg: "20,5 cm met antenne, lijf 6 × 3,8 cm, één hand. Vasthouden: display naar je toe. Praten: de handpalm tegen de rug, de vingers op de spreektoets, rechtop schuin vóór de mond, de elleboog omlaag. Aan de riem: zonder hand, met de clip aan de broekband op de rechterheup (knoop riemclip). In de lader: op de zitplaats (knoop zit-links) van spullen/alecto-fr300oe-lader.glb. Nog niet in src/",
+    handelingen: { vasthouden: B.portofoonVast(), praten: B.portofoonPraten(), "aan de riem": B.portofoonRiem(), "in de lader": B.portofoonLader() } },
+  { pad: "vis/hengel.glb", naam: "Hengel met molen (3,30 m)", uitleg: "src/hengel.js (maakHengel): werphengel van 3,30 m; de molen (hengels/penn-spinfisher.glb, Penn Spinfisher VII 6500) hangt in de reelhouder onder de hengel, de spoel naar de top, de slinger links; Wim linkshandig (alles gespiegeld, slinger rechts)",
+    maak: async (scene, naam) => {
+      const h = (await visspullen(scene)).maakHengel(undefined, { links: naam === "wim" }); h.g.visible = true;   // het spel spiegelt de molen zelf (maakHengel, optie links)
+      const m = await zetMolen(h.g, naam === "wim");
+      // src/hengel.js buigt de hele hengel vanaf de kolf (y -= bocht × lengte × (z/lengte)²): bij een dril zakt de reelhouder dan
+      // 5–10 cm uit de hand en uit de molen. Een hengel buigt pas boven het handvat: hier vanaf 20 cm boven de reelhouder.
+      { const mesh = h.g.children.find((o) => o.isMesh), q = mesh.geometry.attributes.position, y0 = Float32Array.from(q.array), L = h.lengte, z0 = MOLEN.z + 0.2;
+        h.buig(0); for (let i = 0; i < q.count; i++) y0[i * 3 + 1] = q.array[i * 3 + 1];
+        h.buig = (k) => { if (Math.abs(k - h.bocht) < 0.004) return; h.bocht = k; for (let i = 0; i < q.count; i++) { const u = Math.max(0, (y0[i * 3 + 2] - z0) / (L - z0)); q.array[i * 3 + 1] = y0[i * 3 + 1] - k * L * u * u; } q.needsUpdate = true; }; }
+      return { item: h.g, extra: { hengel: h, molen: m, melding: m.melding } };
+    },
+    spiegel: (naam) => naam === "wim",
+    handelingen: { vasthouden: B.hengelLopen(), wachten: B.hengelWachten(), inwerpen: B.hengelWerpen(), drillen: B.hengelDrillen() } },
+  { pad: "proc/meervalhengel", naam: "Meervalhengel (1,80 m)", uitleg: "src/meervalhengel.js; Wim draait links (gespiegeld)",
+    // de hengel bouwt het spel zelf; Wim heeft de linkshandige (draaiknop links) en houdt hem gespiegeld vast
+    maak: (scene, naam) => { const h = maakMeervalhengel(scene, { links: naam === "wim", blank: "groen" }); h.g.visible = true; return { item: h.g, extra: { hengel: h } }; },
+    spiegel: (naam) => naam === "wim",
+    handelingen: { vasthouden: B.hengelVast(), inwerpen: B.inwerpen() } },
+  // ---- drank (src/leven.js: in de rechterhand bij de heup, een slok of proosten; src/main.js: op de picknicktafel van 76 cm) ----
+  // De grepen komen uit de recepten in drank-grepen.js (node tools/greepbank/test.cjs --maak <pad>).
+  { pad: "drank/fristi.glb", naam: "Fristi-blikje 250 ml (Wim)", uitleg: "5,7 × 13,5 cm (gemeten), cilindergreep; src/main.js r.119 (picknicktafel), bellyboat.js (Wims drank), leven.js (slok/proost)",
+    handelingen: { vasthouden: B.drankVast(), drinken: B.slok(false), proosten: B.slok(true), neerzetten: B.neerzetten({ rond: true }), openen: B.openen({ rond: true }) } },
+  { pad: "drank/heineken-blik.glb", naam: "Heineken-blik 33 cl", uitleg: "6,0 × 11,5 cm (gemeten; een echt blik is 6,6 cm dik), cilindergreep; drinken en proosten zoals in src/leven.js",
+    handelingen: { vasthouden: B.drankVast(), drinken: B.slok(false), proosten: B.slok(true), neerzetten: B.neerzetten({ rond: true }), openen: B.openen({ rond: true }) } },
+  { pad: "drank/heineken-fles.glb", naam: "Heineken-flesje", uitleg: "6,0 × 23 cm (gemeten): om het lijf (cilindergreep), niet om de hals; bij een slok komt de hals op de lippen. src/leven.js r.40, main.js r.120. Openen: een kroonkurk gaat in het echt met een opener; hier ligt de hand om de dop",
+    handelingen: { vasthouden: B.drankVast(), drinken: B.slokOpening(false, 1.45, { rond: true }), proosten: B.slokOpening(true, 1.45, { rond: true }), neerzetten: B.neerzetten({ rond: true }), openen: B.openen({ rond: true }) } },
+  { pad: "drank/heineken-krat.glb", naam: "Heineken-krat (12 flesjes)", uitleg: "31 × 27 × 24 cm (gemeten in de greepbank), vol ± 12 kg: twee handen, de vingers door de handgaten (6,8 × 2,4 cm) in de korte kanten. Niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee(), "fles-pakken": B.flesPakken(), "erop-zitten": B.eropZitten() } },
+  { pad: "drank/whisky.glb", naam: "Jack Daniel's fles", uitleg: "vierkante fles 7,9 × 23,5 cm (gemeten): de handpalm tegen een vlakke kant (net binnen de 8,5 cm die een hand omvat); de schroefdop met de andere hand. Niet in src/",
+    // (rond: true = het voorwerp mag om zijn staande as draaien tot de pols recht staat; ook een vierkante fles houd je zo vast)
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), openen: B.openen({ rond: true, draai: 0.25 }), drinken: B.slokOpening(false, 1.5, { rond: true }), inschenken: B.inschenken(), proosten: B.slokOpening(true, 1.5, { rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
+  // Kronenbourg (zelf gebouwd, tools/drank/kronenbourg.py): twee flesjes en de kartonnen draagmand met zes flesjes
+  { pad: "drank/kronenbourg-fles.glb", naam: "Kronenbourg-flesje 33 cl", uitleg: "6 × 21,5 cm, om het lijf (cilindergreep), niet om de hals; bij een slok komt de hals op de lippen. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), drinken: B.slokOpening(false, 1.45), proosten: B.slokOpening(true, 1.45), "voor je borst": B.voorBorst() } },
+  { pad: "drank/kronenbourg-1664-fles.glb", naam: "Kronenbourg 1664-flesje 25 cl", uitleg: "5,7 × 19,6 cm, om het lijf (cilindergreep); bij een slok komt de hals op de lippen. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), drinken: B.slokOpening(false, 1.45), proosten: B.slokOpening(true, 1.45), "voor je borst": B.voorBorst() } },
+  { pad: "drank/kronenbourg-panier.glb", naam: "Kronenbourg panier 6 × 33 cl", uitleg: "kartonnen draagmand 19 × 27 × 12 cm, vol ± 3,3 kg: één hand, drie vingers door het greepgat (6,8 × 2,8 cm: vier passen er niet door) en om de strook gekruld (knoop \"greep\", automatisch: draaggat), de arm langs het lijf. Nog niet in src/",
+    handelingen: { "aan de hand": B.aanHengsel() } },
+  // het bierblikje en het krat uit vis/: het spel schaalt die zelf (spul.vorm in src/hengel.js, zie src/main.js)
+  { pad: "vis/blik.glb", naam: "Bierblikje (vis/)", uitleg: "het spel maakt hem met spul.vorm(\"blik\", 0.066) × 1,9 (src/main.js r.208/504); dat geeft een blik van 9,6 × 18,9 cm. De greepbank toont hem op de maat van een echt blik van 33 cl (lijf 6,6 cm dik)",
+    maak: async (scene) => {
+      // zoals het spel: vorm("blik", 0.066) × 1,9. vorm() (recht() in src/hengel.js) schaalt op de grondmaat van een scheef gedraaide
+      // omhullende doos, niet op het blik zelf: nameten wat er uitkomt, en op de maat van een echt blik zetten (regel R1)
+      const b = (await visspullen(scene)).vorm("blik", 0.066); b.scale.setScalar(1.9); scene.add(b); b.updateMatrixWorld(true);
+      const P = puntenVan(b), box = new THREE.Box3().setFromPoints(P), dik = box.max.x - box.min.x, hoog = box.max.y - box.min.y, ECHT = 0.066;
+      b.scale.multiplyScalar(ECHT / dik); b.updateMatrixWorld(true);
+      const melding = Math.abs(dik - ECHT) > 0.005 ? `in het spel (src/main.js r.208 en r.504: spul.vorm("blik", 0.066) × 1,9) is dit blikje ${(dik * 100).toFixed(1)} cm dik en ${(hoog * 100).toFixed(1)} cm hoog; een echt blik van 33 cl is 6,6 × 11,5 cm. De greepbank toont de echte maat (schaal ${(1.9 * ECHT / dik).toFixed(2)} in plaats van 1,9).` : "";
+      return { item: b, extra: { melding } }; },
+    handelingen: { vasthouden: B.drankVast(), drinken: B.slok(false), proosten: B.slok(true), neerzetten: B.neerzetten({ rond: true }) } },
+  { pad: "vis/krat.glb", naam: "Bierkrat (vis/)", uitleg: "spul.vorm(\"krat\", 0.4) zoals in src/main.js r.206: 31 × 28 × 40 cm (gemeten; een echt pijpjeskrat is 30 × 28 × 40 cm); twee handen in de handgaten (12,8 × 4,8 cm) van de korte kanten; leeg: omgekeerd om op te zitten",
+    maak: async (scene) => { const k = (await visspullen(scene)).vorm("krat", 0.4); scene.add(k); return { item: k, extra: {} }; },
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee(), "erop-zitten": B.eropZitten({ omgekeerd: true }) } },
+];
+/** Handelingen voor elk ander voorwerp (uit de catalogus). */
+// (vasthouden: het voorwerp draait om zijn staande as tot de pols recht staat; aan de hand: het hangt loodrecht naast het been, vrij van het lijf)
+export const ALGEMEEN = { vasthouden: B.voorHeup({ rond: true }), "aan de hand": B.aanHengsel(), "voor je borst": B.voorBorst(), dragen: B.dragen() };
+export const PERSONAGES = ["paul", "bob", "dave", "wim"];
+export const NAMEN = { paul: "Paul", bob: "Bob", dave: "Dave", wim: "Wim" };
+/** De referentiehand: de grepen in grepen.json zijn op deze hand gemaakt; voor de andere handen gaan de vingers vanzelf mee. */
+export const REFERENTIE = "paul";

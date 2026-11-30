@@ -1,0 +1,16 @@
+{
+"zij": "kijk.html?v=zij",
+"bakboord": "kijk.html?v=bakboord",
+"voor": "kijk.html?v=voor",
+"achter": "kijk.html?v=achter",
+"boven": "kijk.html?v=boven",
+"kuipboven": "paul.html?c=0,3.3,-5.8&t=0,1.0,-1.0&f=55&water=1",
+"paul-kuip": "paul.html?c=-2.6,2.9,-5.2&t=0,1.2,-2.0&f=50&water=1&p=0.20,0.85,-2.0,180,Idle_Loop",
+"paul-trap": "paul.html?c=0.15,2.6,-3.3&t=0.2,0.7,-1.2&f=60&water=1&p=0.20,0.325,-1.25,180,Idle_Loop",
+"paul-salon": "paul.html?c=0.05,1.45,1.9&t=0,0.5,-1.0&f=70&licht=1&p=-0.02,-0.20,-0.20,0,Idle_Loop",
+"binnen-voor": "paul.html?c=0.05,1.45,-0.7&t=0,0.4,2.8&f=72&licht=1",
+"binnen-achter": "paul.html?c=0.0,1.40,1.4&t=0.0,0.5,-1.4&f=72&licht=1",
+"paul-doorsnede": "paul.html?c=5.6,0.75,-0.9&t=0,0.65,-0.9&f=42&licht=1&p=0.20,0.85,-2.05,180,Idle_Loop;0.20,0.325,-1.25,180,Idle_Loop;0.0,-0.20,0.35,90,Idle_Loop&n=^(romp|opbouw|ramen.*|vleugel.*|raamband-staart.*|zijdek.*|kuipboord|kuipbank|bankkussen|bolster.*|console-bakboord|console-zijkant.*|berghout.*|fenders|kenteken.*|patrijspoort.*|ventilatie.*|voorruit.*|zitbank.*|rugkussen.*|kastje.*|schot-achter|raamlijst|deur-achterkajuit.*|bijrijderstoel.*|reling|relingvoet.*|handreling.*|ingang-wang.*|plafond|dakrand-achter|achterdak|luik-.*|kuip-voering|navlicht.*|greep-vleugel.*|bolder-.*|antennemast.*|toplicht|bimini-.*|achterkajuit-schot|plafondlamp.*|dakluik-koker.*)$",
+"p2": "paul.html?c=-8.8,1.6,-0.6&t=0,1.0,0.0&f=42&water=1",
+"p2-paul": "paul.html?c=-8.8,1.6,-0.6&t=0,1.0,0.0&f=42&water=1&p=-0.55,0.85,-2.45,90,Idle_Loop"
+}

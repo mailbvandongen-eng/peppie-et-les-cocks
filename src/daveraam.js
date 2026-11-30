@@ -26,7 +26,7 @@ export function maakDaveRaam({ scene, dom, W, dave, fles, speler, nacht, leven }
         dave.m.zet("praten"); dave.m.mixer.update(dt);
         // het biertje in zijn hand, iets geheven
         R.fles ??= (() => { const f = fles.clone(true); scene.add(f); return f; })(); R.fles.visible = true; const h = dave.m.plek("DEF-handR"); R.fles.position.copy(h).add(V(0, -0.06, 0)); dave.m.vuist?.("R");
-        if (R.aan <= 0 || !mag) { R.aan = 0; R.fles.visible = false; binnenLicht.intensity = 0; glas.material.opacity = glasDag.o; glas.material.transparent = glasDag.t; dave.terug?.(); dave.weg = false; R.t = tussen(60, 150); }
+        if (R.aan <= 0 || !mag) { R.aan = 0; R.fles.visible = false; binnenLicht.intensity = 0; glas.material.opacity = glasDag.o; glas.material.transparent = glasDag.t; dave.terug?.(true); dave.weg = false; R.t = tussen(60, 150); }
         return;
       }
       if (!mag || !dichtbij) return;

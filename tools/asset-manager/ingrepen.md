@@ -1,0 +1,31 @@
+# Ingrepen van Paul
+
+Elke keer dat Paul iets moet corrigeren, komt hier een regel bij. Zo zien we of de straat beter wordt.
+
+| Datum | Asset | Wat Paul zag | Stap die het had moeten vangen | Regel |
+|-------|-------|--------------|--------------------------------|-------|
+| 2026-11-29 | `vis/blik.glb` | Personage staat in een reusachtig bierblikje | 3 Ware grootte | R1 |
+| 2026-11-29 | alle personages | Rooie en visser hoeven niet; de vier zijn gelijk, geen instelling per personage | 5 Indelen | R2 |
+| 2026-11-29 | alle voorwerpen | Lang niet alles is vast te pakken; alles wat je in het echt tilt moet kloppen | 5 Indelen / 6 Grepen | R3 |
+| 2026-11-29 | `vis/hengel.glb` | Normale hengel ontbrak; je houdt hem anders vast dan de meervalhengel | 5 Indelen | R11 |
+| 2026-11-29 | `vis/molen.glb` | Molen onder de hengel maar verkeerd om: spoel wijst naar beneden | 4 Uiterlijk | R10 |
+| 2026-11-29 | `boten/vakantieboot.glb` | Boot helemaal roze in de testbank (hulpvormen zichtbaar) | 2 Techniek | R5 |
+| 2026-11-29 | uitleg | "Voetje" van de molen was onduidelijk | 8 Rapport | R6 |
+| 2026-11-29 | handelingen in de bellyboat | Paul zweeft in zithouding boven het water, zonder bellyboat | 7 Handelingen | R12 |
+| 2026-11-29 | `boten/blackcat.glb`, `madcat.glb`, `raptor.glb` | Alle personages zitten verkeerd op de bellyboat | 7 Handelingen | R13 |
+| 2026-11-29 | `aas/pellets-10kg*.glb` | Zak pellets nog steeds veel te klein, niet op schaal | 3 Ware grootte | R14 |
+| 2026-11-30 | `aas/madenbakje-open.glb` | Madenbakje staat niet goed op de steiger (3,5 cm in het hout) | 7 Handelingen (plaatsing in het spel) | R16 |
+| 2026-11-30 | `boten/*.glb` | Drank staat ± 4 cm te hoog in de bekerhouder; houder moet de maat van de Scotty-houder hebben | 3 Ware grootte | R1 |
+| 2026-11-30 | auto's, boten | Je loopt door de auto's heen; groene boot en bellyboten varen door elkaar | 2 Techniek | R15 |
+| 2026-11-30 | voorwerpen voor twee handen | Met twee handen opgepakt, maar met één hand gegooid | 7 Handelingen | R18 |
+| 2026-11-30 | drank in de hand | Praatgebaren met beide armen terwijl hij een biertje vasthoudt | 7 Handelingen | R19 |
+| 2026-11-30 | `aas/pellets-10kg*.glb` | Voor de derde keer: de zak is te klein. Besluit van Paul: vier keer zo groot (inhoud ×4, dus elke maat ×1,59: 62 × 78 × 36 cm dicht, 62 × 50 × 36 cm open). Mijn narekening (10 kg ≈ 15 liter, de oude maat paste daarbij) woog voor hem niet op tegen hoe het in het spel oogt. | 3 Ware grootte | R14 |
+| 2026-11-30 | `vis/molen.glb` | Het model is zo rond dat je niet ziet waar de spoel heen wijst; er moet een echte molen komen (Penn Spinfisher) | 4 Uiterlijk | R10 |
+| 2026-11-30 | drinken | De fles kwam op de kin in plaats van op de mond, ook in de greepbank: de controle had dit goedgekeurd | 7 Handelingen | (mond = hoofdbot + 2 cm) |
+| 2026-11-30 | kippen, teckels | Bij voeren ging niemand of iedereen, allemaal even snel; ze moeten veel meer poepen | 7b Gedrag | R25 |
+
+## Rondes
+
+| Ronde | Datum | Assets door de straat | Ingrepen van Paul | Opmerking |
+|-------|-------|-----------------------|-------------------|-----------|
+| 0 | 2026-11-29 | 3 (schep, hengel, blik) + boot | 19 | Eerste opzet, nog voor de straat bestond |

@@ -56,7 +56,7 @@ export function bouwWereld(d, scene) {
 
   // ---------- het huis aan de oever met tuin, zwembad en drie steigers (src/domein.js) ----------
   const dom = bouwDomein(W, scene); W.domein = dom;
-  Object.assign(W, { huis: dom.huis, dozen: dom.dozen, steiger: dom.steiger, steigers: dom.steigers, opSteiger: dom.opSteiger, oeverPunt: dom.oeverPunt, tuin: dom.tuin });
+  Object.assign(W, { huis: dom.huis, dozen: dom.dozen, steiger: dom.steiger, steigers: dom.steigers, opSteiger: dom.opSteiger, opVlak: dom.opVlak, oeverPunt: dom.oeverPunt, tuin: dom.tuin });
   const binnenDomein = (x, z, rand = 0) => { const l = dom.lokaal(V(x, 0, z)); return l.x > -40 - rand && l.x < 40 + rand && l.z > -24 - rand && l.z < 70; };
 
   // ---------- de andere huizen: lichte gevels, oranje pannen ----------

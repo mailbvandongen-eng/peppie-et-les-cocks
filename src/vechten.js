@@ -28,8 +28,10 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     if (actie.t > 0) { actie.straks = soort; return; }
     let beweging, duur, raak, tempo, zwaar;
     const nr = actie.comboT > 0 && actie.soort === soort ? (actie.combo + 1) % 3 : 0;
-    if (soort === "sla") { [beweging, duur, raak, tempo] = SLAGEN[nr]; zwaar = nr === 2; }
-    else { const naam = TRAPPEN[nr], t = TECHNIEK[naam]; tempo = 1.3; beweging = `k_${naam}`; duur = (t?.duur ?? 0.9) / tempo; raak = (t?.raak ?? 0.4) / tempo; zwaar = nr === 2; }
+    if (soort === "sla") { [beweging, duur, raak, tempo] = SLAGEN[nr]; zwaar = nr === 2; actie.vaart = 0; }
+    // schoppen past bij hoe hard je beweegt (lokaal 30-11): rennend een gedraaide karatetrap met vaart, lopend een voorwaartse trap uit de pas,
+    // stilstaand de gewone reeks. In beide gevallen loop je door (actie.vaart, zie main.js stapVrij).
+    else { const vaart = loop.v ?? 0, naam = vaart > 4 ? "ushiro_mawashi" : vaart > 1 ? "mae" : TRAPPEN[nr], t = TECHNIEK[naam]; actie.vaart = vaart > 1 ? vaart : 0; tempo = 1.3; beweging = `k_${naam}`; duur = (t?.duur ?? 0.9) / tempo; raak = (t?.raak ?? 0.4) / tempo; zwaar = nr === 2; }
     Object.assign(actie, { t: duur, duur, raakOp: duur - raak, geraakt: false, soort, combo: nr, zwaar, straks: null });
     // draai vanzelf naar wie of wat het dichtst voor je staat (een maat of een kip), en doe een stapje in
     const doel = dichtste(loop.pos, loop.yaw, 2.4);
@@ -72,6 +74,8 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
   return {
     /** Is er net een actie bezig (dan geen loopbeweging zetten). */
     get bezig() { return actie.t > 0; },
+    /** Met hoeveel vaart (m/s) je tijdens deze trap nog doorloopt (0 = je staat stil). Neemt af tot nul aan het eind van de trap. */
+    get vaart() { return actie.t > 0 && actie.vaart ? actie.vaart * Math.min(1, actie.t / Math.max(0.01, actie.duur) + 0.25) : 0; },
     sla: () => haalUit("sla"),
     schop: () => haalUit("schop"),
     /** Jouw kant, elke frame. */

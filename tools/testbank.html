@@ -22,17 +22,31 @@
   label { display: block; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
   .meta { color: #aab; font-size: 12px } .bron { color: #cdd; font-size: 12px; margin-top: 4px }
   #knopen { display: flex; flex-wrap: wrap }
+  /* modus: assets of personages & grepen (tools/greepbank) */
+  #modi { display: flex; gap: 4px; margin-bottom: 8px } #modi button { flex: 1; margin: 0 }
+  .rij { display: flex; flex-wrap: wrap; align-items: center; gap: 2px } .vol { width: 100%; margin: 4px 0 }
+  .vinger { border-top: 1px solid #24483f; padding: 4px 0 } .vinger select { font-size: 12px }
+  label.sch { display: grid; grid-template-columns: 52px 1fr 36px; align-items: center; font-size: 12px; gap: 4px } label.sch span { text-align: right; color: #aab }
+  label.klein { display: inline; font-size: 12px; color: #aab } .fout { color: #ff8a80 }
+  #gbVw .item.knop { border: 0; background: none } #gbVw .item.knop.aan { background: #3e8a4e }
+  dialog { background: #10241f; color: #eef; border: 1px solid #3e8a4e; border-radius: 8px; max-width: 560px } dialog li { font-size: 12px }
 </style>
 <script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
 </head>
 <body>
 <aside>
+  <div id="modi"><button class="knop aan" id="modusAssets">Assets</button><button class="knop" id="modusGreep">Personages &amp; grepen</button></div>
+  <div id="assetsLinks">
   <h1>Testbank</h1>
   <input type="search" id="zoek" placeholder="zoeken…">
   <div id="lijst">lijst laden…</div>
+  </div>
+  <div id="greepLinks" hidden></div>
 </aside>
 <main><div id="laden">kies links een model</div><div id="tip">slepen = draaien · rechts slepen = schuiven · scrollen = zoomen</div></main>
 <aside id="rechts">
+  <div id="greepRechts" hidden></div>
+  <div id="assetsRechts">
   <h2>Model</h2><div id="info" class="meta">—</div>
   <h2>Beeld</h2>
   <div id="knopen">
@@ -40,9 +54,11 @@
     <button class="knop" id="grond">Grond</button>
     <button class="knop" id="draai">Ronddraaien</button>
     <button class="knop" id="telefoon">Telefoon</button>
+    <button class="knop" id="metPersonage" hidden title="Dit voorwerp vasthouden met een personage (greepbank)">Met personage</button>
   </div>
   <h2>Animaties</h2><div id="clips" class="meta">geen</div>
   <h2>Onderdelen</h2><div id="nodes" class="meta">—</div>
+  </div>
 </aside>
 <script type="module">
 import * as THREE from "three";
@@ -67,7 +83,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const st = { doel: new THREE.Vector3(0, 0.3, 0), hoek: 0.7, hoogte: 0.35, afstand: 3, draai: false };
 const zetCam = () => { const h = Math.cos(st.hoogte) * st.afstand; cam.position.set(st.doel.x + Math.sin(st.hoek) * h, st.doel.y + Math.sin(st.hoogte) * st.afstand, st.doel.z + Math.cos(st.hoek) * h); cam.lookAt(st.doel); };
 let vast = null; r.domElement.oncontextmenu = (e) => e.preventDefault();
-r.domElement.onpointerdown = (e) => { vast = { x: e.clientX, y: e.clientY, knop: e.button }; r.domElement.setPointerCapture(e.pointerId); };
+r.domElement.onpointerdown = (e) => { if (greepAan && greep?.vangtMuis()) return; vast = { x: e.clientX, y: e.clientY, knop: e.button }; r.domElement.setPointerCapture(e.pointerId); };
 r.domElement.onpointerup = () => (vast = null);
 r.domElement.onpointermove = (e) => { if (!vast) return; const dx = e.clientX - vast.x, dy = e.clientY - vast.y; vast.x = e.clientX; vast.y = e.clientY;
   if (vast.knop === 2 || e.shiftKey) { const s = st.afstand * 0.0015, re = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 0), op = new THREE.Vector3().setFromMatrixColumn(cam.matrix, 1); st.doel.addScaledVector(re, -dx * s).addScaledVector(op, dy * s); }
@@ -106,7 +122,7 @@ $("#zoek").oninput = toonLijst;
 let huidig = null, model = null, mixer = null, clips = [], paul = null, paulAan = false;
 const klok = new THREE.Clock();
 async function laad(p) {
-  huidig = p; toonLijst(); location.hash = p; $("#laden").textContent = "laden…";
+  huidig = p; toonLijst(); location.hash = p; $("#laden").textContent = "laden…"; zetMetPersonage();
   if (model) { sc.remove(model); mixer?.stopAllAction(); }
   const g = await loader.loadAsync(`../assets/${p}?v=${Date.now()}`); model = g.scene; clips = g.animations; mixer = new THREE.AnimationMixer(model);
   model.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); sc.add(model); $("#laden").textContent = "";
@@ -123,9 +139,12 @@ async function laad(p) {
     c.append(k); }
   // onderdelen: vinkje per node met een naam (niet de automatische Object_/mesh-namen)
   const n = $("#nodes"); n.innerHTML = "";
+  // hulpvormen (loopvlak, botsing, watermasker): alleen voor het spel, standaard verborgen; aanvinken om ze te zien
+  const HULP = /^(loopvlak|romp-botsing|water-masker|botsing)/i;
+  model.traverse((o) => { if (HULP.test(o.name) || [o.material].flat().some((m) => m?.name === "onzichtbaar")) o.visible = false; });
   model.traverse((o) => { if (o === model || !o.name || /^(Object_|mesh_|Mesh|node_|skelet|hoop_maden|Bone|bot_|kabel_\d)/i.test(o.name)) return;
     const d = (() => { let k = 0, x = o; while (x.parent && x.parent !== model) { k++; x = x.parent; } return k; })(); if (d > 2) return;
-    const l = document.createElement("label"); l.style.paddingLeft = d * 12 + "px"; l.innerHTML = `<input type="checkbox" checked> ${o.name}`;
+    const l = document.createElement("label"); l.style.paddingLeft = d * 12 + "px"; l.innerHTML = `<input type="checkbox"${o.visible ? " checked" : ""}> ${o.name}`;
     l.querySelector("input").onchange = (e) => (o.visible = e.target.checked); n.append(l); });
   if (!n.children.length) n.textContent = "—";
   zetPaul();
@@ -141,11 +160,39 @@ $("#grond").classList.add("aan"); $("#grond").onclick = (e) => (grond.visible = 
 $("#draai").onclick = (e) => (st.draai = e.target.classList.toggle("aan"));
 $("#telefoon").onclick = (e) => { const aan = e.target.classList.toggle("aan"); main.style.maxWidth = aan ? "844px" : ""; main.style.maxHeight = aan ? "390px" : ""; main.style.margin = aan ? "auto" : ""; };
 
+// ---------- modus "Personages & grepen": de greepbank (tools/greepbank/), in dezelfde scène ----------
+// adres: #greep/<personage>/<pad van het voorwerp>/<handeling>; gewone adressen (#map/model.glb) zijn de asset-weergave
+let greepAan = false, greep = null, greepData = null, grijpbaar = null;
+async function zetMetPersonage() {   // in de asset-modus: "Met personage" bij voorwerpen die je kunt vasthouden
+  try { grijpbaar ??= (await import("./greepbank/voorwerpen.js")).VOORWERPEN.map((v) => v.pad); greepData ??= await (await fetch("../assets/grepen.json?" + Date.now())).json(); } catch { greepData ??= {}; }
+  $("#metPersonage").hidden = !huidig || !(grijpbaar?.includes(huidig) || greepData?.voorwerpen?.[huidig]);
+}
+$("#metPersonage").onclick = () => naarGreep(["paul", ...huidig.split("/"), "vasthouden"]);
+const zetHash = (h) => history.replaceState(null, "", "#" + h);   // zonder hashchange
+async function naarGreep(delen) {
+  greepAan = true; $("#modusGreep").classList.add("aan"); $("#modusAssets").classList.remove("aan");
+  for (const [a, b] of [["#assetsLinks", true], ["#assetsRechts", true], ["#greepLinks", false], ["#greepRechts", false]]) $(a).hidden = b;
+  if (model) model.visible = false; if (paul) paul.visible = false; $("#tip").hidden = true;
+  if (!greep) { const { startGreepbank } = await import("./greepbank/bank.js"); greep = await startGreepbank({ sc, cam, st, r, links: $("#greepLinks"), rechts: $("#greepRechts"), zetHash }); }
+  window.greepbank = greep; window.__st = st; greep.toon(true); await greep.open(delen ?? []);
+}
+function naarAssets() {
+  greepAan = false; $("#modusAssets").classList.add("aan"); $("#modusGreep").classList.remove("aan");
+  for (const [a, b] of [["#assetsLinks", false], ["#assetsRechts", false], ["#greepLinks", true], ["#greepRechts", true]]) $(a).hidden = b;
+  greep?.toon(false); if (model) model.visible = true; if (paul) paul.visible = paulAan; $("#tip").hidden = false; $("#laden").textContent = model ? "" : "kies links een model";
+  zetHash(huidig ?? ""); if (model) { const box = new THREE.Box3().setFromObject(model), m = box.getSize(new THREE.Vector3()); st.doel.copy(box.getCenter(new THREE.Vector3())); st.afstand = Math.max(m.x, m.y, m.z, 0.05) * 2.2; }
+}
+$("#modusGreep").onclick = () => { if (!greepAan) naarGreep(huidig && (grijpbaar?.includes(huidig) || greepData?.voorwerpen?.[huidig]) ? ["paul", ...huidig.split("/"), "vasthouden"] : null); };
+$("#modusAssets").onclick = () => { if (greepAan) naarAssets(); };
+
 function teken() { const w = main.clientWidth, h = main.clientHeight; if (r.domElement.width !== w || r.domElement.height !== h) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-  const dt = klok.getDelta(); mixer?.update(dt); if (st.draai) st.hoek += dt * 0.4; zetCam(); r.render(sc, cam); requestAnimationFrame(teken); }
+  const dt = Math.min(klok.getDelta(), 0.1); if (greepAan) greep?.stap(dt); else mixer?.update(dt); if (st.draai) st.hoek += dt * 0.4; zetCam(); r.render(sc, cam); requestAnimationFrame(teken); }
 teken(); toonLijst();
-if (location.hash.length > 1) laad(decodeURIComponent(location.hash.slice(1)));
-addEventListener("hashchange", () => { const p = decodeURIComponent(location.hash.slice(1)); if (p && p !== huidig) laad(p); });   // link naar een ander model op dezelfde pagina
+const route = () => { const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("greep/") || h === "greep") { naarGreep(h.split("/").slice(1)); return; }
+  if (greepAan) naarAssets(); if (h && h !== huidig) laad(h); };
+route();
+addEventListener("hashchange", route);   // link naar een ander model (of naar de greepbank) op dezelfde pagina
 </script>
 </body>
 </html>

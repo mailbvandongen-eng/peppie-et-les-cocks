@@ -1,0 +1,20 @@
+# Lokale server voor het spel en de testbank: geen automatisch herladen, en de browser bewaart niets
+# (Cache-Control: no-store), zodat een gewone verversing (F5) altijd de nieuwste bestanden laat zien.
+# Starten vanuit de spelmap:  python tools/lokaal/server.py   ->  http://127.0.0.1:8080
+# Het logboek toont alleen verzoeken van een echte browser (niet die van de onzichtbare testbrowsers).
+import http.server, sys
+
+
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, max-age=0")
+        super().end_headers()
+
+    def log_message(self, f, *a):
+        if "Headless" in self.headers.get("User-Agent", "Headless"):
+            return
+        sys.stderr.write(self.log_date_time_string() + " " + (f % a) + "\n")
+        sys.stderr.flush()
+
+
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8080), H).serve_forever()

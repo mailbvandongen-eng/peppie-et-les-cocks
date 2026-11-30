@@ -44,7 +44,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
 
   function zetZitten(w, p) {
-    w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0); w.m.mixer.update(0.01); w.zit = true; w.houding = null;
+    w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = null;
     w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.45 + 0.09 - hp.y, p.z - hp.z));
   }
   return {

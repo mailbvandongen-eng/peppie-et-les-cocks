@@ -33,6 +33,7 @@ import { maakWaterplanten } from "./planten.js";
 import { bouwStructuur } from "./structuur.js";
 import { Aasgedrag, Dril } from "./meerval.js";
 import { maakMeervalhengel } from "./meervalhengel.js";
+import { maakHanden, houd } from "./grepen.js";
 
 const $ = (q) => document.querySelector(q);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -71,7 +72,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
@@ -125,9 +126,16 @@ const C = { paul: mens("paul"), dave: mens("dave"), bob: mens("bob"), wim: mens(
 C.wim.m.object.scale.multiplyScalar(1.07);
 zetBril(C.wim.m, "zwart");   // Pauls GoPro zit nu in zijn model (tools/ubc, op een band om zijn hoofd)
 let peppie = C.paul, cocks = C.bob, rest = [C.dave, C.wim];
-const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null); w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); w.g.updateMatrixWorld(true);
+// Waar sta je op? Eén antwoord voor iedereen en alles (spelers, bots, kippen, teckels, hoopjes, pellets): de steiger, anders een vlak dat boven het gras
+// uitsteekt (tegelrand en terras, src/domein.js vlakken), anders het gras; en daar bovenop wat er los op ligt (het uitgeklapte zeil meldt zich aan via
+// W.extraVloer). Eerst rekende alles met de hoogte van het gras en zakte het door tegels en zeil. (lokaal 30-11)
+W.extraVloer = [];
+W.vloer = (x, z) => { let y = W.opSteiger(x, z) ?? W.opVlak?.(x, z) ?? W.hoogte(x, z); for (const f of W.extraVloer) { const e = f(x, z); if (e != null && e > y) y = e; } return y; };
+const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.vloer(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null, !!zit);   /* zitten: direct, want hieronder wordt de heup gemeten (lokaal 30-11) */ w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); w.g.updateMatrixWorld(true);
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
-      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y; w.terug = () => zet(w, lx, lz, rot, houding, zit); };
+      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup precies op de bank */ W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y;
+    // terug naar je plek: lopen in plaats van verspringen (lokaal 30-11). Pas op de plek zelf ga je weer zitten of staan; direct = meteen (bij het begin van een spel).
+    w.terug = (direct = false) => { const doel = dom.wereld(lx, 0, lz); if (direct || Math.hypot(doel.x - w.g.position.x, doel.z - w.g.position.z) < (zit ? 1.1 : 0.4)) { w.terugLoop = null; zet(w, lx, lz, rot, houding, zit); } else { w.zit = false; w.houding = null; w.terugLoop = { p: doel, r: zit ? 1.0 : 0.3, klaar: () => zet(w, lx, lz, rot, houding, zit) }; } }; };
   return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => zet(w, -6.4, dom.oeverZ(-6.5) - 5.25, 0.15, "zitten", true)]; })();
 {
   // Wim drinkt alleen Fristi: een blikje (250 ml, echt etiket) naast hem op de picknicktafel, logo naar hem toe
@@ -136,14 +144,18 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
   const { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), fles = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/drank/heineken-fles.glb?v=${window.VERSIE ?? ""}`)).scene; fles.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   const pp = dom.wereld(-6.0, 0, dom.oeverZ(-6.5) - 6), wim = dom.wereld(-6.4, 0, dom.oeverZ(-6.5) - 5.25);
   for (const d of [blik, fles]) { d.position.set(pp.x, W.hoogte(pp.x, pp.z) + 0.76, pp.z); d.lookAt(wim.x, d.position.y, wim.z); d.rotateY(0.35); d.visible = false; scene.add(d); }
+  blik.userData.pad = "drank/fristi.glb"; fles.userData.pad = "drank/heineken-fles.glb";   // welk voorwerp dit is, voor de grepen (assets/grepen.json; lokaal 30-11)
   W.fristi = blik;
   // de picknicktafel: een echt model ("Wooden Picnic Table" van mark-peters, Sketchfab, CC BY) op de plek van de reserve
   { const tafel = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/meubels/picknicktafel.glb?v=${window.VERSIE ?? ""}`)).scene, r = dom.picknick;
     tafel.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); r.updateMatrixWorld(true); r.matrixWorld.decompose(tafel.position, tafel.quaternion, V());
     tafel.position.y += 0.055; scene.add(tafel); r.visible = false; W.tafel = tafel; }
+// de picknicktafel is massief voor wie rondloopt (kippen, teckels, Jan en Nicole): Nicole liep er dwars doorheen (lokaal 30-11)
+{ W.tafel.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(W.tafel), mid = box.getCenter(V()), maat = box.getSize(V()), straal = Math.max(maat.x, maat.z) / 2 + 0.15;
+  W.inTafel = (x, z) => Math.hypot(x - mid.x, z - mid.z) < straal; }   // een cirkel om tafel en banken (bijna vierkant van boven)
   // wie er aan tafel zit, heeft zijn eigen drank voor zich: Wim zijn Fristi, de anderen een Heineken
   W.drankModel = { fles: fles.clone(true), blik: blik.clone(true) };   // voor steigertalk
-  W.leven = maakLeven({ fles: fles.clone(true), tafelDrank: () => (blik.visible ? blik : fles.visible ? fles : null), geluid });
+  W.leven = maakLeven({ fles: fles.clone(true), fristi: blik, tafelDrank: () => (blik.visible ? blik : fles.visible ? fles : null), geluid, houd: (...a) => W.houd?.(...a) });
   W.zetTafelDrank = (w, zit, tafel) => { blik.visible = w === C.wim; fles.visible = w !== C.wim;
     const d = V(tafel.x - zit.x, 0, tafel.z - zit.z).normalize(), plek = V(zit.x, 0, zit.z).addScaledVector(d, 0.5).add(V(-d.z, 0, d.x).multiplyScalar(0.18));
     for (const k of [blik, fles]) { k.position.set(plek.x, W.hoogte(tafel.x, tafel.z) + 0.765, plek.z); k.lookAt(zit.x, k.position.y, zit.z); } }; }
@@ -172,10 +184,10 @@ await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potte
 W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
 // de lange hengels op de hengelsteunen van de middelste steiger: de kolf op het dek, de hengel over de steun, de molen eronder
 for (const st of dom.hengelsteunen) { st.updateMatrixWorld(true); const steun = st.localToWorld(V(0, 1.22, 0)), voor = st.localToWorld(V(0, 1.22, 1)).sub(steun).normalize();
-  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.opSteiger(kolf.x, kolf.z) ?? W.hoogte(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; }
+  const kolf = steun.clone().addScaledVector(voor, -1.25); kolf.y = (W.vloer(kolf.x, kolf.z)) + 0.04; const h = spul.maakHengel(); h.leg(kolf, steun.clone().sub(kolf).normalize()); h.g.visible = true; }
 const kippen = new Kippen(scene, {
-  grond: (x, z) => W.opSteiger(x, z) ?? W.hoogte(x, z),
-  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })(),
+  grond: (x, z) => W.vloer(x, z),
+  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })(),
   plek: () => { for (let i = 0; i < 40; i++) { if (Math.random() < 0.12) { const s = kies(W.steigers), p = dom.wereld(s.x + tussen(-2.5, 2.5), 0, s.z0 + tussen(0, 1)); if (W.opSteiger(p.x, p.z) !== null) return { x: p.x, z: p.z }; }
     const lx = tussen(-18, 22), p = dom.wereld(lx, 0, tussen(1.5, dom.oeverZ(lx) - 1)); if (!W.inHuis(p.x, p.z, 0.3) && W.oever(p.x, p.z) < -0.8) return { x: p.x, z: p.z }; } const p = W.tuin; return { x: p.x, z: p.z }; },
   aantal: telefoon ? 13 : 18,
@@ -194,10 +206,15 @@ const kippen = new Kippen(scene, {
   W.blokken = blokken;
   const R = 0.25, binnen = (k, x, z, r) => x > k.x0 - r && x < k.x1 + r && z > k.z0 - r && z < k.z1 + r;
   /** Botst (x, z) met een meubel of een mens? van = waar je nu staat: sta je al ergens in, dan mag je eruit. */
-  W.botst = (x, z, van) => { for (const k of blokken) if (binnen(k, x, z, R) && !(van && binnen(k, van.x, van.z, R))) return true;
+  // de auto's zijn massief (lokaal 30-11; ze zijn langer dan 3,2 m en vielen daardoor buiten de blokken, en ze staan schuin en kunnen rijden): een doos in de assen van de auto
+  const autoMaat = new Map(), inAuto = (x, z, r) => { for (const g of Object.values(W.autos ?? {})) { if (!g?.visible) continue; let m = autoMaat.get(g);
+      if (!m) { const rot = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); g.rotation.copy(rot); g.updateMatrixWorld(true); m = { hx: (bb.max.x - bb.min.x) / 2, hz: (bb.max.z - bb.min.z) / 2, cx: (bb.max.x + bb.min.x) / 2 - g.position.x, cz: (bb.max.z + bb.min.z) / 2 - g.position.z }; autoMaat.set(g, m); }
+      const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), lx = dx * c - dz * s - m.cx, lz = dx * s + dz * c - m.cz; if (Math.abs(lx) < m.hx + r && Math.abs(lz) < m.hz + r) return true; } return false; };
+  W.botst = (x, z, van) => { if (inAuto(x, z, 0.2) && !(van && inAuto(van.x, van.z, 0.2))) return true;
+    for (const k of blokken) if (binnen(k, x, z, R) && !(van && binnen(k, van.x, van.z, R))) return true;
     for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) { if (w === peppie || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && Math.hypot(van.x - p.x, van.z - p.z) < 0.55)) return true; }
     return false; }; }
-for (const w of Object.values(C)) w.grondY = () => W.opSteiger(w.g.position.x, w.g.position.z) ?? W.hoogte(w.g.position.x, w.g.position.z);
+for (const w of Object.values(C)) w.grondY = () => W.vloer(w.g.position.x, w.g.position.z);
 W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), speler: () => ({ w: peppie, loop }), anderen: () => rest, terug: (w) => w.terug?.(),
   // jij krijgt een klap: even wankelen, een stukje achteruit
   geraakt: (zwaar, w) => { loop.wankel = zwaar ? 0.9 : 0.5; peppie.m.zet(zwaar ? "schrik" : "klapHoofd", 1.2, 0); geluid.speel("oef", { gain: 0.7 });
@@ -205,6 +222,15 @@ W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), sp
     if (!W.botst(n.x, n.z, loop.pos) && (W.opSteiger(n.x, n.z) !== null || W.oever(n.x, n.z) < 0.4) && !W.inHuis(n.x, n.z)) loop.pos.copy(n); } });
 // Pauls spullen (issue #12): madenbak, pellets met schep en halibut, tent met JBL, zwembadrobot
 const spulMixers = [];
+// De grepen uit de greepbank (assets/grepen.json, gemaakt en getoetst in tools/testbank.html → Personages & grepen): staat een voorwerp erin,
+// dan ligt het in de hand zoals daar is vastgelegd en sluiten de vingers eromheen; staat het er niet in, dan blijft alles zoals het was. (lokaal 30-11)
+W.gedrag = await fetch(`assets/gedrag.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);   // gedrag per asset (kippen, teckels): zie het bestand zelf (lokaal 30-11)
+W.grepen = await fetch(`assets/grepen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+/** Houd een voorwerp vast volgens de greepbank; m = het personage (src/mensen.js), item = het model in zijn eigen assen. Roep aan na mixer.update.
+ *  Geeft false als er voor dit voorwerp (of deze handeling) geen greep is. Uit te zetten met ?grepen=uit in de adresbalk. */
+const GREPEN_AAN = new URLSearchParams(location.search).get("grepen") !== "uit";
+W.houd = (m, item, pad, handeling, opt = {}) => { const vw = GREPEN_AAN && W.grepen?.voorwerpen?.[pad]; if (!vw?.grepen?.length || !m) return false;
+  try { m.H ??= maakHanden(m); return houd(m.H, item, vw, handeling, { modus: "hand", ...opt }).grepen.length > 0; } catch (e) { if (!W.houdFout) { W.houdFout = true; console.warn("greep:", pad, e.message); } return false; } };
 W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -309,7 +335,7 @@ function stapLopen(dt, snelheid = 3.4) {
     if (mag(nx, nz)) loop.pos.set(nx, 0, nz); else if (mag(nx, loop.pos.z)) loop.pos.x = nx; else if (mag(loop.pos.x, nz)) loop.pos.z = nz;
     let d = Math.atan2(vx, vz) - loop.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); loop.yaw += d * Math.min(1, dt * 10); loop.v = snelheid * Math.min(1, kracht);
   } else loop.v = 0;
-  loop.pos.y = W.opSteiger(loop.pos.x, loop.pos.z) ?? Math.max(W.hoogte(loop.pos.x, loop.pos.z), -0.2);
+  loop.pos.y = Math.max(W.vloer(loop.pos.x, loop.pos.z), -0.2);
   peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0);
 }
 const voor = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
@@ -404,7 +430,7 @@ function stapKant(dt) {
 function helpBijReus(dt) {
   const naast = [-1, 1].map((k) => loop.pos.clone().add(V(-Math.cos(loop.yaw) * 0.9 * k, 0, Math.sin(loop.yaw) * 0.9 * k)).addScaledVector(voor(loop.yaw), -0.4));
   let er = 0; rest.filter((w) => !w.extern && w.g.visible).slice(0, 2).forEach((w, i) => { const p = w.g.position, d = naast[i], l = Math.hypot(d.x - p.x, d.z - p.z); w.helpt = true; w.zit = false;
-    if (l > 0.4) { const v = Math.min(l, 5.5 * dt); p.x += ((d.x - p.x) / l) * v; p.z += ((d.z - p.z) / l) * v; p.y = W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z); w.g.rotation.y = Math.atan2(d.x - p.x, d.z - p.z); w.m.zet(l > 3 ? "sprinten" : "rennen"); }
+    if (l > 0.4) { const v = Math.min(l, 5.5 * dt); p.x += ((d.x - p.x) / l) * v; p.z += ((d.z - p.z) / l) * v; p.y = W.vloer(p.x, p.z); w.g.rotation.y = Math.atan2(d.x - p.x, d.z - p.z); w.m.zet(l > 3 ? "sprinten" : "rennen"); }
     else { er++; w.g.rotation.y = loop.yaw; w.m.zet("richten"); } });
   dril.hulp = er >= 2; }
 
@@ -418,7 +444,16 @@ const scopeTex = new THREE.CanvasTexture(hud.scope); scopeTex.colorSpace = THREE
 // ieder zijn eigen bellyboat: Paul en Bob zwart met de Garmin, Wim kaki, Dave gifgroen; wie niet vaart ligt aangemeerd bij de linker steiger
 const BB = Object.fromEntries(["paul", "bob", "wim", "dave"].map((n) => { const b = maakBellyboat(n, { scherm: scopeTex }); b.g.visible = false; scene.add(b.g); return [n, b]; }));
 let bb = BB.paul, boot = bb.g;
-const aangemeerd = [["wim", 19.6, 2.9, 0.25], ["dave", 21.4, 3.3, -0.15], ["bob", 12.4, 3.0, 0.4], ["paul", 14.2, 3.1, -0.3]].map(([soort, lx, lz, r]) => { const bb_ = maakBellyboat(soort), b = bb_.g, p = dom.wereld(lx, 0, dom.oeverZ(lx) + lz); bb_.motor.rotation.x = -1.25; bb_.motor.position.y += 0.32; bb_.motor.position.z -= 0.12; /* aangemeerd: de motor omhoog geklapt */ b.position.set(p.x, 0.02, p.z); b.rotation.y = huis.yaw + Math.PI / 2 + r; scene.add(b); return { soort, b, f: Math.random() * 6 }; });
+// (lokaal 30-11: ze lagen langs de oever door elkaar en door de groene boot heen; nu haaks op de steiger naast elkaar, de punt naar het water,
+//  twee links en twee rechts van de groene boot, 1,75 m uit elkaar bij een boot van 1,47 m breed)
+const aangemeerd = [["wim", 18.4, 2.7, 0.05], ["dave", 20.15, 2.7, -0.05], ["bob", 11.5, 2.7, 0.06], ["paul", 13.25, 2.7, -0.04]].map(([soort, lx, lz, r]) => { const bb_ = maakBellyboat(soort), b = bb_.g, p = dom.wereld(lx, 0, dom.oeverZ(lx) + lz); bb_.motor.rotation.x = -1.25; bb_.motor.position.y += 0.32; bb_.motor.position.z -= 0.12; /* aangemeerd: de motor omhoog geklapt */ b.position.set(p.x, 0.02, p.z); b.rotation.y = huis.yaw + r; scene.add(b); return { soort, b, f: Math.random() * 6, thuis: b.position.clone(), duw: V(0, 0, 0) }; });
+// Boten botsen tegen elkaar en ketsen af, zoals rubber tegen rubber (lokaal 30-11; eerst voer je er dwars doorheen). Elke boot is een rij cirkels langs zijn lengte.
+{ const _c = V(), _d = V(), mid = new Map(), midden = (o) => { let m = mid.get(o); if (!m) { o.updateMatrixWorld(true); m = o.worldToLocal(new THREE.Box3().setFromObject(o).getCenter(V())); mid.set(o, m); } return _c.copy(m).applyMatrix4(o.matrixWorld); };
+  const alle = () => [...aangemeerd.map((a) => ({ o: a.b, L: 2.35, B: 1.47, los: a })), { o: dom.boot, L: 3.6, B: 1.35 }, W.vakantieboot ? { o: W.vakantieboot, L: 7.8, B: 2.52 } : null].filter((k) => k && k.o.visible);
+  /** Raakt een boot met straal r op (x, z) een andere boot? eigen = de boot waar je zelf in zit. Geeft { x, z (teruggezet tot net ernaast), nx, nz (van de andere boot af), los }. */
+  W.botsBoot = (x, z, r, eigen = null) => { for (const k of alle()) { if (k.o === eigen) continue; const c = midden(k.o), cx = c.x, cz = c.z; k.o.getWorldDirection(_d); const n = Math.max(1, Math.round(k.L / k.B)), half = (k.L - k.B) / 2;
+      for (let i = 0; i < n; i++) { const u = n === 1 ? 0 : -half + (2 * half * i) / (n - 1), px = cx + _d.x * u, pz = cz + _d.z * u, dx = x - px, dz = z - pz, d = Math.hypot(dx, dz), R = r + k.B / 2;
+        if (d < R) { const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0; return { x: px + nx * R, z: pz + nz * R, nx, nz, los: k.los ?? null }; } } } return null; }; }
 /** Kies wie je speelt. */
 function kiesSpeler(naam) {
   spelerNaam = naam;
@@ -450,7 +485,10 @@ function stapBelly(dt) {
   const b = belly, s = stuur(), f = voor(b.yaw), rechts = V(-f.z, 0, f.x); b.klok += dt;
   // varen met de motor: gas geven en sturen, met wat traagheid zoals een bellyboat op een elektromotor
   if (!drilB) { b.v += (s.y * 1.5 - b.v) * Math.min(1, dt * 1.2); b.w += (-s.x * 0.85 - b.w) * Math.min(1, dt * 3); b.yaw += b.w * dt;
-    const nx = b.pos.x + f.x * b.v * dt, nz = b.pos.z + f.z * b.v * dt; if (W.diepte(nx, nz) > 0.7) b.pos.set(nx, 0, nz); else b.v = 0; }
+    let nx = b.pos.x + f.x * b.v * dt, nz = b.pos.z + f.z * b.v * dt;
+    const raak = W.botsBoot(nx, nz, 0.7, eigenBoot()?.b);   // tegen een andere boot: terugveren, en de aangemeerde boot krijgt een zetje (lokaal 30-11)
+    if (raak) { nx = raak.x; nz = raak.z; const naar = -(f.x * raak.nx + f.z * raak.nz) * Math.sign(b.v || 1); if (naar > 0) { if (raak.los) raak.los.duw.set(-raak.nx, 0, -raak.nz).multiplyScalar(Math.min(0.5, Math.abs(b.v) * 0.35)); b.v *= -0.45; } b.w += (f.x * raak.nz - f.z * raak.nx) * 0.6; }
+    if (W.diepte(nx, nz) > 0.7) b.pos.set(nx, 0, nz); else b.v = 0; }
   const vaart = b.v;
   // de transducerstang heb je altijd vast: vegen over het beeld (of over de livescope) draait hem, ook tijdens het varen
   const kn = invoer.toets; if (strepen()) invoer.sonarSleep = 0; b.sonar -= invoer.sonarSleep * 2.2; invoer.sonarSleep = 0; if (kn.KeyQ || kn.KeyZ) b.sonar += 1.4 * dt; if (kn.KeyC) b.sonar -= 1.4 * dt; b.sonar = klem(b.sonar, -2.6, 2.6);
@@ -677,20 +715,28 @@ function volgMaat(w, dt) {
   if (d > 0.6) { const v = d > 4 || loop.v > 4.5 ? 5 : d > 1.5 ? 3.2 : 1.4, nx = p.x + ((doel.x - p.x) / d) * Math.min(d, v * dt), nz = p.z + ((doel.z - p.z) / d) * Math.min(d, v * dt);
     if (mag(nx, nz)) { p.x = nx; p.z = nz; } w.plekYaw = Math.atan2(doel.x - p.x, doel.z - p.z); w.g.rotation.y = w.plekYaw; w.m.zet(v > 4 ? "sprinten" : v > 2 ? "rennen" : "lopen"); }
   else { if (w.m.huidig !== CLIP_STAAN) w.m.zet("staan"); w.plekYaw = Math.atan2(loop.pos.x - p.x, loop.pos.z - p.z); }
-  p.y = W.opSteiger(p.x, p.z) ?? W.hoogte(p.x, p.z); }
+  p.y = W.vloer(p.x, p.z); }
 const CLIP_STAAN = "Idle_Loop";
 function stapVrij(dt) {
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
   const ren = invoer.ren || invoer.toets.ShiftLeft || invoer.toets.ShiftRight;
   if (loop.wankel > 0) { loop.wankel -= dt; loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
-  else if (W.vecht.stapSpeler(dt)) { loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
-  else { stapLopen(dt, ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }
+  else if (W.vecht.stapSpeler(dt)) { const v = W.vecht.vaart;   // een trap uit loop of ren: je loopt door, uitlopend tot stilstand (lokaal 30-11)
+    if (v > 0) { const nx = loop.pos.x + Math.sin(loop.yaw) * v * dt, nz = loop.pos.z + Math.cos(loop.yaw) * v * dt; if ((W.opSteiger(nx, nz) !== null || W.oever(nx, nz) < 0.4) && !W.inHuis(nx, nz) && !W.botst?.(nx, nz, loop.pos)) { loop.pos.x = nx; loop.pos.z = nz; loop.pos.y = Math.max(W.vloer(nx, nz), -0.2); } }
+    loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
+  else { const draagt = !!W.fys.vast; stapLopen(dt, draagt ? (ren ? 4.2 : 3.0) : ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 && !draagt ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   // wie iets draagt, sprint niet (lokaal 30-11)
   peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false;
   if (peppie.proostT > 0) { peppie.proostT -= dt; W.leven.stap(peppie, dt, peppie.proostMaat?.g.position ?? null); if (peppie.proostT <= 0 && peppie.eigen) { peppie.eigen.visible = false; peppie.proostMaat = null; } }
+  // gooien met twee handen (lokaal 30-11): uithalen (het ding naar de borst), wegduwen en loslaten, en de armen strekken na
+  if (loop.gooiT != null) { loop.gooiT += dt; const t = loop.gooiT;
+    if (W.fys.vast) { W.fys.haal = Math.min(1, t / 0.3); if (t >= 0.38) { W.fys.laatLos(true, loop.yaw); W.fys.haal = 0; loop.gooiT = 0.38; } }
+    else if (t > 0.38 + 0.4) loop.gooiT = null;
+    else { const f = voor(loop.yaw), r = V(-Math.cos(loop.yaw), 0, Math.sin(loop.yaw)), u = Math.min(1, (t - 0.38) / 0.12), borst = peppie.m.plek("DEF-spine003").add(V(0, 0.08, 0));
+      for (const k of ["L", "R"]) peppie.m.arm(k, borst.clone().addScaledVector(f, 0.3 + 0.32 * u).addScaledVector(r, k === "R" ? 0.2 : -0.2).add(V(0, 0.1 * u, 0)), V(0, -1, 0).addScaledVector(r, k === "R" ? 0.5 : -0.5)); } }
   if (W.fys.vast) { const d = W.fys.vast, r = V(-Math.cos(loop.yaw), 0, Math.sin(loop.yaw)), f = voor(loop.yaw), w = d.half.x + 0.015;   // je draagt iets: de handen om de zijkanten, net onder de bovenrand
     const ruggen = ["DEF-spine001", "DEF-spine002"].map((n) => peppie.m.object.getObjectByName(n)); for (const b of ruggen) if (b) { b.rotateX(-0.08); b.updateMatrixWorld(true); }   // iets achterover leunen tegen het gewicht
-    const c = d.g.position.clone().add(V(0, d.half.y * 1.6, 0));
+    const c = (W.fys.draagPlek(peppie.g.position, loop.yaw) ?? d.g.position.clone()).add(V(0, d.half.y * 1.6, 0));   // de plek van dit beeld, niet die van het vorige: anders lopen de handen bij het rennen achter en lijken de armen mee te zwaaien (lokaal 30-11)
     peppie.m.arm("L", c.clone().addScaledVector(r, -w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, -0.5).addScaledVector(f, -0.3)); peppie.m.arm("R", c.clone().addScaledVector(r, w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, 0.5).addScaledVector(f, -0.3));
     peppie.m.vuist("L"); peppie.m.vuist("R"); }
   // wat is er in de buurt?
@@ -705,7 +751,7 @@ function stapVrij(dt) {
   const stoel = !inHand && !bijBoot && !sp.voeren && !sp.B ? W.zit.stoelBij(loop.pos) : null;
   const vraag = stoel || inHand || sp.B ? null : maat && !maat.extern ? { tekst: "Ga je mee?", doe: () => { maat.volgt = true; maat.zit = false; maat.eigen = null; W.leven.proost(maat); } }   /* een maat meevragen */
     : volger && !opSteiger && Math.hypot(volger.g.position.x - loop.pos.x, volger.g.position.z - loop.pos.z) < 2.5 ? { tekst: "Blijf hier", doe: () => { volger.volgt = false; volger.m.zet("staan"); volger.terug?.(); } } : null;
-  const B = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? { tekst: "Gooien", doe: () => { W.fys.laatLos(true, loop.yaw); peppie.m.zet("gooien", 1.4, 0); loop.wankel = 0.5; } } : sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
+  const B = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? { tekst: "Gooien", doe: () => { loop.gooiT ??= 0; } }   /* wat je met twee handen draagt, gooi je met twee handen: zie stapVrij (lokaal 30-11; eerst een bovenhandse worp met één arm) */ : sp.B ?? (opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
   knoppen({ A: lijnBeet ? "Sla aan!" : bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });   /* een beet gaat voor alles */
   if (bijBoot && !lijnBeet && invoer.Atik) { start("belly", { boot: eb }); return; }
   hud.A.classList.toggle("rood", !!lijnBeet);
@@ -717,7 +763,7 @@ function stapVrij(dt) {
   volg(loop.pos.clone().add(V(0, 1.4, 0)));
 }
 /** Uitstappen uit de bellyboat: naar de dichtstbijzijnde plek op de kant of een steiger; de boot blijft liggen. */
-function uitstappen() { const b = belly, eb = eigenBoot(); if (eb) { eb.b.position.set(b.pos.x, 0.02, b.pos.z); eb.b.rotation.y = b.yaw; }
+function uitstappen() { const b = belly, eb = eigenBoot(); if (eb) { eb.b.position.set(b.pos.x, 0.02, b.pos.z); eb.b.rotation.y = b.yaw; eb.thuis.copy(eb.b.position); eb.yaw0 = b.yaw; eb.duw.set(0, 0, 0);   /* waar je uitstapt, blijft hij liggen (zijn nieuwe ligplaats voor het dobberen; lokaal 30-11) */ }
   let p = b.pos.clone(), beste = null; for (let a = 0; a < 6.28; a += 0.2) for (let r = 0.5; r < 9; r += 0.25) { const q = b.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (W.opSteiger(q.x, q.z) !== null || W.oever(q.x, q.z) < -0.6) { if (!beste || r < beste.r) beste = { q, r }; break; } }
   if (beste) p = beste.q; loop.pos.copy(p); loop.yaw = Math.atan2(p.x - b.pos.x, p.z - b.pos.z); spel.uitgestapt = true; start("vrij"); }
 
@@ -770,17 +816,28 @@ function lus() {
   if (meldT > 0 && (meldT -= dt) <= 0) hud.melding.hidden = true;
   // achtergrondgeluid: de rivier met vogels, wind in de bomen, en het kabbelen van het water als je bij de oever bent
   if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); const nm = W.nacht.mate; geluid.zet("rivier-vogels", 0.32 * (1 - nm)); geluid.zet("krekels-avond", 0.3 * nm); geluid.zet("wind-bomen", 0.16); geluid.zet("kabbelen", Math.max(0, 0.4 - oever / 30)); }
-  for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015; }
+  for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015;
+    // de stroming: ze trekken samen aan hun lijn heen en weer langs de oever en draaien een beetje mee (allemaal ongeveer tegelijk, dus niet door elkaar),
+    // en wie door een botsing is weggeduwd, dobbert terug (lokaal 30-11)
+    a.stroom ??= dom.wereld(1, 0, 0).sub(dom.wereld(0, 0, 0)).setY(0).normalize(); a.yaw0 ??= a.b.rotation.y; a.fase ??= Math.random() * 0.5;
+    const klok = performance.now() / 1000, zw = 0.13 * Math.sin(klok * 0.45) + 0.04 * Math.sin(klok * 0.8 + a.fase), tx = a.thuis.x + a.stroom.x * zw, tz = a.thuis.z + a.stroom.z * zw;
+    a.b.position.x += a.duw.x * dt; a.b.position.z += a.duw.z * dt; a.duw.multiplyScalar(Math.max(0, 1 - dt * 2.5)); a.b.position.x += (tx - a.b.position.x) * Math.min(1, dt * 0.8); a.b.position.z += (tz - a.b.position.z) * Math.min(1, dt * 0.8);
+    a.b.rotation.y = a.yaw0 + 0.07 * Math.sin(klok * 0.4 + 0.6) + 0.02 * Math.sin(klok * 0.9 + a.fase * 4); }
   W.fys.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
   W.samen.stap(dt, { p: peppie.g.position, yaw: peppie.g.rotation.y, houding: peppie.m.huidig, talk: spel.modus === "talk" || spel.modus === "zit" });
   for (const [naam, o] of W.samen.online) { const w = C[naam]; if (!w || w === peppie || !o.p) continue;   // een echte speler: zijn figuur doet wat hij doet
     w.extern = true; w.g.visible = true; w.eigen = null; w.klets = false; const doel = V(o.p[0], o.p[1], o.p[2]); if (w.g.position.distanceTo(doel) > 6) w.g.position.copy(doel); else w.g.position.lerp(doel, Math.min(1, dt * 8));
-    let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw });
+    let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw, m: spel.modus === "vrij" ? peppie.m : null, g: peppie.g, loop });   // m, g, loop: voor het afdekzeil (Paul, lokaal 30-11)
   for (const w of Object.values(C)) { if (w === peppie) continue; const o = W.samen.online.get(w.m.naam), drinkt = w.extern && o?.talk;   // een echte speler op de steiger: zijn drank in de hand
     if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; const h = w.m.plek("DEF-handR"); w.netDrank.position.copy(h).add(V(0, -0.08, 0)); w.netDrank.rotation.set(0, w.g.rotation.y, 0); }
     else if (w.netDrank) w.netDrank.visible = false; }
   for (const w of rest) if (w.volgt && !w.extern) volgMaat(w, dt);
-  for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern) continue; if (w.helpt) { w.m.mixer.update(dt); continue; } if (w.weg) continue; w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
+  for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern) continue; if (w.helpt) { w.m.mixer.update(dt); continue; } if (w.weg) continue;
+    if (w.vecht || w.volgt) w.terugLoop = null;
+    if (w.terugLoop) { const t = w.terugLoop, p = w.g.position, dx = t.p.x - p.x, dz = t.p.z - p.z, l = Math.hypot(dx, dz);   // terug naar zijn plek lopen (lokaal 30-11)
+      if (l < t.r) { w.terugLoop = null; t.klaar(); } else { const v = Math.min(l, 1.5 * dt); p.x += (dx / l) * v; p.z += (dz / l) * v; p.y = W.vloer(p.x, p.z); let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 6); w.m.zet("lopen"); }
+      w.m.mixer.update(dt); continue; }
+    w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.teckels.stap(dt, sp_); W.bewoners.stap(dt); W.nacht.stap(dt); W.daveRaam.stap(dt); if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   renderer.render(scene, camera);

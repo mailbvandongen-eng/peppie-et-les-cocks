@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Recensent</title></head>
+<body style="margin:0;overflow:hidden">
+<script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// recensent.html?c=x,y,z&t=x,y,z&f=fov&water=1
+import * as THREE from "three"; import { GLTFLoader } from "../../lib/three-addons.js"; import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#b7d3e8");
+s.add(new THREE.HemisphereLight("#e6f2ff", "#5d6a4a", 1.1));
+const zon = new THREE.DirectionalLight("#fff6e8", 2.6); zon.position.set(-6, 10, 5); s.add(zon);
+const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.8;
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("../../assets/boten/vakantieboot.glb");
+const HULP = /^(loopvlak|romp-botsing|water-masker)$/;
+g.scene.traverse((o) => { if (HULP.test(o.name)) o.visible = false; });
+s.add(g.scene);
+if (q.get("water") === "1") { const w = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: "#3d5a52", roughness: 0.3 })); w.rotation.x = -Math.PI / 2; w.position.y = -0.002; s.add(w); }
+const P = (k, d) => (q.get(k) || d).split(",").map(Number);
+const c = new THREE.PerspectiveCamera(+(q.get("f") || 35), innerWidth / innerHeight, 0.03, 200);
+c.position.set(...P("c", "-20,1.2,0")); c.lookAt(...P("t", "0,1,0"));
+r.render(s, c); window.KLAAR = 1;
+</script></body></html>
