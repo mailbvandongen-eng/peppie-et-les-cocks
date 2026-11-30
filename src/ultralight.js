@@ -14,8 +14,8 @@ export async function maakUltralight({ scene, W, geluid, spetter, planten, laad 
   const g = await laad("vis/blackbass.glb");
   // het model: kop naar +z, midden in de oorsprong, lengte 1 (daarna op de echte lengte van de vis)
   const vis = new THREE.Group(), binnen = g.scene; vis.add(binnen); binnen.updateMatrixWorld(true);
-  const bb = new THREE.Box3(); binnen.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });   // de vorm zelf (de box van een skinned mesh klopt niet)
-  const c = bb.getCenter(V()), L0 = Math.max(bb.max.z - bb.min.z, bb.max.x - bb.min.x); binnen.position.sub(c); binnen.rotation.y = Math.PI;   // in het bestand kijkt de kop naar -z
+  binnen.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); }); const bb = new THREE.Box3().setFromObject(binnen, true);   // precies: met de botten (de gewone box van een skinned mesh klopt niet)
+  const c = bb.getCenter(V()), L0 = Math.max(bb.max.z - bb.min.z, bb.max.x - bb.min.x);
   vis.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); vis.visible = false; scene.add(vis);
   const mixer = new THREE.AnimationMixer(binnen); const zwem = g.animations[0] ? mixer.clipAction(g.animations[0]) : null; zwem?.play();
   // het aas: een enkele haak met een worm erop (klein: alleen te zien in de lucht en vlak bij de boot)
@@ -89,7 +89,7 @@ export async function maakUltralight({ scene, W, geluid, spetter, planten, laad 
         v.kracht = Math.max(0.25, v.kracht - dt * 0.045);
         // springen: tussen 3 en 12 m van de boot; hij schudt met zijn kop en kan loskomen
         if (!S.sprong && S.sprongen < 3 && afst > 3 && afst < 12 && Math.random() < dt * 0.22) { S.sprong = 0.001; S.sprongen++; spetter?.(S.p.clone().setY(0), 14, 0.5); geluid.speel("plons-meerval", { gain: 0.3, rate: 2.1 }); }
-        let y = S.p.y; if (S.sprong) { S.sprong += dt; const k = S.sprong / 0.85; y = Math.sin(Math.min(1, k) * Math.PI) * (0.35 + v.lengte); if (k >= 1) { S.sprong = 0; spetter?.(S.p.clone().setY(0), 18, 0.6); geluid.speel("plons-meerval", { gain: 0.32, rate: 1.9 }); if (Math.random() < 0.12) { zet("klaar"); S.vis = null; vis.visible = false; geluid.zet("reel", 0); geluid.zet("slip", 0); return { top: c.top(0.3, 0.02), lijn: null, A: null, B: null }; } } }
+        let y = S.p.y; if (S.sprong) { S.sprong += dt; const k = S.sprong / 0.85; y = Math.sin(Math.min(1, k) * Math.PI) * (0.35 + v.lengte); if (k >= 1) { S.sprong = 0; spetter?.(S.p.clone().setY(0), 18, 0.6); geluid.speel("plons-meerval", { gain: 0.32, rate: 1.9 }); if (!S.nooitLos && Math.random() < 0.12) { zet("klaar"); S.vis = null; vis.visible = false; geluid.zet("reel", 0); geluid.zet("slip", 0); return { top: c.top(0.3, 0.02), lijn: null, A: null, B: null }; } } }
         vis.visible = !!S.sprong || afst < 3; vis.scale.setScalar(v.lengte / L0); vis.position.set(S.p.x, S.sprong ? y : Math.min(-0.12, S.p.y), S.p.z); vis.lookAt(S.p.clone().add(wil.clone().setY(S.sprong ? 0.8 - S.sprong * 2 : 0)));
         if (S.sprong) vis.rotateZ(Math.sin(S.t * 26) * 0.6);   // kopschudden
         const span = klem(0.25 + trekt * 0.6 + (invoer.A ? 0.15 : 0), 0, 1); top = c.top(0.45 + span * 0.4, 0.15 + span * 0.45); A = " ";
@@ -102,7 +102,8 @@ export async function maakUltralight({ scene, W, geluid, spetter, planten, laad 
         vis.visible = S.t < 5.0;
         const v = S.vis, zij = c.boot.position.clone().addScaledVector(r, 0.75).addScaledVector(f, 0.35), groot = v.lengte >= 0.42, half = 0.5 * v.lengte;
         top = c.top(0.75, 0.3); const k = S.t, borst = c.borst ?? c.boot.position.clone().add(V(0, 0.9, 0));
-        const bek = groot ? borst.clone().addScaledVector(r, 0.42).addScaledVector(f, 0.38).add(V(0, -0.08, 0)) : borst.clone().addScaledVector(r, 0.45).addScaledVector(f, 0.36).add(V(0, 0.06, 0));
+        const kop = c.kop ?? borst.clone().add(V(0, 0.35, 0));   // naast de schouder en boven het scherm van de boot, zodat je hem ziet (zoals op Bobs foto)
+        const bek = groot ? kop.clone().addScaledVector(r, 0.4).addScaledVector(f, 0.42).add(V(0, -0.3, 0)) : kop.clone().addScaledVector(r, 0.5).addScaledVector(f, 0.32).add(V(0, 0.02, 0));
         const staart = groot ? r.clone().negate() /* Bobs foto van een blackbass uit de Lot (ref/blackbass-lot.jpg): aan de duim hangt hij bijna recht naar beneden */ : r.clone().multiplyScalar(0.22).add(V(0, -0.96, 0)).addScaledVector(f, 0.1).normalize();   // richting van de bek naar de staart
         const plek = bek.clone().addScaledVector(staart, half);
         const kijk = (p) => { vis.lookAt(p.clone().addScaledVector(staart, -1)); if (!groot) vis.rotateZ(Math.PI / 2 * Math.sign(r.dot(V(1, 0, 0)) || 1) * 0.3); };   // de kop naar de hand

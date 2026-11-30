@@ -307,7 +307,7 @@ W.zit = maakZitten({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maak
 // samen spelen: verbinden met de steigertalk-server (talk.bobvindt.nl, op Bobs server); de chatbox (src/samen.js)
 { const lijst = $("#chat"), toon = (m) => { const r = document.createElement("div"); r.innerHTML = `<b></b> <span></span>`; r.firstChild.textContent = m.naam[0].toUpperCase() + m.naam.slice(1) + ":"; r.lastChild.textContent = m.tekst; lijst.append(r);
     while (lijst.children.length > 6) lijst.firstChild.remove(); setTimeout(() => r.classList.add("oud"), 15000); };
-  W.samen = maakSamen({ kamer: new URLSearchParams(location.search).get("kamer") ?? (location.hostname === "spel.test" ? "test" : "lot") /* de testmachine speelt in een eigen kamer: nooit Paul of Dave bezet houden in het echte spel */, opChat: (m) => toon(m), opBezet: () => { naarMenu(); kijkWieSpeelt(); }, opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
+  W.samen = maakSamen({ kamer: new URLSearchParams(location.search).get("kamer") ?? (location.hostname === "spel.test" ? "test-" + Math.random().toString(36).slice(2, 8) : "lot") /* de testmachine speelt in een eigen kamer: nooit Paul of Dave bezet houden in het echte spel */, opChat: (m) => toon(m), opBezet: () => { naarMenu(); kijkWieSpeelt(); }, opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
       for (const w of Object.values(C)) if (w.extern && !W.samen.online.has(w.m.naam)) { w.extern = false; if (spel.modus === "vrij") kiesSpeler(spelerNaam); } } });
   $("#chatKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); const f = $("#chatInvoer"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); });
   $("#chatInvoer").addEventListener("submit", (e) => { e.preventDefault(); const i = e.target.querySelector("input"); if (i.value.trim()) W.samen.chat(i.value.trim()); i.value = ""; e.target.hidden = true; i.blur(); }); }
@@ -649,7 +649,7 @@ function stapBelly(dt) {
   const ulAan = strepen() && wimH.actief === 2 && !drilB;
   if (ulAan) {   // Wim met de ultralight: uitgooien, de worm laten zakken, blackbass (src/ultralight.js)
     const bijKant = spel.vrij && W.oever(b.pos.x, b.pos.z) < 7;
-    const u = W.ul.stap(dt, { invoer, boot, yaw: b.yaw, stuur: s, top: (op, bocht) => bellyHengel(b, f, op, bocht), hand: (doel) => peppie.m.arm("R", doel, V(0, -1, 0)), hand2: (doel) => peppie.m.arm("L", doel, V(0, -1, 0)), borst: peppie.m.plek("DEF-spine003").clone(), vangst: (v) => vangst(v) });
+    const u = W.ul.stap(dt, { invoer, boot, yaw: b.yaw, stuur: s, top: (op, bocht) => bellyHengel(b, f, op, bocht), hand: (doel) => peppie.m.arm("R", doel, V(0, -1, 0)), hand2: (doel) => peppie.m.arm("L", doel, V(0, -1, 0)), borst: peppie.m.plek("DEF-spine003").clone(), kop: peppie.m.plek("DEF-head").clone(), vangst: (v) => vangst(v) });
     top = u.top; b.top.copy(top); lijn.visible = !!u.lijn; if (u.lijn) zetLijn(u.lijn[0], u.lijn[1], u.lijn[2]);
     knoppen({ A: u.A, B: bijKant && !W.ul.bezig ? "Uitstappen" : u.B, hoogte: W.ul.fase === "zakt" || W.ul.fase === "ligt" }); if (u.A === " ") hud.A.classList.add("rood");
     if (invoer.Btik) { if (bijKant && !W.ul.bezig) { W.ul.stop(); uitstappen(); return; } if (u.B) wisselHengel(); }
@@ -718,6 +718,9 @@ function stapBelly(dt) {
     camera.position.copy(oog); camera.lookAt(oog.clone().add(V(Math.sin(ky) * Math.cos(kp), Math.sin(kp), Math.cos(ky) * Math.cos(kp))));
     zon.target.position.copy(b.pos); zon.position.copy(b.pos).add(V(40, 70, 25)); return; }
   // Wim drilt een blackbass met de ultralight: de camera komt dichterbij, zodat je de sprong en de vis in zijn hand ziet
+  // de vangstfoto: bij het landen staat de camera voor Wim, zodat je hem met de bass in zijn hand ziet
+  if (strepen() && wimH.actief === 2 && W.ul?.fase === "landen") { const vp = W.ul.plek(), oog = b.pos.clone().addScaledVector(f, 2.3).addScaledVector(rechts, -0.5).add(V(0, 1.25, 0));
+    camera.position.lerp(oog, Math.min(1, dt * 2.5)); camera.lookAt(vp.clone().lerp(peppie.m.plek("DEF-head"), 0.35)); zon.target.position.copy(b.pos); zon.position.copy(b.pos).add(V(40, 70, 25)); return; }
   if (strepen() && wimH.actief === 2 && W.ul?.bezig) { const vp = W.ul.plek(), af = Math.hypot(vp.x - b.pos.x, vp.z - b.pos.z); cam.afstand += (klem(af * 0.8 + 2.6, 3.0, 9) - cam.afstand) * Math.min(1, dt * 2); cam.pitch += (0.3 - cam.pitch) * Math.min(1, dt * 2);
     volg(b.pos.clone().lerp(V(vp.x, 0, vp.z), W.ul.fase === "landen" ? 0.15 : 0.5).add(V(0, 0.9, 0))); return; }
   // hoog achter de boot, met zicht over de rivier (en op de boot zelf)
