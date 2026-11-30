@@ -130,6 +130,8 @@ Kans en tijden: `assets/gedrag.json`, `mensen.stoelbreuk`.
 Met de knop 🍺 (vanaf elke plek): met z'n vieren op de middelste steiger, ieder met zijn eigen drank, en slap lullen. Ondertussen ligt
 er een hengel uit met levend aas en een Deeper-werpsonar; het sonarbeeld zie je op een iPad aan de steiger. Komt er een meerval op het
 aasvisje af, dan zie je dat op de iPad. **Slok** (A), **Proost** (B), bij een beet **Sla aan!** (A), en **Opstaan** om te stoppen.
+Rondkijken gaat 360°: slepen over het beeld (vinger of muis), de rechterstick van de controller, of W A S D / de pijltjes; de camera draait om de rij
+heen en kijkt een beetje omhoog of omlaag. Laat je los, dan blijft de blik staan; na Opstaan is de gewone camera terug.
 Na een halve tot een hele minuut vertelt iemand een verhaal, regel voor regel in de chatbox (alleen bij jou, niet over het net). Nu één verhaal:
 Jan, de buurman, die levend aas kan regelen. Nieuwe verhalen komen in `VERHALEN` bovenin `src/steigertalk.js`.
 
@@ -246,7 +248,7 @@ speelt ze wel, en in de browserconsole start je ze met `__spel.start("belly")`, 
 | Wat | Telefoon (aanraken) | Pc (toetsen en muis) |
 |---|---|---|
 | Lopen, varen, rijden, vliegen | stuurknop linksonder | W A S D of de pijltjes |
-| Rondkijken | slepen over het beeld | slepen met de muis (knop ingedrukt) |
+| Rondkijken (ook 360° in de steigertalk) | slepen over het beeld | slepen met de muis (knop ingedrukt); in de steigertalk ook W A S D of de pijltjes |
 | Rennen | 🏃 (aan/uit) | Shift ingedrukt houden |
 | Knop **A** (groen; rood bij een beet of in de bellyboat) | tikken; vasthouden = indraaien in de dril | spatie |
 | Knop **B** (blauw) | tikken | E |

@@ -1044,9 +1044,11 @@ function stapZit(dt) {
   const beet = W.zit.beet; knoppen({ A: beet ? "Sla aan!" : "Slok" }); hud.A.classList.toggle("rood", beet);
   if (invoer.Atik) { if (beet) { const d = W.zit.dril(); W.zit.stop(); $("#opstaan").hidden = true; start("kant", { hier: true, dril: d }); return; } W.zit.slok(); }
   if (invoer.opstaanTik) { const p = W.zit.stop(); $("#opstaan").hidden = true; loop.pos.set(p.x, 0, p.z); start("vrij", { hier: true }); } }
-function beginTalk() { W.talk.begin(peppie); hud.missie.textContent = ""; hud.tel.textContent = ""; $("#stick").hidden = true; $("#opstaan").hidden = false; }
+function beginTalk() { W.talk.begin(peppie); cam.yaw = 0; cam.pitch = 0.28; /* 360° rondkijken: cam.yaw = hoe ver om de rij, cam.pitch - 0.28 = blik omlaag (lokaal 2-12) */ hud.missie.textContent = ""; hud.tel.textContent = ""; $("#stick").hidden = true; $("#opstaan").hidden = false; }
 function stapTalk(dt) {
-  W.talk.stap(dt, peppie); W.talk.camera(camera, dt);
+  W.talk.stap(dt, peppie);
+  { const s = stuur(); cam.yaw -= s.x * dt * 2.4; cam.pitch = klem(cam.pitch - s.y * dt * 1.4, -0.22, 0.73); }   // rondkijken: slepen over het beeld en de rechterstick (bediening hierboven) draaien cam.yaw/cam.pitch; WASD, pijltjes en de linkerstick ook. Loslaten = blijft staan (lokaal 2-12, Paul)
+  W.talk.camera(camera, dt, cam.yaw, cam.pitch - 0.28);
   const beet = W.talk.beet; knoppen({ A: beet ? "Sla aan!" : "Slok", B: "Proost" }); hud.A.classList.toggle("rood", beet);
   if (invoer.Atik) { if (beet) { const d = W.talk.dril(); W.talk.stop(); $("#opstaan").hidden = true; start("kant", { hier: true, dril: d }); return; } W.talk.slok(peppie); }
   if (invoer.Btik) W.talk.proost();

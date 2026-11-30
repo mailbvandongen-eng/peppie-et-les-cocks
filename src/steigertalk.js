@@ -83,9 +83,11 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     /** Een slok of een rondje proosten (jij en de rest). */
     slok: (w) => leven.slok(w),
     proost() { for (const w of T.wie) leven.proost(w); },
-    /** De camera: achter de rij, iets hoog, met het water ervoor. */
-    camera(camera, dt) { const k = midden.clone().addScaledVector(waterKant, -3.6).add(V(0, 2.1, 0)), d = midden.clone().addScaledVector(waterKant, 5).add(V(0, 0.4, 0));
-      camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(d); },
+    /** De camera: achter de rij, iets hoog, met het water ervoor. 360° rondkijken (lokaal 2-12, Paul): draai = hoeveel de camera om de rij
+     *  heen draait (cam.yaw, zelfde draairichting als volg() in main.js), kanteld = hoeveel de blik omlaag (+) of omhoog (-) kantelt. */
+    camera(camera, dt, draai = 0, kanteld = 0) { const Y = V(0, 1, 0), k = midden.clone().addScaledVector(waterKant, -3.6).add(V(0, 2.1, 0)).sub(midden).applyAxisAngle(Y, draai).add(midden),
+        f = waterKant.clone().multiplyScalar(8.6).add(V(0, -1.7, 0)).applyAxisAngle(Y, draai), h = Math.hypot(f.x, f.z), e = Math.atan2(f.y, h) - kanteld;
+      camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(camera.position.clone().add(V(f.x / h * Math.cos(e), Math.sin(e), f.z / h * Math.cos(e)))); },
     /** Hoe ver weg en waarheen is de vis als je aanslaat (voor de dril). */
     dril() { const v = T.beet; T.beet = null; geluid.zet("beetmelder", 0); return { vis: { soort: "Meerval", lengte: v?.lengte ?? tussen(1.0, 2.2) }, doel: deeperPlek.clone(), steiger: lok(SM.x + 2.9, DEK, SM.z0 + 1.8) }; },
     stap(dt, speler) {
