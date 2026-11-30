@@ -26,6 +26,7 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
   await beeld("2-scope", 3500);
   console.log("  beet:", await p.evaluate(() => { const s = window.__spel, b = s.belly, st = s.MISSIES.belly[1]; st(0.05); const v = s.vb.reuzen[0]; s.aasgedrag.aan = 300;
     const zetVis = () => { v.x = b.top.x + 0.8; v.z = b.top.z; v.d = b.aas; }; b.aas = 4; let t = 0;
+    if (v.nieuws) s.aasgedrag.laatGaan(v); v.negeer = 0; v.nieuws = false; v.vast = false;   /* de reus begint fris: geen eerder "nee" */
     for (const f of s.vb.lijst) if (f !== v) { f.negeer = 1e9; if (f.nieuws) s.aasgedrag.laatGaan(f); }   /* alleen de reus wil het aas: anders stuurt "hooguit vier tegelijk" hem soms weg en is de test kans */
     while (!s.drilB && t < 40) { if (!v.nieuws) zetVis(); s.invoer.Atik = !!s.aasgedrag.pakt; st(0.05); s.invoer.Atik = false; t += 0.05; }
     return `dril ${!!s.drilB} na ${t.toFixed(1)} s, vis ${s.drilB?.vis.soort} ${s.drilB?.vis.lengte.toFixed(2)} m, bodycam ${s.bodycam.aan}`; }));
