@@ -344,9 +344,11 @@ $("#nachtKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); gel
 W.rij = maakRijden({ autos: W.autos, W, geluid, bomen: W.bomenLijst });
 // zelf zitten: op een losse stoel, je hengel uit en wachten (src/zitten.js)
 W.zit = maakZitten({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel });
+W.breuk = maakStoelbreuk({ W, scene, geluid, fys: W.fys, zit: W.zit, speler: () => peppie, loop: () => loop /* loop bestaat hier nog niet */ });   // Wim zakt soms door een kunststof stoeltje (src/stoelbreuk.js, Paul 2-12)
 // samen spelen: verbinden met de steigertalk-server (talk.bobvindt.nl, op Bobs server); de chatbox (src/samen.js)
 { const lijst = $("#chat"), toon = (m) => { const r = document.createElement("div"); r.innerHTML = `<b></b> <span></span>`; r.firstChild.textContent = m.naam[0].toUpperCase() + m.naam.slice(1) + ":"; r.lastChild.textContent = m.tekst; lijst.append(r);
     while (lijst.children.length > 6) lijst.firstChild.remove(); setTimeout(() => r.classList.add("oud"), 15000); };
+  W.zeg = (naam, tekst) => toon({ naam, tekst });   // iemand in het spel vertelt iets (alleen bij jou, niet over het net): de verhalen van de steigertalk (lokaal 30-11)
   W.samen = maakSamen({ kamer: new URLSearchParams(location.search).get("kamer") ?? (location.hostname === "spel.test" ? "test" : "lot") /* de testmachine speelt in een eigen kamer: nooit Paul of Dave bezet houden in het echte spel */, opChat: (m) => toon(m), opBezet: () => { naarMenu(); kijkWieSpeelt(); }, opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
       for (const w of Object.values(C)) if (w.extern && !W.samen.online.has(w.m.naam)) { w.extern = false; externBoot(w, false); if (spel.modus === "vrij") kiesSpeler(spelerNaam); else if (rest.includes(w)) plekken[rest.indexOf(w)]?.(w); else if (w === cocks) legCocks(false); } } });   /* ook buiten "vrij" terug naar zijn plek: eerst bleef hij staan of zitten waar hij uitlogde, bv. op het water (lokaal 1-12) */
   $("#chatKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); const f = $("#chatInvoer"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); });

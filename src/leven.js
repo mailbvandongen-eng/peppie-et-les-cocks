@@ -69,7 +69,12 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       if (s.slok < 0 && !(s.wacht > 0) && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = tussen(14, 35); }
       if (!drank) { if (s.inHand) legWeg(w, s); return; }
       if (tafel && (s.slok <= 0 || !s.rustTafel)) { (s.rustTafel ??= V(0, 0, 0)).copy(drank.position); (s.rustTafelQ ??= new THREE.Quaternion()).copy(drank.quaternion); }   // de plek op tafel zoals hij er nu staat (vóór de slok; eerst één keer bij de eerste slok, ook als de drank daarna verplaatst werd)
-      const rust = tafel ? s.rustTafel : w.zit ? m.plek("DEF-hips").addScaledVector(voor(w), 0.34).addScaledVector(rechts(w), 0.16).add(V(0, 0.14, 0)) : m.plek("DEF-hips").addScaledVector(voor(w), 0.22).addScaledVector(rechts(w), 0.2).add(V(0, 0.02, 0));
+      // de drank in rust (S5, lokaal 30-11): wie zit, houdt hem rechtop voor zijn buik, boven de dij (eerst op de dij, 14 cm boven de heup: de fles stak
+      // in het been); wie staat, op heuphoogte rechts voor zich. Altijd vóór de buik: hoe ver die uitsteekt, één keer per persoon gemeten op de huid (Wim).
+      let rust = tafel ? s.rustTafel : null;
+      if (!rust) { const heup = m.plek("DEF-hips"), sl = w.zit ? "buikZit" : "buikStaan";
+        s[sl] ??= Math.max(0, m.voorkant?.(heup.y + (w.zit ? 0.15 : -0.05), heup.y + 0.45, 0.25) - heup.clone().sub(w.g.position).dot(voor(w)) || 0);
+        rust = heup.addScaledVector(voor(w), Math.min(w.zit ? 0.42 : 0.34, Math.max(w.zit ? 0.3 : 0.22, s[sl] + 0.08))).addScaledVector(rechts(w), w.zit ? 0.12 : 0.2).add(V(0, w.zit ? 0.3 : 0.02, 0)); }
       let hand = null, kantel = 0;
       if (s.slok >= 0) {
         if (s.slok === 0) s.start = m.plek("DEF-handR");
@@ -89,7 +94,9 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       if (hand) {
         m.arm("R", hand, V(0, -1, 0).addScaledVector(rechts(w), 0.6));
         // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
-        if (s.vast) { const h = m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.35 * kantel, w.g.rotation.y, 0, "YXZ");   /* was 1,1 rad: te vlak om uit te drinken */
+        // in rust (geen slok) staat de drank op de rustplek zelf, niet waar de beweging de hand heen zwaait: bij praten gebaart de pols mee en ging
+        // de fles door de lucht (S5). De hand gaat er daarna met de greep omheen; de vrije (linker)arm blijft gebaren.
+        if (s.vast) { const h = s.slok < 0 && !tafel ? m.plek("DEF-handR").add(V(0, 0.03, 0)) :   /* de pols (die de armsturing op de rustplek zette, of zo dichtbij als de arm reikt), zonder de draai van de pols */ m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.35 * kantel, w.g.rotation.y, 0, "YXZ");   /* was 1,1 rad: te vlak om uit te drinken */
           // aan de mond: de opening van het flesje of blikje (de bovenkant) komt op de lippen, hoe ver hij ook kantelt; eerst kwam hij ergens op het hoofd uit (lokaal 30-11)
           if (kantel > 0) { const op = V(0, 1, 0).applyQuaternion(drank.quaternion), aanLip = (m.lippen?.()?.addScaledVector(voor(w), 0.005) ?? m.plek("DEF-head").addScaledVector(voor(w), 0.095).add(V(0, 0.022, 0))).addScaledVector(op, -hoog);   /* de lippen op de huid gemeten, de opening er 5 mm voor (lokaal 1-12) */   /* de lippen: dezelfde plek als in de greepbank (handelingen.js lip), het hoofdbot zit op kaakhoogte, de mond ± 3 cm erboven */ drank.position.lerp(aanLip, Math.min(1, kantel * 1.6)); }
           // de hand om de drank volgens de greepbank (assets/grepen.json): de drank blijft staan waar hij hierboven is gezet (rechtop, of gekanteld aan de mond),

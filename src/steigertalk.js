@@ -10,6 +10,16 @@ import { HOUDING, legInHand, elleboogHengel } from "./hengel.js";   // Wim houdt
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
+// Verhalen op de steiger (lokaal 30-11, Paul): af en toe vertelt iemand iets, regel voor regel in de chatbox (W.zeg, zoals een bericht van een
+// andere speler). Eén verhaal per steigertalk, na een halve tot een hele minuut. Alleen tekst: er verandert niets aan het spel.
+const VERHALEN = [
+  { wie: "jan", regels: [   // Jan, de buurman (hij en Nicole wonen hier): hij kan levend aas regelen
+    "Jongens, met dat ene visje aan die hengel vangen jullie niks. Levend aas kan ik regelen, hoor.",
+    "Ik ken hier in het dorp iemand met een vijver vol voorntjes en kleine brasem.",
+    "Zeg maar hoeveel. Ik haal ze in een emmer met een pompje erop, dan leven ze nog als ze hier zijn.",
+    "Maar die eerste grote meerval wil ik wel even vasthouden voor de foto, hè.",
+  ] },
+];
 
 /**
  * opties: dom, W, scene, fys (losse spullen), leven, geluid, vb (de vissen), maakHengel (lange hengel met molen),
@@ -56,7 +66,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     get ipad() { return ipadG; },
     /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
     begin(speler) {
-      T.aan = true; T.t = 0; T.beet = null; T.wie = mensen();
+      T.aan = true; T.t = 0; T.beet = null; T.wie = mensen(); T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
       const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, 4);
       if (fys.vast) fys.laatLos(false, 0);
@@ -64,7 +74,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.stoelen = stoelen;
       // iedereen zit, met zijn eigen drank (Wim een Fristi)
       T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
-      T.wie.forEach((w) => { if (w.extern) return; const i = Math.max(0, ["paul", "dave", "bob", "wim"].indexOf(w.m.naam)); zetZitten(w, plekken[i]); /* ieder zijn vaste stoel */ const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
+      T.wie.forEach((w) => { if (w.extern) return; const i = Math.max(0, ["paul", "dave", "bob", "wim"].indexOf(w.m.naam)); zetZitten(w, plekken[i]); /* ieder zijn vaste stoel */ const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); d.visible = true; /* het voorbeeld (W.drankModel) is een kopie van de verborgen tafeldrank: zonder dit hield iedereen een onzichtbare fles vast (lokaal 30-11) */ scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
       // de hengel ligt uit
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = true; hengel.g.visible = true;
     },
@@ -81,6 +91,8 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     stap(dt, speler) {
       if (!T.aan) return;
       T.t += dt;
+      // een verhaal: na een tijdje de eerste regel, daarna elke 5 à 7 s de volgende
+      const vh = T.verhaal; if (vh && vh.i < vh.v.regels.length && (vh.wacht -= dt) <= 0) { W.zeg?.(vh.v.wie, vh.v.regels[vh.i++]); vh.wacht = tussen(5, 7); }
       for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); leven.stap(w, dt, speler?.g?.position ?? null); }
       // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint.
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
