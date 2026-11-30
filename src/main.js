@@ -161,7 +161,7 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
       { w.g.updateMatrixWorld(true); const b = w.m.zitvlak(), rc = new THREE.Raycaster(V(b?.x, (b?.y ?? 0) + 0.3, b?.z), V(0, -1, 0), 0, 0.6), raak = b && W.tafel ? rc.intersectObject(W.tafel, true)[0] : null; if (raak) w.g.position.y += raak.point.y - b.y; }
       W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y;
     // terug naar je plek: lopen in plaats van verspringen (lokaal 30-11). Pas op de plek zelf ga je weer zitten of staan; direct = meteen (bij het begin van een spel).
-    w.terug = (direct = false) => { const doel = dom.wereld(lx, 0, lz); if (direct || Math.hypot(doel.x - w.g.position.x, doel.z - w.g.position.z) < (zit ? 1.1 : 0.4)) { w.terugLoop = null; zet(w, lx, lz, rot, houding, zit); } else { w.zit = false; w.houding = null; w.terugLoop = { p: doel, r: zit ? 1.0 : 0.3, klaar: () => zet(w, lx, lz, rot, houding, zit) }; } }; };
+    w.terug = (direct = false) => { const doel = dom.wereld(lx, 0, lz); if (direct || Math.hypot(doel.x - w.g.position.x, doel.z - w.g.position.z) < (zit ? 1.1 : 0.4)) { w.terugLoop = null; zet(w, lx, lz, rot, houding, zit); } else { w.zit = false; w.houding = null; w.terugLoop = { p: zit && W.tafelInstap ? W.tafelInstap(doel.x, doel.z) : doel, r: zit ? 0.35 : 0.3, klaar: () => zet(w, lx, lz, rot, houding, zit) }; } }; };   /* zit: eerst naast de bank, niet erdoorheen (lokaal 1-12) */
   return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => { const z = W.tafelZit?.("zit-3") ?? { x: -6.4, z: dom.oeverZ(-6.5) - 5.25 }; zet(w, z.x, z.z, 0.15, "zitten", true); }]; })();   // op zitplek 3 van de lange tafel (lokaal 1-12)
 {
   // Wim drinkt alleen Fristi: een blikje (250 ml, echt etiket) naast hem op de picknicktafel, logo naar hem toe
@@ -182,6 +182,13 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
 { W.tafel.updateMatrixWorld(true); const q = W.tafel.getWorldQuaternion(new THREE.Quaternion()), mid = W.tafel.getWorldPosition(V()), as = V(1, 0, 0).applyQuaternion(q).setY(0).normalize(), dw = V(-as.z, 0, as.x);
   const HL = 1.7, HB = 0.885, R = 0.15;
   W.inTafel = (x, z) => { const dx = x - mid.x, dz = z - mid.z; return Math.abs(dx * as.x + dz * as.z) < HL + R && Math.abs(dx * dw.x + dz * dw.z) < HB + R; };
+  /** Lopen naar een zitplek aan de tafel zonder erdoorheen (lokaal 1-12; Wim liep na een gevecht dwars door tafel en bank naar zijn plek):
+   *  instap(zit) = het punt naast de bank aan dezelfde kant, en om(p, doel) = een hoekpunt om de tafel heen als de rechte weg door de tafel gaat. */
+  W.tafelInstap = (x, z) => { const dx = x - mid.x, dz = z - mid.z, k = Math.sign(dx * dw.x + dz * dw.z) || 1, l = dx * as.x + dz * as.z; return V(mid.x + as.x * l + dw.x * k * (HB + R + 0.35), 0, mid.z + as.z * l + dw.z * k * (HB + R + 0.35)); };
+  W.tafelOm = (p, doel) => { let door = false; for (let i = 1; i < 12; i++) { const f = i / 12; if (W.inTafel(p.x + (doel.x - p.x) * f, p.z + (doel.z - p.z) * f)) { door = true; break; } } if (!door) return null;
+    const lp = (p.x - mid.x) * as.x + (p.z - mid.z) * as.z, ld = (doel.x - mid.x) * as.x + (doel.z - mid.z) * as.z, e = Math.sign(lp + ld) || 1, kp = Math.sign((p.x - mid.x) * dw.x + (p.z - mid.z) * dw.z) || 1;
+    const hoek = (k) => V(mid.x + as.x * e * (HL + R + 0.4) + dw.x * k * (HB + R + 0.35), 0, mid.z + as.z * e * (HL + R + 0.4) + dw.z * k * (HB + R + 0.35));
+    const h1 = hoek(kp); return Math.hypot(h1.x - p.x, h1.z - p.z) > 0.3 ? h1 : hoek(-kp); };
   /** Het punt op de lengteas van de tafel recht tegenover p (waar de knieën en de drank naartoe gaan). */
   W.tafelVoor = (p) => mid.clone().addScaledVector(as, (p.x - mid.x) * as.x + (p.z - mid.z) * as.z);
   /** Een zitplek (knoop zit-1 … zit-8 in het model) in domeinmaat: { x, z } voor plekken. */
@@ -961,6 +968,7 @@ function lus() {
   for (const w of rest) if (w.volgt && !w.extern) volgMaat(w, dt);
   for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern) continue; if (w.helpt) { w.m.mixer.update(dt); continue; } if (w.weg) continue;
     if (w.vecht || w.volgt) w.terugLoop = null;
+    if (w.terugLoop && W.tafelOm) { const t = w.terugLoop, via = W.tafelOm(w.g.position, t.eind ?? t.p); if (via && !t.eind) { t.eind = t.p; t.p = via; t.r0 = t.r; t.r = 0.4; } else if (!via && t.eind && Math.hypot(t.p.x - w.g.position.x, t.p.z - w.g.position.z) < 0.5) { t.p = t.eind; t.eind = null; t.r = t.r0; } }   // om de tafel heen (lokaal 1-12)
     if (w.terugLoop) { const t = w.terugLoop, p = w.g.position, dx = t.p.x - p.x, dz = t.p.z - p.z, l = Math.hypot(dx, dz);   // terug naar zijn plek lopen (lokaal 30-11)
       if (l < t.r || (t.vast ?? 0) > 4 || (t.tijd = (t.tijd ?? 0) + dt) > 40) { w.terugLoop = null; t.klaar(); } else { const v = Math.min(l, 1.5 * dt);
         // een rand hoger dan een stap: er langs lopen (een kwart of een halve slag opzij); lukt dat 4 s niet, dan staat hij er (lokaal 1-12)
