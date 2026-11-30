@@ -12,10 +12,10 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await wachtSpel(0.3);
   // 2. de groene boot (eerst, bij daglicht)
   await p.evaluate(() => { const s = window.__spel, b = s.W.groen.boot.position; s.loop.pos.set(b.x - 1.5, 0, b.z); });
-  await wachtSpel(0.3); console.log("bij de boot:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wachtSpel(0.3); console.log("bij de boot:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wachtSpel(0.5); console.log("modus:", await p.evaluate(() => window.__spel.spel.modus));
   await p.evaluate(() => { const s = window.__spel, g = s.W.groen, b = g.boot, d = g.boeiPlek; b.position.set(d.x + 2, 0, d.z); });   // naar de boei (vooruitgespoeld)
-  await wachtSpel(0.5); console.log("bij de boei:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wachtSpel(0.5); console.log("bij de boei:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.screenshot({ path: "/tmp/lot/groen1.png", timeout: 180000 });
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await wachtSpel(0.3);
   console.log("uitgelegd:", await p.evaluate(() => window.__spel.W.groen.hengels.filter((h) => h.uit).length));
@@ -23,10 +23,10 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await p.evaluate(() => { window.__spel.invoer.toets.KeyW = true; }); await wachtSpel(3); await p.evaluate(() => { window.__spel.invoer.toets.KeyW = false; });
   console.log("gevaren:", await p.evaluate(() => { const s = window.__spel, b = s.W.groen.boot.position, d = s.W.groen.boeiPlek; return Math.hypot(b.x - d.x - 2, b.z - d.z).toFixed(1); }));
   await p.evaluate(() => { const s = window.__spel, g = s.W.groen; g.boot.position.set(s.W.domein.wereld(16.5 - 0.6, 0, s.W.domein.oeverZ(16.5) + 2.4).x, 0, s.W.domein.wereld(16.5 - 0.6, 0, s.W.domein.oeverZ(16.5) + 2.4).z); });
-  await wachtSpel(0.3); console.log("terug:", await p.evaluate(() => document.querySelector("#knopB").textContent));
+  await wachtSpel(0.3); console.log("terug:", await p.evaluate(() => document.querySelector("#knopB").dataset.t));
   await p.evaluate(() => { window.__spel.invoer.Btik = true; }); await wachtSpel(0.5);
   await p.evaluate(() => { const s = window.__spel, h = s.W.groen.hengels.find((x) => x.uit); s.W.groen.testBeet(); s.loop.pos.set(h.voet.x - 1, 0, h.voet.z); });
-  await wachtSpel(0.4); console.log("bij de hengel:", await p.evaluate(() => document.querySelector("#knopA").textContent));
+  await wachtSpel(0.4); console.log("bij de hengel:", await p.evaluate(() => document.querySelector("#knopA").dataset.t));
   await p.evaluate(() => { const s = window.__spel, h = s.W.groen.hengels[0].voet; s.spel.modus = "kijk"; s.camera.position.set(h.x - 4, h.y + 2.5, h.z - 4); s.camera.lookAt(h.x, h.y + 0.8, h.z); });
   await p.waitForTimeout(2000); await p.screenshot({ path: "/tmp/lot/groen2.png", timeout: 180000 }); await p.evaluate(() => { window.__spel.spel.modus = "vrij"; });
   await p.evaluate(() => { window.__spel.invoer.Atik = true; }); await p.waitForFunction(() => window.__spel.spel.modus === "kant", null, { timeout: 600000, polling: 200 });

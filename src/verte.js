@@ -4,7 +4,9 @@
 import * as THREE from "three";
 
 export async function maakVerte({ scene, W }) {
-  const [d, foto] = await Promise.all([fetch(`data/overkant.json?v=${window.VERSIE ?? ""}`).then((r) => r.json()), new THREE.TextureLoader().loadAsync(`assets/overkant.jpg?v=${window.VERSIE ?? ""}`)]);
+  // (lokaal 1-12, plan-snelheid stap 7) de luchtfoto als KTX2 (assets/overkant.ktx2, van overkant.jpg met tools/ktx2/omzetten.mjs, al omgekeerd
+  // opgeslagen omdat een KTX2-textuur niet wordt gekeerd): op de telefoon 2,7 in plaats van 21 MB geheugen, en 130 kB minder te downloaden
+  const [d, foto] = await Promise.all([fetch(`data/overkant.json?v=${window.VERSIE ?? ""}`).then((r) => r.json()), import("../lib/three-addons.js").then(({ ktx2Loader }) => ktx2Loader().loadAsync(`assets/overkant.ktx2?v=${window.VERSIE ?? ""}`))]);
   foto.colorSpace = THREE.SRGBColorSpace; foto.anisotropy = 4;
   const { half: HALF, stap: S, n: N, h } = d, BIN = 540, RAND = 260;   // BIN: het speelterrein (wereld.js), RAND: de overgang
   const pos = new Float32Array(N * N * 3), uv = new Float32Array(N * N * 2), binnen = new Uint8Array(N * N);

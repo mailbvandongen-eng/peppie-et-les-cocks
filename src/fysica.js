@@ -6,9 +6,9 @@ import * as THREE from "three";
 import * as CANNON from "../lib/cannon-es.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const LOS = new Set(["krat", "kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
-const DRIJFT = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak"]);
-const GEWICHT = { krat: 11, kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4 };
+const LOS = new Set(["krat", "kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak", "kuipfauteuil"]);
+const DRIJFT = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak", "kuipfauteuil"]);
+const GEWICHT = { krat: 11, kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4, kuipfauteuil: 5 };   // kuipfauteuil: holle gegoten kunststof, ± 5 kg (lokaal 1-12)
 
 /** meubels = dom.meubels ({ g, soort }); W = de wereld; dom = het domein; scene. Geeft het fysica-object. */
 export function maakFysica({ meubels, W, dom, scene, geluid }) {
@@ -20,6 +20,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
    *  blijft het staan. Op het gras (de wal) kantelt het mee met de helling, op steiger en tegels staat het recht; dan zo hoog dat geen poot erdoor zakt.
    *  Eerst stond elk meubel op de grashoogte van zijn midden: door de tegels, en op de wal met de poten aan de hoge kant in het gras. (lokaal 1-12) */
   function zetOpVloer(g, lok, maat, pos, q) {
+    if (V(0, 1, 0).applyQuaternion(g.quaternion).y < 0.5) { q.copy(g.quaternion); return; }   // omgevallen neergezet (de kuipfauteuil op zijn kop): zo laten liggen (lokaal 1-12)
     const yaw = new THREE.Euler().setFromQuaternion(g.quaternion, "YXZ").y, qy = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yaw), c = Math.cos(yaw), s = Math.sin(yaw), hx = maat.x / 2, hz = maat.z / 2;
     const punt = (a, b) => { const lx = lok.x + a * hx, lz = lok.z + b * hz; return [pos.x + lx * c + lz * s, pos.z - lx * s + lz * c]; };
     const h = {}; let gras = true; for (const a of [-1, 0, 1]) for (const b_ of [-1, 0, 1]) { const [x, z] = punt(a, b_); h[a + "," + b_] = W.vloer(x, z); if (W.opSteiger(x, z) != null || dom.opVlak?.(x, z) != null || W.inWater(x, z)) gras = false; }

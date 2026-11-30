@@ -174,14 +174,15 @@
       l.push({ wie: best.w, item: o, naam: pad.replace(/^drank\/|\.glb$/g, ""), handen: [best.k], drank: true }); }
     return l;
   };
+  const oppCache = new WeakMap();
   /** Punten op het oppervlak van een voorwerp, in zijn eigen assen (één keer per voorwerp). */
   function opp(item) {
-    if (item.userData.waakOpp) return item.userData.waakOpp;
+    const al = oppCache.get(item); if (al) return al;   // een WeakMap, niet userData: een kloon (clone() kopieert userData als JSON) kreeg anders kale punten zonder clone() (1-12)
     item.updateMatrixWorld(true); const inv = item.matrixWorld.clone().invert(), vorm = []; item.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh || !zichtbaarObj(m)) return; if (!m.isInstancedMesh) { vorm.push({ g: m.geometry, o: m }); return; }
       for (let i = 0; i < m.count; i++) { const mi = new T.Matrix4(); m.getMatrixAt(i, mi); vorm.push({ g: m.geometry, o: { matrixWorld: m.matrixWorld.clone().multiply(mi) } }); } });   // een InstancedMesh (de flesjes in het krat): elk exemplaar op zijn eigen plek; eerst lag de vorm één keer op de plek zonder zijn matrix, tot 1 m naast het krat, en "stak het krat in het lijf" (1-12)
     let pts = []; if (lijf) pts = lijf.oppervlak(vorm, 0.012, 3000); else for (const v_ of vorm) { const P = v_.g.attributes.position; for (let i = 0; i < P.count; i++) pts.push(_v().fromBufferAttribute(P, i).applyMatrix4(v_.o.matrixWorld)); }
     const stap = Math.max(1, Math.floor(pts.length / 2500)); const lok = []; for (let i = 0; i < pts.length; i += stap) lok.push(pts[i].clone().applyMatrix4(inv));
-    return (item.userData.waakOpp = lok);
+    oppCache.set(item, lok); return lok;
   }
   const oppWereld = (item) => opp(item).map((p) => p.clone().applyMatrix4(item.matrixWorld));
 
@@ -193,6 +194,7 @@
     const k = H.klok, tik = (n, f) => { const t = echtNu(); f(); k[n] = (k[n] ?? 0) + echtNu() - t; };
     tik("mensen", () => { for (const w of mensen()) try { mens(w, dt, overgang, inBoot, vasteDingen); } catch (e) { logEen(`controle ${naam(w)}: ${e.message} (${(e.stack ?? "").split("\n")[1]?.trim()})`); } });
     tik("boten", () => boten_(rompen)); if (vast) tik("vast", () => vastControle(vast)); tik("dieren", dieren); if (H.beeld % 30 === 0 || zwaar) tik("dingen", () => dingen(vasteDingen));
+    if (H.beeld % 6 === 0 || zwaar) tik("los", losControle);
   }
   function logEen(t) { if (!H.log.includes(t)) H.log.push(t); }
   function mens(w, dt, overgang, inBoot, vasteDingen) { const zwaar = H.zwaar;
@@ -286,6 +288,64 @@
       else if (best.d > 0.02) { const z = zichtbaarVlak(best.q.x, best.q.z, 0.03, 0.03, best.q.y + 0.05, [g]); if (best.q.y - z.y > 0.02) meld("vloer-ding", id + " (zweeft)", best.d, `${nm} zweeft ${cm(best.q.y - z.y)} cm boven ${z.grond ? "de vloer" : z.naam} (${ondergrond(best.q.x, best.q.z)})`, best.q); }
     } catch (e) { logEen(`controle ${nm}: ${e.message}`); } }
 
+  // ---------- losse spullen: niets blijft in de lucht hangen (1-12: Pauls bierflesje op de plek waar Paul of Dave stond, de halibut-fles) ----------
+  // Elk los voorwerp (drank, de halibut-fles, de schep, de zak, alles in W.fys.dingen) dat niet in een hand zit en niet in het water drijft, staat op
+  // iets: het laagste punt van het model hooguit 2 cm boven het hoogste oppervlak eronder (vloer, steiger, tafel, boot of een ander los voorwerp).
+  // Langer dan 1 s erboven = "zweeft". Daarnaast "na-handeling": de speler loopt vrij rond en heeft iets in zijn hand dat hij niet meer hoort te hebben
+  // (geen proost, geen schep, geen handeling, niets gedragen), langer dan 0,5 s. Bij elke melding: wie het het laatst in zijn hand had.
+  function losseSpullen() {
+    const l = [], gezien = new Set(), vr = W.spullen?.voeren;
+    const voeg = (o, naam, extra = {}) => { if (!o || gezien.has(o)) return; gezien.add(o); l.push({ o, naam, ...extra }); };
+    for (const d of W.fys.dingen) voeg(d.g, d.soort, { fys: d });
+    if (vr?.delen) { voeg(vr.delen.fles, "halibut-fles", { voer: "fles" }); voeg(vr.delen.schep, "voerschep", { voer: "schep" }); }
+    if (W.spullen?.zak) voeg(W.spullen.zak, "zak pellets");
+    scene.traverse((o) => { const pad = o.userData?.pad; if (!pad || !/^(drank|aas|spullen)\//.test(pad) || gezien.has(o)) return;
+      for (let x = o.parent; x; x = x.parent) if (gezien.has(x) || x.isBone) return;   // in een krat (zit al in de lijst) of aan een bot vast
+      voeg(o, pad.replace(/^.*\/|\.glb$/g, "")); });
+    return l;
+  }
+  const losSt = new Map();   // per voorwerp: { zweeft: sinds, hand: sinds, laatst: { wie, t } }
+  function losControle() {
+    const lijst = losseSpullen(), vr = W.spullen?.voeren, P = S.peppie, b = new T.Box3(), c = _v();
+    const handen = []; for (const w of mensen()) if (w.g.visible && !w.extern) for (const k of ["L", "R"]) handen.push({ w, k, p: palm(w, k) });
+    // wat de speler (vrij rondlopend) mag vasthebben
+    const mag = new Set([W.fys.vast?.g, P.proostT > 0 ? P.eigen : null, vr?.voer?.inHand ? vr.delen?.schep : null, vr?.act ? vr.delen?.fles : null, vr?.act ? vr.delen?.schep : null].filter(Boolean));
+    for (const it of lijst) {
+      const o = it.o; let s = losSt.get(o); if (!s) losSt.set(o, (s = { zweeft: null, hand: null, laatst: null }));
+      if (!zichtbaarObj(o)) { s.zweeft = s.hand = null; continue; }
+      try {
+        b.setFromObject(o); if (b.isEmpty()) continue; b.getCenter(c);
+        // in een hand? (handpalm binnen 6 cm van het oppervlak)
+        let wie = null; for (const h of handen) { if (b.distanceToPoint(h.p) > 0.08) continue; let d = Infinity; for (const q of oppWereld(o)) d = Math.min(d, q.distanceTo(h.p)); if (d < 0.06) { wie = h; break; } }
+        if (wie) { s.laatst = { wie: naam(wie.w), t: r2(H.tijd) }; s.zweeft = null;
+          if (wie.w === P && S.spel.modus === "vrij" && !it.fys && !vr?.act && !mag.has(o)) {   /* losse meubels (krat, bak) pak je met twee handen (W.fys.vast); tijdens een handeling mag de vrije hand op de rand */ s.hand ??= H.tijd; if (H.tijd - s.hand >= 0.5) meld("na-handeling", `${naam(P)} ${it.naam}`, H.tijd - s.hand, `${it.naam} hangt nog aan de ${wie.k === "R" ? "rechter" : "linker"}hand van ${naam(P)}, terwijl hij niets meer vasthoudt (geen proost, schep of handeling)`, wie.p); }
+          else s.hand = null;
+          continue; }
+        s.hand = null;
+        if (it.fys && (W.fys.vast === it.fys || it.fys.nat || it.fys.body.velocity.length() > 0.05)) { s.zweeft = null; continue; }   // gedragen, in het water, of nog in beweging
+        if (W.inWater(c.x, c.z) && W.opSteiger(c.x, c.z) == null && b.min.y < 0.35) { s.zweeft = null; continue; }   // drijft (of zinkt) in de rivier
+        // het laagste punt van het model, en het hoogste oppervlak daaronder (over een kleine voetafdruk, met de andere losse spullen erbij)
+        // Een breed voorwerp (de bak, een stoel) staat op zijn hele onderkant: het mag met een rand over de steiger hangen. Daarom niet alleen het
+        // allerlaagste punt, maar tot 8 punten van de onderkant (binnen 1 cm van de laagste); het best gedragen punt telt (lokaal 1-12: de bak op de
+        // rand van de steiger werd "zweeft boven water" omdat zijn laagste hoekpunt net over de rand lag).
+        const pts = oppWereld(o); let minY = Infinity; for (const p of pts) minY = Math.min(minY, p.y);
+        let bodem = pts.filter((p) => p.y < minY + 0.01); if (!bodem.length) bodem = [V(c.x, b.min.y, c.z)]; if (bodem.length > 8) bodem = Array.from({ length: 8 }, (_, i) => bodem[Math.floor((i * bodem.length) / 8)]);
+        const rx = Math.min(0.06, (b.max.x - b.min.x) * 0.3), rz = Math.min(0.06, (b.max.z - b.min.z) * 0.3), anderen = lijst.filter((x) => x.o !== o && zichtbaarObj(x.o)).map((x) => x.o);
+        const steun = (q) => { const z = zichtbaarVlak(q.x, q.z, rx, rz, q.y + 0.05, [o]); let onder = z.y, nm = z.grond ? ondergrond(q.x, q.z) : z.naam;
+          const vl = W.vloer(q.x, q.z); if (!(W.inWater(q.x, q.z) && W.opSteiger(q.x, q.z) == null) && vl > onder) { onder = vl; nm = ondergrond(q.x, q.z); }
+          if (q.y - onder > 0.02) {   // misschien staat het op een ander los voorwerp
+            ray.set(V(q.x, q.y + 0.05, q.z), down()); ray.far = q.y - onder + 0.1;
+            const raak = ray.intersectObjects(anderen, true).find((h) => h.object.isMesh && zichtbaarObj(h.object)); if (raak && raak.point.y > onder) { onder = raak.point.y; nm = mooiNaam(raak.object); } }
+          return { q, gat: q.y - onder, nm }; };
+        let best = null; for (const q of bodem) { const s_ = steun(q); if (!best || s_.gat < best.gat) best = s_; if (best.gat <= 0.02) break; }
+        const { q, nm } = best, gat = best.gat;
+        if (gat > 0.02) { s.zweeft ??= H.tijd; if (H.tijd - s.zweeft >= 1.0) { const wie_ = s.laatst ? `het laatst in de hand van ${s.laatst.wie} (op ${s.laatst.t} s)` : "niemand had het in de hand";
+            meld("zweeft", `${it.naam}${s.laatst ? ` (${s.laatst.wie})` : ""}`, gat, `${it.naam} zweeft ${cm(gat)} cm boven ${nm} (al ${(H.tijd - s.zweeft).toFixed(1)} s); ${wie_}`, q, { onder: nm, laatst: s.laatst }); } }
+        else s.zweeft = null;
+      } catch (e) { logEen(`controle los ${it.naam}: ${e.message}`); }
+    }
+  }
+
   // ---------- het spel spelen: beelden, lopen, knoppen ----------
   let dt = 1 / 30, doel = null;
   H.zetDt = (d) => { dt = d; };
@@ -343,17 +403,19 @@
     if (!ok) H.notitie(`kwam niet aan bij ${wat || lokaal(p).join(", ")} (staat op ${lokaal(S.loop.pos).join(", ")}, nog ${Math.hypot(p.x - S.loop.pos.x, p.z - S.loop.pos.z).toFixed(1)} m)`); return ok; };
   const vaarNaar = async (p, { r = 1.5, max = 40, gas = 1, wat = "" } = {}) => { doel = { soort: "vaar", p, r, gas }; const ok = await tot(() => doel.klaar, max); doel = null; const I = S.invoer; I.x = I.y = 0; beeld();
     if (!ok) H.notitie(`voer niet tot bij ${wat || lokaal(p).join(", ")}`); return ok; };
-  const knopTekst = (k) => { const e = document.querySelector(k === "A" ? "#knopA" : "#knopB"); return e && !e.hidden ? e.textContent.trim() : null; };
+  const knopTekst = (k) => { const e = document.querySelector(k === "A" ? "#knopA" : "#knopB"); return e && !e.hidden ? (e.dataset.t ?? e.textContent).trim() : null;   /* knoppen hebben een icoon; de actie staat in data-t (30-11) */ };
   /** Druk op knop A of B (één tik), als hij de verwachte tekst heeft. */
   const knop = async (k, verwacht = null) => { beeld(); const tk = knopTekst(k); if (verwacht && tk !== verwacht) { H.notitie(`knop ${k} zegt "${tk ?? "(geen knop)"}" in plaats van "${verwacht}"`); return false; } S.invoer[k + "tik"] = true; beeld(); return true; };
   const L = (lx, lz) => { const p = W.domein.wereld(lx, 0, lz); p.y = 0; return p; };
 
   // ---------- scenario's draaien ----------
-  H.hulp = () => ({ S, W, T, V, beeld, wacht, tot, loopNaar, zichtbaar, laagste, huidInfo, boten, rompWereld, vastgehouden, oppWereld, palm, lokaal, ondergrond });
+  H.hulp = () => ({ S, W, T, V, beeld, wacht, tot, loopNaar, knop, zichtbaar, laagste, huidInfo, boten, rompWereld, vastgehouden, oppWereld, palm, lokaal, ondergrond, foto,
+    /** Onderzoek: teken één beeld met camera cam (alleen voor --eval) en bewaar het als naam.png in de uitvoermap. */
+    teken: (cam, naam_, scherp = 2) => { const tf = echtNu(), pr = S.renderer.getPixelRatio(); tekenAan = true; try { S.renderer.setPixelRatio(scherp); renderEcht(scene, cam); H.fotos.push({ naam: naam_, url: S.renderer.domElement.toDataURL("image/png") }); } finally { tekenAan = false; S.renderer.setPixelRatio(pr); H.klok.fotos += echtNu() - tf; } } });
   H.scenarios = {};
   H.speel = async (naam_, opties = {}) => {
     const sc = H.scenarios[naam_]; if (!sc) throw new Error("onbekend scenario: " + naam_);
-    H.scenario = naam_; H.tijd = 0; H.klok = { spel: 0, controle: 0, fotos: 0 }; H.fotoTel = {}; H.gefoto = new Set(opties.gefoto ?? []); H.zaai(sc.zaad ?? 1); dt = opties.snel ? 1 / 20 : 1 / 30; st.clear(); pelVorig = []; kandBeeld = -999; botenBeeld = -999;
+    H.scenario = naam_; H.tijd = 0; H.klok = { spel: 0, controle: 0, fotos: 0 }; H.fotoTel = {}; H.gefoto = new Set(opties.gefoto ?? []); H.zaai(sc.zaad ?? 1); dt = opties.snel ? 1 / 20 : 1 / 30; st.clear(); losSt.clear(); pelVorig = []; kandBeeld = -999; botenBeeld = -999;
     for (const k of ["x", "y"]) S.invoer[k] = 0; S.invoer.ren = false; S.invoer.toets = {};
     S.kiesSpeler(sc.speler ?? "paul"); S.start("vrij"); beeld(true); meubels();
     const e0 = Date.now(); let fout = null;

@@ -90,9 +90,15 @@ export function bouwDomein(W, scene) {
   const cil = (x, y, z, r1, r2, h, m, n = 12, ouder = D) => zet(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, n), m), x, y, z, ouder);
   const bol = (x, y, z, r, m, ouder = D) => zet(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m), x, y, z, ouder);
 
-  const laadT = (f, srgb, r) => { const x = new THREE.TextureLoader().load(`assets/${f}?v=${window.VERSIE ?? ""}`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(r[0], r[1]); x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };
+  // (lokaal 1-12, plan-snelheid stap 7) als KTX2 (assets/<naam>.ktx2, van de .jpg met tools/ktx2/omzetten.mjs): op de telefoon 13 → 1,8 MB geheugen.
+  // Meteen een lege textuur teruggeven (zoals TextureLoader.load) en die vullen zodra de KTX2 binnen is, zodat de materialen niet hoeven te wachten.
+  // ?ktx2oud in het adres: de .jpg zoals vroeger (om te vergelijken)
+  const laadT = (f, srgb, r) => { const x = new URLSearchParams(location.search).has("ktx2oud") ? new THREE.TextureLoader().load(`assets/${f}?v=${window.VERSIE ?? ""}`) : new THREE.CompressedTexture(); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(r[0], r[1]); x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace;
+    if (x.isCompressedTexture) import("../lib/three-addons.js").then(({ ktx2Loader }) => ktx2Loader().loadAsync(`assets/${f.replace(/\.jpg$/, ".ktx2")}?v=${window.VERSIE ?? ""}`)).then((t) => {
+      for (const k of ["image", "mipmaps", "format", "type", "minFilter", "magFilter", "generateMipmaps"]) x[k] = t[k]; x.needsUpdate = true; });
+    return x; };
   // echte baksteen ("Medieval Red Brick", Poly Haven CC0), bijgekleurd naar de toren op Bobs foto: bleek zalmroze met rode strepen, brede lichte voegen; 2 × 2 m per tegel (iets uitgerekt: platte lange stenen)
-  const Mb = mat("baksteen", { map: laadT("baksteen.jpg", true, [1 / 2.3, 1 / 1.9]), normalMap: laadT("baksteen-normaal.jpg", false, [1 / 2.3, 1 / 1.9]), normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.92, color: "#ffe6da" }), Mp = mat("pleister", (() => { const L = new THREE.TextureLoader(), t = (f, srgb) => { const x = L.load(`assets/${f}?v=${window.VERSIE ?? ""}`); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / 3, 1 / 3); x.anisotropy = 4; if (srgb) x.colorSpace = THREE.SRGBColorSpace; return x; };   // echt stucwerk ("Beige Wall 002", Poly Haven CC0), 3 × 3 m per tegel
+  const Mb = mat("baksteen", { map: laadT("baksteen.jpg", true, [1 / 2.3, 1 / 1.9]), normalMap: laadT("baksteen-normaal.jpg", false, [1 / 2.3, 1 / 1.9]), normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.92, color: "#ffe6da" }), Mp = mat("pleister", (() => { const t = (f, srgb) => laadT(f, srgb, [1 / 3, 1 / 3]);   // echt stucwerk ("Beige Wall 002", Poly Haven CC0), 3 × 3 m per tegel
     return { color: "#fff0d2", map: t("pleister.jpg", true), normalMap: t("pleister-normaal.jpg"), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95 }; })()), Mpan = mat("pannen", { map: T("pannen") }), Mrood = mat("roodpan", { map: T("pannen", [8, 62, 44]) });
   const Mluik = mat("luik", { color: "#95ae97", roughness: 0.65 }), Mglas = mat("glas", { color: "#26343c", roughness: 0.08, metalness: 0.6 }), Mwit = mat("wit", { color: "#f4f2ec", roughness: 0.5 });
   const Mlicht = mat("lichtsteen", { color: "#e6d9bf", roughness: 0.9 }), Mzwart = mat("zwart", { color: "#1d1f22", roughness: 0.5 }), Mrvs = mat("rvs", { color: "#d8dde2", metalness: 0.9, roughness: 0.25 });

@@ -131,15 +131,30 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
   }
 
   /** Een reeks stappen: elke stap { duur, start(sp), stap(u, t, dt, sp), klaar(sp) → true = eerder klaar, eind(sp) }. */
-  function begin(soort, stappen, sp) { const L = sp.loop; act = { soort, stappen, i: 0, t: 0, nieuw: true, yaw: L.yaw, ...meet(sp.m) }; }
+  function begin(soort, stappen, sp) { const L = sp.loop; act = { soort, stappen, i: 0, t: 0, nieuw: true, yaw: L.yaw, eind: () => opruimen(false), ...meet(sp.m) }; }
+  /** Eén opruimplek voor elke uitgang van een handeling (klaar, onderbroken, de speler gaat iets anders doen): de fles staat weer op zijn plek op het dek,
+   *  en met schep = true gaat ook de schep terug bij de zak (wie niet meer vrij rondloopt, heeft hem niet in zijn hand). (lokaal 1-12: eerst bleef de
+   *  halibut-fles soms in de lucht hangen, en de schep waar je hand was als je bijvoorbeeld in je boot stapte) */
+  function opruimen(schep) {
+    act = null;
+    if (fles.parent !== flesRust.parent || !fles.position.equals(flesRust.p) || !fles.quaternion.equals(flesRust.q)) { flesRust.parent.attach(fles); fles.position.copy(flesRust.p); fles.quaternion.copy(flesRust.q); fles.updateMatrixWorld(true); }
+    if (schep && (voer.inHand || schepM.parent !== schepRust)) legSchep();
+  }
   function stapAct(dt, sp) {
     const s = act.stappen[act.i]; if (act.nieuw) { act.nieuw = false; s.start?.(sp); }
     act.t += dt; const u = s.duur ? klem(act.t / s.duur) : 0; s.stap?.(u, act.t, dt, sp);
     if ((s.duur && act.t >= s.duur) || s.klaar?.(sp)) { s.eind?.(sp); act.i++; act.t = 0; act.nieuw = true; if (act.i >= act.stappen.length) { const a = act; act = null; a.eind?.(sp); } }
   }
   /** Naar een plek lopen en daarna een kant op kijken. */
+  /** Loopt de rechte lijn van p naar doel door de bak (binnen 40 cm van zijn midden), dan eerst naar een punt 70 cm opzij van de bak, aan de kant waar
+   *  het dek is (lokaal 1-12: wie van het gras kwam om te scheppen, liep dwars door de bak naar de overkant). */
+  function omBak(p, doel) { const b = bakInfo(); if (!b) return doel; const c = b.c, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.05) return doel;
+    const ux = dx / l, uz = dz / l, t = klem((c.x - p.x) * ux + (c.z - p.z) * uz, 0, l), qx = p.x + ux * t - c.x, qz = p.z + uz * t - c.z; if (Math.hypot(qx, qz) > 0.4 || t >= l - 0.05) return doel;
+    const ql = Math.hypot(qx, qz), zx = ql > 0.01 ? qx / ql : -uz, zz = ql > 0.01 ? qz / ql : ux;   // opzij: de kant waar de lijn al langs gaat, anders loodrecht
+    for (const k of [1, -1]) { const o = V(c.x + zx * k * 0.7, 0, c.z + zz * k * 0.7); if (Math.hypot(o.x - p.x, o.z - p.z) > 0.1 && (W.opSteiger(o.x, o.z) != null || !W.inWater(o.x, o.z))) return o; }
+    return doel; }
   const loopNaar = (doel, yaw) => [{ klaar: (sp) => Math.hypot(doel().x - sp.loop.pos.x, doel().z - sp.loop.pos.z) < 0.04,
-    stap(u, t, dt, sp) { const L = sp.loop, d = doel(), dx = d.x - L.pos.x, dz = d.z - L.pos.z, l = Math.hypot(dx, dz), st = Math.min(l, 1.2 * dt); if (l < 1e-4) return;
+    stap(u, t, dt, sp) { const L = sp.loop, d = omBak(L.pos, doel()), dx = d.x - L.pos.x, dz = d.z - L.pos.z, l = Math.hypot(dx, dz), st = Math.min(l, 1.2 * dt); if (l < 1e-4) return;
       L.pos.x += dx / l * st; L.pos.z += dz / l * st; L.pos.y = W.vloer(L.pos.x, L.pos.z); act.yaw = L.yaw = Math.atan2(dx, dz); houding(sp.m, l > 0.15 ? "lopen" : "staan"); vastHouden(sp); } },
     draai(yaw)];
   const draai = (yaw, duur = 0.4) => ({ duur, start() { this.y0 = act.yaw; }, stap(u, t, dt, sp) { const y = yaw(), dy = Math.atan2(Math.sin(y - this.y0), Math.cos(y - this.y0)); act.yaw = sp.loop.yaw = this.y0 + dy * glad(u); houding(sp.m, "staan"); vastHouden(sp); } });
@@ -197,7 +212,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
         if (act.fles && !op && T > 0.45) { houdH(m, fles, FLES, "vasthouden"); const k = glad((T - 0.45) / 0.33), rp = F0(), rq = flesRust.parent.getWorldQuaternion(new THREE.Quaternion()).multiply(flesRust.q);   // de fles gaat met de hand naar zijn plek op het dek
           zetW(fles, fles.getWorldPosition(V()).lerp(rp, k), fles.getWorldQuaternion(new THREE.Quaternion()).slerp(rq, k)); houdW(m, fles, FLES, "vasthouden"); return; }
         if (act.fles) { houdH(m, fles, FLES, "vasthouden"); return; }
-        if (w > 0) { const h0 = m.plek("DEF-handR", V()); houdW(m, fles, FLES, "vasthouden"); if (w < 1) { const { f, r } = assen(act.yaw); m.arm("R", h0.lerp(m.plek("DEF-handR", V()), w), elleboog(r, f)); } } } });
+        if (w > 0) { const h0 = m.plek("DEF-handR", V()); if (op || !this.gelegd) houdW(m, fles, FLES, "vasthouden"); else W.houd?.(m, fles, FLES, "vasthouden", { modus: "wereld", trek: false, volg: false });   /* neergezet: de hand laat los, de fles blijft staan (eerst kwam hij mee als de arm er niet meer bij kon, en bleef hij in de lucht; lokaal 1-12) */ if (w < 1) { const { f, r } = assen(act.yaw); m.arm("R", h0.lerp(m.plek("DEF-handR", V()), w), elleboog(r, f)); } } } });
     const st = [...loopNaar(pakPlek, pakYaw), pak(true), ...loopNaar(gietPlek, gietYaw),
       { duur: 6.2, start() { this.mond0 = fles.localToWorld(mondL.clone()); this.puls = 0; },
         stap(u, t, dt, s) { const m = s.m, { f, r } = assen(act.yaw), bk = bakInfo() ?? b;
@@ -224,7 +239,13 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
 
   // ---------- 4. omscheppen ----------
   function omscheppen(sp) {
-    const b = bakInfo(), plek = () => { const c = b.c, p = sp.loop.pos, d = V(p.x - c.x, 0, p.z - c.z); if (d.length() < 0.1) d.copy(LZ); return c.clone().addScaledVector(d.normalize(), 0.56); };
+    // waar hij staat: 56 cm van de bak, aan jouw kant, maar met beide voeten op hetzelfde dek als de bak (lokaal 1-12: de bak staat op de hoek van het
+    // verhoogde deel; kwam je van het gras of van opzij, dan lag die plek naast de steiger en stapte hij eraf). Eén keer gekozen, niet elk beeld opnieuw.
+    const b = bakInfo(), P = (() => { const c = b.c, p = sp.loop.pos, d = V(p.x - c.x, 0, p.z - c.z), y0 = W.vloer(c.x, c.z); if (d.length() < 0.1) d.copy(LZ); d.normalize();
+      const RING = [[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32], [0.23, 0.23], [-0.23, 0.23], [0.23, -0.23], [-0.23, -0.23]];   // de voeten staan tot ± 30 cm van het midden (de achterste voet bij het voorover leunen; op beeld gezien 1-12)
+      const opDek = (q) => RING.every(([x, z]) => W.opSteiger(q.x + x, q.z + z) != null && Math.abs(W.vloer(q.x + x, q.z + z) - y0) < 0.03) && !W.botst?.(q.x, q.z);
+      for (let i = 0; i < 16; i++) { const q = c.clone().addScaledVector(d.clone().applyAxisAngle(Y, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8)), 0.56); if (opDek(q)) return q.setY(0); }
+      return c.clone().addScaledVector(d, 0.56).setY(0); })(), plek = () => P;
     const kijk = () => { const p = sp.loop.pos; return Math.atan2(b.c.x - p.x, b.c.z - p.z); };
     const SLAG = 1.0, N = 5, RONDJE = 0.9;
     const st = [...loopNaar(plek, kijk), { duur: N * SLAG + 2 * RONDJE + 0.8, start() { this.van = schepNu(); },
@@ -250,7 +271,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
   function legSchep() { voer.inHand = false; voer.vol = false; schepRust.add(schepM); schepM.position.set(0, 0, 0); schepM.rotation.set(0, 0, 0); }
 
   return {
-    bak, voer, get bezig() { return act?.soort ?? null; }, get act() { return act; }, bakInfo,
+    bak, voer, get bezig() { return act?.soort ?? null; }, get act() { return act; }, bakInfo, delen: { fles, schep: schepM },   // delen: voor de tests (de waakhond kijkt of ze nergens blijven hangen)
     /** De knoppen bij de zak en de bak (en voeren met de schep in de hand, waar je ook bent). */
     acties(pos) {
       if (act) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };
@@ -263,10 +284,9 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     /** dt; speler = { pos, yaw, m, g, loop } (m, g, loop alleen bij vrij rondlopen). */
     stap(dt, sp) {
       if (act?.soort === "wacht") { const f = act.f; act = null; if (sp.m && sp.loop) f(sp); }
-      if (act && (!sp.m || !sp.loop)) { act = null; if (fles.parent !== flesRust.parent) { flesRust.parent.attach(fles); fles.position.copy(flesRust.p); fles.quaternion.copy(flesRust.q); } }   // iets anders gaan doen: alles terug
+      if ((act || voer.inHand) && (!sp.m || !sp.loop)) opruimen(true);   // iets anders gaan doen (boot, menu, zitten): alles terug, ook de schep
       if (act) { sp.loop.wankel = Math.max(sp.loop.wankel ?? 0, 0.1); stapAct(dt, sp); if (sp.g) { sp.g.position.copy(sp.loop.pos); sp.g.rotation.set(0, sp.loop.yaw, 0); } }
       else if (voer.inHand && sp.m) houdH(sp.m, schepM, SCHEP, "vasthouden");
-      else if (voer.inHand && schepM.parent === scene) { /* niet vrij rondlopen: de schep blijft waar hij was */ }
       // pellets in de schep
       if (voer.inHand && voer.vol) { schepPel.count = 10; for (let i = 0; i < 10; i++) { const a = i * 2.4, rr = 0.012 + 0.025 * ((i * 7) % 10) / 10; tmp.position.copy(middenL).add(V(Math.cos(a) * rr * 1.6, 0.012 + (i % 3) * 0.006, Math.sin(a) * rr)); tmp.position.applyMatrix4(schepM.matrixWorld); tmp.updateMatrix(); schepPel.setMatrixAt(i, tmp.matrix); } schepPel.instanceMatrix.needsUpdate = true; }
       else schepPel.count = 0;

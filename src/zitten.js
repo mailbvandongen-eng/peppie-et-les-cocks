@@ -23,14 +23,15 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
 
   /** Een plek in het water recht voor p, waar het diep genoeg is (12 tot 24 m ver), of null. */
   function waterVoor(p) { for (let d = 14; d <= 26; d += 2) { const q = p.clone().addScaledVector(naarWater, d); if (W.inWater(q.x, q.z) && (W.diepte(q.x, q.z) ?? 0) > 1.8) return q.setY(0); } return null; }
-  const isStoel = (d) => /stoel|adirondack/.test(d.soort);
+  const isStoel = (d) => /stoel|adirondack|fauteuil/.test(d.soort);   // fauteuil: de kuipfauteuils bij het zwembad (lokaal 1-12)
+  const rechtop = (d) => 1 - 2 * (d.body.quaternion.x ** 2 + d.body.quaternion.z ** 2) > 0.7;   // niet op een omgevallen stoel (lokaal 1-12)
 
   return {
     get aan() { return Z.aan; },
     get beet() { return !!Z.beet; },
     testBeet() { Z.beet = { soort: "Meerval", lengte: 1.4 }; Z.beetT = 0; },
     /** De stoel waar je op kunt gaan zitten (binnen 1,3 m, met water ervoor), of null. */
-    stoelBij(p) { let best = null, bd = 1.3; for (const d of fys.dingen) { if (!isStoel(d) || d === fys.vast || d.nat) continue; const b = d.body.position, l = Math.hypot(b.x - p.x, b.z - p.z); if (l < bd && Math.abs(b.y - p.y) < 0.6 && waterVoor(V(b.x, 0, b.z))) { bd = l; best = d; } } return best; },
+    stoelBij(p) { let best = null, bd = 1.3; for (const d of fys.dingen) { if (!isStoel(d) || d === fys.vast || d.nat || !rechtop(d)) continue; const b = d.body.position, l = Math.hypot(b.x - p.x, b.z - p.z); if (l < bd && Math.abs(b.y - p.y) < 0.6 && waterVoor(V(b.x, 0, b.z))) { bd = l; best = d; } } return best; },
     /** Ga zitten op deze stoel: de stoel draait naar het water, de hengel gaat uit op een steun naast je. */
     begin(w, stoel) {
       const b = stoel.body.position, p = V(b.x, b.y, b.z);
@@ -38,7 +39,10 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
       Object.assign(Z, { aan: true, w, stoel, plek: p, beet: null, t: 0 });
       // zitten: de heup op de zitting (± 45 cm boven de onderkant van de stoel), naar het water
       w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); hengel.links?.(w.m.naam === "wim"); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = "zitten"; w.klets = false;
-      w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.46 + 0.08 - hp.y, p.z - hp.z));
+      w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V());
+      // heeft de stoel een knoop 'zit' (de plek van het heupbot, zoals de kuipfauteuil), dan komt de heup daar; anders 54 cm boven de onderkant (lokaal 1-12)
+      stoel.g.updateMatrixWorld(true); const zk = stoel.g.getObjectByName("zit"), doel = zk ? p.clone().add(stoel.g.worldToLocal(zk.getWorldPosition(V())).applyQuaternion(q)) : V(p.x, p.y + 0.46 + 0.08, p.z);
+      w.g.position.add(doel.sub(hp));
       w.eigen ??= (() => { const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(d); return d; })(); w.eigen.visible = true;
       // de steun rechts voor je, de hengel erover naar het water; het aas ligt op de bodem
       Z.stokVoet = p.clone().addScaledVector(rechts, 0.75).addScaledVector(naarWater, 0.55); Z.stokVoet.y = W.vloer(Z.stokVoet.x, Z.stokVoet.z);
@@ -64,7 +68,7 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
       // (src/hengel.js HOUDING.zitten, gemeten in de greepbank: nergens door het lijf), de hand via de greep uit de greepbank. Je drank zet je
       // zolang naast de stoel neer (regel R19: wie iets vasthoudt, doet met die hand niets anders); Wim (linkshandig) houdt hem gewoon vast.
       const links = w.m.naam === "wim", vast = !!Z.beet && !!W.houd;
-      if (!vast || links) leven.stap(w, dt, null); else if (w.eigen) { const d = Z.plek.clone().addScaledVector(rechts, -0.42).addScaledVector(naarWater, 0.12); d.y = W.vloer(d.x, d.z); w.eigen.position.copy(d); w.eigen.rotation.set(0, yawWater, 0); }
+      if (!vast || links) leven.stap(w, dt, null); else if (w.eigen) { leven.los?.(w); /* de drank is uit de hand: hier neergezet, niet door leven.ruimOp weggehaald (lokaal 1-12) */ const d =Z.plek.clone().addScaledVector(rechts, -0.42).addScaledVector(naarWater, 0.12); d.y = W.vloer(d.x, d.z); w.eigen.position.copy(d); w.eigen.rotation.set(0, yawWater, 0); }
       let top;
       if (vast) { top = legInHand(hengel, w.m, yawWater, { ...HOUDING.zitten, bocht: 0.3 + Math.sin(Z.t * 10) * 0.08 }, links); W.houd(w.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: links, buig: elleboogHengel(yawWater, links) }); }
       else { const steun = Z.stokVoet.clone().add(V(0, 1.02, 0)), kolf = steun.clone().addScaledVector(naarWater, -1.3); kolf.y = Z.stokVoet.y + 0.04;
