@@ -303,6 +303,9 @@ schrijft het in `index.html` en `versie.json`).
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
 | `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |
 | `src/chirp.js` | Wims strepenkijker: een gewone 2D CHIRP-sonar |
+| `src/controller.js` | losse controllers (Bob): PlayStation, Xbox, Backbone, Razer Kishi, GameSir via de Gamepad-API; schema in `tools/besturing.md` |
+| `src/iconen.js` | de iconen op de knoppen (Bob), van game-icons.net (CC BY 3.0) |
+| `src/ultralight.js` | Wims ultralight (Bob): lichte spinhengel met een worm, uitgooien met één hand, vissen op blackbass |
 | `src/vissen.js` | het visbestand: honderden vissen rond de speler, te zien in het water en op de sonar |
 | `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
 | `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
@@ -343,7 +346,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/zwembad/` | zwembadrobot, kabel, voeding |
 | `assets/_voorbeeld/` | voorbeeldplaatjes voor de assets-pagina (gemaakt door `tools/assets.cjs`) |
 | `assets/*.jpg` | texturen: lucht, gras, bodem, oever, grind, pleister, baksteen, en de luchtfoto van de overkant |
-| `assets/bronnen.json` | **bron en licentie per asset** (naam, bron, maker, licentie). Elk nieuw asset komt hier eerst in. |
+| `assets/bronnen.json` | **bron en licentie per asset** (naam, bron, maker, licentie), en per model `botsing`: blok, romp, los of geen (met reden), zie R28 in `tools/asset-manager/regels.md`. Elk nieuw asset komt hier eerst in. |
 | `assets/catalogus.json` | de catalogus voor de assets-pagina en de testbank, gemaakt door `tools/assets.cjs` |
 | `assets/gedrag.json` | gedrag per dier en per persoon: trek in voer, tempo, poepen, de kip in het water, rommel aan de haak, uitglijden, plassen, de pad. Elk dier rolt bij de start zijn eigen waarden binnen het bereik. |
 | `assets/grepen.json` | grepen per voorwerp: waar de handpalm zit en hoe krom elke vinger is (uit de greepbank) |
@@ -362,6 +365,11 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/kijk.cjs`, `tools/portret.cjs`, `tools/telefoon.cjs` | beelden om de kwaliteit te controleren: het domein vanuit vaste standpunten, de vier Cocks van voren, de bellyboat op een iPhone |
 | `tools/huis.cjs`, `tools/huis.html` | het huis vanuit de standpunten van Bobs foto's (lichte kijkpagina) |
 | `tools/model.cjs`, `tools/model.html` | één model los in beeld |
+| `tools/besturing.cjs`, `tools/besturing.md` | de knoppen met iconen en een nagebootste controller (Bob); het schema van de besturing |
+| `tools/blackbass.cjs`, `tools/ultralight.cjs` | Wim met de ultralight: uitgooien, beet, dril, landen; hengel wisselen en overboord tikken (Bob) |
+| `tools/bomen/` | de bomen en struiken uit EZ-Tree (Bob): generator en lijst, zie `LEESMIJ.md` |
+| `tools/hard.cjs` | alles heeft een harde kant: boten niet door de steiger, auto, kippen en maten niet door meubels (Bob) |
+| `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
 | `tools/raak.cjs` | niet door de picknicktafel lopen of slaan, Jan en Nicole zijn te raken (Bob) |
 | `tools/scope.cjs`, `tools/scope.html` | de livescope naast Bobs echte opname |
@@ -421,7 +429,7 @@ de repo); `tools/versie.mjs` zet het versienummer.
 
 | Wat | Waarvoor |
 |---|---|
-| `tools/assets.cjs` | maakt de catalogus: voorbeeldplaatjes, `assets/catalogus.json` en `assets.html`; meldt assets zonder bron |
+| `tools/assets.cjs` | maakt de catalogus: voorbeeldplaatjes, `assets/catalogus.json` (met de gemeten botsmaten: kader, doos, omtrek) en `assets.html`; meldt assets zonder bron, en modellen zonder `botsing` als fout (`?` als waarschuwing). `--controle`: alleen de botsing nakijken, zonder browser |
 | `tools/asset-manager/` | de vaste straat voor elk nieuw asset: `proces.md` (de stappen), `regels.md` (de regels R1, R2 ...), `ingrepen.md`, `wachtrij.md` |
 | `tools/readme.cjs` | zet de bronnenlijst in deze README en controleert dat de README bij is (zie [README bijhouden](#readme-bijhouden)) |
 
@@ -465,7 +473,7 @@ In het kort (volledig in [`CLAUDE.md`](CLAUDE.md) en [`CONTRIBUTING.md`](CONTRIB
 - **Testen vóór een pull request**:
   1. `node tools/test.cjs`: het spel laadt en elke stand werkt, zonder fouten op de console.
   2. `node tools/budget.cjs`: binnen het budget en niet slechter dan de basis (eindcode 0).
-  3. Bij een nieuw asset: `node tools/assets.cjs` (geen asset zonder bron) en de stappen in `tools/asset-manager/proces.md`.
+  3. Bij een nieuw asset: `node tools/assets.cjs` (geen asset zonder bron, geen model zonder botsing) en de stappen in `tools/asset-manager/proces.md`.
   4. Kijken: `tools/kijk.cjs`, `tools/portret.cjs`, `tools/telefoon.cjs` of de testbank.
   5. `node tools/readme.cjs`: de README is bij.
 - Tests draaien zuinig en op lage prioriteit, zodat ze de pc niet storen (regel R22 in `tools/asset-manager/regels.md`).
@@ -492,7 +500,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (188 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (190 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -516,9 +524,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
 
-#### `assets/bomen/` (3)
+#### `assets/bomen/` (4)
 
-- `esdoorn.glb` **Esdoorns en struiken**: “Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab. *CC BY 4.0*
+- `eztree-boom.glb` **Eiken en essen**: Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0). *MIT / CC0* — <https://github.com/dgreenheck/ez-tree>
+- `eztree-struik.glb` **Struiken**: schors van Poly Haven (CC0). *MIT / CC0*
 - `populier.glb` **Italiaanse populier**: “Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab. *CC BY 4.0*
 - `wilg.glb` **Treurwilg**: “Willow” — evolveduk, Sketchfab. *CC BY 4.0*
 
@@ -699,8 +708,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `vistas-tackletas.glb` **Vistas: Trakker NXG Compact Tackle Bag**: zelf gemaakt (`tools/tassen/vistas-tackletas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `voerschep.glb` **Ultimate Bait Scoop with Handle**: zelf gemaakt (`tools/voerschep/voerschep.py`). *Eigen werk (Ultimate-logo is merk van Ultimate)*
 
-#### `assets/vis/` (6)
+#### `assets/vis/` (7)
 
+- `blackbass.glb` **Blackbass**: “Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px). *CC BY-NC 4.0*
 - `brasem.glb` **Brasem**: “Bream (Abramis Brama)” — Nullifiedit, Sketchfab. *CC BY 4.0*
 - `karper.glb` **Karper**: “Carp Fish” — huykhoi2407, Sketchfab. *CC BY 4.0*
 - `meerval.glb` **Meerval**: “Wels catfish” — faerbogdan99, Sketchfab. *CC BY 4.0*

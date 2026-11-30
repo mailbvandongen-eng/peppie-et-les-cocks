@@ -3,88 +3,156 @@
  "bomen/populier.glb": {
   "naam": "Italiaanse populier",
   "bron": "“Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "boom: alleen de stam is hard; nu botsen alleen auto's ermee (W.bomenLijst in src/rijden.js), lopen gaat erdoorheen. Blok met alleen de stam?"
+  }
  },
  "bomen/wilg.glb": {
   "naam": "Treurwilg",
   "bron": "“Willow” — evolveduk, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "boom: zie populier"
+  }
  },
  "boten/raptor.glb": {
   "naam": "Raptor 180 (Paul en Bob)",
   "bron": "Zelf gebouwd in Blender naar Bobs foto's (tools/boten/bellyboat.py)",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "romp",
+   "waar": "bellyboat van Paul en Bob: W.botsBoot en W.rompVrij (src/main.js)"
+  }
  },
  "boten/blackcat.glb": {
   "naam": "Black Cat Battle Boat (Wim)",
   "bron": "Zelf gebouwd in Blender naar Bobs foto's (tools/boten/bellyboat.py)",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "romp",
+   "waar": "bellyboat van Wim: W.botsBoot en W.rompVrij"
+  }
  },
  "boten/madcat.glb": {
   "naam": "MADCAT (Dave)",
   "bron": "Zelf gebouwd in Blender naar Bobs foto's (tools/boten/bellyboat.py)",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "romp",
+   "waar": "bellyboat van Dave: W.botsBoot en W.rompVrij"
+  }
  },
  "dieren/kip.glb": {
   "naam": "Kip (met bewegingen)",
   "bron": "“ANIMAL & FOOD | Chicken Model (CS2)” — kill6lucius, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: loopt zelf om dingen heen (kippen.mag); past in geen van de vier soorten"
+  }
  },
  "drone/drone.glb": {
   "naam": "DJI Mini",
   "bron": "“DJI 3 mini Pro” — wishmaster88, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "vliegt boven alles"
+  }
  },
  "vis/meerval.glb": {
   "naam": "Meerval",
   "bron": "“Wels catfish” — faerbogdan99, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  }
  },
  "vis/brasem.glb": {
   "naam": "Brasem",
   "bron": "“Bream (Abramis Brama)” — Nullifiedit, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  }
  },
  "vis/snoekbaars.glb": {
   "naam": "Snoekbaars",
   "bron": "“Zander (Sander lucioperca)” — Nullifiedit, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  }
  },
  "vis/voorn.glb": {
   "naam": "Voorn",
   "bron": "“Common Roach” — robert.meier.art, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  }
  },
  "vis/karper.glb": {
   "naam": "Karper",
   "bron": "“Carp Fish” — huykhoi2407, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  }
  },
  "mensen/paul.glb": {
   "naam": "Paul",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: botst al als cirkel van 0,55 m (W.botst, W.iemandBij); past in geen van de vier soorten"
+  }
  },
  "mensen/dave.glb": {
   "naam": "Dave",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0 + CC BY 4.0 (pet)"
+  "licentie": "CC0 + CC BY 4.0 (pet)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  }
  },
  "mensen/bob.glb": {
   "naam": "Bob",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  }
  },
  "mensen/wim.glb": {
   "naam": "Wim",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  }
  },
  "mensen/bewegingen.glb": {
   "naam": "Bewegingen (lopen, zitten, staan, vissen, zwemmen, klimmen, vallen …)",
   "bron": "Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2). De 32 oude bewegingen ongewijzigd; 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. Botnamen omgezet naar het DEF-skelet met tools/mensen/bewegingen.mjs",
   "maker": "Quaternius (met Gonzalo Furnier)",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen bewegingen (animaties), geen voorwerp"
+  }
  },
  "lucht.jpg": {
   "naam": "Lucht",
@@ -179,32 +247,59 @@
  "drank/fristi.glb": {
   "naam": "Fristi Rood Fruit, blikje 250 ml (Wim)",
   "bron": "“Soda Can 250ml” — sebastian204, Sketchfab; etiket van de productfoto Fristi Rood Fruit 250 ml (FrieslandCampina, via PS in foodservice)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of in de boot"
+  }
  },
  "drank/heineken-fles.glb": {
   "naam": "Heineken, flesje",
   "bron": "“Heineken Bottle” — liontrike, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of in de boot"
+  }
  },
  "drank/heineken-blik.glb": {
   "naam": "Heineken, blik",
   "bron": "“Realistic Heineken can” — mihadshok9, Sketchfab; op maat en lichter gemaakt",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "blikje: in de hand"
+  }
  },
  "drank/heineken-krat.glb": {
   "naam": "Heineken, krat met flesjes",
   "bron": "“beer crate 12x750ml” — milansaman21, Sketchfab; groen met het Heineken-logo en twaalf flesjes (“Heineken Bottle”, liontrike)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 11,
+   "drijft": false,
+   "waar": "het krat van het domein: src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "drank/whisky.glb": {
   "naam": "Jack Daniel's Old No.7",
   "bron": "“Jack Daniels Whiskey No.7 Bottle” — 3DDave247, Sketchfab; lichter gemaakt",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: staat klein in de tent, pak je met één hand"
+  }
  },
  "autos/rav4.glb": {
   "naam": "Bobs zwarte Toyota RAV4",
   "bron": "“2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "auto: botst al als draaiende doos (inAuto in src/main.js) en kan rijden; past in geen van de vier soorten"
+  }
  },
  "autos/rav4.json": {
   "naam": "RAV4: wielen en maten",
@@ -214,7 +309,11 @@
  "autos/vito.glb": {
   "naam": "Mercedes Vito, zilvergrijs",
   "bron": "“Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab; zilvergrijs gemaakt, wielen gezet, lichter",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "auto: zie rav4"
+  }
  },
  "grind.jpg": {
   "naam": "Grind (parkeerplaats)",
@@ -235,203 +334,369 @@
   "naam": "Picknicktafel, 3,4 m lang met doorlopende banken en drie onderstellen (zoals op Pauls foto voorbeeld/zwembad.JPEG); zitplekken zit-1 … zit-8, knoop blad",
   "bron": "“Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab c7d39c0bcee04553894d0de081d3aa9c, verlengd met tools/meubels/picknicktafel-lang.mjs",
   "maker": "mark-peters",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de lange tafel: W.tafelBlokken (zes stukken) en W.inTafel (src/main.js)"
+  }
  },
  "kamperen/trakker-tempest.glb": {
   "naam": "Trakker Tempest RS Brolly, karpertent (open, met de Fox Camolite (node \"stretcher\") en de JBL Charge 6 (node \"speaker\") erin)",
   "bron": "Zelf gebouwd in Blender naar de productfoto's en maten van Trakker, met stofsimulatie (tools/tent/trakker-tempest.py); doek: “Fabric082A” — ambientCG (CC0)",
-  "licentie": "eigen werk + CC0"
+  "licentie": "eigen werk + CC0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de karpertent: blok(tentO) in src/spullen.js"
+  }
  },
  "kamperen/fox-camolite.glb": {
   "naam": "Fox Camolite Sleep System (stretcher met slaapzak)",
   "bron": "Zelf gebouwd in Blender naar de productfoto's en maten van Fox (tools/bed/fox-camolite.py); camo uit de productfoto van Fox, fleece: “Fabric082A” — ambientCG (CC0)",
-  "licentie": "eigen werk + CC0; camopatroon © Fox"
+  "licentie": "eigen werk + CC0; camopatroon © Fox",
+  "botsing": {
+   "soort": "blok",
+   "waar": "stretcher (2,2 m), staat stil; nog niet los in het spel"
+  }
  },
  "kamperen/jbl-charge-6.glb": {
   "naam": "JBL Charge 6 bluetooth-speaker (zwart), met afneembaar handvat (node \"handvat\")",
   "bron": "Zelf gebouwd in Blender (tools/jbl/jbl-charge-6.py) naar de productfoto's en maten van Coolblue (coolblue.nl/product/959880) en MediaMarkt; texturen (stof, logo, passieve radiator, knoppenpaneel, CHARGE 6-plaatje) uit de Coolblue-productfoto's geknipt met tools/jbl/textuur.py; op Sketchfab geen Charge 6 gevonden",
-  "licentie": "Eigen werk; texturen uit productfoto's (© JBL/Harman), het JBL-logo is een merk van Harman"
+  "licentie": "Eigen werk; texturen uit productfoto's (© JBL/Harman), het JBL-logo is een merk van Harman",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleiner dan 25 cm; zit al in de tent (trakker-tempest.glb, knoop speaker)"
+  }
  },
  "vis/zonnebaars.glb": {
   "naam": "Zonnebaars (Henk)",
   "bron": "“CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/)",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  }
  },
  "kamperen/ridgemonkey-emmer.glb": {
   "naam": "RidgeMonkey Perspective Collapsible Bucket 10 L (opvouwbare emmer met helder doorzichtige PVC-wand, ondersteboven als helm te gebruiken; hengsel als node \"hengsel\")",
   "bron": "Zelf gebouwd in Blender (tools/emmer/ridgemonkey-perspective.py) naar de productfoto's van team-outdoors.nl; logo uit de productfoto",
-  "licentie": "Eigen werk; RidgeMonkey-logo is merk van RidgeMonkey"
+  "licentie": "Eigen werk; RidgeMonkey-logo is merk van RidgeMonkey",
+  "botsing": {
+   "soort": "?",
+   "waarom": "emmer (42 cm), nog niet in het spel: los zoals meubels/emmer.glb, of blok?"
+  }
  },
  "aas/dauwworm-doosje.glb": {
   "naam": "Bekertje Canadese dauwwormen (Canadian Nightcrawlers, 12 stuks)",
   "bron": "Zelf gebouwd in Blender (tools/aas/dauwwormen.py) naar de productfoto's van tom-cat.nl; wikkel en deksel uit die foto's (tools/aas/dauwwormen-textuur.py)",
-  "licentie": "Eigen werk; productfoto's tom-cat.nl als referentie/textuur"
+  "licentie": "Eigen werk; productfoto's tom-cat.nl als referentie/textuur",
+  "botsing": {
+   "soort": "geen",
+   "reden": "doosje van 6 cm: in de hand"
+  }
  },
  "aas/dauwwormen-doos.glb": {
   "naam": "Open doos met bekertjes Canadese dauwwormen en koelzakken",
   "bron": "Zelf gebouwd in Blender (tools/aas/dauwwormen.py) naar productfoto canadese-dauwwormen-2 van tom-cat.nl; karton: ambientCG Cardboard002",
-  "licentie": "Eigen werk; karton CC0 (ambientCG); productfoto's tom-cat.nl als referentie/textuur"
+  "licentie": "Eigen werk; karton CC0 (ambientCG); productfoto's tom-cat.nl als referentie/textuur",
+  "botsing": {
+   "soort": "?",
+   "waarom": "bak van 94 x 39 cm, nog niet in het spel: blok of los?"
+  }
  },
  "aas/madenbakje.glb": {
   "naam": "Albatros madendoos rond 1/2 liter (dicht)",
   "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto en gegevens van petsplace.nl (Albatros Madendoos 1/2 Liter, EAN 8713218046303); maten uit de foto, geschaald op 500 ml",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "dichte versie van madenbakje-open.glb"
+  }
  },
  "aas/madenbakje-open.glb": {
   "naam": "Albatros madendoos rond, klepje open, met maden (geanimeerd: kruipen)",
   "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py) naar de productfoto van petsplace.nl; maden en animatie zelf gemaakt",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "op de linker steiger: blok(bak) in src/spullen.js (lager dan 25 cm: W.blokNeem slaat hem over)"
+  }
  },
  "aas/made.glb": {
   "naam": "Made (witte hengelsportmade, geanimeerd: kruipen)",
   "bron": "zelf gebouwd in Blender (tools/aas/madenbakje.py), textuur made.png zelf gemaakt",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "één made"
+  }
  },
  "spullen/afdekzeil.glb": {
   "naam": "Afdekzeil wit 3 x 4 m (uitgespreid op het gras)",
   "bron": "Zelf gebouwd in Blender met stofsimulatie (tools/zeil/afdekzeil.py) naar de productfoto en maten van wovar.nl (PE ± 110 g/m², aluminium ogen om de 100 cm) en de zoomfoto van hubo.be; weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py)",
-  "licentie": "Eigen werk; textuur ambientCG CC0"
+  "licentie": "Eigen werk; textuur ambientCG CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zeil: je loopt eroverheen"
+  }
  },
  "spullen/afdekzeil-gevouwen.glb": {
   "naam": "Afdekzeil wit 3 x 4 m (gevouwen in de verpakking)",
   "bron": "Zelf gebouwd in Blender (tools/zeil/afdekzeil-gevouwen.py), pakmaat naar hubo.be (3 x 4 m-zeil: 40 x 36 x 3 cm); eigen etiket (tools/zeil/etiket.py); weefseltextuur uit ambientCG Fabric014",
-  "licentie": "Eigen werk; textuur ambientCG CC0"
+  "licentie": "Eigen werk; textuur ambientCG CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "opgevouwen pak zeil, plat op de grond"
+  }
  },
  "spullen/vistas-carryall.glb": {
   "naam": "Vistas: Trakker NXG Carryall 55L (olijfgroen, 60×35×29 cm)",
   "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-carryall.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-carryall-55l; weefsel- en logotextuur uit productfoto carryall_6",
-  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "tas (47 cm hoog), nog niet in het spel: blok, los of geen?"
+  }
  },
  "spullen/vistas-koeltas.glb": {
   "naam": "Vistas: Trakker NXG Chilla Bag Standard (koel-/aastas, 36×23×23 cm)",
   "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-koeltas.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-new-nxg-chilla-bag",
-  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "tas (32 cm hoog), nog niet in het spel: blok, los of geen?"
+  }
  },
  "spullen/vistas-rugzak.glb": {
   "naam": "Vistas: Trakker NXG 45 Litre Rucksack (48×30×21 cm)",
   "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-rugzak.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-45-litre-rucksack",
-  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "rugzak (48 cm hoog), nog niet in het spel; op de rug: geen, op de grond: blok of los?"
+  }
  },
  "spullen/vistas-tackletas.glb": {
   "naam": "Vistas: Trakker NXG Compact Tackle Bag (bitstas, 22×22×7 cm)",
   "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-tackletas.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-compact-tackle-bag",
-  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "platte tas van 8 cm"
+  }
  },
  "spullen/vistas-foudraal.glb": {
   "naam": "Vistas: Trakker NXG 3 Rod Sleeve 12ft (hengelfoudraal, 195×28×16 cm)",
   "bron": "Zelf gebouwd in Blender (tools/tassen/vistas-foudraal.py) naar de productfoto's en maten van anglingdirect.co.uk/trakker-nxg-3-rod-sleeve-12ft",
-  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)"
+  "licentie": "eigen werk; textuur uit productfoto (Trakker/Angling Direct)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "hengelfoudraal, 1,95 m lang en 20 cm hoog, nog niet in het spel"
+  }
  },
  "spullen/koelvries.glb": {
   "naam": "Koel-vriescombinatie Bosch Serie 4 KGV33VWEA (wit, 176 x 60 x 65 cm), deuren deur-koel/deur-vries met clips openen-koel/openen-vries",
   "bron": "Zelf gebouwd in Blender (tools/koelbox/bosch-kgv33vwea.py) naar de productfoto's van Coolblue (product 872049) en het specificatieblad van Bosch",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "tegen de muur van het lage gebouw: blok(k) in src/spullen.js"
+  }
  },
  "spullen/koelvries-wormen.glb": {
   "naam": "Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen (instanced, node dauwwormen)",
   "bron": "Zelf gebouwd (tools/koelbox/bosch-kgv33vwea.py + tools/koelbox/wormen.cjs), bekertje uit aas/dauwworm-doosje.glb",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "dezelfde koel-vriescombinatie als koelvries.glb"
+  }
  },
  "spullen/curver-handy-50l.glb": {
   "naam": "Curver Handy+ opbergbox 50 l transparant (dicht, deksel en grijze klemmen)",
   "bron": "Zelf gebouwd in Blender (tools/curver/curver-handy-50l.py) naar de productfoto's van hubo.be (846520) en binqer.nl; maten 60 x 40 x 29 cm van praxis.nl (5592514)",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "de Curver-box van het domein: src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "spullen/curver-handy-50l-open.glb": {
   "naam": "Curver Handy+ opbergbox 50 l transparant (open: klemmen open, deksel tegen de bak)",
   "bron": "Zelf gebouwd in Blender (tools/curver/curver-handy-50l.py) naar de productfoto's van hubo.be (846520) en binqer.nl; maten 60 x 40 x 29 cm van praxis.nl (5592514)",
-  "licentie": "eigen werk"
+  "licentie": "eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "open versie van curver-handy-50l.glb"
+  }
  },
  "aas/witvisvoer-sensas.glb": {
   "naam": "Zak witvisvoer Sensas 3000 Gros Gardons 1 kg (liggend)",
   "bron": "zelf gebouwd in Blender (stofsimulatie met druk, tools/voer/zak.py); bedrukking uit de productfoto van feedershop.fr (product 2587), uitgeknipt, rechtgetrokken en glans gedempt (tools/voer/textuur.py)",
-  "licentie": "eigen werk; productfoto ter referentie"
+  "licentie": "eigen werk; productfoto ter referentie",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer (7 cm): in de hand"
+  }
  },
  "aas/witvisvoer-vandeneynde.glb": {
   "naam": "Zak witvisvoer Van den Eynde Turbo Black 2 kg (liggend)",
   "bron": "zelf gebouwd in Blender (stofsimulatie, tools/voer/zak.py); bedrukking uit de productfoto van anglingdirect.co.uk (Van-Den-Eynde-Turbo-Black-2kg), uitgeknipt en rechtgetrokken (tools/voer/textuur.py)",
-  "licentie": "eigen werk; productfoto ter referentie"
+  "licentie": "eigen werk; productfoto ter referentie",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer: in de hand"
+  }
  },
  "aas/witvisvoer-dynamite.glb": {
   "naam": "Zak witvisvoer Dynamite Baits Big Fish River Cheese & Garlic 1,8 kg (liggend)",
   "bron": "zelf gebouwd in Blender (stofsimulatie, tools/voer/zak.py); bedrukking uit de productfoto van anglingdirect.co.uk, uitgeknipt, rechtgetrokken en glans gedempt (tools/voer/textuur.py)",
-  "licentie": "eigen werk; productfoto ter referentie"
+  "licentie": "eigen werk; productfoto ter referentie",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer: in de hand"
+  }
  },
  "aas/witvisvoer-mosella.glb": {
   "naam": "Zak witvisvoer Mosella XL Brème 2,5 kg, doorzichtig met etiket (liggend)",
   "bron": "zelf gebouwd in Blender (stofsimulatie, tools/voer/zak.py); zak en etiket uit de productfoto van feedershop.fr (product 8689), uitgeknipt en rechtgetrokken (tools/voer/textuur.py)",
-  "licentie": "eigen werk; productfoto ter referentie"
+  "licentie": "eigen werk; productfoto ter referentie",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer (9 cm): in de hand"
+  }
  },
  "aas/pellets-10kg.glb": {
   "naam": "Zak van 10 kg pellets: Deconinck Red Halibut Pellet 6 mm 10 kg, dichtgedraaid (staand) — vergroot op 30-11 (inhoud x 4: elke maat x 1,59), besluit van Paul",
   "bron": "zelf gebouwd in Blender naar de omtrek op de productfoto (tools/voer/pellets.py); textuur = de productfoto van deconinck-fishing.com (product 42706), recht van voren geprojecteerd, achterkant zonder etiket (tools/voer/textuur.py)",
-  "licentie": "eigen werk; productfoto ter referentie"
+  "licentie": "eigen werk; productfoto ter referentie",
+  "botsing": {
+   "soort": "blok",
+   "waar": "dichte versie van pellets-10kg-open.glb"
+  }
  },
  "aas/pellets-10kg-open.glb": {
   "naam": "Zak van 10 kg pellets (Deconinck Red Halibut 6 mm), open met pellets bovenin — vergroot op 30-11 (inhoud x 4: elke maat x 1,59), besluit van Paul",
   "bron": "zelf gebouwd in Blender (tools/voer/pellets.py open); zak uit de productfoto van deconinck-fishing.com (product 42706), pellets bovenin uit dezelfde foto",
-  "licentie": "eigen werk; productfoto ter referentie"
+  "licentie": "eigen werk; productfoto ter referentie",
+  "botsing": {
+   "soort": "blok",
+   "waar": "op de middelste steiger: blok(zak) in src/spullen.js"
+  }
  },
  "aas/halibut-dynamite.glb": {
   "naam": "Dynamite Baits Marine Halibut Hi-Attract Liquid Attractant (fles 300 ml, dicht)",
   "bron": "Zelf gebouwd in Blender (tools/halibut/marine-halibut.py) naar de productfoto van Angling Direct (anglingdirect.co.uk/dynamite-baits-marine-halibut-liquid-attractant); etiket uit die productfoto geknipt, rondom uitgerold en de achterkant (ruitjespatroon) doorgezet (tools/halibut/textuur.py)",
-  "licentie": "eigen werk; etiket © Dynamite Baits (productfoto)"
+  "licentie": "eigen werk; etiket © Dynamite Baits (productfoto)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "dichte versie van halibut-dynamite-open.glb"
+  }
  },
  "aas/halibut-dynamite-open.glb": {
   "naam": "Dynamite Baits Marine Halibut Liquid Attractant (open: dop ernaast, olie in de hals, druppel langs de fles)",
   "bron": "Zelf gebouwd in Blender (tools/halibut/marine-halibut.py) naar de productfoto van Angling Direct; etiket uit de productfoto (tools/halibut/textuur.py)",
-  "licentie": "eigen werk; etiket © Dynamite Baits (productfoto)"
+  "licentie": "eigen werk; etiket © Dynamite Baits (productfoto)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "op de middelste steiger: blok(fles) in src/spullen.js; je pakt hem op om te gieten (src/voeren.js)"
+  }
  },
  "zwembad/robot.glb": {
   "naam": "Zwembadrobot Maytronics Dolphin S300i (rupsbanden, 2 borstels, swivel, clip rijden)",
   "bron": "Zelf gebouwd in Blender (tools/zwembad/robot.py) naar de productfoto's van toppy.nl (product 7753) en de maten van maytronics.com; logo's uit de productfoto's geknipt",
-  "licentie": "Eigen werk; logo's Maytronics/Dolphin"
+  "licentie": "Eigen werk; logo's Maytronics/Dolphin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "rijdt onder water over de bodem van het zwembad"
+  }
  },
  "zwembad/kabel.glb": {
   "naam": "Drijvende kabel van de Dolphin S300i (12 m, skinned, 25 botten)",
   "bron": "Zelf gebouwd in Blender (tools/zwembad/kabel.py) naar de productfoto's",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel: ligt plat, je stapt eroverheen"
+  }
  },
  "zwembad/voeding.glb": {
   "naam": "Voeding Maytronics PS IoT 120 W op de Dolphin-caddy",
   "bron": "Zelf gebouwd in Blender (tools/zwembad/voeding.py); voorkant van de voeding is de productfoto van toppy.nl",
-  "licentie": "Eigen werk; productfoto/logo Maytronics"
+  "licentie": "Eigen werk; productfoto/logo Maytronics",
+  "botsing": {
+   "soort": "blok",
+   "waar": "naast de koelkast: blok(voeding) in src/spullen.js"
+  }
  },
  "spullen/voerschep.glb": {
   "naam": "Ultimate Bait Scoop with Handle (voerschep met handvat), zwart met rubber greep en lusje, ware grootte (handvat 25 cm, bakje 17 × 9 cm)",
   "bron": "Zelf gebouwd in Blender naar de productfoto van visdeal.nl/t/voerscheppen/ultimate-bait-scoop-with-handle en de maat van ultimateangling.com (handvat 25 cm) (tools/voerschep/voerschep.py); logo afgeleid van het Ultimate-merklogo",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)"
+  "licentie": "Eigen werk (Ultimate-logo is merk van Ultimate)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand, of plat op het dek (src/voeren.js)"
+  }
  },
  "dieren/teckel-1-zwart.glb": {
   "naam": "Teckel 1: zwart met bruine aftekening (origineel) (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
   "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  }
  },
  "dieren/teckel-2-donkerbruin.glb": {
   "naam": "Teckel 2: donkerbruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
   "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  }
  },
  "dieren/teckel-3-bruin.glb": {
   "naam": "Teckel 3: bruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
   "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  }
  },
  "dieren/teckel-4-roodbruin.glb": {
   "naam": "Teckel 4: roodbruin (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
   "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  }
  },
  "dieren/teckel-5-lichtbruin.glb": {
   "naam": "Teckel 5: lichtbruin met beige en grijze vlekken (bewegingen lopen, rennen, springen, staan, staan-rondkijken, eten)",
   "bron": "“Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276); eigen vachtkleur (tools/teckel/vacht.py), materiaal omgezet naar metal-rough, op maat (± 60 cm) en bewegingen hernoemd (tools/teckel/varianten.mjs)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  }
  },
  "spullen/madcat-boei.glb": {
   "naam": "MADCAT Inflatable Tubeless meerval-boei (DAM), opblaasbare pvc-boei 33 x 31 cm, groen/zwart met D-ringen boven en onder",
   "bron": "Zelf gebouwd in Blender (tools/boei/boei.py) naar de productfoto en maten van visdeal.nl/t/dobbers/madcat-inflatable-tubeless-meerval-boei; opdruk MADCAT/DAM uit de productfoto gesneden (tools/boei/textuur.py)",
-  "licentie": "Eigen werk; merkopdruk MADCAT/DAM uit productfoto"
+  "licentie": "Eigen werk; merkopdruk MADCAT/DAM uit productfoto",
+  "botsing": {
+   "soort": "geen",
+   "reden": "drijft ver op het water; je vaart er juist naartoe om het aas uit te leggen (src/groeneboot.js)"
+  }
  },
  "geluid/klap.mp3": {
   "naam": "Klap (vuist)",
@@ -471,67 +736,143 @@
  "meubels/kunststofstoel.glb": {
   "naam": "Kunststof tuinstoel",
   "bron": "“Plastic Monobloc Chair 01” — Poly Haven",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 3,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/klapstoel.glb": {
   "naam": "Klapstoel",
   "bron": "“Folding Chair (Downloadable)” van divisnaveen — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 4,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/adirondack.glb": {
   "naam": "Adirondack-stoel",
   "bron": "“Adirondack Chair” van MoralesRandy — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 12,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/rotanstoel.glb": {
   "naam": "Rotan stoel",
   "bron": "“Rattan Dining Chair” van fqrhmn — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 6,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/tafeltje.glb": {
   "naam": "Kunststof tafeltje",
   "bron": "“Low-Poly Plastic Stool / Small Outdoor Table” van lucas.n.cerone — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/parasol.glb": {
   "naam": "Parasol (dichtgevouwen in tools/meubels/maak.py)",
   "bron": "“White outdoor Umbrella” van Ngo.Phuoc.Truong — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken; hoog en dun, dus alleen de paal (src/main.js)"
+  }
  },
  "meubels/prullenbak.glb": {
   "naam": "Prullenbak",
   "bron": "“Black Trash Can” van Jerovdl — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 4,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/krukje.glb": {
   "naam": "Klapkrukje",
   "bron": "“Folding Wooden Stool” — Poly Haven",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/plant-groot.glb": {
   "naam": "Potplant (groot)",
   "bron": "“Potted Plant 01” — Poly Haven",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken (src/main.js)"
+  }
  },
  "meubels/plant-pot.glb": {
   "naam": "Potplant",
   "bron": "“Potted Plant 02” — Poly Haven",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken (src/main.js)"
+  }
  },
  "meubels/ligbed.glb": {
   "naam": "Ligbed",
   "bron": "“Sun lounger 3D” van rodestrela — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken (src/main.js)"
+  }
  },
  "meubels/emmer.glb": {
   "naam": "Emmer",
   "bron": "“CC0 - Bucket 3” van plaggy — Sketchfab",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "meubels/band.glb": {
   "naam": "Autoband (stootrand aan de steiger)",
   "bron": "“Old Tyre” — Poly Haven",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "band met parasolvoet op de steiger: W.blokken (src/main.js)"
+  }
  },
  "geluid/beetmelder.mp3": {
   "naam": "Beetmelder (piep)",
@@ -541,22 +882,38 @@
  "meubels/ipad.glb": {
   "naam": "iPad aan de steiger",
   "bron": "“Tablet” van jqueary1991 — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "staat klein op een standaard bij de steigertalk"
+  }
  },
  "meubels/drol.glb": {
   "naam": "Hoopje van een Pleurisbeest",
   "bron": "“Poop” van bilgehan.korkmaz — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hoopje op de grond"
+  }
  },
  "meubels/veer-bruin.glb": {
   "naam": "Kippenveer (bruin)",
   "bron": "“3 Great Feathers Pack” van incg5764 — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "veer: dwarrelt en ligt plat"
+  }
  },
  "meubels/veer-licht.glb": {
   "naam": "Kippenveer (licht)",
   "bron": "“3 Great Feathers Pack” van incg5764 — Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "veer: dwarrelt en ligt plat"
+  }
  },
  "geluid/motor.mp3": {
   "naam": "Motor (stationair, loopt rond; hoger bij gas)",
@@ -576,12 +933,20 @@
  "mensen/jan.glb": {
   "naam": "Jan",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  }
  },
  "mensen/nicole.glb": {
   "naam": "Nicole",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0"
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  }
  },
  "geluid/knap.mp3": {
   "naam": "Knap (hengel breekt, lijn knapt: hoger afgespeeld)",
@@ -616,58 +981,98 @@
  "boten/vakantieboot.glb": {
   "naam": "Vakantieboot AM 780 (kajuitboot van 7,80 m, op ware grootte, met interieur en loopvlak)",
   "bron": "Zelf gebouwd in Blender (tools/vakantieboot/vakantieboot.py) naar de maten en foto's van de AM 780 (AM Yacht) en de boot op chezjanetnicole.nl/vakantieboot; maten en bronnen in tools/vakantieboot/spec.md en bronnen.md; texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010)",
-  "licentie": "eigen werk; texturen CC0 (ambientCG)"
+  "licentie": "eigen werk; texturen CC0 (ambientCG)",
+  "botsing": {
+   "soort": "romp",
+   "waar": "afgemeerd langs de rechter steiger; in W.botsBoot (src/main.js, alle())"
+  }
  },
  "spullen/afdekzeil-uitklap.glb": {
   "naam": "Afdekzeil wit 3 x 4 m, uitklapbaar (opgevouwen pak dat vouw voor vouw opengaat; beweging 'uitklappen')",
   "bron": "Zelf gebouwd in Blender (tools/zeil/afdekzeil-uitklap.py, uitklap_beweging.py) uit het bestaande afdekzeil; weefseltextuur uit ambientCG Fabric014",
-  "licentie": "eigen werk; textuur CC0 (ambientCG)"
+  "licentie": "eigen werk; textuur CC0 (ambientCG)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zeil op het gras, je loopt eroverheen (src/spullen.js, deel 5)"
+  }
  },
  "hengels/penn-spinfisher.glb": {
   "naam": "Penn Spinfisher VII 6500 (werpmolen, zwart met goud), op ware grootte met vaste assen: voet boven, spoel naar +z, slinger +x",
   "bron": "Zelf gebouwd in Blender naar de productfoto's van Penn (via tackledirect.com); maten geschat uit die foto's, de spoeldoorsnee gesteund door Penn's opgave van 107 cm lijn per slag bij 5,6:1 (tools/molen/penn-spinfisher.py); opdruk nagetekend (tools/molen/maak_opdruk.py)",
-  "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)"
+  "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "molen aan de hengel, in de hand"
+  }
  },
  "hengels/penn-spinfisher.tel.glb": {
   "naam": "Penn Spinfisher VII 6500, lichte uitvoering voor de telefoon",
   "bron": "Zelfde bouwscript als hengels/penn-spinfisher.glb (tools/molen/penn-spinfisher.py), minder driehoeken en een kleinere opdruk",
-  "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)"
+  "licentie": "Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van penn-spinfisher.glb"
+  }
  },
  "drank/kronenbourg-fles.glb": {
   "naam": "Kronenbourg-flesje 33 cl (4,2 %), 60,5 x 215 mm",
   "bron": "Zelf gebouwd in Blender (tools/drank/kronenbourg.py) naar de productfoto's van Kronenbourg op world.openfoodfacts.org (product 3080216039763); glas, halsetiket en dop uit die foto's (tools/drank/kronenbourg-textuur.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
+  "licentie": "Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: staat klein in de tent, pak je met één hand"
+  }
  },
  "drank/kronenbourg-1664-fles.glb": {
   "naam": "Kronenbourg 1664-flesje 25 cl (nog een vraag aan Paul: Blonde of Blanc)",
   "bron": "Zelf gebouwd in Blender (tools/drank/kronenbourg.py) naar de winkelfoto op hellobier.nl/kronenbourg-1664 en het fabrikantbeeld op world.openfoodfacts.org (3080216025018); maat geschat (196 mm); etiket nagetekend naar de winkelfoto, achteretiket met streepjescode zelf gezet",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)"
+  "licentie": "Eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: in de hand"
+  }
  },
  "drank/kronenbourg-panier.glb": {
   "naam": "Kronenbourg-mandje 6 x 33 cl (kartonnen draagmand met zes flesjes, 191 x 274 x 124 mm)",
   "bron": "Zelf gebouwd in Blender (tools/drank/kronenbourg.py) naar de foto's op world.openfoodfacts.org (product 3080216039763); bedrukking uit die foto's",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)"
+  "licentie": "Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "nog niet in het spel; het model is 2 m hoog, wat is het precies?"
+  }
  },
  "spullen/alecto-fr300oe.glb": {
   "naam": "Portofoon Alecto FR300OE (PMR446, oranje/zwart, met riemclip; 62 x 205 x 45 mm)",
   "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's en maten van alectohome.com (FR300OE: 205 mm hoog) en mediamarkt.nl; display, logo, poortklep, spreektoets en SOS-knop uit de productfoto's geknipt, de voorkant met speakerveld getekend naar de gemeten maten (tools/portofoon/textuur.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "portofoon: in de hand"
+  }
  },
  "spullen/alecto-fr300oe-lader.glb": {
   "naam": "Laadstation Alecto FR300OE (voor 2 portofoons) met adapter en snoer 1,8 m",
   "bron": "Zelf gebouwd in Blender (tools/portofoon/alecto-fr300oe.py) naar de productfoto's van alectohome.com, maten gemeten met de portofoon (205 mm) als maat; aannames: diepte 85 mm (geschat), hoek van de zitplaatsen 15 graden (uit de foto's), de adapter (geen foto)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "lader van 5 cm hoog"
+  }
  },
  "spullen/alecto-fr300oe-set.glb": {
   "naam": "Alecto FR300OE: vier portofoons in twee laadstations, met adapters en snoeren",
   "bron": "Samengesteld uit de portofoon en het laadstation (tools/portofoon/alecto-fr300oe.py); dezelfde aannames als het laadstation",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "portofoons in de lader, 21 cm"
+  }
  },
  "grepen.json": {
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
@@ -693,79 +1098,131 @@
   "naam": "Garmin LiveScope GLS 10 sonarmodule (zwarte doos, 245 x 149 x 65 mm)",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (installatiehandleidingen Panoptix LiveScope en LiveScope Plus LVS34, garmin.com/en-US/p/682121); opschriften uit de productfoto van Garmin geknipt; onder- en achterkant effen (geen foto)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo en opschriften zijn merken van Garmin"
+  "licentie": "Eigen werk; logo en opschriften zijn merken van Garmin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "onderdeel van de elektronica op de boot"
+  }
  },
  "elektronica/lvs32.glb": {
   "naam": "Garmin Panoptix LiveScope LVS32 transducer met shaftbeugel (136,4 x 96,5 x 44,5 mm)",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (static.garmin.com/pumac/Panoptix_Livescope_Install_EN.pdf, Panoptix_LiveScope_Perspective_Mode_Mount_Install_EN-US.pdf, garmin.com/en-GB/p/591379)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo Garmin"
+  "licentie": "Eigen werk; logo Garmin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "transducer aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "elektronica/lvs34.glb": {
   "naam": "Garmin LiveScope Plus LVS34 transducer met shaftbeugel en handknop (161,7 x 77,5 x 47,8 mm)",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (Livescope_Plus_LVS34_Install_EN-US.pdf, Livescope_Plus_LVS34_Transom_Mount_Kit_Install_EN-US.pdf, garmin.com/en-US/p/806410); zijaanzicht uit een lijntekening (minder zeker)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo Garmin"
+  "licentie": "Eigen werk; logo Garmin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "transducer aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "elektronica/kabel-transducer-lvs32.glb": {
   "naam": "Transducerkabel LVS32 (dubbele kabel), 6,1 m, 21-pens stekker",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto's en maten van Garmin",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot"
+  }
  },
  "elektronica/kabel-transducer-lvs34.glb": {
   "naam": "Transducerkabel LVS34 (ronde kabel), 6,1 m, 21-pens stekker",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto's en maten van Garmin",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot"
+  }
  },
  "elektronica/kabel-stroom.glb": {
   "naam": "Stroomkabel GLS 10 (Garmin 010-11425-01, rode schroefstekker, zekering 7,5 A), 2,7 m",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto (300 px) en het aansluitschema van Garmin; lengte 2,7 m uit de handleiding (een winkel noemt 1,8 m)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot (src/kabel.js)"
+  }
  },
  "elektronica/kabel-netwerk.glb": {
   "naam": "Garmin Marine Network-kabel 2 m, kleine stekkers (010-12528-00)",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto van Garmin",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot"
+  }
  },
  "elektronica/kabel-netwerk-adapter.glb": {
   "naam": "Garmin netwerk-adapterkabel klein naar groot (RJ45), 0,5 m (010-12531-01)",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de productfoto van Garmin",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabelstekker aan de boot"
+  }
  },
  "elektronica/livescope-set.glb": {
   "naam": "Garmin Panoptix LiveScope System: GLS 10 + LVS32 met shaftbeugel, barrelmount en kabels (010-01864-00; zonder de spiegelmount)",
   "bron": "Samengesteld uit de losse assets (tools/livescope/livescope.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo Garmin"
+  "licentie": "Eigen werk; logo Garmin",
+  "botsing": {
+   "soort": "?",
+   "waarom": "hele set (92 cm breed), nog niet in het spel: los op de grond, of alleen aan de boot (geen)?"
+  }
  },
  "elektronica/livescope-set.tel.glb": {
   "naam": "Garmin Panoptix LiveScope System, lichte uitvoering voor de telefoon",
   "bron": "Uit elektronica/livescope-set.glb met tools/livescope/telefoon.mjs (minder driehoeken, textuur 512 px)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo Garmin"
+  "licentie": "Eigen werk; logo Garmin",
+  "botsing": {
+   "soort": "?",
+   "waarom": "telefoonversie van livescope-set.glb"
+  }
  },
  "elektronica/livescope-plus-set.glb": {
   "naam": "Garmin LiveScope Plus System: GLS 10 + LVS34 met perspective mount, shaftbeugel, barrelmount en kabels (010-02706-00)",
   "bron": "Samengesteld uit de losse assets (tools/livescope/livescope.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo Garmin"
+  "licentie": "Eigen werk; logo Garmin",
+  "botsing": {
+   "soort": "?",
+   "waarom": "zie livescope-set.glb"
+  }
  },
  "elektronica/livescope-plus-set.tel.glb": {
   "naam": "Garmin LiveScope Plus System, lichte uitvoering voor de telefoon",
   "bron": "Uit elektronica/livescope-plus-set.glb met tools/livescope/telefoon.mjs (minder driehoeken, textuur 512 px)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; logo Garmin"
+  "licentie": "Eigen werk; logo Garmin",
+  "botsing": {
+   "soort": "?",
+   "waarom": "telefoonversie van livescope-plus-set.glb"
+  }
  },
  "spullen/alecto-fr300oe-set.tel.glb": {
   "naam": "Alecto FR300OE-set, lichte uitvoering voor de telefoon",
   "bron": "Uit spullen/alecto-fr300oe-set.glb met tools/livescope/telefoon.mjs (minder driehoeken, textuur 512 px)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk (Alecto is een merk van Commaxx)"
+  "licentie": "Eigen werk (Alecto is een merk van Commaxx)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van alecto-fr300oe-set.glb"
+  }
  },
  "geluid/poep.mp3": {
   "naam": "Poep (hoopje valt)",
@@ -807,38 +1264,69 @@
   "naam": "Groene kunststof kuipfauteuil (zwembad, Pauls foto)",
   "bron": "Zelf gebouwd in Blender naar Pauls foto voorbeeld/zwembad.JPEG (tools/meubels/kuipfauteuil.py); merk en model onbekend, de leboncoin-advertentie 3210261537 was niet te openen (403)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 5,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)"
+  }
  },
  "drank/whisky-glas.glb": {
   "naam": "Klein whiskyglaasje (shotglas 5,7 cm, ± 53 ml), met een vinger whisky",
   "bron": "Zelf gebouwd in Blender (tools/whisky-glas/whisky-glas.py), op de maat van het Jack Daniel's Cameo-shotglas van Licensed Barware (2 oz, 2 1/4 inch hoog, walmart.com/ip/596444940); zonder opdruk",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "glaasje: staat klein in de tent, pak je met één hand"
+  }
  },
  "hengels/hengel.glb": {
   "naam": "Karperhengel",
   "bron": "“Fishing Rod” — emelyarules, Sketchfab (3,30 m, kolf in de oorsprong, top naar +z; de ingebouwde molen is eruit geknipt)",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of op de steun"
+  }
  },
  "hengels/molen.glb": {
   "naam": "Molen",
   "bron": "“Spinning Reel” — SiBeRiEIIIkA, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel, in de hand"
+  }
  },
  "meubels/campingstoel.glb": {
   "naam": "Campingstoel",
   "bron": "“Camping Chair” — lpfeffer, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "twee stoelen in de tuin (src/main.js, spullen in de tuin) zonder botsing; blok of los?"
+  }
  },
  "drank/blik.glb": {
   "naam": "Bierblikje",
   "bron": "“Beer can” — Arte Hexe, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "blikje: in de hand (src/hengel.js); in de tuin liggen er 14 los op het gras"
+  }
  },
  "drank/krat.glb": {
   "naam": "Bierkrat",
   "bron": "“Beer crate” — 3DDomino, Sketchfab",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "drie kratten in de tuin (src/main.js, spullen in de tuin) zonder botsing; blok of los?"
+  }
  },
  "geluid/dave-plas.mp3": {
   "naam": "Straal in het water (Dave aan de rand van de steiger)",
@@ -850,31 +1338,51 @@
   "naam": "Ultimate Sand Spike (strandsteun, aluminium, 120 cm)",
   "bron": "Zelf gebouwd in Blender naar de productfoto en maat van visdeal.nl (Ultimate Sand Spike 3072018: 120 cm, aluminium, lichtgevende houders) (tools/hengelsteun/hengelsteunen.py); profiel en houders gemeten op de foto",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "?",
+   "waarom": "dunne pin van 1,2 m in het gras (src/grashengels.js, wordt nu geplaatst): geen, of blok met alleen de pin?"
+  }
  },
  "hengels/ragot-steun.glb": {
   "naam": "Ragot meerval-hengelsteun (115 cm, V-kop met EVA)",
   "bron": "Zelf gebouwd in Blender naar de productfoto en maten van visdeal.nl (Ragot meerval-hengelsteun: 115 cm, 1,7 kg, V-kop met EVA, verstelbare achtersteun) (tools/hengelsteun/hengelsteunen.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "?",
+   "waarom": "hengelsteun van 1,15 m, nog niet in het spel: zie sand-spike"
+  }
  },
  "hengels/bigbells.glb": {
   "naam": "Black Cat Big Bells, zwart/geel (aanraakbel voor de hengeltop)",
   "bron": "Zelf gebouwd in Blender naar de productfoto's van trek-expert.nl (6700005) en leurredelapeche.fr (klem met twee bellen); geen maten gepubliceerd, bel ⌀ 40 mm aangenomen (tools/hengelsteun/hengelsteunen.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "bel aan een hengel"
+  }
  },
  "hengels/madcat-mcl.glb": {
   "naam": "Mad Cat Smart Alarm MCL (single), beetmelder",
   "bron": "Zelf gebouwd in Blender naar de productfoto's van hengelsportfauna.nl (0001562346) en fishing-mart.com.pl; geen maten gepubliceerd, kastje 48 x 76 x 28 mm geschat uit de foto en de twee AAA-cellen (tools/hengelsteun/hengelsteunen.py)",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "beetmelder op de steun, aan de lijn"
+  }
  },
  "dieren/pad.glb": {
   "naam": "Pad (gewone pad, Bufo spinosus), 12 cm, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik",
   "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs",
   "maker": "denis_cliofas",
-  "licentie": "CC BY 4.0"
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier (12 cm): zie kip"
+  }
  },
  "geluid/pad-roep.mp3": {
   "naam": "Roepende padden in de avond (gewone pad, Bufo bufo; 10 s, mono)",
@@ -886,25 +1394,41 @@
   "naam": "Instabiel stalen roeibootje (lichtblauw, V-bodem met smalle kiel, voordekje, twee banken, elektromotor met lange steel; 3,40 x 1,00 m)",
   "bron": "Zelf gebouwd in Blender (tools/stalenbootje/stalenbootje.py) naar twee foto's van Bob (tools/basis/foto/stalen-bootje-*.jpg) en Pauls beschrijving; maten gemeten tegen de kuipfauteuils op de foto (onzeker, zie het script); texturen (verf, roest, lasnaden, hout) met code gemaakt, 512 px; merk en type onbekend",
   "maker": "eigen werk",
-  "licentie": "Eigen werk"
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "ligt omgekeerd op het gras: blok(g) in src/spullen.js"
+  }
  },
  "elektronica/garmin-gpsmap-8410xsv.glb": {
   "naam": "Garmin GPSMAP 8410xsv kaartplotter/sonar, 10 inch, op de beugel (toestel 259,9 x 205,1 x 75,1 mm) — Pauls scherm",
   "bron": "Zelf gebouwd in Blender (tools/schermen/schermen.py) naar de maten van Garmin (GPSMAP 8x10 Specifications, www8.garmin.com/manuals/webhelp/gpsmap8400-8600); plek van aan/uit-knop en logo bij benadering; geen afbeeldingen",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; naam en logo zijn merken van Garmin"
+  "licentie": "Eigen werk; naam en logo zijn merken van Garmin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "elektronica/garmin-gpsmap-923.glb": {
   "naam": "Garmin GPSMAP 923 kaartplotter, 9 inch, op de beugel (toestel 233,0 x 162,3 x 75,8 mm) — Bobs scherm",
   "bron": "Zelf gebouwd in Blender (tools/schermen/schermen.py) naar de maten van Garmin (GPSMAP 9x3 Specifications, www8.garmin.com/manuals/webhelp/GUID-3E67C80C-0812-4EEC-BC60-699751B9CF6F); plek van aan/uit-knop en logo bij benadering; geen afbeeldingen",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; naam en logo zijn merken van Garmin"
+  "licentie": "Eigen werk; naam en logo zijn merken van Garmin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "elektronica/garmin-echomap-plus-92sv.glb": {
   "naam": "Garmin ECHOMAP Plus 92sv kaartplotter/sonar, 9 inch, op houder en beugel (303 x 178 x 65 mm), met zonnekap — Daves scherm",
   "bron": "Zelf gebouwd in Blender (tools/schermen/schermen.py) naar de maten van Garmin (ECHOMAP Plus 9-Inch Models en Device Keys, www8.garmin.com/manuals/webhelp/echomapplus); volgorde van de toetsen in de kolom bij benadering; zonnekap naar Bobs foto's; geen afbeeldingen",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; naam en logo zijn merken van Garmin"
+  "licentie": "Eigen werk; naam en logo zijn merken van Garmin",
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "overkant.ktx2": {
   "naam": "Luchtfoto van de omgeving (6 × 6 km), KTX2 voor het spel (gemaakt van overkant.jpg met tools/ktx2/omzetten.mjs)",
@@ -930,13 +1454,21 @@
   "naam": "Lowrance EAGLE 5 fishfinder, 5 inch (800 x 480), op de gimbalsteun (toestel 182,1 x 113,2 mm, 127,7 mm hoog op de steun) — Wims strepenkijker",
   "bron": "Zelf gebouwd in Blender (tools/schermen/lowrance.py) naar de maten uit Lowrance' EAGLE 5 Installatiehandleiding en montagesjabloon (Navico, versie 002, cxjdfr.files.cmp.optimizely.com/download/assets/nl-nl-EAGLE-5_MT_IG_NL_001_w.pdf); diepte achterkast, gimbalsteun, logo en toetsvorm bij benadering; geen afbeeldingen",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; naam en logo zijn merken van Navico Group (Lowrance)"
+  "licentie": "Eigen werk; naam en logo zijn merken van Navico Group (Lowrance)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "elektronica/lowrance-splitshot-hd.glb": {
   "naam": "Lowrance SplitShot HD skimmer-transducer (130,7 x 44,0 x 35,6 mm, met beugel 60,4 mm hoog) — Wims transducer",
   "bron": "Zelf gebouwd in Blender (tools/schermen/lowrance.py) naar de maten uit Lowrance' SplitShot HD Transducer Installatiehandleiding (Navico, versie 003, cxjdfr.files.cmp.optimizely.com/download/assets/nl-nl-SplitShot-HD_IG_NL_001_w.pdf); vorm van lijf en beugel vereenvoudigd; geen afbeeldingen",
   "maker": "eigen werk",
-  "licentie": "Eigen werk; naam is een merk van Navico Group (Lowrance)"
+  "licentie": "Eigen werk; naam is een merk van Navico Group (Lowrance)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "transducer aan de bellyboat (src/bellyboat.js)"
+  }
  },
  "grind.ktx2": {
   "naam": "Grind (parkeerplaats), KTX2 voor het spel (gemaakt van grind.jpg met tools/ktx2/omzetten.mjs)",
@@ -972,27 +1504,47 @@
   "naam": "Karperboot Alu Shark van Lot Experience (aluminium, 6,35 x 2,56 m over alles, romp 5,50 m; grijze tent met zonnepaneel, achterdek met rubber matten en luiken, twee zwemplateaus, grijze Yamaha-buitenboordmotor ± 6 pk met helmstok; bedden en keuken in de tent; kiel op y = 0, waterlijn op 0,20 m in de knoop 'waterlijn', boeg naar +z)",
   "bron": "Zelf gebouwd in Blender (tools/karperboot/karperboot.py) naar de foto's en maten van lotexperience.com/en/the-carpboats/ (breedte 2,54 m en tent 1,95 m van de site, lengte gemeten op hun drone- en trailerfoto's; zie tools/karperboot/bronnen.md). Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py; KTX2",
   "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
-  "licentie": "Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor"
+  "licentie": "Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor",
+  "botsing": {
+   "soort": "romp",
+   "waar": "een boot; nog niet in het spel"
+  }
  },
  "boten/karperboot.tel.glb": {
   "naam": "Karperboot Alu Shark van Lot Experience, lichte uitvoering voor de telefoon",
   "bron": "Zelfde bouwscript als boten/karperboot.glb (tools/karperboot/bouw.sh + licht.mjs): zonder normal maps, texturen 512 px (KTX2)",
   "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
-  "licentie": "Eigen werk; texturen CC0 (ambientCG)"
+  "licentie": "Eigen werk; texturen CC0 (ambientCG)",
+  "botsing": {
+   "soort": "romp",
+   "waar": "telefoonversie van karperboot.glb"
+  }
  },
  "bomen/eztree-boom.glb": {
   "naam": "Eiken en essen (zes bomen)",
   "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
-  "licentie": "MIT / CC0"
+  "licentie": "MIT / CC0",
+  "botsing": {
+   "soort": "?",
+   "reden": "nieuw van Bob (main), nog in te delen"
+  }
  },
  "bomen/eztree-struik.glb": {
   "naam": "Struiken (drie)",
   "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), preset Bush 1; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
-  "licentie": "MIT / CC0"
+  "licentie": "MIT / CC0",
+  "botsing": {
+   "soort": "?",
+   "reden": "nieuw van Bob (main), nog in te delen"
+  }
  },
  "vis/blackbass.glb": {
   "naam": "Blackbass (grote baars)",
   "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
-  "licentie": "CC BY-NC 4.0"
+  "licentie": "CC BY-NC 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "vis: in het water of in de hand"
+  }
  }
 }
