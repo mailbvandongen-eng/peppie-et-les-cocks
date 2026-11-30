@@ -51,7 +51,9 @@ export async function laadModel(n, pad = null) {
     // de exporter zet het materiaal op mengen; wij knippen uit en schrijven diepte, anders vechten de vlakjes
     Object.assign(m, { transparent: false, depthWrite: true, alphaTest: 0.5, side: THREE.FrontSide, metalness: 0, roughness: 0.85 });
     // op de telefoon de textuur verkleinen (1024 -> 512): scheelt 4x geheugen, op afstand zie je het verschil niet
-    if (KLEIN && m.map?.image && !m.map.userData.klein) {
+    // (lokaal 1-12) een KTX2-textuur kan niet op een canvas: daar valt het bovenste mipmap-niveau af (1024 -> 512), dat is hetzelfde
+    const t = m.map; if (KLEIN && t?.isCompressedTexture && !t.userData.klein && t.mipmaps.length > 1 && t.image.width > 512) { t.mipmaps.shift(); t.image = { width: t.mipmaps[0].width, height: t.mipmaps[0].height }; t.userData.klein = true; t.needsUpdate = true; }
+    if (KLEIN && m.map?.image && !m.map.isCompressedTexture && !m.map.userData.klein) {
       const c = document.createElement("canvas"); c.width = c.height = 512;
       c.getContext("2d").drawImage(m.map.image, 0, 0, 512, 512);
       m.map.image = c; m.map.userData.klein = true; m.map.needsUpdate = true;

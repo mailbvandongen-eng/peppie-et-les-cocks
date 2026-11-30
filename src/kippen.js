@@ -34,7 +34,10 @@ function verenMat(kleur, gestreept) { const sleutel = kleur + (gestreept ? "s" :
     const rood = r > 120 && r > gg * 1.9 && r > b * 1.9, grijs = sat < 0.12; if (rood || grijs) continue;
     const l = (0.3 * r + 0.59 * gg + 0.11 * b) / 160, streep = gestreept ? (((i / 4) % c.width) % 9 < 3 ? 0.55 : 1.15) : 1;
     for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, t[k] * l * streep); }
-  x.putImageData(d, 0, 0); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = BRON.map.flipY;
+  x.putImageData(d, 0, 0);
+  // (lokaal 1-12, plan-snelheid stap 7) telefoon: de gekleurde veren op de helft (256 px): 10 kleuren × 1,4 → 0,35 MB geheugen; een kip is maar 45 cm
+  let bron = c; if (matchMedia("(pointer: coarse)").matches && c.width > 256 && !new URLSearchParams(location.search).has("ktx2oud")) { bron = document.createElement("canvas"); bron.width = c.width >> 1; bron.height = c.height >> 1; bron.getContext("2d").drawImage(c, 0, 0, bron.width, bron.height); }
+  const tex = new THREE.CanvasTexture(bron); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = BRON.map.flipY;
   const m = BRON.clone(); m.map = tex; return (KLEURMAT[sleutel] = m); }
 
 /** Eén kip: een kopie van het model met eigen bewegingen; ± 45 cm (de haan 55). */
