@@ -16,6 +16,7 @@ import { maakRijden } from "./rijden.js";
 import { maakBewoners } from "./bewoners.js";
 import { maakNacht } from "./nacht.js";
 import { maakGroeneBoot } from "./groeneboot.js";
+import { maakWimKabel } from "./kabel.js";
 import { maakDaveRaam } from "./daveraam.js";
 import { maakDavePlas } from "./dave.js";   /* Dave aan de rand van de steiger (S19, lokaal 1-12) */
 import { maakVerte } from "./verte.js";
@@ -295,7 +296,7 @@ W.davePlas = maakDavePlas({ scene, W, dave: C.dave, camera, fles: W.drankModel.f
 $("#nachtKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); $("#nachtKnop").textContent = W.nacht.wissel() ? "☀️" : "🌙"; });
 // de groene boot: lijnen uitvaren naar de boei, met twee hengels op de linker steiger (src/groeneboot.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  W.groen = await maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel: () => spul.maakHengel(), laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
+  W.groen = await maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel: () => spul.maakHengel(), laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); W.kabel = await maakWimKabel({ scene, dom, W, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
 // rijden: de RAV4 en de Vito op de parkeerplaats (src/rijden.js)
 W.rij = maakRijden({ autos: W.autos, W, geluid, bomen: W.bomenLijst });
 // zelf zitten: op een losse stoel, je hengel uit en wachten (src/zitten.js)
@@ -664,7 +665,8 @@ function stapBelly(dt) {
   // het scherm: tien keer per seconde een nieuw beeld, ook op het toestel op de arm
   if ((b.scopeT -= dt) <= 0) { b.scopeT = 0.1; const nu = new Date(), av = zie(top.x, top.z), tijd = `${String(nu.getHours()).padStart(2, "0")}:${String(nu.getMinutes()).padStart(2, "0")}`;
     const inBeeld = []; for (const v of vb.alle()) { const a = zie(v.x, v.z); if (a === null) continue; inBeeld.push({ v: a, d: v.d, lengte: v.lengte, hoek: v.h - sy, soort: v.soort, buig: Math.max(-1, Math.min(1, (v.draai ?? 0) * 2)), staand: v === b.vis && v.lengte >= 1.8 && drilB?.fase !== "omhoog", vis: v }); }
-    if (strepen()) { const r = (x, z) => Math.hypot(x - bron.x, z - bron.z);
+    if (strepen() && W.kabel?.kwijt) { const c = hud.scope.getContext("2d"); c.fillStyle = "#040506"; c.fillRect(0, 0, hud.scope.width, hud.scope.height); }   // Wims kabeltje ligt nog ergens: het scherm blijft zwart (src/kabel.js)
+    else if (strepen()) { const r = (x, z) => Math.hypot(x - bron.x, z - bron.z);
       chirp.stap(0.1, { onder: W.diepte(bron.x, bron.z), vissen: vb.alle().map((v) => ({ r: r(v.x, v.z), d: v.d, lengte: v.lengte })).filter((q) => q.r < 8),
         school: vb.scholen.flatMap((q) => { if (r(q.x, q.z) > 8) return []; const out = []; for (let i = 0; i < q.n; i++) { const o = vb.schoolPunt(q, i); out.push({ r: r(o.x, o.z), d: o.d }); } return out; }),
         aas: drilB ? null : { r: r(top.x, top.z), d: b.aas }, temp: 14.8 + Math.sin(b.klok * 0.4) * 0.05, snelheid: Math.abs(b.v) * 1.944, tijd });
@@ -846,6 +848,7 @@ function volgMaat(w, dt) {
   p.y = W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), w.m.huidig === CLIP_STAAN ? 0.13 : 0.3, w.g.rotation.y); }   // met de randen: zie W.vloerLoper (lokaal 1-12)
 const CLIP_STAAN = "Idle_Loop";
 function stapVrij(dt) {
+  if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
   const ren = invoer.ren || invoer.toets.ShiftLeft || invoer.toets.ShiftRight;
