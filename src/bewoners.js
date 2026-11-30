@@ -23,9 +23,10 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
   return {
     /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */
     zetJan(h, sec) { J.houding = h; J.rust = sec; },
-    stap(dt) {
+    /** dt; vecht(w) = de vechtstap van src/vechten.js: true als hij net geraakt is of terugvecht (dan niet zijn eigen gang) */
+    stap(dt, vecht = null) {
       // ---------- Jan ----------
-      { const w = J.w; J.t += dt;
+      jan: { const w = J.w; if (vecht?.(w)) { w.m.mixer.update(dt); break jan; } J.t += dt;
         if (J.rust > 0) { J.rust -= dt; w.m.zet("staan"); w.m.mixer.update(dt); w.g.updateMatrixWorld(true);
           // de houding: voorover met de handen op de knieën, of rechtop met een hand in de onderrug
           const doelVoor = J.houding === "knieen" ? 1 : 0; J.voor += (doelVoor - J.voor) * Math.min(1, dt * 1.5);
@@ -51,7 +52,7 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
           if (loopNaar(w, J.doel, 0.5 * (fase < 0.5 ? 0.65 : 1.25), dt)) if (!vlak(w.g.position)) J.doel = plek(); else { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
         } }
       // ---------- Nicole ----------
-      { const w = N.w; N.t += dt;
+      nicole: { const w = N.w; if (vecht?.(w)) { w.m.mixer.update(dt); break nicole; } N.t += dt;
         if (N.drol && !teckels.drollen.includes(N.drol)) N.drol = null;   // al weg
         if (!N.drol && teckels.drollen.length) { let best = null, bd = Infinity; for (const d of teckels.drollen) { const l = d.position.distanceTo(w.g.position); if (l < bd) { bd = l; best = d; } } N.drol = best; }
         if (N.hurk > 0) { N.hurk -= dt; w.m.zet("hurken"); w.m.mixer.update(dt); if (N.hurk <= 0) { if (N.drol) teckels.ruimOp(N.drol); N.drol = null; N.wacht = tussen(1, 3); } }
