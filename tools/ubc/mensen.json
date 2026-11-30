@@ -1,5 +1,5 @@
 {
- "_uitleg": "De vier Cocks op de Universal Base Characters (Quaternius, CC0). Bouwen: tools/ubc/bouw.sh lengte (m) en gewicht (kg) bepalen de lichaamsbouw (Bob 30-11).",
+ "_uitleg": "De vier Cocks op de Universal Base Characters (Quaternius, CC0). Bouwen: tools/ubc/bouw.sh",
  "mensen": [
   {
    "naam": "paul",
@@ -11,10 +11,10 @@
    "haarKleur": "#a8653a",
    "baard": "vol",
    "baardKleur": "#9a5a32",
+   "buik": 0.02,
+   "borst": 1.0,
    "wenkbrauw": "#b98a62",
-   "gopro": true,
-   "lengte": 1.8,
-   "gewicht": 90
+   "gopro": true
   },
   {
    "naam": "dave",
@@ -26,10 +26,10 @@
    "haarKleur": "#6b625a",
    "stoppels": 0.55,
    "baardKleur": "#6e6660",
+   "buik": 0.0,
+   "borst": 0.9,
    "wenkbrauw": "#5a524a",
-   "pet": "#f2f2ee",
-   "lengte": 1.8,
-   "gewicht": 95
+   "pet": "#f2f2ee"
   },
   {
    "naam": "bob",
@@ -39,9 +39,9 @@
    "schoen": "#e8e8e4",
    "stoppels": 0.25,
    "baardKleur": "#a08a76",
-   "wenkbrauw": "#6e5a48",
-   "lengte": 1.75,
-   "gewicht": 95
+   "buik": 0.1,
+   "borst": 1.0,
+   "wenkbrauw": "#6e5a48"
   },
   {
    "naam": "wim",
@@ -51,9 +51,9 @@
    "schoen": "#ecece8",
    "haar": "randje",
    "haarKleur": "#a8a49c",
-   "wenkbrauw": "#bdb7ae",
-   "lengte": 1.9,
-   "gewicht": 120
+   "buik": 0.32,
+   "borst": 1.12,
+   "wenkbrauw": "#bdb7ae"
   },
   {
    "naam": "jan",
@@ -66,8 +66,8 @@
    "wenkbrauw": "#d6d0c6",
    "stoppels": 0.2,
    "baardKleur": "#d8d4cc",
-   "lengte": 1.78,
-   "gewicht": 105
+   "buik": 0.42,
+   "borst": 1.12
   },
   {
    "naam": "nicole",
