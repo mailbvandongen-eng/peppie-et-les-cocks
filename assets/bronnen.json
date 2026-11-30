@@ -892,5 +892,10 @@
   "bron": "Zelf gebouwd in Blender (tools/stalenbootje/stalenbootje.py) naar twee foto's van Bob (tools/basis/foto/stalen-bootje-*.jpg) en Pauls beschrijving; maten gemeten tegen de kuipfauteuils op de foto (onzeker, zie het script); texturen (verf, roest, lasnaden, hout) met code gemaakt, 512 px; merk en type onbekend",
   "maker": "eigen werk",
   "licentie": "Eigen werk"
+ },
+ "vis/blackbass.glb": {
+  "naam": "Blackbass (grote baars)",
+  "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
+  "licentie": "CC BY-NC 4.0"
  }
 }
