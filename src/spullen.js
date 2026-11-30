@@ -80,12 +80,19 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   // ---------- 3c. het stalen roeibootje (Bobs foto), omgekeerd op de kant tussen de picknicktafel en het water (Paul, lokaal 1-12) ----------
   // Ondersteboven zoals je een roeibootje op het gras laat liggen (geen regen erin), de punt schuin naar het water. Hij volgt de helling van het gras.
   { const b = stalenG.scene; b.traverse((o) => { if (o.isMesh && ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker/.test(o.name))) o.visible = false; });
+    // de elektromotor eraf en ernaast op het gras: met de motor erop leunde het omgekeerde bootje op de motorsteun en zweefde het (lokaal 1-12)
+    const motor = b.getObjectByName("motor"); if (motor) motor.removeFromParent();
     const lx = -8.6, lz = 18.4, g = new THREE.Group(); g.add(b); b.rotation.set(0, 0, Math.PI); b.updateMatrixWorld(true);   // omgekeerd om de lengteas
     const bb = new THREE.Box3(); b.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); }); b.position.y = -bb.min.y;   // de rand op de grond
     const w = (x, z) => { const q = dom.wereld(x, 0, z); return W.vloer(q.x, q.z); }, r = 1.25, cr = Math.cos(r), sr = Math.sin(r);
     const yv = w(lx + sr * 1.6, lz + cr * 1.6), ya = w(lx - sr * 1.6, lz - cr * 1.6), yl = w(lx + cr * 0.45, lz - sr * 0.45), yr = w(lx - cr * 0.45, lz + sr * 0.45);
     zet(g, lx, lz, r); g.position.y = Math.min(yv, ya, yl, yr) + 0.01; g.rotation.set(Math.atan2(ya - yv, 3.2), r, Math.atan2(yl - yr, 0.9), "YXZ"); g.updateMatrixWorld(true);
-    blok?.(g); W.stalenBootje = g; }
+    blok?.(g); W.stalenBootje = g;
+    if (motor) { const m = new THREE.Group(); m.add(motor); motor.position.set(0, 0, 0); motor.rotation.set(0, 0, 0); motor.updateMatrixWorld(true);
+      const mb = new THREE.Box3().setFromObject(motor), lang = mb.getSize(V()), plat = lang.y >= Math.max(lang.x, lang.z);   // de motor plat neerleggen: de lange steel langs het gras
+      if (plat) motor.rotation.set(0, 0, Math.PI / 2); motor.updateMatrixWorld(true); const mb2 = new THREE.Box3().setFromObject(motor); motor.position.y = -mb2.min.y;
+      const mx = lx - Math.cos(r) * 1.0, mz = lz + Math.sin(r) * 1.0; zet(m, mx, mz, r + 0.3); schaduw(m); }   // naast het bootje, aan de landkant
+  }
   blok?.(tentO);
   // de drank in de tent (S9, lokaal 1-12): de whiskyfles, het whiskyglaasje en een Kronenbourg (de gewone pils) rechtop op de grond, vóór de stretcher
   // links van het midden, zodat je ze door de opening ziet (de JBL staat rechts). Plek in de assen van de tent (x opzij, z = -diepte vanaf de opening).
