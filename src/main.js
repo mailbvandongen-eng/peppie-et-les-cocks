@@ -73,7 +73,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap", "boot-bots" /* (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik"]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
@@ -92,6 +92,8 @@ const geluid = { ctx: null,
   tok(v = 1) { this.stuk("kip-dichtbij", 1.4, 0.5 * v); },
   tokOud(v = 1) { for (let i = 0; i < 2 + ((Math.random() * 3) | 0); i++) this.toon({ freq: 520 + Math.random() * 80, freq2: 380, duur: 0.07, type: "square", gain: 0.018 * v, start: i * 0.16 }); },
   kakel(v = 1) { this.stuk("kippen", 2.6, 0.6 * v); },
+  // een geschopte kip: "pkoooook" (een echte alarmroep), elke keer net iets hoger of lager
+  schrik(v = 1) { this.speel("kip-schrik", { gain: 0.75 * v, rate: 0.92 + Math.random() * 0.2 }); },
   kakelOud(v = 1) { for (let i = 0; i < 7; i++) this.toon({ freq: 600 + Math.random() * 300, freq2: 420, duur: 0.08, type: "square", gain: 0.022 * v, start: i * 0.1 + (i > 4 ? 0.15 : 0) }); },
   kraai(v = 1) { this.speel("haan", { gain: 0.45 * v }); },
   kraaiOud(v = 1) { [[420, 560, 0.18], [560, 700, 0.16], [700, 760, 0.5], [760, 520, 0.35]].reduce((t, [a, b, d]) => { this.toon({ freq: a, freq2: b, duur: d, type: "sawtooth", gain: 0.03 * v, start: t }); this.toon({ freq: a * 2, freq2: b * 2, duur: d, type: "triangle", gain: 0.015 * v, start: t }); return t + d * 0.9; }, 0); },

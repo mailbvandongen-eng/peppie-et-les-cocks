@@ -11,4 +11,6 @@ if [ ! -f /tmp/ubc2/Regular_Female_FullBody.gltf ]; then mkdir -p /tmp/ubc2; R=s
 namen=${@:-$(python3 -c "import json;print(' '.join(m['naam'] for m in json.load(open('tools/ubc/mensen.json'))['mensen']))")}
 for n in $namen; do cfg=$(python3 -c "import json,sys;print(json.dumps([m for m in json.load(open('tools/ubc/mensen.json'))['mensen'] if m['naam']==sys.argv[1]][0]))" "$n")
   blender -b --python-use-system-env -P tools/ubc/bouw.py -- /tmp/lot/ubc/$n.glb "$cfg" 2>&1 | grep -E "vlakken|KLAAR|Error|Trace|line |PET" || true
-  $GT resize /tmp/lot/ubc/$n.glb /tmp/lot/ubc/$n-r.glb --width 1024 --height 1024 >/dev/null; $GT webp /tmp/lot/ubc/$n-r.glb /tmp/lot/ubc/$n-w.glb >/dev/null; $GT meshopt /tmp/lot/ubc/$n-w.glb assets/mensen/$n.glb --level medium >/dev/null; done; ls -la assets/mensen
+  $GT resize /tmp/lot/ubc/$n.glb /tmp/lot/ubc/$n-r.glb --width 1024 --height 1024 >/dev/null; $GT webp /tmp/lot/ubc/$n-r.glb /tmp/lot/ubc/$n-w.glb >/dev/null; $GT meshopt /tmp/lot/ubc/$n-w.glb assets/mensen/$n.glb --level medium >/dev/null
+  # de GoPro op het hoofd is klein in beeld: zijn afbeeldingen op 128 px (anders 90 MB extra geheugen, en de iPhone loopt vast)
+  grep -q '"gopro": true' <<< "$cfg" && { cp tools/krimp/krimp.mjs /root/tools/homo-assets/krimp.mjs; node /root/tools/homo-assets/krimp.mjs assets/mensen/$n.glb assets/mensen/$n.glb "mesh:^Object_4$" 128; }; done; ls -la assets/mensen

@@ -110,7 +110,9 @@ if C.get('gewicht') and C.get('lijf') != 'vrouw':
     for i0 in range(0, len(sel), 400):
         j = sel[i0:i0 + 400]; d2 = ((Q0[j, None, :] - A_[None, :, :]) ** 2).sum(2); nb = np.argpartition(d2, 6, axis=1)[:, :6]
         dn = np.take_along_axis(d2, nb, 1); w_ = 1 / (np.sqrt(dn) + 0.004); w_ /= w_.sum(1, keepdims=True)
-        P[j] = Q0[j] + (w_[:, :, None] * Zw[nb]).sum(1) * f * wat[j, None]
+        dv = (w_[:, :, None] * Zw[nb]).sum(1) * f * wat[j, None]
+        dv[:, 1] = np.minimum(dv[:, 1], 0.006)   # Bob 30-11: geen bult op het zitvlak en geen bochel; aan de achterkant (+y) komt er (bijna) niets bij
+        P[j] = Q0[j] + dv
     romp = wat * (Z0 > 0.74)
     # armen en dijen: dikker, maar als zachte buizen in plaats van spierbundels. Per plakje langs de as: het midden en de
     # gemiddelde straal; elke punt gaat grotendeels naar die gemiddelde straal (weg met biceps en schouderbol) en dan dikker.

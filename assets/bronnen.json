@@ -684,6 +684,16 @@
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk"
  },
+ "geluid/boef.mp3": {
+  "naam": "Doffe klap tegen een kip",
+  "bron": "“Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort)",
+  "licentie": "CC0"
+ },
+ "geluid/kip-schrik.mp3": {
+  "naam": "Geschrokken kip",
+  "bron": "“Chicken Single Alarm Call” van Rudmer_Rotteveel — Freesound #316920",
+  "licentie": "CC0"
+ },
  "elektronica/gls10.glb": {
   "naam": "Garmin LiveScope GLS 10 sonarmodule (zwarte doos, 245 x 149 x 65 mm)",
   "bron": "Zelf gebouwd in Blender (tools/livescope/livescope.py) naar de maten en tekeningen van Garmin (installatiehandleidingen Panoptix LiveScope en LiveScope Plus LVS34, garmin.com/en-US/p/682121); opschriften uit de productfoto van Garmin geknipt; onder- en achterkant effen (geen foto)",

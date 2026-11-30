@@ -211,10 +211,10 @@
   "naam": "Mercedes Vito, zilvergrijs",
   "bron": "“Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab; zilvergrijs gemaakt, wielen gezet, lichter",
   "licentie": "CC BY 4.0",
-  "kb": 755,
+  "kb": 957,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 95433,
+  "driehoeken": 152620,
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/autos_vito.glb.jpg"
@@ -258,12 +258,12 @@
   "naam": "Esdoorns en struiken",
   "bron": "“Maple trees pack (lowpoly, game ready, LODs)” — lolipop_1707, Sketchfab",
   "licentie": "CC BY 4.0",
-  "kb": 1977,
+  "kb": 2700,
   "nieuw": true,
   "oud": false,
   "driehoeken": 20390,
   "texturen": 28,
-  "maxpx": 512,
+  "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/bomen_esdoorn.glb.jpg"
  },
  {
@@ -593,6 +593,17 @@
   "geluid": "assets/geluid/beetmelder.mp3"
  },
  {
+  "bestand": "geluid/boef.mp3",
+  "map": "geluid",
+  "naam": "Doffe klap tegen een kip",
+  "bron": "“Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort)",
+  "licentie": "CC0",
+  "kb": 5,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/boef.mp3"
+ },
+ {
   "bestand": "geluid/haan.mp3",
   "map": "geluid",
   "naam": "Haan",
@@ -624,6 +635,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/kip-dichtbij.mp3"
+ },
+ {
+  "bestand": "geluid/kip-schrik.mp3",
+  "map": "geluid",
+  "naam": "Geschrokken kip",
+  "bron": "“Chicken Single Alarm Call” van Rudmer_Rotteveel — Freesound #316920",
+  "licentie": "CC0",
+  "kb": 14,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/kip-schrik.mp3"
  },
  {
   "bestand": "geluid/kippen.mp3",
@@ -1008,10 +1030,10 @@
   "naam": "Jan",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 445,
+  "kb": 446,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 19557,
+  "driehoeken": 19561,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_jan.glb.jpg"
@@ -1036,7 +1058,7 @@
   "naam": "Paul",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
   "licentie": "CC0",
-  "kb": 977,
+  "kb": 712,
   "nieuw": true,
   "oud": false,
   "driehoeken": 30503,
@@ -1053,7 +1075,7 @@
   "kb": 483,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 19557,
+  "driehoeken": 19561,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_wim.glb.jpg"
