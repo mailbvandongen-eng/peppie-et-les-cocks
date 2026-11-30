@@ -977,5 +977,10 @@
   "naam": "Struiken (drie)",
   "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT), preset Bush 1; schors van Poly Haven (CC0); bladeren uit EZ-Tree",
   "licentie": "MIT / CC0"
+ },
+ "vis/blackbass.glb": {
+  "naam": "Blackbass (grote baars)",
+  "bron": "“Model 67A - Largemouth Bass” van DigitalLife3D — Sketchfab (scan van een echte vis, met zwembeweging; afbeeldingen 512 px)",
+  "licentie": "CC BY-NC 4.0"
  }
 }
