@@ -352,7 +352,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/autos/` | de RAV4 en de Vito |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
 | `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
-| `assets/dieren/` | kip, de vijf teckels, de pad |
+| `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (nog niet in het spel; met knopen `bek` en `waterlijn`) |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
 | `assets/elektronica/` | Garmin LiveScope (module, transducers, kabels, sets), de schermen van Paul, Bob en Dave, Wims Lowrance Eagle 5 met SplitShot HD, en de Clatronic-tafelventilator (`ventilator.glb` en `ventilator.tel.glb`, draaiende bladen en zwaaiende kop; nog niet in het spel, wacht op issue #39) |
@@ -415,7 +415,7 @@ Per asset een map:
 | `tools/boei/` | MADCAT-boei |
 | `tools/boten/` | de drie bellyboten |
 | `tools/curver/` | Curver Handy-box |
-| `tools/dieren/` | de pad (op maat en bewegingen) |
+| `tools/dieren/` | de pad (op maat en bewegingen); de beverrat (`beverrat.py`, Blender: van een rat-rig naar beverrat, vacht, tanden, knopen, bewegingen) |
 | `tools/drank/` | Kronenbourg-flesjes en mandje |
 | `tools/emmer/` | RidgeMonkey-emmer |
 | `tools/halibut/` | Marine Halibut-fles |
@@ -525,7 +525,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (198 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (200 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -566,8 +566,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
 - `vakantieboot.glb` **Vakantieboot AM 780**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`); texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010). *eigen werk; texturen CC0 (ambientCG)*
 
-#### `assets/dieren/` (7)
+#### `assets/dieren/` (9)
 
+- `beverrat.glb` **Beverrat**: “Rat” van rhcreations — Sketchfab 847629266c0f442da74fb132f46f3baf (witte labrat met skelet en loopbeweging), omgebouwd tot beverrat met tools/dieren/beverrat.py: dikker lijf, grotere stompe kop, kleine oren, langere dikke staart, grote achtervoeten; vacht herkleurd naar foto's van beverratten (Wikimedia Commons), witte snuit en snorharen, nieuwe oranje snijtanden en mondholte, knopen bek en waterlijn, bewegingen zwemmen, staan, eten en bijten erbij; Er bestaat geen vrij 3D-model van een hele beverrat (1-12 gezocht op Sketchfab: alleen schedels). *CC BY 4.0* — <https://sketchfab.com/3d-models/847629266c0f442da74fb132f46f3baf>
+- `beverrat.tel.glb` **Beverrat, lichte uitvoering voor de telefoon**: Zelfde als dieren/beverrat.glb, minder driehoeken (tools/livescope/telefoon.mjs, 35 %) en een kleinere vachttextuur. *CC BY 4.0*
 - `kip.glb` **Kip**: “ANIMAL & FOOD | Chicken Model (CS2)” — kill6lucius, Sketchfab. *CC BY 4.0*
 - `pad.glb` **Pad**: “Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/e9bae0fdbd614c7e94098a7c20e8706a>
 - `teckel-1-zwart.glb` **Teckel 1: zwart met bruine aftekening**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>

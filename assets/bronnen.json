@@ -1623,5 +1623,25 @@
    "soort": "geen",
    "reden": "een geluid, geen model"
   }
+ },
+ "dieren/beverrat.glb": {
+  "naam": "Beverrat (Myocastor coypus, ragondin), kop+romp 50 cm, staart ± 32 cm, met skelet, knopen bek en waterlijn en de bewegingen lopen, zwemmen, staan, eten, bijten",
+  "bron": "“Rat” van rhcreations — Sketchfab 847629266c0f442da74fb132f46f3baf (witte labrat met skelet en loopbeweging), omgebouwd tot beverrat met tools/dieren/beverrat.py: dikker lijf, grotere stompe kop, kleine oren, langere dikke staart, grote achtervoeten; vacht herkleurd naar foto's van beverratten (Wikimedia Commons), witte snuit en snorharen, nieuwe oranje snijtanden en mondholte, knopen bek en waterlijn, bewegingen zwemmen, staan, eten en bijten erbij. Er bestaat geen vrij 3D-model van een hele beverrat (1-12 gezocht op Sketchfab: alleen schedels)",
+  "maker": "rhcreations",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier (± 7 kg) dat zelf zwemt en loopt: zie kip; past in geen van de vier soorten"
+  }
+ },
+ "dieren/beverrat.tel.glb": {
+  "naam": "Beverrat, lichte uitvoering voor de telefoon",
+  "bron": "Zelfde als dieren/beverrat.glb, minder driehoeken (tools/livescope/telefoon.mjs, 35 %) en een kleinere vachttextuur",
+  "maker": "rhcreations",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van beverrat.glb"
+  }
  }
 }
