@@ -561,7 +561,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (213 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (217 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -654,7 +654,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (37)
+#### `assets/geluid/` (40)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -663,6 +663,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
 - `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
+- `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
@@ -679,6 +680,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `muziek-zomer.mp3` **Muziek uit de JBL: zomer**: “Summer [Guitar Hip-Hop Beat]” van Seth_Makes_Sounds — Freesound #820076. *CC0* — <https://freesound.org/s/820076/>
 - `oef.mp3` **Oef**: “Oof (original)” van unfa — Freesound #719053. *CC0* — <https://freesound.org/s/719053/>
 - `pad-roep.mp3` **Roepende padden in de avond**: “Common Toad (Bufo bufo) (W BUFO BUFO R3 C2)”, opgenomen in Radnor (Wales) — British Library via Wikimedia Commons (File:Common Toad (Bufo bufo) (W BUFO BUFO R3 C2).ogg), stuk 1,5–11,5 s, gefilterd en genormaliseerd. *CC BY 4.0* — <https://commons.wikimedia.org/wiki/File:Common_Toad_%28Bufo_bufo%29_%28W_BUFO_BUFO_R3_C2%29.ogg>
+- `pellets-bak.mp3` **Pellets in de bak storten**: “Pouring cat pellets in a bowl” van Rehanjo — Freesound #593610 (stuk 3,4–6,4 s, mono). *CC0* — <https://freesound.org/s/593610/>
+- `pellets-roeren.mp3` **Roeren in de natte pellets**: “Stirring Mud in Bucket by Hand - Foley” van tothrec2 — Freesound #596549 (één slag, 2,0–3,4 s, mono). *CC0* — <https://freesound.org/s/596549/>
 - `plons-meerval.mp3` **Plons van een meerval**: Uit Bobs eigen dril-video. *eigen opname*
 - `poep.mp3` **Poep**: “cows poop 140313_0126.wav” van klankbeeld — Freesound #223084, stuk 5,70–6,15 s. *CC BY 4.0 (naamsvermelding: klankbeeld en freesound.org)* — <https://freesound.org/s/223084/>
 - `portofoon-piep.mp3` **Portofoon: roger-piep**: “Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon). *CC0* — <https://freesound.org/s/701326/>
@@ -811,8 +814,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `robot.glb` **Zwembadrobot Maytronics Dolphin S300i**: zelf gemaakt (`tools/zwembad/robot.py`). *Eigen werk; logo's Maytronics/Dolphin*
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 
-#### (los in assets/) (22)
+#### (los in assets/) (23)
 
+- `asfalt.jpg` **Asfalt van de parkeerplaats en het weggetje**: “Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px). *CC0*
 - `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
 - `baksteen-normaal.ktx2` **Reliëf van de baksteen, KTX2 voor het spel**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
 - `baksteen.jpg` **Baksteen van de toren en de bijgebouwen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren). *CC0*

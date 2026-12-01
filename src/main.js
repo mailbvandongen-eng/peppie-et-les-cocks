@@ -107,7 +107,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel" /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel", "fles-neer", "pellets-bak", "pellets-roeren" /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
@@ -273,6 +273,22 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const pad = new THREE.Mesh(g, mat); pad.receiveShadow = true; scene.add(pad);
+    // dronefoto's (Bob 30-11): een geasfalteerde parkeerplaats tussen het lage gebouw en het gastenhuis, een strook achter het
+    // gastenhuis langs en een asfaltweggetje naar het noorden (naar het hek); het grindpad komt daarop uit. Asfalt: "Asphalt 04", Poly Haven (CC0).
+    const ta = new THREE.TextureLoader().load(`assets/asfalt.jpg?v=${window.VERSIE ?? ""}`); ta.wrapS = ta.wrapT = THREE.RepeatWrapping; ta.colorSpace = THREE.SRGBColorSpace;
+    const asfalt = new THREE.MeshStandardMaterial({ map: ta, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+    const vlakDom = (x0, x1, z0, z1, m, dy) => { const nx = Math.ceil((x1 - x0) / 0.8), nz = Math.ceil((z1 - z0) / 0.8), ps = [], us = [], ix = [];
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const lx = x0 + (x1 - x0) * i / nx, lz = z0 + (z1 - z0) * j / nz, w = dom.wereld(lx, 0, lz); ps.push(w.x, W.hoogte(w.x, w.z) + dy, w.z); us.push(lx / 3, lz / 3); }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; ix.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(ps, 3)); gg.setAttribute("uv", new THREE.Float32BufferAttribute(us, 2)); gg.setIndex(ix); gg.computeVertexNormals(); const me = new THREE.Mesh(gg, m); me.receiveShadow = true; scene.add(me); return me; };
+    const lint = (pt, b, m, dy) => { const cu = new THREE.CatmullRomCurve3(pt.map(([x, z]) => new THREE.Vector3(x, 0, z))), n = Math.ceil(cu.getLength() / 0.6), ps = [], us = [], ix = [];
+      for (let i = 0; i <= n; i++) { const f = i / n, q = cu.getPointAt(f), r = cu.getTangentAt(f), nn = new THREE.Vector3(-r.z, 0, r.x); for (const k of [-1, 1]) { const l = q.clone().addScaledVector(nn, k * b), w = dom.wereld(l.x, 0, l.z); ps.push(w.x, W.hoogte(w.x, w.z) + dy, w.z); us.push(k * b / 3, (f * cu.getLength()) / 3); } }
+      for (let i = 0; i < n; i++) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(ps, 3)); gg.setAttribute("uv", new THREE.Float32BufferAttribute(us, 2)); gg.setIndex(ix); gg.computeVertexNormals(); const me = new THREE.Mesh(gg, m); me.receiveShadow = true; scene.add(me); return me; };
+    vlakDom(15.6, 21.4, -9.8, -0.6, asfalt, 0.04);   // de parkeerplaats tussen het lage gebouw en het gastenhuis
+    vlakDom(21.4, 28.6, -9.8, -6.5, asfalt, 0.04);   // achter het gastenhuis langs
+    lint([[27, -8], [27.1, -20], [27.3, -36], [27.6, -52], [27.8, -64]], 1.6, asfalt, 0.045);   // het weggetje naar het noorden
+    lint([[23.9, -27.1], [25.6, -26.6], [27, -26]], 1.8, mat, 0.03);   // het grindpad sluit aan op het weggetje
     // de parkeerplek: een ruimer grindvlak aan het begin
     const t2 = t.clone(); t2.repeat.set(3, 3); t2.needsUpdate = true; const p = dom.wereld(-4.5, 0, -28.5), vlak = new THREE.Mesh(new THREE.PlaneGeometry(10, 8, 20, 16).rotateX(-Math.PI / 2), Object.assign(mat.clone(), { map: t2 }));
     const pa = vlak.geometry.attributes.position; vlak.position.set(p.x, 0, p.z); vlak.rotation.y = huis.yaw + 0.35; vlak.updateMatrixWorld(true); for (let i = 0; i < pa.count; i++) { const w = new THREE.Vector3(pa.getX(i), 0, pa.getZ(i)).applyMatrix4(vlak.matrixWorld); pa.setY(i, W.hoogte(w.x, w.z) + 0.035); } pa.needsUpdate = true; vlak.geometry.computeVertexNormals(); vlak.receiveShadow = true; scene.add(vlak); }
