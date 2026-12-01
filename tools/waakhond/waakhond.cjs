@@ -8,7 +8,7 @@
 const fs = require("fs"), path = require("path"), os = require("os");
 const ROOT = path.resolve(__dirname, "../..");
 const arg = process.argv.slice(2), heeft = (n) => arg.includes(n), waarde = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
-const ALLE = ["rondlopen", "krat", "wim", "boot", "pellets", "vissen", "proost", "zeil", "drinken", "halibut", "halibutStop"];
+const ALLE = ["rondlopen", "krat", "wim", "boot", "pellets", "vissen", "proost", "zeil", "drinken", "halibut", "halibutStop", "samenBoot", "praten", "stoelBreekt", "stoelBreektKuip", "visVast", "zitten"];
 if (heeft("--help") || heeft("-h")) { console.log(fs.readFileSync(path.join(__dirname, "README.md"), "utf8")); process.exit(0); }
 if (heeft("--lijst")) { console.log(ALLE.join("\n")); process.exit(0); }
 const ZELF = heeft("--zelftest"), KIES = ZELF ? ["zelftest"] : (waarde("--scenario") ?? ALLE.join(",")).split(",").map((s) => s.trim()).filter(Boolean), SNEL = heeft("--snel");
@@ -34,15 +34,18 @@ const WAAR = {
   "vloer-dier": "src/kippen.js / src/teckels.js (grond = W.vloer)", "vloer-ding": "src/fysica.js (hoogteveld = alleen W.hoogte), src/spullen.js (pellets, zeil), src/teckels.js drolOp",
   verspringen: "src/main.js volgMaat (d > 25 → direct erheen), w.terug(direct), start()/kiesSpeler", water: "src/main.js stapBelly/uitstappen, src/vechten.js stapMaat (duw)",
   boten: "src/main.js W.botsBoot (je eigen boot is één cirkel van 0,7 m om zijn midden)", "in-hand": "src/main.js stapVrij (dragen: armen naar draagPlek), src/leven.js (drank), src/main.js houdHengel/bellyHengel",
-  "door-lijf": "src/fysica.js draagPlek, src/main.js houdHengel/bellyHengel, src/leven.js", "drank-kantel": "src/leven.js stap() (kantel, rotation.set)", paginafout: "zie de stapel bij de fout",
+  "door-lijf": "src/fysica.js draagPlek, src/main.js houdHengel/bellyHengel, src/leven.js", "in-meubel": "src/stoelbreuk.js uitstap/hard (na het doorzakken), src/main.js W.botst/W.blokken", "drank-kantel": "src/leven.js stap() (kantel, rotation.set)", paginafout: "zie de stapel bij de fout",
   zweeft: "wie het laatst vasthield: src/leven.js (drank; ruimOp/los: wie niet meer gestapt wordt), src/main.js proostMet/stapVrij (jouw proost), src/zitten.js, src/steigertalk.js, src/dave.js (bier), src/voeren.js (halibut-fles, schep: opruimen), src/fysica.js (losse spullen)",
   "na-handeling": "src/main.js stapVrij (proostT, peppie.eigen), src/voeren.js (act, voer.inHand, opruimen)",
+  "zit-stoel": "src/zitten.js zetOpStoel/zittingVan (de zitting gemeten op het model), src/mensen.js billen(); het model zelf: voorkant naar +z (tools/meubels/maak.py, meubels.json extra)", "door-stoel": "src/zitten.js zetOpStoel (rugAchter: hoe ver de rug achter de billen zit), het model (gedraaid? knoop 'zit'?)", "voet-stoel": "src/zitten.js zetOpStoel; zitting te hoog of te laag voor dit personage",
 };
 const UITLEG = { zit: "wie zit heeft een zitting onder zijn billen (zitvlak binnen 3 cm; niet op de grond of het water)", "vloer-voet": "voeten tegen W.vloer (± 2 cm; geen beeld erdoor, niet 0,5 s erboven)", "vloer-zicht": "W.vloer klopt met het zichtbare oppervlak onder de voet (± 2 cm)",
   "vloer-dier": "pootjes van kippen en teckels tegen de vloer (± 2 cm)", "vloer-ding": "onderkant van stilliggende voorwerpen, hoopjes en pellets tegen de vloer (± 2 cm)", verspringen: "niemand verspringt meer dan 1 m in één beeld (behalve bij een overgang)",
   water: "niemand zit of staat op het water zonder boot", boten: "geen twee boten door elkaar (meer dan 5 cm)", "in-hand": "wat iemand vasthoudt zit in zijn hand (handpalm binnen 4 cm)", "door-lijf": "wat iemand vasthoudt steekt niet door zijn lijf (meer dan 1,5 cm)",
   "drank-kantel": "drank in de hand kantelt niet meer dan 20° (behalve tijdens een slok)", paginafout: "geen paginafouten",
-  zweeft: "een los voorwerp buiten een hand en buiten het water staat op iets (onderkant hooguit 2 cm erboven, niet langer dan 1 s)", "na-handeling": "wie vrij rondloopt, heeft na een handeling niets meer in zijn hand (0,5 s)" };
+  "in-meubel": "wie staat, staat niet in een stoel, fauteuil of kapotte stoel (hun oppervlak hooguit 3 cm in lijf of benen)",
+  zweeft: "een los voorwerp buiten een hand en buiten het water staat op iets (onderkant hooguit 2 cm erboven, niet langer dan 1 s)", "na-handeling": "wie vrij rondloopt, heeft na een handeling niets meer in zijn hand (0,5 s)",
+  "zit-stoel": "scenario zitten (R30): de billen hooguit 3 cm boven of in de zitting van de stoel", "door-stoel": "scenario zitten (R30): de stoel steekt nergens meer dan 1,5 cm in het lijf", "voet-stoel": "scenario zitten (R30): wie op een stoel zit, heeft beide voeten op de vloer (-2 tot +2,5 cm)" };
 
 (async () => {
   const t0 = Date.now();

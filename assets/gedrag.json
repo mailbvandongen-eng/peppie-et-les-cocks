@@ -237,7 +237,10 @@
     ]
   },
   "mensen": {
-    "uitleg": "Gedrag van de vier Cocks (S17, lokaal 1-12). uitglijden.kans = de kans per keer halibut gieten of omscheppen dat hij uitglijdt (er ligt olie op het dek) en in het water valt; Paul beslist de getallen (voorstel uit tools/basis/onderzoek-halibut-en-omscheppen.md). uitglijden.nat_s = hoe lang de kleren daarna donker (nat) blijven.",
+    "uitleg": "Gedrag van de vier Cocks (S17, lokaal 1-12). uitglijden.kans = de kans per keer halibut gieten of omscheppen dat hij uitglijdt (er ligt olie op het dek) en in het water valt; Paul beslist de getallen (voorstel uit tools/basis/onderzoek-halibut-en-omscheppen.md). uitglijden.nat_s = hoe lang de kleren daarna donker (nat) blijven. linkshandig = wie links is (Wim): die houdt een stoelpoot in zijn linkerhand, zwaait links en trekt hem er links uit (src/stoelbreuk.js, src/vechten.js; lokaal 2-12).",
+    "linkshandig": [
+      "wim"
+    ],
     "uitglijden": {
       "kans": {
         "paul": 0.03,
@@ -280,6 +283,32 @@
         ],
         "max_pad_m": 30
       }
+    },
+    "stoelbreuk": {
+      "uitleg": "Door een kunststof stoeltje zakken (Paul 2-12; src/stoelbreuk.js). kans = de kans per keer gaan zitten dat de stoel bezwijkt, per speler (wie er niet in staat, zakt er nooit door); stoelen = op welke soorten stoel (W.fys.dingen soort: de kunststof tuinstoelen en de groene kuipfauteuils, Paul 2-12: \"doe maar die witte en groene stoeltjes\"). poot_m = per soort stoel de hoogte (m) waaronder de poten afbreken (niet genoemd: 40 % van de hoogte van de stoel; de kuipfauteuil: 20 cm, net onder de ronde voorrand en het schort, zodat alleen de vier hoekpoten loskomen). wacht_s = hoe lang hij eerst gewoon zit; zak_s = hoe lang het inzakken duurt; grond_s = hoe lang hij daarna op de grond zit voor hij opkrabbelt. poot_kans = de kans dat er een stoelpoot in zijn kont blijft steken; bot_trek_s = na hoeveel seconden een bot hem er zelf uittrekt (speel je zelf, dan met knop A). mank_s = hoe lang hij daarna mank loopt; mank_tempo = zijn loopsnelheid dan (1 = gewoon). De kapotte stoel blijft liggen tot het volgende spel (opnieuw laden): je kunt hem oppakken, niet meer op zitten.",
+      "kans": {
+        "wim": 0.12
+      },
+      "stoelen": [
+        "kunststofstoel",
+        "kuipfauteuil"
+      ],
+      "poot_m": {
+        "kuipfauteuil": 0.2
+      },
+      "wacht_s": [
+        0.8,
+        2.5
+      ],
+      "zak_s": 0.45,
+      "grond_s": 1.6,
+      "poot_kans": 0.5,
+      "bot_trek_s": [
+        5,
+        9
+      ],
+      "mank_s": 20,
+      "mank_tempo": 0.6
     }
   },
   "dieren/pad.glb": {
@@ -312,5 +341,39 @@
       0.45,
       0.6
     ]
+  },
+  "elektronica/lowrance-eagle-5.glb": {
+    "losse_kabel": {
+      "uitleg": "Wims Lowrance Eagle 5: alleen gewone sonar (strepen), geen livescope. Het stroomkabeltje zit een beetje los (Paul 1-12). Pas als Wim het kabeltje gevonden heeft (src/kabel.js) hapert het scherm om de tussen_s seconden: met kans kans_uit valt het uit_s seconden helemaal op zwart, anders knippert het knipper_s seconden (knipper_zwart = deel van de beelden dat dan zwart is). De sonar meet ondertussen door.",
+      "tussen_s": [
+        20,
+        60
+      ],
+      "kans_uit": 0.2,
+      "uit_s": [
+        1.5,
+        4
+      ],
+      "knipper_s": [
+        0.4,
+        1.5
+      ],
+      "knipper_zwart": 0.55
+    }
+  },
+  "boten/karperboot.glb": {
+    "langsvaart": {
+      "uitleg": "De karperboot van Lot Experience vaart af en toe langs (Paul 1-12, src/langsvaart.js). Hij vertrekt bij thuis (hun kaartpunt op lotexperience.com/en/contact/; stroomafwaarts van ons, vanaf de steiger links), vaart midden over de rivier stroomopwaarts tot voorbij_m meter voorbij het huis en verdwijnt. eerste_s = na hoeveel seconden spel hij de eerste keer komt; tussen_s = wachttijd tot de volgende rit heen; terug_kans = kans dat hij na een rit heen later terugvaart naar huis, na terug_na_s seconden; snelheid_ms = vaart in meter per seconde; geluid_m = tot hoe ver je de motor hoort, geluid_sterk = hoe hard vlakbij (0-1); schipper = naam van een figuur uit assets/mensen (null = geen: er is nog geen losse figuur voor hem).",
+      "thuis": { "lat": 44.384707, "lon": 0.505122 },
+      "eerste_s": [60, 180],
+      "tussen_s": [300, 720],
+      "terug_kans": 0.6,
+      "terug_na_s": [120, 360],
+      "snelheid_ms": [2.2, 3.0],
+      "voorbij_m": 420,
+      "geluid_m": 380,
+      "geluid_sterk": 0.9,
+      "schipper": null
+    }
   }
 }

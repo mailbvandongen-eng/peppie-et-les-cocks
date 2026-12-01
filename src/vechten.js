@@ -19,7 +19,9 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
-export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true }) {
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false }) {
+  // wapen() = je hebt iets in je hand om mee te slaan (de stoelpoot, src/stoelbreuk.js): dan een zwaai met de arm, verder en zwaarder (lokaal 2-12).
+  // Geeft wapen() "L" (de poot in je linkerhand: Wim is linkshandig), dan de gespiegelde zwaai (zwaaiL, src/mensen.js spiegelClip).
   // mag(w, x, z): mag maat w daar staan? (niet door de picknicktafel, een auto of een ander heen; Bob 30-11)
   const schuif = (w, d) => { const p = w.g.position, nx = p.x + d.x, nz = p.z + d.z; if (mag(w, nx, nz)) { p.x = nx; p.z = nz; return true; } if (mag(w, nx, p.z)) { p.x = nx; return true; } if (mag(w, p.x, nz)) { p.z = nz; return true; } return false; };
   const actie = { t: 0, duur: 0, raakOp: 0, geraakt: true, soort: null, combo: 0, comboT: 0, zwaar: false, straks: null };
@@ -30,7 +32,8 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     if (actie.t > 0) { actie.straks = soort; return; }
     let beweging, duur, raak, tempo, zwaar;
     const nr = actie.comboT > 0 && actie.soort === soort ? (actie.combo + 1) % 3 : 0;
-    if (soort === "sla") { [beweging, duur, raak, tempo] = SLAGEN[nr]; zwaar = nr === 2; actie.vaart = 0; }
+    if (soort === "sla" && wapen()) { [beweging, duur, raak, tempo] = [wapen() === "L" ? "zwaaiL" : "zwaai", 0.94, 0.5, 1.6]; zwaar = true; actie.vaart = 0; }   // Sword_Attack (1,5 s) op 1,6× (lokaal 2-12); in je linkerhand (wapen() "L", linkshandig) gespiegeld
+    else if (soort === "sla") { [beweging, duur, raak, tempo] = SLAGEN[nr]; zwaar = nr === 2; actie.vaart = 0; }
     // schoppen past bij hoe hard je beweegt (lokaal 30-11): rennend een gedraaide karatetrap met vaart, lopend een voorwaartse trap uit de pas,
     // stilstaand de gewone reeks. In beide gevallen loop je door (actie.vaart, zie main.js stapVrij).
     else { const vaart = loop.v ?? 0, naam = vaart > 4 ? "ushiro_mawashi" : vaart > 1 ? "mae" : TRAPPEN[nr], t = TECHNIEK[naam]; actie.vaart = vaart > 1 ? vaart : 0; tempo = 1.3; beweging = `k_${naam}`; duur = (t?.duur ?? 0.9) / tempo; raak = (t?.raak ?? 0.4) / tempo; zwaar = nr === 2; }
@@ -51,13 +54,13 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
   }
   /** Het moment van raken: wie er voor je staat, krijgt hem. */
   function raak() {
-    const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop";
-    const n = kippen.trap(loop.pos, f, trap ? 1.4 : 1.0, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
+    const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop", stok = !trap && wapen() ? 0.45 : 0;   // met de stoelpoot reik je 45 cm verder (lokaal 2-12)
+    const n = kippen.trap(loop.pos, f, (trap ? 1.4 : 1.0) + stok, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
     duw?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1));   // stoelen, emmers en zo krijgen een zet
     if (n) geluid.speel("boef", { gain: trap ? 0.9 : 0.6, rate: 0.9 + Math.random() * 0.15 });   // een doffe klap tegen de veren (Bob 30-11)
     for (const w of anderen()) {
       if (!w.g.visible) continue; const d = w.g.position.clone().sub(loop.pos).setY(0), l = d.length();
-      if (l > (trap ? 1.45 : 1.15) || l < 1e-3 || d.dot(f) / l < 0.35) continue;
+      if (l > (trap ? 1.45 : 1.15) + stok || l < 1e-3 || d.dot(f) / l < 0.35) continue;
       krijgt(w, loop.pos, actie.zwaar || (trap && actie.combo > 0)); geluid.speel(trap ? "trap" : "klap", { gain: 0.9, rate: tussen(0.9, 1.1) }); break;
     }
   }

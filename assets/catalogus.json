@@ -8,6 +8,10 @@
   "kb": 66,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "doosje van 6 cm: in de hand"
+  },
   "driehoeken": 2112,
   "texturen": 1,
   "maxpx": 512,
@@ -22,6 +26,10 @@
   "kb": 140,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "bak van 94 x 39 cm, nog niet in het spel: blok of los?"
+  },
   "driehoeken": 39020,
   "texturen": 4,
   "maxpx": 512,
@@ -36,6 +44,20 @@
   "kb": 126,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "op de middelste steiger: blok(fles) in src/spullen.js; je pakt hem op om te gieten (src/voeren.js)",
+   "kader": [
+    0.099,
+    0.178,
+    0.085
+   ],
+   "midden": [
+    0.023,
+    0.089,
+    -0.016
+   ]
+  },
   "driehoeken": 14984,
   "texturen": 1,
   "maxpx": 512,
@@ -50,6 +72,20 @@
   "kb": 105,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "dichte versie van halibut-dynamite-open.glb",
+   "kader": [
+    0.052,
+    0.211,
+    0.052
+   ],
+   "midden": [
+    0,
+    0.105,
+    0
+   ]
+  },
   "driehoeken": 11648,
   "texturen": 1,
   "maxpx": 512,
@@ -64,6 +100,10 @@
   "kb": 40,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "één made"
+  },
   "driehoeken": 1848,
   "texturen": 1,
   "maxpx": 512,
@@ -78,6 +118,20 @@
   "kb": 441,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "op de linker steiger: blok(bak) in src/spullen.js (lager dan 25 cm: W.blokNeem slaat hem over)",
+   "kader": [
+    0.496,
+    0.397,
+    2
+   ],
+   "midden": [
+    0,
+    0,
+    0
+   ]
+  },
   "driehoeken": 32148,
   "texturen": 3,
   "maxpx": 512,
@@ -92,6 +146,20 @@
   "kb": 151,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "dichte versie van madenbakje-open.glb",
+   "kader": [
+    0.137,
+    0.07,
+    0.137
+   ],
+   "midden": [
+    0,
+    0.035,
+    0
+   ]
+  },
   "driehoeken": 20208,
   "texturen": 2,
   "maxpx": 512,
@@ -106,6 +174,20 @@
   "kb": 122,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "op de middelste steiger: blok(zak) in src/spullen.js",
+   "kader": [
+    0.622,
+    0.499,
+    0.357
+   ],
+   "midden": [
+    0,
+    0.25,
+    0
+   ]
+  },
   "driehoeken": 12800,
   "texturen": 2,
   "maxpx": 512,
@@ -120,6 +202,20 @@
   "kb": 142,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "dichte versie van pellets-10kg-open.glb",
+   "kader": [
+    0.622,
+    0.776,
+    0.357
+   ],
+   "midden": [
+    0,
+    0.388,
+    0
+   ]
+  },
   "driehoeken": 17440,
   "texturen": 1,
   "maxpx": 512,
@@ -134,6 +230,10 @@
   "kb": 90,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer: in de hand"
+  },
   "driehoeken": 7616,
   "texturen": 1,
   "maxpx": 512,
@@ -148,6 +248,10 @@
   "kb": 105,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer (9 cm): in de hand"
+  },
   "driehoeken": 9400,
   "texturen": 1,
   "maxpx": 512,
@@ -162,6 +266,10 @@
   "kb": 77,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer (7 cm): in de hand"
+  },
   "driehoeken": 5400,
   "texturen": 1,
   "maxpx": 512,
@@ -176,6 +284,10 @@
   "kb": 99,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zakje voer: in de hand"
+  },
   "driehoeken": 8400,
   "texturen": 1,
   "maxpx": 512,
@@ -190,6 +302,10 @@
   "kb": 1347,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "auto: botst al als draaiende doos (inAuto in src/main.js) en kan rijden; past in geen van de vier soorten"
+  },
   "driehoeken": 39674,
   "texturen": 0,
   "maxpx": 0,
@@ -214,6 +330,10 @@
   "kb": 957,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "auto: zie rav4"
+  },
   "driehoeken": 152620,
   "texturen": 0,
   "maxpx": 0,
@@ -291,6 +411,10 @@
   "kb": 798,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "reden": "nieuw van Bob (main), nog in te delen"
+  },
   "driehoeken": 25276,
   "texturen": 6,
   "maxpx": 512,
@@ -305,6 +429,10 @@
   "kb": 394,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "reden": "nieuw van Bob (main), nog in te delen"
+  },
   "driehoeken": 4950,
   "texturen": 3,
   "maxpx": 512,
@@ -319,6 +447,10 @@
   "kb": 2066,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "boom: alleen de stam is hard; nu botsen alleen auto's ermee (W.bomenLijst in src/rijden.js), lopen gaat erdoorheen. Blok met alleen de stam?"
+  },
   "driehoeken": 25630,
   "texturen": 11,
   "maxpx": 1024,
@@ -333,6 +465,10 @@
   "kb": 911,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "boom: zie populier"
+  },
   "driehoeken": 9082,
   "texturen": 4,
   "maxpx": 1024,
@@ -347,10 +483,340 @@
   "kb": 211,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "romp",
+   "waar": "bellyboat van Wim: W.botsBoot en W.rompVrij",
+   "omtrek": [
+    [
+     -0.701,
+     0.15
+    ],
+    [
+     -0.691,
+     -0.28
+    ],
+    [
+     -0.69,
+     -0.311
+    ],
+    [
+     -0.688,
+     -0.346
+    ],
+    [
+     -0.683,
+     -0.384
+    ],
+    [
+     -0.674,
+     -0.424
+    ],
+    [
+     -0.663,
+     -0.464
+    ],
+    [
+     -0.648,
+     -0.503
+    ],
+    [
+     -0.419,
+     -1.008
+    ],
+    [
+     -0.418,
+     -1.009
+    ],
+    [
+     -0.417,
+     -1.009
+    ],
+    [
+     0.323,
+     -1.138
+    ],
+    [
+     0.328,
+     -1.138
+    ],
+    [
+     0.345,
+     -1.138
+    ],
+    [
+     0.357,
+     -1.138
+    ],
+    [
+     0.357,
+     -1.138
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.663,
+     -0.464
+    ],
+    [
+     0.674,
+     -0.424
+    ],
+    [
+     0.683,
+     -0.384
+    ],
+    [
+     0.688,
+     -0.346
+    ],
+    [
+     0.77,
+     0.738
+    ],
+    [
+     0.77,
+     0.902
+    ],
+    [
+     0.77,
+     0.904
+    ],
+    [
+     0.77,
+     0.905
+    ],
+    [
+     0.769,
+     0.905
+    ],
+    [
+     0.511,
+     0.98
+    ],
+    [
+     0.509,
+     0.98
+    ],
+    [
+     -0.509,
+     0.98
+    ],
+    [
+     -0.511,
+     0.98
+    ],
+    [
+     -0.539,
+     0.954
+    ],
+    [
+     -0.561,
+     0.931
+    ],
+    [
+     -0.7,
+     0.783
+    ],
+    [
+     -0.701,
+     0.78
+    ]
+   ]
+  },
   "driehoeken": 30306,
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/boten_blackcat.glb.jpg"
+ },
+ {
+  "bestand": "boten/karperboot.glb",
+  "map": "boten",
+  "naam": "Karperboot Alu Shark van Lot Experience (aluminium, 6,35 x 2,56 m over alles, romp 5,50 m; grijze tent met zonnepaneel, achterdek met rubber matten en luiken, twee zwemplateaus, grijze Yamaha-buitenboordmotor ± 6 pk met helmstok; bedden en keuken in de tent; kiel op y = 0, waterlijn op 0,20 m in de knoop 'waterlijn', boeg naar +z)",
+  "bron": "Zelf gebouwd in Blender (tools/karperboot/karperboot.py) naar de foto's en maten van lotexperience.com/en/the-carpboats/ (breedte 2,54 m en tent 1,95 m van de site, lengte gemeten op hun drone- en trailerfoto's; zie tools/karperboot/bronnen.md). Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py; KTX2",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor",
+  "kb": 2163,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "romp",
+   "waar": "de karperboot die langsvaart (src/langsvaart.js): W.botsBoot en W.rompVrij met deze omtrek",
+   "omtrek": [
+    [
+     -1.21,
+     -2.325
+    ],
+    [
+     -0.764,
+     -2.675
+    ],
+    [
+     -0.019,
+     -2.875
+    ],
+    [
+     0.019,
+     -2.875
+    ],
+    [
+     0.764,
+     -2.675
+    ],
+    [
+     1.21,
+     -2.325
+    ],
+    [
+     1.21,
+     2.075
+    ],
+    [
+     1.209,
+     2.185
+    ],
+    [
+     1.201,
+     2.35
+    ],
+    [
+     1.196,
+     2.405
+    ],
+    [
+     0.583,
+     2.625
+    ],
+    [
+     0,
+     2.79
+    ],
+    [
+     -0.583,
+     2.625
+    ],
+    [
+     -1.196,
+     2.405
+    ],
+    [
+     -1.201,
+     2.35
+    ],
+    [
+     -1.209,
+     2.185
+    ],
+    [
+     -1.21,
+     2.075
+    ]
+   ]
+  },
+  "driehoeken": 8294,
+  "texturen": 12,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/boten_karperboot.glb.jpg"
+ },
+ {
+  "bestand": "boten/karperboot.tel.glb",
+  "map": "boten",
+  "naam": "Karperboot Alu Shark van Lot Experience, lichte uitvoering voor de telefoon",
+  "bron": "Zelfde bouwscript als boten/karperboot.glb (tools/karperboot/bouw.sh + licht.mjs): zonder normal maps, texturen 512 px (KTX2)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG)",
+  "kb": 668,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "romp",
+   "waar": "telefoonversie van karperboot.glb",
+   "omtrek": [
+    [
+     -1.21,
+     -2.325
+    ],
+    [
+     -0.764,
+     -2.675
+    ],
+    [
+     -0.019,
+     -2.875
+    ],
+    [
+     0.019,
+     -2.875
+    ],
+    [
+     0.764,
+     -2.675
+    ],
+    [
+     1.21,
+     -2.325
+    ],
+    [
+     1.21,
+     2.075
+    ],
+    [
+     1.209,
+     2.185
+    ],
+    [
+     1.201,
+     2.35
+    ],
+    [
+     1.196,
+     2.405
+    ],
+    [
+     0.583,
+     2.625
+    ],
+    [
+     0,
+     2.79
+    ],
+    [
+     -0.583,
+     2.625
+    ],
+    [
+     -1.196,
+     2.405
+    ],
+    [
+     -1.201,
+     2.35
+    ],
+    [
+     -1.209,
+     2.185
+    ],
+    [
+     -1.21,
+     2.075
+    ]
+   ]
+  },
+  "driehoeken": 8294,
+  "texturen": 7,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/boten_karperboot.tel.glb.jpg"
  },
  {
   "bestand": "boten/madcat.glb",
@@ -361,6 +827,160 @@
   "kb": 234,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "romp",
+   "waar": "bellyboat van Dave: W.botsBoot en W.rompVrij",
+   "omtrek": [
+    [
+     -0.701,
+     0.15
+    ],
+    [
+     -0.691,
+     -0.28
+    ],
+    [
+     -0.69,
+     -0.311
+    ],
+    [
+     -0.688,
+     -0.346
+    ],
+    [
+     -0.683,
+     -0.384
+    ],
+    [
+     -0.674,
+     -0.424
+    ],
+    [
+     -0.663,
+     -0.464
+    ],
+    [
+     -0.648,
+     -0.503
+    ],
+    [
+     -0.419,
+     -1.008
+    ],
+    [
+     -0.418,
+     -1.009
+    ],
+    [
+     -0.417,
+     -1.009
+    ],
+    [
+     0.323,
+     -1.138
+    ],
+    [
+     0.328,
+     -1.138
+    ],
+    [
+     0.345,
+     -1.138
+    ],
+    [
+     0.357,
+     -1.138
+    ],
+    [
+     0.357,
+     -1.138
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.663,
+     -0.464
+    ],
+    [
+     0.674,
+     -0.424
+    ],
+    [
+     0.683,
+     -0.384
+    ],
+    [
+     0.688,
+     -0.346
+    ],
+    [
+     0.77,
+     0.738
+    ],
+    [
+     0.77,
+     0.902
+    ],
+    [
+     0.77,
+     0.904
+    ],
+    [
+     0.77,
+     0.905
+    ],
+    [
+     0.769,
+     0.905
+    ],
+    [
+     0.511,
+     0.98
+    ],
+    [
+     0.511,
+     0.98
+    ],
+    [
+     -0.511,
+     0.98
+    ],
+    [
+     -0.511,
+     0.98
+    ],
+    [
+     -0.539,
+     0.954
+    ],
+    [
+     -0.561,
+     0.931
+    ],
+    [
+     -0.7,
+     0.783
+    ],
+    [
+     -0.701,
+     0.78
+    ]
+   ]
+  },
   "driehoeken": 35286,
   "texturen": 1,
   "maxpx": 512,
@@ -375,6 +995,152 @@
   "kb": 211,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "romp",
+   "waar": "bellyboat van Paul en Bob: W.botsBoot en W.rompVrij (src/main.js)",
+   "omtrek": [
+    [
+     -0.701,
+     0.15
+    ],
+    [
+     -0.694,
+     -0.32
+    ],
+    [
+     -0.683,
+     -0.384
+    ],
+    [
+     -0.674,
+     -0.424
+    ],
+    [
+     -0.663,
+     -0.464
+    ],
+    [
+     -0.648,
+     -0.503
+    ],
+    [
+     -0.419,
+     -1.008
+    ],
+    [
+     -0.418,
+     -1.009
+    ],
+    [
+     -0.417,
+     -1.009
+    ],
+    [
+     0.323,
+     -1.138
+    ],
+    [
+     0.328,
+     -1.138
+    ],
+    [
+     0.345,
+     -1.138
+    ],
+    [
+     0.357,
+     -1.138
+    ],
+    [
+     0.357,
+     -1.138
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.425,
+     -1.107
+    ],
+    [
+     0.663,
+     -0.464
+    ],
+    [
+     0.674,
+     -0.424
+    ],
+    [
+     0.683,
+     -0.384
+    ],
+    [
+     0.694,
+     -0.32
+    ],
+    [
+     0.77,
+     0.738
+    ],
+    [
+     0.77,
+     0.902
+    ],
+    [
+     0.77,
+     0.904
+    ],
+    [
+     0.77,
+     0.905
+    ],
+    [
+     0.769,
+     0.905
+    ],
+    [
+     0.511,
+     0.98
+    ],
+    [
+     0.509,
+     0.98
+    ],
+    [
+     -0.509,
+     0.98
+    ],
+    [
+     -0.511,
+     0.98
+    ],
+    [
+     -0.539,
+     0.954
+    ],
+    [
+     -0.561,
+     0.931
+    ],
+    [
+     -0.7,
+     0.783
+    ],
+    [
+     -0.701,
+     0.78
+    ]
+   ]
+  },
   "driehoeken": 30306,
   "texturen": 1,
   "maxpx": 512,
@@ -389,6 +1155,20 @@
   "kb": 213,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "ligt omgekeerd op het gras: blok(g) in src/spullen.js",
+   "kader": [
+    1.053,
+    1.696,
+    3.709
+   ],
+   "midden": [
+    0,
+    0.198,
+    -0.016
+   ]
+  },
   "driehoeken": 8368,
   "texturen": 3,
   "maxpx": 512,
@@ -403,10 +1183,192 @@
   "kb": 1465,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "romp",
+   "waar": "afgemeerd langs de rechter steiger; in W.botsBoot (src/main.js, alle())",
+   "omtrek": [
+    [
+     -1.383,
+     -0.3
+    ],
+    [
+     -1.347,
+     -2.4
+    ],
+    [
+     -1.342,
+     -2.422
+    ],
+    [
+     -1.084,
+     -3.24
+    ],
+    [
+     -1.049,
+     -3.344
+    ],
+    [
+     -1.006,
+     -3.442
+    ],
+    [
+     -0.957,
+     -3.534
+    ],
+    [
+     -0.9,
+     -3.62
+    ],
+    [
+     -0.837,
+     -3.699
+    ],
+    [
+     -0.767,
+     -3.77
+    ],
+    [
+     -0.692,
+     -3.834
+    ],
+    [
+     -0.611,
+     -3.891
+    ],
+    [
+     -0.524,
+     -3.939
+    ],
+    [
+     -0.432,
+     -3.979
+    ],
+    [
+     -0.336,
+     -4.01
+    ],
+    [
+     -0.234,
+     -4.032
+    ],
+    [
+     -0.125,
+     -4.045
+    ],
+    [
+     0,
+     -4.05
+    ],
+    [
+     0.125,
+     -4.045
+    ],
+    [
+     0.234,
+     -4.032
+    ],
+    [
+     0.336,
+     -4.01
+    ],
+    [
+     0.76,
+     -3.877
+    ],
+    [
+     0.957,
+     -3.534
+    ],
+    [
+     1.006,
+     -3.442
+    ],
+    [
+     1.049,
+     -3.344
+    ],
+    [
+     1.084,
+     -3.24
+    ],
+    [
+     1.342,
+     -2.422
+    ],
+    [
+     1.347,
+     -2.4
+    ],
+    [
+     1.383,
+     -0.3
+    ],
+    [
+     1.24,
+     1.5
+    ],
+    [
+     1.235,
+     1.522
+    ],
+    [
+     0.105,
+     3.381
+    ],
+    [
+     -0.105,
+     3.381
+    ],
+    [
+     -1.235,
+     1.522
+    ],
+    [
+     -1.24,
+     1.5
+    ]
+   ]
+  },
   "driehoeken": 65060,
   "texturen": 20,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/boten_vakantieboot.glb.jpg"
+ },
+ {
+  "bestand": "dieren/beverrat.glb",
+  "map": "dieren",
+  "naam": "Beverrat (Myocastor coypus, ragondin), kop+romp 50 cm, staart ± 32 cm, met skelet, knopen bek en waterlijn en de bewegingen lopen, zwemmen, staan, eten, bijten",
+  "bron": "“Rat” van rhcreations — Sketchfab 847629266c0f442da74fb132f46f3baf (witte labrat met skelet en loopbeweging), omgebouwd tot beverrat met tools/dieren/beverrat.py: dikker lijf, grotere stompe kop, kleine oren, langere dikke staart, grote achtervoeten; vacht herkleurd naar foto's van beverratten (Wikimedia Commons), witte snuit en snorharen, nieuwe oranje snijtanden en mondholte, knopen bek en waterlijn, bewegingen zwemmen, staan, eten en bijten erbij. Er bestaat geen vrij 3D-model van een hele beverrat (1-12 gezocht op Sketchfab: alleen schedels)",
+  "licentie": "CC BY 4.0",
+  "kb": 454,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier (± 7 kg) dat zelf zwemt en loopt: zie kip; past in geen van de vier soorten"
+  },
+  "driehoeken": 19140,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/dieren_beverrat.glb.jpg"
+ },
+ {
+  "bestand": "dieren/beverrat.tel.glb",
+  "map": "dieren",
+  "naam": "Beverrat, lichte uitvoering voor de telefoon",
+  "bron": "Zelfde als dieren/beverrat.glb, minder driehoeken (tools/livescope/telefoon.mjs, 35 %) en een kleinere vachttextuur",
+  "licentie": "CC BY 4.0",
+  "kb": 283,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van beverrat.glb"
+  },
+  "driehoeken": 6694,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/dieren_beverrat.tel.glb.jpg"
  },
  {
   "bestand": "dieren/kip.glb",
@@ -417,6 +1379,10 @@
   "kb": 1431,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: loopt zelf om dingen heen (kippen.mag); past in geen van de vier soorten"
+  },
   "driehoeken": 7305,
   "texturen": 2,
   "maxpx": 512,
@@ -431,6 +1397,10 @@
   "kb": 203,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier (12 cm): zie kip"
+  },
   "driehoeken": 2992,
   "texturen": 2,
   "maxpx": 512,
@@ -445,6 +1415,10 @@
   "kb": 333,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  },
   "driehoeken": 6374,
   "texturen": 1,
   "maxpx": 512,
@@ -459,6 +1433,10 @@
   "kb": 338,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  },
   "driehoeken": 6374,
   "texturen": 1,
   "maxpx": 512,
@@ -473,6 +1451,10 @@
   "kb": 341,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  },
   "driehoeken": 6374,
   "texturen": 1,
   "maxpx": 512,
@@ -487,6 +1469,10 @@
   "kb": 343,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  },
   "driehoeken": 6374,
   "texturen": 1,
   "maxpx": 512,
@@ -501,6 +1487,10 @@
   "kb": 345,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: zie kip"
+  },
   "driehoeken": 6374,
   "texturen": 1,
   "maxpx": 512,
@@ -515,6 +1505,10 @@
   "kb": 48,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "blikje: in de hand (src/hengel.js); in de tuin liggen er 14 los op het gras"
+  },
   "driehoeken": 900,
   "texturen": 2,
   "maxpx": 256,
@@ -529,6 +1523,10 @@
   "kb": 277,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of in de boot"
+  },
   "driehoeken": 7754,
   "texturen": 1,
   "maxpx": 512,
@@ -543,6 +1541,10 @@
   "kb": 140,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "blikje: in de hand"
+  },
   "driehoeken": 19266,
   "texturen": 2,
   "maxpx": 512,
@@ -557,6 +1559,10 @@
   "kb": 79,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of in de boot"
+  },
   "driehoeken": 5152,
   "texturen": 1,
   "maxpx": 512,
@@ -571,6 +1577,23 @@
   "kb": 317,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 11,
+   "drijft": false,
+   "waar": "het krat van het domein: src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.262,
+    1,
+    0.261
+   ],
+   "midden": [
+    0,
+    0,
+    0
+   ]
+  },
   "driehoeken": 25316,
   "texturen": 3,
   "maxpx": 512,
@@ -585,6 +1608,10 @@
   "kb": 70,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "drie kratten in de tuin (src/main.js, spullen in de tuin) zonder botsing; blok of los?"
+  },
   "driehoeken": 10659,
   "texturen": 0,
   "maxpx": 0,
@@ -599,6 +1626,10 @@
   "kb": 54,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: in de hand"
+  },
   "driehoeken": 3042,
   "texturen": 1,
   "maxpx": 512,
@@ -613,6 +1644,10 @@
   "kb": 53,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: staat klein in de tent, pak je met één hand"
+  },
   "driehoeken": 2338,
   "texturen": 1,
   "maxpx": 512,
@@ -627,6 +1662,10 @@
   "kb": 98,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "nog niet in het spel; het model is 2 m hoog, wat is het precies?"
+  },
   "driehoeken": 2740,
   "texturen": 2,
   "maxpx": 512,
@@ -641,6 +1680,10 @@
   "kb": 66,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "glaasje: staat klein in de tent, pak je met één hand"
+  },
   "driehoeken": 3552,
   "texturen": 0,
   "maxpx": 0,
@@ -655,6 +1698,10 @@
   "kb": 204,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: staat klein in de tent, pak je met één hand"
+  },
   "driehoeken": 25561,
   "texturen": 2,
   "maxpx": 512,
@@ -669,6 +1716,10 @@
   "kb": 486,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vliegt boven alles"
+  },
   "driehoeken": 36985,
   "texturen": 2,
   "maxpx": 256,
@@ -683,6 +1734,10 @@
   "kb": 22,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 1088,
   "texturen": 0,
   "maxpx": 0,
@@ -697,6 +1752,10 @@
   "kb": 14,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 596,
   "texturen": 0,
   "maxpx": 0,
@@ -711,6 +1770,10 @@
   "kb": 14,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 596,
   "texturen": 0,
   "maxpx": 0,
@@ -725,6 +1788,10 @@
   "kb": 78,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "onderdeel van de elektronica op de boot"
+  },
   "driehoeken": 3448,
   "texturen": 1,
   "maxpx": 1024,
@@ -739,6 +1806,10 @@
   "kb": 63,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabelstekker aan de boot"
+  },
   "driehoeken": 2824,
   "texturen": 1,
   "maxpx": 1024,
@@ -753,6 +1824,10 @@
   "kb": 66,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot"
+  },
   "driehoeken": 3000,
   "texturen": 1,
   "maxpx": 1024,
@@ -767,6 +1842,10 @@
   "kb": 33,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot (src/kabel.js)"
+  },
   "driehoeken": 2886,
   "texturen": 1,
   "maxpx": 256,
@@ -781,6 +1860,10 @@
   "kb": 85,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot"
+  },
   "driehoeken": 5072,
   "texturen": 1,
   "maxpx": 1024,
@@ -795,6 +1878,10 @@
   "kb": 70,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel aan de boot"
+  },
   "driehoeken": 4356,
   "texturen": 1,
   "maxpx": 1024,
@@ -809,6 +1896,10 @@
   "kb": 268,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "zie livescope-set.glb"
+  },
   "driehoeken": 22826,
   "texturen": 1,
   "maxpx": 1024,
@@ -823,6 +1914,10 @@
   "kb": 197,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "telefoonversie van livescope-plus-set.glb"
+  },
   "driehoeken": 14976,
   "texturen": 1,
   "maxpx": 512,
@@ -837,6 +1932,10 @@
   "kb": 255,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "hele set (92 cm breed), nog niet in het spel: los op de grond, of alleen aan de boot (geen)?"
+  },
   "driehoeken": 20750,
   "texturen": 1,
   "maxpx": 1024,
@@ -851,6 +1950,10 @@
   "kb": 188,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "telefoonversie van livescope-set.glb"
+  },
   "driehoeken": 14056,
   "texturen": 1,
   "maxpx": 512,
@@ -865,6 +1968,10 @@
   "kb": 18,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "scherm aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 970,
   "texturen": 0,
   "maxpx": 0,
@@ -879,6 +1986,10 @@
   "kb": 9,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "transducer aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 304,
   "texturen": 0,
   "maxpx": 0,
@@ -893,6 +2004,10 @@
   "kb": 69,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "transducer aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 2166,
   "texturen": 1,
   "maxpx": 1024,
@@ -907,10 +2022,50 @@
   "kb": 74,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "transducer aan de bellyboat (src/bellyboat.js)"
+  },
   "driehoeken": 2808,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/elektronica_lvs34.glb.jpg"
+ },
+ {
+  "bestand": "elektronica/ventilator.glb",
+  "map": "elektronica",
+  "naam": "Oscillerende tafelventilator naar de Clatronic VL 3602 (wit, rooster 30 cm), 34 x 24 x 48 cm; knopen 'kop' (zwaait) en 'bladen' (draaien), animaties 'zwaaien' en 'bladen'",
+  "bron": "Zelf gebouwd in Blender naar de productfoto's van de Clatronic VL 3602 (amazon.nl B00OUV5406, testsieger.de) en de maat van de winkels (34 x 24,5 x 48 cm) (tools/ventilator/ventilator.py); wit plastic ambientCG Plastic010 (CC0)",
+  "licentie": "Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)",
+  "kb": 352,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein apparaat (48 cm) in de raamopening van het torentje, buiten het looppad (issue #39); nog niet in het spel"
+  },
+  "driehoeken": 21036,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/elektronica_ventilator.glb.jpg"
+ },
+ {
+  "bestand": "elektronica/ventilator.tel.glb",
+  "map": "elektronica",
+  "naam": "Tafelventilator Clatronic VL 3602, lichte uitvoering voor de telefoon (minder roosterdraden, texturen 256)",
+  "bron": "Zelfde bouwscript als elektronica/ventilator.glb (tools/ventilator/ventilator.py ... tel)",
+  "licentie": "Eigen werk; textuur CC0",
+  "kb": 158,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van ventilator.glb"
+  },
+  "driehoeken": 9100,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/elektronica_ventilator.tel.glb.jpg"
  },
  {
   "bestand": "gedrag.json",
@@ -918,7 +2073,7 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk",
-  "kb": 9,
+  "kb": 13,
   "nieuw": true,
   "oud": false
  },
@@ -945,6 +2100,17 @@
   "geluid": "assets/geluid/beetmelder.mp3"
  },
  {
+  "bestand": "geluid/bel.mp3",
+  "map": "geluid",
+  "naam": "Ding van het restaurantbelletje (één tik)",
+  "bron": "“Service Bell Ding” van Qvantor — Freesound #879808 (ingekort tot 1,9 s, mono, 64 kbps)",
+  "licentie": "CC0",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/bel.mp3"
+ },
+ {
   "bestand": "geluid/boef.mp3",
   "map": "geluid",
   "naam": "Doffe klap tegen een kip",
@@ -965,6 +2131,21 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/boot-bots.mp3"
+ },
+ {
+  "bestand": "geluid/buitenboord.mp3",
+  "map": "geluid",
+  "naam": "Buitenboordmotor op constant toerental (de karperboot die langsvaart, loopt rond)",
+  "bron": "“River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps",
+  "licentie": "CC0",
+  "kb": 141,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  },
+  "geluid": "assets/geluid/buitenboord.mp3"
  },
  {
   "bestand": "geluid/dave-plas.mp3",
@@ -1312,7 +2493,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 54,
+  "kb": 73,
   "nieuw": true,
   "oud": false
  },
@@ -1346,6 +2527,10 @@
   "kb": 13,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "bel aan een hengel"
+  },
   "driehoeken": 1464,
   "texturen": 0,
   "maxpx": 0,
@@ -1360,6 +2545,10 @@
   "kb": 215,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of op de steun"
+  },
   "driehoeken": 4793,
   "texturen": 2,
   "maxpx": 512,
@@ -1374,6 +2563,10 @@
   "kb": 17,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "beetmelder op de steun, aan de lijn"
+  },
   "driehoeken": 1036,
   "texturen": 0,
   "maxpx": 0,
@@ -1388,6 +2581,10 @@
   "kb": 169,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel, in de hand"
+  },
   "driehoeken": 10962,
   "texturen": 2,
   "maxpx": 256,
@@ -1402,6 +2599,10 @@
   "kb": 80,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "molen aan de hengel, in de hand"
+  },
   "driehoeken": 5202,
   "texturen": 1,
   "maxpx": 1024,
@@ -1416,6 +2617,10 @@
   "kb": 48,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van penn-spinfisher.glb"
+  },
   "driehoeken": 2348,
   "texturen": 1,
   "maxpx": 512,
@@ -1430,6 +2635,10 @@
   "kb": 9,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "hengelsteun van 1,15 m, nog niet in het spel: zie sand-spike"
+  },
   "driehoeken": 328,
   "texturen": 0,
   "maxpx": 0,
@@ -1444,6 +2653,10 @@
   "kb": 10,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "dunne pin van 1,2 m in het gras (src/grashengels.js, wordt nu geplaatst): geen, of blok met alleen de pin?"
+  },
   "driehoeken": 462,
   "texturen": 0,
   "maxpx": 0,
@@ -1458,6 +2671,20 @@
   "kb": 256,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "stretcher (2,2 m), staat stil; nog niet los in het spel",
+   "kader": [
+    1.202,
+    0.6,
+    2.188
+   ],
+   "midden": [
+    0.002,
+    0.31,
+    0
+   ]
+  },
   "driehoeken": 30232,
   "texturen": 3,
   "maxpx": 512,
@@ -1472,6 +2699,10 @@
   "kb": 295,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleiner dan 25 cm; zit al in de tent (trakker-tempest.glb, knoop speaker)"
+  },
   "driehoeken": 16228,
   "texturen": 4,
   "maxpx": 1024,
@@ -1486,6 +2717,10 @@
   "kb": 132,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "emmer (42 cm), nog niet in het spel: los zoals meubels/emmer.glb, of blok?"
+  },
   "driehoeken": 18632,
   "texturen": 2,
   "maxpx": 1024,
@@ -1500,6 +2735,20 @@
   "kb": 833,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de karpertent: blok(tentO) in src/spullen.js",
+   "kader": [
+    2.558,
+    1.571,
+    2.585
+   ],
+   "midden": [
+    0,
+    0.744,
+    -0.866
+   ]
+  },
   "driehoeken": 74508,
   "texturen": 12,
   "maxpx": 1024,
@@ -1545,6 +2794,10 @@
   "kb": 1732,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen bewegingen (animaties), geen voorwerp"
+  },
   "driehoeken": 1,
   "texturen": 0,
   "maxpx": 0,
@@ -1559,6 +2812,10 @@
   "kb": 570,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  },
   "driehoeken": 17920,
   "texturen": 7,
   "maxpx": 1024,
@@ -1573,6 +2830,10 @@
   "kb": 705,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  },
   "driehoeken": 19146,
   "texturen": 7,
   "maxpx": 1024,
@@ -1587,6 +2848,10 @@
   "kb": 691,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  },
   "driehoeken": 19581,
   "texturen": 7,
   "maxpx": 1024,
@@ -1598,10 +2863,14 @@
   "naam": "Nicole",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 404,
+  "kb": 596,
   "nieuw": true,
   "oud": false,
-  "driehoeken": 20277,
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  },
+  "driehoeken": 20317,
   "texturen": 8,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_nicole.glb.jpg"
@@ -1615,24 +2884,14 @@
   "kb": 818,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: botst al als cirkel van 0,55 m (W.botst, W.iemandBij); past in geen van de vier soorten"
+  },
   "driehoeken": 30543,
   "texturen": 19,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
- },
- {
-  "bestand": "mensen/schoolslag.glb",
-  "map": "mensen",
-  "naam": "Schoolslag (één slag, echte opname)",
-  "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
-  "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)",
-  "kb": 117,
-  "nieuw": true,
-  "oud": false,
-  "driehoeken": 0,
-  "texturen": 0,
-  "maxpx": 0,
-  "voorbeeld": "assets/_voorbeeld/mensen_schoolslag.glb.jpg"
  },
  {
   "bestand": "mensen/wim.glb",
@@ -1643,6 +2902,10 @@
   "kb": 699,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul"
+  },
   "driehoeken": 19581,
   "texturen": 7,
   "maxpx": 1024,
@@ -1657,6 +2920,23 @@
   "kb": 154,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 12,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.384,
+    0.475,
+    0.454
+   ],
+   "midden": [
+    0.001,
+    0.475,
+    0
+   ]
+  },
   "driehoeken": 1072,
   "texturen": 2,
   "maxpx": 512,
@@ -1671,6 +2951,20 @@
   "kb": 151,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "band met parasolvoet op de steiger: W.blokken (src/main.js)",
+   "kader": [
+    0.82,
+    0.82,
+    0.226
+   ],
+   "midden": [
+    0,
+    0.41,
+    0
+   ]
+  },
   "driehoeken": 2880,
   "texturen": 2,
   "maxpx": 512,
@@ -1685,6 +2979,10 @@
   "kb": 163,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "twee stoelen in de tuin (src/main.js, spullen in de tuin) zonder botsing; blok of los?"
+  },
   "driehoeken": 4836,
   "texturen": 2,
   "maxpx": 512,
@@ -1699,6 +2997,10 @@
   "kb": 102,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "hoopje op de grond"
+  },
   "driehoeken": 994,
   "texturen": 2,
   "maxpx": 512,
@@ -1713,6 +3015,23 @@
   "kb": 87,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.184,
+    0.15,
+    0.175
+   ],
+   "midden": [
+    0,
+    0.15,
+    0
+   ]
+  },
   "driehoeken": 2736,
   "texturen": 2,
   "maxpx": 512,
@@ -1727,6 +3046,10 @@
   "kb": 68,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "staat klein op een standaard bij de steigertalk"
+  },
   "driehoeken": 492,
   "texturen": 2,
   "maxpx": 512,
@@ -1741,6 +3064,23 @@
   "kb": 42,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 4,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.248,
+    0.41,
+    0.288
+   ],
+   "midden": [
+    -0.001,
+    0.41,
+    -0.001
+   ]
+  },
   "driehoeken": 1386,
   "texturen": 0,
   "maxpx": 0,
@@ -1755,6 +3095,23 @@
   "kb": 197,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.263,
+    0.22,
+    0.273
+   ],
+   "midden": [
+    0,
+    0.22,
+    0
+   ]
+  },
   "driehoeken": 6324,
   "texturen": 2,
   "maxpx": 512,
@@ -1769,6 +3126,23 @@
   "kb": 60,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 5,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.387,
+    0.349,
+    0.397
+   ],
+   "midden": [
+    0,
+    0.349,
+    -0.003
+   ]
+  },
   "driehoeken": 3210,
   "texturen": 0,
   "maxpx": 0,
@@ -1783,6 +3157,23 @@
   "kb": 180,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 3,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.321,
+    0.44,
+    0.315
+   ],
+   "midden": [
+    -0.001,
+    0.44,
+    0.001
+   ]
+  },
   "driehoeken": 3356,
   "texturen": 2,
   "maxpx": 512,
@@ -1797,6 +3188,20 @@
   "kb": 53,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken (src/main.js)",
+   "kader": [
+    0.743,
+    0.978,
+    1.96
+   ],
+   "midden": [
+    0,
+    0.489,
+    0
+   ]
+  },
   "driehoeken": 3874,
   "texturen": 0,
   "maxpx": 0,
@@ -1811,6 +3216,20 @@
   "kb": 95,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken; hoog en dun, dus alleen de paal (src/main.js)",
+   "kader": [
+    0.456,
+    2.4,
+    0.456
+   ],
+   "midden": [
+    0,
+    1.2,
+    0
+   ]
+  },
   "driehoeken": 1650,
   "texturen": 2,
   "maxpx": 512,
@@ -1825,6 +3244,20 @@
   "kb": 160,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de lange tafel: W.tafelBlokken (zes stukken) en W.inTafel (src/main.js)",
+   "kader": [
+    3.397,
+    0.751,
+    1.77
+   ],
+   "midden": [
+    -0.001,
+    0.376,
+    0
+   ]
+  },
   "driehoeken": 1998,
   "texturen": 2,
   "maxpx": 512,
@@ -1839,6 +3272,20 @@
   "kb": 1215,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken (src/main.js)",
+   "kader": [
+    0.494,
+    1.138,
+    0.531
+   ],
+   "midden": [
+    -0.001,
+    0.581,
+    0
+   ]
+  },
   "driehoeken": 88112,
   "texturen": 4,
   "maxpx": 512,
@@ -1853,6 +3300,20 @@
   "kb": 659,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "meubel van het domein: W.blokken (src/main.js)",
+   "kader": [
+    0.667,
+    0.799,
+    0.623
+   ],
+   "midden": [
+    0,
+    0.4,
+    -0.001
+   ]
+  },
   "driehoeken": 42278,
   "texturen": 4,
   "maxpx": 512,
@@ -1867,6 +3328,23 @@
   "kb": 44,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 4,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.304,
+    0.38,
+    0.331
+   ],
+   "midden": [
+    0,
+    0.38,
+    0
+   ]
+  },
   "driehoeken": 6912,
   "texturen": 0,
   "maxpx": 0,
@@ -1881,6 +3359,23 @@
   "kb": 145,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 6,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.289,
+    0.4,
+    0.266
+   ],
+   "midden": [
+    0,
+    0.4,
+    0
+   ]
+  },
   "driehoeken": 6116,
   "texturen": 2,
   "maxpx": 512,
@@ -1895,6 +3390,23 @@
   "kb": 13,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.31,
+    0.25,
+    0.31
+   ],
+   "midden": [
+    0,
+    0.25,
+    0
+   ]
+  },
   "driehoeken": 960,
   "texturen": 0,
   "maxpx": 0,
@@ -1909,6 +3421,10 @@
   "kb": 23,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "veer: dwarrelt en ligt plat"
+  },
   "driehoeken": 70,
   "texturen": 1,
   "maxpx": 128,
@@ -1923,6 +3439,10 @@
   "kb": 44,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "veer: dwarrelt en ligt plat"
+  },
   "driehoeken": 76,
   "texturen": 1,
   "maxpx": 256,
@@ -2065,6 +3585,10 @@
   "kb": 191,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "opgevouwen pak zeil, plat op de grond"
+  },
   "driehoeken": 10512,
   "texturen": 3,
   "maxpx": 512,
@@ -2079,6 +3603,10 @@
   "kb": 409,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zeil op het gras, je loopt eroverheen (src/spullen.js, deel 5)"
+  },
   "driehoeken": 13320,
   "texturen": 2,
   "maxpx": 512,
@@ -2093,6 +3621,10 @@
   "kb": 277,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat zeil: je loopt eroverheen"
+  },
   "driehoeken": 25232,
   "texturen": 2,
   "maxpx": 512,
@@ -2107,6 +3639,10 @@
   "kb": 70,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "lader van 5 cm hoog"
+  },
   "driehoeken": 5104,
   "texturen": 1,
   "maxpx": 512,
@@ -2121,6 +3657,10 @@
   "kb": 116,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "portofoons in de lader, 21 cm"
+  },
   "driehoeken": 23800,
   "texturen": 1,
   "maxpx": 512,
@@ -2135,6 +3675,10 @@
   "kb": 88,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van alecto-fr300oe-set.glb"
+  },
   "driehoeken": 11968,
   "texturen": 1,
   "maxpx": 512,
@@ -2149,10 +3693,32 @@
   "kb": 65,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "portofoon: in de hand"
+  },
   "driehoeken": 3488,
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/spullen_alecto-fr300oe.glb.jpg"
+ },
+ {
+  "bestand": "spullen/bel.glb",
+  "map": "spullen",
+  "naam": "Restaurantbelletje (verchroomde tafelbel met drukknopje op een houten voet), 8,5 cm breed, 5,4 cm hoog; knopen 'bel' en 'knop'",
+  "bron": "“Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116); op ware grootte, texturen 256 (tools/restaurant/bel.py)",
+  "licentie": "CC BY 4.0",
+  "kb": 92,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein (8,5 cm), staat vast op de picknicktafel (src/spullen.js)"
+  },
+  "driehoeken": 6144,
+  "texturen": 4,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/spullen_bel.glb.jpg"
  },
  {
   "bestand": "spullen/curver-handy-50l-open.glb",
@@ -2163,6 +3729,23 @@
   "kb": 123,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "open versie van curver-handy-50l.glb",
+   "doos": [
+    0.331,
+    0.196,
+    0.255
+   ],
+   "midden": [
+    0,
+    0.195,
+    -0.056
+   ]
+  },
   "driehoeken": 30916,
   "texturen": 0,
   "maxpx": 0,
@@ -2177,6 +3760,23 @@
   "kb": 123,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "de Curver-box van het domein: src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.307,
+    0.145,
+    0.202
+   ],
+   "midden": [
+    0,
+    0.145,
+    0
+   ]
+  },
   "driehoeken": 30916,
   "texturen": 0,
   "maxpx": 0,
@@ -2191,6 +3791,20 @@
   "kb": 274,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "dezelfde koel-vriescombinatie als koelvries.glb",
+   "kader": [
+    2,
+    2.283,
+    2
+   ],
+   "midden": [
+    0,
+    0.618,
+    0
+   ]
+  },
   "driehoeken": 10345,
   "texturen": 4,
   "maxpx": 512,
@@ -2205,6 +3819,20 @@
   "kb": 212,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "tegen de muur van het lage gebouw: blok(k) in src/spullen.js",
+   "kader": [
+    0.6,
+    1.76,
+    0.648
+   ],
+   "midden": [
+    0,
+    0.88,
+    0.001
+   ]
+  },
   "driehoeken": 9712,
   "texturen": 3,
   "maxpx": 512,
@@ -2219,10 +3847,68 @@
   "kb": 93,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "drijft ver op het water; je vaart er juist naartoe om het aas uit te leggen (src/groeneboot.js)"
+  },
   "driehoeken": 16152,
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/spullen_madcat-boei.glb.jpg"
+ },
+ {
+  "bestand": "spullen/menukaart.glb",
+  "map": "spullen",
+  "naam": "Menukaart “Chez Jan et Nicole” (A5, rechtop in een eiken houdertje), 14,8 x 21 cm; knopen 'menukaart' en 'houder'",
+  "bron": "Zelf gebouwd in Blender (tools/restaurant/menukaart.py, tekst: tools/restaurant/menukaart-tekst.py); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0); naam van chezjanetnicole.nl, geen gerechten",
+  "licentie": "Eigen werk; texturen CC0",
+  "kb": 408,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat kaartje op de picknicktafel, staat vast (src/spullen.js)"
+  },
+  "driehoeken": 336,
+  "texturen": 4,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/spullen_menukaart.glb.jpg"
+ },
+ {
+  "bestand": "spullen/menukaart.tel.glb",
+  "map": "spullen",
+  "naam": "Menukaart “Chez Jan et Nicole”, lichte uitvoering voor de telefoon (texturen half zo groot)",
+  "bron": "Zelfde bouwscript als spullen/menukaart.glb (tools/restaurant/menukaart.py), KTX2 op halve maat",
+  "licentie": "Eigen werk; texturen CC0",
+  "kb": 118,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "telefoonversie van menukaart.glb"
+  },
+  "driehoeken": 336,
+  "texturen": 4,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_menukaart.tel.glb.jpg"
+ },
+ {
+  "bestand": "spullen/schepnet.glb",
+  "map": "spullen",
+  "naam": "Heel oud schepnetje (vangnet) van Nicole: verbleekt net met gaten, roestige beugel, verweerd houten handvat; 115 cm lang, beugel 36 cm; knopen 'greep' en 'beugel-midden'",
+  "bron": "Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0)",
+  "licentie": "CC BY 4.0",
+  "kb": 165,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand van Nicole (knoop 'greep'); nog niet in het spel"
+  },
+  "driehoeken": 554,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_schepnet.glb.jpg"
  },
  {
   "bestand": "spullen/vistas-carryall.glb",
@@ -2233,6 +3919,10 @@
   "kb": 243,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "tas (47 cm hoog), nog niet in het spel: blok, los of geen?"
+  },
   "driehoeken": 25970,
   "texturen": 7,
   "maxpx": 256,
@@ -2247,6 +3937,10 @@
   "kb": 142,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "hengelfoudraal, 1,95 m lang en 20 cm hoog, nog niet in het spel"
+  },
   "driehoeken": 15614,
   "texturen": 6,
   "maxpx": 256,
@@ -2261,6 +3955,10 @@
   "kb": 181,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "tas (32 cm hoog), nog niet in het spel: blok, los of geen?"
+  },
   "driehoeken": 18166,
   "texturen": 7,
   "maxpx": 256,
@@ -2275,6 +3973,10 @@
   "kb": 234,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "rugzak (48 cm hoog), nog niet in het spel; op de rug: geen, op de grond: blok of los?"
+  },
   "driehoeken": 23646,
   "texturen": 8,
   "maxpx": 256,
@@ -2289,6 +3991,10 @@
   "kb": 99,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "platte tas van 8 cm"
+  },
   "driehoeken": 6658,
   "texturen": 9,
   "maxpx": 256,
@@ -2303,6 +4009,10 @@
   "kb": 116,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand, of plat op het dek (src/voeren.js)"
+  },
   "driehoeken": 17088,
   "texturen": 1,
   "maxpx": 512,
@@ -2317,6 +4027,10 @@
   "kb": 314,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vis: in het water of in de hand"
+  },
   "driehoeken": 16128,
   "texturen": 2,
   "maxpx": 512,
@@ -2331,6 +4045,10 @@
   "kb": 220,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  },
   "driehoeken": 4622,
   "texturen": 2,
   "maxpx": 512,
@@ -2345,6 +4063,10 @@
   "kb": 228,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  },
   "driehoeken": 7406,
   "texturen": 2,
   "maxpx": 512,
@@ -2359,6 +4081,10 @@
   "kb": 593,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  },
   "driehoeken": 9998,
   "texturen": 2,
   "maxpx": 512,
@@ -2373,6 +4099,10 @@
   "kb": 480,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  },
   "driehoeken": 9661,
   "texturen": 2,
   "maxpx": 512,
@@ -2387,6 +4117,10 @@
   "kb": 420,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  },
   "driehoeken": 656,
   "texturen": 1,
   "maxpx": 512,
@@ -2401,6 +4135,10 @@
   "kb": 268,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "zwemt onder water, of hangt aan de lijn of in de hand"
+  },
   "driehoeken": 11871,
   "texturen": 1,
   "maxpx": 1024,
@@ -2415,6 +4153,10 @@
   "kb": 19,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kabel: ligt plat, je stapt eroverheen"
+  },
   "driehoeken": 2304,
   "texturen": 0,
   "maxpx": 0,
@@ -2429,6 +4171,10 @@
   "kb": 299,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "rijdt onder water over de bodem van het zwembad"
+  },
   "driehoeken": 26728,
   "texturen": 4,
   "maxpx": 512,
@@ -2443,6 +4189,20 @@
   "kb": 122,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "naast de koelkast: blok(voeding) in src/spullen.js",
+   "kader": [
+    0.679,
+    1.072,
+    0.931
+   ],
+   "midden": [
+    0.114,
+    0.524,
+    0.099
+   ]
+  },
   "driehoeken": 11752,
   "texturen": 2,
   "maxpx": 512,

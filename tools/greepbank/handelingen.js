@@ -7,6 +7,16 @@ import { polsHoeken, armStand, GRENS } from "./toets.js";
 import { lijfVorm, oppervlak } from "./lijf.js";
 import { botsVorm, afstand } from "./auto.js";
 import { HOUDING, mengHouding, legInHand, elleboogHengel, drilHouding } from "../../src/hengel.js";
+import { zetVis } from "../../src/grepen.js";
+
+// ---- een vis vasthouden (2-12): dezelfde zetVis als het spel (src/grepen.js); de houdingen uit assets/grepen.json "vissen" ----
+let VISHOUD = null; fetch("../assets/grepen.json", { cache: "no-store" }).then((r) => r.json()).then((d) => { VISHOUD = d.vissen?.houdingen ?? null; }).catch(() => {});
+/** handeling = "voor je borst" | "lippen" (horizontaal, twee handen) | "aan de bek" (hangend aan de duim in de bek). */
+export const visVast = (handeling) => ({ duur: 2.5, clip: "staan", modus: "wereld", trek: false, volg: false,
+  stap(c) { const hz = VISHOUD?.[handeling] ?? { soort: handeling === "aan de bek" ? "hangend" : "horizontaal" }, r = rechts(c), f = voor(c);
+    zetVis(c.m, c.item, null, handeling, hz, { grepen: c.grepen ?? [] });
+    return hz.soort === "hangend" ? { R: V(0, -1, 0).addScaledVector(r, 0.6).addScaledVector(f, -0.2), L: V(0, -1, 0).addScaledVector(r, -0.6).addScaledVector(f, -0.2) }
+      : { R: V(0, -1, 0).addScaledVector(r, 0.35).addScaledVector(f, -0.3), L: V(0, -1, 0).addScaledVector(r, -0.35).addScaledVector(f, -0.3) }; } });
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const glad = (t) => t * t * (3 - 2 * t);

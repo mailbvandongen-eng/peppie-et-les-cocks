@@ -13,7 +13,7 @@ const CLIP = {
   zitten: "Sitting_Idle_Loop", zittenPraten: "Sitting_Talking_Loop", fietsen: "Driving_Loop", achterop: "Sitting_Idle_Loop",
   schrik: "Hit_Chest", vliegen: "Jump_Loop", klap: "Hit_Knockback", liggen: "Death01", opstaan: "LayToIdle", boos: "Idle_No_Loop",
   hurken: "Crouch_Idle_Loop", richten: "Pistol_Aim_Neutral",
-  stomp: "Punch_Cross", jab: "Punch_Jab", klapHoofd: "Hit_Head", vechtklaar: "Punch_Enter", zwaai: "Sword_Attack", knuppel: "Sword_Idle", gooien: "OverhandThrow", toverklaar: "Spell_Simple_Idle_Loop", toveren: "Spell_Simple_Shoot",
+  stomp: "Punch_Cross", jab: "Punch_Jab", klapHoofd: "Hit_Head", vechtklaar: "Punch_Enter", zwaai: "Sword_Attack", zwaaiL: "Sword_Attack_L" /* gespiegeld, voor een linkshandige (lokaal 2-12) */, knuppel: "Sword_Idle", gooien: "OverhandThrow", toverklaar: "Spell_Simple_Idle_Loop", toveren: "Spell_Simple_Shoot",
   // (lokaal, 1-12) nieuw in bewegingen.glb (tools/mensen/bewegingen.mjs); nog nergens gebruikt. Op de plek: het spel draait en verplaatst
   // het personage zelf (omdraaien 90/180°, klimmen +2,0 m omhoog en 1,7 m naar voren, trapje 1,1 m per lus, zwemmen 2,9 m per lus, vallen 1,8 m omlaag).
   inwerpen: "Fish_Cast", hengelWachten: "Fish_Cast_Idle_Loop", hengelBoven: "Fish_OH_Idle_Loop", drillen: "Fish_Reel", visKwijt: "Fish_Reel_Failed",
@@ -30,6 +30,14 @@ const EENMALIG = new Set(["Hit_Chest", "Death01", "LayToIdle", "Hit_Knockback", 
 let modellen = {}, clips = {}, zithoogte = {};
 /** Een beweging van buitenaf toevoegen (karate). */
 export function registreerClip(naam, clip, eenmalig) { clips[naam] = clip; if (eenmalig) EENMALIG.add(naam); }
+/** Een beweging in spiegelbeeld (links ↔ rechts), voor een linkshandige (lokaal 2-12: Wim zwaait de stoelpoot links). Het skelet is symmetrisch
+ *  (Rigify): het linkerbot is het spiegelbeeld van het rechter in het vlak x = 0, en een middenbot is zijn eigen spiegelbeeld. Dan is de
+ *  gespiegelde draai t.o.v. de ouder: de sporen van L en R gewisseld, en elke draai (x, y, z, w) → (x, −y, −z, w); een plek (x, y, z) → (−x, y, z). */
+export function spiegelClip(c, naam) {
+  const sporen = c.tracks.map((t) => { const m = t.name.match(/^(.*?)(L|R)(\.\w+)$/), n = m && c.tracks.some((u) => u.name === m[1] + (m[2] === "L" ? "R" : "L") + m[3]) ? m[1] + (m[2] === "L" ? "R" : "L") + m[3] : t.name;
+    const v = Float32Array.from(t.values), q = t.name.endsWith(".quaternion"); for (let i = 0; i < v.length; i += q ? 4 : 3) { if (q) { v[i + 1] = -v[i + 1]; v[i + 2] = -v[i + 2]; } else v[i] = -v[i]; }
+    return new t.constructor(n, Float32Array.from(t.times), v); });
+  return new THREE.AnimationClip(naam, c.duration, sporen); }
 const KLEIN = matchMedia("(pointer: coarse)").matches;
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3(),
   v6 = new THREE.Vector3(), v7 = new THREE.Vector3(), v8 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
@@ -44,12 +52,18 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 /** Laadt één model (ook van buiten assets/mensen: de dieren van het kooigevecht) en maakt het klaar voor gebruik. */
 export async function laadModel(n, pad = null) {
-  const g = await loader.loadAsync(pad ?? `assets/mensen/${n}.glb?v=${window.VERSIE ?? ""}`);
+  const g = await loader.loadAsync(pad ?? `assets/mensen/${n}.glb?v=${window.VERSIE ?? ""}`), spiegel = new Map();
   g.scene.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material;
     // de exporter zet het materiaal op mengen; wij knippen uit en schrijven diepte, anders vechten de vlakjes
     Object.assign(m, { transparent: false, depthWrite: true, alphaTest: 0.5, side: THREE.FrontSide, metalness: 0, roughness: 0.85 });
+    // (lokaal 2-12) Gespiegelde uv: de rechterschoen is een spiegelkopie van de linker, met hetzelfde materiaal en dezelfde normal map, maar de uv
+    // ligt andersom. Zonder tangenten rekende three de normal map op die schoen de verkeerde kant op: één schoen grijs-blauw, de andere wit,
+    // afhankelijk van waar de zon stond. Hieronder: deelt een mesh zijn materiaal met een mesh waarvan de uv andersom ligt, dan x omdraaien.
+    if (m.normalMap && !o.geometry.attributes.tangent && o.geometry.index && o.geometry.attributes.uv) { const I = o.geometry.index, U = o.geometry.attributes.uv; let s = 0;
+      for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); s += Math.sign((U.getX(b) - U.getX(a)) * (U.getY(c) - U.getY(a)) - (U.getX(c) - U.getX(a)) * (U.getY(b) - U.getY(a))); }
+      (spiegel.get(m) ?? spiegel.set(m, []).get(m)).push([o, Math.sign(s)]); }
     // op de telefoon de textuur verkleinen (1024 -> 512): scheelt 4x geheugen, op afstand zie je het verschil niet
     // (lokaal 1-12) een KTX2-textuur kan niet op een canvas: daar valt het bovenste mipmap-niveau af (1024 -> 512), dat is hetzelfde
     const t = m.map; if (KLEIN && t?.isCompressedTexture && !t.userData.klein && t.mipmaps.length > 1 && t.image.width > 512) { t.mipmaps.shift(); t.image = { width: t.mipmaps[0].width, height: t.mipmaps[0].height }; t.userData.klein = true; t.needsUpdate = true; }
@@ -60,6 +74,7 @@ export async function laadModel(n, pad = null) {
     }
     o.frustumCulled = false;
   });
+  for (const [m, l] of spiegel) if (l.some(([, k]) => k > 0) && l.some(([, k]) => k < 0)) { const m2 = m.clone(); m2.normalScale.x *= -1; for (const [o, k] of l) if (k < 0) o.material = m2; }   // zie hierboven
   modellen[n] = g.scene;
 }
 export async function laadMensen(voortgang) {
@@ -71,6 +86,7 @@ export async function laadMensen(voortgang) {
       c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion") || /DEF-hips\.position$/.test(t.name));
       clips[c.name] = c;
     }
+    if (clips.Sword_Attack) registreerClip("Sword_Attack_L", spiegelClip(clips.Sword_Attack, "Sword_Attack_L"), true);   // de zwaai voor een linkshandige (zwaaiL, lokaal 2-12)
   });
   await Promise.all([bew, ...namen.map(async (n) => { await laadModel(n); voortgang?.(++klaar / namen.length); })]);
   // hoe hoog zit de heup bij het fietsen (om de berijder op het zadel te zetten)
@@ -146,6 +162,13 @@ export function maakMens(rol = "voetganger") {
           for (let i = 0; i < SI.count; i++) { let bj = 0, bw = -1; for (let j = 0; j < 4; j++) { const g = SW.getComponent(i, j); if (g > bw) { bw = g; bj = SI.getComponent(i, j); } } if (/hips|thigh/.test(namen[bj] ?? "")) l.push(i); } return l; })();
         for (const i of u.zitPunten) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (!best || v.y < best.y) best = v.clone(); } });
       return best; },
+    /** De onderkant van de billen (wereld): het laagste punt van billen en dijen binnen 13 cm (vlak gemeten) van het heupbot, zoals de greepbank
+     *  (tools/greepbank/handelingen.js eropZitten). zitvlak() hierboven neemt álle dijpunten, en in de zithouding is dat de onderkant van de knie,
+     *  35-40 cm vóór de billen: wie daarmee op een stoel gezet wordt, zit op de voorrand of ervoor (lokaal 2-12, Wim op de klapstoel). */
+    billen() { object.updateMatrixWorld(true); const h = bot["DEF-hips"]?.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(); let best = null; if (!h) return m.zitvlak();
+      object.traverse((mesh) => { if (!mesh.isSkinnedMesh || !mesh.visible) return; if (!mesh.userData.zitPunten) m.zitvlak();
+        for (const i of mesh.userData.zitPunten ?? []) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (Math.hypot(v.x - h.x, v.z - h.z) < 0.13 && (!best || v.y < best.y)) best = v.clone(); } });
+      return best ?? m.zitvlak(); },
     /** De lippen (wereld): het voorste punt van de huid van het hoofd op mondhoogte (2,2 cm boven het hoofdbot, dat op kaakhoogte zit), recht voor het midden.
      *  Eén keer gemeten in de assen van het hoofdbot, daarna rekent het mee met het hoofd. (lokaal 1-12; eerst was de mond een vaste 9,5 cm voor het hoofdbot,
      *  en kwam de fles 2-3 cm in het hoofd.) Na mixer.update aanroepen. */

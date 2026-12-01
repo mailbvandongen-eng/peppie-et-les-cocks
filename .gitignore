@@ -5,6 +5,8 @@ server/node_modules/
 # ruwe foto's, downloads, tussenbestanden en proefbeelden: blijven lokaal
 tools/vakantieboot/foto/
 tools/vakantieboot/dl/
+tools/karperboot/dl/
+tools/karperboot/render/
 tools/vakantieboot/render/
 tools/vakantieboot/vakantieboot-ruw.glb
 voorbeeld/

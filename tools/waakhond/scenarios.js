@@ -33,8 +33,9 @@
   sc.wim = { zaad: 303, speler: "paul", async doe({ S, W, T, wacht, tot, loopNaar, moment, notitie }) {
     const wim = S.C.wim; if (!wim.zit) notitie("Wim zit aan het begin niet");
     const tafel = new T.Box3().setFromObject(W.tafel).getCenter(new T.Vector3()), p = wim.g.position.clone(), weg = plat(p).sub(plat(tafel)).normalize();
-    await loopNaar(plat(p).addScaledVector(weg, 0.9), { wat: "naast Wim", max: 40 });
-    for (let i = 0; i < 3; i++) { S.invoer.slaTik = true; await wacht(0.6); }
+    await loopNaar(plat(p).addScaledVector(weg, 0.9), { wat: "naast Wim", r: 1.3, max: 40 });   /* (2-12) r 1,3: aan het eind van de bank kwam hij er niet dichter bij en sloeg hij in de lucht */
+    S.loop.yaw = Math.atan2(wim.g.position.x - S.loop.pos.x, wim.g.position.z - S.loop.pos.z);   // naar Wim toe kijken
+    for (let i = 0; i < 4 && !wim.vecht; i++) { S.invoer.slaTik = true; await wacht(0.6); }
     if (!wim.vecht) notitie("Wim is na drie klappen niet aan het vechten"); moment();
     await wacht(1.5); moment();
     const vlucht = plat(S.loop.pos).addScaledVector(W.huis.u, -14);   // van de rivier af, het gras op
@@ -172,6 +173,153 @@
     if (!(await loopNaar(bijBakEnZak(S, W, T), { wat: "terug tussen de zak en de bak", r: 0.2, max: 60 }))) return;
     if (!(await knop("A", "Schep"))) return; await wacht(1); moment();
     await opnieuw();
+  } };
+
+  // 12. samen spelen (2-12, de tweede bug: Paul in zithouding op het water zonder bellyboat): een echte speler (hier Dave, nagebootst in W.samen.online,
+  //     zoals de steigertalk-server hem doorgeeft: alleen plek, richting en houding) vaart in zijn bellyboat en stapt uit op de steiger.
+  //     De mensen-regels slaan echte spelers over (w.extern), dus dit scenario kijkt zelf: boot onder hem, zijn aangemeerde boot weg, en na het uitstappen andersom.
+  sc.samenBoot = { zaad: 1201, speler: "paul", async doe({ S, W, V, wacht, moment, notitie }) {
+    const dave = S.C.dave, u = W.huis.u, bb = S.peppie.g.parent.children.filter((o) => o.getObjectByName?.("stang")), varend = bb[3], aan = bb[5];   // 0-3 varend paul,bob,wim,dave; 4-7 aangemeerd wim,dave,bob,paul
+    const water = W.steiger.eind.clone().addScaledVector(u, 7), yaw = Math.atan2(u.x, u.z);
+    W.samen.online.set("dave", { naam: "dave", p: [water.x, 0.14 - dave.m.zithoogte(), water.z], yaw, houding: "Sitting_Idle_Loop", talk: false });
+    await wacht(1.5); moment();
+    const d = Math.hypot(varend.position.x - dave.g.position.x, varend.position.z - dave.g.position.z);
+    if (!varend.visible || d > 0.4) notitie(`Dave zit in zijn bellyboat, maar zijn boot is ${varend.visible ? d.toFixed(2) + " m naast hem" : "onzichtbaar"}`);
+    if (aan.visible) notitie("Dave vaart, maar zijn aangemeerde boot ligt er ook nog");
+    const kant = W.steiger.eind.clone().addScaledVector(u, -1), vb = varend.position.clone();
+    W.samen.online.set("dave", { naam: "dave", p: [kant.x, W.vloer(kant.x, kant.z), kant.z], yaw, houding: "Idle_Loop", talk: false });
+    await wacht(1.5); moment();
+    if (varend.visible) notitie("Dave is uitgestapt, maar zijn varende boot is nog zichtbaar");
+    if (!aan.visible || Math.hypot(aan.position.x - vb.x, aan.position.z - vb.z) > 1) notitie("na het uitstappen ligt Daves boot niet waar hij uitstapte");
+    W.samen.online.delete("dave"); dave.extern = false;
+  } };
+
+  // 13. praten met een biertje in de hand (30-11, Pauls wens S5): wie praat, gebaart met de vrije arm; de hand met de drank blijft rustig
+  //     (voor de borst of op heuphoogte, rechtop). Staand (Dave, jij ernaast: hij praat) en zittend (steigertalk: de bots kletsen).
+  //     Naast de vaste regels (drank-kantel, in-hand, door-lijf) meet dit scenario zelf hoeveel de drank tegenover het lijf heen en weer gaat.
+  sc.praten = { zaad: 1301, speler: "paul", async doe({ S, W, T, wacht, loopNaar, moment, notitie }) {
+    const dave = S.C.dave, zak = W.spullen.zak.getWorldPosition(new T.Vector3()), weg = plat(dave.g.position).sub(plat(zak)).normalize();
+    const drankBij = (w) => { if (w.eigen?.visible) return w.eigen; const h = w.m.plek("DEF-handR"); let best = null, bd = 0.3;
+      for (const o of S.peppie.g.parent.children) { if (!o.visible || o === w.g || o.isLight) continue; const b = new T.Box3().setFromObject(o), m = b.getSize(new T.Vector3()); if (b.isEmpty() || Math.max(m.x, m.y, m.z) > 0.4) continue; const d = b.getCenter(new T.Vector3()).distanceTo(h); if (d < bd) { bd = d; best = o; } } return best; };
+    const meet = async (lijst, sec, wat) => { const sp = new Map(); for (let t = 0; t < sec; t += 0.1) { await wacht(0.1); if (Math.round(t * 10) % 10 === 0) moment();
+        for (const w of lijst) { const d = drankBij(w); if (!d) continue; w.g.updateMatrixWorld(true); const c = w.g.worldToLocal(new T.Box3().setFromObject(d).getCenter(new T.Vector3())); const s = sp.get(w) ?? { min: c.clone(), max: c.clone(), n: 0 }; s.min.min(c); s.max.max(c); s.n++; sp.set(w, s); } }
+      for (const [w, s] of sp) { const d = s.max.clone().sub(s.min), cm = Math.round(d.length() * 100); notitie(`${wat}: de drank van ${w.m.naam} gaat ${cm} cm heen en weer tegenover zijn lijf (${s.n} metingen)${cm > 8 ? " — te onrustig" : ""}`); } };
+    // a. staand: naast Dave (binnen 2,6 m gaat hij praten)
+    if (await loopNaar(plat(dave.g.position).addScaledVector(weg, 1.4), { wat: "naast Dave", r: 1.5, max: 40 })) { await wacht(1.5); await meet([dave], 5, "staand praten"); }
+    // b. zittend: de steigertalk, de drie bots kletsen met hun drank in de hand
+    S.start("talk"); await wacht(2); moment();
+    await meet(S.W.talk ? [S.C.dave, S.C.bob, S.C.wim] : [], 10, "steigertalk");
+  } };
+
+  // 13. stoelbreuk (2-12, Paul: Wim zakt door een kunststof stoeltje; src/stoelbreuk.js): de kans en de poot-kans op 1, Wim gaat zitten, zakt erdoor,
+  //     de poot blijft in zijn kont, hij trekt hem eruit (knop A), loopt mank, slaat Dave ermee en gooit hem weg. Met beelden van elk moment.
+  // een gevangen vis vasthouden (2-12, regel R29): elke soort uit grepen.json "vissen" in je handen (zwembad-spel, S16), stilstaand en lopend;
+  // dan de blackbass met de ultralight (klein: aan de bek, groot: horizontaal). De regels "in-hand" en "door-lijf" meten de vis (pagina.js).
+  sc.visVast = { zaad: 1401, speler: "wim", async doe({ S, W, wacht, loopNaar, moment, notitie }) {
+    const Z = W.spullen?.zwembad; if (!Z) { notitie("geen zwembad (W.spullen.zwembad)"); return; }
+    for (const [soort, L] of [["Meerval", 0.6], ["Meerval", 1.4], ["Meerval", 2.1], ["Karper", 0.75], ["Brasem", 0.4], ["Snoekbaars", 0.6], ["Barbeel", 0.55]]) {
+      await Z.neem({ soort, lengte: L }); await wacht(0.6); notitie(`${soort} ${L} m in de handen`); moment();
+      await loopNaar(plat(S.loop.pos).add(new S.THREE.Vector3(1.5, 0, 0)), { wat: `lopen met ${soort}`, max: 6 }); moment(); }
+    Z.terug(); await wacht(0.3);
+    for (const L of [0.3, 0.5]) { const eb = S.eigenBoot(); await S.start("belly", { boot: eb }); const k = W.kolken[0]; S.belly.pos.set(k[0], 0, k[1]); S.wimH.actief = 2; await wacht(0.3);
+      const U = W.ul, st = U?.__S; if (!st) { notitie("geen ultralight (W.ul)"); return; }
+      st.vis = { soort: "Blackbass", lengte: L, kracht: 0.3 }; st.fase = "landen"; st.t = 0; await wacht(2.2); notitie(`blackbass ${L} m aan de hand`); moment(); await wacht(1.2); moment(); await wacht(1.5); }
+  } };
+  // soort: de kunststof tuinstoel (stoelBreekt) of de groene kuipfauteuil bij het zwembad (stoelBreektKuip, Paul 2-12: "doe maar die witte en groene stoeltjes")
+  const breekStoel = (soort, fotoNaam) => ({ zaad: 1302, speler: "wim", async doe({ S, W, T, V, wacht, tot, loopNaar, knop, moment, notitie }) {
+    const R = W.gedrag?.mensen?.stoelbreuk; if (!R || !W.breuk) { notitie("geen stoelbreuk (gedrag.json mensen.stoelbreuk of W.breuk ontbreekt)"); return; }
+    R.kans = { ...R.kans, wim: 1 }; R.poot_kans = 1; R.wacht_s = [0.6, 0.6];
+    const wim = S.peppie, hulp = H.hulp(), r = S.renderer, cam = new T.PerspectiveCamera(45, r.domElement.width / r.domElement.height, 0.05, 300);
+    const foto = (naam, af = 2.4, hoog = 0.9, hoek = 0.6, op = null) => { const h = op ?? wim.m.heup.getWorldPosition(new T.Vector3()), y = wim.g.rotation.y + hoek; cam.position.set(h.x + Math.sin(y) * af, h.y + hoog, h.z + Math.cos(y) * af); cam.lookAt(h.x, h.y - 0.1, h.z); cam.updateMatrixWorld(); hulp.teken(cam, fotoNaam + "-" + naam); };
+    const p0 = S.loop.pos, stoelen = W.fys.dingen.filter((x) => x.soort === soort && W.zit.stoelBij(V(x.body.position.x, x.body.position.y, x.body.position.z)) === x);
+    if (!stoelen.length) { notitie(`geen ${soort} met water ervoor`); return; }
+    const st = stoelen.sort((a, b) => a.g.position.distanceTo(p0) - b.g.position.distanceTo(p0))[0];
+    await loopNaar(naast(S, st.g.position, 0.8), { wat: "de " + soort, max: 60 });
+    if (!(await knop("B", "Zitten"))) return; await wacht(0.3); moment(); foto("0-zit");
+    if (!(await tot(() => W.breuk.bezig, 5))) { notitie("de stoel bezwijkt niet (kans 1)"); return; }
+    await wacht(0.25); foto("1-zakt-erdoor", 2.6, 0.7, 1.2); await wacht(0.3); foto("2-op-de-grond", 2.6, 0.8, 1.3); moment();
+    if (!W.breuk.poten.length) notitie("geen poot in zijn kont (poot_kans 1)");
+    if (!(await tot(() => S.spel.modus === "vrij", 8))) { notitie("na 8 s nog niet opgestaan: modus " + S.spel.modus); return; }
+    await wacht(0.5); moment(); foto("3-poot-in-kont", 1.7, 0.4, Math.PI - 0.7);
+    // na het opstaan staat hij naast het wrak, niet erin (2-12, Paul: "op die foto staat hij DOOR de stoel heen"); de regel in-meubel meet het,
+    // en hier nog eens: zijn voeten buiten de omtrek van de stukken. Twee beelden: van opzij en van voren, met het wrak erbij.
+    { const kapot = st.g.getObjectByName("kapotte stoel"), bb = kapot ? new T.Box3().setFromObject(kapot) : null, h = wim.m.heup.getWorldPosition(new T.Vector3()), mid = bb ? bb.getCenter(new T.Vector3()).lerp(h, 0.5).setY(h.y - 0.3) : h;
+      foto("3b-naast-wrak-opzij", 2.6, 0.5, Math.PI / 2, mid); foto("3c-naast-wrak-voren", 2.6, 0.5, 0, mid);
+      const voet = ["L", "R"].map((k) => wim.m.plek("DEF-foot" + k, new T.Vector3())), erin = bb && voet.some((v) => v.x > bb.min.x + 0.03 && v.x < bb.max.x - 0.03 && v.z > bb.min.z + 0.03 && v.z < bb.max.z - 0.03);
+      if (erin) notitie("na het opstaan staat Wim met een voet in de kapotte stoel");
+      // het wrak is hard: recht erop af lopen, je komt er niet in
+      if (bb) { const c = bb.getCenter(new T.Vector3()); await loopNaar(V(c.x, c.y, c.z), { wat: "het wrak in (hoort niet te lukken)", r: 0.05, max: 2.5 }); moment();
+        const p = S.loop.pos; if (p.x > bb.min.x && p.x < bb.max.x && p.z > bb.min.z && p.z < bb.max.z) notitie(`Wim loopt de kapotte stoel in (staat ${Math.min(p.x - bb.min.x, bb.max.x - p.x, p.z - bb.min.z, bb.max.z - p.z).toFixed(2)} m binnen de rand)`);
+        foto("3d-tegen-het-wrak", 2.4, 0.6, Math.PI / 2, c.clone().lerp(wim.m.heup.getWorldPosition(new T.Vector3()), 0.5)); } }
+    if (st.soort !== "wrak") notitie("de kapotte stoel is geen wrak: " + st.soort); if (W.zit.stoelBij(st.g.position) === st) notitie("je kunt nog op de kapotte stoel zitten");
+    if (!(wim.mankT > 0)) notitie("Wim loopt niet mank na het opstaan");
+    if (!(await knop("A", "Poot eruit"))) return; await wacht(0.35); foto("4-uittrekken", 1.8, 0.5, Math.PI - 1.0); await wacht(0.8); moment();
+    const poot = W.fys.vast; if (!poot?.knuppel) { notitie("na het uittrekken heb je de poot niet in je hand"); return; } foto("5-poot-in-de-hand", 2.0, 0.6, 0.7);
+    { const k = W.breuk.hand?.(wim) ?? "R", pp = poot.g.getWorldPosition(new T.Vector3()), d = (h) => wim.m.plek("DEF-hand" + h, new T.Vector3()).distanceTo(pp);   // linkshandig: de poot in de goede hand (2-12)
+      notitie(`poot in hand ${k}: ${(d(k) * 100).toFixed(0)} cm van DEF-hand${k}, ${(d(k === "L" ? "R" : "L") * 100).toFixed(0)} cm van de andere`); if (d(k) > d(k === "L" ? "R" : "L")) notitie(`de poot zit in de verkeerde hand (hoort ${k})`);
+      foto("5b-hand-van-voren", 1.3, 0.75, 0, wim.m.plek("DEF-hand" + k, new T.Vector3()));
+      S.invoer.slaTik = true; await wacht(0.4); foto("5c-zwaai", 2.6, 0.5, 0.5); await wacht(0.8); }   // een zwaai in de lucht (linkshandig: gespiegeld), van voren-opzij
+    // mank lopen: de stuurknop 1,5 s naar voren (het beeld midden in de pas), dan naar de dichtstbijzijnde maat
+    S.invoer.y = 1; await wacht(1.0); foto("6-mank-lopen", 3.0, 0.6, 1.4); await wacht(0.5); S.invoer.y = 0; moment();
+    if (!(wim.mankT > 0)) notitie("Wim loopt niet meer mank tijdens het lopen");
+    // de poot als wapen: de dichtstbijzijnde maat een klap geven, en dan de poot weggooien
+    if (!Object.values(S.C).some((w) => w !== wim && w.g.visible && !w.weg && !w.zit)) { notitie("geen staande maat om te slaan"); return; }
+    const maat = Object.values(S.C).filter((w) => w !== wim && w.g.visible && !w.weg && !w.zit)   /* niet wie aan tafel zit: de tafel staat ertussen */.sort((a, b) => a.g.position.distanceTo(S.loop.pos) - b.g.position.distanceTo(S.loop.pos))[0];
+    await loopNaar(naast(S, maat.g.position, 1.1), { wat: "naast " + maat.m.naam, r: 1.3, max: 60 });
+    S.loop.yaw = Math.atan2(maat.g.position.x - S.loop.pos.x, maat.g.position.z - S.loop.pos.z); await wacht(0.1);
+    S.invoer.slaTik = true; await wacht(0.45); foto("7-slaan-met-de-poot", 2.8, 0.6, 1.5); await wacht(0.6); moment();
+    if (!maat.vecht) notitie(`${maat.m.naam} is niet geraakt door de klap met de poot (afstand ${maat.g.position.distanceTo(S.loop.pos).toFixed(2)} m)`);
+    if (!(await knop("B", "Gooien"))) return; await wacht(0.35); foto("8-gooien", 3.2, 0.8, 1.6); await wacht(2); moment();
+    if (W.fys.vast) notitie("na het gooien heb je de poot nog vast");
+    // de bundel (src/bundel.js) mag het wrak en de poot niet opslokken: hun meshes blijven zichtbaar en los
+    for (const [wat, g] of [["wrak", st.g], ["poot", poot.g]]) g.traverse((o) => { if (!o.isMesh) return; let a = o, los = false; for (; a; a = a.parent) if (a.userData.bundel?.soort === "los") los = true; if (!los) notitie(`${wat}: een mesh zonder "los" (kan in de bundel komen)`); });
+    const kapot = st.g.getObjectByName("kapotte stoel"); if (!kapot) notitie("de kapotte stoel heeft geen stukken"); else kapot.traverse((o) => { if (o.isMesh && o.layers.mask === 0) notitie("wrak: een stuk is door de bundel verborgen"); });
+    foto("9-wrak", 1.9, 0.9, 0.8, st.g.getWorldPosition(new T.Vector3()));
+    await wacht(2); moment();
+  } });
+  sc.stoelBreekt = breekStoel("kunststofstoel", "stoelBreekt");
+  sc.stoelBreektKuip = breekStoel("kuipfauteuil", "stoelBreektKuip");
+
+  // zitten (2-12, regel R30; Paul: "in steigertalk zit Wim verkeerd op de klapstoel"): elke soort stoel waarop je kunt zitten, met alle vier de Cocks,
+  // via de echte code van het spel (start("zit"), src/zitten.js zetOpStoel), en daarna de steigertalk. Per keer drie metingen:
+  //   zit-stoel: de onderkant van de billen (binnen 13 cm van het heupbot) ligt hooguit 3 cm boven of in de zitting van díe stoel (straal op het model);
+  //   door-stoel: geen punt van de stoel steekt meer dan 1,5 cm in het lijf (tools/greepbank/lijf.js, zoals door-lijf);
+  //   voet-stoel: beide voeten op de vloer (W.vloer, -2 tot +2,5 cm). Met een beeld van opzij per stoel en persoon (zitten-<soort>-<naam>.png).
+  sc.zitten = { zaad: 1501, speler: "paul", async doe({ S, W, T, V, wacht, moment, notitie }) {
+    const h = H.hulp(), L = h.lijf(), R = W.gedrag?.mensen?.stoelbreuk, kans = R?.kans; if (R) R.kans = {};   // niet doorzakken (src/stoelbreuk.js): dat is een ander scenario
+    const r = S.renderer, cam = new T.PerspectiveCamera(32, r.domElement.width / r.domElement.height, 0.05, 300), ray = new T.Raycaster();
+    const isStoel = (d) => /stoel|adirondack|fauteuil/.test(d.soort) && !d.knuppel && d.soort !== "stoelpoot", soorten = new Map();
+    for (const d of W.fys.dingen) if (isStoel(d) && !soorten.has(d.soort)) soorten.set(d.soort, d);
+    const SM = W.domein.steigers.find((s) => s.naam === "midden"), plek = W.domein.wereld(SM.x - 0.85, 0, SM.z0 + 1.55); plek.y = W.opSteiger(plek.x, plek.z) ?? SM.dek;
+    const meet = (w, d, wat) => { w.g.updateMatrixWorld(true); d.g.updateMatrixWorld(true); const info = h.huidInfo(w), heup = w.m.heup.getWorldPosition(V()), b = h.billen(info, heup), uit = [];
+      // de zitting onder de billen: het hoogste van vijf stralen (2 cm uit elkaar; één straal valt soms tussen twee latten van de zitting)
+      let raak = null; for (const [dx, dz] of [[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]]) { ray.set(b.clone().add(V(dx, 0.3, dz)), V(0, -1, 0)); ray.far = 0.6; const x_ = ray.intersectObject(d.g, true).find((x) => { if (x.point.y > b.y + 0.06) return false; for (let o = x.object; o; o = o.parent) if (!o.visible) return false; return true; }); if (x_ && (!raak || x_.point.y > raak.point.y)) raak = x_; }
+      if (!raak) { h.meld("zit-stoel", `${w.m.naam} op ${d.soort}`, 1, `${wat}: ${w.m.naam} zit niet boven de zitting van de ${d.soort} (de billen ernaast)`, b); uit.push("billen naast de zitting"); }
+      else { const gat = b.y - raak.point.y; uit.push(`billen ${Math.round(gat * 1000)} mm ${gat >= 0 ? "boven" : "in"} de zitting`); if (Math.abs(gat) > 0.03) h.meld("zit-stoel", `${w.m.naam} op ${d.soort}`, gat, `${wat}: de billen van ${w.m.naam} ${gat > 0 ? "zweven " + Math.round(gat * 100) + " cm boven" : "zakken " + Math.round(-gat * 100) + " cm in"} de zitting van de ${d.soort}`, b); }
+      if (L) { const LV = L.lijfVorm(w.m, {}); let diep = 0, bot = "", waar = null; for (const q of h.oppWereld(d.g)) { if (!LV.box.containsPoint(q) || !LV.binnen(q)) continue; const a = LV.afstand(q); if (a.d > diep) { diep = a.d; bot = a.bot; waar = q; } }
+        uit.push(`stoel ${Math.round(diep * 1000)} mm in het lijf${diep > 0 ? " (" + L.DEEL(bot) + ", op de stoel " + ["x", "y", "z"].map((k) => Math.round(d.g.worldToLocal(waar.clone())[k] * 100)).join("/") + " cm)" : ""}`); if (diep > 0.015) h.meld("door-stoel", `${w.m.naam} op ${d.soort}`, diep, `${wat}: de ${d.soort} steekt ${Math.round(diep * 100)} cm in ${L.DEEL(bot)} van ${w.m.naam}`, waar, { bot }); }
+      // (2-12) met de hiel omhoog (src/zitten.js, monobloc) staat de voet op de neus van de schoen: zweven = ook het laagste punt van de héle voet (met de neus) los van de vloer
+      const heel = (k) => { let lo = null; const v = V(); w.m.object.traverse((o) => { if (!o.isSkinnedMesh || !o.visible) return; const SI = o.geometry.attributes.skinIndex, SW = o.geometry.attributes.skinWeight, bn = o.skeleton.bones.map((x) => x.name);
+        for (let i = 0; i < SI.count; i++) { let bj = 0, bw = -1; for (let j = 0; j < 4; j++) { const g = SW.getComponent(i, j); if (g > bw) { bw = g; bj = SI.getComponent(i, j); } } const n = bn[bj] ?? ""; if (!/foot|toe/.test(n) || !n.endsWith(k)) continue; o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); if (!lo || v.y < lo.y) lo = v.clone(); } }); return lo; };
+      for (const k of ["L", "R"]) { const v0 = h.laagste(info.voet[k]), d0 = v0.y - W.vloer(v0.x, v0.z), vh = w.zitHak ? heel(k) : null, v = vh ?? v0, dv = vh ? Math.min(d0, vh.y - W.vloer(vh.x, vh.z)) : d0; uit.push(`voet ${k} ${Math.round(dv * 1000)} mm`); if (dv < -0.02 || dv > 0.025) h.meld("voet-stoel", `${w.m.naam} op ${d.soort} ${k}`, dv, `${wat}: de ${k === "L" ? "linker" : "rechter"}voet van ${w.m.naam} ${dv < 0 ? "zakt " + Math.round(-dv * 100) + " cm door" : "zweeft " + Math.round(dv * 100) + " cm boven"} de vloer (op de ${d.soort})`, v); }
+      notitie(`${wat}: ${w.m.naam} op ${d.soort}: ${uit.join(", ")}`); };
+    const beeld = (w, d, naam) => { const o = d.g.getWorldPosition(V()).add(V(0, 0.55, 0)), y = w.g.rotation.y; for (const [k, a] of [["opzij", Math.PI / 2], ["voor", 0.35]]) { cam.position.set(o.x + Math.sin(y + a) * 2.6, o.y + 0.2, o.z + Math.cos(y + a) * 2.6); cam.lookAt(o); cam.updateMatrixWorld(); h.teken(cam, `${naam}-${k}`, 1); } };
+    const terug = (d, o) => { d.body.type = 1; d.body.position.copy(o.p); d.body.quaternion.copy(o.q); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); d.g.position.copy(o.p); d.g.quaternion.copy(o.q); };
+    for (const [soort, d] of soorten) { const oud = { p: d.body.position.clone(), q: d.body.quaternion.clone() }; for (const naam of ["paul", "dave", "bob", "wim"]) {
+      S.kiesSpeler(naam); S.start("vrij"); await wacht(0.2);
+      const q = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), 0.3); d.body.type = 1; d.body.position.set(plek.x, plek.y + 0.001, plek.z); d.body.quaternion.set(q.x, q.y, q.z, q.w); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); d.g.position.copy(d.body.position); d.g.quaternion.copy(d.body.quaternion);
+      S.start("zit", { stoel: d }); await wacht(0.6); if (S.spel.modus !== "zit") { notitie(`${naam} kon niet gaan zitten op ${soort} (modus ${S.spel.modus})`); continue; }
+      meet(S.peppie, d, "zelf zitten"); beeld(S.peppie, d, `zitten-${soort}-${naam}`); W.zit.stop(); S.peppie.m.zet("staan", 1, 0, true); /* direct staan: anders stond hij na het wisselen van speler nog even in zithouding op het gras */ S.start("vrij"); await wacht(0.2); }
+      terug(d, oud); }   // de stoel terug waar hij stond (anders pakt de steigertalk hierna de proefstoelen)
+    // de steigertalk: ieder op zijn eigen stoel
+    S.kiesSpeler("paul"); S.start("vrij"); await wacht(0.3); S.start("talk"); await wacht(1.5); moment();
+    for (const w of [S.C.paul, S.C.dave, S.C.bob, S.C.wim]) { const hp = w.m.heup.getWorldPosition(V()); let d = null, bd = 1; for (const x of W.fys.dingen) { if (!isStoel(x)) continue; const l = Math.hypot(x.g.position.x - hp.x, x.g.position.z - hp.z); if (l < bd) { bd = l; d = x; } }
+      if (!d) { h.meld("zit-stoel", `${w.m.naam} steigertalk`, 1, `steigertalk: geen stoel onder ${w.m.naam}`, hp); continue; } meet(w, d, "steigertalk"); beeld(w, d, `zitten-steigertalk-${w.m.naam}`); }
+    // (2-12) de picknicktafel: wie er als bot op de bank zit (zit-3), met elke speler (als Wim zat Dave 30 cm boven de bank)
+    const bank = { g: W.tafel, soort: "picknicktafel" };
+    for (const naam of ["paul", "dave", "bob", "wim"]) { S.kiesSpeler(naam); S.start("vrij"); await wacht(0.5);
+      for (const w of [S.C.paul, S.C.dave, S.C.bob, S.C.wim]) if (w !== S.peppie && w.zit && W.tafel.getWorldPosition(V()).distanceTo(w.m.heup.getWorldPosition(V())) < 2.5) { meet(w, bank, `picknicktafel (speler ${naam})`); if (naam === "wim") { const o = w.m.billen().add(V(0, 0.3, 0)), y = w.g.rotation.y; for (const [k, a] of [["opzij", Math.PI / 2], ["voor", 0.5]]) { cam.position.set(o.x + Math.sin(y + a) * 2.4, o.y + 0.3, o.z + Math.cos(y + a) * 2.4); cam.lookAt(o); cam.updateMatrixWorld(); h.teken(cam, `zitten-picknicktafel-${w.m.naam}-${k}`, 1); } } } }
+    if (R) R.kans = kans;
   } };
 
   // Zelftest (alleen met --zelftest): doet de twee oude fouten na en kijkt of de waakhond ze ziet. Dit is het enige stuk dat iets aan het spel

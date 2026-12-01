@@ -28,7 +28,18 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
   const boeiMixer = new THREE.AnimationMixer(boei), clip = boeiG.animations.find((a) => a.name === "dobberen"); if (clip) boeiMixer.clipAction(clip).play();
   let boeiPlek = null; for (let d = 45; d >= 25 && !boeiPlek; d -= 4) for (const zij of [6, -6, 12, -12, 0]) { const q = SL.voetWereld ?? lok(SL.x, 0, SL.z0); const p = q.clone().addScaledVector(naarWater, d).addScaledVector(opzij, zij); if (W.inWater(p.x, p.z) && (W.diepte(p.x, p.z) ?? 0) > 4) { boeiPlek = p.setY(0); break; } }
   boeiPlek ??= lok(SL.x, 0, SL.z0).addScaledVector(naarWater, 30).setY(0); boei.position.copy(boeiPlek);
-  const B = { aan: false, v: 0, yaw: rust.yaw, t: 0, motor: 0 };
+  // (lokaal 2-12, wachtrij nr. 7) Black Cat Big Bells op elke meervalhengel: de klem om de hengel 40 cm onder de top, de bellen hangen eronder.
+  // De klem volgt de buiging van de hengel (zelfde formule als buig() in hengel.js); bij een beet slingeren de bellen en rinkelt geluid/hengelbel.mp3.
+  { const vorm = (await laad("hengels/bigbells.glb")).scene, k0 = vorm.getObjectByName("klem").position.clone();
+    for (const h of hengels) { const b = vorm.clone(true); b.position.copy(k0).negate();
+      b.traverse((o) => { if (!o.isMesh) return; if ([o.material].flat().some((m) => m?.name === "onzichtbaar")) o.visible = false; else { o.castShadow = true; o.frustumCulled = false; } });
+      h.bel = new THREE.Group(); h.bel.add(b); h.h.g.add(h.bel); h.bellen = ["bel-1", "bel-2"].map((n) => b.getObjectByName(n)); h.belT = 0; } }
+  function zetBel(h, t) { const L = h.h.lengte, ST = 1.05 * L / 3.3, z = L - 0.4, s = (z - ST) / (L - ST), k = h.h.bocht;
+    h.bel.position.set(0, -k * L * s * s, z); h.bel.rotation.x = Math.atan(2 * k * L * s / (L - ST));
+    // de bellen hangen aan hun splitring recht naar beneden, hoe schuin de hengel ook staat; bij een beet slingeren ze
+    h.bel.updateMatrixWorld(true); const neer = V(0, -1, 0).applyQuaternion(h.bellen[0].parent.getWorldQuaternion(new THREE.Quaternion()).invert());
+    h.bellen.forEach((o, i) => { o.quaternion.setFromUnitVectors(V(0, -1, 0), neer); if (h.beet) o.rotateZ(Math.sin(t * 17 + i * 2.1) * 0.5); }); }
+  const B ={ aan: false, v: 0, yaw: rust.yaw, t: 0, motor: 0 };
   const bijBoei = () => boot.position.distanceTo(V(boeiPlek.x, boot.position.y, boeiPlek.z)) < 4;
   const bijSteiger = () => boot.position.distanceTo(V(rust.p.x, boot.position.y, rust.p.z)) < 3.5;
   return {
@@ -68,12 +79,12 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
       // de lijnen: van de hengeltop naar de boei; het aas ligt op de bodem; pakt er een meerval, dan gaat de beetmelder
       for (const h of hengels) {
         const steun = h.voet.clone().add(V(0, 1.02, 0)), kolf = steun.clone().addScaledVector(naarWater, -1.3); kolf.y = h.voet.y + 0.04;
-        h.h.buig(h.beet ? 0.32 + Math.sin(B.t * 11) * 0.08 : h.uit ? 0.08 : 0.02); const top = h.h.leg(kolf, steun.clone().sub(kolf).normalize());
+        h.h.buig(h.beet ? 0.32 + Math.sin(B.t * 11) * 0.08 : h.uit ? 0.08 : 0.02); const top = h.h.leg(kolf, steun.clone().sub(kolf).normalize()); zetBel(h, B.t);
         if (!h.uit) continue;
         const p = h.lijn.geometry.attributes.position; for (let i = 0; i < 16; i++) { const f = i / 15, q = top.clone().lerp(h.punt, f); q.y = top.y * (1 - f) - Math.sin(f * Math.PI) * (h.beet ? 0.05 : 0.5) + (f > 0.98 ? -0.05 : 0); p.setXYZ(i, q.x, Math.max(q.y, f > 0.5 ? -0.02 : q.y), q.z); } p.needsUpdate = true;
         const bodem = W.diepte(h.punt.x, h.punt.z) || 5, res = h.aas.stap(dt, vb.lijst, { x: h.punt.x, z: h.punt.z }, bodem - 0.3, bodem);
         if (res.pakt && !h.beet && res.pakt.soort === "Meerval") { h.beet = res.pakt; h.beetT = 0; }
-        if (h.beet) { h.beetT += dt; h.piepT -= dt; if (h.piepT <= 0) { geluid.speel("beetmelder", { gain: 0.9 }); h.piepT = tussen(0.08, 0.14); } if (h.beetT > 14) h.beet = null; }
+        if (h.beet) { h.beetT += dt; h.piepT -= dt; if (h.piepT <= 0) { geluid.speel("beetmelder", { gain: 0.9 }); h.piepT = tussen(0.08, 0.14); } h.belT -= dt; if (h.belT <= 0) { geluid.speel("hengelbel", { gain: 0.8, rate: tussen(0.97, 1.03) }); h.belT = tussen(0.7, 1.2); } if (h.beetT > 14) h.beet = null; }   /* de bel rinkelt mee (lokaal 2-12) */
       }
     },
     /** De camera tijdens het varen: achter de boot, iets hoog. */

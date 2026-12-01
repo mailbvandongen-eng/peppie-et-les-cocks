@@ -153,8 +153,14 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     const ql = Math.hypot(qx, qz), zx = ql > 0.01 ? qx / ql : -uz, zz = ql > 0.01 ? qz / ql : ux;   // opzij: de kant waar de lijn al langs gaat, anders loodrecht
     for (const k of [1, -1]) { const o = V(c.x + zx * k * 0.7, 0, c.z + zz * k * 0.7); if (Math.hypot(o.x - p.x, o.z - p.z) > 0.1 && (W.opSteiger(o.x, o.z) != null || !W.inWater(o.x, o.z))) return o; }
     return doel; }
-  const loopNaar = (doel, yaw) => [{ klaar: (sp) => Math.hypot(doel().x - sp.loop.pos.x, doel().z - sp.loop.pos.z) < 0.04,
-    stap(u, t, dt, sp) { const L = sp.loop, d = omBak(L.pos, doel()), dx = d.x - L.pos.x, dz = d.z - L.pos.z, l = Math.hypot(dx, dz), st = Math.min(l, 1.2 * dt); if (l < 1e-4) return;
+  /** Mag je hier staan: op een steiger of op de kant, niet boven het water (de bak staat op de hoek van de steiger; lokaal 2-12). */
+  const TREDE = 0.45;   // hoogste trede die hij bij deze handelingen op- of afstapt: de lage steiger ligt 35 cm onder het verhoogde dek met de bak, het gras ± 57 cm (lokaal 2-12)
+  const magStaan = (x, z, y) => (W.opSteiger(x, z) != null || !W.inWater(x, z)) && Math.abs(W.vloer(x, z) - y) < TREDE;
+  const loopNaar = (doel, yaw) => [{ klaar(sp) { return Math.hypot(doel().x - sp.loop.pos.x, doel().z - sp.loop.pos.z) < 0.04 || (this.vast ?? 0) > 1; },
+    stap(u, t, dt, sp) { const L = sp.loop, d = omBak(L.pos, doel()); let dx = d.x - L.pos.x, dz = d.z - L.pos.z; const l = Math.hypot(dx, dz), st = Math.min(l, 1.2 * dt); if (l < 1e-4) return;
+      // de rechte weg gaat over het water (om de hoek van de steiger): een stukje opzij, en lukt dat niet, dan blijft hij staan (lokaal 2-12: "hij valt van de steiger")
+      if (!magStaan(L.pos.x + dx / l * st, L.pos.z + dz / l * st, L.pos.y)) { const a = [0.5, -0.5, 1, -1, 1.5, -1.5].find((a) => magStaan(L.pos.x + (dx * Math.cos(a) + dz * Math.sin(a)) / l * st, L.pos.z + (dz * Math.cos(a) - dx * Math.sin(a)) / l * st, L.pos.y));
+        if (a === undefined) { this.vast = (this.vast ?? 0) + dt; houding(sp.m, "staan"); vastHouden(sp); return; } [dx, dz] = [dx * Math.cos(a) + dz * Math.sin(a), dz * Math.cos(a) - dx * Math.sin(a)]; }
       L.pos.x += dx / l * st; L.pos.z += dz / l * st; L.pos.y = W.vloer(L.pos.x, L.pos.z); act.yaw = L.yaw = Math.atan2(dx, dz); houding(sp.m, l > 0.15 ? "lopen" : "staan"); vastHouden(sp); } },
     draai(yaw)];
   const draai = (yaw, duur = 0.4) => ({ duur, start() { this.y0 = act.yaw; }, stap(u, t, dt, sp) { const y = yaw(), dy = Math.atan2(Math.sin(y - this.y0), Math.cos(y - this.y0)); act.yaw = sp.loop.yaw = this.y0 + dy * glad(u); houding(sp.m, "staan"); vastHouden(sp); } });
@@ -244,24 +250,31 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     const b = bakInfo(), P = (() => { const c = b.c, p = sp.loop.pos, d = V(p.x - c.x, 0, p.z - c.z), y0 = W.vloer(c.x, c.z); if (d.length() < 0.1) d.copy(LZ); d.normalize();
       const RING = [[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32], [0.23, 0.23], [-0.23, 0.23], [0.23, -0.23], [-0.23, -0.23]];   // de voeten staan tot ± 30 cm van het midden (de achterste voet bij het voorover leunen; op beeld gezien 1-12)
       const opDek = (q) => RING.every(([x, z]) => W.opSteiger(q.x + x, q.z + z) != null && Math.abs(W.vloer(q.x + x, q.z + z) - y0) < 0.03) && !W.botst?.(q.x, q.z);
-      for (let i = 0; i < 16; i++) { const q = c.clone().addScaledVector(d.clone().applyAxisAngle(Y, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8)), 0.56); if (opDek(q)) return q.setY(0); }
-      return c.clone().addScaledVector(d, 0.56).setY(0); })(), plek = () => P;
+      for (const af of [0.56, 0.66, 0.76]) for (let i = 0; i < 16; i++) { const q = c.clone().addScaledVector(d.clone().applyAxisAngle(Y, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8)), af); if (opDek(q)) return q.setY(0); }
+      // (lokaal 2-12) geen plek met de hele ring op het dek: dan toch met zijn midden op hetzelfde dek als de bak, nooit ernaast (eerst: zomaar 56 cm de kant van de speler op)
+      for (let i = 0; i < 16; i++) { const q = c.clone().addScaledVector(d.clone().applyAxisAngle(Y, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8)), 0.56); if (W.opSteiger(q.x, q.z) != null && Math.abs(W.vloer(q.x, q.z) - y0) < 0.03) return q.setY(0); }
+      return V(p.x, 0, p.z); })(), plek = () => P;
     const kijk = () => { const p = sp.loop.pos; return Math.atan2(b.c.x - p.x, b.c.z - p.z); };
-    const SLAG = 1.0, N = 5, RONDJE = 0.9;
-    const st = [...loopNaar(plek, kijk), { duur: N * SLAG + 2 * RONDJE + 0.8, start() { this.van = schepNu(); },
-      stap(u, t, dt, s) { const m = s.m, { f, r } = assen(act.yaw), bk = bakInfo() ?? b, top = bk.top; houding(m, "staan");
-        let pos, pitch, rol = 0; const tt = t - 0.4;
-        if (tt < 0) { pos = bk.c.clone().addScaledVector(f, -0.04).setY(top + 0.25); pitch = -45; }
-        else if (tt < N * SLAG) { const i = Math.floor(tt / SLAG), x = (tt % SLAG) / SLAG, hoek = (i - 2) * 0.35, zij = r.clone().applyAxisAngle(Y, 0), ver = f.clone().applyAxisAngle(Y, hoek);
-          pos = bk.c.clone().addScaledVector(ver, langs([[0, 0.12], [0.35, 0.1], [0.65, -0.07], [1, 0.12]], x)).setY(top + langs([[0, 0.12], [0.3, 0.005], [0.6, 0.0], [0.8, 0.13], [1, 0.12]], x));
-          pitch = langs([[0, -55], [0.3, -60], [0.6, -35], [0.8, -20], [1, -55]], x); rol = langs([[0, 0], [0.62, 0], [0.82, 2.1], [1, 0]], x);
-          if (x > 0.6 && x < 0.62 + dt / SLAG) geluid.speel("pellets-roeren", { gain: 0.4, rate: tussen(0.9, 1.1) }); }
-        else if (tt < N * SLAG + 2 * RONDJE) { const w = (tt - N * SLAG) / RONDJE * Math.PI * 2; pos = bk.c.clone().addScaledVector(f, Math.cos(w) * 0.1).addScaledVector(r, Math.sin(w) * 0.1).setY(top + 0.01); pitch = -60; }
-        else { pos = bk.c.clone().addScaledVector(f, -0.04).setY(top + 0.25); pitch = -30; }
-        bak.gemengd = Math.max(bak.gemengd, klem(tt / (N * SLAG + 2 * RONDJE)));
-        const bb = bk.c.clone().sub(V(s.g.position.x, 0, s.g.position.z)).setY(0).normalize(), p = pitch * D2R, d = bb.clone().multiplyScalar(Math.cos(p)).addScaledVector(Y, Math.sin(p)), op = Y.clone().multiplyScalar(Math.cos(p)).addScaledVector(bb, -Math.sin(p));
-        const s_ = schepStand(pos, d, op, "bak", rol), w = glad(t / 0.4) * (1 - glad((t - (N * SLAG + 2 * RONDJE + 0.4)) / 0.4)); if (t < 0.4) { s_.p.lerpVectors(this.van.p, s_.p, glad(t / 0.4)); s_.q.slerpQuaternions(this.van.q, s_.q, glad(t / 0.4)); }
-        leun(m, f, 16 * w); m.object.updateMatrixWorld(true); zetW(schepM, s_.p, s_.q); houdW(m, schepM, SCHEP, "voeren", elleboog(r, f)); linksOpRand(m, bk, w); } },
+    // (lokaal 2-12, Paul: "de beweging is niet netjes") Rustig roeren: hij staat stil (de Idle-beweging bevroren, geen gewieg), leunt licht voorover met zijn
+    // linkerhand op de rand, en de schep gaat in de pellets: eerst 3 keer omscheppen (achterin insteken, door de pellets naar je toe trekken, iets optillen
+    // en het bakje een halve slag omkeren), dan 3 rustige rondjes door de pellets. De hand blijft boven de rand aan zijn kant, zodat de steel altijd
+    // óver de rand loopt en nooit door de wand (eerst: 5 snelle slagen met een steile/vlakke steel die door de wand van de bak stak).
+    const IN = 0.7, SLAG = 1.8, N = 3, RONDJE = 2.0, NR = 3, UIT = 0.7, ROER = N * SLAG + NR * RONDJE;
+    const st = [...loopNaar(plek, kijk), { duur: IN + ROER + UIT, start() { this.van = schepNu(); },
+      stap(u, t, dt, s) { const m = s.m, { f, r } = assen(act.yaw), bk = bakInfo() ?? b, top = bk.top, c = bk.c; houding(m, "staan", 0.5); m.mixer.update(0);
+        let B, rol = 0; const tt = t - IN;
+        if (tt < 0) B = c.clone().addScaledVector(f, 0.08).setY(top + 0.12);
+        else if (tt < N * SLAG) { const i = Math.floor(tt / SLAG), x = (tt % SLAG) / SLAG, ver = f.clone().applyAxisAngle(Y, (i - 1) * 0.45);
+          B = c.clone().addScaledVector(ver, langs([[0, 0.1], [0.25, 0.11], [0.6, -0.07], [0.8, -0.04], [1, 0.1]], x)).setY(top + langs([[0, 0.08], [0.25, -0.008], [0.6, -0.004], [0.8, 0.07], [1, 0.08]], x));
+          rol = langs([[0, 0], [0.62, 0], [0.8, 1.5], [1, 0]], x);
+          if (x > 0.3 && x <= 0.3 + dt / SLAG) geluid.speel("pellets-roeren", { gain: 0.35, rate: tussen(0.9, 1.05) }); }
+        else if (tt < ROER) { const w = (tt - N * SLAG) / RONDJE * Math.PI * 2; B = c.clone().addScaledVector(f, Math.cos(w) * 0.1).addScaledVector(r, Math.sin(w) * 0.1).setY(top - 0.005);
+          if (Math.floor((tt - dt - N * SLAG) / RONDJE) !== Math.floor((tt - N * SLAG) / RONDJE)) geluid.speel("pellets-roeren", { gain: 0.3, rate: tussen(0.85, 1.0) }); }
+        else B = c.clone().addScaledVector(f, 0.1).setY(top + langs([[0, 0], [1, 0.22]], (tt - ROER) / UIT));
+        bak.gemengd = Math.max(bak.gemengd, klem(tt / ROER));
+        const H = c.clone().addScaledVector(f, -0.32).setY(bk.rand + 0.32), d = B.clone().sub(H).normalize();   // de steel: van de hand (boven de rand aan zijn kant) naar het bakje
+        const s_ = schepStand(B, d, Y, "bak", rol), w = glad(t / IN) * (1 - glad((t - IN - ROER) / UIT)); if (t < IN) { s_.p.lerpVectors(this.van.p, s_.p, glad(t / IN)); s_.q.slerpQuaternions(this.van.q, s_.q, glad(t / IN)); }
+        leun(m, f, 14 * w); m.object.updateMatrixWorld(true); zetW(schepM, s_.p, s_.q); houdW(m, schepM, SCHEP, "voeren", elleboog(r, f)); linksOpRand(m, bk, w); } },
       { duur: 0.5, start() { this.van = schepNu(); }, stap(u, t, dt, s) { zwaaiPose(s, 0, glad(u), this.van); } }];
     begin("om", st, sp);
   }
@@ -278,7 +291,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
       const bijZak = zak.getWorldPosition(V()).distanceTo(pos) < 1.7, b = bakInfo(), bijBak = b && Math.hypot(b.c.x - pos.x, b.c.z - pos.z) < 1.7;
       const bez = (f) => ({ doe: () => { act = { soort: "wacht", f }; } });
       if (!voer.inHand) return { A: bijZak ? { tekst: "Schep", doe: pakSchep } : null, B: bijBak && bak.vol > 0.05 && bak.geweekt < 0.99 && fles.parent === flesRust.parent ? { tekst: "Halibut", ...bez(giet) } : null, voeren: false };
-      const A = bijBak && bijZak && bak.vol < 0.99 ? { tekst: "Bak vullen", ...bez(vullen) } : bijBak && bak.geweekt > 0.05 && bak.gemengd < 0.99 ? { tekst: "Omscheppen", ...bez(omscheppen) } : { tekst: "Voeren", ...bez(voeren) };
+      const A = bijBak && bijZak && bak.vol < 0.99 ? { tekst: "Bak vullen", ...bez(vullen) } : bijBak && bak.geweekt > 0.05 && bak.gemengd < 0.99 && Math.abs(W.vloer(pos.x, pos.z) - W.vloer(b.c.x, b.c.z)) < TREDE ? { tekst: "Omscheppen", ...bez(omscheppen) } : { tekst: "Voeren", ...bez(voeren) };   /* omscheppen alleen als je hooguit één trede (TREDE) onder of boven de bak staat (lokaal 2-12: vanaf het gras liep hij tegen de zijkant van het verhoogde dek op en viel hij eraf) */
       return { A, B: bijZak || bijBak ? { tekst: "Neerleggen", doe: legSchep } : null, voeren: true };
     },
     /** dt; speler = { pos, yaw, m, g, loop } (m, g, loop alleen bij vrij rondlopen). */

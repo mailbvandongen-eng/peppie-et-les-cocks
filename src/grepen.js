@@ -378,3 +378,69 @@ export function palmPunten(H, k, uit = []) {
   const h = H[k]; for (const q of h.palmPunten) uit.push({ p: q.p.clone().applyMatrix4(h.hb.matrixWorld), x: q.x, y: q.y, z: q.z });
   return uit;
 }
+
+// ---------- een vis vasthouden (lokaal 2-12; Paul: "vissen vasthouden moet ook een verbetering ondergaan") ----------
+// Welke houding bij welke soort en lengte hoort, staat in assets/grepen.json "vissen" (data); de grepen zelf per model in
+// "voorwerpen" (gemaakt en getoetst in de greepbank: tools/greepbank/vis-grepen.js). zetVis legt de vis zo voor het lijf als de
+// houding zegt; daarna gaan de handen er met houd(…, { modus: "wereld" }) op. De greepbank gebruikt dezelfde zetVis.
+/** { pad, handeling } voor een vis van deze soort en lengte (m), of null als de soort er niet in staat. */
+export function visGreep(data, soort, lengte) {
+  const s = data?.vissen?.soorten?.[soort]; if (!s?.houdingen?.length) return null;
+  const h = s.houdingen.find((x) => lengte < (x.tot ?? Infinity)) ?? s.houdingen[s.houdingen.length - 1];
+  return { pad: s.model, handeling: h.handeling };
+}
+const _visBox = new WeakMap(), _buik = new WeakMap();
+/** De box van een vis in zijn eigen assen (zonder zijn eigen schaal). */
+function visBox(item) {
+  const sc = item.getWorldScale(_s).x; let b = _visBox.get(item);
+  if (!b) { b = new THREE.Box3(); item.updateMatrixWorld(true); const inv = item.matrixWorld.clone().invert(), x = new THREE.Box3();
+    // een model met een skelet: de huid zelf (de box van zijn geometrie staat in de bindhouding, niet waar hij te zien is)
+    item.traverse((o) => { if (!o.isMesh) return; if (o.isSkinnedMesh) { o.skeleton?.update(); const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 2000)); for (let i = 0; i < P.count; i += st) b.expandByPoint(o.getVertexPosition(i, _v).applyMatrix4(o.matrixWorld).applyMatrix4(inv)); return; }
+      o.geometry.boundingBox ?? o.geometry.computeBoundingBox(); b.union(x.copy(o.geometry.boundingBox).applyMatrix4(_m.multiplyMatrices(inv, o.matrixWorld))); });
+    b.min.multiplyScalar(sc); b.max.multiplyScalar(sc); b.s = sc; _visBox.set(item, b); }   // eigen assen, zonder de schaal van de vis zelf
+  return new THREE.Box3(b.min.clone().multiplyScalar(sc / b.s), b.max.clone().multiplyScalar(sc / b.s));
+}
+/** Hoe ver de voorkant van het lijf (buik, borst) vóór de oorsprong van de mens zit op hoogte y (wereld), gemeten op zijn huid; per 5 cm bewaard. */
+function buikVoor(m, y, o, f, r) {
+  let c = _buik.get(m); if (!c) _buik.set(m, (c = {})); const k = Math.round((y - o.y) * 20); if (c[k] !== undefined) return c[k];
+  let best = 0.12; m.object.traverse((x) => { if (!x.isSkinnedMesh || !x.visible) return; const P = x.geometry.attributes.position; for (let i = 0; i < P.count; i += 3) { x.getVertexPosition(i, _v).applyMatrix4(x.matrixWorld);
+    if (Math.abs(_v.y - y) > 0.12) continue; _v.sub(o); if (Math.abs(_v.dot(r)) > 0.2) continue; best = Math.max(best, _v.dot(f)); } });
+  return (c[k] = best);
+}
+/**
+ * Leg een vis (item: het model op zijn lengte, kop langs zijn z) voor mens m zoals handeling vraagt; hz = de houding uit
+ * assets/grepen.json vissen.houdingen[handeling]: { soort: "horizontaal" | "hangend", … }. Geeft de grepen die je daarna aan houd geeft.
+ *  horizontaal: de vis dwars voor de borst, rechtop, de kop naar de hand van de kop- of bekgreep; de handpalmen hz.onderElleboog × de
+ *               bovenarm onder de schouders, de rug van de vis hz.marge (m) vóór de buik (gemeten op de huid van dit personage)
+ *  hangend:     aan de bekgreep, de kop omhoog; de handpalm hz.voor (m) vóór en hz.onder onder de schouder van die hand, hz.opzij naar buiten
+ */
+export function zetVis(m, item, vw, handeling, hz, opt = {}) {
+  const grepen = opt.grepen ?? kiesGrepen(vw, handeling, opt.naam, opt.spiegel); if (!grepen.length || !hz) return grepen;
+  m.object.updateMatrixWorld(true); const mq = m.object.getWorldQuaternion(Q()), f = V().set(0, 0, 1).applyQuaternion(mq).setY(0).normalize(), r = V().set(-1, 0, 0).applyQuaternion(mq).setY(0).normalize();
+  const o = m.object.getWorldPosition(V()), s = item.getWorldScale(_s).x, q = Q(), op = V().set(0, 1, 0), pos = (g) => V().fromArray(g.palm.pos).multiplyScalar(s);
+  if (hz.soort === "hangend") {
+    const g = grepen[0], zij = g.hand === "R" ? r : r.clone().negate(), sch = m.plek(`DEF-upper_arm${g.hand}`);
+    // de kop omhoog: de kant van de bekgreep (zijn anker t.o.v. het midden van de vis)
+    const b = visBox(item), kz = Math.sign((g.anker?.[2] ?? g.palm.pos[2]) * s - (b.min.z + b.max.z) / 2) || 1, q0 = Q().setFromUnitVectors(V().set(0, 0, kz), op);
+    // om de staande as: de handpalm naar het midden van het lijf, de vingers naar voren (zoals je iets aan je hand laat hangen)
+    // (hz.kantel: hoe ver hij schuin mag hangen, naar voren of opzij; liever recht)
+    let best = -Infinity; const qp = Q().fromArray(g.palm.quat), kan = hz.kantel ?? 0.5;
+    for (const k of [0, kan / 2, kan]) for (const as of [f, zij]) for (let i = 0; i < 24; i++) { const qq = Q().setFromAxisAngle(as, k).multiply(Q().setFromAxisAngle(op, (i / 24) * Math.PI * 2)).multiply(q0), pq = qq.clone().multiply(qp);
+      const z = V().set(0, 0, 1).applyQuaternion(pq), y = V().set(0, 1, 0).applyQuaternion(pq), c = -z.dot(zij) + 0.5 * y.dot(f) - 0.3 * Math.abs(y.y) - 0.3 * k; if (c > best) { best = c; q.copy(qq); } }
+    const doel = sch.addScaledVector(f, hz.voor ?? 0.3).addScaledVector(zij, hz.opzij ?? 0.1).add(V().set(0, -(hz.onder ?? 0.15), 0));
+    zetInWereld(item, doel.sub(pos(g).applyQuaternion(q)), q); return grepen;
+  }
+  // horizontaal: de lijn van de rechter- naar de linkerhand dwars voor het lijf (naar links)
+  // (de greepbank maakt de grepen één voor één: is er nog maar één, dan staat de andere hand gespiegeld over het midden van de vis)
+  const b0 = visBox(item), spiegelZ = (g) => { const p = pos(g); p.z = b0.min.z + b0.max.z - p.z; return p; };
+  const gR = grepen.find((g) => g.hand === "R"), gL = grepen.find((g) => g.hand === "L"); if (!gR && !gL) return grepen;
+  const pR = gR ? pos(gR) : spiegelZ(gL), pL = gL ? pos(gL) : spiegelZ(gR);
+  const d = pL.clone().sub(pR), th = Math.atan2(-r.x, -r.z) - Math.atan2(d.x, d.z) + (hz.gier ?? 0);   /* hz.gier < 0: de kop meer naar voren */ q.setFromAxisAngle(op, th);
+  const mid = pL.clone().add(pR).multiplyScalar(0.5).applyQuaternion(q), sR = m.plek("DEF-upper_armR"), sL = m.plek("DEF-upper_armL"), sch = sR.clone().add(sL).multiplyScalar(0.5);
+  const yP = sch.y - sR.distanceTo(m.plek("DEF-forearmR")) * (hz.onderElleboog ?? 0.92);
+  // de achterkant van de vis (langs f), t.o.v. zijn oorsprong
+  const b = b0; let ach = Infinity, voorK = -Infinity; for (let i = 0; i < 8; i++) { const p = V().set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyQuaternion(q); ach = Math.min(ach, p.dot(f)); voorK = Math.max(voorK, p.y); }
+  let buik = 0; for (let y = yP - mid.y + b.min.y; y < yP - mid.y + voorK; y += 0.05) buik = Math.max(buik, buikVoor(m, y, o, f, r));
+  const p = o.clone().addScaledVector(f, buik + (hz.marge ?? 0.02) - ach).addScaledVector(r, sch.clone().sub(o).dot(r) - mid.dot(r)); p.y = yP - mid.y;
+  zetInWereld(item, p, q); return grepen;
+}
