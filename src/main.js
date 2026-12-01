@@ -374,7 +374,7 @@ W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem,
   W.chez = await (await import("./chezjan.js")).maakChezJan({ scene, W, geluid, wim: () => C.wim, speler: () => peppie, laad: (p) => Lc.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }   // Chez Jan et Nicole (Bob 1-12)
 // (Bob 1-12) de schapenweide naast de oprit met drie schapen en een bok, de ezel met zijn deken, de kippenren en het schuurtje (src/weide.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
+  W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
 W.nicoleNet = await maakNicoleNet({ scene, dom, W, nicole: W.bewonersLijst[1], kippen, geluid }).catch((e) => { console.warn("schepnet:", e.message); return null; });   // ziet ze vissen in het zwembad, dan probeert ze die te scheppen (src/nicolenet.js, lokaal 2-12)
 // de nacht: maan, een groene lamp op de steiger, hoofdlampjes, verlichte ramen, krekels (src/nacht.js)
 W.nacht = maakNacht({ scene, renderer, zon, hemel, dom, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], speler: () => peppie });
@@ -1027,12 +1027,25 @@ function volgMaat(w, dt) {
   else { if (w.m.huidig !== CLIP_STAAN) w.m.zet("staan"); w.plekYaw = Math.atan2(loop.pos.x - p.x, loop.pos.z - p.z); }
   p.y = W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), w.m.huidig === CLIP_STAAN ? 0.13 : 0.3, w.g.rotation.y); }   // met de randen: zie W.vloerLoper (lokaal 1-12)
 const CLIP_STAAN = "Idle_Loop";
+/** Door de ezel getrapt (Bob 1-12, src/weide.js): je vliegt achterover over de kop, ligt even op je rug en krabbelt dan weer op. */
+function stapTrap(dt) {
+  const T = loop.trap, VLUCHT = 0.85, LIG = 1.4, OP = 2.1; T.t += dt; loop.v = 0; const g = peppie.g;
+  if (T.t < VLUCHT) { const f = T.t / VLUCHT;
+    if (!T.weg) { T.weg = true; loop.yaw = Math.atan2(-T.r.x, -T.r.z); peppie.m.zet("klap", 1.3, 0); geluid.speel("oef", { gain: 0.9, rate: 0.85 }); }
+    const nx = loop.pos.x + T.r.x * 3.6 * dt, nz = loop.pos.z + T.r.z * 3.6 * dt; if (W.oever(nx, nz) < 0.4 && !W.inHuis(nx, nz) && !W.botst?.(nx, nz, loop.pos)) { loop.pos.x = nx; loop.pos.z = nz; }
+    const grond = W.vloer(loop.pos.x, loop.pos.z), p = -f * Math.PI * 1.55;   // ruim één keer achterover, op je rug neer
+    g.rotation.order = "YXZ"; g.rotation.set(p, loop.yaw, 0); g.position.set(loop.pos.x, grond + Math.sin(f * Math.PI) * 1.2 + 0.85 * (1 - Math.cos(p)) * (1 - f), loop.pos.z); loop.pos.y = grond; return; }
+  if (!T.lig) { T.lig = true; g.rotation.set(0, loop.yaw, 0); g.rotation.order = "XYZ"; peppie.m.zet("liggen", 1, "eind"); geluid.speel("boef", { gain: 0.6, rate: 0.55 }); }
+  g.position.copy(loop.pos); g.rotation.set(0, loop.yaw, 0);
+  if (T.t > VLUCHT + LIG && !T.op) { T.op = true; peppie.m.zet("opstaan", 1, 0); }
+  if (T.t > VLUCHT + LIG + OP) { loop.trap = null; peppie.m.zet("staan"); } }
 function stapVrij(dt) {
   if (W.zwem?.inBad(loop.pos, 0.05)) { W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
   if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
   const ren = invoer.ren || invoer.padRen || invoer.toets.ShiftLeft || invoer.toets.ShiftRight;
+  if (loop.trap) { stapTrap(dt); peppie.m.mixer.update(dt); knoppen({}); volg(loop.pos.clone().add(V(0, 1.4, 0))); return; }   // door de ezel getrapt: ondersteboven, liggen, opkrabbelen (Bob 1-12)
   if (loop.wankel > 0) { loop.wankel -= dt; loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else if (W.vecht.stapSpeler(dt)) { const v = W.vecht.vaart;   // een trap uit loop of ren: je loopt door, uitlopend tot stilstand (lokaal 30-11)
     if (v > 0) { const nx = loop.pos.x + Math.sin(loop.yaw) * v * dt, nz = loop.pos.z + Math.cos(loop.yaw) * v * dt; if ((W.opSteiger(nx, nz) !== null || W.oever(nx, nz) < 0.4) && !W.inHuis(nx, nz) && !W.botst?.(nx, nz, loop.pos)) { W.stapNaar(loop.pos, nx, nz); loop.pos.y = Math.max(loop.pos.y, -0.2); } }
