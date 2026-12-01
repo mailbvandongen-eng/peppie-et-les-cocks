@@ -492,7 +492,7 @@ const spel = { modus: "menu", t: 0, klaar: false, vangsten: [] };
 const hud = { links: $("#knopLinks"), rechts: $("#knopRechts"), missie: $("#missie"), tel: $("#tel"), A: $("#knopA"), B: $("#knopB"), op: $("#knopOp"), neer: $("#knopNeer"), span: $("#span"), spanI: $("#span i"), meter: $("#meter"), melding: $("#melding"), scope: $("#scope") };
 /** Een knop een icoon geven in plaats van tekst (de tekst blijft als label voor schermlezers en de tests). */
 function zetIcoon(el, tekst, naam = null) { if (el.dataset.t === tekst) return; el.dataset.t = tekst; el.setAttribute("aria-label", tekst.trim() || "Indraaien"); el.innerHTML = icoon(naam ?? BIJ[tekst] ?? (/instap/i.test(tekst) ? "vlot" : "pak")); }
-function knoppen({ A = null, B = null, hoogte = false }) { hud.links.hidden = hud.rechts.hidden = true; hud.A.classList.remove("rood"); hud.A.hidden = !A; hud.B.hidden = !B; if (A) zetIcoon(hud.A, A, A === "Instappen" && spel.modus === "vrij" && W.groen?.bij?.(loop.pos) ? "boot" : null); if (B) zetIcoon(hud.B, B); hud.op.hidden = hud.neer.hidden = !hoogte; }
+function knoppen({ A = null, B = null, hoogte = false }) { hud.links.hidden = hud.rechts.hidden = true; hud.A.classList.remove("rood"); hud.A.hidden = !A; hud.B.hidden = !B; if (A) zetIcoon(hud.A, A, A === "Instappen" && spel.modus === "vrij" && knoppen.instap === "groen" ? "boot" : null); if (B) zetIcoon(hud.B, B); hud.op.hidden = hud.neer.hidden = !hoogte; }
 let meldT = 0;
 function meld(tekst, sec = 3) { hud.melding.textContent = tekst; hud.melding.hidden = false; meldT = sec; }
 function einde(gelukt, tekst) { if (spel.klaar) return; spel.klaar = true; (gelukt ? geluid.goed : geluid.fout).call(geluid); $("#uitslagKop").textContent = gelukt ? "Gelukt!" : "Mislukt"; $("#uitslagTekst").textContent = tekst; setTimeout(() => { $("#uitslag").hidden = false; }, gelukt ? 1800 : 900); }
@@ -1082,7 +1082,14 @@ function stapVrij(dt) {
     if (!boei) { peppie.m.arm("L", c.clone().addScaledVector(r, -w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, -0.5).addScaledVector(f, -0.3)); peppie.m.arm("R", c.clone().addScaledVector(r, w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, 0.5).addScaledVector(f, -0.3));
       peppie.m.vuist("L"); peppie.m.vuist("R"); } }
   // wat is er in de buurt?
-  const eb = eigenBoot(), bijBoot = eb && Math.hypot(eb.b.position.x - loop.pos.x, eb.b.position.z - loop.pos.z) < 3.2, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
+  // instappen (Bob 1-12): altijd in wat het dichtst bij is (je bellyboat, de groene boot, een auto); dat gaat voor oppakken, de schep en andere spullen.
+  // Eerst won je bellyboat altijd (binnen 3,2 m), verloor de groene boot van elk ding in de buurt, en pakte je soms de schep op in plaats van in te stappen.
+  const eb = eigenBoot(), af = (q) => Math.hypot(q.x - loop.pos.x, q.z - loop.pos.z), instap = W.fys.vast ? null : (() => { const k = [];
+    if (eb && af(eb.b.position) < 3.2) k.push({ d: af(eb.b.position), soort: "belly", doe: () => start("belly", { boot: eb }) });
+    if (W.groen.bij(loop.pos)) k.push({ d: af(W.groen.boot.position), soort: "groen", doe: () => start("groen") });
+    const au = W.rij.autoBij(loop.pos); if (au) k.push({ d: af(au.g.position) - 1.2 /* een auto is groot: tel vanaf zijn rand */, soort: "auto", doe: () => start("rij", { auto: au }) });
+    return k.sort((x, y) => x.d - y.d)[0] ?? null; })();
+  const bijBoot = !!instap, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
   const maat = bijBoot ? null : W.leven.dichtste(rest.filter((w) => !w.volgt), loop.pos), volger = rest.find((w) => w.volgt);   /* wie meeloopt telt niet als maat bij wie je staat */   // naast een van de anderen: proosten
   const sp = bijBoot ? { A: null, B: null } : W.spullen.acties(loop.pos, () => peppie.m.object.getObjectByName("DEF-handR"));   // Pauls spullen: schep, halibut, muziek
   // losse spullen: oppakken, neerzetten (A) en gooien (B)
@@ -1090,7 +1097,7 @@ function stapVrij(dt) {
   const auto = !bijBoot && !inHand && !sp.voeren ? W.rij.autoBij(loop.pos) : null;
   const lijnBeet = W.groen.beetBij(loop.pos), groenBij = !bijBoot && !inHand && W.groen.bij(loop.pos);
   const rand = !inHand && !bijBoot && !lijnBeet ? W.zwem?.bijRand(loop.pos) : null;   // bij het zwembad: bommetje, kopsprong of vissen loslaten; geen slaan en schoppen (Bob 30-11)
-  const pootA = W.breuk?.knop(peppie) /* een stoelpoot in je kont: eruit trekken (src/stoelbreuk.js) */, A_ = pootA ? pootA : lijnBeet ? { tekst: "Sla aan!", doe: () => { const d = W.groen.dril(lijnBeet); start("kant", { hier: true, dril: d }); } } : groenBij && !sp.A ? { tekst: "Instappen", doe: () => start("groen") } : bijBoot ? null : auto && !sp.A ? { tekst: "Instappen", doe: () => start("rij", { auto }) } : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => proostMet(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
+  const pootA = W.breuk?.knop(peppie) /* een stoelpoot in je kont: eruit trekken (src/stoelbreuk.js) */, A_ = pootA ? pootA : lijnBeet ? { tekst: "Sla aan!", doe: () => { const d = W.groen.dril(lijnBeet); start("kant", { hier: true, dril: d }); } } : instap ? { tekst: "Instappen", doe: instap.doe } : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => proostMet(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
   const stoel = !inHand && !bijBoot && !sp.voeren && !sp.B ? W.zit.stoelBij(loop.pos) : null;
   const vraag = stoel || inHand || sp.B ? null : maat && !maat.extern ? { tekst: "Ga je mee?", doe: () => { maat.volgt = true; maat.zit = false; maat.eigen = null; W.leven.proost(maat); } }   /* een maat meevragen */
     : volger && !opSteiger && Math.hypot(volger.g.position.x - loop.pos.x, volger.g.position.z - loop.pos.z) < 2.5 ? { tekst: "Blijf hier", doe: () => { volger.volgt = false; volger.m.zet("staan"); volger.terug?.(); } } : null;
@@ -1098,8 +1105,8 @@ function stapVrij(dt) {
   const A = rand ? { tekst: W.zwem.emmer ? "Loslaten" : "Bommetje", doe: () => { if (W.zwem.emmer) W.zwem.loslaten(loop.pos); else { W.zwem.spring("bommetje", peppie, loop.pos); start("zwem"); } } } : A_;
   const B = rand ? { tekst: "Kopsprong", doe: () => { W.zwem.spring("kopsprong", peppie, loop.pos); start("zwem"); } } : B_;
   if (rand) $("#vecht").hidden = true;
-  knoppen({ A: lijnBeet ? "Sla aan!" : bijBoot ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });   /* een beet gaat voor alles */
-  if (bijBoot && !lijnBeet && invoer.Atik) { start("belly", { boot: eb }); return; }
+  knoppen.instap = instap?.soort ?? null; knoppen({ A: lijnBeet ? "Sla aan!" : pootA ? pootA.tekst : instap ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null });   /* een beet gaat voor alles */
+  if (instap && !lijnBeet && !pootA && invoer.Atik) { instap.doe(); return; }
   hud.A.classList.toggle("rood", !!lijnBeet);
   if (A && invoer.Atik) { A.doe(); if (A.tekst === "Voeren") loop.wankel = 0.2; }   /* (lokaal 1-12, S11) geen bovenhandse worp meer: de onderhandse zwaai staat in src/voeren.js */
   if (B?.doe && invoer.Btik) B.doe();
