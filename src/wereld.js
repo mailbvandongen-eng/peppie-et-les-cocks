@@ -86,7 +86,7 @@ export function bouwWereld(d, scene) {
   // ---------- bomen: in de bossen en heggen van de kaart, en een rij langs elke oever ----------
   { const plek = [];
     const strooi = (r, per, hMin, hMax) => { const x0 = Math.min(...r.map((p) => p[0])), x1 = Math.max(...r.map((p) => p[0])), z0 = Math.min(...r.map((p) => p[1])), z1 = Math.max(...r.map((p) => p[1])), n = Math.min(260, ((x1 - x0) * (z1 - z0)) / per);
-      for (let i = 0; i < n; i++) { const x = x0 + Math.random() * (x1 - x0), z = z0 + Math.random() * (z1 - z0); if (Math.hypot(x, z) > 520 || !inRing(x, z, r) || W.oever(x, z) > -1.5) continue; if (binnenDomein(x, z)) continue; plek.push([x, z, hMin + Math.random() * (hMax - hMin)]); } };
+      for (let i = 0; i < n; i++) { const x = x0 + Math.random() * (x1 - x0), z = z0 + Math.random() * (z1 - z0); if (Math.hypot(x, z) > 520 || !inRing(x, z, r) || W.oever(x, z) > -1.5) continue; if (binnenDomein(x, z)) continue; { const l = dom.lokaal(V(x, 0, z)); if (dom.erf.binnen(l.x, l.z) || dom.inGebouw(x, z, 1.2)) continue; }   /* niet in de schapenweide en niet in de heg (Bob 1-12) */ plek.push([x, z, hMin + Math.random() * (hMax - hMin)]); } };
     for (const r of d.bos) strooi(r, 85, 8, 16); for (const r of d.heg) strooi(r, 30, 5, 9);
     // welke soort: langs het water treurwilgen (soms), verder esdoorns (src/natuur.js maakt er echte bomen van)
     W.bomen = plek; W.bomenLijst = [...dom.bomen, ...plek.map(([x, z, h]) => { const nat = W.oever(x, z) > -14 && ruis(x * 0.37, z * 0.71) < 0.45; return { x, z, y: W.hoogte(x, z), h: nat ? Math.min(h, 10) : h * 1.15, soort: nat ? "wilg" : "esdoorn" }; })]; }

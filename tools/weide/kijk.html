@@ -1,0 +1,21 @@
+<!doctype html><html><body style="margin:0;background:#9cc6e6"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// tools/weide/kijk.html?m=<glb>&clip=<naam>&n=<beelden>&zij=1: een dier van opzij, een rij beelden door één beweging (met de echte maat)
+import * as THREE from "three"; import { GLTFLoader, SkeletonUtils } from "../../lib/three-addons.js"; import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+const q = new URLSearchParams(location.search), N = +(q.get("n") || 4), W = 320, H = 260;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W * N, H); r.setScissorTest(true); document.body.appendChild(r.domElement);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get("m"));
+const clips = g.animations, naam = q.get("clip"), clip = clips.find((c) => c.name === naam) ?? clips[0];
+const info = { clips: clips.map((c) => c.name + ":" + c.duration.toFixed(1)) };
+for (let i = 0; i < N; i++) {
+  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight("#fff", "#554", 2.2)); const zon = new THREE.DirectionalLight("#fff", 2); zon.position.set(3, 5, 4); s.add(zon);
+  const m = SkeletonUtils.clone(g.scene); s.add(m); const mx = new THREE.AnimationMixer(m);
+  if (clip) { const a = mx.clipAction(clip); a.play(); mx.setTime(clip.duration * i / N); }
+  m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m, true), z = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  if (i === 0) info.maat = z.toArray().map((v) => +v.toFixed(3)), info.min = b.min.toArray().map((v) => +v.toFixed(3));
+  const R = Math.max(z.x, z.y, z.z) * 1.1, cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 100);
+  const zij = q.get("zij") === "1"; cam.position.copy(c).add(zij ? new THREE.Vector3(R * 2.2, R * 0.4, 0) : new THREE.Vector3(R * 1.4, R * 0.6, R * 1.6)); cam.lookAt(c);
+  r.setViewport(i * W, 0, W, H); r.setScissor(i * W, 0, W, H); r.render(s, cam);
+}
+window.KLAAR = JSON.stringify(info);
+</script></body></html>
