@@ -300,23 +300,24 @@ export function bouwDomein(W, scene) {
   // tuin bij het huis
   // (lokaal 1-12) de potten zoals op Pauls foto: de grote rode pot met palm op de hoek bij de trap aan de rivierkant, een kleinere rode pot op de rand
   // aan de trapkant; de hoek aan de huiskant van de trap is leeg (daar stonden eerst een palm en een kleine pot)
-  for (const [x, z, palm] of [[4.6, 11.8, true], [17.4, 11.8, true], [5.0, 9.7, false]]) pot(x, z, palm);
+  const DXZ = ZB.x - 11;   /* alles rond het zwembad schuift mee met het bad (1-12) */
+  for (const [x, z, palm] of [[4.6, 11.8, true], [17.4, 11.8, true], [5.0, 9.7, false]]) pot(x + DXZ, z, palm);
   // de groene kuipfauteuils van de foto (assets/meubels/kuipfauteuil.glb, lokaal 1-12): één op de tegelrand aan de rivierkant bij de rol, één ernaast
   // omgevallen in het gras (op zijn kop, op de schuine bovenrand), één op het gras voorbij de trapkant, met zijn rug naar het bad
   function kuipfauteuil(x, z, rot, om = false) { const g = new THREE.Group(); g.rotation.order = "YXZ"; g.rotation.y = rot;
     if (om) { g.rotation.x = Math.PI - 0.374; zet(g, x, vloerOnder(x, z) + 0.505, z); }   // de schuine bovenrand (70 → 39 cm) plat op de grond
     else zet(g, x, vloerOnder(x, z, 0.39, 0.4), z); return reg(g, "kuipfauteuil"); }
-  kuipfauteuil(13.8, 11.9, Math.PI - 0.5); kuipfauteuil(11.6, 13.0, 0.4, true); kuipfauteuil(0.7, 11.5, 0.2);
+  kuipfauteuil(13.8 + DXZ, 11.9, Math.PI - 0.5); kuipfauteuil(11.6 + DXZ, 13.0, 0.4, true); kuipfauteuil(0.7, 11.5, 0.2);
   // aan de huiskant van het bad: metalen stoelen (grijsgroen), witte ronde tafeltjes, donkergrijze ligbedden (zie ref/huis-zwembad-1.jpg)
   function metaalstoel(x, z, rot) { const g = new THREE.Group(), m = mat("metaalstoel", { color: "#93a9a8", roughness: 0.45, metalness: 0.4 }); zet(g, x, vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.44, 0.02, 0.5, 0.03, 0.48, m, g); const r = doos(0, 0.78, -0.24, 0.5, 0.62, 0.03, m, g); r.rotation.x = -0.15; for (const a of [-1, 1]) { const p1 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p1.rotation.x = 0.5; const p2 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p2.rotation.x = -0.5; } return reg(g, "klapstoel", "#93a9a8"); }
   function rondTafeltje(x, z) { const g = new THREE.Group(), w = mat("witmetaal", { color: "#f2f2f0", roughness: 0.4, metalness: 0.3 }); zet(g, x, vloerOnder(x, z), z); cil(0, 0.5, 0, 0.26, 0.26, 0.02, w, 20, g); for (let i = 0; i < 3; i++) { const p_ = cil(Math.sin(i * 2.1) * 0.13, 0.25, Math.cos(i * 2.1) * 0.13, 0.012, 0.012, 0.52, w, 6, g); p_.rotation.set(Math.cos(i * 2.1) * 0.45, 0, -Math.sin(i * 2.1) * 0.45); } return g; }
-  metaalstoel(14.6, 3.0, Math.PI + 0.3); metaalstoel(16.0, 3.1, Math.PI - 0.2); rondTafeltje(15.3, 2.6); rondTafeltje(20.2, 2.8);
-  for (const x of [17.6, 18.9]) lig(x, 3.4, Math.PI + 0.1);
+  metaalstoel(14.6 + DXZ, 3.0, Math.PI + 0.3); metaalstoel(16.0 + DXZ, 3.1, Math.PI - 0.2); rondTafeltje(15.3 + DXZ, 2.6); rondTafeltje(20.2 + DXZ, 2.8);
+  for (const x of [17.6, 18.9]) lig(x + DXZ, 3.4, Math.PI + 0.1);
   // grote struiken: voor de schuur (laurier) en aan de voet van de toren
   // (de struiken voor de schuur en aan de voet van de toren zijn echte modellen, zie de bomen hieronder; geen bollen meer, Bob 29-11)
   const heesters = [[18.6, -0.4, 2.6], [12.6, 1.0, 2.4], [3.4, 0.9, 1.6], [-0.2, 0.8, 1.2]];
-  parasol(16.8, 1.6, "#b9b2a4", false); kuipstoel(-10.5, 2.4, 0.5, "#2a2c2e"); stapelstoel(-6.0, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-9.3, 2.2, "#26282a");
+  parasol(16.8 + DXZ, 1.6, "#b9b2a4", false); kuipstoel(-10.5, 2.4, 0.5, "#2a2c2e"); stapelstoel(-6.0, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-9.3, 2.2, "#26282a");
   // de picknicktafel op het gras bij de middelste steiger
   // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
   let picknick; { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
