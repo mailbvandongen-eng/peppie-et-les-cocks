@@ -23,6 +23,10 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
   return {
     /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */
     zetJan(h, sec) { J.houding = h; J.rust = sec; },
+    /** Chez Jan et Nicole: Jan loopt (mank) naar doel {x, z} en roept dan klaar() aan. Geeft false als hij al onderweg is. */
+    serveer(doel, klaar) { if (J.serveer) return false; J.serveer = { klaar }; J.doel = { x: doel.x, z: doel.z }; J.rust = 0; return true; },
+    get jan() { return J.w; },
+    get bezig() { return !!J.serveer; },
     /** dt; vecht(w) = de vechtstap van src/vechten.js: true als hij net geraakt is of terugvecht (dan niet zijn eigen gang) */
     stap(dt, vecht = null) {
       // ---------- Jan ----------
@@ -49,7 +53,8 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
           J.zwaai = Math.max(0, (J.zwaai ?? 0) - dt); if (J.zwaai <= 0 && Math.random() < dt / 9) J.zwaai = 1.6;
           if (J.zwaai > 0) draai("DEF-upper_armR", Z, -Math.sin((J.zwaai / 1.6) * Math.PI) * 1.1);   // een arm hoog opzij
           const heup = bot(w, "DEF-hips"); if (heup) heup.position.y -= Math.max(0, golf) * 0.014 / (w.m.object.scale.y || 1);
-          if (loopNaar(w, J.doel, 0.5 * (fase < 0.5 ? 0.65 : 1.25), dt)) if (!vlak(w.g.position)) J.doel = plek(); else { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
+          if (loopNaar(w, J.doel, 0.5 * (fase < 0.5 ? 0.65 : 1.25), dt)) if (J.serveer) { const s_ = J.serveer; J.serveer = null; J.rust = tussen(3, 5); J.houding = "rug"; s_.klaar?.(); }   /* Chez Jan et Nicole: het bord is er (src/chezjan.js) */
+            else if (!vlak(w.g.position)) J.doel = plek(); else { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
         } }
       // ---------- Nicole ----------
       nicole: { const w = N.w; if (vecht?.(w)) { w.m.mixer.update(dt); break nicole; } N.t += dt;

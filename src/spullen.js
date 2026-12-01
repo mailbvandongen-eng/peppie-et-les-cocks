@@ -332,7 +332,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       if (bijJbl) A = { tekst: muziek.aan ? "Stil" : "Muziek", doe: () => { muziek.aan = !muziek.aan; if (muziek.aan) muziek.nr = (muziek.nr + 1) % muziek.lijst.length; } };
       { const v = VR.acties(pos); if (v.voeren || v.A || v.B) { A = v.A ?? A; B = v.B ?? B; } if (VR.bezig) return v; }   // schep, bak vullen, voeren, halibut, omscheppen (src/voeren.js, lokaal 1-12)
       if (!A && !VR.voer.inHand && bijZeil(pos)) A = { tekst: zeil.open ? "Opvouwen" : "Uitklappen", doe: beginZeil };   // het afdekzeil (Paul, lokaal 30-11)
-      if (!A && belP && Math.hypot(belP.x - pos.x, belP.z - pos.z) < 1.4) A = { tekst: "Bel", doe: () => geluid.speel("bel", { gain: 0.7 }) };   // het restaurantbelletje (lokaal 1-12)
+      if (!A && belP && Math.hypot(belP.x - pos.x, belP.z - pos.z) < 1.4) A = { tekst: "Bel", doe: () => (W.chez ? W.chez.bel(pos) : geluid.speel("bel", { gain: 0.7 })) };   // Chez Jan et Nicole: de kaart (src/chezjan.js)   // het restaurantbelletje (lokaal 1-12)
       return { A, B, voeren: VR.voer.inHand };
     },
     /** dt; speler = { pos, yaw, m, g, loop } (m, g en loop alleen bij vrij rondlopen: voor het afdekzeil) */
