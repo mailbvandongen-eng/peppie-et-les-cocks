@@ -15,6 +15,10 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await p.evaluate(() => { const s = window.__spel; s.invoer.Atik = true; s.MISSIES.vrij[1](0.05); s.invoer.Atik = false; });
   console.log("kaart open:", await p.evaluate(() => window.__spel.W.chez.open)); await p.screenshot({ path: "/tmp/lot/chez-kaart.png", timeout: 240000 });
   await p.evaluate(() => window.__spel.W.chez.__kies(9));   // de entrecôte
+  console.log("verzamelen:", await p.evaluate(() => { const s = window.__spel; return (s.W.aanTafel ?? []).map(({ w }) => w.m.naam + " " + w.g.position.distanceTo(s.W.tafel.getWorldPosition(new s.THREE.Vector3())).toFixed(1) + " m").join(", ") + " | wacht op Jan: " + s.W.chez.wachtOpJan; }));
+  const wachtSpel = (sec) => p.evaluate((sec) => new Promise((ok) => { let som = 0, vorig = window.__spel.spel.t; const f = () => { const t = window.__spel.spel.t; som += t >= vorig ? t - vorig : t; vorig = t; if (som >= sec || !window.__spel.W.chez.wachtOpJan) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), sec);
+  await wachtSpel(32);   // de echte spellus: de maten lopen naar de tafel
+  console.log("aan tafel:", await p.evaluate(() => { const s = window.__spel; return (s.W.aanTafel ?? []).map(({ w }) => w.m.naam + (w.zit ? " zit" : " staat") + " " + w.g.position.distanceTo(s.W.tafel.getWorldPosition(new s.THREE.Vector3())).toFixed(1) + " m").join(", ") + " | Jan komt: " + s.W.bewoners.bezig; }));
   console.log("kaart dicht:", !(await p.evaluate(() => window.__spel.W.chez.open)), "Jan onderweg:", await p.evaluate(() => window.__spel.W.bewoners.bezig));
   for (let i = 0; i < 40 && await p.evaluate(() => window.__spel.W.bewoners.bezig); i++) await st(3);
   console.log("borden op tafel:", await p.evaluate(() => window.__spel.W.chez.borden.length));

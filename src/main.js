@@ -211,7 +211,8 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
       W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y;
     // terug naar je plek: lopen in plaats van verspringen (lokaal 30-11). Pas op de plek zelf ga je weer zitten of staan; direct = meteen (bij het begin van een spel).
     w.terug = (direct = false) => { const doel = dom.wereld(lx, 0, lz); if (direct || Math.hypot(doel.x - w.g.position.x, doel.z - w.g.position.z) < (zit ? 1.1 : 0.4)) { w.terugLoop = null; zet(w, lx, lz, rot, houding, zit); } else { w.zit = false; w.houding = null; w.terugLoop = { p: zit && W.tafelInstap ? W.tafelInstap(doel.x, doel.z) : doel, r: zit ? 0.35 : 0.3, klaar: () => zet(w, lx, lz, rot, houding, zit) }; } }; };   /* zit: eerst naast de bank, niet erdoorheen (lokaal 1-12) */
-  return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => { const z = W.tafelZit?.("zit-3") ?? { x: -6.4, z: dom.oeverZ(-6.5) - 5.25 }; zet(w, z.x, z.z, 0.15, "zitten", true); }]; })();   // op zitplek 3 van de lange tafel (lokaal 1-12)
+  return [(w) => zet(w, -5.4, dom.oeverZ(-5.4) + 1.7, 0.4, "staan"), (w) => { const z = W.tafelZit?.("zit-3") ?? { x: -6.4, z: dom.oeverZ(-6.5) - 5.25 }; zet(w, z.x, z.z, 0.15, "zitten", true); },
+    (w, naam) => { const z = W.tafelZit(naam); zet(w, z.x, z.z, 0.15, "zitten", true); }]; })();   // [2]: een willekeurige zitplek aan de picknicktafel (Chez Jan, Bob 1-12)   // op zitplek 3 van de lange tafel (lokaal 1-12)
 {
   // Wim drinkt alleen Fristi: een blikje (250 ml, echt etiket) naast hem op de picknicktafel, logo naar hem toe
   const { GLTFLoader } = await import("../lib/three-addons.js");
@@ -460,6 +461,17 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
   const T = { Space: "A", KeyE: "B", KeyR: "op", KeyF: "neer" };
   addEventListener("keydown", (e) => { if (e.target?.tagName === "INPUT") return; invoer.toets[e.code] = true; const n = T[e.code]; if (n && !e.repeat) { invoer[n] = true; if (n === "A") invoer.Atik = true; if (n === "B") invoer.Btik = true; e.preventDefault(); } });
   addEventListener("keyup", (e) => { if (e.target?.tagName === "INPUT") return; invoer.toets[e.code] = false; const n = T[e.code]; if (n) invoer[n] = false; }); }
+// Chez Jan et Nicole (Bob 1-12): rinkelt iemand het belletje, dan komen alle vier aan tafel zitten (wie een bot is, loopt erheen); daarna komt Jan.
+// Na het eten (de slabak leeg) gaat iedereen weer terug naar zijn eigen plek.
+W.verzamel = () => { const vrij = ["zit-1", "zit-5", "zit-7", "zit-3", "zit-2", "zit-6"], bezet = new Set(); const wie = [];
+  for (const w of rest) { if (w === peppie || w.extern || w.weg || !w.g.visible) continue; if (w.helpt) continue;   /* rest: wie niet slaapt in de toren (de slaper blijft slapen) */
+    w.volgt = false; w.vecht = null; const oud = w.terug, van = w.g.position.clone(), naam = w === C.wim ? "zit-3" : vrij.find((n) => !bezet.has(n) && n !== "zit-3"); bezet.add(naam);
+    plekken[2](w, naam); const zitP = w.g.position.clone(); w.g.position.copy(van); w.zit = false; w.m.zet("lopen");   // de nieuwe plek is gezet: nu erheen lopen
+    if (van.distanceTo(zitP) > 30) w.g.position.copy(zitP.clone().add(V(1.5, 0, 0)));   // ver weg (op het water, in de toren): hij is er al bijna
+    w.terug(); wie.push({ w, oud }); }
+  W.aanTafel = wie; return wie.length; };
+W.allenAanTafel = () => (W.aanTafel ?? []).every(({ w }) => w.zit && !w.terugLoop);
+W.naarHuis = () => { for (const { w, oud } of W.aanTafel ?? []) { if (w.extern || w === peppie) continue; w.terug = oud; w.terug(); } W.aanTafel = null; };
 // losse controller (PlayStation, Xbox, Backbone, Kishi …): schema in tools/besturing.md
 W.controller = maakController({ invoer, cam, klem, acties: {
   sonar: () => spel.modus === "belly" && !strepen() && belly.weergave !== "zelf",

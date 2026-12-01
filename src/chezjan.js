@@ -52,10 +52,12 @@ export async function maakChezJan({ scene, W, geluid, laad, wim = () => null, sp
       E.fase = "eten"; E.t = 0; E.hap = 0;
       b.userData.neer = true; b.position.copy(opTafel); b.rotation.y = Math.random() * 6.28; geluid.speel("fles-neer", { gain: 0.5, rate: 0.8 }); borden.push(b); while (borden.length > 3) borden.shift().removeFromParent(); });
   }
-  el.addEventListener("click", (e) => { const k = e.target.closest("button"); if (!k) return; el.hidden = true; if (k.dataset.g && wacht) { geluid.speel("bel", { gain: 0.5 }); serveer(wacht); } wacht = null; });   // wat je ook kiest: kip cashew met witte rijst
+  el.addEventListener("click", (e) => { const k = e.target.closest("button"); if (!k) return; el.hidden = true; if (k.dataset.g && wacht) { geluid.speel("bel", { gain: 0.5 }); W.verzamel?.(); E.wachtJan = wacht.clone(); E.verzamelT = 0; } wacht = null; });   // eerst iedereen aan tafel, dan Jan (stap)   // wat je ook kiest: kip cashew met witte rijst
   /** Elk beeld: na het eten de borden leeg, en dan lepelt Wim de slabak leeg (alleen als Wim een bot is en aan tafel zit). */
   function stap(dt) {
     E.t += dt;
+    if (E.wachtJan) { E.verzamelT += dt; if (W.allenAanTafel?.() || E.verzamelT > 30) { const p = E.wachtJan; E.wachtJan = null; serveer(p); } }   // allemaal aan tafel (of na een halve minuut): daar komt Jan
+    if (E.fase === "leeg" && W.aanTafel && (E.naT = (E.naT ?? 0) + dt) > 12) { E.naT = 0; W.naarHuis?.(); }   // na het eten weer ieder zijns weegs
     if (E.fase === "eten" && E.t > 25) { for (const b of borden) b.traverse((o) => { if (o.isMesh && /rice|chicken/i.test(o.material?.name ?? "")) o.visible = false; }); E.fase = "lepelen"; E.t = 0; E.cyclus = 0; }   // de borden zijn leeg
     const w = wim();
     if (E.fase !== "lepelen" || !w || w === speler() || w.extern || !w.zit || !bak.visible) { lepel.visible = false; return; }
@@ -69,6 +71,7 @@ export async function maakChezJan({ scene, W, geluid, laad, wim = () => null, sp
   return {
     stap,
     get fase() { return E.fase; },
+    get wachtOpJan() { return !!E.wachtJan; },
     /** (voor de test) */ __E: E,
     /** Het belletje: de kaart open. */
     bel(plek) { geluid.speel("bel", { gain: 0.7 }); if (W.bewoners?.bezig) return; wacht = plek.clone(); el.hidden = false; },
