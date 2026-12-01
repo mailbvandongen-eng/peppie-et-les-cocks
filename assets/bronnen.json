@@ -948,6 +948,15 @@
    "waarom": "mens: zie paul"
   }
  },
+ "mensen/wouter.glb": {
+  "naam": "Wouter (de schipper van de karperboot)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar, baard en vorm in tools/ubc (mensen.json: wouter); de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), donker gemaakt. Verzonnen personage (Paul 1-12), geen echt persoon; het vlakje op zijn shirt is zonder logo of naam",
+  "licentie": "CC0 + CC BY 4.0 (pet, sneakers)",
+  "botsing": {
+   "soort": "?",
+   "waarom": "mens: zie paul; hij zit altijd in de karperboot, die zelf botst met zijn omtrek (boten/karperboot.glb)"
+  }
+ },
  "geluid/knap.mp3": {
   "naam": "Knap (hengel breekt, lijn knapt: hoger afgespeeld)",
   "bron": "“Stick Snap 1.wav” van worthahep88 — Freesound #319231",

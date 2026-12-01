@@ -98,7 +98,7 @@ export async function laadMensen(voortgang) {
 }
 
 // de echte lengtes (Bob 30-11); het model is 1,81 m. Het gewicht zit in de vorm (tools/ubc/mensen.json, bouw.py).
-const LENGTE = { paul: 1.80, dave: 1.80, bob: 1.75, wim: 1.90, jan: 1.78 };
+const LENGTE = { paul: 1.80, dave: 1.80, bob: 1.75, wim: 1.90, jan: 1.78, wouter: 1.83 };   // wouter: de schipper van de karperboot (lokaal 1-12)
 /** Een nieuwe mens. rol = voetganger | fatbiker | schutter, of een vaste naam. */
 export function maakMens(rol = "voetganger") {
   // fatbikers: de meesten in het zwart met een capuchon, zoals op straat

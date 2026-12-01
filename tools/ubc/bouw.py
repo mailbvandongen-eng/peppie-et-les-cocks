@@ -8,7 +8,7 @@ import bpy, sys, json, math
 import numpy as np
 from mathutils import Vector
 a = sys.argv[sys.argv.index('--') + 1:]; OUT = a[0]; C = json.loads(a[1]); import os; ZONDER = os.environ.get('ZONDER', '')
-UBC = '/tmp/ubc2'; UAL = '/tmp/fbs/ual1/UAL1.glb'; MH_NPZ = '/tmp/mh/mh.npz'   # gemaakt door tools/ubc/mh.py (bouw.sh doet dat)
+UBC = os.environ.get('UBC', '/tmp/ubc2'); UAL = os.environ.get('UAL', '/tmp/fbs/ual1/UAL1.glb'); MH_NPZ = '/tmp/mh/mh.npz'   # gemaakt door tools/ubc/mh.py (bouw.sh doet dat); UBC/UAL = andere map (Windows, lokaal 1-12)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
 # ---------- het skelet van de bewegingen (DEF) ----------
@@ -235,11 +235,18 @@ for k in (-1, 1): snijd((k * MOUW, 0, 0), (1, 0, 0), lambda c: c.z > 1.25 and ab
 snijd((0, 0, ZOOM), (0, 0, 1), lambda c: abs(c.x) < 0.35 and 0.7 < c.z < 1.2)                       # de zoom van het shirt / de band van de broek
 snijd((0, 0, PIJP), (0, 0, 1), lambda c: c.z < 0.8)                                                  # de broekspijpen
 snijd((0, 0, SCHOEN), (0, 0, 1), lambda c: c.z < 0.3)                                                # de schoenen
+LOGO = (0.05, 0.12, 1.30, 1.37)   # een klein vlakje op de linkerborst (x, z): het logo van een werkshirt, zonder tekst (Wouter, lokaal 1-12)
+if C.get('logo'):
+    borstvoor = lambda c: c.y < -0.04 and 0.02 < c.x < 0.16 and 1.25 < c.z < 1.42
+    for x_ in LOGO[:2]: snijd((x_, 0, 0), (1, 0, 0), borstvoor)
+    for z_ in LOGO[2:]: snijd((0, 0, z_), (0, 0, 1), borstvoor)
 bm.to_mesh(lijf.data); bm.free(); lijf.data.update()
+if C.get('logo'): lijf.data.materials.append(kleding(f"{C['naam']}_logo", hexrgb(C['logo']), 0.8)); slots['logo'] = len(lijf.data.materials) - 1
 for poly in lijf.data.polygons:
     c = poly.center; x, z = abs(c.x), c.z
     if z < 0.03: poly.material_index = slots['zool']
     elif z < SCHOEN: poly.material_index = slots['schoen']
+    elif 'logo' in slots and c.y < -0.04 and LOGO[0] < c.x < LOGO[1] and LOGO[2] < z < LOGO[3]: poly.material_index = slots['logo']
     elif z > ZOOM and x < MOUW and z < min(1.6, kraag(c.x, c.y)): poly.material_index = slots['shirt']
     elif PIJP < z <= ZOOM and x < 0.35: poly.material_index = slots['broek']
 # losse kleren en gewone armen (Bob 29-11: "geen fietsbroek", minder gespierd). Alles op de plek van de punten (niet op de
@@ -247,7 +254,7 @@ for poly in lijf.data.polygons:
 # heupen, de mouwen zijn ruim, de broekspijpen wijd; de blote armen worden wat dunner.
 V_ = np.array([list(v.co) for v in lijf.data.vertices]); stof = np.zeros(len(V_), dtype=np.int8)   # 1 = shirt, 2 = broek
 for poly in lijf.data.polygons:
-    soort = 1 if poly.material_index == slots['shirt'] else 2 if poly.material_index == slots['broek'] else 0
+    soort = 1 if poly.material_index in (slots['shirt'], slots.get('logo')) else 2 if poly.material_index == slots['broek'] else 0
     if soort:
         for vi in poly.vertices: stof[vi] = max(stof[vi], soort)
 X, Y, Z = V_[:, 0], V_[:, 1], V_[:, 2]; ax = np.abs(X)

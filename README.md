@@ -251,8 +251,13 @@ Af en toe vaart de Alu Shark van Lot Experience langs. Hij komt van hun eigen pl
 44.384707 N, 0.505122 O, ± 450 m stroomafwaarts van ons. Vanaf de steiger zie je hem dus van links komen. Hij vaart rustig
 midden over de rivier langs het domein, stroomopwaarts, en verdwijnt rechts. Soms komt hij later terug, weer naar huis.
 Je hoort zijn buitenboordmotor aanzwellen en wegsterven, en achter de motor en langs de boeg zie je wat schuim. Je eigen boot ketst
-op hem af. Ligt er iets op zijn pad, dan houdt hij in en wijkt uit, maar alleen waar het diep genoeg is. Er zit nog geen schipper
-in, want er is nog geen losse figuur voor. Hoe vaak, hoe snel en hoe ver staat in `assets/gedrag.json` ("boten/karperboot.glb").
+op hem af. Ligt er iets op zijn pad, dan houdt hij in en wijkt uit, maar alleen waar het diep genoeg is. Aan de motor zit
+schipper **Wouter** (`assets/mensen/wouter.glb`, Paul 1-12): een verzonnen karpergids in een flessengroen werkshirt met een zandkleurig
+vlakje op de borst (geen logo of naam), een donkergrijze korte broek, donkere schoenen, een kakikleurige pet, kort donker haar en een volle
+donkere baard. Hij is gemaakt zoals de Cocks (`tools/ubc/bouw.py`, `tools/ubc/mensen.json`) en wordt pas geladen als de boot voor het eerst komt.
+Hij zit gehurkt naast de motor met zijn rechterhand om het handvat van de helmstok, zijn zolen op het dek. Hoe vaak, hoe snel en hoe ver,
+en waar en hoe de schipper zit (`schipper`, `schipper_houding`, `schipper_plek`, `schipper_hand`, `schipper_rechtop`), staat in
+`assets/gedrag.json` ("boten/karperboot.glb").
 
 ### Nacht
 
@@ -390,7 +395,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
 | `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks en de hoogte van de bovenrand; verberg eronder met `src/kleding.js`; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
-| `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole) en `bewegingen.glb` |
+| `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole, en Wouter, de schipper van de karperboot) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
 | `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (`src/nicolenet.js`) |
@@ -740,6 +745,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.glb` **Paul**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0). *CC0* — <https://github.com/slopwarefactory/terra>
 - `schoolslag.glb` **Schoolslag**: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597. *CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)*
 - `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `wouter.glb` **Wouter**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), donker gemaakt. *CC0 + CC BY 4.0 (pet, sneakers)* — <https://github.com/slopwarefactory/terra>
 
 #### `assets/meubels/` (20)
 

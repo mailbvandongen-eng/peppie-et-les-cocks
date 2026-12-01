@@ -16,13 +16,14 @@ const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 const LAT0 = 44.3835, LON0 = 0.5085, KX = 111320 * Math.cos((LAT0 * Math.PI) / 180), KY = 110950, OX = 160, OY = -176;
 const naarSpel = (lat, lon) => ({ x: (lon - LON0) * KX - OX, z: -((lat - LAT0) * KY - OY) });
 const STANDAARD = { thuis: { lat: 44.384707, lon: 0.505122 }, eerste_s: [60, 180], tussen_s: [300, 720], terug_kans: 0.6, terug_na_s: [120, 360],
-  snelheid_ms: [2.2, 3.0], voorbij_m: 420, geluid_m: 380, geluid_sterk: 0.9, schipper: null };
+  snelheid_ms: [2.2, 3.0], voorbij_m: 420, geluid_m: 380, geluid_sterk: 0.9, schipper: null,
+  schipper_houding: "hurken", schipper_plek: [0.36, -1.72, 0.35], schipper_hand: [0.03, 0.6, -1.9], schipper_rechtop: 0.5 };
 
 /** scene, W (wereld), geluid, fx (src/effecten.js), camera, mens(naam) (een personage uit assets/mensen), spelerBoot() = waar jouw bellyboat ligt (of null). */
 export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot }) {
   const C = { ...STANDAARD, ...(W.gedrag?.["boten/karperboot.glb"]?.langsvaart ?? {}) }, tel = matchMedia("(pointer: coarse)").matches;
   const S = { fase: "wacht", t: tussen(C.eerste_s), richting: 1, s: 0, v: 0, vDoel: 0, zij: 0, zijDoel: 0, zijTot: 0, vast: 0, klok: 0, zog: 0, laden: null, boot: null, pad: null, schipper: null, ritten: 0, geblokt: 0 };
-  const _p = V(), _q = V(), _c = V();
+  const _p = V(), _q = V(), _c = V(), _r = V(), _o = V();
 
   // ---------- de rivier: het midden van de Lot, van Lot Experience tot voorbij_m voorbij het huis ----------
   // Het midden is de rug van W.oever (de afstand tot de kant): een stap van 4 m vooruit, dan dwars zoeken waar de kant het verst weg is.
@@ -61,8 +62,11 @@ export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot 
     const rij = (Array.isArray(cat) ? cat : []).find((r) => r.bestand === naam) ?? (Array.isArray(cat) ? cat : []).find((r) => r.bestand === "boten/karperboot.glb");
     if (rij?.botsing?.omtrek?.length >= 3) boot.userData.omtrek = rij.botsing.omtrek.map(([x, z]) => [x, z]);   // src/main.js vormVan gebruikt deze omtrek
     boot.userData.motor = m.getObjectByName("motor"); boot.userData.dek = (m.getObjectByName("dek")?.geometry.boundingBox ?? { max: { y: 0.4 } }).max.y + m.position.y;
-    if (C.schipper && mens) {   // één schipper bij de buitenboordmotor (alleen als er een losse figuur is; nu leeg)
-      try { const w = mens(C.schipper); boot.add(w.g); w.g.position.set(0.32, boot.userData.dek + 0.02, -1.95); w.g.rotation.y = -0.25; w.m.zet("zitten"); S.schipper = w; } catch (e) { console.warn("schipper:", e.message); } }
+    if (C.schipper && mens) {   // de schipper bij de buitenboordmotor (Wouter, lokaal 1-12): zijn model komt pas mee met de boot; zijn hand aan de helmstok
+      try { let w; try { w = mens(C.schipper); } catch { await (await import("./mensen.js")).laadModel(C.schipper); w = mens(C.schipper); }
+        const [x, z, yaw] = C.schipper_plek; boot.add(w.g); w.g.position.set(x, 0, z); w.g.rotation.y = yaw; const [hz, ht] = String(C.schipper_houding).split("@"); w.m.zet(hz, ht ? 0 : 1, ht ? +ht : null, true);   // "naam@s": stil op dat moment van de beweging w.m.mixer.update(0);
+        w.g.position.y = boot.userData.dek - w.m.object.position.y - w.m.zool();   // de zolen op het dek (gemeten in deze houding), niet erdoor en niet erboven
+        S.schipper = w; } catch (e) { console.warn("schipper:", e.message); } }
     m.rotation.order = boot.rotation.order = "YXZ";
     S.boot = boot; W.langsboot = boot; return boot;
   }
@@ -101,7 +105,10 @@ export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot 
     if (!inDeWeg(n.x, n.z, nYaw) && W.inWater(n.x, n.z) && (W.diepte(n.x, n.z) ?? 0) > 1.2) { S.s = nS; S.zij = nZij; b.position.x = n.x; b.position.z = n.z; let dy = nYaw - b.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.rotation.y += dy * Math.min(1, dt * 1.5); }
     else S.v *= 0.5;
     b.position.y = Math.sin(S.klok * 1.3) * 0.025; b.rotation.x = -0.035 * (S.v / 3) + Math.sin(S.klok * 0.9) * 0.008; b.rotation.z = Math.sin(S.klok * 1.1 + 1) * 0.012;
-    if (S.schipper) S.schipper.m.mixer.update(dt);
+    if (S.schipper) { const m_ = S.schipper.m; m_.mixer.update(dt); b.updateMatrixWorld(true);
+      if (C.schipper_rechtop) { m_.plek("DEF-spine001", _o); _r.copy(m_.plek("DEF-neck", _r)).sub(_o).normalize(); _q.set(0, 1, 0).applyQuaternion(b.quaternion); m_.buig("DEF-spine001", _r, _q.lerp(_r, 1 - C.schipper_rechtop).normalize()); }   // de rug wat rechter (anders kijkt hij naar het dek)
+      // zijn rechterhand om het handvat van de helmstok, de elleboog naar buiten en omlaag
+      m_.arm("R", b.localToWorld(_p.fromArray(C.schipper_hand)), _q.set(0.6, -0.8, 0).applyQuaternion(b.quaternion)); m_.vuist("R"); }
     // geluid: aanzwellen en wegsterven met de afstand tot de camera (de opname wordt pas gehaald als hij voor het eerst vaart en het geluid aan staat)
     if (geluid?.ctx && geluid.buf && !geluid.buf.buitenboord && !S.geluidHaal) S.geluidHaal = fetch(`assets/geluid/buitenboord.mp3?v=${window.VERSIE ?? ""}`).then((r) => r.arrayBuffer()).then((a) => geluid.ctx.decodeAudioData(a)).then((b_) => (geluid.buf.buitenboord = b_)).catch(() => {});
     camera.getWorldPosition(_c); const d = Math.hypot(b.position.x - _c.x, b.position.z - _c.z, _c.y);
