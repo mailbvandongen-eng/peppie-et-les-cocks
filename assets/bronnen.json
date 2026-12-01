@@ -1837,5 +1837,87 @@
    "soort": "geen",
    "reden": "op de picknicktafel / in Wims hand"
   }
+ },
+ "weide/schaap.glb": {
+  "naam": "Schaap (ooi), met een rustbeweging: ademen, knipperen, krabben met een voorpoot (ook de bok, groter en met hoorns)",
+  "bron": "“Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); afbeeldingen webp 512 px (tools/weide/maak.mjs); lopen, grazen en springen met de eigen botten (src/weide.js)",
+  "maker": "kenchoo",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: W.weide.raak (src/weide.js), zoals de kip"
+  }
+ },
+ "weide/hoorns.glb": {
+  "naam": "Ramshoorns (op de kop van de bok)",
+  "bron": "“Ram Horns” — WolkaiserDrake, Sketchfab (uid bdc9c176ca7041788b0f814e55b98197); op maat (tools/weide/maak.mjs), hoornkleur in src/weide.js",
+  "maker": "WolkaiserDrake",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de kop van de bok"
+  }
+ },
+ "weide/ezel.glb": {
+  "naam": "Ezel (bewegingen staan, kijken, kop schudden, eten, lopen, draven, balken, slapen); zonder zadel, met paardendeken (src/weide.js)",
+  "bron": "“Realistic Animated Donkey 3D Model” — WildMesh_3D, Sketchfab (uid 2b4086035df94d9e88fd0f18d34b3872); zadel eruit, 10 van de 117 bewegingen, afbeeldingen webp 1024 px (tools/weide/maak.mjs)",
+  "maker": "WildMesh_3D",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: W.weide.raak (src/weide.js), zoals de kip"
+  }
+ },
+ "weide/kippenhok.glb": {
+  "naam": "Houten kippenhok op poten, met loopplank (2,1 m hoog)",
+  "bron": "“Chicken Coop (Free)” — wolfgar74, Sketchfab (uid 360923e446994fe8a3db68e016cc57b1); op maat, webp 512 px (tools/weide/maak.mjs)",
+  "maker": "wolfgar74",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "staat in de kippenren; de ren is een blok in het erf (src/domein.js ERF.ren)"
+  }
+ },
+ "weide/schuurtje.glb": {
+  "naam": "Houten schuurtje van de ezel (2,4 × 2,5 m, 2,5 m hoog)",
+  "bron": "“Wooden Garden Shed” — Poligonik, Sketchfab (uid 9211065317ae4705b4b42bcb336585a4); op maat, webp 512 px (tools/weide/maak.mjs)",
+  "maker": "Poligonik",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    2.5,
+    2.5,
+    2.6
+   ]
+  }
+ },
+ "weide/draad.glb": {
+  "naam": "Houten paal met prikkeldraad (het hek om de weide en op de erfgrenzen; één paal en het draad worden herhaald)",
+  "bron": "“Wire Fence” — Pixel-bit, Sketchfab (uid a9fd3ae41f744b9bb8becb64180a1231); webp 512 px (tools/weide/maak.mjs)",
+  "maker": "Pixel-bit",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "het hek is hard via de lijnen van het erf (src/domein.js ERF.lijnen)"
+  }
+ },
+ "geluid/schapen.mp3": {
+  "naam": "Blatende schapen op een boerderij (stukjes daaruit, als je bij de weide bent)",
+  "bron": "“Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps)",
+  "maker": "zachrau",
+  "licentie": "CC0"
+ },
+ "geluid/schaap-bang.mp3": {
+  "naam": "Luid, angstig blaten (als de bok op het schaap springt)",
+  "bron": "“Loud Sheep Bah” van Breviceps — Freesound #644830 (ingekort tot 4,3 s, mono, 64 kbps)",
+  "maker": "Breviceps",
+  "licentie": "CC0"
+ },
+ "geluid/ezel.mp3": {
+  "naam": "Balkende ezel, van dichtbij",
+  "bron": "“Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps)",
+  "maker": "felix.blume",
+  "licentie": "CC0"
  }
 }
