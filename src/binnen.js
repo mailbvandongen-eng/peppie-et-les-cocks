@@ -81,7 +81,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null
       roede.visible = true; roede.scale.set(1, 1, 1); G.fase = "in"; G.t = 0; G.doel = wereldIn(-0.3 + 0.25, 0.05 + 0.75); G.door = wereldIn(DEUR.x, bi - 0.3); return; }
     const w = G.w; G.t += dt; zetY(w);
     if (G.fase === "in") { const naarDeur = !G.binnen; if (naarDeur && loopNaar(w, G.door, dt)) G.binnen = true; if (!naarDeur) loopNaar(w, G.doel, dt, 0.9);
-      const { hand, dir } = houdRoede(w); const c = draai.getWorldPosition(V()); if (dir.y > 0.05) { const t = (c.y - hand.y) / dir.y, P = hand.clone().addScaledVector(dir, t);
+      const { hand, dir } = houdRoede(w); const c = draai.getWorldPosition(V()); if (dir.y > 0.05) { const t = (c.y - hand.y) / dir.y, P = hand.clone().addScaledVector(dir, t); const af = Math.hypot(P.x - c.x, P.z - c.z); if (!G.dbg || af < G.dbg.af) G.dbg = { af: +af.toFixed(2), t: +t.toFixed(2), handY: +(hand.y - c.y).toFixed(2), w: kamer.worldToLocal(w.g.position.clone()).toArray().map((v) => +v.toFixed(2)) };
         if (t > 0 && t < ROEDE && Math.hypot(P.x - c.x, P.z - c.z) < 0.67) {   // de bladen raken de hengel: knap
           geluid.speel("knap", { gain: 1 }); geluid.speel("klap", { gain: 0.7, rate: 1.7 }); roede.scale.y = t / ROEDE;
           const st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.007, ROEDE - t, 6), topMat); st.position.copy(P).addScaledVector(dir, (ROEDE - t) / 2); st.quaternion.copy(roede.quaternion); scene.add(st);

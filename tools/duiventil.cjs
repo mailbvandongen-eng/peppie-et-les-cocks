@@ -18,7 +18,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   let r = await loop([[D.x, D.bi + 1.5], [D.x, D.bi + 0.2], [D.x, 0], [-0.4, -0.5]]); console.log("binnen", JSON.stringify(r));
   moet(Math.abs(r.x + 0.4) < 0.1 && Math.abs(r.z + 0.5) < 0.1 && Math.abs(r.y - r.y0) < 0.1, "door de deur naar binnen, op de tegelvloer");
   r = await loop([[0, 0, 0.3], [-3.5, 0]]); console.log("muur", JSON.stringify(r)); moet(r.x > -D.bi - 0.05, "de oostmuur is hard");
-  const xm = (D.tr.x0 + D.tr.x1) / 2; r = await loop([[0.6, 1.9, 0.3], [xm, 1.9], [xm, -1.85], [0.4, -1.6]]); console.log("trap op", JSON.stringify(r));
+  const xm = (D.tr.x0 + D.tr.x1) / 2; r = await loop([[0.6, 1.8, 0.3], [xm, 1.8], [xm, -1.85], [0.4, -1.6]]); console.log("trap op", JSON.stringify(r));
   moet(r.y > r.HV - 0.05 && Math.abs(r.x - 0.4) < 0.15, "de trap op, de slaapkamer in");
   r = await loop([[0.4, -1.6, 9], [xm, -1.85], [xm, 1.85], [0.4, 1.5]]); console.log("trap af", JSON.stringify(r)); moet(r.y < r.y0 + 0.15, "de trap af, weer beneden");
   // de grap
@@ -27,7 +27,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await kijk([-1.5, 1.5, -1.5], [0.8, 1.2, 1.5]); await p.waitForTimeout(800); await p.screenshot({ path: "/tmp/lot/duif-kamer2.png", timeout: 300000 });
   const g = await p.evaluate(() => { const s = window.__spel, W = s.W, k = W.domein.torenBinnen.groep, V = (x, y, z) => new s.THREE.Vector3(x, y, z); s.spel.modus = "vrij"; const q = k.localToWorld(V(-1.0, 0, 1.2)); s.C.bob.g.position.copy(q); s.loop.pos.copy(q);
     W.binnen.__grap(); const fases = []; let knap = null; for (let i = 0; i < 700; i++) { W.binnen.stap(0.05); s.C.wim.m.mixer.update(0.05); const f = W.binnen.G.fase; if (fases[fases.length - 1] !== f) fases.push(f); if (f === "knap" && !knap) { knap = i; break; } }
-    return { fases, knap, stukken: W.binnen.stukken.length }; });
+    return { fases, knap, stukken: W.binnen.stukken.length, dbg: W.binnen.G.dbg }; });
   console.log("grap", JSON.stringify(g)); moet(g.knap != null && g.stukken === 1, "Wim breekt zijn hengeltop op de ventilator");
   await kijk([0.9, 1.5, 1.6], [-0.2, 2.4, 0.3]); await p.waitForTimeout(500); await p.screenshot({ path: "/tmp/lot/duif-knap.png", timeout: 300000 });
   const e = await p.evaluate(() => { const s = window.__spel, W = s.W; for (let i = 0; i < 900 && W.binnen.G.fase; i++) { W.binnen.stap(0.05); s.C.wim.m.mixer.update(0.05); } return { fase: W.binnen.G.fase, helpt: !!s.C.wim.helpt, ligt: W.binnen.stukken.every((x) => x.ligt) }; });
