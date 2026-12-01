@@ -1678,5 +1678,77 @@
   "bron": "“Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps)",
   "maker": "Ligidium",
   "licentie": "CC0"
+ },
+ "kleding/waadpak-paul.glb": {
+  "naam": "Waadpak van Paul: Fox Rage Neoprene Waders (grijs neopreen, strak; aan te trekken, op Pauls skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Paul (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van visdeal.nl/t/waadpakken/fox-rage-neoprene-waders; neopreen ambientCG Fabric030 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Paul en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  }
+ },
+ "kleding/waadpak-paul-hangend.glb": {
+  "naam": "Waadpak van Paul, dubbelgevouwen over een railing (Fox Rage Neoprene Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Paul leeg en plat over een railing gevouwen; naar visdeal.nl/t/waadpakken/fox-rage-neoprene-waders; neopreen ambientCG Fabric030 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  }
+ },
+ "kleding/waadpak-bob.glb": {
+  "naam": "Waadpak van Bob: Fox Lightweight Green Waders (groen PVC/nylon, strak, oranje elastische banden gekruist op de rug; aan te trekken, op Bobs skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Bob (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van hertog-hengelsport.nl/fox-lightweight-green-waders-8-42; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Bob en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  }
+ },
+ "kleding/waadpak-bob-hangend.glb": {
+  "naam": "Waadpak van Bob, dubbelgevouwen over een railing (Fox Lightweight Green Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Bob leeg en plat over een railing gevouwen; naar hertog-hengelsport.nl/fox-lightweight-green-waders-8-42; nylon ambientCG Fabric036 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  }
+ },
+ "kleding/waadpak-dave.glb": {
+  "naam": "Waadpak van Dave: Shakespeare Sigma Neopreen Waadpak (bruin neopreen, strak, met een bruine vlek op de billen; aan te trekken, op Daves skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Dave (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html; neopreen ambientCG Fabric030 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Dave en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  }
+ },
+ "kleding/waadpak-dave-hangend.glb": {
+  "naam": "Waadpak van Dave, dubbelgevouwen over een railing (Shakespeare Sigma Neopreen Waadpak; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Dave leeg en plat over een railing gevouwen; naar tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html; neopreen ambientCG Fabric030 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  }
+ },
+ "kleding/waadpak-wim.glb": {
+  "naam": "Waadpak van Wim: Fox Khaki HD Waders (khaki PVC/nylon, heel los en lubberig; aan te trekken, op Wims skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Wim (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Wim en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  }
+ },
+ "kleding/waadpak-wim-hangend.glb": {
+  "naam": "Waadpak van Wim, dubbelgevouwen over een railing (Fox Khaki HD Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Wim leeg en plat over een railing gevouwen; naar eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  }
  }
 }

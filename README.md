@@ -387,12 +387,13 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/hengels/` | karperhengel, molens, hengelsteunen, bel, beetmelder |
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
+| `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
 | `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
-| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (nog niet in het spel) |
+| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (`src/nicolenet.js`) |
 | `assets/vis/` | meerval, karper, brasem, snoekbaars, voorn, zonnebaars |
-| `assets/zwembad/` | zwembadrobot, kabel, voeding |
+| `assets/zwembad/` | zwembadrobot, kabel, voeding; het badmeesterfluitje (`fluitje.glb`) en de reddingsboei (`reddingsboei.glb`, uit de vakantieboot geknipt); beide gebruikt door de badmeester (`src/badmeester.js`) |
 | `assets/_voorbeeld/` | voorbeeldplaatjes voor de assets-pagina (gemaakt door `tools/assets.cjs`) |
 | `assets/*.jpg` | texturen: lucht, gras, bodem, oever, grind, pleister, baksteen, en de luchtfoto van de overkant |
 | `assets/bronnen.json` | **bron en licentie per asset** (naam, bron, maker, licentie), en per model `botsing`: blok, romp, los of geen (met reden), zie R28 in `tools/asset-manager/regels.md`. Elk nieuw asset komt hier eerst in. |
@@ -470,6 +471,7 @@ Per asset een map:
 | `tools/vis/` | de zonnebaars (omgekleurd) |
 | `tools/voer/` | zakken witvisvoer en pellets |
 | `tools/voerschep/` | de voerschep |
+| `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel, staan/lopen/zitten, meten of het door het lijf steekt). Referentiefoto's lokaal in `ref/waadpakken/`. Voor het aantrekken later: het pak koppelt op botnaam aan het skelet van de eigenaar; korte broek en sneakers mogen eronder blijven (het pak is eromheen gebouwd) |
 | `tools/whisky-glas/` | het whiskyglaasje |
 | `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
 | `tools/zwembad/` | zwembadrobot, kabel en voeding |
@@ -553,7 +555,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (204 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (212 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -707,6 +709,17 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 #### `assets/karate/` (1)
 
 - `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
+
+#### `assets/kleding/` (8)
+
+- `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-dave.glb` **Waadpak van Dave: Shakespeare Sigma Neopreen Waadpak**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-paul-hangend.glb` **Waadpak van Paul, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-paul.glb` **Waadpak van Paul: Fox Rage Neoprene Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-wim-hangend.glb` **Waadpak van Wim, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-wim.glb` **Waadpak van Wim: Fox Khaki HD Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 
 #### `assets/mensen/` (7)
 

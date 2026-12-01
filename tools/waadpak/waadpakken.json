@@ -1,0 +1,40 @@
+{
+ "_uitleg": "Vier waadpakken, één per Cock (Paul, 1-12). Gebouwd op het lijf van de eigenaar (tools/waadpak/bouw.py), getekend naar de productfoto's in ref/waadpakken/. Maten in meter; 'ruim' = hoe ver de stof van het lijf staat.",
+ "pakken": [
+  {
+   "naam": "paul", "pak": "Fox Rage Neoprene Waders", "bron": "https://visdeal.nl/t/waadpakken/fox-rage-neoprene-waders",
+   "stof": "neopreen", "ruim": 0.009, "lubber": 0, "ruimBoven": 0.011,
+   "kleur": "#8e908f", "laars": "#6c6f72", "zool": "#2e3032", "bies": "#1b1b1c",
+   "band": { "soort": "breed", "breed": 0.055, "kleur": "#8e908f", "rand": "#1b1b1c", "kruis": false },
+   "borst": { "soort": "paneel", "kleur": "#55585b", "klep": "#1f2022" },
+   "logo": { "tekst": ["FOX", "RAGE"], "kleur": "#d5d7d8", "x": 0.075, "dz": -0.045, "h": 0.022 },
+   "knie": { "soort": "ribbel", "kleur": "#56595c" },
+   "laarsRand": "#e07a1f"
+  },
+  {
+   "naam": "bob", "pak": "Fox Lightweight Green Waders", "bron": "https://www.hertog-hengelsport.nl/fox-lightweight-green-waders-8-42",
+   "stof": "nylon", "ruim": 0.012, "lubber": 0, "ruimBoven": 0.014,
+   "kleur": "#434b3a", "laars": "#33402c", "zool": "#1e2219", "bies": "#2f3529",
+   "band": { "soort": "elastiek", "breed": 0.036, "kleur": "#e27b1c", "rand": "#141414", "tekst": "FOX", "tekstKleur": "#141414", "kruis": true, "gesp": true },
+   "borst": { "soort": "rondlogo", "kleur": "#d9741e" },
+   "koord": true, "naad": true
+  },
+  {
+   "naam": "dave", "pak": "Shakespeare Sigma Neopreen Waadpak", "bron": "https://www.tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html",
+   "stof": "neopreen", "ruim": 0.009, "lubber": 0, "ruimBoven": 0.011,
+   "kleur": "#a68c6d", "laars": "#5f6c4c", "zool": "#262a1f", "bies": "#151515",
+   "band": { "soort": "breed", "breed": 0.06, "kleur": "#a68c6d", "rand": "#151515", "kruis": false },
+   "borst": { "soort": "zak", "klep": "#161616" },
+   "logo": { "tekst": ["Shakespeare", "SIGMA"], "kleur": "#b8241f", "x": 0.0, "dz": -0.17, "h": 0.016 },
+   "knie": { "soort": "rond", "kleur": "#8c7356" },
+   "vlek": true
+  },
+  {
+   "naam": "wim", "pak": "Fox Khaki HD Waders", "bron": "https://www.eurotackle.nl/fox-khaki-hd-waders148041.html",
+   "stof": "nylon", "ruim": 0.035, "lubber": 1, "ruimBoven": 0.04,
+   "kleur": "#5c5b45", "laars": "#535640", "zool": "#22231b", "bies": "#4a4937",
+   "band": { "soort": "elastiek", "breed": 0.036, "kleur": "#151515", "rand": "#0b0b0b", "tekst": "FOX", "tekstKleur": "#e8e8e8", "kruis": true, "gesp": true },
+   "koord": true, "naad": true
+  }
+ ]
+}
