@@ -98,6 +98,7 @@ export class Kippen {
     k.nat = { t: 0, a: this.aard("dieren/kip.glb", "water", { afdrijven_ms: 0.2, peddelt_ms: 0.08, spartelt: 0.45, kakelt_s: 3, drijft_s: 50, nieuwe_kip_s: 15 }),
       fase: Math.random() * 6, kakel: tussen(0.2, 1), sp: 0, spartel: true, kijk: tussen(0.5, 1.5), gezien: new Set(), lot: null, zoek: 0 };
     k.nat.ratT = this.aard("dieren/beverrat", "kip", { kijkt_s: 6 }).kijkt_s;   // wanneer een beverrat hem opmerkt (één keer per kip)
+    this.water.ratLaad?.();   // het beverratmodel pas nu laden (src/beverrat.js, lokaal 2-12)
     this.geluid?.("plons"); this.water.spetter?.(p, 18); this.geluid?.("kakel"); }
   /** Weg: opgegeten of weggesleept. Na een tijdje komt er een nieuwe kip bij. */
   weg(k, veren = true) { const N = k.nat; if (veren) this.veer(k.g.position, k.s.kleur ?? "#8d4a24"); k.g.visible = false; N.lot = "weg"; N.nieuw = N.a.nieuwe_kip_s; N.rat = null; }
@@ -108,7 +109,8 @@ export class Kippen {
       const c = N.klim; c.t += dt / 1.1; const f = Math.min(1, c.t); p.lerpVectors(c.van, c.naar, f); p.y += Math.sin(f * Math.PI) * 0.35; k.g.rotation.set(-0.4 * (1 - f), Math.atan2(c.naar.x - c.van.x, c.naar.z - c.van.z), 0); zetActie(k, "fladder", 1.6); k.mixer.update(dt);
       if (f >= 1) { k.nat = null; k.doel = this.plek(); k.ren = 1; k.fladder = 0.8; k.wacht = 0; this.geluid?.("kakel"); this.tel.kant++; } return; }
     const R = N.rat;
-    if (R) {   // de beverrat: erheen zwemmen, grijpen, naar de kant slepen en de oever op
+    if (R && Wt.ratStap) { if (Wt.ratStap(this, k, R, dt)) return; }   // het beverratmodel: erheen zwemmen, bijten, wegzwemmen of duiken (src/beverrat.js, lokaal 2-12)
+    else if (R) {   // (zonder model) de beverrat: erheen zwemmen, grijpen, naar de kant slepen en de oever op
       const r = R.g.position; R.t += dt;
       if (R.fase === "zwemt") { const dx = p.x - r.x, dz = p.z - r.z, l = Math.hypot(dx, dz); if (l < 0.38) { R.fase = "sleept"; R.kant = this.kantPunt(r.x, r.z); this.geluid?.("kakel"); this.water.spetter?.(p, 14); }
         else { r.x += (dx / l) * R.a.zwemt_ms * dt; r.z += (dz / l) * R.a.zwemt_ms * dt; R.g.rotation.y = Math.atan2(dx, dz); } }
@@ -128,7 +130,8 @@ export class Kippen {
       // de meerval: elke grote meerval die hem opmerkt, beslist één keer of hij gaat
       if ((N.kijk -= dt) <= 0) { N.kijk = tussen(0.8, 1.6); const m = Wt.meerval?.(p, N.gezien); if (m) { N.lot = "meerval"; N.hapT = N.t; Wt.hap(m, p, () => { this.geluid?.("plons"); this.weg(k); this.tel.meerval++; }); } }
       // de beverrat: één keer per kip, op zijn eigen moment
-      if (N.lot !== "meerval" && N.ratT != null && (N.ratT -= dt) <= 0) { N.ratT = null; const ra = this.aard("dieren/beverrat", "kip", { ziet_m: 20, grijpt: 0.4, zwemt_ms: 0.7 }), kp = this.kantPunt(p.x, p.z);
+      if (N.lot !== "meerval" && N.ratT != null && (N.ratT -= dt) <= 0 && Wt.ratKlaar?.() === false) N.ratT = 0.5;   // het model laadt nog: even later beslissen (lokaal 2-12)
+      else if (N.lot !== "meerval" && N.ratT != null && N.ratT <= 0) { N.ratT = null; const ra = this.aard("dieren/beverrat", "kip", { ziet_m: 20, grijpt: 0.4, zwemt_ms: 0.7 }), kp = this.kantPunt(p.x, p.z);
         if (!this.rat && kp && kp.d < ra.ziet_m && Math.random() < ra.grijpt) { const g = Wt.rat?.(); if (g) {   // hij komt een paar meter verderop uit de oever
             const n = this.naarKant(kp.x, kp.z), opz = tussen(-5, 5); let x = kp.x - n.z * opz, z = kp.z + n.x * opz; for (let i = 0; i < 30 && Wt.oever(x, z) < 0.35; i++) { x -= n.x * 0.2; z -= n.z * 0.2; }
             g.position.set(x, -0.07, z); g.visible = true; this.rat = N.rat = { g, a: ra, fase: "zwemt", t: 0 }; this.water.spetter?.(g.position, 8); this.geluid?.("plons"); } } }

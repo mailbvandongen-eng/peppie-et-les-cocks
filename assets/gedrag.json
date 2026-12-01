@@ -176,7 +176,15 @@
   },
   "dieren/beverrat": {
     "kip": {
-      "uitleg": "Een beverrat en een kip in het water (S8, 1-12). Er is geen modelbestand: het spel bouwt hem (src/main.js maakRat, zelfde als in de beverratten-missie). Elke keer dat er een kip drijft, beslist een beverrat één keer, na kijkt_s: grijpt = kans dat hij komt, als de oever binnen ziet_m van de kip is; zwemt_ms = hoe hard hij zwemt (slepen gaat op 60 % daarvan).",
+      "uitleg": "Een beverrat en een kip in het water (S8, 1-12). Het model is assets/dieren/beverrat.glb (src/beverrat.js, sinds 2-12; de beverratten-missie houdt src/main.js maakRat). Elke keer dat er een kip drijft, beslist een beverrat één keer, na kijkt_s: grijpt = kans dat hij komt, als de oever binnen ziet_m van de kip is; zwemt_ms = hoe hard hij zwemt (met de kip in de bek 60 % daarvan). Na het bijten: duikt = kans dat hij meteen met de kip onderduikt; anders zwemt hij er hooguit weg_s seconden mee terug naar de oever en duikt dan.",
+      "duikt": [
+        0.3,
+        0.5
+      ],
+      "weg_s": [
+        4,
+        7
+      ],
       "ziet_m": [
         10,
         30
