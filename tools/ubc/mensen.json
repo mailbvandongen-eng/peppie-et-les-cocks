@@ -82,6 +82,23 @@
    "buik": 0.0,
    "haarHoog": 0.75,
    "zacht": 1.0
+  },
+  {
+   "naam": "wouter",
+   "_uitleg": "de schipper van de karperboot (Paul 1-12: 'De schipper mag een nieuw personage worden genaamd Wouter'); verzonnen, geen echt persoon: werkshirt flessengroen met een zandkleurig vlakje (geen logo of naam), donkergrijze korte broek, donkere schoenen, kort donker haar, volle donkere baard, kakikleurige pet, wat gebruind en stevig",
+   "huid": "#dca486",
+   "shirt": "#27463a",
+   "logo": "#d8cca4",
+   "broek": "#3b3e43",
+   "schoen": "#2c2d30",
+   "haar": "buzzed",
+   "haarKleur": "#2e241e",
+   "baard": "vol",
+   "baardKleur": "#33271f",
+   "wenkbrauw": "#2e241e",
+   "pet": "#a89670",
+   "buik": 0.05,
+   "borst": 1.08
   }
  ]
 }

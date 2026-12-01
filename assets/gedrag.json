@@ -176,7 +176,15 @@
   },
   "dieren/beverrat": {
     "kip": {
-      "uitleg": "Een beverrat en een kip in het water (S8, 1-12). Er is geen modelbestand: het spel bouwt hem (src/main.js maakRat, zelfde als in de beverratten-missie). Elke keer dat er een kip drijft, beslist een beverrat één keer, na kijkt_s: grijpt = kans dat hij komt, als de oever binnen ziet_m van de kip is; zwemt_ms = hoe hard hij zwemt (slepen gaat op 60 % daarvan).",
+      "uitleg": "Een beverrat en een kip in het water (S8, 1-12). Het model is assets/dieren/beverrat.glb (src/beverrat.js, sinds 2-12; de beverratten-missie houdt src/main.js maakRat). Elke keer dat er een kip drijft, beslist een beverrat één keer, na kijkt_s: grijpt = kans dat hij komt, als de oever binnen ziet_m van de kip is; zwemt_ms = hoe hard hij zwemt (met de kip in de bek 60 % daarvan). Na het bijten: duikt = kans dat hij meteen met de kip onderduikt; anders zwemt hij er hooguit weg_s seconden mee terug naar de oever en duikt dan.",
+      "duikt": [
+        0.3,
+        0.5
+      ],
+      "weg_s": [
+        4,
+        7
+      ],
       "ziet_m": [
         10,
         30
@@ -383,7 +391,7 @@
   },
   "boten/karperboot.glb": {
     "langsvaart": {
-      "uitleg": "De karperboot van Lot Experience vaart af en toe langs (Paul 1-12, src/langsvaart.js). Hij vertrekt bij thuis (hun kaartpunt op lotexperience.com/en/contact/; stroomafwaarts van ons, vanaf de steiger links), vaart midden over de rivier stroomopwaarts tot voorbij_m meter voorbij het huis en verdwijnt. eerste_s = na hoeveel seconden spel hij de eerste keer komt; tussen_s = wachttijd tot de volgende rit heen; terug_kans = kans dat hij na een rit heen later terugvaart naar huis, na terug_na_s seconden; snelheid_ms = vaart in meter per seconde; geluid_m = tot hoe ver je de motor hoort, geluid_sterk = hoe hard vlakbij (0-1); schipper = naam van een figuur uit assets/mensen (null = geen: er is nog geen losse figuur voor hem).",
+      "uitleg": "De karperboot van Lot Experience vaart af en toe langs (Paul 1-12, src/langsvaart.js). Hij vertrekt bij thuis (hun kaartpunt op lotexperience.com/en/contact/; stroomafwaarts van ons, vanaf de steiger links), vaart midden over de rivier stroomopwaarts tot voorbij_m meter voorbij het huis en verdwijnt. eerste_s = na hoeveel seconden spel hij de eerste keer komt; tussen_s = wachttijd tot de volgende rit heen; terug_kans = kans dat hij na een rit heen later terugvaart naar huis, na terug_na_s seconden; snelheid_ms = vaart in meter per seconde; geluid_m = tot hoe ver je de motor hoort, geluid_sterk = hoe hard vlakbij (0-1); schipper = naam van een figuur uit assets/mensen (null = geen; nu Wouter, Paul 1-12); schipper_houding = zijn houding (zie CLIP in src/mensen.js); schipper_plek = [x, z, draai] op de boot (meter; +z = voor, de motor zit achter op z = -2,4); schipper_hand = [x, y, z] van het handvat van de helmstok op de boot, waar zijn rechterhand omheen zit; schipper_rechtop = hoeveel rechter zijn rug staat dan in de houding (0 = zoals de beweging, 1 = kaarsrecht).",
       "thuis": { "lat": 44.384707, "lon": 0.505122 },
       "eerste_s": [60, 180],
       "tussen_s": [300, 720],
@@ -393,7 +401,11 @@
       "voorbij_m": 420,
       "geluid_m": 380,
       "geluid_sterk": 0.9,
-      "schipper": null
+      "schipper": "wouter",
+      "schipper_houding": "hurken",
+      "schipper_plek": [0.36, -1.72, 0.35],
+      "schipper_hand": [0.03, 0.6, -1.9],
+      "schipper_rechtop": 0.5
     }
   },
   "spullen/schepnet.glb": {

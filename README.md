@@ -213,7 +213,9 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 
 - **Kippen**: een troep van allerlei kleuren met een haan (op de telefoon wat minder). Ze pikken, scharrelen, rennen weg als je op ze af
   rent, en stormen af op de roze verrassing die af en toe in het gras ligt. Een geschopte kip vliegt de lucht in. Belandt er een in het
-  water, dan dobbert hij en peddelt naar de kant, tenzij een grote meerval hem van onderen weghapt of een beverrat hem grijpt.
+  water, dan dobbert hij en peddelt naar de kant, tenzij een grote meerval hem van onderen weghapt of een beverrat hem grijpt: die
+  komt uit de oever, zwemt met kop en rug boven water naar de kip, bijt, en zwemt ermee terug naar de oever of duikt meteen onder
+  (`src/beverrat.js`, model `assets/dieren/beverrat.glb`, op de telefoon de `.tel.glb`; pas geladen bij de eerste kip in het water).
   Op de middelste steiger (die van de steigertalk, achter de stoelen naast de parasol) staat altijd een wit kunststof tafeltje met een
   open madenbakje. Tijdens de steigertalk komen de kippen er over de steiger op af; daarbuiten komt er hooguit af en toe een langs. Ze
   wachten eromheen, springen fladderend op het blad (hooguit twee tegelijk, elk op een eigen plek), pikken maden en springen er weer af;
@@ -251,8 +253,13 @@ Af en toe vaart de Alu Shark van Lot Experience langs. Hij komt van hun eigen pl
 44.384707 N, 0.505122 O, ± 450 m stroomafwaarts van ons. Vanaf de steiger zie je hem dus van links komen. Hij vaart rustig
 midden over de rivier langs het domein, stroomopwaarts, en verdwijnt rechts. Soms komt hij later terug, weer naar huis.
 Je hoort zijn buitenboordmotor aanzwellen en wegsterven, en achter de motor en langs de boeg zie je wat schuim. Je eigen boot ketst
-op hem af. Ligt er iets op zijn pad, dan houdt hij in en wijkt uit, maar alleen waar het diep genoeg is. Er zit nog geen schipper
-in, want er is nog geen losse figuur voor. Hoe vaak, hoe snel en hoe ver staat in `assets/gedrag.json` ("boten/karperboot.glb").
+op hem af. Ligt er iets op zijn pad, dan houdt hij in en wijkt uit, maar alleen waar het diep genoeg is. Aan de motor zit
+schipper **Wouter** (`assets/mensen/wouter.glb`, Paul 1-12): een verzonnen karpergids in een flessengroen werkshirt met een zandkleurig
+vlakje op de borst (geen logo of naam), een donkergrijze korte broek, donkere schoenen, een kakikleurige pet, kort donker haar en een volle
+donkere baard. Hij is gemaakt zoals de Cocks (`tools/ubc/bouw.py`, `tools/ubc/mensen.json`) en wordt pas geladen als de boot voor het eerst komt.
+Hij zit gehurkt naast de motor met zijn rechterhand om het handvat van de helmstok, zijn zolen op het dek. Hoe vaak, hoe snel en hoe ver,
+en waar en hoe de schipper zit (`schipper`, `schipper_houding`, `schipper_plek`, `schipper_hand`, `schipper_rechtop`), staat in
+`assets/gedrag.json` ("boten/karperboot.glb").
 
 ### Nacht
 
@@ -369,6 +376,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/nicolenet.js` | Nicole probeert met haar oude schepnetje de vissen uit het zwembad te scheppen (en het lukt nooit) |
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
+| `src/beverrat.js` | de beverrat die een kip uit het water pakt: laadt het model pas bij de eerste kip in het water, zwemt erheen, bijt, zwemt weg of duikt (het gedrag in `src/kippen.js`) |
 | `src/badmeester.js` | de badmeester: springt iemand in het zwembad en is Bob een bot, dan fluit Bob vanuit het raam van het torentje en gooit hij de reddingsboei; de teckels blaffen naar boven |
 | `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
 | `src/effecten.js` | stof, spetters, vuur en rook |
@@ -381,7 +389,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/autos/` | de RAV4 en de Vito |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
 | `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
-| `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (nog niet in het spel; met knopen `bek` en `waterlijn`) |
+| `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (pakt een kip in het water, `src/beverrat.js`; knopen `bek` en `waterlijn`) |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
 | `assets/elektronica/` | Garmin LiveScope (module, transducers, kabels, sets), de schermen van Paul, Bob en Dave, Wims Lowrance Eagle 5 met SplitShot HD, en de Clatronic-tafelventilator (`ventilator.glb` en `ventilator.tel.glb`, draaiende bladen en zwaaiende kop; nog niet in het spel, wacht op issue #39) |
@@ -390,7 +398,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
 | `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks en de hoogte van de bovenrand; verberg eronder met `src/kleding.js`; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
-| `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole) en `bewegingen.glb` |
+| `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole, en Wouter, de schipper van de karperboot) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
 | `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (`src/nicolenet.js`) |
@@ -459,7 +467,7 @@ Per asset een map:
 | `tools/koelbox/` | Bosch-koelkast (ook gevuld met dauwwormen) |
 | `tools/livescope/` | Garmin LiveScope-onderdelen en lichte telefoonversies |
 | `tools/mensen/` | bewegingen omzetten naar het skelet, getekende portretten (`cartoon.py`) |
-| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren |
+| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren (ook een vlakje op het shirt: `logo`). Op Windows: de mappen met de bron en het skelet via `UBC` en `UAL` (omgevingsvariabelen) |
 | `tools/meubels/` | meubels op maat zetten, kuipfauteuil, verlengde picknicktafel |
 | `tools/molen/` | Penn Spinfisher-molen |
 | `tools/overkant/` | de IGN-luchtfoto en hoogtes van de omgeving ophalen (`haal.py`) |
@@ -561,7 +569,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (217 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (218 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -730,7 +738,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `waadpak-wim-hangend.glb` **Waadpak van Wim, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-wim.glb` **Waadpak van Wim: Fox Khaki HD Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 
-#### `assets/mensen/` (8)
+#### `assets/mensen/` (9)
 
 - `bewegingen.glb` **Bewegingen**: Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2); 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. *CC0* — <https://quaternius.itch.io/universal-animation-library>
 - `bob.glb` **Bob**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
@@ -740,6 +748,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.glb` **Paul**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0). *CC0* — <https://github.com/slopwarefactory/terra>
 - `schoolslag.glb` **Schoolslag**: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597. *CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)*
 - `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `wouter.glb` **Wouter**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), donker gemaakt. *CC0 + CC BY 4.0 (pet, sneakers)* — <https://github.com/slopwarefactory/terra>
 
 #### `assets/meubels/` (20)
 

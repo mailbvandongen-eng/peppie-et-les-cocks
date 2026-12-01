@@ -423,6 +423,37 @@
     dave.weg = false; dave.terug?.(true); await wacht(0.2); dave.badmeester = false;
   } };
 
+  // Scenario 2-12: `beverrat` (src/beverrat.js): twee kippen na elkaar in het water bij de middelste steiger; de beverrat komt (kans op 1, de meerval
+  // even uit), zwemt erheen, bijt en zwemt de eerste keer met de kip weg en duikt de tweede keer meteen. Notities: of het model pas bij de eerste kip
+  // laadt, de fasen met tijden, waterlijn (kop boven water), afstand kip-bek in de bek, en of hij daarna weg is. Beelden `beverrat-<kip>-<nr>-<fase>.png`.
+  sc.beverrat = { zaad: 1801, speler: "paul", async doe({ S, W, T, V, wacht, tot, moment, notitie }) {
+    const h = H.hulp(), K = S.kippen, Wt = K.water, br = W.beverrat; if (!br || !Wt?.ratStap) { notitie("FOUT: geen W.beverrat"); return; }
+    notitie(`voor de eerste kip: beverratmodel ${K.scene.getObjectByName("beverrat") ? "AL geladen (FOUT)" : "nog niet geladen"}`);
+    const kg = Wt.gedrag["dieren/beverrat"].kip, oud = { ...kg }, mv = Wt.meerval; Object.assign(kg, { grijpt: 1, kijkt_s: 2.5, ziet_m: 80 }); Wt.meerval = () => null;
+    const r = S.renderer, cam = new T.PerspectiveCamera(38, r.domElement.width / r.domElement.height, 0.05, 300);
+    const kijk = (naam, van, naar) => { cam.position.copy(van); cam.lookAt(naar); cam.updateMatrixWorld(); h.teken(cam, "beverrat-" + naam); };
+    // een plek in het water: 6-16 m van de middelste steiger, minstens 3 m van de kant
+    const m = W.steiger.midden; let plek = null;
+    for (let d = 6; d <= 16 && !plek; d += 0.5) for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283, x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d; if (Wt.nat(x, z) && W.oever(x, z) > 3) { plek = V(x, 0, z); break; } }
+    if (!plek) { notitie("FOUT: geen water bij de steiger gevonden"); return; }
+    for (const [nr, duikt] of [[1, 0], [2, 1]]) {
+      kg.duikt = duikt; const k = K.lijst[nr + 2]; k.vlucht = null; k.actie = null; k.g.position.set(plek.x, 0, plek.z); K.inWater(k); const t0 = H.tijd;
+      if (!(await tot(() => k.nat?.rat, 15))) { notitie(`FOUT: kip ${nr}: de beverrat komt niet (model ${S.kippen.scene.getObjectByName("beverrat") ? "geladen" : "niet geladen"})`); continue; }
+      const R = k.nat.rat, g = R.g, u = g.userData, fasen = [`zwemt ${(H.tijd - t0).toFixed(1)} s`]; let fase = R.fase, ergst = 0, kopOnder = 0, beelden = 0;
+      notitie(`kip ${nr}: beverrat verschijnt ${g.position.distanceTo(k.g.position).toFixed(1)} m van de kip; model ${g.getObjectByName("vacht") ? "beverrat.glb" : "?"}`);
+      const zij = () => { const w = g.position.clone().sub(m).setY(0).normalize(), o = V(w.z, 0, -w.x); return g.position.clone().addScaledVector(w, 1.25).addScaledVector(o, 0.5).add(V(0, 0.65, 0)); };   // vanaf de kant van het open water (niet de steiger)
+      await wacht(1.6); kijk(`${nr}-1-zwemt`, zij(), g.position.clone().add(V(0, 0.05, 0)));
+      { const bk = u.bek(); notitie(`kip ${nr} zwemt: bek ${(bk.y * 100).toFixed(1)} cm t.o.v. het water, groep ${(g.position.y * 100).toFixed(1)} cm`); }
+      for (let i = 0; i < 30 * 40 && k.nat?.rat; i++) { await wacht(1 / 30);
+        if (R.fase !== fase) { fase = R.fase; fasen.push(`${fase} ${(H.tijd - t0).toFixed(1)} s`); if (fase === "weg" || fase === "duik") { await wacht(0.1); kijk(`${nr}-3-${fase}`, zij(), g.position.clone()); } }
+        if (R.vast && R.fase !== "duik") { const bk = u.bek(); ergst = Math.max(ergst, k.g.position.distanceTo(bk)); if (bk.y < 0) kopOnder++; if (R.fase === "bijt" && !beelden++) { await wacht(0.2); kijk(`${nr}-2-bijt`, zij(), bk); } } }
+      fasen.push(`weg ${(H.tijd - t0).toFixed(1)} s`); notitie(`kip ${nr} (duikt ${duikt}): ${fasen.join(" → ")}; kip-oorsprong tot de bek hooguit ${(ergst * 100).toFixed(0)} cm; bek onder water in ${kopOnder} beelden met de kip vast`);
+      notitie(`kip ${nr} daarna: beverrat ${g.visible ? "NOG ZICHTBAAR (FOUT)" : "weg"}, kip ${k.g.visible ? "nog zichtbaar" : "weg"}, K.rat ${K.rat ? "bezet (FOUT)" : "vrij"}`); moment();
+      kijk(`${nr}-4-na`, zij(), g.position.clone().setY(0));
+    }
+    Object.assign(kg, oud); Wt.meerval = mv;
+  } };
+
   // Zelftest (alleen met --zelftest): doet de twee oude fouten na en kijkt of de waakhond ze ziet. Dit is het enige stuk dat iets aan het spel
   // verschuift, en alleen in deze onzichtbare browser: Wim in zithouding op de grond naast de bank, en Paul in zithouding op het water zonder boot.
   sc.zelftest = { zaad: 909, speler: "paul", zelftest: true, async doe({ S, W, T, V, wacht, moment }) {

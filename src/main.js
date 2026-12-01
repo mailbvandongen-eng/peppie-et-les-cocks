@@ -977,11 +977,12 @@ function stapRat(dt) {
   volg(loop.pos.clone().add(V(0, 1.3, 0)));
 }
 // Een kip in het water (S8, lokaal 1-12): hij drijft, en een grote meerval (src/vissen.js) of een beverrat kan hem pakken (src/kippen.js).
-// De beverrat is dezelfde als in deze missie (maakRat) en komt uit de oever; tijdens de missie zelf doet hij niet mee.
-{ let waterRat = null;
+// De beverrat komt uit de oever; tijdens de missie zelf doet hij niet mee. Sinds lokaal 2-12 het echte model (assets/dieren/beverrat.glb, src/beverrat.js),
+// pas geladen als er voor het eerst een kip in het water ligt; de missie houdt zijn eigen maakRat.
+{ const br = (await import("./beverrat.js")).maakBeverrat({ scene, telefoon }); W.beverrat = br;
   kippen.water = { nat: (x, z) => W.inWater(x, z) && W.opSteiger(x, z) === null, oever: (x, z) => W.oever(x, z), stroom: dom.wereld(1, 0, 0).sub(dom.wereld(0, 0, 0)).setY(0).normalize(), gedrag: W.gedrag,
     meerval: (p, gezien) => vb.kipJager(p, gezien, W.gedrag?.["vis/meerval.glb"]?.kip), hap: (v, p, klaar) => vb.hap(v, p, klaar),
-    rat: () => { if (spel.modus === "rat") return null; waterRat ??= maakRat(); return waterRat; }, spetter: (p, n) => spetter(V(p.x, 0.03, p.z), n, 0.45) }; }
+    rat: () => (spel.modus === "rat" ? null : br.rat()), ratLaad: () => br.laad(), ratKlaar: br.klaar, ratStap: br.stap, spetter: (p, n) => spetter(V(p.x, 0.03, p.z), n, 0.45) }; }
 
 
 // ---------- de sandbox: vrij rondlopen en zelf kiezen wat je doet ----------
