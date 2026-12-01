@@ -189,7 +189,7 @@ export function bouwDomein(W, scene) {
   const toren = new THREE.Group(); toren.position.set(1.8, Math.min(gy(-0.5, 0), gy(4.1, 0), gy(-0.5, -4.6), gy(4.1, -4.6)) - 0.1, -2.3); D.add(toren);   // direct naast het witte huis (Bobs foto's)
   // (Bob 1-12) de duiventil is van binnen te bereiken: alleen de muren zijn hard, met de deur aan de rivierkant open (DEUR, in de assen van de toren)
   const DEUR = { x: -0.1, b: 0.9, h: 2.15 }, TX = 1.8, TZ = -2.3;
-  blokken.push(...[[-0.5, -4.6, 4.1, -4.3], [-0.5, -4.6, -0.2, 0], [3.8, -4.6, 4.1, 0], [-0.5, -0.3, TX + DEUR.x - DEUR.b / 2, 0], [TX + DEUR.x + DEUR.b / 2, -0.3, 4.1, 0]].map((b) => [...b, 0.12]));   // [.., 0.12]: binnen loop je tot 12 cm langs de muur (anders bleef je 40 cm weg en was de deur dicht)
+  blokken.push(...[[-0.5, -4.6, 4.1, -4.3, 0.3], [-0.5, -4.6, -0.2, 0, 0.12], [3.8, -4.6, 4.1, 0, 0.3], [-0.5, -0.3, TX + DEUR.x - DEUR.b / 2, 0, 0.12], [TX + DEUR.x + DEUR.b / 2, -0.3, 4.1, 0, 0.12]]);   // achter en west 30 cm: daar staat de wand van planken verder naar voren (de daken van de buren steken door de muur)   // [.., 0.12]: binnen loop je tot 12 cm langs de muur (anders bleef je 40 cm weg en was de deur dicht)
   const dozen = []; const tdoos = (x, y, z, bx, by, bz, m, bots = true) => { doos(x, y, z, bx, by, bz, m, toren); if (bots) dozen.push([x - bx / 2, y - by / 2, z - bz / 2, x + bx / 2, y + by / 2, z + bz / 2]); };
   const RAAM = { x: -0.2, y: 5.2, b: 0.95, h: 1.15 };   // het raam halverwege (Bobs foto 29-11)
   tdoos(0, TH / 2, -TB / 2 + MD / 2, TB, TH, MD, Mb); tdoos(-TB / 2 + MD / 2, TH / 2, 0, MD, TH, TB, Mb); tdoos(TB / 2 - MD / 2, TH / 2, 0, MD, TH, TB, Mb);
@@ -201,7 +201,7 @@ export function bouwDomein(W, scene) {
     for (const k of [-1, 1]) { tdoos(k * (RAAM.b / 2 + 0.12), RAAM.y, zf + 0.17, 0.24, RAAM.h, 0.06, Mlicht, false); tdoos(k * (RAAM.b / 2 - 0.02), RAAM.y, zf - 0.25, 0.06, RAAM.h, 0.5, Mwit, false); } }
   // binnen gepleisterd, zodat je door het raam een kamer ziet
   { const bi = TB - 2 * MD - 0.02, y = (HV + TH) / 2, h = TH - HV; doos(0, y, -TB / 2 + MD + 0.01, bi, h, 0.02, Mp, toren); for (const k of [-1, 1]) doos(k * (TB / 2 - MD - 0.01), y, 0, 0.02, h, bi, Mp, toren); }
-  const TRAP = { x0: 1.2, x1: 2.0, z0: -2.0, z1: 1.75, gatZ: 0.0 };   // de trap van witte planken langs de westmuur, van voor (beneden) naar achter (boven)
+  const TRAP = { x0: 1.1, x1: 1.82, z0: -1.82, z1: 1.75, gatZ: 0.0 };   // de trap van witte planken langs de westmuur, van voor (beneden) naar achter (boven)
   { const bi = TB / 2 - MD, vl = mat("vloer", { color: "#9a6b44" }); tdoos((-bi + TRAP.x0) / 2, HV, 0, TRAP.x0 + bi, 0.2, 2 * bi, vl); tdoos((TRAP.x0 + bi) / 2, HV, (TRAP.gatZ + bi) / 2, bi - TRAP.x0, 0.2, bi - TRAP.gatZ, vl); }
   tdoos(0, TH - 0.1, 0, TB, 0.2, TB, Mhout);
   // beneden een gewone deur met een stenen omlijsting; in de gevel alleen kleine nissen: vier aan de voorkant rond het raam en een
@@ -230,7 +230,7 @@ export function bouwDomein(W, scene) {
   { const bi = TBIN.bi, h = HV - 0.1 - TBIN.y0, y = TBIN.y0 + h / 2, d0 = DEUR.x - DEUR.b / 2, d1 = DEUR.x + DEUR.b / 2;
     doos(0, TBIN.y0 - 0.01, 0, 2 * bi, 0.02, 2 * bi, Mtegel, toren); doos(DEUR.x, TBIN.y0 - 0.01, bi + MD / 2, DEUR.b, 0.02, MD + 0.02, Mtegel, toren);   // de vloer en de drempel
     doos(0, HV - 0.105, 0, 2 * bi, 0.01, 2 * bi, Mplafond, toren);   // het plafond (de onderkant van de slaapkamervloer)
-    doos(0, y, -bi + 0.01, 2 * bi, h, 0.02, Mplank, toren); for (const k of [-1, 1]) doos(k * (bi - 0.01), y, 0, 0.02, h, 2 * bi, Mplank, toren);   // achter, oost, west
+    const V_ = 0.17; doos(0, y, -bi + V_, 2 * bi, h, 0.02, Mplank, toren); doos(-(bi - 0.01), y, 0, 0.02, h, 2 * bi, Mplank, toren); doos(bi - V_, y, 0, 0.02, h, 2 * bi, Mplank, toren);   // achter, oost, west; achter en west 17 cm naar voren: de dakranden van de buren (45 cm overstek) staken door de muur de kamer in (Bob 1-12)
     doos((-bi + d0) / 2, y, bi - 0.01, d0 + bi, h, 0.02, Mplank, toren); doos((bi + d1) / 2, y, bi - 0.01, bi - d1, h, 0.02, Mplank, toren); doos(DEUR.x, (DEUR.h + TBIN.y0 + HV - 0.1) / 2, bi - 0.01, DEUR.b, HV - 0.1 - DEUR.h - TBIN.y0, 0.02, Mplank, toren); }
   { const n = 22, rise = (HV + 0.1 - TBIN.y0) / n, run = (TRAP.z1 - TRAP.z0) / n, br = TRAP.x1 - TRAP.x0 - 0.06, xm = (TRAP.x0 + TRAP.x1) / 2 - 0.02;
     for (let i = 0; i < n; i++) { const top = TBIN.y0 + (i + 1) * rise, zm = TRAP.z1 - (i + 0.5) * run; doos(xm, top - 0.02, zm, br, 0.04, run + 0.03, Mtrap, toren); doos(xm, top - rise / 2, zm + run / 2, br, rise, 0.02, Mtrap, toren);

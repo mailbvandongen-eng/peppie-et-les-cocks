@@ -38,17 +38,17 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null
     for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2, f = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.05, 0.004), m); f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); f.rotation.y = -a; k.add(f); }
     k.position.set(lamp.position.x, top - 0.27, lamp.position.z); kamer.add(k);
     const licht = new THREE.PointLight("#ffd39a", 2.2, 5, 1.5); licht.position.set(lamp.position.x, top - 0.15, lamp.position.z); kamer.add(licht); }
-  const kast = plaats(kastG.scene, { b: 1.0, x: -0.35, z: -bi + 0.28 });   // het kastje met de tv tegen de achtermuur
-  plaats(tvG.scene, { b: 0.95, x: -0.35, y: new THREE.Box3().setFromObject(kast).max.y - kamer.position.y, z: -bi + 0.25, yaw: Math.PI / 2 });
+  const kast = plaats(kastG.scene, { b: 1.0, x: -0.35, z: -bi + 0.44 });   // het kastje met de tv tegen de achtermuur
+  plaats(tvG.scene, { b: 0.95, x: -0.35, y: new THREE.Box3().setFromObject(kast).max.y - kamer.position.y, z: -bi + 0.41, yaw: Math.PI / 2 });
   plaats(kleedG.scene, { b: 2.5, x: -0.4, z: 0.05, yaw: Math.PI / 2 });   // het rode Perzische kleed
   plaats(bankjeG.scene, { b: 1.15, x: 0.72, z: bi - 0.22, yaw: Math.PI });   // het houten bankje voor twee, tussen de deur en de trap
   // hengels tegen de wand (in de hoek achter de bank)
-  for (const [x, schuin] of [[-1.55, 0.16], [-1.35, 0.11], [-1.15, 0.19]]) { const h = hengelG.scene.clone(true); h.scale.setScalar(2.4 / 3.3); h.rotation.x = -Math.PI / 2 - schuin; h.position.set(x, y0, -bi + 0.08 + 2.4 * Math.sin(schuin)); kamer.add(schaduw(h)); }   // het model ligt langs z, de voet op 0: rechtop, met de top tegen de muur
+  for (const [x, schuin] of [[-1.55, 0.16], [-1.35, 0.11], [-1.15, 0.19]]) { const h = hengelG.scene.clone(true); h.scale.setScalar(2.4 / 3.3); h.rotation.x = -Math.PI / 2 - schuin; h.position.set(x, y0, -bi + 0.25 + 2.4 * Math.sin(schuin)); kamer.add(schaduw(h)); }   // het model ligt langs z, de voet op 0: rechtop, met de top tegen de muur
   // ---------- aan de muren: Klimt, oude prenten, een paars gordijn bij de deur ----------
   const schilderij = (n, b, h, x, y, z, ry, lijst = "#b08d3c") => { const t = new THREE.TextureLoader().load(`assets/binnen/kunst-${n}.jpg?v=${window.VERSIE ?? ""}`); t.colorSpace = THREE.SRGBColorSpace;
     const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(b + 0.08, h + 0.08, 0.03), new THREE.MeshStandardMaterial({ color: lijst, metalness: 0.6, roughness: 0.4 })));
     const doek = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); doek.position.z = 0.017; g.add(doek); g.position.set(x, y, z); g.rotation.y = ry; kamer.add(g); };
-  schilderij("kus", 0.72, 0.72, 0.75, y0 + 1.7, -bi + 0.03, 0);
+  schilderij("kus", 0.72, 0.72, 0.7, y0 + 1.7, -bi + 0.2, 0);
   schilderij("millet", 0.5, 0.37, -bi + 0.03, y0 + 1.75, -0.5, Math.PI / 2, "#6b4a2e"); schilderij("jongkind", 0.5, 0.37, -bi + 0.03, y0 + 1.75, 0.4, Math.PI / 2, "#6b4a2e");
   schilderij("reiger", 0.42, 0.24, -1.25, y0 + 1.6, bi - 0.03, Math.PI, "#3a2a1c");
   { const g = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 2.3), new THREE.MeshStandardMaterial({ color: "#6a2c6e", roughness: 0.95, side: THREE.DoubleSide })); g.position.set(T.DEUR.x + T.DEUR.b / 2 + 0.35, y0 + 1.15, bi - 0.06); g.rotation.y = Math.PI; kamer.add(g); }
