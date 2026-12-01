@@ -250,6 +250,7 @@ je de chat. De server bewaart elke sessie (wie er was, de berichten en de vangst
 
 Alleen echte opnames: de rivier met vogels, wind in de bomen, kabbelend water bij de oever, krekels 's avonds, kippen en de haan, de
 plons, de slip en de reel (van Bob), proosten, slokken, de beetmelder, de auto, klappen en trappen, en muziek uit de JBL.
+Klaar voor de badmeester (nog niet in het spel): het fluitje (drie korte stoten) en blaffende teckels (`fluitje.mp3`, `teckel-blaf.mp3`).
 Zie [Bronnen en licenties](#bronnen-en-licenties).
 
 ### Oude missies (nog in de code, niet in het menu)
@@ -417,6 +418,7 @@ Per asset een map:
 |---|---|
 | `tools/aas/` | dauwwormen, madendoos, maden |
 | `tools/bed/` | Fox Camolite-stretcher |
+| `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
 | `tools/boei/` | MADCAT-boei |
 | `tools/boten/` | de drie bellyboten |
 | `tools/curver/` | Curver Handy-box |
@@ -530,7 +532,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (200 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (204 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -623,7 +625,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (35)
+#### `assets/geluid/` (37)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -632,6 +634,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
 - `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
+- `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
 - `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
@@ -656,6 +659,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
+- `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
 - `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
 - `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
@@ -758,9 +762,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `voorn.glb` **Voorn**: “Common Roach” — robert.meier.art, Sketchfab. *CC BY 4.0*
 - `zonnebaars.glb` **Zonnebaars**: “CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/). *CC0*
 
-#### `assets/zwembad/` (3)
+#### `assets/zwembad/` (5)
 
+- `fluitje.glb` **Badmeesterfluitje: rood plastic fluitje aan een oranje koordje**: “Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94). *CC BY 4.0* — <https://sketchfab.com/3d-models/2260d671e4694af59b02827213bb0d94>
 - `kabel.glb` **Drijvende kabel van de Dolphin S300i**: zelf gemaakt (`tools/zwembad/kabel.py`). *Eigen werk*
+- `reddingsboei.glb` **Reddingsboei: oranje ringboei met vier witte banden**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`). *Eigen werk*
 - `robot.glb` **Zwembadrobot Maytronics Dolphin S300i**: zelf gemaakt (`tools/zwembad/robot.py`). *Eigen werk; logo's Maytronics/Dolphin*
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 

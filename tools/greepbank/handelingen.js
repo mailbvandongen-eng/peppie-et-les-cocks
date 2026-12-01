@@ -709,3 +709,17 @@ export const aanHengsel = () => ({ duur: 2.5, clip: "staan", modus: "wereld", tr
     c.item.position.copy(palm.sub(pp.applyAxisAngle(V(0, 1, 0), hoek))); c.item.updateMatrixWorld(true);
     return { [k]: V(0, -1, 0).addScaledVector(zij, 0.35).addScaledVector(f, -0.4) };
   } });
+
+// ---------- badmeesterfluitje (zwembad/fluitje.glb, 1-12): vasthouden en fluiten ----------
+/** Een knoop van het voorwerp (bv. "mond") in de eigen assen van het voorwerp, of null. */
+const knoopIn = (c, naam) => { const o = c.item.getObjectByName(naam); if (!o) return null; c.item.updateMatrixWorld(true); return c.item.worldToLocal(o.getWorldPosition(V())); };
+/** Fluiten: het fluitje tussen duim en wijsvinger (knijpgreep), van vóór het lijf naar de mond en terug. Bij de mond ligt het mondstuk
+ *  (knoop "mond", aan de +z-kant van het fluitje) op de lippen, het fluitje horizontaal recht naar voren (de +z-kant naar je toe), het
+ *  blaasgat boven; de elleboog gaat omlaag en iets opzij. t ± 1,0–1,9 s: bij de mond (drie korte stoten). */
+export const fluiten = (o = {}) => ({ duur: 3, clip: "staan", modus: "wereld", trek: false, volg: false, sleutel: [1.45],
+  stap(c, tijd) {
+    const Q = { kantel: 0.12, gier: 0, rol: 0, af: 0.032, ...o }, t = Math.min(1, tijd / 2.8), f = voor(c), k = glad(klem((t - 0.08) / 0.27, 0, 1)) * (1 - glad(klem((t - 0.72) / 0.22, 0, 1)));
+    const mond = knoopIn(c, "mond") ?? vormVan(c).top, anker = palmVan(c).lerp(mond, k), doel = heupPalm(c).lerp(lip(c).addScaledVector(f, Q.af), k);
+    zetNaarJe(c, anker, doel, Q.kantel * k, Q.gier * k, Q.rol * k);
+    return { R: V(0, -1, 0).addScaledVector(rechts(c), 0.3 + 0.4 * k).addScaledVector(f, -0.3 * (1 - k)) };
+  } });

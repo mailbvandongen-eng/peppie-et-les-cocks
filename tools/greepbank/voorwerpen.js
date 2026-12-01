@@ -127,6 +127,11 @@ export const VOORWERPEN = [
   { pad: "drank/krat.glb", naam: "Bierkrat", uitleg: "spul.vorm(\"krat\") zoals in src/main.js (ware grootte in het bestand); twee handen in de handgaten van de korte kanten; leeg: omgekeerd om op te zitten",
     maak: async (scene) => { const k = (await visspullen(scene)).vorm("krat"); scene.add(k); return { item: k, extra: {} }; },
     handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee(), "erop-zitten": B.eropZitten({ omgekeerd: true }) } },
+  // ---- de badmeester (1-12): fluitje en reddingsboei; de grepen uit badmeester-grepen.js. Nog niet in src/ ----
+  { pad: "zwembad/fluitje.glb", naam: "Badmeesterfluitje (rood, met koordje)", uitleg: "5,0 × 2,1 × 2,4 cm, ± 10 g: knijpgreep (duim en wijsvinger om de bol, knoop \"greep\"); fluiten: het mondstuk (knoop \"mond\") op de lippen. Nog niet in src/",
+    handelingen: { vasthouden: B.portofoonVast(0), fluiten: B.fluiten() } },
+  { pad: "zwembad/reddingsboei.glb", naam: "Reddingsboei (van de vakantieboot, 60 cm)", uitleg: "60 cm buiten, 40 cm binnen, buis 10 cm, ± 2,5 kg, drijft: twee handen aan de buitenkant (knopen greep-rechts en greep-links). Gooien met twee handen (R18). Nog niet in src/",
+    handelingen: { dragen: B.dragen() } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
 // voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en

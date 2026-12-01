@@ -1643,5 +1643,40 @@
    "soort": "geen",
    "reden": "telefoonversie van beverrat.glb"
   }
+ },
+ "zwembad/fluitje.glb": {
+  "naam": "Badmeesterfluitje: rood plastic fluitje (met balletje) aan een oranje koordje, 5,0 x 2,1 x 2,4 cm, ± 10 g; knopen 'greep' (bol, duim en wijsvinger), 'mond' (mondstuk), 'koord'",
+  "bron": "“Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94); verdund van 117.554 naar 3.000 driehoeken, op ware grootte, rood plastic in plaats van metaal (tools/badmeester/fluitje.py)",
+  "maker": "Criistinaa",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein (5 cm) en altijd in de hand of aan het koord om de nek van de badmeester"
+  }
+ },
+ "zwembad/reddingsboei.glb": {
+  "naam": "Reddingsboei: oranje ringboei met vier witte banden, 60 cm buiten, 40 cm binnen, buis 10 cm; knopen 'greep-rechts' en 'greep-links'",
+  "bron": "Uit de vakantieboot geknipt (knoop reddingsboei-ring van boten/vakantieboot.glb, tools/vakantieboot/vakantieboot.py), zelfde vorm en materialen; de ring van 53 naar 60 cm (de buis blijft 10 cm), plat gelegd (tools/badmeester/reddingsboei.mjs). De boot zelf is niet veranderd",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "nog niet in src/: de badmeester gooit hem in het zwembad (aparte klus); registreren in src/fysica.js (LOS, GEWICHT)"
+  }
+ },
+ "geluid/fluitje.mp3": {
+  "naam": "Badmeesterfluitje: drie korte stoten",
+  "bron": "“WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps)",
+  "maker": "designerschoice (Nicholas Judy)",
+  "licentie": "CC BY 4.0"
+ },
+ "geluid/teckel-blaf.mp3": {
+  "naam": "Teckel blaft: vijf losse blaffen",
+  "bron": "“Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps)",
+  "maker": "Ligidium",
+  "licentie": "CC0"
  }
 }
