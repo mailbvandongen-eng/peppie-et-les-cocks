@@ -2159,6 +2159,21 @@
   "geluid": "assets/geluid/dave-plas.mp3"
  },
  {
+  "bestand": "geluid/fles-neer.mp3",
+  "map": "geluid",
+  "naam": "Fles neerzetten",
+  "bron": "“SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono)",
+  "licentie": "CC0",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  },
+  "geluid": "assets/geluid/fles-neer.mp3"
+ },
+ {
   "bestand": "geluid/haan.mp3",
   "map": "geluid",
   "naam": "Haan",
@@ -2322,6 +2337,36 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/pad-roep.mp3"
+ },
+ {
+  "bestand": "geluid/pellets-bak.mp3",
+  "map": "geluid",
+  "naam": "Pellets in de bak storten",
+  "bron": "“Pouring cat pellets in a bowl” van Rehanjo — Freesound #593610 (stuk 3,4–6,4 s, mono)",
+  "licentie": "CC0",
+  "kb": 36,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  },
+  "geluid": "assets/geluid/pellets-bak.mp3"
+ },
+ {
+  "bestand": "geluid/pellets-roeren.mp3",
+  "map": "geluid",
+  "naam": "Roeren in de natte pellets",
+  "bron": "“Stirring Mud in Bucket by Hand - Foley” van tothrec2 — Freesound #596549 (één slag, 2,0–3,4 s, mono)",
+  "licentie": "CC0",
+  "kb": 17,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  },
+  "geluid": "assets/geluid/pellets-roeren.mp3"
  },
  {
   "bestand": "geluid/plons-meerval.mp3",
