@@ -13,4 +13,5 @@ for n in $namen; do cfg=$(python3 -c "import json,sys;print(json.dumps([m for m 
   blender -b --python-use-system-env -P tools/ubc/bouw.py -- /tmp/lot/ubc/$n.glb "$cfg" 2>&1 | grep -E "vlakken|KLAAR|Error|Trace|line |PET" || true
   $GT resize /tmp/lot/ubc/$n.glb /tmp/lot/ubc/$n-r.glb --width 1024 --height 1024 >/dev/null; $GT webp /tmp/lot/ubc/$n-r.glb /tmp/lot/ubc/$n-w.glb >/dev/null; $GT meshopt /tmp/lot/ubc/$n-w.glb assets/mensen/$n.glb --level medium >/dev/null
   # de GoPro op het hoofd is klein in beeld: zijn afbeeldingen op 128 px (anders 90 MB extra geheugen, en de iPhone loopt vast)
+  node /root/tools/homo-assets/krimp.mjs assets/mensen/$n.glb assets/mensen/$n.glb "mesh:Nike|Shoe|Face|Plane|Hair|Beard|Brow|Eye" 256 >/dev/null   # schoenen, haar en ogen klein (geheugen iPhone, #25)
   grep -q '"gopro": true' <<< "$cfg" && { cp tools/krimp/krimp.mjs /root/tools/homo-assets/krimp.mjs; node /root/tools/homo-assets/krimp.mjs assets/mensen/$n.glb assets/mensen/$n.glb "mesh:^Object_4$" 128; }; done; ls -la assets/mensen
