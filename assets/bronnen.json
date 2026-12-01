@@ -1648,5 +1648,35 @@
    "soort": "geen",
    "reden": "telefoonversie van beverrat.glb"
   }
+ },
+ "geluid/fles-neer.mp3": {
+  "naam": "Fles neerzetten",
+  "bron": "“SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono)",
+  "maker": "Kris-B.05+03",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  }
+ },
+ "geluid/pellets-bak.mp3": {
+  "naam": "Pellets in de bak storten",
+  "bron": "“Pouring cat pellets in a bowl” van Rehanjo — Freesound #593610 (stuk 3,4–6,4 s, mono)",
+  "maker": "Rehanjo",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  }
+ },
+ "geluid/pellets-roeren.mp3": {
+  "naam": "Roeren in de natte pellets",
+  "bron": "“Stirring Mud in Bucket by Hand - Foley” van tothrec2 — Freesound #596549 (één slag, 2,0–3,4 s, mono)",
+  "maker": "tothrec2",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  }
  }
 }
