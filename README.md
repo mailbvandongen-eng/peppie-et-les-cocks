@@ -351,6 +351,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/controller.js` | losse controllers (Bob): PlayStation, Xbox, Backbone, Razer Kishi, GameSir via de Gamepad-API; schema in `tools/besturing.md` |
 | `src/iconen.js` | de iconen op de knoppen (Bob), van game-icons.net (CC BY 3.0) |
 | `src/ultralight.js` | Wims ultralight (Bob): lichte spinhengel met een worm, uitgooien met één hand, vissen op blackbass |
+| `src/zwemmen.js` | zwemmen in het zwembad (Bob): erin springen of bommetje, schoolslag, duiken, eruit klimmen |
 | `src/vissen.js` | het visbestand: honderden vissen rond de speler, te zien in het water en op de sonar |
 | `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
 | `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
@@ -422,6 +423,8 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
+| `tools/tpose.cjs` | na een beweging met gewicht 0 (zoals bij het zeil) loopt iedereen weer gewoon, geen armen wijd (Bob) |
+| `tools/clips.cjs` | per beweging nakijken of de sporen aan de botten binden en de armen langs het lijf hangen, geen T-houding (Bob) |
 | `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
 | `tools/raak.cjs` | niet door de picknicktafel lopen of slaan, Jan en Nicole zijn te raken (Bob) |
 | `tools/scope.cjs`, `tools/scope.html` | de livescope naast Bobs echte opname |
