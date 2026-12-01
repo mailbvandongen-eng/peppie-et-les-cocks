@@ -1807,5 +1807,15 @@
    "soort": "geen",
    "reden": "een textuur"
   }
+ },
+ "spullen/kip-cashew.glb": {
+  "naam": "Bord kip met witte rijst (Chez Jan et Nicole), 24 cm",
+  "bron": "“Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d); alleen bord, rijst en kip (tools/chezjan/bord.mjs), op ware grootte, texturen 512",
+  "maker": "VDOFX",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "bord op de picknicktafel"
+  }
  }
 }
