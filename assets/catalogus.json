@@ -2174,6 +2174,17 @@
   "geluid": "assets/geluid/dave-plas.mp3"
  },
  {
+  "bestand": "geluid/ezel.mp3",
+  "map": "geluid",
+  "naam": "Balkende ezel, van dichtbij",
+  "bron": "“Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps)",
+  "licentie": "CC0",
+  "kb": 63,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/ezel.mp3"
+ },
+ {
   "bestand": "geluid/fles-neer.mp3",
   "map": "geluid",
   "naam": "Fles neerzetten",
@@ -2470,6 +2481,28 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/rivier-vogels.mp3"
+ },
+ {
+  "bestand": "geluid/schaap-bang.mp3",
+  "map": "geluid",
+  "naam": "Luid, angstig blaten (als de bok op het schaap springt)",
+  "bron": "“Loud Sheep Bah” van Breviceps — Freesound #644830 (ingekort tot 4,3 s, mono, 64 kbps)",
+  "licentie": "CC0",
+  "kb": 34,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/schaap-bang.mp3"
+ },
+ {
+  "bestand": "geluid/schapen.mp3",
+  "map": "geluid",
+  "naam": "Blatende schapen op een boerderij (stukjes daaruit, als je bij de weide bent)",
+  "bron": "“Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps)",
+  "licentie": "CC0",
+  "kb": 122,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/schapen.mp3"
  },
  {
   "bestand": "geluid/slip.mp3",
@@ -4459,6 +4492,123 @@
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/vis_zonnebaars.glb.jpg"
+ },
+ {
+  "bestand": "weide/draad.glb",
+  "map": "weide",
+  "naam": "Houten paal met prikkeldraad (het hek om de weide en op de erfgrenzen; één paal en het draad worden herhaald)",
+  "bron": "“Wire Fence” — Pixel-bit, Sketchfab (uid a9fd3ae41f744b9bb8becb64180a1231); webp 512 px (tools/weide/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 166,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "het hek is hard via de lijnen van het erf (src/domein.js ERF.lijnen)"
+  },
+  "driehoeken": 212,
+  "texturen": 3,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/weide_draad.glb.jpg"
+ },
+ {
+  "bestand": "weide/ezel.glb",
+  "map": "weide",
+  "naam": "Ezel (bewegingen staan, kijken, kop schudden, eten, lopen, draven, balken, slapen); zonder zadel, met paardendeken (src/weide.js)",
+  "bron": "“Realistic Animated Donkey 3D Model” — WildMesh_3D, Sketchfab (uid 2b4086035df94d9e88fd0f18d34b3872); zadel eruit, 10 van de 117 bewegingen, afbeeldingen webp 1024 px (tools/weide/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 889,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: W.weide.raak (src/weide.js), zoals de kip"
+  },
+  "driehoeken": 9101,
+  "texturen": 4,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/weide_ezel.glb.jpg"
+ },
+ {
+  "bestand": "weide/hoorns.glb",
+  "map": "weide",
+  "naam": "Ramshoorns (op de kop van de bok)",
+  "bron": "“Ram Horns” — WolkaiserDrake, Sketchfab (uid bdc9c176ca7041788b0f814e55b98197); op maat (tools/weide/maak.mjs), hoornkleur in src/weide.js",
+  "licentie": "CC BY 4.0",
+  "kb": 19,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de kop van de bok"
+  },
+  "driehoeken": 912,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/weide_hoorns.glb.jpg"
+ },
+ {
+  "bestand": "weide/kippenhok.glb",
+  "map": "weide",
+  "naam": "Houten kippenhok op poten, met loopplank (2,1 m hoog)",
+  "bron": "“Chicken Coop (Free)” — wolfgar74, Sketchfab (uid 360923e446994fe8a3db68e016cc57b1); op maat, webp 512 px (tools/weide/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 343,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "staat in de kippenren; de ren is een blok in het erf (src/domein.js ERF.ren)"
+  },
+  "driehoeken": 1439,
+  "texturen": 4,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/weide_kippenhok.glb.jpg"
+ },
+ {
+  "bestand": "weide/schaap.glb",
+  "map": "weide",
+  "naam": "Schaap (ooi), met een rustbeweging: ademen, knipperen, krabben met een voorpoot (ook de bok, groter en met hoorns)",
+  "bron": "“Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); afbeeldingen webp 512 px (tools/weide/maak.mjs); lopen, grazen en springen met de eigen botten (src/weide.js)",
+  "licentie": "CC BY 4.0",
+  "kb": 263,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "levend dier: W.weide.raak (src/weide.js), zoals de kip"
+  },
+  "driehoeken": 2290,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/weide_schaap.glb.jpg"
+ },
+ {
+  "bestand": "weide/schuurtje.glb",
+  "map": "weide",
+  "naam": "Houten schuurtje van de ezel (2,4 × 2,5 m, 2,5 m hoog)",
+  "bron": "“Wooden Garden Shed” — Poligonik, Sketchfab (uid 9211065317ae4705b4b42bcb336585a4); op maat, webp 512 px (tools/weide/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 736,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    2.5,
+    2.5,
+    2.6
+   ],
+   "midden": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  "driehoeken": 3707,
+  "texturen": 14,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/weide_schuurtje.glb.jpg"
  },
  {
   "bestand": "zwembad/fluitje.glb",
