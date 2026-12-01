@@ -55,6 +55,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null
 
   // ---------- de plafondventilator: lange donkere houten bladen aan een stang, en zijn lamp ----------
   const fan = plaats(fanG.scene, { b: 1.35, x: -0.3, y: 2.92, z: 0.05 });
+  kamer.updateMatrixWorld(true);   // eerst echt ophangen, dan meten (anders zaten de bladen voor de grap 3 m te laag)
   let bladen = null; { let best = 0; fan.traverse((o) => { if (!o.isMesh) return; const s = new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)); if (s.x * s.z > best) { best = s.x * s.z; bladen = o; } }); }
   const draai = new THREE.Group(); if (bladen) { const c = new THREE.Box3().setFromObject(bladen).getCenter(V(0, 0, 0)); kamer.worldToLocal(c); draai.position.copy(c); kamer.add(draai); draai.attach(bladen); }
   const top = new THREE.Box3().setFromObject(fan).max.y - kamer.position.y, stang = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, T.HV - 0.1 - top, 8), new THREE.MeshStandardMaterial({ color: "#3b2f27", metalness: 0.6, roughness: 0.4 }));
