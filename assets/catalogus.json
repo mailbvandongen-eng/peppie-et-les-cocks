@@ -294,6 +294,21 @@
   "voorbeeld": "assets/_voorbeeld/aas_witvisvoer-vandeneynde.glb.jpg"
  },
  {
+  "bestand": "asfalt.jpg",
+  "map": "texturen",
+  "naam": "Asfalt van de parkeerplaats en het weggetje",
+  "bron": "“Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px)",
+  "licentie": "CC0",
+  "kb": 57,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "een textuur"
+  },
+  "voorbeeld": "assets/asfalt.jpg"
+ },
+ {
   "bestand": "autos/rav4.glb",
   "map": "autos",
   "naam": "Bobs zwarte Toyota RAV4",
