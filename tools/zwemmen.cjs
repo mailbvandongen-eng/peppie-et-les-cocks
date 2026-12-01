@@ -30,4 +30,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   // naar de rand en eruit
   await p.evaluate(() => { const s = window.__spel; s.invoer.toets.KeyS = true; }); await st("zwem", 4); await p.evaluate(() => { window.__spel.invoer.toets.KeyS = false; }); console.log("aan de rand in het water:", await knop());
   await p.evaluate(() => { const s = window.__spel; s.invoer.Btik = true; s.MISSIES.zwem[1](0.05); s.invoer.Btik = false; }); await st("zwem", 1.6); console.log("eruit:", await p.evaluate(() => window.__spel.spel.modus));
+  console.log("na het eruit klimmen:", await p.evaluate(() => { const s = window.__spel, p0 = s.loop.pos.clone(); s.invoer.toets.KeyS = true; for (let i = 0; i < 30; i++) s.MISSIES[s.spel.modus][1](0.05); s.invoer.toets.KeyS = false;
+    return "modus " + s.spel.modus + ", in het bad: " + s.W.zwem.inBad(p0, 0) + ", gelopen " + s.loop.pos.distanceTo(p0).toFixed(2) + " m (moet > 0 zijn: niet vast)"; }));
+  console.log("het bad in lopen:", await p.evaluate(() => { const s = window.__spel, Z = s.W.domein.zwembad, q = s.W.domein.wereld(Z.x, 0, Z.z); s.loop.pos.set(q.x, 0, q.z); s.MISSIES.vrij[1](0.05); return "modus " + s.spel.modus + " / " + s.W.zwem.fase; }));
   await p.screenshot({ path: "/tmp/lot/zwem-eruit.png", timeout: 240000 }); await b.close(); })();
