@@ -303,18 +303,27 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
 
   // ---------- de schep pakken en neerleggen (zoals eerst: bij de zak) ----------
   function pakSchep() { voer.inHand = true; voer.vol = false; scene.attach(schepM); }
-  function legSchep() { voer.inHand = false; voer.vol = false; schepRust.add(schepM); schepM.position.set(0, 0, 0); schepM.rotation.set(0, 0, 0); }
+  // (Bob 1-12) de schep kun je overal neerleggen, en daar blijft hij liggen (ook na herladen): schepRust verhuist mee. Zonder plek: terug waar hij het laatst lag.
+  const BEWAAR = "peppie-schep";
+  function legSchep(pos = null) { voer.inHand = false; voer.vol = false;
+    if (pos) { const l = dom.lokaal(V(pos.x, 0, pos.z)); schepRust.position.set(l.x, W.vloer(pos.x, pos.z), l.z); schepRust.rotation.y = Math.random() * 6.28; schepRust.updateMatrixWorld(true); try { localStorage.setItem(BEWAAR, JSON.stringify([l.x, schepRust.position.y, l.z, schepRust.rotation.y])); } catch {} }
+    schepRust.add(schepM); schepM.position.set(0, 0, 0); schepM.rotation.set(0, 0, 0); }
+  const schepStart = schepRust.position.clone();   // de vaste plek bij de zak
+  try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "null"); if (b) { schepRust.position.set(b[0], b[1], b[2]); schepRust.rotation.y = b[3]; schepRust.updateMatrixWorld(true); } } catch {}
 
   return {
-    bak, voer, get bezig() { return act?.soort ?? null; }, get act() { return act; }, bakInfo, delen: { fles, schep: schepM },   // delen: voor de tests (de waakhond kijkt of ze nergens blijven hangen)
+    /** Ligt de schep ergens anders dan bij de zak? Dan de plek (voor de zoekknop). */
+    schepWeg() { return schepM.parent === schepRust && schepRust.position.distanceTo(schepStart) > 0.5 ? schepM.getWorldPosition(V()) : null; },
+        bak, voer, get bezig() { return act?.soort ?? null; }, get act() { return act; }, bakInfo, delen: { fles, schep: schepM },   // delen: voor de tests (de waakhond kijkt of ze nergens blijven hangen)
     /** De knoppen bij de zak en de bak (en voeren met de schep in de hand, waar je ook bent). */
     acties(pos) {
       if (act) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };
       const bijZak = zak.getWorldPosition(V()).distanceTo(pos) < 1.7, b = bakInfo(), bijBak = b && Math.hypot(b.c.x - pos.x, b.c.z - pos.z) < 1.7;
       const bez = (f) => ({ doe: () => { act = { soort: "wacht", f }; } });
-      if (!voer.inHand) return { A: bijZak ? { tekst: "Schep", doe: pakSchep } : null, B: bijBak && bak.vol > 0.05 && bak.geweekt < 0.99 && fles.parent === flesRust.parent ? { tekst: "Halibut", ...bez(giet) } : null, voeren: false };
+      const bijSchep = schepM.parent === schepRust && schepM.getWorldPosition(V()).distanceTo(pos) < 1.6;
+      if (!voer.inHand) return { A: bijSchep ? { tekst: "Schep", doe: pakSchep } : null, B: bijBak && bak.vol > 0.05 && bak.geweekt < 0.99 && fles.parent === flesRust.parent ? { tekst: "Halibut", ...bez(giet) } : null, voeren: false };
       const A = bijBak && bijZak && bak.vol < 0.99 ? { tekst: "Bak vullen", ...bez(vullen) } : bijBak && bak.geweekt > 0.05 && bak.gemengd < 0.99 && Math.abs(W.vloer(pos.x, pos.z) - W.vloer(b.c.x, b.c.z)) < TREDE ? { tekst: "Omscheppen", ...bez(omscheppen) } : { tekst: "Voeren", ...bez(voeren) };   /* omscheppen alleen als je hooguit één trede (TREDE) onder of boven de bak staat (lokaal 2-12: vanaf het gras liep hij tegen de zijkant van het verhoogde dek op en viel hij eraf) */
-      return { A, B: bijZak || bijBak ? { tekst: "Neerleggen", doe: legSchep } : null, voeren: true };
+      return { A, B: { tekst: "Neerleggen", doe: () => legSchep(pos) }, voeren: true };   /* overal (Bob 1-12) */
     },
     /** dt; speler = { pos, yaw, m, g, loop } (m, g, loop alleen bij vrij rondlopen). */
     stap(dt, sp) {

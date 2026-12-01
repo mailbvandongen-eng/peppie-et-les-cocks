@@ -46,7 +46,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     body.shapeOffsets[0].set(lok.x, lok.y, lok.z);
     body.position.set(pos.x, pos.y + 0.002, pos.z); body.quaternion.set(q.x, q.y, q.z, q.w);
     wereld.addBody(body); body.sleep();
-    dingen.push({ g, soort: m.soort, body, half, lok, drijft: DRIJFT.has(m.soort), nat: false });   // lok: het midden van de doos t.o.v. de oorsprong (lokaal 1-12)
+    dingen.push({ g, soort: m.soort, id: `${m.soort}-${dingen.filter((d) => d.soort === m.soort).length}`, start: pos.clone(), body, half, lok, drijft: DRIJFT.has(m.soort), nat: false });   // lok: het midden van de doos t.o.v. de oorsprong (lokaal 1-12)
   }
   // de vaste ondergrond: de dekken van de steigers (planken als dozen) en het terrein rond de spullen (hoogteveld)
   for (const s of dom.steigers) for (const stuk of s.stukken) { const dek = stuk.children[0], p = dek.geometry.parameters; dek.updateMatrixWorld(true);
@@ -59,7 +59,9 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     body.position.set(c.x, c.y, c.z); body.quaternion.set(qDom.x, qDom.y, qDom.z, qDom.w); wereld.addBody(body); }
   if (dingen.length) {
     // het gras als hoogteveld, fijn genoeg (30 cm) om de wal te volgen; onder de vlakken en steigers ligt het een eind onder hun bovenkant, zodat daar de dozen gelden
-    const xs = dingen.map((d) => d.body.position.x), zs = dingen.map((d) => d.body.position.z), R = 14, S = 0.3;
+    // (Bob 1-12) overal kunnen neerleggen: de grond onder het hele erf (eerst alleen 14 m rond de spullen; verder weg viel wat je neerzette erdoorheen)
+    const hoeken = dom.erf ? [[-62, -112], [52, -112], [-62, 26], [52, 26]].map(([x, z]) => dom.wereld(x, 0, z)) : [];
+    const xs = [...dingen.map((d) => d.body.position.x), ...hoeken.map((q) => q.x)], zs = [...dingen.map((d) => d.body.position.z), ...hoeken.map((q) => q.z)], R = 14, S = hoeken.length ? 0.45 : 0.3;
     const x0 = Math.min(...xs) - R, x1 = Math.max(...xs) + R, z0 = Math.min(...zs) - R, z1 = Math.max(...zs) + R, nx = Math.ceil((x1 - x0) / S) + 1, nz = Math.ceil((z1 - z0) / S) + 1;
     const gras = (x, z) => { const h = Math.max(-4, W.hoogte(x, z)), op = W.opSteiger(x, z) ?? dom.opVlak?.(x, z); return op == null ? h : Math.min(h, op - 0.12); };
     const data = []; for (let i = 0; i < nx; i++) { const rij = []; for (let j = 0; j < nz; j++) rij.push(gras(x0 + i * S, z1 - j * S)); data.push(rij); }
@@ -73,6 +75,11 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     const onder = Math.max(0, Math.min(1, (0.02 - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } });
   // jij: een onzichtbare zuil die de spullen opzij duwt
   const jij = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Cylinder(0.3, 0.3, 1.7, 10) }); wereld.addBody(jij);
+  // (Bob 1-12) wat je ergens neerlegt, blijft daar liggen, ook na herladen: de plek van elk verplaatst ding in de browser bewaard
+  const BEWAAR = "peppie-spullen-v1", leg = (d, w) => { d.body.position.set(w[0], w[1], w[2]); d.body.quaternion.set(w[3], w[4], w[5], w[6]); d.g.position.set(w[0], w[1], w[2]); d.g.quaternion.set(w[3], w[4], w[5], w[6]); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); };
+  try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); for (const d of dingen) if (b[d.id]) leg(d, b[d.id]); } catch {}
+  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast) continue; const p = d.body.position, q = d.body.quaternion; if (Math.hypot(p.x - d.start.x, p.z - d.start.z) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
+    try { localStorage.setItem(BEWAAR, JSON.stringify(b)); } catch {} };
   let vast = null; const vorige = V();
 
   const f = {
@@ -107,7 +114,11 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
         else if (!nat && d.nat && bp.y > 0.3) { d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
       wereld.step(1 / 60, dt, 3);
       for (const d of dingen) { const bp = d.body.position, bq = d.body.quaternion; d.g.position.set(bp.x, bp.y, bp.z); d.g.quaternion.set(bq.x, bq.y, bq.z, bq.w); }
+      if ((bewaarT -= dt) <= 0) { bewaarT = 3; bewaar(); }
     },
+    /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
+    verplaatst() { return dingen.filter((d) => d !== vast && Math.hypot(d.body.position.x - d.start.x, d.body.position.z - d.start.z) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
+    /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
   };
   return f;
 }
