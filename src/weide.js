@@ -118,7 +118,7 @@ export function maakEzel(bron, { clone, schaal = 0.9, deken = true, broek = true
   return { g, m, mixer, zet, clips, info, get actie() { return nu; } };
 }
 
-export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
+export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = null }) {
   const E = dom.erf, Y = dom.yaw;
   const wereld = (x, z) => { const p = dom.wereld(x, 0, z); p.y = W.hoogte(p.x, p.z); return p; };
   const lokaal = (p) => dom.lokaal(V(p.x, 0, p.z));
@@ -171,7 +171,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
   for (let i = 0; i < 4; i++) { const bok = i === 3, s = maakSchaap(schaapG, { bok, hoorns: bok ? hoorn : null, clone }); scene.add(s.g);
     const [x, z] = i === 0 ? [2, -52] : ergens(); Object.assign(s, { x, z, yaw: Math.random() * 6.28, doel: null, wacht: tussen(1, 6), toestand: "graas", graasK: 1, v: 0, schrikK: 0, naam: bok ? "bok" : `schaap${i + 1}` }); kudde.push(s); }
   const bok = kudde[3], ooien = kudde.slice(0, 3);
-  const ezel = Object.assign(maakEzel(ezelG, { clone, tint: "#8f6c58" }), { x: -36, z: -24, yaw: 1.2, doel: null, wacht: 3, toestand: "staan", v: 0 }); scene.add(ezel.g);   // donkerbruin, zoals op Bobs foto
+  const ezel = Object.assign(maakEzel(ezelG, { clone, tint: "#8f6c58", deken: false /* Bob 1-12: geen deken meer, alleen de broek */ }), { x: -36, z: -24, yaw: 1.2, doel: null, wacht: 3, toestand: "staan", v: 0 }); scene.add(ezel.g);   // donkerbruin, zoals op Bobs foto
   // het veulen (Bob 1-12): klein en lichtbruin, loopt achter zijn moeder aan en doet haar na
   const veulen = Object.assign(maakEzel(ezelG, { clone, schaal: 0.55, deken: false, broek: false, vliegen: false, tint: "#e2c8a4" }), { x: -37.5, z: -25.5, yaw: 1.2 }); scene.add(veulen.g);
   // de ezel loopt over het erf: het gras ten oosten en achter het huis, bij zijn schuurtje, langs de weide (niet in de weide, niet in huis of water)
@@ -187,7 +187,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
   const klank = (d, n, opties = {}) => { gehoord.push(n); const k = camAfstand(d); if (k < 55) geluid.speel(n, { ...opties, gain: (opties.gain ?? 1) * Math.max(0.08, 1 - k / 55) }); };
   const blaat = (d) => { const k = camAfstand(d); if (k < 60) geluid.stuk("schapen", tussen(1.4, 2.4), 0.55 * Math.max(0.08, 1 - k / 60)); };
 
-  const D = { dekken: null, volgende: tussen(25, 45), blaat: tussen(4, 10), balk: tussen(25, 60) };
+  const D = { dekken: null, volgende: tussen(25, 45), blaat: tussen(4, 10), balk: tussen(25, 60), trapRust: 0, trappen: 0 };
   let spelerL = null;
   function stapSchaap(s, dt) {
     let v = 0, graas = 0;
@@ -224,7 +224,12 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
     const e = ezel, nacht = W.nacht?.aan;
     if (nacht) { if (e.toestand !== "slaap" && e.toestand !== "naarHuis") { e.toestand = "naarHuis"; e.doel = [E.schuur.x + 2.2, E.schuur.z]; } }
     else if (e.toestand === "slaap" || e.toestand === "naarHuis") { e.toestand = "staan"; e.wacht = 2; }
-    if (spelerL && Math.hypot(spelerL.x - e.x, spelerL.z - e.z) < 2.2 && e.toestand !== "slaap") { e.yaw += Math.atan2(Math.sin(Math.atan2(spelerL.x - e.x, spelerL.z - e.z) - e.yaw), Math.cos(Math.atan2(spelerL.x - e.x, spelerL.z - e.z) - e.yaw)) * Math.min(1, dt * 1.5); }
+    // achter de ezel langs (Bob 1-12): hij trapt met beide achterbenen; wie geraakt wordt, gaat ondersteboven (src/main.js: W.weide.opTrap)
+    const achter = spelerL ? (() => { const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), rx = spelerL.x - e.x, rz = spelerL.z - e.z, langs = rx * fx + rz * fz, zij = rx * fz - rz * fx; return { langs, zij, in: langs < -0.55 && langs > -2.5 && Math.abs(zij) < 0.95 }; })() : null;
+    if (e.toestand === "trap") { e.trapT += dt; if (!e.raak && e.trapT > 0.55) { e.raak = true; if (achter && achter.langs > -2.9 && Math.abs(achter.zij) < 1.2) { klank(e, "boef", { gain: 1, rate: 0.7 }); const w = dom.wereld(spelerL.x - e.x, 0, spelerL.z - e.z).sub(dom.wereld(0, 0, 0)).setY(0).normalize(); D.trappen++; opTrap?.(w); } }
+      if (e.trapT > 1.25) { e.toestand = "staan"; e.wacht = tussen(1.5, 3); if (e.raak) { D.balk = 0.6; } } e.zet("Attack_Back_Legs", 0.12); return; }
+    if (achter?.in && e.toestand !== "slaap" && D.trapRust <= 0) { e.toestand = "trap"; e.trapT = 0; e.raak = false; D.trapRust = tussen(6, 10); const a = e.mixer.clipAction(e.clips.Attack_Back_Legs); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; e.zet("Attack_Back_Legs", 0.12); return; }
+    if (spelerL && !achter?.in && achter.langs > -0.3 && Math.hypot(spelerL.x - e.x, spelerL.z - e.z) < 2.2 && e.toestand !== "slaap") { e.yaw += Math.atan2(Math.sin(Math.atan2(spelerL.x - e.x, spelerL.z - e.z) - e.yaw), Math.cos(Math.atan2(spelerL.x - e.x, spelerL.z - e.z) - e.yaw)) * Math.min(1, dt * 1.5); }
     switch (e.toestand) {
       case "staan": case "eet": if ((e.wacht -= dt) <= 0) { if (e.toestand === "staan" && Math.random() < 0.5) { e.toestand = "eet"; e.wacht = tussen(6, 16); } else { e.toestand = "loop"; let k = 0, p; do p = EZELPLEKKEN[(Math.random() * EZELPLEKKEN.length) | 0]; while (k++ < 8 && Math.hypot(p[0] - e.x, p[1] - e.z) < 4); e.doel = [p[0] + tussen(-2, 2), p[1] + tussen(-2, 2)]; } }
         e.zet(e.toestand === "eet" ? "Eat" : "Idle_01"); break;
@@ -243,10 +248,10 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
   }
   const raakDieren = [...kudde.map((s) => ({ d: s, r: 0.32, half: 0.45 })), { d: ezel, r: 0.42, half: 0.7 }, { d: veulen, r: 0.26, half: 0.4 }];
   return {
-    kudde, ezel, veulen, bok, ooien, gehoord,
+    kudde, ezel, veulen, bok, ooien, gehoord, get trappen() { return D.trappen; },
     /** Elk beeld: de schapen, de bok en de ezel. speler: wereldpositie van wie je speelt (of null). */
     stap(dt, speler) {
-      dt = Math.min(dt, 0.1); spelerL = speler ? lokaal(speler) : null;
+      dt = Math.min(dt, 0.1); D.trapRust -= dt; spelerL = speler ? lokaal(speler) : null;
       const dk = stapDekken(dt);
       for (const s of kudde) { let p = s === bok && D.dekken ? (dk ?? {}) : stapSchaap(s, dt); if (s === bok && D.dekken) p = { graas: 0, ...p }; zet(s);
         if (camAfstand(s) < 110) poseer(s, dt, p); }
