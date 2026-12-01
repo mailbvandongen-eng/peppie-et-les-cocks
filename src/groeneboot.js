@@ -16,8 +16,9 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
   const naarWater = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), opzij = V(-naarWater.z, 0, naarWater.x);
   // twee hengels op steunen aan de waterkant van de linker steiger
   const zw = new THREE.MeshStandardMaterial({ color: "#1a1b1d", metalness: 0.5, roughness: 0.4 });
-  const hengels = [-1.6, -2.6].map((lx) => {
-    const voet = lok(SL.x + lx, SL.dek, SL.z0 + 0.75), stok = new THREE.Group(); stok.position.copy(voet); scene.add(stok);
+  // (Bob 1-12) niet meer midden op de steiger (daar stonden ook de stoeltjes; je kon er niet langs en de lijnen liepen over het pad), maar op de wal bij de grote boom naast de westkant
+  const hengels = [4.7, 5.5].map((lx) => {
+    const v0 = lok(SL.x + lx, 0, SL.z0 + 0.35), voet = lok(SL.x + lx, Math.max(SL.dek, W.vloer(v0.x, v0.z)) , SL.z0 + 0.35), stok = new THREE.Group(); stok.position.copy(voet); scene.add(stok);
     const s = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 8), zw); s.position.y = 0.5; stok.add(s); const v = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), zw); v.rotation.set(0, Math.atan2(naarWater.x, naarWater.z), Math.PI); v.position.y = 1.02; stok.add(v);
     const h = maakHengel(); h.g.visible = true;
     const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(16).fill(0).map(() => V())), new THREE.LineBasicMaterial({ color: "#b7e07a", transparent: true, opacity: 0.75 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);

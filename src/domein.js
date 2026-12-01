@@ -362,7 +362,7 @@ export function bouwDomein(W, scene) {
   const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6), color: "#8d867e" })   /* donker, verweerd hout (foto) */;
   const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4] });
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
-    stapelstoel(SL.x - 2.6, SL.z0 + 0.6, 0.3, "#26282a", y); stapelstoel(SL.x - 1.5, SL.z0 + 0.6, -0.2, "#26282a", y); tafeltje(SL.x - 2.05, SL.z0 + 0.15, "#26282a", y, 0.5); parasol(SL.x + 1.4, SL.z0 + 0.6, "#e0573a", false, y);
+    stapelstoel(SL.x - 3.4, SL.z0 + 0.7, 0.4, "#26282a", y); stapelstoel(SL.x - 0.9, SL.z0 + 0.7, -0.3, "#26282a", y); tafeltje(SL.x - 2.2, SL.z0 + 0.25, "#26282a", y, 0.5); parasol(SL.x - 1.6, SL.z0 - 3.2, "#e0573a", false);   /* (Bob 1-12) opgeruimd: de stoelen verder uit elkaar, de parasol niet op de steiger maar boven op het gras; de hengels van de groene boot staan bij de boom (src/groeneboot.js) */
     // RVS-trapje aan het westeinde
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.4 + k * 0.22, y + 0.05, 1.3, g); cil(3.4 + k * 0.22, y - 0.6, 1.62, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de middelste steiger: twee delen in een hoek, trapje links, drie grijze kuipstoelen, band met parasolvoet, emmers, prullenbak, hengels
@@ -395,10 +395,10 @@ export function bouwDomein(W, scene) {
   // ---------- bomen: populieren achter het huis, grote bomen in het oosten en rond de rechter steiger (echte modellen: src/natuur.js) ----------
   const bomen = [];
   { const boom = (x, z, h, soort) => { if (x > 15.2 && x < 21.8 && z > -10.2 && z < -0.3) return;   /* niet op de asfalten parkeerplaats */ const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
-    for (let x = -55; x <= -12; x += 2.8) boom(x + Math.sin(x) * 0.5, -72 + Math.cos(x) * 1.5, 22 + ruis(x, 1) * 5, "populier");   // twee rijen populieren ver achteraan, voorbij het weiland (dronefoto's 30-11)
-    for (let x = 22; x <= 62; x += 2.8) boom(x + Math.sin(x) * 0.5, -64 + Math.cos(x) * 1.5, 22 + ruis(x, 2) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
+    for (let x = -55; x <= -12; x += 2.8) if (Math.abs(x + 24) > 8) boom(x + Math.sin(x) * 0.5, -117 + Math.cos(x) * 1.5, 22 + ruis(x, 1) * 5, "populier");   /* (Bob 1-12) voorbij de straat: op z -72 stonden ze midden in de schapenweide; niet op de twee huizen aan de overkant */   // twee rijen populieren ver achteraan, voorbij het weiland (dronefoto's 30-11)
+    for (let x = 22; x <= 62; x += 2.8) if (Math.abs(x - 54) > 7) boom(x + Math.sin(x) * 0.5, -121 + Math.cos(x) * 1.5, 22 + ruis(x, 2) * 5, "populier");   /* (Bob 1-12) ook voorbij de straat: op z -64 stonden ze dwars over de oprit */   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
     // de grote bomen op de luchtfoto: een dicht bos ten westen van het huis tot aan de oever, een groep achter het huis en de oprit, en bomen in het noordoosten
-    for (const [x, z, h] of [[-35, -14, 16], [-41, -22, 17], [-32, -28, 15], [-45, -8, 15], [-38, -34, 16], [-24, -42, 13], [-48, 2, 14], [-42, 24, 13], [-36, 26, 12], [-8, -52, 15], [6, -51, 13], [16, -50, 12], [24, -54, 14], [37, -44, 13], [46, -32, 14], [46, -50, 15]]) boom(x + ruis(z, 4) * 1.5, Math.min(z, oeverZ(x) - 2.5), h + ruis(x, 5) * 2, "esdoorn");
+    for (const [x, z, h] of [[-35, -14, 16], [-41, -22, 17], [-32, -28, 15], [-45, -8, 15], [-38, -34, 16], [-24, -37, 13], [-48, 2, 14], [-42, 24, 13], [-36, 26, 12], [-8, -38.5, 15], [6, -38, 13], [16, -39.5, 12], [23.5, -39, 14], [37, -44, 13], [46, -32, 14], [46, -50, 15]]) boom(x + ruis(z, 4) * 1.5, Math.min(z, oeverZ(x) - 2.5), h + ruis(x, 5) * 2, "esdoorn");
     for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
@@ -406,16 +406,45 @@ export function bouwDomein(W, scene) {
     for (const [x, h] of [[2.5, 14], [21.5, 12.5]]) boom(x, oeverZ(x) - 3.2, h, "esdoorn");   // de twee grote ronde bomen op de oever: tussen de middelste steiger en het zwembad, en rechts van de linker steiger
     for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-36, 6, 15, "esdoorn"], [-33, 14, 13, "esdoorn"], [-41, -2, 15, "esdoorn"], [-35, 19, 10, "wilg"], [-35, 12, 14, "esdoorn"], [-25, -6, 12, "esdoorn"],   /* het gazon ten westen van het huis is open (luchtfoto): het bos begint pas bij ± 30 m */ [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
+  // ---------- het erf (Bob 1-12): de schapenweide naast de oprit, de erfgrenzen met de buren (een hek met planten: je loopt niet zomaar naar
+  // de buren), en langs de straat een brede heg van 2 m over de hele breedte van het perceel, met de oprit erdoor. Waar: Bobs tekening op de
+  // luchtfoto, omgerekend met het huis, de schuren en het zwembad als vaste punten (± 2 m); de oprit en de straat uit IGN BD TOPO.
+  const ERF = (() => {
+    const oprit = [[27, -8], [27.2, -16], [29, -24], [30, -31], [31, -40], [32.3, -55], [34, -67], [35.5, -80], [37, -95], [37.7, -103], [37.9, -108]];
+    const straatHeg = [[47.5, -107], [37.7, -104.6], [23, -101.6], [15, -101.6], [-26, -100.6], [-42.6, -98.6]], hegGat = [35.4, 40];   // het gat: de oprit (x)
+    const west = [[41, oeverZ(41) - 0.8], [43.6, -20], [47.5, -107]], oost = [[-58.7, oeverZ(-58.7) - 0.8], [-42.6, -98.6]];
+    const weide = [[26, -44], [33, -99], [-29, -96], [-35, -42]], poort = [-1.5, 1.5];   // de weide (het hek rond), en de opening in het hek aan de kant van het huis (x)
+    const binnen = (x, z, P = weide) => { let in_ = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) in_ = !in_; } return in_; };
+    // de lijnen waar je niet doorheen kunt: [ax, az, bx, bz, halve dikte]
+    const lijnen = [], lijn = (P, r, gat = null, alleen = null) => { for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1];
+      if (gat && (alleen === null || alleen === i) && Math.min(ax, bx) < gat[1] && Math.max(ax, bx) > gat[0]) { const t0 = (gat[0] - ax) / (bx - ax), t1 = (gat[1] - ax) / (bx - ax), [ta, tb] = [Math.min(t0, t1), Math.max(t0, t1)];
+        if (ta > 0) lijnen.push([ax, az, ax + (bx - ax) * ta, az + (bz - az) * ta, r]); if (tb < 1) lijnen.push([ax + (bx - ax) * tb, az + (bz - az) * tb, bx, bz, r]); continue; }
+      lijnen.push([ax, az, bx, bz, r]); } };
+    lijn(straatHeg, 0.8, hegGat); lijn(west, 0.35); lijn(oost, 0.35); lijn([...weide, weide[0]], 0.1, poort, 3);   /* de poort zit alleen in de kant naar het huis */
+    // de heg en de planten op de erfgrens: dezelfde echte struiken als in de tuin (src/natuur.js), dicht op elkaar
+    const langs = (P, stap, h, dh, gat = null) => { for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], l = Math.hypot(bx - ax, bz - az);
+      for (let d = 0; d < l; d += stap) { const x = ax + ((bx - ax) * d) / l, z = az + ((bz - az) * d) / l; if (gat && x > gat[0] - 0.6 && x < gat[1] + 0.6) continue; const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h: h + ruis(x, z) * dh, soort: "struik" }); } } };
+    langs(straatHeg, 1.05, 2.0, 0.35, hegGat); langs(west, 2.1, 1.7, 0.9); langs(oost, 2.1, 1.7, 0.9);
+    return { oprit, straatHeg, hegGat, west, oost, weide, poort, lijnen, binnen,
+      ren: { x: -49, z: -12, b: 5, d: 4 }, hok: { x: -50.2, z: -12, yaw: Math.PI / 2 }, schuur: { x: -48.5, z: -22.5, yaw: Math.PI / 2 } };   // de kippenren en het schuurtje van de ezel: onder de bomen bij de oostgrens (Bobs derde foto)
+  })();
+  for (const [x0, z0, x1, z1] of [[ERF.ren.x - ERF.ren.b / 2, ERF.ren.z - ERF.ren.d / 2, ERF.ren.x + ERF.ren.b / 2, ERF.ren.z + ERF.ren.d / 2], [ERF.schuur.x - 1.25, ERF.schuur.z - 1.3, ERF.schuur.x + 1.25, ERF.schuur.z + 1.3]]) blokken.push([x0, z0, x1, z1]);
+  // geen bomen in de weide (de verspreide bomen uit de kaart, src/wereld.js, vragen dit ook)
+  for (let i = bomen.length - 1; i >= 0; i--) { const l = lokaal(V(bomen[i].x, 0, bomen[i].z)); if (ERF.binnen(l.x, l.z) && bomen[i].soort !== "struik") bomen.splice(i, 1); }
+
   // ---------- de wereld laten weten wat waar is ----------
   D.updateMatrixWorld(true);
   const tw = (p) => p.clone().applyMatrix4(toren.matrixWorld);
   const huis = { groep: toren, pos: toren.getWorldPosition(V(0, 0, 0)), yaw, u, t, naarBinnen: (p) => toren.worldToLocal(p.clone()), uit: (x, y, z) => tw(V(x, y, z)), raam: tw(V(RAAM.x, RAAM.y, TB / 2)), bed: tw(V(BED.x, BED.y + 0.58, BED.z)), vloerY: tw(V(0, HV + 0.1, 0)).y, RAAM, BX: TB, BZ: TB, HT: TH };
   const opSteiger = (x, z) => { const l = lokaal(V(x, 0, z)); for (const s of steigers) { if (Math.abs(l.x - s.x) >= 7) continue; const h = s.op(l.x, l.z); if (h !== null) return h; } return null; };
-  const inGebouw = (x, z, marge = 0.4) => { const l = lokaal(V(x, 0, z)); for (const [x0, z0, x1, z1] of blokken) if (l.x > x0 - marge && l.x < x1 + marge && l.z > z0 - marge && l.z < z1 + marge) return true; return false; };
+  const inGebouw = (x, z, marge = 0.4) => { const l = lokaal(V(x, 0, z)); for (const [x0, z0, x1, z1] of blokken) if (l.x > x0 - marge && l.x < x1 + marge && l.z > z0 - marge && l.z < z1 + marge) return true;
+    for (const [ax, az, bx, bz, r] of ERF.lijnen) { const R = r + marge, dx = bx - ax, dz = bz - az; if (l.x < Math.min(ax, bx) - R || l.x > Math.max(ax, bx) + R || l.z < Math.min(az, bz) - R || l.z > Math.max(az, bz) + R) continue;
+      const t = Math.max(0, Math.min(1, ((l.x - ax) * dx + (l.z - az) * dz) / (dx * dx + dz * dz))); if (Math.hypot(l.x - ax - dx * t, l.z - az - dz * t) < R) return true; }   /* het erf: heggen, erfgrenzen, het hek van de weide (Bob 1-12) */
+    return false; };
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { groep: D, meubels, hengelsteunen, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { erf: ERF, groep: D, meubels, hengelsteunen, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 

@@ -1,0 +1,20 @@
+<!doctype html><html><body style="margin:0;background:#9cc6e6"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// tools/weide/pose.html: de houdingen van src/weide.js los bekeken (lopen, grazen, de bok die springt, de ezel met zijn deken)
+import * as THREE from "three"; import { GLTFLoader, SkeletonUtils } from "../../lib/three-addons.js"; import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+import { maakSchaap, poseer, maakEzel } from "../../src/weide.js";
+const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), clone = SkeletonUtils.clone, W = 320, H = 260, K = 4, R = 2;
+const [sch, hoo, ez] = await Promise.all(["schaap", "hoorns", "ezel"].map((n) => L.loadAsync(`../../assets/weide/${n}.glb`)));
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W * K, H * R); r.setScissorTest(true); document.body.appendChild(r.domElement);
+const scene = () => { const s = new THREE.Scene(); s.background = new THREE.Color("#9cc6e6"); s.add(new THREE.HemisphereLight("#fff", "#554", 2.2)); const z = new THREE.DirectionalLight("#fff", 2); z.position.set(3, 5, 4); s.add(z); const v = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: "#6f8f45" })); v.rotation.x = -Math.PI / 2; s.add(v); return s; };
+const info = {}; let n = 0;
+const toon = (s, oog, doel) => { const cam = new THREE.PerspectiveCamera(35, W / H, 0.01, 100); cam.position.set(...oog); cam.lookAt(...doel); const i = n++, x = (i % K) * W, y = (R - 1 - Math.floor(i / K)) * H; r.setViewport(x, y, W, H); r.setScissor(x, y, W, H); r.render(s, cam); };
+// 1-3: lopen (van opzij), 4: grazen
+for (let i = 0; i < 3; i++) { const s = scene(), a = maakSchaap(sch, { clone }); s.add(a.g); a.fase = i * 2.1; poseer(a, 0.0001, { v: 0.45 }); a.g.updateMatrixWorld(true); toon(s, [3.2, 0.7, 0], [0, 0.5, 0]); if (!i) info.lengte = a.lengte; }
+{ const s = scene(), a = maakSchaap(sch, { clone }); s.add(a.g); for (let k = 0; k < 20; k++) poseer(a, 0.05, { graas: 1 }); toon(s, [3.2, 0.7, 0.4], [0, 0.4, 0]); }
+// 5-6: de bok op een schaap, van opzij en schuin; 7: de bok van voren (hoorns); 8: de ezel met deken
+{ for (const oog of [[3.4, 1.0, 0], [2.2, 1.6, -2.4]]) { const s = scene(), o = maakSchaap(sch, { clone }), b = maakSchaap(sch, { clone, bok: true, hoorns: hoo.scene }); s.add(o.g, b.g); b.g.position.z = -o.lengte * 0.36; poseer(o, 0.01, { schrik: 1 }); poseer(b, 0.01, { sprong: 1, rij: 1 }); toon(s, oog, [0, 0.6, -0.3]); } }
+{ const s = scene(), b = maakSchaap(sch, { clone, bok: true, hoorns: hoo.scene }); s.add(b.g); poseer(b, 0.01, {}); toon(s, [0.9, 1.0, 2.2], [0, 0.75, 0.3]); }
+{ const s = scene(), e = maakEzel(ez, { clone, tint: "#8f6c58" }), v = maakEzel(ez, { clone, schaal: 0.55, deken: false, broek: false, vliegen: false, tint: "#e2c8a4" }); s.add(e.g, v.g); v.g.position.set(1.1, 0, -1.2); e.mixer.update(0.5); info.ezel = e.info; toon(s, [0.5, 1.4, 2.9], [0, 1.15, 1.4]); }
+window.KLAAR = JSON.stringify(info);
+</script></body></html>

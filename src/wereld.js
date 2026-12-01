@@ -80,13 +80,14 @@ export function bouwWereld(d, scene) {
   { const pts = [], pad = [];
     for (const w of d.wegen) { const b = w.pad ? 1.3 : 2.4, doel = w.pad ? pad : pts; for (let i = 0; i < w.p.length - 1; i++) { const a = w.p[i], c = w.p[i + 1], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * b, nz = (dx / l) * b, ya = W.hoogte(a[0], a[1]) + 0.07, yc = W.hoogte(c[0], c[1]) + 0.07;
       if (W.inWater(a[0], a[1]) || W.inWater(c[0], c[1])) continue;
+      if (w.pad) { const la = dom.lokaal(V(a[0], 0, a[1])), lc = dom.lokaal(V(c[0], 0, c[1])); if (la.z > -107 && lc.z > -107 && Math.abs(la.x) < 60) continue; }   /* het pad naar het huis: dat is nu de geasfalteerde oprit (src/main.js, Bob 1-12) */
       doel.push(a[0] - nx, ya, a[1] - nz, a[0] + nx, ya, a[1] + nz, c[0] + nx, yc, c[1] + nz, a[0] - nx, ya, a[1] - nz, c[0] + nx, yc, c[1] + nz, c[0] - nx, yc, c[1] - nz); } }
     for (const [p, kleur] of [[pts, "#8f8c86"], [pad, "#b9a67c"]]) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p), 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: kleur, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })); m.receiveShadow = true; scene.add(m); } }
 
   // ---------- bomen: in de bossen en heggen van de kaart, en een rij langs elke oever ----------
   { const plek = [];
     const strooi = (r, per, hMin, hMax) => { const x0 = Math.min(...r.map((p) => p[0])), x1 = Math.max(...r.map((p) => p[0])), z0 = Math.min(...r.map((p) => p[1])), z1 = Math.max(...r.map((p) => p[1])), n = Math.min(260, ((x1 - x0) * (z1 - z0)) / per);
-      for (let i = 0; i < n; i++) { const x = x0 + Math.random() * (x1 - x0), z = z0 + Math.random() * (z1 - z0); if (Math.hypot(x, z) > 520 || !inRing(x, z, r) || W.oever(x, z) > -1.5) continue; if (binnenDomein(x, z)) continue; plek.push([x, z, hMin + Math.random() * (hMax - hMin)]); } };
+      for (let i = 0; i < n; i++) { const x = x0 + Math.random() * (x1 - x0), z = z0 + Math.random() * (z1 - z0); if (Math.hypot(x, z) > 520 || !inRing(x, z, r) || W.oever(x, z) > -1.5) continue; if (binnenDomein(x, z)) continue; { const l = dom.lokaal(V(x, 0, z)); if (dom.erf.binnen(l.x, l.z) || dom.inGebouw(x, z, 1.2)) continue; }   /* niet in de schapenweide en niet in de heg (Bob 1-12) */ plek.push([x, z, hMin + Math.random() * (hMax - hMin)]); } };
     for (const r of d.bos) strooi(r, 85, 8, 16); for (const r of d.heg) strooi(r, 30, 5, 9);
     // welke soort: langs het water treurwilgen (soms), verder esdoorns (src/natuur.js maakt er echte bomen van)
     W.bomen = plek; W.bomenLijst = [...dom.bomen, ...plek.map(([x, z, h]) => { const nat = W.oever(x, z) > -14 && ruis(x * 0.37, z * 0.71) < 0.45; return { x, z, y: W.hoogte(x, z), h: nat ? Math.min(h, 10) : h * 1.15, soort: nat ? "wilg" : "esdoorn" }; })]; }
