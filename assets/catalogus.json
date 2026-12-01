@@ -403,7 +403,7 @@
   "bron": "“river_small_rocks” — Poly Haven",
   "licentie": "CC0",
   "kb": 333,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/bodem.jpg"
  },
@@ -2412,7 +2412,7 @@
   "bron": "Uit Bobs eigen dril-video",
   "licentie": "eigen opname",
   "kb": 27,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "geluid": "assets/geluid/plons-meerval.mp3"
  },
@@ -2467,7 +2467,7 @@
   "bron": "Door Bob aangeleverd",
   "licentie": "toestemming Bob",
   "kb": 59,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "geluid": "assets/geluid/reel.mp3"
  },
@@ -2511,7 +2511,7 @@
   "bron": "Door Bob aangeleverd",
   "licentie": "toestemming Bob",
   "kb": 54,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "geluid": "assets/geluid/slip.mp3"
  },
@@ -2588,7 +2588,7 @@
   "bron": "“sparse_grass” — Poly Haven",
   "licentie": "CC0",
   "kb": 315,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/gras.jpg"
  },
@@ -2880,6 +2880,24 @@
   "oud": false
  },
  {
+  "bestand": "kleding/klomp-husta-500.glb",
+  "map": "kleding",
+  "naam": "Klomp Husta 500, zwart, maat 44 (één linkerklomp; Wim draagt er twee, tools/ubc/omkleden.py)",
+  "bron": "Zelf gebouwd in Blender (tools/ubc/klomp.py) naar de productfoto's van de Husta 500 (aworkx.nl/assortiment/husta-500-klomp-zwart en https://www.basiqpbm.nl/husta-500-40.html): zwart glad leer met dichte hiel, zwarte PU-zool in de vorm van een klompzool (hielblok, inham onder de wreef), lichte stiksels op de rand, lichte voering. Maat 44: 290 mm lang (zoals de Gevavi 900 maat 44; Husta geeft zelf geen maten), 110 mm breed",
+  "licentie": "Eigen werk (Husta is een merknaam)",
+  "kb": 44,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit aan Wims voeten en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  },
+  "driehoeken": 2326,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/kleding_klomp-husta-500.glb.jpg"
+ },
+ {
   "bestand": "kleding/waadpak-bob-hangend.glb",
   "map": "kleding",
   "naam": "Waadpak van Bob, dubbelgevouwen over een railing (Fox Lightweight Green Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
@@ -3030,7 +3048,7 @@
   "bron": "“Kloofendal 48d Partly Cloudy (Pure Sky)” — Poly Haven",
   "licentie": "CC0",
   "kb": 260,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/lucht.jpg"
  },
@@ -3084,17 +3102,17 @@
   "bestand": "mensen/dave.glb",
   "map": "mensen",
   "naam": "Dave",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0 + CC BY 4.0 (pet)",
-  "kb": 705,
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. Kleren omgekleed op 1-12 naar Pauls foto voorbeeld/dave.jpg (tools/ubc/omkleden.sh dave; het lijf bleef gelijk): lichtgrijs vest met rits, capuchon en trekkoorden, open over een zwart T-shirt, lichtgrijze joggingbroek met boord, en een bruine poepvlek achterop (tools/ubc/vlek-dave.py, zoals op zijn waadpak)",
+  "licentie": "CC0 + CC BY 4.0 (pet, sneakers); kleren eigen werk",
+  "kb": 761,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 19146,
-  "texturen": 7,
+  "driehoeken": 20966,
+  "texturen": 8,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_dave.glb.jpg"
  },
@@ -3174,17 +3192,17 @@
   "bestand": "mensen/wim.glb",
   "map": "mensen",
   "naam": "Wim",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0",
-  "kb": 699,
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc. Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); zwarte klompen Husta 500 maat 44 (kleding/klomp-husta-500.glb, zelf gebouwd)",
+  "licentie": "CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk",
+  "kb": 709,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 19581,
-  "texturen": 7,
+  "driehoeken": 19619,
+  "texturen": 6,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_wim.glb.jpg"
  },
@@ -3750,7 +3768,7 @@
   "bron": "“brown_mud_rocks_01” — Poly Haven",
   "licentie": "CC0",
   "kb": 432,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/oever.jpg"
  },
@@ -3834,7 +3852,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 246,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/portret/bob.png"
  },
@@ -3845,7 +3863,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 280,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/portret/dave.png"
  },
@@ -3856,7 +3874,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 365,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/portret/paul.png"
  },
@@ -3867,7 +3885,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 339,
-  "nieuw": true,
+  "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/portret/wim.png"
  },
