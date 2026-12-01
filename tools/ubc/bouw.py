@@ -79,7 +79,8 @@ if os.environ.get('MAAT'):
     for z_ in np.arange(0.5, 1.8, 0.05):
         s_ = P[(abs(P[:, 2] - z_) < 0.012) & (abs(P[:, 0]) < 0.24)]
         if len(s_): print('MAAT %.2f' % z_, 'x±%.3f' % abs(s_[:, 0]).max(), 'y %.3f..%.3f' % (s_[:, 1].min(), s_[:, 1].max()))
-if C.get('gewicht') and C.get('lijf') != 'vrouw':
+if C.get('zacht') and C.get('lijf') == 'vrouw': MH_NPZ = '/tmp/mh/mh-vrouw.npz'   # Nicole: van gespierd naar zacht (MakeHuman, gemeten lichamen; tools/ubc/mh.py)
+if (C.get('gewicht') and C.get('lijf') != 'vrouw') or (C.get('zacht') and C.get('lijf') == 'vrouw'):
     # Bob 30-11: "karakters met een dikke buik zijn nu atleten met een bult". Het lijf naar lengte en gewicht (BMI): een zachte,
     # ronde romp in plaats van een V; de buik naar voren en opzij, een dikke taille, ronde rug, zachte borst, dikkere nek,
     # armen en dijen; daarna de spierlijnen gladgestreken. f = 0 bij een BMI van 21, 1 bij 33.
@@ -104,14 +105,15 @@ if C.get('gewicht') and C.get('lijf') != 'vrouw':
     tu = (np.abs(Z0 - 1.05) < 0.03) & (ax0 < 0.1); tm = (np.abs(A_[:, 2] - 1.05) < 0.03) & (np.abs(A_[:, 0]) < 0.1)
     A_[:, 1] += (Y0[tu].min() + Y0[tu].max()) / 2 - (A_[tm, 1].min() + A_[tm, 1].max()) / 2
     print('MH kruis', round(k_u, 3), round(k_m, 3), 'schouder', round(sh_m, 3))
-    bmi = C['gewicht'] / C.get('lengte', 1.8) ** 2; f = float(np.clip((bmi - 20) / 7, 0, 1.9)); print('BMI', round(bmi, 1), 'f', round(f, 2))
+    if C.get('zacht'): f = float(C['zacht']); print('zacht', f)
+    else: bmi = C['gewicht'] / C.get('lengte', 1.8) ** 2; f = float(np.clip((bmi - 20) / 7, 0, 1.9)); print('BMI', round(bmi, 1), 'f', round(f, 2))
     wat = np.clip((0.27 - ax0) / 0.06, 0, 1) * ~((ax0 > 0.17) & (Z0 > 1.33)) * np.clip((1.64 - Z0) / 0.08, 0, 1) * np.where(Z0 < 0.78, 0.6, 1)   # romp, nek en benen, niet de armen en het hoofd
     sel = np.where(wat > 0)[0]; Q0 = np.stack([X0, Y0, Z0], 1)
     for i0 in range(0, len(sel), 400):
         j = sel[i0:i0 + 400]; d2 = ((Q0[j, None, :] - A_[None, :, :]) ** 2).sum(2); nb = np.argpartition(d2, 6, axis=1)[:, :6]
         dn = np.take_along_axis(d2, nb, 1); w_ = 1 / (np.sqrt(dn) + 0.004); w_ /= w_.sum(1, keepdims=True)
         dv = (w_[:, :, None] * Zw[nb]).sum(1) * f * wat[j, None]
-        dv[:, 1] = np.minimum(dv[:, 1], 0.006)   # Bob 30-11: geen bult op het zitvlak en geen bochel; aan de achterkant (+y) komt er (bijna) niets bij
+        if not C.get('zacht'): dv[:, 1] = np.minimum(dv[:, 1], 0.006)   # Bob 30-11: geen bult op het zitvlak en geen bochel; aan de achterkant (+y) komt er (bijna) niets bij
         P[j] = Q0[j] + dv
     romp = wat * (Z0 > 0.74)
     # armen en dijen: dikker, maar als zachte buizen in plaats van spierbundels. Per plakje langs de as: het midden en de
@@ -124,7 +126,7 @@ if C.get('gewicht') and C.get('lijf') != 'vrouw':
             m_ = bak == b_; j = idx[m_]; c1, c2 = P[j, d1].mean(), P[j, d2].mean(); v1, v2 = P[j, d1] - c1, P[j, d2] - c2; r = np.hypot(v1, v2) + 1e-6; rg = r.mean()
             nr = (r + (rg - r) * rond) * w_(t[m_].mean()); P[j, d1] = c1 + v1 / r * nr; P[j, d2] = c2 + v2 / r * nr
     for k in (1, -1):
-        buis((X0 * k > 0.2) & (X0 * k < 0.6) & (Z0 > 1.28) & (Z0 < 1.62), 0, 1, 2, lambda x: 1 + min(f, 1.3) * (0.16 * np.clip((0.48 - abs(x)) / 0.2, 0, 1) + 0.18), 0.85)   # arm langs x
+        buis((X0 * k > 0.2) & (X0 * k < 0.6) & (Z0 > 1.28) & (Z0 < 1.62), 0, 1, 2, (lambda x: 0.9) if C.get('zacht') else (lambda x: 1 + min(f, 1.3) * (0.16 * np.clip((0.48 - abs(x)) / 0.2, 0, 1) + 0.18)), 0.9 if C.get('zacht') else 0.85)   # arm langs x (vrouw: slanker en rond, zonder spierbal)
     arm = (ax0 > 0.2) & (Z0 > 1.3) & (Z0 < 1.6) & (ax0 < 0.62); been = (Z0 < 0.78) & (Z0 > 0.3) & (ax0 < 0.25)
     # de spierlijnen gladstrijken: buren gemiddeld (punten op naden samen, anders scheurt het), alleen romp, armen, dijen
     _, groep = np.unique(np.round(np.array([list(v.co) for v in lijf.data.vertices]), 5), axis=0, return_inverse=True); groep = groep.ravel()
@@ -156,7 +158,7 @@ if C.get('borst', 1) != 1 and not C.get('gewicht'):   # breedte van romp en scho
 borst = (P[:, 2] > 1.2) & (P[:, 2] < 1.5) & (np.abs(P[:, 0]) < 0.2) & (P[:, 1] < -0.02)
 w = np.exp(-((P[:, 2] - 1.36) / 0.09) ** 2) * borst; P[:, 1] = P[:, 1] + (-0.02 - P[:, 1]) * 0.3 * w
 schouder = (np.abs(P[:, 0]) > 0.15) & (np.abs(P[:, 0]) < 0.34) & (P[:, 2] > 1.28) & (P[:, 2] < 1.56)
-w = np.exp(-((P[:, 2] - 1.43) / 0.07) ** 2) * schouder; P[:, 0] = np.sign(P[:, 0]) * (np.abs(P[:, 0]) - (np.abs(P[:, 0]) - 0.15) * (0.32 if C.get("gewicht") else 0.22) * w)
+w = np.exp(-((P[:, 2] - 1.43) / 0.07) ** 2) * schouder; P[:, 0] = np.sign(P[:, 0]) * (np.abs(P[:, 0]) - (np.abs(P[:, 0]) - 0.15) * (0.4 if C.get("zacht") else 0.32 if C.get("gewicht") else 0.22) * w)   # vrouw: smallere, ronde schouders
 for v, p in zip(lijf.data.vertices, P): v.co = Vector(p)
 lijf.data.update()
 # het haar op een vrouwenhoofd (het haar uit de kit is gemaakt voor het mannenhoofd): op de maat van haar schedel zetten
