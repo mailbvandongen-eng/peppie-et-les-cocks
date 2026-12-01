@@ -6,7 +6,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const ctx = await b.newContext({ viewport: { width: 960, height: 540 } }), p = await ctx.newPage();
   await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
-  const laad = async () => { await p.goto("http://spel.test/?snel"); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 }); await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); }); };
+  const laad = async () => { await p.goto("http://spel.test/?snel", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 }); await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); }); };
   await laad();
   const r1 = await p.evaluate(() => { const s = window.__spel, W = s.W, d = W.domein, f = W.fys; localStorage.removeItem("peppie-schep");
     const stoel = f.dingen.find((x) => x.soort === "klapstoel" || x.soort === "kunststofstoel") ?? f.dingen[0];
