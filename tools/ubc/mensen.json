@@ -80,8 +80,8 @@
    "haarKleur": "#bba27c",
    "wenkbrauw": "#8a7458",
    "buik": 0.0,
-   "borst": 0.95,
-   "haarHoog": 0.75
+   "haarHoog": 0.75,
+   "zacht": 1.0
   }
  ]
 }
