@@ -1678,5 +1678,14 @@
    "soort": "geen",
    "reden": "een geluid, geen model"
   }
+ },
+ "asfalt.jpg": {
+  "naam": "Asfalt van de parkeerplaats en het weggetje",
+  "bron": "“Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px)",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een textuur"
+  }
  }
 }

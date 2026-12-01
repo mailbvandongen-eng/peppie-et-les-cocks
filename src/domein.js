@@ -227,7 +227,7 @@ export function bouwDomein(W, scene) {
   // de bakstenen schuur in het westen: rood dak, blauwgrijze deur, bordje
   const ySchuur = gebouw(21.7, 33, -3.9, 2.5, 3.1, Mp, Moranje, 2.1, false, true);   /* het gastenhuis: crème stucwerk met een oranje schilddak (dronefoto's 30-11) */   // plek en maat uit IGN BD TOPO (29-11): 6,7 m van het huis, 11,3 × 6,4 m
   gebouw(21.8, 26.6, -6.1, -3.9, 2.6, Mp, Moranje, 1.2, false, true);   // het aanbouwtje erachter
-  gebouw(28.9, 34.5, -21.3, -13.5, 2.9, Mb, Mrood, 1.6);   // het schuurtje achter de schuur
+  gebouw(28.9, 34.5, -21.3, -13.5, 2.9, Mb, mat("grijsdak", { color: "#8c8f92", roughness: 0.8 }), 0.6);   /* grijs, bijna plat dak (dronefoto's) */   // het schuurtje achter de schuur
   gebouw(45.1, 49.6, -16.9, 3.1, 2.4, Mb, Mrood, 1.4, true);   // het lange lage gebouw in het westen (20 m)
   { const z = 2.5; doos(25, ySchuur + 1.05, z + 0.04, 1.0, 2.1, 0.06, M.deurgrijs); doos(25, ySchuur + 1.05, z + 0.02, 1.25, 2.3, 0.04, Mlicht);
     raam(22.8, ySchuur + 1.05, z, 1.0, 2.05, { deur: true }); raam(28.0, ySchuur + 1.4, z, 0.9, 1.1); raam(31.0, ySchuur + 1.4, z, 0.9, 1.1);
@@ -387,7 +387,7 @@ export function bouwDomein(W, scene) {
 
   // ---------- bomen: populieren achter het huis, grote bomen in het oosten en rond de rechter steiger (echte modellen: src/natuur.js) ----------
   const bomen = [];
-  { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
+  { const boom = (x, z, h, soort) => { if (x > 15.2 && x < 21.8 && z > -10.2 && z < -0.3) return;   /* niet op de asfalten parkeerplaats */ const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
     for (let x = -55; x <= -12; x += 2.8) boom(x + Math.sin(x) * 0.5, -72 + Math.cos(x) * 1.5, 22 + ruis(x, 1) * 5, "populier");   // twee rijen populieren ver achteraan, voorbij het weiland (dronefoto's 30-11)
     for (let x = 22; x <= 62; x += 2.8) boom(x + Math.sin(x) * 0.5, -64 + Math.cos(x) * 1.5, 22 + ruis(x, 2) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
     // de grote bomen op de luchtfoto: een dicht bos ten westen van het huis tot aan de oever, een groep achter het huis en de oprit, en bomen in het noordoosten
