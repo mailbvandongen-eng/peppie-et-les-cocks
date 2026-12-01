@@ -189,7 +189,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     if (zeil.m !== m) { zeilLos(); zeil.m = m; zeil.act = {}; for (const n of ["hurken", "lopen", "staan"]) { m.zet(n); zeil.act[n] = m.actie; } zeil.dij = ["DEF-thighL", "DEF-thighR"].map((n) => m.object.getObjectByName(n)); zeil.wl = zeil.wh = 0; }
     const A = zeil.act, w = { lopen: wl, hurken: wh, staan: Math.max(0, 1 - wl - wh) };
     for (const n in A) { A[n].stopFading(); A[n].enabled = true; A[n].paused = false; A[n].setEffectiveWeight(w[n]); } A.lopen.timeScale = snel; }
-  function zeilLos() { const m = zeil.m, A = zeil.act; if (!m) return; A.lopen.stop(); A.hurken.stop(); A.staan.setEffectiveWeight(1); m.actie = A.staan; m.huidig = null; m.los("DEF-hips"); m.los("DEF-spine001"); benenLos(); zeil.m = null; }
+  function zeilLos() { const m = zeil.m, A = zeil.act; if (!m) return; A.lopen.stop(); A.hurken.stop(); for (const n in A) A[n].setEffectiveWeight(1);   /* alle gewichten terug (anders bleef lopen op 0: armen wijd en glijden, Bob 30-11) */ m.actie = A.staan; m.huidig = null; m.los("DEF-hips"); m.los("DEF-spine001"); benenLos(); zeil.m = null; }
   const benenLos = () => zeil.dij?.forEach((b) => { const u = b.userData; if (u.zna && b.quaternion.equals(u.zna)) b.quaternion.copy(u.zvoor); u.zna = null; });   // als m.los: de mixer zet een stilstaand bot niet opnieuw
   const _q = new THREE.Quaternion(), naarToe = (van, naar, k, max) => van.clone().lerp(naar, Math.min(k, max / Math.max(van.angleTo(naar), 1e-4))).normalize();
   /** Voorover buigen (uit de heup, de benen blijven staan, en een stuk uit de rug) tot de schouders boven de greep hangen; dan de polsen op de greep. */
