@@ -1500,26 +1500,6 @@
   "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
   "licentie": "CC0"
  },
- "boten/karperboot.glb": {
-  "naam": "Karperboot Alu Shark van Lot Experience (aluminium, 6,35 x 2,56 m over alles, romp 5,50 m; grijze tent met zonnepaneel, achterdek met rubber matten en luiken, twee zwemplateaus, grijze Yamaha-buitenboordmotor ± 6 pk met helmstok; bedden en keuken in de tent; kiel op y = 0, waterlijn op 0,20 m in de knoop 'waterlijn', boeg naar +z)",
-  "bron": "Zelf gebouwd in Blender (tools/karperboot/karperboot.py) naar de foto's en maten van lotexperience.com/en/the-carpboats/ (breedte 2,54 m en tent 1,95 m van de site, lengte gemeten op hun drone- en trailerfoto's; zie tools/karperboot/bronnen.md). Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py; KTX2",
-  "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
-  "licentie": "Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor",
-  "botsing": {
-   "soort": "romp",
-   "waar": "de karperboot die langsvaart (src/langsvaart.js): W.botsBoot en W.rompVrij met deze omtrek"
-  }
- },
- "boten/karperboot.tel.glb": {
-  "naam": "Karperboot Alu Shark van Lot Experience, lichte uitvoering voor de telefoon",
-  "bron": "Zelfde bouwscript als boten/karperboot.glb (tools/karperboot/bouw.sh + licht.mjs): zonder normal maps, texturen 512 px (KTX2)",
-  "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
-  "licentie": "Eigen werk; texturen CC0 (ambientCG)",
-  "botsing": {
-   "soort": "romp",
-   "waar": "telefoonversie van karperboot.glb"
-  }
- },
  "bomen/eztree-boom.glb": {
   "naam": "Eiken en essen (zes bomen)",
   "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
@@ -1545,6 +1525,31 @@
   "botsing": {
    "soort": "geen",
    "reden": "vis: in het water of in de hand"
+  }
+ },
+ "mensen/schoolslag.glb": {
+  "naam": "Schoolslag (één slag, echte opname)",
+  "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
+  "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)"
+ },
+ "boten/karperboot.glb": {
+  "naam": "Karperboot Alu Shark van Lot Experience (aluminium, 6,35 x 2,56 m over alles, romp 5,50 m; grijze tent met zonnepaneel, achterdek met rubber matten en luiken, twee zwemplateaus, grijze Yamaha-buitenboordmotor ± 6 pk met helmstok; bedden en keuken in de tent; kiel op y = 0, waterlijn op 0,20 m in de knoop 'waterlijn', boeg naar +z)",
+  "bron": "Zelf gebouwd in Blender (tools/karperboot/karperboot.py) naar de foto's en maten van lotexperience.com/en/the-carpboats/ (breedte 2,54 m en tent 1,95 m van de site, lengte gemeten op hun drone- en trailerfoto's; zie tools/karperboot/bronnen.md). Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py; KTX2",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor",
+  "botsing": {
+   "soort": "romp",
+   "waar": "de karperboot die langsvaart (src/langsvaart.js): W.botsBoot en W.rompVrij met deze omtrek"
+  }
+ },
+ "boten/karperboot.tel.glb": {
+  "naam": "Karperboot Alu Shark van Lot Experience, lichte uitvoering voor de telefoon",
+  "bron": "Zelfde bouwscript als boten/karperboot.glb (tools/karperboot/bouw.sh + licht.mjs): zonder normal maps, texturen 512 px (KTX2)",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG)",
+  "botsing": {
+   "soort": "romp",
+   "waar": "telefoonversie van karperboot.glb"
   }
  },
  "spullen/bel.glb": {

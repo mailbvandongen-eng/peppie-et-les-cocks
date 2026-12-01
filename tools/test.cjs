@@ -28,7 +28,9 @@ const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javasc
     const zetVis = () => { v.x = b.top.x + 0.8; v.z = b.top.z; v.d = b.aas; }; b.aas = 4; let t = 0;
     if (v.nieuws) s.aasgedrag.laatGaan(v); v.negeer = 0; v.nieuws = false; v.vast = false;   /* de reus begint fris: geen eerder "nee" */
     for (const f of s.vb.lijst) if (f !== v) { f.negeer = 1e9; if (f.nieuws) s.aasgedrag.laatGaan(f); }   /* alleen de reus wil het aas: anders stuurt "hooguit vier tegelijk" hem soms weg en is de test kans */
-    while (!s.drilB && t < 40) { if (!v.nieuws) zetVis(); s.invoer.Atik = !!s.aasgedrag.pakt; st(0.05); s.invoer.Atik = false; t += 0.05; }
+    s.aasgedrag.pakt = null;   /* een ander kan het aas nog vasthouden */
+    while (!s.drilB && t < 40) { if (!v.nieuws) zetVis(); if (t > 12 && v.nieuws && !s.aasgedrag.pakt) { v.zin = 1.05; v.x = b.top.x + 0.3; v.z = b.top.z; v.d = b.aas; }   /* na 12 s: hij wil echt (de test gaat over de dril, niet over het toeval van het aasgedrag) */
+      s.invoer.Atik = !!s.aasgedrag.pakt; st(0.05); s.invoer.Atik = false; t += 0.05; }
     return `dril ${!!s.drilB} na ${t.toFixed(1)} s, vis ${s.drilB?.vis.soort} ${s.drilB?.vis.lengte.toFixed(2)} m, bodycam ${s.bodycam.aan}`; }));
   await beeld("3-dril"); await p.evaluate(() => { const s = window.__spel; s.drilB.fase = "duik"; s.drilB.faseT = 5; s.invoer.A = true; for (let i = 0; i < 20; i++) s.MISSIES.belly[1](0.05); s.invoer.A = false; }); await beeld("3b-duik", 800);
   console.log("  dril:", await p.evaluate(() => { const s = window.__spel, st = s.MISSIES.belly[1]; let t = 0, af = 0, duik = 0; while (s.drilB && t < 900) { const d = s.drilB; s.invoer.A = true; s.invoer.op = d.fase === "rust" && (t % 2) < 0.7; s.invoer.neer = !s.invoer.op && (t % 2) < 1.2; st(0.05); t += 0.05; if (s.drilB?.af > 0) af += 0.05; if (s.drilB?.fase === "duik") duik += 0.05; } s.invoer.A = s.invoer.op = s.invoer.neer = false;
