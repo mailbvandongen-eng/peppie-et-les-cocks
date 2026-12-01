@@ -234,10 +234,13 @@ export function bouwDomein(W, scene) {
     { const dy = ySchuur + 0.32; doos(29.3, dy, z + 1.6, 5.2, 0.08, 3.0, Mhout); for (const [x_, z_] of [[26.9, 0.3], [31.7, 0.3], [26.9, 2.9], [31.7, 2.9]]) doos(x_, dy / 2, z + z_, 0.12, dy, 0.12, Mhout); for (let i = 0; i < 2; i++) doos(26.4, ySchuur + 0.1 + i * 0.14, z + 1.6, 0.5 - i * 0.2, 0.06, 1.2, Mhout); } }   /* houten terras voor het rechterdeel, met een trapje (dronefoto's) */
 
   // ---------- terras, zwembad, tuin ----------
+  // stapstenen over het gras van het terras naar het zwembad (dronefoto's, Bob 30-11): ronde lichte stenen, een pas uit elkaar
+  { const st = mat("stapsteen", { color: "#d9d2c2", roughness: 0.9 }), van = [-5.2, 3.6], naar = [2.5, 7.4] /* 2 m voor de linkerrand van het zwembad (ZB staat hieronder) */, n = 9;
+    for (let i = 0; i < n; i++) { const f = i / (n - 1), x = van[0] + (naar[0] - van[0]) * f + Math.sin(i * 1.7) * 0.12, z = van[1] + (naar[1] - van[1]) * f + Math.cos(i * 2.3) * 0.1; const c_ = cil(x, gy(x, z) + 0.015, z, 0.27, 0.29, 0.04, st, 16); c_.castShadow = false; } }
   // houten terras voor de openslaande deuren
   { const y = gy(-8.4, 1.5) + 0.12; const t_ = doos(-8.4, y - 0.1, 1.5, 6.6, 0.12, 3.0, mat("terrastegel", { map: T("rand") })); /* stenen tegels (foto), geen hout */ t_.receiveShadow = true; vlakken.push([-8.4 - 3.3, 1.5 - 1.5, -8.4 + 3.3, 1.5 + 1.5, y - 0.04]); }
   // het zwembad: helder blauw, lichte tegelrand, rolafdekking aan de korte kant, een robot op de rand
-  const ZB = { x: 11, z: 8, b: 10, d: 5 };   // voor het bakstenen gebouw, recht boven de linker steiger (luchtfoto, video ref/linker-steiger.mp4)
+  const ZB = { x: 9.5, z: 8, b: 10, d: 5 };   /* dronefoto's (Bob 30-11): iets meer naar links, voor het lage bakstenen gebouw */   // voor het bakstenen gebouw, recht boven de linker steiger (luchtfoto, video ref/linker-steiger.mp4)
   const yZ = Math.max(gy(ZB.x, ZB.z), gy(ZB.x - 6, ZB.z - 4), gy(ZB.x + 6, ZB.z + 4)) + 0.06;
   // (lokaal 1-12) tegelrand 1,8 m rondom, ook aan de huiskant (Pauls foto voorbeeld/zwembad.JPEG, gemeten met de perspectief van het bad zelf, 5 m breed:
   // voor 1,65, huiskant 1,8, overkant 1,8, korte kant bij de trap 2,0 m); het brede terras van 4,3 m aan de huiskant staat niet op de foto.
@@ -246,7 +249,7 @@ export function bouwDomein(W, scene) {
     doos(ZB.x, yZ - 0.6, ZB.z - ZB.d / 2 - rand / 2, ZB.b + 2 * rand, 1.2, rand, tm); doos(ZB.x, yZ - 0.6, ZB.z + ZB.d / 2 + rand / 2, ZB.b + 2 * rand, 1.2, rand, tm);
     for (const k of [-1, 1]) doos(ZB.x + k * (ZB.b / 2 + rand / 2), yZ - 0.6, ZB.z, rand, 1.2, ZB.d, tm);
     // de twee tegelpaadjes naar het gebouw (foto): bij de trapkant (x ± 8) en net voorbij de rol (x ± 17,1), 45 cm breed, tot 30 cm voor de gevel
-    for (const px of [8.0, 17.1]) { const z1 = ZB.z - ZB.d / 2 - rand, z0 = 0.3, n_ = Math.round((z1 - z0) / 0.5);
+    for (const px of [ZB.x - 3.0, ZB.x + 6.1]) { const z1 = ZB.z - ZB.d / 2 - rand, z0 = 0.3, n_ = Math.round((z1 - z0) / 0.5);
       for (let i = 0; i < n_; i++) { const zt = z0 + (i + 0.5) * (z1 - z0) / n_; doos(px, gy(px, zt) + 0.005, zt, 0.45, 0.05, (z1 - z0) / n_ - 0.01, tm); } }
     const bak = mat("bak", { map: T("zwembad"), roughness: 0.35 }); doos(ZB.x, yZ - 1.55, ZB.z, ZB.b, 0.1, ZB.d, bak); for (const k of [-1, 1]) { doos(ZB.x, yZ - 0.8, ZB.z + k * (ZB.d / 2 - 0.05), ZB.b, 1.5, 0.1, bak); doos(ZB.x + k * (ZB.b / 2 - 0.05), yZ - 0.8, ZB.z, 0.1, 1.5, ZB.d, bak); }
     const water = new THREE.Mesh(new THREE.PlaneGeometry(ZB.b, ZB.d).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#3fa6e0", roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.42, emissive: "#0a4f86", emissiveIntensity: 0.18 })); zet(water, ZB.x, yZ - 0.12, ZB.z).castShadow = false;
@@ -391,7 +394,7 @@ export function bouwDomein(W, scene) {
     for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
-    for (const [a, b, d] of [[-38, -25.5, 1], [-16.5, -3, 0.6], [3, 12.5, 1], [21, 34, 0.8]]) for (let x = a; x < b; x += (1.6 + ruis(x, 3) * 1.4) * d) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, (2.2 + ruis(x, 9) * 2.4) * (d < 1 ? 1.35 : 1), "struik"); }   // tussen de rechter en de middelste steiger dichter en hoger (dronefoto's)
+    for (const [a, b, d] of [[-38, -25.5, 1], [-16.5, -3, 0.6], [3, 12.5, 0.6], [21, 34, 0.8]])   /* ook links van de middelste steiger dichter en hoger (dronefoto's) */ for (let x = a; x < b; x += (1.6 + ruis(x, 3) * 1.4) * d) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, (2.2 + ruis(x, 9) * 2.4) * (d < 1 ? 1.35 : 1), "struik"); }   // tussen de rechter en de middelste steiger dichter en hoger (dronefoto's)
     for (const [x, h] of [[2.5, 14], [21.5, 12.5]]) boom(x, oeverZ(x) - 3.2, h, "esdoorn");   // de twee grote ronde bomen op de oever: tussen de middelste steiger en het zwembad, en rechts van de linker steiger
     for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-36, 6, 15, "esdoorn"], [-33, 14, 13, "esdoorn"], [-41, -2, 15, "esdoorn"], [-35, 19, 10, "wilg"], [-35, 12, 14, "esdoorn"], [-25, -6, 12, "esdoorn"],   /* het gazon ten westen van het huis is open (luchtfoto): het bos begint pas bij ± 30 m */ [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
