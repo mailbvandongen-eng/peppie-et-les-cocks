@@ -1547,12 +1547,11 @@
    "reden": "vis: in het water of in de hand"
   }
  },
-<<<<<<< HEAD
  "mensen/schoolslag.glb": {
   "naam": "Schoolslag (één slag, echte opname)",
   "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
   "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)"
-=======
+ },
  "spullen/bel.glb": {
   "naam": "Restaurantbelletje (verchroomde tafelbel met drukknopje op een houten voet), 8,5 cm breed, 5,4 cm hoog; knopen 'bel' en 'knop'",
   "bron": "“Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116); op ware grootte, texturen 256 (tools/restaurant/bel.py)",
@@ -1629,6 +1628,5 @@
    "soort": "geen",
    "reden": "een geluid, geen model"
   }
->>>>>>> origin/paul/greepbank
  }
 }
