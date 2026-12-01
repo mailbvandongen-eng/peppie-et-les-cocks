@@ -14,21 +14,23 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     for (let i = 0; i < 400; i++) wz.stap(0.05, null);   // 20 s
     const kudde = wz.kudde.map((k) => { const l = lok(k.g); return { naam: k.naam, x: +l.x.toFixed(1), z: +l.z.toFixed(1), in: E.binnen(l.x, l.z) }; }), e = lok(wz.ezel.g);
     // waar je niet door kunt: de heg langs de straat, de erfgrenzen, het hek; wel door de oprit en de poort
-    const hegMidden = [10, -101.6], oprit = [37.7, -104.4], west = [45.5, -60], oost = [-50.5, -40], hek = [-5, -42.4 - 0.03 * 5], poort = [0, -43.1];
-    return { kudde, ezel: { x: +e.x.toFixed(1), z: +e.z.toFixed(1), inWeide: E.binnen(e.x, e.z) },
+    const hegMidden = [10, -101.6], oprit = [37.7, -104.4], west = [45.5, -60], oost = [-50.5, -40], hek = [-5, -42 - (2 * 30) / 61], poort = [0, -43.1];
+    const vp = lok(wz.veulen.g);
+    return { veulen: +Math.hypot(vp.x - e.x, vp.z - e.z).toFixed(1), kudde, ezel: { x: +e.x.toFixed(1), z: +e.z.toFixed(1), inWeide: E.binnen(e.x, e.z) },
       hard: { heg: hard(...hegMidden), oprit: hard(...oprit), west: hard(...west), oost: hard(...oost), hek: hard(...hek), poort: hard(...poort), weideMidden: hard(0, -70) },
       bomenInWeide: W.bomenLijst.filter((t) => { const l = d.lokaal(new s.THREE.Vector3(t.x, 0, t.z)); return E.binnen(l.x, l.z) && t.soort !== "struik"; }).length }; });
   if (r.geen) { moet(false, "W.weide bestaat"); process.exit(1); }
   console.log(JSON.stringify(r));
   moet(r.kudde.every((k) => k.in), "alle vier de schapen in de weide");
   moet(!r.ezel.inWeide, "de ezel niet in de weide");
+  moet(r.veulen < 3.5, "het veulen bij zijn moeder (" + r.veulen + " m)");
   moet(r.hard.heg && r.hard.west && r.hard.oost && r.hard.hek, "heg, erfgrenzen en hek zijn hard");
   moet(!r.hard.oprit && !r.hard.poort && !r.hard.weideMidden, "oprit, poort en weide zelf zijn vrij");
   moet(r.bomenInWeide === 0, "geen bomen in de weide (" + r.bomenInWeide + ")");
   // de bok: van achteren erop, rijden, en het schaap blaat
-  const fases = await p.evaluate(() => { const s = window.__spel, wz = s.W.weide, g = s.geluid, gespeeld = []; const oud = g.speel.bind(g); g.speel = (n, o) => { gespeeld.push(n); return oud(n, o); };
+  const fases = await p.evaluate(() => { const s = window.__spel, wz = s.W.weide, van = wz.gehoord.length;
     wz.__dek(0); const f = []; for (let i = 0; i < 900 && wz.dekken; i++) { wz.stap(0.05, null); const d = wz.dekken; if (d && f[f.length - 1] !== d.fase) f.push(d.fase); if (d?.fase === "rij" && !window.__rijFoto) window.__rijFoto = true; }
-    g.speel = oud; return { f, gespeeld, klaar: !wz.dekken }; });
+    return { f, gespeeld: wz.gehoord.slice(van), klaar: !wz.dekken }; });
   console.log(JSON.stringify(fases));
   moet(["erheen", "op", "rij", "af"].every((x) => fases.f.includes(x)) && fases.klaar, "de bok: erheen, op, rijden, eraf");
   moet(fases.gespeeld.includes("schaap-bang"), "het schaap blaat angstig");
@@ -42,6 +44,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await kijk([plek[0] + 3.2, 1.4, plek[1] + 1.5], [plek[0], 0.6, plek[1]]); await foto("bok");
   const ez = await p.evaluate(() => { const s = window.__spel, l = s.W.domein.lokaal(s.W.weide.ezel.g.position.clone()); return [l.x, l.z]; });
   await kijk([ez[0] + 3.5, 1.8, ez[1] + 2.5], [ez[0], 0.8, ez[1]]); await foto("ezel");
+  await kijk([ez[0] + 0.3, 1.4, ez[1] + 3.2], [ez[0], 1.0, ez[1]]); await foto("ezel-voor");
   await kijk([30, 3, -88], [38, 1, -104]); await foto("oprit-heg");
   await kijk([-38, 3, -4], [-49, 1, -16]); await foto("ren-schuur");
   await kijk([12, 2.2, -40], [0, 0.5, -60]); await foto("poort");

@@ -80,6 +80,7 @@ export function bouwWereld(d, scene) {
   { const pts = [], pad = [];
     for (const w of d.wegen) { const b = w.pad ? 1.3 : 2.4, doel = w.pad ? pad : pts; for (let i = 0; i < w.p.length - 1; i++) { const a = w.p[i], c = w.p[i + 1], dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * b, nz = (dx / l) * b, ya = W.hoogte(a[0], a[1]) + 0.07, yc = W.hoogte(c[0], c[1]) + 0.07;
       if (W.inWater(a[0], a[1]) || W.inWater(c[0], c[1])) continue;
+      if (w.pad) { const la = dom.lokaal(V(a[0], 0, a[1])), lc = dom.lokaal(V(c[0], 0, c[1])); if (la.z > -107 && lc.z > -107 && Math.abs(la.x) < 60) continue; }   /* het pad naar het huis: dat is nu de geasfalteerde oprit (src/main.js, Bob 1-12) */
       doel.push(a[0] - nx, ya, a[1] - nz, a[0] + nx, ya, a[1] + nz, c[0] + nx, yc, c[1] + nz, a[0] - nx, ya, a[1] - nz, c[0] + nx, yc, c[1] + nz, c[0] - nx, yc, c[1] - nz); } }
     for (const [p, kleur] of [[pts, "#8f8c86"], [pad, "#b9a67c"]]) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p), 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: kleur, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })); m.receiveShadow = true; scene.add(m); } }
 

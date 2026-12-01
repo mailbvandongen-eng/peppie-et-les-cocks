@@ -15,6 +15,6 @@ for (let i = 0; i < 3; i++) { const s = scene(), a = maakSchaap(sch, { clone });
 // 5-6: de bok op een schaap, van opzij en schuin; 7: de bok van voren (hoorns); 8: de ezel met deken
 { for (const oog of [[3.4, 1.0, 0], [2.2, 1.6, -2.4]]) { const s = scene(), o = maakSchaap(sch, { clone }), b = maakSchaap(sch, { clone, bok: true, hoorns: hoo.scene }); s.add(o.g, b.g); b.g.position.z = -o.lengte * 0.36; poseer(o, 0.01, { schrik: 1 }); poseer(b, 0.01, { sprong: 1, rij: 1 }); toon(s, oog, [0, 0.6, -0.3]); } }
 { const s = scene(), b = maakSchaap(sch, { clone, bok: true, hoorns: hoo.scene }); s.add(b.g); poseer(b, 0.01, {}); toon(s, [0.9, 1.0, 2.2], [0, 0.75, 0.3]); }
-{ const s = scene(), e = maakEzel(ez, { clone }); s.add(e.g); e.mixer.update(0.5); info.ezel = e.info; toon(s, [2.6, 1.5, -2.2], [0, 0.9, 0.2]); }
+{ const s = scene(), e = maakEzel(ez, { clone, tint: "#8f6c58" }), v = maakEzel(ez, { clone, schaal: 0.55, deken: false, broek: false, vliegen: false, tint: "#e2c8a4" }); s.add(e.g, v.g); v.g.position.set(1.1, 0, -1.2); e.mixer.update(0.5); info.ezel = e.info; toon(s, [0.5, 1.4, 2.9], [0, 1.15, 1.4]); }
 window.KLAAR = JSON.stringify(info);
 </script></body></html>

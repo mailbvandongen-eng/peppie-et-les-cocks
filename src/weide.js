@@ -61,9 +61,9 @@ export function poseer(s, dt, { v = 0, graas = 0, sprong = 0, rij = 0, schrik = 
 }
 
 /** De ezel: het echte model met zijn eigen bewegingen, zonder zadel, met een paardendeken om (een iets opgeblazen kopie van de romp). */
-export function maakEzel(bron, { clone }) {
-  const g = new THREE.Group(), m = clone(bron.scene); g.add(m); m.scale.setScalar(0.9); m.rotation.y = -Math.PI / 2;   // het model kijkt naar +x
-  m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+export function maakEzel(bron, { clone, schaal = 0.9, deken = true, broek = true, vliegen = true, tint = null }) {
+  const g = new THREE.Group(), m = clone(bron.scene); g.add(m); m.scale.setScalar(schaal); m.rotation.y = -Math.PI / 2;   // het model kijkt naar +x
+  m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (tint && !/Eye/i.test(o.name + o.material.name)) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); } } });
   g.updateMatrixWorld(true);
   { let kop = null; m.traverse((o) => { if (!kop && o.isBone && /^Head/.test(o.name)) kop = o; }); if (kop && g.worldToLocal(kop.getWorldPosition(V(0, 0, 0))).z < 0) { m.rotation.y += Math.PI; g.updateMatrixWorld(true); } }   // de kop naar +z
   // de deken: de driehoeken van de romp tussen schoft en kruis, boven de buik, een fractie naar buiten (huidkleur weg, blauw met een rand)
@@ -79,19 +79,38 @@ export function maakEzel(bron, { clone }) {
     const in_ = (i) => wp[i].z > za && wp[i].z < zb && wp[i].y > yb;
     for (let t = 0; t < idx.count; t += 3) { const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2); if (in_(a) && in_(b) && in_(c)) houd.push(a, b, c); }
     Object.assign(info, { L, za, zb, yb, y1, houd: houd.length / 3, tri: idx.count / 3 });
-    if (houd.length) {
-      const d = geo.clone(); d.setIndex(houd); const p2 = d.attributes.position; const n2 = d.attributes.normal;
-      const uit = (0.025 * (r1 - r0)) / Math.max(L, 1e-6) / 1.2;   // ± 2,5 cm naar buiten, in de eenheden van het bestand (grofweg: lengte in het bestand / lengte in de wereld)
+    const eenheid = (r1 - r0) / Math.max(L, 1e-6) / 1.2;   // meter -> eenheden van het bestand (grofweg: lengte in het bestand / lengte in de wereld)
+    // een laag stof over een stuk van de romp: dezelfde driehoeken, een fractie naar buiten, met de botten mee
+    const laag = (tris, uitM, mat, kleurVan = null, uv = null) => { if (!tris.length) return null;
+      const d = geo.clone(); d.setIndex(tris); const p2 = d.attributes.position, n2 = d.attributes.normal, uit = uitM * eenheid;
       const P = new Float32Array(p2.count * 3); for (let i = 0; i < p2.count; i++) { P[i * 3] = p2.getX(i) + n2.getX(i) * uit; P[i * 3 + 1] = p2.getY(i) + n2.getY(i) * uit; P[i * 3 + 2] = p2.getZ(i) + n2.getZ(i) * uit; }
       d.setAttribute("position", new THREE.BufferAttribute(P, 3));
-      // een geweven stof: blauw, met een lichte bies langs de onderrand
-      const kleur = new Float32Array(p2.count * 3), blauw = new THREE.Color("#203a63"), bies = new THREE.Color("#c9b98a");
-      for (let i = 0; i < p2.count; i++) { const w = wp[i], k = w.y < yb + 0.05 ? bies : blauw; kleur.set([k.r, k.g, k.b], i * 3); }
-      d.setAttribute("color", new THREE.BufferAttribute(kleur, 3));
-      const deken = new THREE.SkinnedMesh(d, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }));
-      deken.castShadow = true; deken.frustumCulled = false; deken.bind(romp.skeleton, romp.bindMatrix); romp.parent.add(deken); deken.position.copy(romp.position); deken.quaternion.copy(romp.quaternion); deken.scale.copy(romp.scale);
-    }
+      if (kleurVan) { const k = new Float32Array(p2.count * 3); for (let i = 0; i < p2.count; i++) { const c = kleurVan(wp[i]); k.set([c.r, c.g, c.b], i * 3); } d.setAttribute("color", new THREE.BufferAttribute(k, 3)); }
+      if (uv) { const U = new Float32Array(p2.count * 2); for (let i = 0; i < p2.count; i++) U.set(uv(wp[i]), i * 2); d.setAttribute("uv", new THREE.BufferAttribute(U, 2)); }
+      const l = new THREE.SkinnedMesh(d, mat); l.castShadow = true; l.frustumCulled = false; l.bind(romp.skeleton, romp.bindMatrix); romp.parent.add(l); l.position.copy(romp.position); l.quaternion.copy(romp.quaternion); l.scale.copy(romp.scale); return l; };
+    const kies = (f, midden = false) => { const t = [], c3 = V(0, 0, 0); for (let k = 0; k < idx.count; k += 3) { const a = idx.getX(k), b = idx.getX(k + 1), c = idx.getX(k + 2); if (midden ? f(c3.copy(wp[a]).add(wp[b]).add(wp[c]).multiplyScalar(1 / 3)) : f(a) && f(b) && f(c)) t.push(a, b, c); } return t; };
+    if (deken) { const blauw = new THREE.Color("#203a63"), bies = new THREE.Color("#c9b98a");
+      laag(houd, 0.025, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), (w) => (w.y < yb + 0.05 ? bies : blauw)); }
+    if (broek) {   // Bobs foto: een broek van blauw-wit geruite stof om de voorbenen, met bretels van dezelfde stof over de schoft
+      const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#f4f4f2"; x.fillRect(0, 0, 64, 64); x.fillStyle = "rgba(38,62,160,0.55)"; x.fillRect(0, 0, 32, 64); x.fillRect(0, 0, 64, 32);
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
+      const stof = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, side: THREE.DoubleSide }), ruit = 0.06;   // één ruit van 3 cm
+      const voor = zb - L * 0.13, schoft = zb - L * 0.06, buik = yb - 0.02;   // de voorbenen: vóór het midden van de buik; de schoft: waar de bretels over gaan
+      laag(kies((i) => wp[i].z > voor && wp[i].y < buik + 0.08 && wp[i].y > 0.1), 0.035, stof, null, (w) => [(w.x + w.z) / ruit, w.y / ruit]);
+      laag(kies((w) => Math.abs(w.z - schoft) < 0.05 && w.y > buik - 0.05, true), 0.045, stof, null, (w) => [(w.x + w.z) / ruit, w.y / ruit]);
+      info.broek = { voor, schoft, buik }; }
   }
+  // de vliegenrand (Bobs foto): een band over het voorhoofd met franjes over de ogen, aan het bot van de kop
+  if (vliegen) { let kopM = null, kop = null; m.traverse((o) => { if (o.isSkinnedMesh && /Head/i.test(o.name + " " + o.material.name) && !kopM) kopM = o; if (!kop && o.isBone && /^Head/.test(o.name)) kop = o; });
+    if (kopM && kop) { const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), v = V(0, 0, 0), pk = g.worldToLocal(kop.getWorldPosition(V(0, 0, 0))), punten = [];
+      for (let i = 0; i < kopM.geometry.attributes.position.count; i += 2) { kopM.getVertexPosition(i, v); punten.push(v.clone().applyMatrix4(kopM.matrixWorld).applyMatrix4(inv)); }
+      // de neus: het verste punt naar voren; het voorhoofd: een derde van de kruin naar de neus, aan de voorkant van de kop
+      const neus = punten.reduce((a, b) => (b.z > a.z ? b : a)), hoofd = pk.clone().lerp(neus, 0.36), plak = punten.filter((q) => Math.abs(q.y - hoofd.y) < 0.03 && Math.abs(q.z - hoofd.z) < 0.12);
+      const breed = plak.length ? Math.max(...plak.map((q) => q.x)) - Math.min(...plak.map((q) => q.x)) + 0.03 : 0.2, voorZ = plak.length ? Math.max(...plak.map((q) => q.z)) : hoofd.z + 0.08;
+      const rand = new THREE.Group(), grijs = new THREE.MeshStandardMaterial({ color: "#93a6ab", roughness: 0.8 }), band = new THREE.MeshStandardMaterial({ color: "#2a3b55", roughness: 0.7 });
+      rand.add(new THREE.Mesh(new THREE.BoxGeometry(breed, 0.03, 0.02), band));
+      const n = 15; for (let k = 0; k < n; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.16, 0.004), grijs); f.position.set(-breed / 2 + (breed * (k + 0.5)) / n, -0.08, 0.003 * (k % 2)); f.rotation.z = (Math.random() - 0.5) * 0.15; f.castShadow = true; rand.add(f); }
+      rand.position.set(plak.length ? (Math.max(...plak.map((q) => q.x)) + Math.min(...plak.map((q) => q.x))) / 2 : hoofd.x, hoofd.y, voorZ + 0.01); g.add(rand); g.updateMatrixWorld(true); kop.attach(rand); info.vliegen = { hoofd: hoofd.toArray().map((x) => +x.toFixed(2)), breed: +breed.toFixed(2) }; } }
   const mixer = new THREE.AnimationMixer(m), clips = Object.fromEntries(bron.animations.map((c) => [c.name.replace(/^H_/, ""), c]));
   const acties = {}; let nu = null;
   const zet = (naam, snel = 0.35) => { const c = clips[naam]; if (!c) return; const a = (acties[naam] ??= mixer.clipAction(c)); if (nu === a) return; a.reset().setEffectiveWeight(1).play(); if (nu) a.crossFadeFrom(nu, snel, false); nu = a; };
@@ -152,7 +171,9 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
   for (let i = 0; i < 4; i++) { const bok = i === 3, s = maakSchaap(schaapG, { bok, hoorns: bok ? hoorn : null, clone }); scene.add(s.g);
     const [x, z] = i === 0 ? [2, -52] : ergens(); Object.assign(s, { x, z, yaw: Math.random() * 6.28, doel: null, wacht: tussen(1, 6), toestand: "graas", graasK: 1, v: 0, schrikK: 0, naam: bok ? "bok" : `schaap${i + 1}` }); kudde.push(s); }
   const bok = kudde[3], ooien = kudde.slice(0, 3);
-  const ezelBron = ezelG; const ezel = Object.assign(maakEzel(ezelBron, { clone }), { x: -36, z: -24, yaw: 1.2, doel: null, wacht: 3, toestand: "staan", v: 0 }); scene.add(ezel.g);
+  const ezel = Object.assign(maakEzel(ezelG, { clone, tint: "#8f6c58" }), { x: -36, z: -24, yaw: 1.2, doel: null, wacht: 3, toestand: "staan", v: 0 }); scene.add(ezel.g);   // donkerbruin, zoals op Bobs foto
+  // het veulen (Bob 1-12): klein en lichtbruin, loopt achter zijn moeder aan en doet haar na
+  const veulen = Object.assign(maakEzel(ezelG, { clone, schaal: 0.55, deken: false, broek: false, vliegen: false, tint: "#e2c8a4" }), { x: -37.5, z: -25.5, yaw: 1.2 }); scene.add(veulen.g);
   // de ezel loopt over het erf: het gras ten oosten en achter het huis, bij zijn schuurtje, langs de weide (niet in de weide, niet in huis of water)
   const EZELPLEKKEN = [[-30, -28], [-38, -20], [-44, -26], [-44, -4], [-38, 6], [-30, -10], [-20, -26], [-10, -34], [4, -34], [-26, 6], [-46, -30], [-34, -36]];
   const magEzel = (x, z) => { const p = dom.wereld(x, 0, z); return !E.binnen(x, z) && !W.inHuis(p.x, p.z, 0.5) && W.oever(p.x, p.z) < -2 && !W.inTafel?.(p.x, p.z); };
@@ -162,7 +183,8 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
   const naar = (d, dt, v, x, z) => { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); if (l < 0.05) return true; const doelYaw = Math.atan2(dx, dz); let dy = doelYaw - d.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     d.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.2); const stap = Math.min(l, v * dt * Math.max(0, Math.cos(dy))); d.x += Math.sin(d.yaw) * stap; d.z += Math.cos(d.yaw) * stap; return l < 0.3; };
   const camAfstand = (d) => Math.hypot(camera.position.x - d.g.position.x, camera.position.z - d.g.position.z);
-  const klank = (d, n, opties = {}) => { const k = camAfstand(d); if (k < 55) geluid.speel(n, { ...opties, gain: (opties.gain ?? 1) * Math.max(0.08, 1 - k / 55) }); };
+  const gehoord = [];
+  const klank = (d, n, opties = {}) => { gehoord.push(n); const k = camAfstand(d); if (k < 55) geluid.speel(n, { ...opties, gain: (opties.gain ?? 1) * Math.max(0.08, 1 - k / 55) }); };
   const blaat = (d) => { const k = camAfstand(d); if (k < 60) geluid.stuk("schapen", tussen(1.4, 2.4), 0.55 * Math.max(0.08, 1 - k / 60)); };
 
   const D = { dekken: null, volgende: tussen(25, 45), blaat: tussen(4, 10), balk: tussen(25, 60) };
@@ -214,16 +236,21 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera }) {
     if (!nacht && e.toestand !== "loop" && (D.balk -= dt) <= 0) { D.balk = tussen(45, 120); e.toestand = "balk"; e.wacht = 2.4; klank(e, "ezel", { gain: 0.85 }); }
   }
 
-  const raakDieren = [...kudde.map((s) => ({ d: s, r: 0.32, half: 0.45 })), { d: ezel, r: 0.42, half: 0.7 }];
+  function stapVeulen(dt) {
+    const e = ezel, v = veulen, a = e.yaw + 2.6, doel = [e.x + Math.sin(a) * 1.7, e.z + Math.cos(a) * 1.7], l = Math.hypot(doel[0] - v.x, doel[1] - v.z);
+    if (l > 0.5) { const ox = v.x, oz = v.z; naar(v, dt, Math.min(1.6, 0.6 + l * 0.5), ...doel); if (!magEzel(v.x, v.z)) { v.x = ox; v.z = oz; } v.zet(l > 2.5 ? "Trot" : "Walk"); }
+    else { let dy = e.yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt); v.zet(e.toestand === "eet" ? "Eat" : e.toestand === "slaap" ? "Sleep_Loop" : "Idle_01"); }
+  }
+  const raakDieren = [...kudde.map((s) => ({ d: s, r: 0.32, half: 0.45 })), { d: ezel, r: 0.42, half: 0.7 }, { d: veulen, r: 0.26, half: 0.4 }];
   return {
-    kudde, ezel, bok, ooien,
+    kudde, ezel, veulen, bok, ooien, gehoord,
     /** Elk beeld: de schapen, de bok en de ezel. speler: wereldpositie van wie je speelt (of null). */
     stap(dt, speler) {
       dt = Math.min(dt, 0.1); spelerL = speler ? lokaal(speler) : null;
       const dk = stapDekken(dt);
       for (const s of kudde) { let p = s === bok && D.dekken ? (dk ?? {}) : stapSchaap(s, dt); if (s === bok && D.dekken) p = { graas: 0, ...p }; zet(s);
         if (camAfstand(s) < 110) poseer(s, dt, p); }
-      stapEzel(dt); zet(ezel); if (camAfstand(ezel) < 110) ezel.mixer.update(dt);
+      stapEzel(dt); zet(ezel); if (camAfstand(ezel) < 110) ezel.mixer.update(dt); stapVeulen(dt); zet(veulen); if (camAfstand(veulen) < 110) veulen.mixer.update(dt);
       if ((D.blaat -= dt) <= 0) { D.blaat = tussen(6, 16); blaat(ooien[(Math.random() * 3) | 0]); }
     },
     /** Botst iets op (x, z) (wereld) met een dier? Wie er al in staat (van), mag eruit. */
