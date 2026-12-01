@@ -383,7 +383,7 @@ export function bouwDomein(W, scene) {
 
   // ---------- bomen: populieren achter het huis, grote bomen in het oosten en rond de rechter steiger (echte modellen: src/natuur.js) ----------
   const bomen = [];
-  { const boom = (x, z, h, soort) => { const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
+  { const boom = (x, z, h, soort) => { if (x > 15.2 && x < 21.8 && z > -10.2 && z < -0.3) return;   /* niet op de asfalten parkeerplaats */ const p = wereld(x, 0, z); bomen.push({ x: p.x, z: p.z, y: gy(x, z), h, soort }); };
     for (let x = -55; x <= -12; x += 2.8) boom(x + Math.sin(x) * 0.5, -72 + Math.cos(x) * 1.5, 22 + ruis(x, 1) * 5, "populier");   // twee rijen populieren ver achteraan, voorbij het weiland (dronefoto's 30-11)
     for (let x = 22; x <= 62; x += 2.8) boom(x + Math.sin(x) * 0.5, -64 + Math.cos(x) * 1.5, 22 + ruis(x, 2) * 5, "populier");   // de rij populieren van noord naar zuid ten oosten van de schuur (de smalle donkere streep op de luchtfoto)
     // de grote bomen op de luchtfoto: een dicht bos ten westen van het huis tot aan de oever, een groep achter het huis en de oprit, en bomen in het noordoosten
