@@ -1817,5 +1817,25 @@
    "soort": "geen",
    "reden": "bord op de picknicktafel"
   }
+ },
+ "spullen/slabak.glb": {
+  "naam": "Grote kom salade (32 cm), sla en kom apart",
+  "bron": "“Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653); kom wit gemaakt zoals Bobs foto (ref/salade-tafel.jpg), vereenvoudigd (tools/chezjan/slabak.mjs)",
+  "maker": "antoineallardchoquette",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de picknicktafel / in Wims hand"
+  }
+ },
+ "spullen/lepel.glb": {
+  "naam": "Grote opscheplepel, wit plastic (30 cm)",
+  "bron": "“Wooden Ladle Spoon” van creativejenna — Sketchfab (uid d12eadb24d774c889fde840e5fca767d); wit gemaakt zoals Wims lepel op Bobs foto (ref/wim-lepelt.jpg), vereenvoudigd (tools/chezjan/slabak.mjs)",
+  "maker": "creativejenna",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de picknicktafel / in Wims hand"
+  }
  }
 }

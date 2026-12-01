@@ -18,5 +18,11 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   console.log("kaart dicht:", !(await p.evaluate(() => window.__spel.W.chez.open)), "Jan onderweg:", await p.evaluate(() => window.__spel.W.bewoners.bezig));
   for (let i = 0; i < 40 && await p.evaluate(() => window.__spel.W.bewoners.bezig); i++) await st(3);
   console.log("borden op tafel:", await p.evaluate(() => window.__spel.W.chez.borden.length));
+  console.log("slabak:", await p.evaluate(() => { const s = window.__spel, E = s.W.chez.__E; E.t = 26; const r = []; for (let i = 0; i < 6 && s.W.chez.fase !== "lepelen"; i++) { s.MISSIES.vrij[1](0.05); s.W.chez.stap(0.05); }
+    r.push("fase " + s.W.chez.fase + ", Wim zit " + s.C.wim.zit); for (let t = 0; t < 4; t += 0.05) { s.MISSIES.vrij[1](0.05); } r.push("na 4 s: hap " + E.hap); return r.join(" | "); }));
+  await p.evaluate(() => { const s = window.__spel, w = s.C.wim; s.spel.modus = "kijk"; const v = new s.THREE.Vector3(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)); s.camera.position.copy(w.g.position).addScaledVector(v, 1.6).add(new s.THREE.Vector3(0.6, 1.3, 0)); s.camera.lookAt(w.g.position.clone().add(new s.THREE.Vector3(0, 0.9, 0))); });
+  for (let i = 0; i < 3; i++) { await p.evaluate(() => { const s = window.__spel; for (let t = 0; t < 1.1; t += 0.05) { s.W.chez.stap(0.05); } }); }
+  await p.waitForTimeout(1500); await p.screenshot({ path: "/tmp/lot/chez-wim.png", timeout: 240000 });
+  console.log("leeg:", await p.evaluate(() => { const s = window.__spel; s.spel.modus = "vrij"; for (let t = 0; t < 40; t += 0.05) s.MISSIES.vrij[1](0.05); return s.W.chez.fase + ", hap " + s.W.chez.__E.hap; }));
   await p.evaluate(() => { const s = window.__spel, b = s.W.chez.borden[0]; if (b) { s.camera.position.copy(b.position).add(new s.THREE.Vector3(0.6, 0.6, 0.6)); s.camera.lookAt(b.position); s.spel.modus = "kijk"; } });
   await p.waitForTimeout(3000); await p.screenshot({ path: "/tmp/lot/chez-bord.png", timeout: 240000 }); await b.close(); })();
