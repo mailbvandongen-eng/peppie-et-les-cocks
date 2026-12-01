@@ -30,6 +30,7 @@ function maakPlaatje(renderer, delen, maat) {
 // Bomen uit beeld (Bob 30-11: "die bomen staan behoorlijk in de weg"). Zoals in de meeste spellen met een camera achter de
 // speler: bladeren en takken vlak voor de camera, en alles in een buis tussen de camera en je figuur, worden met een
 // fijn rasterpatroon doorzichtig (dithering, dus geen gedoe met de tekenvolgorde). Je figuur blijft altijd te zien.
+// Bob 1-12: dat raster gaf een waas als je door de bomen keek; nu wordt het stuk in de buis gewoon weggelaten (een schoon gat, geen waas).
 const ZICHT = { uSpeler: { value: new THREE.Vector3(0, -999, 0) } };
 function doorzicht(mat) {
   mat.onBeforeCompile = (sh) => {
@@ -40,8 +41,7 @@ function doorzicht(mat) {
     float t = dot(vWereldZ - cameraPosition, rr), dl = length(vWereldZ - (cameraPosition + rr * clamp(t, 0.0, L)));
     float weg = (t > 0.0 && t < L - 0.5 && uSpeler.y > -900.0) ? 1.0 - smoothstep(0.9, 2.0, dl) : 0.0;
     weg = max(weg, 1.0 - smoothstep(1.4, 3.2, distance(vWereldZ, cameraPosition)));
-    float ruisZ = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
-    if (weg * 0.92 > ruisZ) discard; }`);
+    if (weg > 0.5) discard; }`);   /* (Bob 1-12) een schoon gat in plaats van een raster: dat raster gaf een waas over het beeld */
   };
   mat.customProgramCacheKey = () => "doorzicht";
 }
