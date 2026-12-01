@@ -464,14 +464,15 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
 // Chez Jan et Nicole (Bob 1-12): rinkelt iemand het belletje, dan komen alle vier aan tafel zitten (wie een bot is, loopt erheen); daarna komt Jan.
 // Na het eten (de slabak leeg) gaat iedereen weer terug naar zijn eigen plek.
 W.verzamel = () => { const vrij = ["zit-1", "zit-5", "zit-7", "zit-3", "zit-2", "zit-6"], bezet = new Set(); const wie = [];
-  for (const w of rest) { if (w === peppie || w.extern || w.weg || !w.g.visible) continue; if (w.helpt) continue;   /* rest: wie niet slaapt in de toren (de slaper blijft slapen) */
+  if (!cocks.extern && cocks !== peppie && !rest.includes(cocks)) { rest.push(cocks); W.uitBed = cocks; }   /* alle vier (Bob 1-12): ook de slaper in de toren komt uit bed */
+  for (const w of rest) { if (w === peppie || w.extern || w.weg || !w.g.visible) continue; if (w.helpt) continue;
     w.volgt = false; w.vecht = null; const oud = w.terug, van = w.g.position.clone(), naam = w === C.wim ? "zit-3" : vrij.find((n) => !bezet.has(n) && n !== "zit-3"); bezet.add(naam);
     plekken[2](w, naam); const zitP = w.g.position.clone(); w.g.position.copy(van); w.zit = false; w.m.zet("lopen");   // de nieuwe plek is gezet: nu erheen lopen
     if (van.distanceTo(zitP) > 30) w.g.position.copy(zitP.clone().add(V(1.5, 0, 0)));   // ver weg (op het water, in de toren): hij is er al bijna
     w.terug(); wie.push({ w, oud }); }
   W.aanTafel = wie; return wie.length; };
 W.allenAanTafel = () => (W.aanTafel ?? []).every(({ w }) => w.zit && !w.terugLoop);
-W.naarHuis = () => { for (const { w, oud } of W.aanTafel ?? []) { if (w.extern || w === peppie) continue; w.terug = oud; w.terug(); } W.aanTafel = null; };
+W.naarHuis = () => { for (const { w, oud } of W.aanTafel ?? []) { if (w === W.uitBed) { if (rest.includes(w)) rest.splice(rest.indexOf(w), 1); W.uitBed = null; w.terugLoop = null; w.zit = false; if (!w.extern) legCocks(false); continue; } if (w.extern || w === peppie) continue; w.terug = oud; w.terug(); } W.aanTafel = null; };
 // losse controller (PlayStation, Xbox, Backbone, Kishi …): schema in tools/besturing.md
 W.controller = maakController({ invoer, cam, klem, acties: {
   sonar: () => spel.modus === "belly" && !strepen() && belly.weergave !== "zelf",
