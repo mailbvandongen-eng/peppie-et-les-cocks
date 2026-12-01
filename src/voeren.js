@@ -73,6 +73,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
   const mondL = V(0, 0.178, 0);
   const voer = { inHand: false, vol: false, bron: 0 };
   let act = null;
+  let bakVast = null;   // (nr. 78) de bak staat stil zolang je hem vult: de bak met pellets schuif je niet weg als je ertegenaan staat (src/fysica.js duwt met een zuil van 30 cm)
 
   /** Zet een voorwerp in de wereld (houdt rekening met zijn ouder). */
   const zetW = (o, p, q) => { if (o.parent !== scene) scene.attach(o); o.position.copy(p); o.quaternion.copy(q); o.updateMatrixWorld(true); };
@@ -114,7 +115,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     const m = sp.m, { f, r } = assen(act.yaw);
     draaiRomp(m, r, langs(ZWAAI.romp, t));
     const s = zwaaiStand(m.plek("DEF-upper_armR", V()), f, r, t);
-    if (van && menging < 1) { s.p.lerpVectors(van.p, s.p, menging); s.q.slerpQuaternions(van.q, s.q, menging); }
+    if (van && menging < 1) { s.p.lerpVectors(van.p, s.p, menging); s.q.copy(van.q.clone().slerp(s.q, menging)); }
     zetW(schepM, s.p, s.q); houdW(m, schepM, SCHEP, "voeren", elleboog(r, f));
   }
   const schepNu = () => ({ p: schepM.getWorldPosition(V()), q: schepM.getWorldQuaternion(new THREE.Quaternion()) });
@@ -126,7 +127,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     const pitch = langs([[0, -10], [0.35, -50], [0.7, -40], [1, -5]], u) * D2R, d = b.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(Y, Math.sin(pitch));
     const op = Y.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(b, -Math.sin(pitch));
     const pos = plek.clone().setY(top + langs([[0, 0.3], [0.35, 0.0], [0.7, -0.005], [1, 0.25]], u)).addScaledVector(b, langs([[0, 0], [0.35, 0.07], [0.7, -0.06], [1, -0.05]], u));
-    const s = schepStand(pos, d, op, "bak"); const w = glad(u / 0.25); if (van && w < 1) { s.p.lerpVectors(van.p, s.p, w); s.q.slerpQuaternions(van.q, s.q, w); }
+    const s = schepStand(pos, d, op, "bak"); const w = glad(u / 0.25); if (van && w < 1) { s.p.lerpVectors(van.p, s.p, w); s.q.copy(van.q.clone().slerp(s.q, w)); }
     leun(sp.m, f, langs([[0, 0], [0.35, 18], [0.8, 14], [1, 4]], u)); zetW(schepM, s.p, s.q); houdW(sp.m, schepM, SCHEP, "voeren", elleboog(r, f));
   }
 
@@ -137,6 +138,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
    *  halibut-fles soms in de lucht hangen, en de schep waar je hand was als je bijvoorbeeld in je boot stapte) */
   function opruimen(schep) {
     act = null;
+    if (bakVast) { const d = bakVast; bakVast = null; if (W.fys?.vast !== d) { d.body.type = d.body.constructor.DYNAMIC; d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.wakeUp(); } }
     if (fles.parent !== flesRust.parent || !fles.position.equals(flesRust.p) || !fles.quaternion.equals(flesRust.q)) { flesRust.parent.attach(fles); fles.position.copy(flesRust.p); fles.quaternion.copy(flesRust.q); fles.updateMatrixWorld(true); }
     if (schep && (voer.inHand || schepM.parent !== schepRust)) legSchep();
   }
@@ -188,17 +190,37 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     const b = bakInfo(), z = zak.getWorldPosition(V()), zakTop = (() => { const p = zak.getObjectByName("pellets"); const bb = new THREE.Box3().setFromObject(p ?? zak); return bb.max.y - 0.005; })();
     const plek = () => { const q = b.c.clone().lerp(z, 0.5); return q.addScaledVector(V().subVectors(z, b.c).setY(0).normalize().applyAxisAngle(Y, Math.PI / 2), -0.52); };   // tussen bak en zak, een halve meter ervoor
     const kijk = () => { const p = plek(), q = b.c.clone().lerp(z, 0.5); return Math.atan2(q.x - p.x, q.z - p.z); };
+    // (nr. 78, Paul: "schep omkeren, nu ziet het er raar uit") vanaf de plek tussen zak en bak staat zijn schouder 70-90 cm van het midden van de bak:
+    // de hand komt er niet bij. Dus met de volle schep een stap naar de bak: op armlengte (48 cm van het midden; de bak is ± 26 cm breed vanaf het midden,
+    // de rand 76 cm hoog), aan de kant van de plek, met beide voeten op hetzelfde dek als de bak, en met zijn gezicht naar de bak. Eén keer gekozen.
+    const P0 = plek(), y0 = W.vloer(b.c.x, b.c.z), TON = (() => { const c = b.c, d = V(P0.x - c.x, 0, P0.z - c.z); if (d.length() < 0.1) d.copy(LZ); d.normalize();
+      const goed = (q) => [[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].every(([x, zz]) => W.opSteiger(q.x + x, q.z + zz) != null && Math.abs(W.vloer(q.x + x, q.z + zz) - y0) < 0.03) && !W.botst?.(q.x, q.z, c);
+      for (const af of [0.48, 0.54]) for (let i = 0; i < 9; i++) { const q = c.clone().addScaledVector(d.clone().applyAxisAngle(Y, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 10)), af); if (goed(q)) return q.setY(0); }
+      return null; })();
     const st = [...loopNaar(plek, kijk)];
-    for (let n = 0; n < 3; n++) st.push(
+    for (let n = 0; n < 3; n++) { st.push(
       { duur: 1.4, start() { this.van = schepNu(); },   // door de knieën (PickUp_Kneeling tot halverwege) en uit de zak scheppen
         stap(u, t, dt, s) { houding(s.m, "knielPak", langs([[0, 0], [0.35, 0.55], [0.75, 0.55], [1, 0.1]], u)); s.m.mixer.update(0); schepUit(s, u, z, zakTop, this.van); if (u > 0.7) voer.vol = true; } },
-      { duur: 0.9, start() { this.van = schepNu(); },   // over de bak en omkiepen
-        stap(u, t, dt, s) { houding(s.m, "staan"); const { f, r } = assen(act.yaw), bb = b.c.clone().sub(V(s.g.position.x, 0, s.g.position.z)).setY(0).normalize();
-          const pos = b.c.clone().setY(b.rand + 0.12), rol = langs([[0, 0], [0.45, 0], [0.75, 2.4], [1, 0]], u), s_ = schepStand(pos, bb, Y, "bak", rol), w = glad(u / 0.4);
-          s_.p.lerpVectors(this.van.p, s_.p, w); s_.q.slerpQuaternions(this.van.q, s_.q, w); zetW(schepM, s_.p, s_.q); houdW(s.m, schepM, SCHEP, "voeren", elleboog(r, f));
-          if (u > 0.62 && voer.vol) { voer.vol = false; const p = midden.getWorldPosition(V()); for (let i = 0; i < 18; i++) vallers.push({ p: p.clone().add(V(tussen(-0.03, 0.03), 0, tussen(-0.03, 0.03))), v: V(tussen(-0.2, 0.2), tussen(-0.3, 0.1), tussen(-0.2, 0.2)), n }); geluid.speel("pellets-bak", { gain: 0.4 }); } } });
+      ...(TON ? loopNaar(() => TON, () => Math.atan2(b.c.x - TON.x, b.c.z - TON.z)) : []),
+      { duur: 1.7, start() { this.van = schepNu(); },   // over de bak en echt omkeren (nr. 78): de open kant naar beneden, het bakje iets omlaag, twee tikjes, rustig terug
+        stap(u, t, dt, s) { houding(s.m, "staan"); const bk = bakInfo() ?? b, { f, r } = assen(act.yaw), bb = bk.c.clone().sub(V(s.g.position.x, 0, s.g.position.z)).setY(0).normalize();
+          // eerst (tot nr. 78) draaide hij hem in 0,25 s maar 137° om de steel en meteen terug, en vielen de pellets er al bij 80° uit: half gekanteld, nooit omgekeerd
+          const rol = langs([[0, 0], [0.28, 0], [0.5, 2.75], [0.58, 2.95], [0.64, 2.7], [0.7, 2.95], [0.76, 2.75], [0.84, 2.85], [1, 0]], u), kiep = langs([[0, 0], [0.28, 0], [0.5, 0.4], [0.84, 0.4], [1, 0]], u);
+          // en hij kwam er niet bij: het bakje moest boven het midden van de bak (schouder ± 77 cm ervan), dus hing de schep gewoon in zijn hand naast de bak.
+          // Nu stapt hij eerst naar de bak (TON), leunt ernaartoe en houdt het bakje 11 cm boven de rand, precies boven het midden van de opening (lokaal 2-12: eerst 4 cm naar hem toe en 16 cm hoog: van opzij leek het boven de rand te hangen); reikt zijn arm niet, dan hooguit 12 cm terug.
+          leun(s.m, bb, langs([[0, 0], [0.28, 20], [0.84, 20], [1, 6]], u));
+          const d = bb.clone().multiplyScalar(Math.cos(kiep)).addScaledVector(Y, -Math.sin(kiep)), sch = s.m.plek("DEF-upper_armR", V()), greepL = palmVan(SCHEP, schepM, schepM.getObjectByName("greep").position);
+          let pos = bk.c.clone().setY(bk.rand + 0.11), s_ = schepStand(pos, d, Y, "bak", rol);
+          { const te = greepL.clone().applyQuaternion(s_.q).add(s_.p).distanceTo(sch) - act.arm * 0.95; if (te > 0) { pos.addScaledVector(bb, -Math.min(te, 0.12)); s_ = schepStand(pos, d, Y, "bak", rol); } }
+          const w = glad(u / 0.28);
+          // (nr. 78) niet s_.q.slerpQuaternions(van.q, s_.q, w): three doet eerst this.copy(van.q), dus bleef de schep de hele stap in zijn beginstand (nooit omgekeerd)
+          s_.p.lerpVectors(this.van.p, s_.p, w); s_.q.copy(this.van.q.clone().slerp(s_.q, w)); zetW(schepM, s_.p, s_.q); houdW(s.m, schepM, SCHEP, "voeren", elleboog(r, f));
+          if (rol > 2 && voer.vol) { voer.vol = false; const p = midden.getWorldPosition(V()); for (let i = 0; i < 18; i++) vallers.push({ p: p.clone().add(V(tussen(-0.03, 0.03), 0, tussen(-0.03, 0.03))), v: V(tussen(-0.2, 0.2), tussen(-0.3, 0.1), tussen(-0.2, 0.2)), n }); geluid.speel("pellets-bak", { gain: 0.4 }); } } });
+      if (TON && n < 2) st.push(...loopNaar(plek, kijk)); }   // terug naar de zak voor de volgende schep
     st.push({ duur: 0.5, start() { this.van = schepNu(); }, stap(u, t, dt, s) { zwaaiPose(s, 0, glad(u), this.van); } });
     begin("vullen", st, sp);
+    // de bak staat zolang vast (eerst schoof je hem bij het lopen naar je plek ± 80 cm weg: de doos in src/fysica.js is 60 × 66 cm, jij een zuil van 30 cm); opruimen() laat hem weer los
+    { const d = bakDing(); if (d && W.fys.vast !== d) { bakVast = d; d.body.type = d.body.constructor.KINEMATIC; d.body.velocity.setZero(); d.body.angularVelocity.setZero(); } }
   }
 
   // ---------- 3. halibut gieten ----------
@@ -273,7 +295,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
         else B = c.clone().addScaledVector(f, 0.1).setY(top + langs([[0, 0], [1, 0.22]], (tt - ROER) / UIT));
         bak.gemengd = Math.max(bak.gemengd, klem(tt / ROER));
         const H = c.clone().addScaledVector(f, -0.32).setY(bk.rand + 0.32), d = B.clone().sub(H).normalize();   // de steel: van de hand (boven de rand aan zijn kant) naar het bakje
-        const s_ = schepStand(B, d, Y, "bak", rol), w = glad(t / IN) * (1 - glad((t - IN - ROER) / UIT)); if (t < IN) { s_.p.lerpVectors(this.van.p, s_.p, glad(t / IN)); s_.q.slerpQuaternions(this.van.q, s_.q, glad(t / IN)); }
+        const s_ = schepStand(B, d, Y, "bak", rol), w = glad(t / IN) * (1 - glad((t - IN - ROER) / UIT)); if (t < IN) { s_.p.lerpVectors(this.van.p, s_.p, glad(t / IN)); s_.q.copy(this.van.q.clone().slerp(s_.q, glad(t / IN))); }
         leun(m, f, 14 * w); m.object.updateMatrixWorld(true); zetW(schepM, s_.p, s_.q); houdW(m, schepM, SCHEP, "voeren", elleboog(r, f)); linksOpRand(m, bk, w); } },
       { duur: 0.5, start() { this.van = schepNu(); }, stap(u, t, dt, s) { zwaaiPose(s, 0, glad(u), this.van); } }];
     begin("om", st, sp);

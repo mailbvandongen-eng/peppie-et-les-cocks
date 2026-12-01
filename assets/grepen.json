@@ -2688,6 +2688,288 @@
           "grepen": ["kop", "buik"]
         }
       }
+    },
+    "zwembad/fluitje.glb": {
+      "versie": 2,
+      "soort": "pinch",
+      "regel": "recept: knijpgreep, de bol van het fluitje tussen de toppen van duim en wijsvinger; fluiten: het mondstuk op de lippen",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "pinch",
+          "anker": [0, 0.0255, -0.0138],
+          "knijp": {
+            "c": [0, 0.0255, -0.0138],
+            "A": [-1, 0, 0],
+            "R": [0, 0.5000000000000004, -0.8660254037844384],
+            "dikte": 0.0209
+          },
+          "palm": {
+            "pos": [-0.0114, -0.0489, -0.0668],
+            "quat": [-0.2596, -0.242, -0.2041, 0.9124]
+          },
+          "vingers": {
+            "duim": {
+              "tegen": 0.65,
+              "spreid": 0.1,
+              "krom": 0.4,
+              "g": [0.4, 0.4, 0.4],
+              "modus": "vast",
+              "los": false
+            },
+            "wijs": {
+              "g": [0.65, 0.45, 0.2],
+              "krom": 0.4333,
+              "spreid": 0,
+              "modus": "vast",
+              "los": false
+            },
+            "middel": {
+              "krom": 0.4351,
+              "spreid": 0,
+              "modus": "beperkt",
+              "g": [0.487, 0.414, 0.4042]
+            },
+            "ring": {
+              "krom": 0.7333,
+              "spreid": 0,
+              "modus": "beperkt",
+              "g": [0.7333, 0.7333, 0.7333]
+            },
+            "pink": {
+              "krom": 0.7833,
+              "spreid": 0,
+              "modus": "beperkt",
+              "g": [0.7833, 0.7833, 0.7833]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "fluiten": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "zwembad/reddingsboei.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: twee handen aan de buitenkant van de ring, links en rechts, de vingers over de buis",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.2802, 0.044, -0.1036],
+            "quat": [0.5517, 0.1661, 0.8147, 0.0653]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.4871,
+              "spreid": 1,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.0061, 0.7363, 0.719]
+            },
+            "wijs": {
+              "krom": 0.4041,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.4523, 0.3845, 0.3754]
+            },
+            "middel": {
+              "krom": 0.4543,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5086, 0.4323, 0.4221]
+            },
+            "ring": {
+              "krom": 0.4678,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5236, 0.4451, 0.4346]
+            },
+            "pink": {
+              "krom": 0.4757,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5325, 0.4526, 0.442]
+            }
+          },
+          "id": "rechts"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.2802, 0.044, -0.1036],
+            "quat": [-0.5517, 0.1661, 0.8147, -0.0653]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.4868,
+              "spreid": 1,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.0052, 0.7363, 0.719]
+            },
+            "wijs": {
+              "krom": 0.4037,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.4519, 0.3841, 0.3751]
+            },
+            "middel": {
+              "krom": 0.4543,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5086, 0.4323, 0.4221]
+            },
+            "ring": {
+              "krom": 0.4678,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5236, 0.4451, 0.4346]
+            },
+            "pink": {
+              "krom": 0.4757,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5325, 0.4526, 0.442]
+            }
+          },
+          "id": "links"
+        }
+      ],
+      "handelingen": {
+        "dragen": {
+          "grepen": ["rechts", "links"]
+        }
+      }
+    },
+    "spullen/schepnet.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: oud schepnetje, 115 cm; dragen met de rechterhand om het eind van het houten handvat; scheppen op de hurken met de rechterhand om het eind van het handvat (de linkerhand vrij)",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.5121, 0.3682, -0.0175],
+            "quat": [0.0001, 0.0002, 0.999, 0.0453]
+          },
+          "schuif": {
+            "as": [0.9525440784060978, 0.30440052499334014, -0.00031476539975666836],
+            "min": -0.04,
+            "max": 0.04
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.9728,
+              "spreid": 0.7,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [1, 0.9706, 0.9478]
+            },
+            "wijs": {
+              "krom": 0.7952,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8639, 0.7343, 0.7875]
+            },
+            "middel": {
+              "krom": 0.7391,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8273, 0.7032, 0.6867]
+            },
+            "ring": {
+              "krom": 0.727,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8138, 0.6917, 0.6754]
+            },
+            "pink": {
+              "krom": 0.7626,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8536, 0.7256, 0.7085]
+            }
+          },
+          "id": "draag"
+        },
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.5105, 0.3676, -0.0144],
+            "quat": [0.2558, 0.04, 0.1487, 0.9544]
+          },
+          "schuif": {
+            "as": [0.9525440784060978, 0.30440052499334014, -0.00031476539975666836],
+            "min": -0.04,
+            "max": 0.04
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.9843,
+              "spreid": 0.7,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [1, 0.9881, 0.9649]
+            },
+            "wijs": {
+              "krom": 0.7659,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8573, 0.7287, 0.7116]
+            },
+            "middel": {
+              "krom": 0.7483,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8377, 0.712, 0.6953]
+            },
+            "ring": {
+              "krom": 0.7362,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8241, 0.7005, 0.684]
+            },
+            "pink": {
+              "krom": 0.7416,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8302, 0.7056, 0.689]
+            }
+          },
+          "id": "achter"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["draag"]
+        },
+        "scheppen": {
+          "grepen": ["achter"]
+        },
+        "scheppen vlak": {
+          "grepen": ["achter"]
+        }
+      }
     }
   },
   "vissen": {

@@ -252,7 +252,14 @@ export function bouwDomein(W, scene) {
     for (const px of [ZB.x - 3.0, ZB.x + 6.1]) { const z1 = ZB.z - ZB.d / 2 - rand, z0 = 0.3, n_ = Math.round((z1 - z0) / 0.5);
       for (let i = 0; i < n_; i++) { const zt = z0 + (i + 0.5) * (z1 - z0) / n_; doos(px, gy(px, zt) + 0.005, zt, 0.45, 0.05, (z1 - z0) / n_ - 0.01, tm); } }
     const bak = mat("bak", { map: T("zwembad"), roughness: 0.35 }); doos(ZB.x, yZ - 1.55, ZB.z, ZB.b, 0.1, ZB.d, bak); for (const k of [-1, 1]) { doos(ZB.x, yZ - 0.8, ZB.z + k * (ZB.d / 2 - 0.05), ZB.b, 1.5, 0.1, bak); doos(ZB.x + k * (ZB.b / 2 - 0.05), yZ - 0.8, ZB.z, 0.1, 1.5, ZB.d, bak); }
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(ZB.b, ZB.d).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#3fa6e0", roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.42, emissive: "#0a4f86", emissiveIntensity: 0.18 })); zet(water, ZB.x, yZ - 0.12, ZB.z).castShadow = false;
+    // (lokaal 2-12) het water zelf: licht turkoois als op Pauls foto, met vaste rimpeltjes (een kleine normal map van 128 px, geen extra tekenopdracht), zodat
+    // lucht en zon erin spiegelen en je ziet dat het bad vol is. Eerst was het zo doorzichtig en vlak dat het bad leeg leek (een boei leek voor de wand te hangen).
+    const rimpel = (() => { const n = 128, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), im = x.createImageData(n, n), P = 2 * Math.PI / n;
+      const GOLF = [[3, 1, 0.5], [-2, 3, 0.45], [5, -4, 0.22], [-7, -5, 0.14], [1, 9, 0.1]];   // vijf golfjes (richting in hele golven per tegel, hoogte) die naadloos herhalen
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let gx = 0, gy = 0; for (const [u, v, h] of GOLF) { const s = Math.cos(P * (u * i + v * j) + u * 1.7) * h * P * 8; gx -= u * s; gy -= v * s; }
+        const l = Math.hypot(gx, gy, 1), k = (j * n + i) * 4; im.data[k] = (gx / l * 0.5 + 0.5) * 255; im.data[k + 1] = (gy / l * 0.5 + 0.5) * 255; im.data[k + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[k + 3] = 255; }
+      x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(ZB.b / 1.6, ZB.d / 1.6); return t; })();
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(ZB.b, ZB.d).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#4fc6ea", roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.6, emissive: "#137fae", emissiveIntensity: 0.3, normalMap: rimpel, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 1.8 })); zet(water, ZB.x, yZ - 0.12, ZB.z).castShadow = false;
     // de rol met de lichtblauwe lamellenafdekking: aan de korte kant die van de picknicktafel af ligt (Pauls foto voorbeeld/zwembad.JPEG; lokaal 30-11,
     // eerst stond hij aan de andere korte kant), op witte steunen
     { const xr = ZB.x + ZB.b / 2 + 0.8, wit = mat("rolsteun", { color: "#eef0f1", roughness: 0.5 });

@@ -144,6 +144,9 @@ Rondkijken gaat 360°: slepen over het beeld (vinger of muis), de rechterstick v
 heen en kijkt een beetje omhoog of omlaag. Laat je los, dan blijft de blik staan; na Opstaan is de gewone camera terug.
 Na een halve tot een hele minuut vertelt iemand een verhaal, regel voor regel in de chatbox (alleen bij jou, niet over het net). Nu één verhaal:
 Jan, de buurman, die levend aas kan regelen. Nieuwe verhalen komen in `VERHALEN` bovenin `src/steigertalk.js`.
+Achter de stoelen staat het tafeltje met het madenbakje (zie De kippen): de kippen komen erop af. Staat er een binnen bereik, dan verschijnt
+de knop **Mep** (de vuist, of J): je slaat vanuit je stoel met je vrije linkerhand (de drank zit rechts) en de kip vliegt kakelend weg; later
+komt hij terug. De anderen meppen er ook af en toe een van het tafeltje.
 
 ### Vissen vanaf de kant
 
@@ -211,8 +214,22 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - **Kippen**: een troep van allerlei kleuren met een haan (op de telefoon wat minder). Ze pikken, scharrelen, rennen weg als je op ze af
   rent, en stormen af op de roze verrassing die af en toe in het gras ligt. Een geschopte kip vliegt de lucht in. Belandt er een in het
   water, dan dobbert hij en peddelt naar de kant, tenzij een grote meerval hem van onderen weghapt of een beverrat hem grijpt.
+  Op de middelste steiger (die van de steigertalk, achter de stoelen naast de parasol) staat altijd een wit kunststof tafeltje met een
+  open madenbakje. Tijdens de steigertalk komen de kippen er over de steiger op af; daarbuiten komt er hooguit af en toe een langs. Ze
+  wachten eromheen, springen fladderend op het blad (hooguit twee tegelijk, elk op een eigen plek), pikken maden en springen er weer af;
+  een wachter jaagt soms een andere weg. Als ze niet eten, krabbelen ze in het gras of nemen ze een stofbad (`src/madentafel.js`,
+  instelbaar in `assets/gedrag.json` "dieren/kip.glb".tafel en .acties).
 - **De Pleurisbeesten**: vijf teckels, van zwart tot lichtbruin. Ze snuffelen, rennen elkaar na, schijten het terrein onder en pakken
-  regelmatig een kip (en lopen dan rond met een bek vol veren). Loop je hard op ze af, dan rennen ze weg.
+  regelmatig een kip (en lopen dan rond met een bek vol veren). Loop je hard op ze af, dan rennen ze weg. Horen ze het fluitje van de
+  badmeester, dan rennen ze naar het torentje en blaffen ze naar boven (zie hieronder).
+- **De badmeester.** Springt of valt iemand in het zwembad en is Bob een bot (niet online), dan staat Bob even later in het open raam van
+  het torentje. Hij haalt zijn rode fluitje naar zijn mond, blaast drie stoten en gooit de oranje reddingsboei met twee handen in een boog
+  het zwembad in. De boei drijft en blijft liggen; vanaf de rand pak je hem op zoals elk los ding. De teckels komen op het fluitje af, gaan
+  onder het raam staan en blaffen met hun kop omhoog, ieder op zijn eigen moment. Daarna verdwijnt Bob weer (terug in bed) en houden de
+  teckels na een tijdje op (`src/badmeester.js`; kans, tijden en hoe lang de teckels blaffen: `assets/gedrag.json` "zwembad/badmeester").
+  Het torentje is van binnen nog niet begaanbaar (issue #39): Bob staat direct in de raamopening, met zijn bovenlijf boven de vensterbank.
+  Het fluiten en het dragen van de boei gaan met de grepen uit de greepbank (`tools/greepbank/badmeester-grepen.js`); de waakhond speelt
+  het na met het scenario `badmeester`.
 - **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
@@ -221,6 +238,12 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 
 - **Jan** loopt mank en blijft vaak staan, met een hand in zijn rug of voorovergebogen met zijn handen op zijn knieën.
 - **Nicole** loopt de hoopjes van de teckels af en ruimt ze op.
+- **Nicole en de vissen in het zwembad.** Zwemmen er vissen in het zwembad, dan wordt Nicole helemaal gek: ze roept iets in de chat, rent naar haar
+  heel oude schepnetje (tegen de gevel van het lage gebouw, links van de koelkast), rent naar de huiskant van het bad en schept op haar hurken
+  met wilde, haastige halen naar de vissen. Het lukt nooit: de vis schiet weg, het net komt leeg boven; ze schudt nee en moppert. Na een tijdje
+  geeft ze het op, zet het netje terug en gaat verder met wat ze deed (`src/nicolenet.js`). Hoe snel ze het ziet, hoe lang ze het probeert en
+  hoe vaak: `assets/gedrag.json` "spullen/schepnet.glb". De handen liggen op het handvat met de grepen uit de greepbank (`tools/greepbank/schepnet-grepen.js`);
+  de waakhond speelt het na met het scenario `nicoleNet`.
 
 ### De karperboot van Lot Experience
 
@@ -246,6 +269,7 @@ je de chat. De server bewaart elke sessie (wie er was, de berichten en de vangst
 
 Alleen echte opnames: de rivier met vogels, wind in de bomen, kabbelend water bij de oever, krekels 's avonds, kippen en de haan, de
 plons, de slip en de reel (van Bob), proosten, slokken, de beetmelder, de auto, klappen en trappen, en muziek uit de JBL.
+De badmeester: het fluitje (drie korte stoten) en blaffende teckels (`fluitje.mp3`, `teckel-blaf.mp3`).
 Zie [Bronnen en licenties](#bronnen-en-licenties).
 
 ### Oude missies (nog in de code, niet in het menu)
@@ -272,7 +296,7 @@ speelt ze wel, en in de browserconsole start je ze met `__spel.start("belly")`, 
 | Knop **A** (groen; rood bij een beet of in de bellyboat) | tikken; vasthouden = indraaien in de dril | spatie |
 | Knop **B** (blauw) | tikken | E |
 | ▲ / ▼ (aas op en neer, pompen, drone omhoog/omlaag) | knoppen rechtsonder | R / F |
-| Slaan | 👊 | J |
+| Slaan (in de steigertalk: **Mep**, als er een kip binnen bereik is) | 👊 | J |
 | Schoppen | 🦵 | K |
 | Steigertalk | 🍺 | (alleen de knop) |
 | Opstaan (uit een stoel of de steigertalk) | **Opstaan** linksonder | (klik op de knop) |
@@ -318,8 +342,9 @@ schrijft het in `index.html` en `versie.json`).
 | `src/vechten.js` | slaan, schoppen en terugvechten |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
+| `src/kleding.js` | kleding over het lijf (lokaal, nog niet in het spel): `verbergOnder(mens, pak)` verbergt bij het aantrekken wat onder een pak zit (korte broek, huid, shirt, sneakers onder de bovenrand die het pak zelf meegeeft) en zet het bij het uittrekken terug; nu alleen gebruikt door `tools/waadpak/proef.js` |
 | `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
-| `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas |
+| `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas; kippen meppen van het madentafeltje |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
 | `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |
@@ -327,6 +352,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/controller.js` | losse controllers (Bob): PlayStation, Xbox, Backbone, Razer Kishi, GameSir via de Gamepad-API; schema in `tools/besturing.md` |
 | `src/iconen.js` | de iconen op de knoppen (Bob), van game-icons.net (CC BY 3.0) |
 | `src/ultralight.js` | Wims ultralight (Bob): lichte spinhengel met een worm, uitgooien met één hand, vissen op blackbass |
+| `src/zwemmen.js` | zwemmen in het zwembad (Bob): erin springen of bommetje, schoolslag, duiken, eruit klimmen |
 | `src/vissen.js` | het visbestand: honderden vissen rond de speler, te zien in het water en op de sonar |
 | `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
 | `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
@@ -336,11 +362,14 @@ schrijft het in `index.html` en `versie.json`).
 | `src/langsvaart.js` | de karperboot van Lot Experience die af en toe midden over de rivier langsvaart (en soms terug), met motorgeluid en kielzog |
 | `src/rijden.js` | rijden met de RAV4 of de Vito over de echte wegen |
 | `src/kippen.js` | de kippen, de roze verrassing en de kip in het water |
+| `src/madentafel.js` | het tafeltje met het open madenbakje op de steiger van de steigertalk: kippen springen erop en pikken (vooral tijdens de steigertalk); ook krabbelen, stofbaden en wegjagen |
 | `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |
 | `src/pad.js` | de pad op de rand van het zwembad, 's avonds en 's nachts |
 | `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op) |
+| `src/nicolenet.js` | Nicole probeert met haar oude schepnetje de vissen uit het zwembad te scheppen (en het lukt nooit) |
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
+| `src/badmeester.js` | de badmeester: springt iemand in het zwembad en is Bob een bot, dan fluit Bob vanuit het raam van het torentje en gooit hij de reddingsboei; de teckels blaffen naar boven |
 | `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
 | `src/effecten.js` | stof, spetters, vuur en rook |
 
@@ -360,12 +389,13 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/hengels/` | karperhengel, molens, hengelsteunen, bel, beetmelder |
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
+| `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks en de hoogte van de bovenrand; verberg eronder met `src/kleding.js`; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
 | `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
-| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (nog niet in het spel) |
+| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (`src/nicolenet.js`) |
 | `assets/vis/` | meerval, karper, brasem, snoekbaars, voorn, zonnebaars |
-| `assets/zwembad/` | zwembadrobot, kabel, voeding |
+| `assets/zwembad/` | zwembadrobot, kabel, voeding; het badmeesterfluitje (`fluitje.glb`) en de reddingsboei (`reddingsboei.glb`, uit de vakantieboot geknipt); beide gebruikt door de badmeester (`src/badmeester.js`) |
 | `assets/_voorbeeld/` | voorbeeldplaatjes voor de assets-pagina (gemaakt door `tools/assets.cjs`) |
 | `assets/*.jpg` | texturen: lucht, gras, bodem, oever, grind, pleister, baksteen, en de luchtfoto van de overkant |
 | `assets/bronnen.json` | **bron en licentie per asset** (naam, bron, maker, licentie), en per model `botsing`: blok, romp, los of geen (met reden), zie R28 in `tools/asset-manager/regels.md`. Elk nieuw asset komt hier eerst in. |
@@ -392,6 +422,10 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/bomen/` | de bomen en struiken uit EZ-Tree (Bob): generator en lijst, zie `LEESMIJ.md` |
 | `tools/hard.cjs` | alles heeft een harde kant: boten niet door de steiger, auto, kippen en maten niet door meubels (Bob) |
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
+| `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
+| `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
+| `tools/tpose.cjs` | na een beweging met gewicht 0 (zoals bij het zeil) loopt iedereen weer gewoon, geen armen wijd (Bob) |
+| `tools/clips.cjs` | per beweging nakijken of de sporen aan de botten binden en de armen langs het lijf hangen, geen T-houding (Bob) |
 | `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
 | `tools/raak.cjs` | niet door de picknicktafel lopen of slaan, Jan en Nicole zijn te raken (Bob) |
 | `tools/scope.cjs`, `tools/scope.html` | de livescope naast Bobs echte opname |
@@ -412,6 +446,7 @@ Per asset een map:
 |---|---|
 | `tools/aas/` | dauwwormen, madendoos, maden |
 | `tools/bed/` | Fox Camolite-stretcher |
+| `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
 | `tools/boei/` | MADCAT-boei |
 | `tools/boten/` | de drie bellyboten |
 | `tools/curver/` | Curver Handy-box |
@@ -442,6 +477,7 @@ Per asset een map:
 | `tools/vis/` | de zonnebaars (omgekleurd) |
 | `tools/voer/` | zakken witvisvoer en pellets |
 | `tools/voerschep/` | de voerschep |
+| `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel met `src/kleding.js`, staan/lopen/zitten, meten of het door het lijf steekt en hoe ver de stof rekt). Referentiefoto's lokaal in `ref/waadpakken/`. Twee losse pijpen vanaf het kruis: onder het kruis is elk bovenbeen een strakke dij (gemeten op huid en broek), en het spel verbergt bij het aantrekken wat eronder zit (`verbergOnder`, de bovenrand staat als `rand` in het pak). De benen buigen op de botten zelf (dij/scheen, 11 cm overgang om de knie), niet op de wijde broek. Het pak koppelt op botnaam aan het skelet van de eigenaar |
 | `tools/whisky-glas/` | het whiskyglaasje |
 | `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
 | `tools/zwembad/` | zwembadrobot, kabel en voeding |
@@ -525,7 +561,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (200 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (217 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -618,7 +654,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (35)
+#### `assets/geluid/` (40)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -627,6 +663,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
 - `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
+- `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
+- `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
 - `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
@@ -642,6 +680,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `muziek-zomer.mp3` **Muziek uit de JBL: zomer**: “Summer [Guitar Hip-Hop Beat]” van Seth_Makes_Sounds — Freesound #820076. *CC0* — <https://freesound.org/s/820076/>
 - `oef.mp3` **Oef**: “Oof (original)” van unfa — Freesound #719053. *CC0* — <https://freesound.org/s/719053/>
 - `pad-roep.mp3` **Roepende padden in de avond**: “Common Toad (Bufo bufo) (W BUFO BUFO R3 C2)”, opgenomen in Radnor (Wales) — British Library via Wikimedia Commons (File:Common Toad (Bufo bufo) (W BUFO BUFO R3 C2).ogg), stuk 1,5–11,5 s, gefilterd en genormaliseerd. *CC BY 4.0* — <https://commons.wikimedia.org/wiki/File:Common_Toad_%28Bufo_bufo%29_%28W_BUFO_BUFO_R3_C2%29.ogg>
+- `pellets-bak.mp3` **Pellets in de bak storten**: “Pouring cat pellets in a bowl” van Rehanjo — Freesound #593610 (stuk 3,4–6,4 s, mono). *CC0* — <https://freesound.org/s/593610/>
+- `pellets-roeren.mp3` **Roeren in de natte pellets**: “Stirring Mud in Bucket by Hand - Foley” van tothrec2 — Freesound #596549 (één slag, 2,0–3,4 s, mono). *CC0* — <https://freesound.org/s/596549/>
 - `plons-meerval.mp3` **Plons van een meerval**: Uit Bobs eigen dril-video. *eigen opname*
 - `poep.mp3` **Poep**: “cows poop 140313_0126.wav” van klankbeeld — Freesound #223084, stuk 5,70–6,15 s. *CC BY 4.0 (naamsvermelding: klankbeeld en freesound.org)* — <https://freesound.org/s/223084/>
 - `portofoon-piep.mp3` **Portofoon: roger-piep**: “Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon). *CC0* — <https://freesound.org/s/701326/>
@@ -651,6 +691,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
+- `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
 - `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
 - `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
@@ -678,7 +719,18 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
 
-#### `assets/mensen/` (7)
+#### `assets/kleding/` (8)
+
+- `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-dave.glb` **Waadpak van Dave: Shakespeare Sigma Neopreen Waadpak**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-paul-hangend.glb` **Waadpak van Paul, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-paul.glb` **Waadpak van Paul: Fox Rage Neoprene Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-wim-hangend.glb` **Waadpak van Wim, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-wim.glb` **Waadpak van Wim: Fox Khaki HD Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+
+#### `assets/mensen/` (8)
 
 - `bewegingen.glb` **Bewegingen**: Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2); 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. *CC0* — <https://quaternius.itch.io/universal-animation-library>
 - `bob.glb` **Bob**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
@@ -686,6 +738,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jan.glb` **Jan**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 - `nicole.glb` **Nicole**: Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 - `paul.glb` **Paul**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0). *CC0* — <https://github.com/slopwarefactory/terra>
+- `schoolslag.glb` **Schoolslag**: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597. *CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)*
 - `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 
 #### `assets/meubels/` (20)
@@ -753,14 +806,17 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `voorn.glb` **Voorn**: “Common Roach” — robert.meier.art, Sketchfab. *CC BY 4.0*
 - `zonnebaars.glb` **Zonnebaars**: “CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/). *CC0*
 
-#### `assets/zwembad/` (3)
+#### `assets/zwembad/` (5)
 
+- `fluitje.glb` **Badmeesterfluitje: rood plastic fluitje aan een oranje koordje**: “Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94). *CC BY 4.0* — <https://sketchfab.com/3d-models/2260d671e4694af59b02827213bb0d94>
 - `kabel.glb` **Drijvende kabel van de Dolphin S300i**: zelf gemaakt (`tools/zwembad/kabel.py`). *Eigen werk*
+- `reddingsboei.glb` **Reddingsboei: oranje ringboei met vier witte banden**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`). *Eigen werk*
 - `robot.glb` **Zwembadrobot Maytronics Dolphin S300i**: zelf gemaakt (`tools/zwembad/robot.py`). *Eigen werk; logo's Maytronics/Dolphin*
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 
-#### (los in assets/) (22)
+#### (los in assets/) (23)
 
+- `asfalt.jpg` **Asfalt van de parkeerplaats en het weggetje**: “Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px). *CC0*
 - `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
 - `baksteen-normaal.ktx2` **Reliëf van de baksteen, KTX2 voor het spel**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
 - `baksteen.jpg` **Baksteen van de toren en de bijgebouwen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (bijgekleurd naar Bobs foto van de toren). *CC0*

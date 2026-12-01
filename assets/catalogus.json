@@ -2088,7 +2088,7 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk",
-  "kb": 12,
+  "kb": 16,
   "nieuw": true,
   "oud": false
  },
@@ -2187,6 +2187,17 @@
    "reden": "een geluid, geen model"
   },
   "geluid": "assets/geluid/fles-neer.mp3"
+ },
+ {
+  "bestand": "geluid/fluitje.mp3",
+  "map": "geluid",
+  "naam": "Badmeesterfluitje: drie korte stoten",
+  "bron": "“WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps)",
+  "licentie": "CC BY 4.0",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/fluitje.mp3"
  },
  {
   "bestand": "geluid/haan.mp3",
@@ -2483,6 +2494,17 @@
   "geluid": "assets/geluid/slok.mp3"
  },
  {
+  "bestand": "geluid/teckel-blaf.mp3",
+  "map": "geluid",
+  "naam": "Teckel blaft: vijf losse blaffen",
+  "bron": "“Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps)",
+  "licentie": "CC0",
+  "kb": 35,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/teckel-blaf.mp3"
+ },
+ {
   "bestand": "geluid/trap.mp3",
   "map": "geluid",
   "naam": "Trap tegen het lijf",
@@ -2553,7 +2575,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 73,
+  "kb": 81,
   "nieuw": true,
   "oud": false
  },
@@ -2825,6 +2847,150 @@
   "oud": false
  },
  {
+  "bestand": "kleding/waadpak-bob-hangend.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Bob, dubbelgevouwen over een railing (Fox Lightweight Green Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Bob leeg en plat over een railing gevouwen; naar hertog-hengelsport.nl/fox-lightweight-green-waders-8-42; nylon ambientCG Fabric036 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 187,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  },
+  "driehoeken": 6733,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-bob-hangend.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-bob.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Bob: Fox Lightweight Green Waders (groen PVC/nylon, strak, oranje elastische banden gekruist op de rug; aan te trekken, op Bobs skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Bob (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van hertog-hengelsport.nl/fox-lightweight-green-waders-8-42; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 286,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Bob en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  },
+  "driehoeken": 6733,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-bob.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-dave-hangend.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Dave, dubbelgevouwen over een railing (Shakespeare Sigma Neopreen Waadpak; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Dave leeg en plat over een railing gevouwen; naar tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html; neopreen ambientCG Fabric030 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 181,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  },
+  "driehoeken": 6717,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-dave-hangend.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-dave.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Dave: Shakespeare Sigma Neopreen Waadpak (bruin neopreen, strak, met een bruine vlek op de billen; aan te trekken, op Daves skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Dave (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html; neopreen ambientCG Fabric030 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 280,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Dave en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  },
+  "driehoeken": 6717,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-dave.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-paul-hangend.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Paul, dubbelgevouwen over een railing (Fox Rage Neoprene Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Paul leeg en plat over een railing gevouwen; naar visdeal.nl/t/waadpakken/fox-rage-neoprene-waders; neopreen ambientCG Fabric030 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 181,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  },
+  "driehoeken": 6715,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-paul-hangend.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-paul.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Paul: Fox Rage Neoprene Waders (grijs neopreen, strak; aan te trekken, op Pauls skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Paul (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van visdeal.nl/t/waadpakken/fox-rage-neoprene-waders; neopreen ambientCG Fabric030 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 280,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Paul en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  },
+  "driehoeken": 6715,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-paul.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-wim-hangend.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Wim, dubbelgevouwen over een railing (Fox Khaki HD Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
+  "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Wim leeg en plat over een railing gevouwen; naar eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en Rubber004",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 303,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
+  },
+  "driehoeken": 11220,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-wim-hangend.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-wim.glb",
+  "map": "kleding",
+  "naam": "Waadpak van Wim: Fox Khaki HD Waders (khaki PVC/nylon, heel los en lubberig; aan te trekken, op Wims skelet)",
+  "bron": "Zelf gebouwd in Blender op het lijf van Wim (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
+  "kb": 458,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit op het lijf van Wim en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  },
+  "driehoeken": 11220,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-wim.glb.jpg"
+ },
+ {
   "bestand": "lucht.jpg",
   "map": "texturen",
   "naam": "Lucht",
@@ -2962,6 +3128,10 @@
   "kb": 117,
   "nieuw": true,
   "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen bewegingen (schoolslag) voor de figuren, geen eigen model in de wereld"
+  },
   "driehoeken": 0,
   "texturen": 0,
   "maxpx": 0,
@@ -4219,6 +4389,24 @@
   "voorbeeld": "assets/_voorbeeld/vis_zonnebaars.glb.jpg"
  },
  {
+  "bestand": "zwembad/fluitje.glb",
+  "map": "zwembad",
+  "naam": "Badmeesterfluitje: rood plastic fluitje (met balletje) aan een oranje koordje, 5,0 x 2,1 x 2,4 cm, ± 10 g; knopen 'greep' (bol, duim en wijsvinger), 'mond' (mondstuk), 'koord'",
+  "bron": "“Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94); verdund van 117.554 naar 3.000 driehoeken, op ware grootte, rood plastic in plaats van metaal (tools/badmeester/fluitje.py)",
+  "licentie": "CC BY 4.0",
+  "kb": 94,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein (5 cm) en altijd in de hand of aan het koord om de nek van de badmeester"
+  },
+  "driehoeken": 4151,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/zwembad_fluitje.glb.jpg"
+ },
+ {
   "bestand": "zwembad/kabel.glb",
   "map": "zwembad",
   "naam": "Drijvende kabel van de Dolphin S300i (12 m, skinned, 25 botten)",
@@ -4235,6 +4423,37 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/zwembad_kabel.glb.jpg"
+ },
+ {
+  "bestand": "zwembad/reddingsboei.glb",
+  "map": "zwembad",
+  "naam": "Reddingsboei: oranje ringboei met vier witte banden, 60 cm buiten, 40 cm binnen, buis 10 cm; knopen 'greep-rechts' en 'greep-links'",
+  "bron": "Uit de vakantieboot geknipt (knoop reddingsboei-ring van boten/vakantieboot.glb, tools/vakantieboot/vakantieboot.py), zelfde vorm en materialen; de ring van 53 naar 60 cm (de buis blijft 10 cm), plat gelegd (tools/badmeester/reddingsboei.mjs). De boot zelf is niet veranderd",
+  "licentie": "Eigen werk",
+  "kb": 23,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.5,
+   "drijft": true,
+   "waar": "nog niet in src/: de badmeester gooit hem in het zwembad (aparte klus); registreren in src/fysica.js (LOS, GEWICHT)",
+   "doos": [
+    0.3,
+    0.05,
+    0.3
+   ],
+   "midden": [
+    0,
+    0.05,
+    0
+   ]
+  },
+  "driehoeken": 768,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/zwembad_reddingsboei.glb.jpg"
  },
  {
   "bestand": "zwembad/robot.glb",

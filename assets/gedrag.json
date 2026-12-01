@@ -79,6 +79,26 @@
         8,
         25
       ]
+    },
+    "tafel": {
+      "uitleg": "De madentafel (src/madentafel.js, Paul 2-12): een tafeltje met het open madenbakje, altijd op de middelste steiger (de steigertalk). Tijdens de steigertalk komen de kippen erop af; buiten = hun trek daarbuiten (deel van trek, 0-1: hooguit af en toe een). kijkt_s = om de hoeveel seconden een kip overweegt erheen te gaan; trek = kans dat hij dan gaat (0-1); ruikt_m = van hoe ver; eet_s = hoe lang hij op het blad blijft pikken; wacht_s = hoe lang hij hooguit om het tafeltje wacht tot er plek is; jaagt = hoe graag hij een andere wachter wegjaagt (0-1); max_op = hoeveel kippen tegelijk op het blad (1-3, elk een eigen vaste plek); max_rond = hoeveel er daarnaast hooguit naartoe lopen of wachten.",
+      "kijkt_s": [15, 45],
+      "trek": [0.25, 0.8],
+      "ruikt_m": [8, 22],
+      "eet_s": [5, 14],
+      "wacht_s": [8, 20],
+      "jaagt": [0, 0.5],
+      "max_op": 1,
+      "max_rond": 3,
+      "buiten": 0.05
+    },
+    "acties": {
+      "uitleg": "Wat een kip doet als hij niet eet (src/madentafel.js, Paul 2-12), alleen met de bewegingen van het model. kijkt_s = om de hoeveel seconden een stilstaande kip iets anders gaat doen; krabbelt = kans op krabbelen in het gras (op de plaats trappelen, stapje achteruit, pikken); krabbel_s = hoe lang; stofbad = kans op een stofbad (hurken, wiebelen, stof, opstaan); stofbad_s = hoe lang. Alleen op het gras, niet op steiger of tegels.",
+      "kijkt_s": [5, 12],
+      "krabbelt": [0.1, 0.35],
+      "krabbel_s": [3, 8],
+      "stofbad": [0.02, 0.1],
+      "stofbad_s": [8, 18]
     }
   },
   "dieren/teckel": {
@@ -374,6 +394,38 @@
       "geluid_m": 380,
       "geluid_sterk": 0.9,
       "schipper": null
+    }
+  },
+  "spullen/schepnet.glb": {
+    "nicole": {
+      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit. Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
+      "ziet_s": [3, 8],
+      "zicht_m": 35,
+      "probeert_s": [30, 50],
+      "opnieuw_s": [150, 400],
+      "haal_s": [1.0, 1.5],
+      "wild": 1.2,
+      "praat_s": 7
+    }
+  },
+  "zwembad/badmeester": {
+    "uitleg": "De badmeester (src/badmeester.js, Paul 2-12): springt of valt iemand in het zwembad en is Bob een bot (niet online), dan verschijnt Bob in het open raam van het torentje, blaast op zijn fluitje en gooit de reddingsboei in het bad; de teckels komen op het fluitje af en blaffen naar boven. kans = hoe vaak hij komt (1 = elke keer); opnieuw_s = minstens zoveel seconden na afloop voor hij weer komt; verschijnt_s = hoe lang na de sprong hij in het raam staat; op_s = omhoogkomen in de raamopening; fluit_s = het fluitje naar de mond, drie stoten, en weer omlaag; boei_s = de boei pakken; gooi_s = uithalen en gooien; vlucht_s = hoe lang de boei door de lucht gaat; kijkt_s = daarna nog kijken; weg_s = weer wegzakken. teckels: hoort_m = binnen zoveel meter horen ze het fluitje; reageert_s = hoe snel ieder opspringt; blaf_s = tijd tussen twee blaffen van één hond; blaft_na_s = zo lang blaffen ze nog nadat Bob weg is; rent = hoe hard ze rennen (1 = gewoon). [a, b] = elke keer een willekeurige waarde daartussen.",
+    "kans": 1,
+    "opnieuw_s": 25,
+    "verschijnt_s": [0.6, 1.4],
+    "op_s": 0.5,
+    "fluit_s": 2.8,
+    "boei_s": 0.5,
+    "gooi_s": 1.1,
+    "vlucht_s": 1.3,
+    "kijkt_s": [7, 10],
+    "weg_s": 0.5,
+    "teckels": {
+      "hoort_m": 70,
+      "reageert_s": [0.2, 1.0],
+      "blaf_s": [0.7, 1.9],
+      "blaft_na_s": [6, 11],
+      "rent": 1
     }
   }
 }

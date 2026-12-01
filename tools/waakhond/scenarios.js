@@ -322,6 +322,107 @@
     if (R) R.kans = kans;
   } };
 
+  // nicoleNet (lokaal 2-12, Paul: "als Nicole vissen in het zwembad ziet zwemmen wordt ze helemaal gek"; src/nicolenet.js): vier vissen in het bad,
+  // Nicole op het terras, en het hele tafereel tot het netje weer tegen de muur staat. Per fase een beeld (nicoleNet-<nr>-<fase>.png), bij het
+  // scheppen een paar halen van opzij langs de rand. Meet elke 0,1 s: het netje niet in de tegelrand, de wand of de bodem (W.nicoleNet.inRand,
+  // > 1 cm), niet in haar lijf (zonder armen, lijf.js, > 1,5 cm), Nicole niet in het water, en geen vis gevangen (het netje leeg).
+  sc.nicoleNet = { zaad: 1601, speler: "paul", async doe({ S, W, T, V, wacht, moment, notitie }) {
+    const h = H.hulp(), LJ = h.lijf(), NN = W.nicoleNet, Z = W.spullen?.zwembad, d = W.domein, ZB = d.zwembad, nic = W.bewonersLijst?.[1];
+    if (!NN || !Z || !nic) { notitie("geen W.nicoleNet, zwembad of Nicole"); return; }
+    const G = W.gedrag["spullen/schepnet.glb"].nicole; G.probeert_s = 16; G.ziet_s = 1; G.praat_s = 3;
+    Z.leeg(); for (const [soort, l] of [["Karper", 0.7], ["Brasem", 0.4], ["Snoekbaars", 0.55], ["Karper", 0.6]]) { await Z.neem({ soort, lengte: l }); Z.laatLos(null); }
+    await wacht(1.5); notitie(`${Z.vissen.filter((v) => v.g).length} vissen in het bad`);
+    const p0 = d.wereld(10.5, 0, 2.6); nic.g.position.set(p0.x, W.vloer(p0.x, p0.z), p0.z);
+    const r = S.renderer, cam = new T.PerspectiveCamera(40, r.domElement.width / r.domElement.height, 0.05, 300);
+    const foto = (naam, af = 3.2, hoog = 1.2, hoek = 0.7, op = null) => { const c = op ?? nic.g.position.clone().add(V(0, 0.7, 0)), y = nic.g.rotation.y + hoek; cam.position.set(c.x + Math.sin(y) * af, c.y + hoog, c.z + Math.cos(y) * af); cam.lookAt(c); cam.updateMatrixWorld(); h.teken(cam, "nicoleNet-" + naam); };
+    // het netje in rust, van dichtbij
+    { const c = NN.net.getWorldPosition(V()).add(V(0, 0.5, 0)), n = d.wereld(0, 0, 1).sub(d.wereld(0, 0, 0)), x = d.wereld(1, 0, 0).sub(d.wereld(0, 0, 0)); cam.position.copy(c).addScaledVector(n, 2.2).addScaledVector(x, 1.2).add(V(0, 0.3, 0)); cam.lookAt(c); cam.updateMatrixWorld(); h.teken(cam, "nicoleNet-0-rust"); }
+    NN.nu(); let vorige = "", nr = 1, halen = 0, maxRand = 0, maxLijf = 0, inWater = 0, haalT = -1, voetMin = Infinity, voetMax = -Infinity, voetWater = 0, zichtMax = 0; const fasen = [], info = h.huidInfo(nic), ray = new T.Raycaster();
+    // de voeten tijdens het scheppen (regel vloer-voet, ± 2 cm): elke voet apart (de vaste regel kijkt alleen naar de laagste voet), en niet boven het water
+    const voeten = (t) => { for (const k of ["L", "R"]) { const v = h.laagste(info.voet[k]); if (!v) continue; const dv = v.y - W.vloer(v.x, v.z), lv = d.lokaal(v.clone()); voetMin = Math.min(voetMin, dv); voetMax = Math.max(voetMax, dv);
+      // ook tegen wat je ziet: een straal van 40 cm boven de zool recht omlaag op het domein (tegels, rand)
+      ray.set(v.clone().add(V(0, 0.4, 0)), V(0, -1, 0)); ray.far = 1; ray.camera = cam;   /* (sprites willen een camera) */ const hit = ray.intersectObject(nic.g.parent, true).find((x) => { for (let o = x.object; o; o = o.parent) { if (!o.visible || o === nic.g || o === NN.net) return false; } return true; });   // de hele scene (de bundel van src/bundel.js tekent de tegels, niet het domein zelf) if (hit) { const dz = v.y - hit.point.y; zichtMax = Math.max(zichtMax, Math.abs(dz)); if (Math.abs(dz) > 0.02) h.meld("vloer-voet", `Nicole (scheppen, zicht)`, dz, `Nicole schept met haar ${k === "L" ? "linker" : "rechter"}voet ${Math.round(dz * 100)} cm ${dz > 0 ? "boven" : "in"} het zichtbare oppervlak`, v); }
+      if (lv.x > ZB.x - ZB.b / 2 && lv.x < ZB.x + ZB.b / 2 && lv.z > ZB.z - ZB.d / 2 && lv.z < ZB.z + ZB.d / 2) { voetWater++; h.meld("vloer-voet", "Nicole (scheppen, boven het water)", dv, `Nicole schept met haar ${k === "L" ? "linker" : "rechter"}voet boven het water`, v); }
+      else if (Math.abs(dv) > 0.02) h.meld("vloer-voet", `Nicole (scheppen, ${dv > 0 ? "zweeft" : "erdoor"})`, dv, `Nicole schept met haar ${k === "L" ? "linker" : "rechter"}voet ${Math.round(Math.abs(dv) * 100)} cm ${dv > 0 ? "boven" : "door"} de vloer (t ${t.toFixed(1)} s)`, v); } };
+    for (let t = 0; t < 120; t += 0.1) {
+      await wacht(0.1); const f = NN.N.fase;
+      if (f !== vorige) { fasen.push(f); vorige = f; if (f !== "rust") { await wacht(f === "pakken" ? 0.6 : 0.4); foto(`${nr++}-${f}`, 3.0, 1.0, 0.8); } moment(); }
+      if (f === "rust" && fasen.length > 2) break;
+      if (f === "scheppen" && NN.N.haal && halen < 5 && NN.N.haal !== haalT && NN.N.haal.t > NN.N.haal.duur * 0.5) { haalT = NN.N.haal; halen++;
+        const n = d.wereld(1, 0, 0).sub(d.wereld(0, 0, 0)); cam.position.copy(nic.g.position).addScaledVector(n, 2.4).add(V(0, 0.75, 0)).add(d.wereld(0, 0, 0.3).sub(d.wereld(0, 0, 0))); cam.lookAt(nic.g.position.clone().add(d.wereld(0, 0, 0.3).sub(d.wereld(0, 0, 0))).add(V(0, 0.2, 0))); cam.updateMatrixWorld(); h.teken(cam, `nicoleNet-haal${halen}-opzij`);
+        if (halen === 1) foto("haal1-voor", 2.6, 0.9, Math.PI * 0.85); }
+            maxRand = Math.max(maxRand, NN.inRand()); if (NN.N.haal) { H.voorMax = Math.max(H.voorMax ?? 0, NN.N.haal.voor); H.laagMax = Math.max(H.laagMax ?? 0, NN.N.haal.laag ?? 0); H.diepMin = Math.min(H.diepMin ?? 9, NN.N.haal.diep); } if (f === "scheppen") { voeten(t); }
+      const lp = d.lokaal(nic.g.position.clone()); if (lp.x > ZB.x - ZB.b / 2 && lp.x < ZB.x + ZB.b / 2 && lp.z > ZB.z - ZB.d / 2 && lp.z < ZB.z + ZB.d / 2) inWater++;
+      if (LJ && f !== "rust" && Math.round(t * 10) % 3 === 0) { const L = LJ.lijfVorm(nic.m, { armen: false }); let diep = 0; for (const q of h.oppWereld(NN.net)) if (L.box.containsPoint(q) && L.binnen(q)) diep = Math.max(diep, L.afstand(q).d); maxLijf = Math.max(maxLijf, diep); }
+    }
+    { const c = nic.g.position.clone().add(V(0, 0.8, 0)); cam.position.copy(d.wereld(ZB.x - 2, 0, ZB.z - ZB.d / 2 - 1.2)).setY(c.y + 1.2); cam.lookAt(c); cam.updateMatrixWorld(); h.teken(cam, "nicoleNet-9-terug-aan-het-werk"); } { const c = NN.net.getWorldPosition(V()).add(V(0, 0.5, 0)), n = d.wereld(0, 0, 1).sub(d.wereld(0, 0, 0)), x = d.wereld(1, 0, 0).sub(d.wereld(0, 0, 0)); cam.position.copy(c).addScaledVector(n, 2.2).addScaledVector(x, 1.2).add(V(0, 0.3, 0)); cam.lookAt(c); cam.updateMatrixWorld(); h.teken(cam, "nicoleNet-9-netje-terug"); }
+    notitie(`fasen: ${fasen.join(" > ")}; ${halen} halen bekeken; netje hooguit ${Math.round(maxRand * 1000)} mm in rand/bodem, ${Math.round(maxLijf * 1000)} mm in haar lijf; ${inWater} keer Nicole boven het water; voeten bij het scheppen ${Math.round(voetMin * 1000)} tot ${Math.round(voetMax * 1000)} mm boven de vloer, hooguit ${Math.round(zichtMax * 1000)} mm van het zichtbare oppervlak (${voetWater} keer boven het water); handen hooguit ${Math.round((H.voorMax ?? 0) * 100)} cm extra naar voren en ${Math.round((H.laagMax ?? 0) * 100)} cm lager, steel minstens ${Math.round((H.diepMin ?? 0) * 57)}° omlaag (getoetst in de greepbank: hooguit 4 cm, 0 cm, minstens 46°); nog ${Z.vissen.length} vissen in het bad`);
+    if (maxRand > 0.01) notitie(`FOUT: het netje steekt ${Math.round(maxRand * 100)} cm in de rand of de bodem`); if (maxLijf > 0.015) notitie(`FOUT: het netje steekt ${Math.round(maxLijf * 100)} cm in Nicoles lijf`); if (inWater) notitie("FOUT: Nicole stond boven het water"); if (voetMax > 0.02 || voetMin < -0.02 || voetWater) notitie(`FOUT: de voeten staan bij het scheppen niet op de tegels (${Math.round(voetMin * 1000)} tot ${Math.round(voetMax * 1000)} mm, ${voetWater} keer boven het water)`);
+    if (NN.N.fase !== "rust") notitie("FOUT: na 120 s is Nicole nog niet klaar: fase " + NN.N.fase);
+  } };
+
+  // Scenario 2-12: `badmeester` (src/badmeester.js). Dave springt in het zwembad (nagebootst: Bobs zwemmen zit nog niet in deze tak; de sprong is
+  // een boog van de rand het water in, daarna watertrappen met het hoofd boven water). Bob is een bot: hij verschijnt in het raam van het torentje,
+  // fluit, gooit de boei; de teckels blaffen onder het raam; daarna pak je de boei vanaf de rand op. Beelden badmeester-<nr>-<wat>.png.
+  sc.badmeester = { zaad: 1701, speler: "paul", async doe({ S, W, T, V, wacht, tot, loopNaar, knop, moment, notitie }) {
+    const h = H.hulp(), BM = W.badmeester, d = W.domein, ZB = d.zwembad, WATER = ZB.y - 0.12, dave = S.C.dave, bob = S.C.bob, hu = W.huis;
+    if (!BM) { notitie("FOUT: geen W.badmeester"); return; }
+    const r = S.renderer, cam = new T.PerspectiveCamera(40, r.domElement.width / r.domElement.height, 0.05, 300);
+    const kijk = (naam, van, naar) => { cam.position.copy(van); cam.lookAt(naar); cam.updateMatrixWorld(); h.teken(cam, "badmeester-" + naam); };
+    const bobVoor = { p: bob.g.position.clone(), clip: bob.m.huidig };
+    // Paul op de rand aan de kant van het torentje, een eind van de plek waar de boei komt
+    await loopNaar(plat(d.wereld(ZB.x + 3, 0, ZB.z - ZB.d / 2 - 0.6)), { wat: "de rand van het zwembad", max: 40 }); moment();
+    // de sprong: Dave van de verre rand in een boog het water in
+    const van = d.wereld(ZB.x + 2, 0, ZB.z + ZB.d / 2 + 0.3); van.y = ZB.y; const naar = d.wereld(ZB.x + 2, 0, ZB.z + ZB.d / 2 - 1.6); naar.y = WATER - 1.3;
+    dave.weg = true; dave.badmeester = true; dave.zit = false; dave.m.zet("vliegen", 1, 0, true); const yaw = Math.atan2(naar.x - van.x, naar.z - van.z); let ts = 0, gesprongen = false;
+    H.naStap = () => { ts += 1 / 30; const u = Math.min(1, ts / 0.9), p = van.clone().lerp(naar, u); p.y = van.y + (naar.y - van.y) * u + Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.9;
+      dave.g.position.copy(p); dave.g.rotation.set(0, yaw, 0); if (u >= 1 && !gesprongen) { gesprongen = true; dave.m.zet("watertrappen", 1, null, true); } dave.m.mixer.update(1 / 30); };
+    await wacht(0.35); kijk("1-sprong", d.wereld(ZB.x - 2, 0, ZB.z - ZB.d / 2 - 2).setY(ZB.y + 2.2), dave.g.position.clone());
+    // Bob in het raam
+    if (!(await tot(() => BM.fase === "fluit", 6))) { notitie(`FOUT: Bob komt niet bij het raam (fase ${BM.fase})`); H.naStap = null; return; }
+    const rp = hu.raam.clone(), buiten = hu.uit(0, 0, 1).sub(hu.uit(0, 0, 0)).setY(0).normalize(), opzij = V(buiten.z, 0, -buiten.x);
+    notitie(`Bob bij het raam: ${bob.g.position.distanceTo(BM.raam).toFixed(2)} m van de plek in de opening; zijn hoofd ${(bob.m.plek("DEF-head").y - (rp.y - hu.RAAM.h / 2)).toFixed(2)} m boven de vensterbank`);
+    await wacht(1.45);
+    { const m = BM.fluitje.getObjectByName("mond").getWorldPosition(V()), hd = bob.m.plek("DEF-head"), f = V(Math.sin(bob.g.rotation.y), 0, Math.cos(bob.g.rotation.y));
+      notitie(`fluitje bij de mond: het mondstuk ${((m.y - hd.y) * 100).toFixed(1)} cm boven het hoofdbot, ${(m.clone().sub(hd).dot(f) * 100).toFixed(1)} cm ervoor; handpalm tot de knoop greep ${(h.palm(bob, "R").distanceTo(BM.fluitje.getObjectByName("greep").getWorldPosition(V())) * 100).toFixed(1)} cm`); }
+    kijk("2-fluit", rp.clone().addScaledVector(buiten, 2.2).add(V(0, -0.35, 0)).addScaledVector(opzij, 0.6), rp.clone().add(V(0, 0.15, 0)));
+    { const g = BM.fluitje.getObjectByName("greep").getWorldPosition(V()); kijk("2d-fluit-dichtbij", g.clone().addScaledVector(buiten, 0.55).addScaledVector(opzij, -0.45).add(V(0, 0.05, 0)), g); }
+    kijk("2b-fluit-ver", d.wereld(ZB.x - 3, 0, ZB.z - ZB.d / 2 - 1).setY(ZB.y + 1.7), rp.clone().add(V(0, -1.6, 0)));
+    // de boei: in de lucht en in het water
+    // de boei in de handen, elk beeld: hoe ver is de verste handpalm van de ring (de waakhond telt tot 6 cm als vastgehouden); beeld 2c bij het uithalen
+    let ergst = 0, ergstT = "", foto2c = false;
+    for (let i = 0; i < 240 && BM.fase !== "kijkt"; i++) { const b = BM.boei?.g;
+      if (b?.visible && (BM.fase === "boei" || BM.fase === "gooi")) { b.updateMatrixWorld(true); const pts = h.oppWereld(b), af = Math.max(...["L", "R"].map((k) => { const pk = h.palm(bob, k); return pts.reduce((m, q) => Math.min(m, q.distanceTo(pk)), Infinity); })); if (af > ergst) { ergst = af; ergstT = `${BM.fase} op ${H.tijd.toFixed(2)} s`; }
+        if (!foto2c && BM.fase === "gooi") { foto2c = true; await wacht(0.25); kijk("2c-boei-vast", rp.clone().addScaledVector(buiten, 2.6).add(V(0, -0.2, 0)).addScaledVector(opzij, -0.8), b.localToWorld(BM.boei.lok.clone())); } }
+      await wacht(1 / 30); }
+    notitie(`boei in Bobs handen (elk beeld): de verste handpalm hooguit ${(ergst * 100).toFixed(1)} cm van de ring (${ergstT})`);
+    if (!(await tot(() => BM.fase === "kijkt", 8))) notitie(`FOUT: Bob gooit de boei niet (fase ${BM.fase})`);
+    await wacht(0.6); const bp = () => BM.boei?.g.position.clone() ?? V();
+    kijk("3-boei-lucht", d.wereld(ZB.x - 2, 0, ZB.z + ZB.d / 2 + 4).setY(ZB.y + 3), bp().lerp(rp, 0.35));
+    await wacht(3.5); const B_ = BM.boei, mid = B_ ? B_.g.localToWorld(B_.lok.clone()) : V(), ld = d.lokaal(mid.clone());
+    const inBad = Math.abs(ld.x - ZB.x) < ZB.b / 2 && Math.abs(ld.z - ZB.z) < ZB.d / 2;
+    notitie(`boei na 3,5 s: ${inBad ? "in het bad" : "NIET in het bad"} (lokaal ${ld.x.toFixed(2)}, ${ld.z.toFixed(2)}), midden ${((mid.y - WATER) * 100).toFixed(1)} cm t.o.v. het water, snelheid ${B_?.body.velocity.length().toFixed(2)} m/s, nat ${B_?.nat}`);
+    if (!inBad) notitie("FOUT: de boei ligt niet in het zwembad"); else if (Math.abs(mid.y - WATER) > 0.06) notitie(`FOUT: de boei drijft niet op het water (${((mid.y - WATER) * 100).toFixed(1)} cm)`);
+    kijk("4-boei-water", mid.clone().add(V(0, 2.2, 0)).addScaledVector(buiten, 2.5), mid);
+    // de teckels onder het raam (Bob staat er nog)
+    await tot(() => [...BM.honden.values()].filter((x) => x.aan).length >= 3 || BM.fase === "weg", 14); await wacht(0.6);
+    const aan = [...BM.honden.entries()].filter(([, x]) => x.aan); notitie(`teckels onder het raam: ${aan.length} van ${W.teckels.lijst.length}; blaffen tot nu: ${BM.tel.blaf}, fluiten: ${BM.tel.fluit}`);
+    if (aan.length) { const c = aan.reduce((s, [t]) => s.add(t.groep.position), V()).multiplyScalar(1 / aan.length); kijk("5-teckels", c.clone().addScaledVector(opzij, 2.4).addScaledVector(buiten, 0.6).add(V(0, 0.35, 0)), c.clone().add(V(0, 0.25, 0)));
+      kijk("5b-teckels-raam", c.clone().addScaledVector(buiten, 6).addScaledVector(opzij, 2.5).add(V(0, 1.2, 0)), c.clone().add(V(0, 2.2, 0)).addScaledVector(buiten, -0.8)); }
+    // Bob weer weg, terug waar hij was; de teckels houden na een tijdje op
+    if (!(await tot(() => BM.fase === "rust", 10))) notitie(`FOUT: Bob is na 10 s nog bij het raam (fase ${BM.fase})`);
+    notitie(`Bob na afloop ${bob.g.position.distanceTo(bobVoor.p).toFixed(3)} m van waar hij was, beweging ${bob.m.huidig} (was ${bobVoor.clip}), weg=${!!bob.weg}`);
+    kijk("6-raam-leeg", rp.clone().addScaledVector(buiten, 2.6).add(V(0, -0.3, 0)), rp.clone());
+    const stil = await tot(() => BM.honden.size === 0, 16); notitie(stil ? "teckels: na afloop weer hun eigen gang" : `FOUT: nog ${BM.honden.size} teckels bij het raam na 16 s`);
+    // de boei oppakken vanaf de rand (net als elk los ding)
+    H.naStap = null;
+    if (B_) { const m2 = B_.g.localToWorld(B_.lok.clone()), l2 = d.lokaal(m2.clone()), rand = d.wereld(l2.x, 0, ZB.z - ZB.d / 2 - 0.35);
+      await loopNaar(plat(rand), { wat: "de rand bij de boei", r: 0.15, max: 30 }); S.loop.yaw = Math.atan2(m2.x - S.loop.pos.x, m2.z - S.loop.pos.z); await wacht(0.3);
+      const ok = await knop("A", "Pak op"); await wacht(0.6); moment(); notitie(ok && W.fys.vast === B_ ? "boei opgepakt vanaf de rand" : `FOUT: boei niet op te pakken (afstand ${S.loop.pos.distanceTo(m2).toFixed(2)} m)`);
+      kijk("7-opgepakt", S.peppie.g.position.clone().addScaledVector(buiten, -2.8).add(V(0, 1.6, 0)), S.peppie.g.position.clone().add(V(0, 0.9, 0))); }
+    dave.weg = false; dave.terug?.(true); await wacht(0.2); dave.badmeester = false;
+  } };
+
   // Zelftest (alleen met --zelftest): doet de twee oude fouten na en kijkt of de waakhond ze ziet. Dit is het enige stuk dat iets aan het spel
   // verschuift, en alleen in deze onzichtbare browser: Wim in zithouding op de grond naast de bank, en Paul in zithouding op het water zonder boot.
   sc.zelftest = { zaad: 909, speler: "paul", zelftest: true, async doe({ S, W, T, V, wacht, moment }) {

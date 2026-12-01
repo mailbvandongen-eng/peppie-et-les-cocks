@@ -399,6 +399,10 @@ const palmVan = (c, i = 0) => { const g = c.grepen?.[i]; return g ? V().fromArra
 // de lippen: het hoofdbot zit op kaakhoogte (1,57 m bij een hoofd van 1,55 tot 1,78 m); de mond zit ± 3 cm daarboven en ± 9,5 cm naar voren.
 // (Stond 3,5 cm ónder het hoofdbot: de fles kwam op de kin. Paul, 30-11.)
 const lip = (c) => c.m.plek("DEF-head").addScaledVector(voor(c), 0.095).add(V(0, 0.022, 0));
+/** Het midden van de mond, tussen de lippen (waar een fluitje in gaat): lip() is de plek waar de opening van een fles of blik
+ *  komt (de bovenlip, de fles leunt op de onderlip); het mondstuk van een fluitje zat daarmee 1-2 cm te hoog, onder de neus
+ *  (Paul, 1-12). Gemeten op de vier personages in de greepbank: de spleet tussen de lippen ligt ± 2 cm onder lip(). */
+const mondMidden = (c, dy = -0.02) => lip(c).add(V(0, dy, 0));
 /** Waar de handpalm is als je iets rechtop vóór je lijf houdt: de bovenarm hangt, de onderarm wijst naar voren, ± 15° omlaag
  *  (dan hoeft de pols maar ± 15° naar de duim te knikken om een blikje rechtop te houden; met een hangende arm zou dat 55° zijn). */
 const heupPalm = (c, k = "R") => {
@@ -708,4 +712,24 @@ export const aanHengsel = () => ({ duur: 2.5, clip: "staan", modus: "wereld", tr
     const zak = Math.sqrt(Math.max(0.01, (0.95 * A) ** 2 - dx * dx)), palm = mid.clone().addScaledVector(zij, zijPalm).setY(sch.y - zak - pols);
     c.item.position.copy(palm.sub(pp.applyAxisAngle(V(0, 1, 0), hoek))); c.item.updateMatrixWorld(true);
     return { [k]: V(0, -1, 0).addScaledVector(zij, 0.35).addScaledVector(f, -0.4) };
+  } });
+
+// ---------- badmeesterfluitje (zwembad/fluitje.glb, 1-12): vasthouden en fluiten ----------
+/** Een knoop van het voorwerp (bv. "mond") in de eigen assen van het voorwerp, of null. */
+const knoopIn = (c, naam) => { const o = c.item.getObjectByName(naam); if (!o) return null; c.item.updateMatrixWorld(true); return c.item.worldToLocal(o.getWorldPosition(V())); };
+/** Fluiten: het fluitje tussen duim en wijsvinger (knijpgreep), van vóór het lijf naar de mond en terug. Bij de mond ligt het mondstuk
+ *  (knoop "mond", aan de +z-kant van het fluitje) op de lippen (mondMidden, 2 cm onder lip(): niet onder de neus), het fluitje recht
+ *  naar voren (de +z-kant naar je toe). t ± 1,0–1,9 s: bij de mond (drie korte stoten).
+ *  Zoals een badmeester het doet (Paul 2-12: "de vuist vóór neus en ogen ziet er raar uit"): de hand ONDER het fluitje, duim en
+ *  wijsvinger aan de zijkanten van de bol, de elleboog laag en dicht bij het lijf (ez: hoe ver de elleboog opzij mag), het gezicht vrij.
+ *  Daarvoor staat het fluitje bij de mond 0,4 rad gekanteld (de bol iets omlaag), 0,4 rad gedraaid en 0,6 rad gerold (kantel, gier, rol);
+ *  in rust vóór het lijf rust = [kantel, gier, rol]. Gezocht over de greep en deze standen bij paul, bob, dave en wim
+ *  (scratchpad fluit5/zoek.cjs): bij de mond ligt de handpalm 7,5-11 cm onder het hoofdbot en de elleboog 21-27 cm onder de schouder,
+ *  en geen pols of onderarm over zijn grens. (Eerder: de hand kneep van bovenaf, de vuist voor neus en ogen, pols 86-97° gebogen.) */
+export const fluiten = (o = {}) => ({ duur: 3, clip: "staan", modus: "wereld", trek: false, volg: false, sleutel: [1.45],
+  stap(c, tijd) {
+    const Q = { kantel: 0.4, gier: 0.4, rol: 0.6, af: 0.032, dy: -0.02, rust: [1.3, 0.3, 0.2], ez: 0.3, ...o }, t = Math.min(1, tijd / 2.8), f = voor(c), k = glad(klem((t - 0.08) / 0.27, 0, 1)) * (1 - glad(klem((t - 0.72) / 0.22, 0, 1)));
+    const mond = knoopIn(c, "mond") ?? vormVan(c).top, anker = palmVan(c).lerp(mond, k), doel = heupPalm(c).lerp(mondMidden(c, Q.dy).addScaledVector(f, Q.af), k), j = 1 - k;
+    zetNaarJe(c, anker, doel, Q.kantel * k + Q.rust[0] * j, Q.gier * k + Q.rust[1] * j, Q.rol * k + Q.rust[2] * j);
+    return { R: V(0, -1, 0).addScaledVector(rechts(c), 0.3 + (Q.ez - 0.3) * k).addScaledVector(f, -0.3 * j) };
   } });

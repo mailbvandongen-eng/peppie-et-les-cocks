@@ -17,7 +17,8 @@ const SOORTEN = [
   { kleur: "#6a5440", gestreept: true }, // patrijs
 ];
 const HAAN = { kleur: "#7a3514", haan: true };
-const CLIPS = { lopen: "walk01", rennen: "run01", fladder: "run01flap", pikken: "peck_idle2", staan: "idle01", schrik: "chicken_scared01" };
+const CLIPS = { lopen: "walk01", rennen: "run01", fladder: "run01flap", pikken: "peck_idle2", staan: "idle01", schrik: "chicken_scared01",
+  vallen: "flap_falling", zak: "chicken_squat_start", zit: "chicken_squat_cycle01" };   // + de madentafel, krabbelen en stofbaden (src/madentafel.js, lokaal 2-12)
 let MODEL = null, ANIMS = [], BRON = null; const KLEURMAT = {};
 const DRIJF = -0.2;   // een drijvende kip: de poten en de buik onder water, rug, staart en kop erboven (S8, lokaal 1-12)
 
@@ -55,6 +56,8 @@ const zetActie = (k, n, snel = 1) => { const a = k.acties[n]; if (!a) return; a.
 export class Kippen {
   /** gebied(x, z) → mag een kip hier staan? grond(x, z) → hoogte. plekken() → een willekeurig punt { x, z } om naartoe te lopen. */
   static laad() { return laadModel(); }
+  /** Een beweging van het model spelen (voor src/madentafel.js). */
+  speel(k, n, snel = 1) { zetActie(k, n, snel); }
   constructor(scene, { grond, mag, plek, aantal = 16, geluid = null }) {
     this.scene = scene; this.grond = grond; this.mag = mag; this.plek = plek; this.geluid = geluid; this.lijst = []; this.t = 0; this.tel = { water: 0, meerval: 0, rat: 0, kant: 0, nieuw: 0 };   // tellers voor de kip in het water (S8, lokaal 1-12)
     for (let i = 0; i < aantal; i++) { const s = i === 0 ? HAAN : SOORTEN[i % SOORTEN.length], d = maakKip(s), p = plek(); d.g.position.set(p.x, grond(p.x, p.z), p.z); d.g.rotation.y = Math.random() * 6.28; scene.add(d.g);
@@ -170,6 +173,7 @@ export class Kippen {
         if (nat && q.y <= grond && f.v.y < 0) { this.inWater(k); continue; }
         if (q.y <= grond && f.v.y < 0) { q.y = grond; k.g.rotation.x = 0; k.vlucht = null; k.doel = this.mag(q.x, q.z) ? { x: q.x + f.v.x * 0.6, z: q.z + f.v.z * 0.6 } : this.plek(); if (!this.mag(q.x, q.z)) { const p2 = this.plek(); q.set(p2.x, this.grond(p2.x, p2.z), p2.z); } k.ren = 1; k.wacht = 0; this.geluid?.("kakel"); }
         continue; }
+      if (k.actie) continue;   // op of bij de madentafel, krabbelen, stofbad: dat stuurt src/madentafel.js (lokaal 2-12)
       const p = k.g.position;
       if (!lokt) k.lok = false;
       else if (!k.lok && !k.ren && Math.hypot(p.x - speler.x, p.z - speler.z) < 14 && Math.random() < dt / 2.5) { const d = rondJe(); if (this.mag(d.x, d.z)) { k.lok = true; k.doel = d; k.wacht = 0; } }
