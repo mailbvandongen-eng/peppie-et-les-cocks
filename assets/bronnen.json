@@ -1555,7 +1555,8 @@
   "botsing": {
    "soort": "geen",
    "reden": "klein (8,5 cm), staat vast op de picknicktafel (src/spullen.js)"
-  }
+  },
+  "materiaal": "Bij het laden (src/spullen.js, 2-12) krijgen koepel en knopje een eigen omgeving (64 x 32 verloop: lichte lucht, witte horizon, donker bruingrijs eronder) en ruwheid 0,16. Reden: de koepel is volledig metaal en spiegelde alleen de blauwe lucht van het spel, ook onder de horizon; in het spel was hij donkerblauw in plaats van chroom. Het bestand zelf is niet veranderd."
  },
  "spullen/menukaart.glb": {
   "naam": "Menukaart “Chez Jan et Nicole” (A5, rechtop in een eiken houdertje), 14,8 x 21 cm; knopen 'menukaart' en 'houder'",

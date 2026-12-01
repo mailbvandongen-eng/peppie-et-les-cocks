@@ -52,12 +52,18 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 /** Laadt één model (ook van buiten assets/mensen: de dieren van het kooigevecht) en maakt het klaar voor gebruik. */
 export async function laadModel(n, pad = null) {
-  const g = await loader.loadAsync(pad ?? `assets/mensen/${n}.glb?v=${window.VERSIE ?? ""}`);
+  const g = await loader.loadAsync(pad ?? `assets/mensen/${n}.glb?v=${window.VERSIE ?? ""}`), spiegel = new Map();
   g.scene.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material;
     // de exporter zet het materiaal op mengen; wij knippen uit en schrijven diepte, anders vechten de vlakjes
     Object.assign(m, { transparent: false, depthWrite: true, alphaTest: 0.5, side: THREE.FrontSide, metalness: 0, roughness: 0.85 });
+    // (lokaal 2-12) Gespiegelde uv: de rechterschoen is een spiegelkopie van de linker, met hetzelfde materiaal en dezelfde normal map, maar de uv
+    // ligt andersom. Zonder tangenten rekende three de normal map op die schoen de verkeerde kant op: één schoen grijs-blauw, de andere wit,
+    // afhankelijk van waar de zon stond. Hieronder: deelt een mesh zijn materiaal met een mesh waarvan de uv andersom ligt, dan x omdraaien.
+    if (m.normalMap && !o.geometry.attributes.tangent && o.geometry.index && o.geometry.attributes.uv) { const I = o.geometry.index, U = o.geometry.attributes.uv; let s = 0;
+      for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); s += Math.sign((U.getX(b) - U.getX(a)) * (U.getY(c) - U.getY(a)) - (U.getX(c) - U.getX(a)) * (U.getY(b) - U.getY(a))); }
+      (spiegel.get(m) ?? spiegel.set(m, []).get(m)).push([o, Math.sign(s)]); }
     // op de telefoon de textuur verkleinen (1024 -> 512): scheelt 4x geheugen, op afstand zie je het verschil niet
     // (lokaal 1-12) een KTX2-textuur kan niet op een canvas: daar valt het bovenste mipmap-niveau af (1024 -> 512), dat is hetzelfde
     const t = m.map; if (KLEIN && t?.isCompressedTexture && !t.userData.klein && t.mipmaps.length > 1 && t.image.width > 512) { t.mipmaps.shift(); t.image = { width: t.mipmaps[0].width, height: t.mipmaps[0].height }; t.userData.klein = true; t.needsUpdate = true; }
@@ -68,6 +74,7 @@ export async function laadModel(n, pad = null) {
     }
     o.frustumCulled = false;
   });
+  for (const [m, l] of spiegel) if (l.some(([, k]) => k > 0) && l.some(([, k]) => k < 0)) { const m2 = m.clone(); m2.normalScale.x *= -1; for (const [o, k] of l) if (k < 0) o.material = m2; }   // zie hierboven
   modellen[n] = g.scene;
 }
 export async function laadMensen(voortgang) {

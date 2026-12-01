@@ -308,6 +308,13 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       o.position.copy(T.worldToLocal(V(w.x, raak ? raak.point.y : (W.tafelBlad ?? w.y + 0.765), w.z))); o.rotation.y = ry; schaduw(o); T.add(o); return o; };
     // elk midden op een plank (z = ±0,065), niet boven een kier tussen de planken (z = 0 en ±0,13); de kaart met de voorkant naar een lange kant, iets naar het midden gedraaid
     const bel = opBlad(belG.scene, e * 1.2, 0.065, 0.4); opBlad(kaartG.scene, e * 1.38, -0.065, -e * 0.5);
+    // (lokaal 2-12) Chroom: de koepel is volledig metaal en spiegelde alleen de lucht van het spel (scene.environment, blauw en ook onder de horizon
+    // licht): hij was donkerblauw. Nu een eigen kleine omgeving (64 x 32, een verloop): lichte lucht, witte horizon, donker bruingrijs eronder
+    // (tafel en gras), zoals een verchroomde tafelbel buiten: licht van boven, een donkere band onderaan. Zie ook assets/bronnen.json.
+    { const d = new Uint8Array(64 * 32 * 4), cb = new THREE.Color("#dfe4ea"), ch = new THREE.Color("#ffffff"), co = new THREE.Color("#6a5e54");
+      for (let j = 0; j < 32; j++) { const y = (2 * j + 1) / 32 - 1, c = y > 0 ? ch.clone().lerp(cb, Math.min(1, y * 2.5)) : ch.clone().lerp(co, Math.min(1, -y * 6)); for (let i = 0; i < 64; i++) d.set([c.r, c.g, c.b, 1].map((x) => Math.round(x * 255)), (j * 64 + i) * 4); }
+      const omg = new THREE.DataTexture(d, 64, 32); omg.mapping = THREE.EquirectangularReflectionMapping; omg.colorSpace = THREE.SRGBColorSpace; omg.needsUpdate = true;
+      bel.traverse((o) => { if (o.isMesh && o.material?.metalnessMap) { o.material.envMap = omg; o.material.envMapIntensity = 1; o.material.roughness = 0.16; o.material.needsUpdate = true; } }); }
     bel.updateMatrixWorld(true); belP = bel.getWorldPosition(V()); }
 
   return {

@@ -10,7 +10,7 @@ import { plaatsMeubels } from "./meubels.js";
 import { maakFysica } from "./fysica.js";
 import { maakSteigertalk } from "./steigertalk.js";
 import { maakSamen } from "./samen.js";
-import { maakZitten } from "./zitten.js";
+import { maakZitten, zetOpStoel } from "./zitten.js";
 import { maakStoelbreuk } from "./stoelbreuk.js";   // door een kunststof stoeltje zakken (Paul 2-12, lokaal)
 import { maakTeckels } from "./teckels.js";
 import { maakRijden } from "./rijden.js";
@@ -203,7 +203,9 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
       const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup boven de bank */
       // en dan de billen precies óp de bank: het laagste punt van billen en dijen van dít personage (op de huid gemeten) op de zitting van het model eronder (lokaal 1-12)
-      { w.g.updateMatrixWorld(true); const b = w.m.zitvlak(), rc = new THREE.Raycaster(V(b?.x, (b?.y ?? 0) + 0.3, b?.z), V(0, -1, 0), 0, 0.6), raak = b && W.tafel ? rc.intersectObject(W.tafel, true)[0] : null; if (raak) w.g.position.y += raak.point.y - b.y; }
+      // (lokaal 2-12, R30) Nu met dezelfde som als op een stoel (src/zitten.js zetOpStoel, de onderkant van de billen): zitvlak() was in de zithouding
+      // de onderkant van de knie, onder het blad; de straal van daar raakte het blad en Dave zweefde 30 cm boven de bank (als je Wim speelde).
+      { const st = W.tafelStoel?.(w.g.position); if (st) zetOpStoel(w, st, w.g.rotation.y); }
       W.zetTafelDrank?.(w, p, tf); } w.plekYaw = w.g.rotation.y;
     // terug naar je plek: lopen in plaats van verspringen (lokaal 30-11). Pas op de plek zelf ga je weer zitten of staan; direct = meteen (bij het begin van een spel).
     w.terug = (direct = false) => { const doel = dom.wereld(lx, 0, lz); if (direct || Math.hypot(doel.x - w.g.position.x, doel.z - w.g.position.z) < (zit ? 1.1 : 0.4)) { w.terugLoop = null; zet(w, lx, lz, rot, houding, zit); } else { w.zit = false; w.houding = null; w.terugLoop = { p: zit && W.tafelInstap ? W.tafelInstap(doel.x, doel.z) : doel, r: zit ? 0.35 : 0.3, klaar: () => zet(w, lx, lz, rot, houding, zit) }; } }; };   /* zit: eerst naast de bank, niet erdoorheen (lokaal 1-12) */
@@ -238,6 +240,11 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
   W.tafelVoor = (p) => mid.clone().addScaledVector(as, (p.x - mid.x) * as.x + (p.z - mid.z) * as.z);
   /** Een zitplek (knoop zit-1 … zit-8 in het model) in domeinmaat: { x, z } voor plekken. */
   W.tafelZit = (naam) => { const k = W.tafel.getObjectByName(naam), l = dom.lokaal(k.getWorldPosition(V())); return { x: l.x, z: l.z }; };
+  /** De zitplek (zit-1 … zit-8) het dichtst bij p als "stoel" voor zetOpStoel (src/zitten.js): de bank gemeten in de assen van die plek
+   *  (oorsprong op de grond onder de knoop, +z naar de tafel), binnen 30 cm opzij en 45 cm naar voren/achteren (lokaal 2-12, R30). */
+  W.tafelStoel = (p) => { let best = null, bd = 1.2; for (let i = 1; i <= 8; i++) { const k = W.tafel.getObjectByName("zit-" + i); if (!k) continue; const q = k.getWorldPosition(V()), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = k; } } if (!best) return null;
+    const kader = new THREE.Object3D(); best.getWorldPosition(kader.position); kader.position.y = W.tafel.getWorldPosition(V()).y; best.getWorldQuaternion(kader.quaternion); kader.updateMatrixWorld(true);
+    return { g: W.tafel, kader, soort: "picknicktafel-" + best.name, bereik: new THREE.Box3(V(-0.3, -5, -0.45), V(0.3, 5, 0.45)) }; };
   W.tafelBlad = W.tafel.getObjectByName("blad")?.getWorldPosition(V()).y;
   W.tafelBlokken = []; for (let i = 0; i < 6; i++) { const a = -HL + (i * 2 * HL) / 6, b = a + (2 * HL) / 6, h = [];
     for (const t of [a, b]) for (const s of [-HB, HB]) h.push(mid.clone().addScaledVector(as, t).addScaledVector(dw, s));
