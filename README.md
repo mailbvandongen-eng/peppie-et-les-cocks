@@ -144,6 +144,9 @@ Rondkijken gaat 360°: slepen over het beeld (vinger of muis), de rechterstick v
 heen en kijkt een beetje omhoog of omlaag. Laat je los, dan blijft de blik staan; na Opstaan is de gewone camera terug.
 Na een halve tot een hele minuut vertelt iemand een verhaal, regel voor regel in de chatbox (alleen bij jou, niet over het net). Nu één verhaal:
 Jan, de buurman, die levend aas kan regelen. Nieuwe verhalen komen in `VERHALEN` bovenin `src/steigertalk.js`.
+Achter de stoelen staat het tafeltje met het madenbakje (zie De kippen): de kippen komen erop af. Staat er een binnen bereik, dan verschijnt
+de knop **Mep** (de vuist, of J): je slaat vanuit je stoel met je vrije linkerhand (de drank zit rechts) en de kip vliegt kakelend weg; later
+komt hij terug. De anderen meppen er ook af en toe een van het tafeltje.
 
 ### Vissen vanaf de kant
 
@@ -211,7 +214,8 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - **Kippen**: een troep van allerlei kleuren met een haan (op de telefoon wat minder). Ze pikken, scharrelen, rennen weg als je op ze af
   rent, en stormen af op de roze verrassing die af en toe in het gras ligt. Een geschopte kip vliegt de lucht in. Belandt er een in het
   water, dan dobbert hij en peddelt naar de kant, tenzij een grote meerval hem van onderen weghapt of een beverrat hem grijpt.
-  Midden op het gazon (tussen zwembad, picknicktafel en huis) staat een wit kunststof tafeltje met een open madenbakje: de kippen
+  Op de middelste steiger (die van de steigertalk, achter de stoelen naast de parasol) staat altijd een wit kunststof tafeltje met een
+  open madenbakje. Tijdens de steigertalk komen de kippen er over de steiger op af; daarbuiten komt er hooguit af en toe een langs. Ze
   wachten eromheen, springen fladderend op het blad (hooguit twee tegelijk, elk op een eigen plek), pikken maden en springen er weer af;
   een wachter jaagt soms een andere weg. Als ze niet eten, krabbelen ze in het gras of nemen ze een stofbad (`src/madentafel.js`,
   instelbaar in `assets/gedrag.json` "dieren/kip.glb".tafel en .acties).
@@ -277,7 +281,7 @@ speelt ze wel, en in de browserconsole start je ze met `__spel.start("belly")`, 
 | Knop **A** (groen; rood bij een beet of in de bellyboat) | tikken; vasthouden = indraaien in de dril | spatie |
 | Knop **B** (blauw) | tikken | E |
 | ▲ / ▼ (aas op en neer, pompen, drone omhoog/omlaag) | knoppen rechtsonder | R / F |
-| Slaan | 👊 | J |
+| Slaan (in de steigertalk: **Mep**, als er een kip binnen bereik is) | 👊 | J |
 | Schoppen | 🦵 | K |
 | Steigertalk | 🍺 | (alleen de knop) |
 | Opstaan (uit een stoel of de steigertalk) | **Opstaan** linksonder | (klik op de knop) |
@@ -324,7 +328,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
 | `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
-| `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas |
+| `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas; kippen meppen van het madentafeltje |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
 | `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |

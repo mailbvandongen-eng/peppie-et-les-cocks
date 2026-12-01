@@ -26,7 +26,7 @@ const VERHALEN = [
  * opties: dom, W, scene, fys (losse spullen), leven, geluid, vb (de vissen), maakHengel (lange hengel met molen),
  * drank: { fles, blik } (modellen), mensen() -> [paul, dave, bob, wim] ({ m, g, naam }), laadModel(pad) -> scene
  */
-export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel }) {
+export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel, kippen = null }) {
   const SM = dom.steigers.find((s) => s.naam === "midden"), D = dom.groep, DEK = SM.dek;
   const lok = (x, y, z) => D.localToWorld(V(x, y, z));
   const waterKant = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), yawWater = Math.atan2(waterKant.x, waterKant.z);
@@ -52,6 +52,23 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   { const b = new THREE.Box3().setFromObject(liggend); tex.flipY = true; const scherm = new THREE.Mesh(new THREE.PlaneGeometry(0.225, 0.155), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scherm.position.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, b.max.z + 0.0008); ipadG.add(scherm); }
   ipadG.position.copy(ipadPlek).add(V(0, 1.12, 0)); ipadG.rotation.set(0, yawWater + Math.PI, 0, "YXZ"); ipadG.rotateX(-0.25); ipadG.visible = false; scene.add(ipadG);
   const aas = new Aasgedrag();
+
+  // ---------- meppen (Paul 2-12: "We moeten ze dan ook kunnen meppen") ----------
+  // Wie zit, geeft een kip op de madentafel (src/madentafel.js, aan het eind van de rij) of vlak bij hem een mep met de vrije linkerhand (de drank
+  // zit rechts; Wim is linkshandig en slaat ook links, de hengel ligt dan even op de steun). De kip vliegt kakelend weg (kippen.trap, zoals slaan
+  // in vrij rondlopen, src/vechten.js) en komt later vanzelf terug. Jij met de knop (de vuist), de bots af en toe als er een kip op het blad staat.
+  const MEP = { reik: 1.25, duur: 0.55, kracht: 0.5, bot: 0.06 };   // reik = vanaf de schouder (m); bot = kans per seconde dat een bot mept
+  const links = (w) => V(Math.cos(w.g.rotation.y), 0, -Math.sin(w.g.rotation.y));
+  const kipBij = (w) => { if (!kippen || !w?.zit || !w.m.plek) return null; const s = w.m.plek("DEF-upper_armL"); let b = null, bd = MEP.reik;
+    const lw = links(w); for (const k of kippen.lijst) { if (k.vlucht || k.nat || !k.g.visible) continue; const dx = k.g.position.x - s.x, dz = k.g.position.z - s.z, d = Math.hypot(dx, dz); if (d < bd && dx * lw.x + dz * lw.z > -0.1) { bd = d; b = k; } } return b; };   // alleen aan zijn linkerkant: daar is de hand vrij
+  function mep(w) { if (w.mep || !w.zit) return false; const k = kipBij(w); if (!k) return false; w.mep = { t: 0, k, raak: false }; geluid.speel("zwiep", { gain: 0.6, rate: tussen(0.95, 1.15) }); return true; }
+  /** Na leven.stap: de linkerarm haalt uit (omhoog, dan neer op de kip, dan terug), en op het moment van raken vliegt de kip weg. */
+  function stapMep(w, dt) { const M = w.mep, f = (M.t += dt) / MEP.duur; if (f >= 1) { w.mep = null; return; }
+    const s = w.m.plek("DEF-upper_armL"), kp = M.k.g.position, naar = V(kp.x - s.x, 0, kp.z - s.z).normalize();
+    const rust = s.clone().add(V(0, -0.4, 0)).addScaledVector(naar, 0.15), hoog = s.clone().add(V(0, 0.3, 0)).addScaledVector(naar, 0.2), raak = V(kp.x, kp.y + 0.22, kp.z);
+    const hand = f < 0.35 ? rust.lerp(hoog, f / 0.35) : f < 0.55 ? hoog.lerp(raak, (f - 0.35) / 0.2) : raak.lerp(rust, (f - 0.55) / 0.45);
+    w.m.arm("L", hand, V(0, -1, 0).addScaledVector(links(w), 0.7));
+    if (!M.raak && f >= 0.55) { M.raak = true; const n = kippen.trap(V(s.x, 0, s.z), naar, MEP.reik + 0.3, MEP.kracht); if (n) { geluid.speel("boef", { gain: 0.6, rate: tussen(0.9, 1.05) }); kippen.geluid?.("kakel"); } } }
 
   const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
 
@@ -82,7 +99,11 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       // de hengel ligt uit
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = true; hengel.g.visible = true;
     },
-    stop() { T.aan = false; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
+    /** De kip die w (zittend) nu een mep kan geven, of null (voor de knop). */
+    kipBij: (w) => (T.aan ? kipBij(w) : null),
+    /** w geeft de dichtstbijzijnde kip een mep (als er een binnen bereik is). */
+    mep: (w) => T.aan && mep(w),
+    stop() { T.aan = false; for (const w of T.wie) w.mep = null; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; geluid.zet("beetmelder", 0); },
     /** Een slok of een rondje proosten (jij en de rest). */
     slok: (w) => leven.slok(w),
@@ -99,12 +120,14 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.t += dt;
       // een verhaal: na een tijdje de eerste regel, daarna elke 5 à 7 s de volgende
       const vh = T.verhaal; if (vh && vh.i < vh.v.regels.length && (vh.wacht -= dt) <= 0) { W.zeg?.(vh.v.wie, vh.v.regels[vh.i++]); vh.wacht = tussen(5, 7); }
-      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null); }
+      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
+        if (!w.mep && w !== speler && w.zit && Math.random() < dt * MEP.bot && kipBij(w)?.actie?.fase === "op") mep(w);   // een bot mept af en toe een kip van het tafeltje
+        if (w.mep) stapMep(w, dt); }
       // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint.
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
       // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),
       // de hand via de greep uit de greepbank (W.houd). Zit hij er niet (of speelt iemand anders hem over het net), dan ligt de hengel op de steun.
-      const bocht = T.beet ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible);
+      const bocht = T.beet ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && !w.mep);   // mept hij: de hengel even op de steun
       let top; hengel.links?.(!!wim);   // Wims molen: de slinger rechts
       if (wim) { top = legInHand(hengel, wim.m, yawWater, { ...HOUDING.zitten, bocht }, true); W.houd(wim.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: true, buig: elleboogHengel(yawWater, true) }); }
       else { const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
