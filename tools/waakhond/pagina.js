@@ -209,7 +209,7 @@
   }
   function logEen(t) { if (!H.log.includes(t)) H.log.push(t); }
   function mens(w, dt, overgang, inBoot, vasteDingen) { const zwaar = H.zwaar;
-      const s = staat(w), zicht = w.g.visible && !w.extern, p = w.g.position;
+      const s = staat(w), zicht = w.g.visible && !w.extern && !w.badmeester /* Bob in de raamopening van het torentje: voeten in de vloer, verschijnt en verdwijnt (src/badmeester.js, 2-12) */, p = w.g.position;
       // verspringen: meer dan 1 m in één beeld
       if (zicht && s.zicht && s.pos && !overgang) { const d = Math.hypot(p.x - s.pos.x, p.z - s.pos.z, (p.y - s.pos.y) * 0.5); if (d > 1.0) meld("verspringen", naam(w), d, `${naam(w)} verspringt ${d.toFixed(2)} m in één beeld`, p, { van: [r2(s.pos.x), r2(s.pos.y), r2(s.pos.z)] }); }
       s.zicht = zicht; s.pos = p.clone(); if (!zicht) { s.voet = []; return; }

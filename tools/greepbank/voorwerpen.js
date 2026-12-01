@@ -7,6 +7,7 @@ import * as THREE from "three";
 import * as B from "./handelingen.js";
 import { MOLEN_Z } from "./handelingen.js";
 import { maakMeervalhengel } from "../../src/meervalhengel.js";
+import { netHandeling } from "../../src/nicolenet.js";   // Nicoles schepnetje (lokaal 2-12): dezelfde stand als in het spel
 import { laadVisspullen, spiegelOpdruk } from "../../src/hengel.js";
 import { GLTFLoader } from "../../lib/three-addons.js";
 import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
@@ -127,10 +128,13 @@ export const VOORWERPEN = [
   { pad: "drank/krat.glb", naam: "Bierkrat", uitleg: "spul.vorm(\"krat\") zoals in src/main.js (ware grootte in het bestand); twee handen in de handgaten van de korte kanten; leeg: omgekeerd om op te zitten",
     maak: async (scene) => { const k = (await visspullen(scene)).vorm("krat"); scene.add(k); return { item: k, extra: {} }; },
     handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee(), "erop-zitten": B.eropZitten({ omgekeerd: true }) } },
-  // ---- de badmeester (1-12): fluitje en reddingsboei; de grepen uit badmeester-grepen.js. Nog niet in src/ ----
-  { pad: "zwembad/fluitje.glb", naam: "Badmeesterfluitje (rood, met koordje)", uitleg: "5,0 × 2,1 × 2,4 cm, ± 10 g: knijpgreep (duim en wijsvinger om de bol, knoop \"greep\"); fluiten: het mondstuk (knoop \"mond\") op de lippen. Nog niet in src/",
+  // (lokaal 2-12) Nicoles oude schepnetje: src/nicolenet.js (dragen en scheppen op de hurken bij het zwembad); de grepen uit schepnet-grepen.js
+  { pad: "spullen/schepnet.glb", naam: "Oud schepnetje (Nicole)", uitleg: "115 cm, beugel 36 cm, houten handvat (knoop greep). Vasthouden = dragen in de rechterhand naast de heup, het net naar voren; scheppen = op de hurken, twee handen op het handvat. src/nicolenet.js netStand",
+    handelingen: { vasthouden: netHandeling("dragen"), scheppen: netHandeling("scheppen"), "scheppen vlak": netHandeling("scheppen vlak") } },
+  // ---- de badmeester (1-12): fluitje en reddingsboei; de grepen uit badmeester-grepen.js; in het spel: src/badmeester.js (2-12) ----
+  { pad: "zwembad/fluitje.glb", naam: "Badmeesterfluitje (rood, met koordje)", uitleg: "5,0 × 2,1 × 2,4 cm, ± 10 g: knijpgreep (duim en wijsvinger om de bol, knoop \"greep\"); fluiten: het mondstuk (knoop \"mond\") op het midden van de mond. In het spel: src/badmeester.js",
     handelingen: { vasthouden: B.portofoonVast(0), fluiten: B.fluiten() } },
-  { pad: "zwembad/reddingsboei.glb", naam: "Reddingsboei (van de vakantieboot, 60 cm)", uitleg: "60 cm buiten, 40 cm binnen, buis 10 cm, ± 2,5 kg, drijft: twee handen aan de buitenkant (knopen greep-rechts en greep-links). Gooien met twee handen (R18). Nog niet in src/",
+  { pad: "zwembad/reddingsboei.glb", naam: "Reddingsboei (van de vakantieboot, 60 cm)", uitleg: "60 cm buiten, 40 cm binnen, buis 10 cm, ± 2,5 kg, drijft: twee handen aan de buitenkant (knopen greep-rechts en greep-links). Gooien met twee handen (R18). In het spel: src/badmeester.js",
     handelingen: { dragen: B.dragen() } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----

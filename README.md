@@ -220,7 +220,16 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
   een wachter jaagt soms een andere weg. Als ze niet eten, krabbelen ze in het gras of nemen ze een stofbad (`src/madentafel.js`,
   instelbaar in `assets/gedrag.json` "dieren/kip.glb".tafel en .acties).
 - **De Pleurisbeesten**: vijf teckels, van zwart tot lichtbruin. Ze snuffelen, rennen elkaar na, schijten het terrein onder en pakken
-  regelmatig een kip (en lopen dan rond met een bek vol veren). Loop je hard op ze af, dan rennen ze weg.
+  regelmatig een kip (en lopen dan rond met een bek vol veren). Loop je hard op ze af, dan rennen ze weg. Horen ze het fluitje van de
+  badmeester, dan rennen ze naar het torentje en blaffen ze naar boven (zie hieronder).
+- **De badmeester.** Springt of valt iemand in het zwembad en is Bob een bot (niet online), dan staat Bob even later in het open raam van
+  het torentje. Hij haalt zijn rode fluitje naar zijn mond, blaast drie stoten en gooit de oranje reddingsboei met twee handen in een boog
+  het zwembad in. De boei drijft en blijft liggen; vanaf de rand pak je hem op zoals elk los ding. De teckels komen op het fluitje af, gaan
+  onder het raam staan en blaffen met hun kop omhoog, ieder op zijn eigen moment. Daarna verdwijnt Bob weer (terug in bed) en houden de
+  teckels na een tijdje op (`src/badmeester.js`; kans, tijden en hoe lang de teckels blaffen: `assets/gedrag.json` "zwembad/badmeester").
+  Het torentje is van binnen nog niet begaanbaar (issue #39): Bob staat direct in de raamopening, met zijn bovenlijf boven de vensterbank.
+  Het fluiten en het dragen van de boei gaan met de grepen uit de greepbank (`tools/greepbank/badmeester-grepen.js`); de waakhond speelt
+  het na met het scenario `badmeester`.
 - **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
@@ -229,6 +238,12 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 
 - **Jan** loopt mank en blijft vaak staan, met een hand in zijn rug of voorovergebogen met zijn handen op zijn knieën.
 - **Nicole** loopt de hoopjes van de teckels af en ruimt ze op.
+- **Nicole en de vissen in het zwembad.** Zwemmen er vissen in het zwembad, dan wordt Nicole helemaal gek: ze roept iets in de chat, rent naar haar
+  heel oude schepnetje (tegen de gevel van het lage gebouw, links van de koelkast), rent naar de huiskant van het bad en schept op haar hurken
+  met wilde, haastige halen naar de vissen. Het lukt nooit: de vis schiet weg, het net komt leeg boven; ze schudt nee en moppert. Na een tijdje
+  geeft ze het op, zet het netje terug en gaat verder met wat ze deed (`src/nicolenet.js`). Hoe snel ze het ziet, hoe lang ze het probeert en
+  hoe vaak: `assets/gedrag.json` "spullen/schepnet.glb". De handen liggen op het handvat met de grepen uit de greepbank (`tools/greepbank/schepnet-grepen.js`);
+  de waakhond speelt het na met het scenario `nicoleNet`.
 
 ### De karperboot van Lot Experience
 
@@ -254,7 +269,7 @@ je de chat. De server bewaart elke sessie (wie er was, de berichten en de vangst
 
 Alleen echte opnames: de rivier met vogels, wind in de bomen, kabbelend water bij de oever, krekels 's avonds, kippen en de haan, de
 plons, de slip en de reel (van Bob), proosten, slokken, de beetmelder, de auto, klappen en trappen, en muziek uit de JBL.
-Klaar voor de badmeester (nog niet in het spel): het fluitje (drie korte stoten) en blaffende teckels (`fluitje.mp3`, `teckel-blaf.mp3`).
+De badmeester: het fluitje (drie korte stoten) en blaffende teckels (`fluitje.mp3`, `teckel-blaf.mp3`).
 Zie [Bronnen en licenties](#bronnen-en-licenties).
 
 ### Oude missies (nog in de code, niet in het menu)
@@ -345,12 +360,14 @@ schrijft het in `index.html` en `versie.json`).
 | `src/langsvaart.js` | de karperboot van Lot Experience die af en toe midden over de rivier langsvaart (en soms terug), met motorgeluid en kielzog |
 | `src/rijden.js` | rijden met de RAV4 of de Vito over de echte wegen |
 | `src/kippen.js` | de kippen, de roze verrassing en de kip in het water |
-| `src/madentafel.js` | het tafeltje met het open madenbakje midden op het gazon: kippen springen erop en pikken; ook krabbelen, stofbaden en wegjagen |
+| `src/madentafel.js` | het tafeltje met het open madenbakje op de steiger van de steigertalk: kippen springen erop en pikken (vooral tijdens de steigertalk); ook krabbelen, stofbaden en wegjagen |
 | `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |
 | `src/pad.js` | de pad op de rand van het zwembad, 's avonds en 's nachts |
 | `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op) |
+| `src/nicolenet.js` | Nicole probeert met haar oude schepnetje de vissen uit het zwembad te scheppen (en het lukt nooit) |
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
+| `src/badmeester.js` | de badmeester: springt iemand in het zwembad en is Bob een bot, dan fluit Bob vanuit het raam van het torentje en gooit hij de reddingsboei; de teckels blaffen naar boven |
 | `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
 | `src/effecten.js` | stof, spetters, vuur en rook |
 
