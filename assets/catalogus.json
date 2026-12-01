@@ -4045,6 +4045,24 @@
   "voorbeeld": "assets/_voorbeeld/spullen_curver-handy-50l.glb.jpg"
  },
  {
+  "bestand": "spullen/kip-cashew.glb",
+  "map": "spullen",
+  "naam": "Bord kip met witte rijst (Chez Jan et Nicole), 24 cm",
+  "bron": "“Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d); alleen bord, rijst en kip (tools/chezjan/bord.mjs), op ware grootte, texturen 512",
+  "licentie": "CC BY 4.0",
+  "kb": 236,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "bord op de picknicktafel"
+  },
+  "driehoeken": 24032,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_kip-cashew.glb.jpg"
+ },
+ {
   "bestand": "spullen/koelvries-wormen.glb",
   "map": "spullen",
   "naam": "Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen (instanced, node dauwwormen)",
