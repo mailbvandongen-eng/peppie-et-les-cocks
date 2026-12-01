@@ -1837,5 +1837,11 @@
    "soort": "geen",
    "reden": "op de picknicktafel / in Wims hand"
   }
+ },
+ "geluid/wim-niet-leuk.mp3": {
+  "naam": "Wim: \"Ik vind het niet leuk, Bobje\" (bewaard voor later)",
+  "bron": "Bobs eigen video in het torentje (1-12), 3,6 tot 5,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "maker": "Bob en Wim",
+  "licentie": "eigen opname"
  }
 }
