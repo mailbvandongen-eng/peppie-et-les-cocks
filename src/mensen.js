@@ -169,13 +169,22 @@ export function maakMens(rol = "voetganger") {
       object.traverse((mesh) => { if (!mesh.isSkinnedMesh || !mesh.visible) return; if (!mesh.userData.zitPunten) m.zitvlak();
         for (const i of mesh.userData.zitPunten ?? []) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (Math.hypot(v.x - h.x, v.z - h.z) < 0.13 && (!best || v.y < best.y)) best = v.clone(); } });
       return best ?? m.zitvlak(); },
-    /** De lippen (wereld): het voorste punt van de huid van het hoofd op mondhoogte (2,2 cm boven het hoofdbot, dat op kaakhoogte zit), recht voor het midden.
-     *  Eén keer gemeten in de assen van het hoofdbot, daarna rekent het mee met het hoofd. (lokaal 1-12; eerst was de mond een vaste 9,5 cm voor het hoofdbot,
-     *  en kwam de fles 2-3 cm in het hoofd.) Na mixer.update aanroepen. */
+    /** De lippen (wereld): de spleet tussen de lippen, op de huid, recht voor het midden. Gemeten op het gezicht van het model zelf, in de rusthouding
+     *  (bind) en in de assen van het hoofdbot (+z = voor, +y = boven), dus los van hoe het hoofd nu staat: het profiel van het gezicht in het midden,
+     *  de punt van de neus, de onderkant van de neus (waar het profiel 1 cm terugvalt), en de mond 2 cm daaronder (gemeten bij paul, dave, bob en wim:
+     *  de spleet ligt 1,9-2,0 cm onder de neus). Eén keer gemeten, daarna rekent het mee met het hoofd. Na mixer.update aanroepen.
+     *  (dave-drinken 2-12: eerst het voorste huidpunt 2,2 cm boven het hoofdbot in de wereld; met het hoofd 20° voorover was dat de neuspunt,
+     *  en de fles kwam tegen de neus, bij Bob met het hoofd omlaag zelfs achter het hoofd.) */
     lippen() { const hoofd = bot["DEF-head"]; if (!hoofd) return null; object.updateMatrixWorld(true);
-      if (!m.lipLokaal) { const hp = hoofd.getWorldPosition(new THREE.Vector3()), f = object.getWorldDirection(new THREE.Vector3()).setY(0).normalize(), r = new THREE.Vector3(f.z, 0, -f.x), y0 = hp.y + 0.022 * schaal, v = new THREE.Vector3(); let best = null, bd = -Infinity;
-        for (const p of huidPunten(/head|jaw|lip|chin/)) { p.mesh.getVertexPosition(p.i, v).applyMatrix4(p.mesh.matrixWorld); const d = v.clone().sub(hp); if (Math.abs(v.y - y0) > 0.012 * schaal || Math.abs(d.dot(r)) > 0.02 * schaal) continue; if (d.dot(f) > bd) { bd = d.dot(f); best = v.clone(); } }
-        if (!best) return null; m.lipLokaal = hoofd.worldToLocal(best); }
+      if (!m.lipLokaal) { const k = hoofd.getWorldScale(new THREE.Vector3()).x, v = new THREE.Vector3(), R = new THREE.Matrix4(), bak = new Map(), pt = [];
+        object.traverse((mesh) => { if (!mesh.isSkinnedMesh || !mesh.visible) return; const h = mesh.skeleton.bones.findIndex((b) => b.name === "DEF-head"); if (h < 0) return;
+          R.multiplyMatrices(mesh.skeleton.boneInverses[h], mesh.bindMatrix); const SI = mesh.geometry.attributes.skinIndex, SW = mesh.geometry.attributes.skinWeight, P = mesh.geometry.attributes.position;
+          for (let i = 0; i < SI.count; i++) { let bj = 0, bw = -1; for (let j = 0; j < 4; j++) { const g = SW.getComponent(i, j); if (g > bw) { bw = g; bj = SI.getComponent(i, j); } } if (bj !== h) continue;
+            v.fromBufferAttribute(P, i).applyMatrix4(R).multiplyScalar(k); if (Math.abs(v.x) > 0.005 || v.y < -0.03 || v.y > 0.1) continue; pt.push(v.clone()); const b = Math.round(v.y / 0.002); if (!(bak.get(b) >= v.z)) bak.set(b, v.z); } });
+        let neus = null; for (const [b, z] of bak) if (b * 0.002 >= 0.02 && (!neus || z > neus[1])) neus = [b, z];
+        if (!neus) return null; let onder = null; for (let b = neus[0] - 1; b > neus[0] - 40; b--) { const z = bak.get(b); if (z === undefined || z < neus[1] - 0.04) continue; if (z < neus[1] - 0.01) { onder = b * 0.002; break; } }
+        if (onder === null) return null; const y = onder - 0.02; let z = -Infinity; for (const p of pt) if (Math.abs(p.y - y) <= 0.003) z = Math.max(z, p.z);
+        if (!isFinite(z)) return null; m.lipLokaal = new THREE.Vector3(0, y / k, z / k); }
       return hoofd.localToWorld(m.lipLokaal.clone()); },
     /** Hoe ver de onderkant van de schoenen (het laagste punt van de voeten op de huid) onder (−) of boven de oorsprong van het model zit, in de houding van nu. (lokaal 1-12) */
     zool(punt = false) { object.updateMatrixWorld(true); const o = object.getWorldPosition(new THREE.Vector3()).y, v = new THREE.Vector3(); let lo = null; for (const p of huidPunten(/foot|toe/)) { p.mesh.getVertexPosition(p.i, v).applyMatrix4(p.mesh.matrixWorld); if (!lo || v.y < lo.y) lo = v.clone(); }
