@@ -1,0 +1,106 @@
+// De duiventil van binnen (Bob 1-12, zijn video's van de kamer en de rondgang van april 2023, tools/binnen/kamers.md): wanden van
+// brede gewitte planken, beige tegels, een plafondventilator met lange donkere houten bladen, een bruine leren bank, een fauteuil met
+// koeienhuid in ruiten en een rode, een schemerlamp met een crème franjekap, een rood Perzisch kleed, de tv op een kastje, een houten
+// bankje voor twee, hengels tegen de wand, Klimts "De kus" en oude prenten, een paars gordijn bij de deur.
+// Modellen (Sketchfab, CC BY 4.0; zie assets/bronnen.json): "Ceiling Fan" (lucaboechat), "Vintage Living Room Furniture Pack"
+// (RenendStudio), "Fancy Persian Carpet" (zzzhya), "1800s Simple Wooden Benches" (Mad_Lobster_Workshop), "Flat Screen Television"
+// (hippostance). Schilderijen: Wikimedia Commons, publiek domein. De muren, de trap en de vloeren zelf staan in src/domein.js.
+import * as THREE from "three";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null, speler = () => null }) {
+  const T = dom.torenBinnen, kamer = T.groep, y0 = T.y0, bi = T.bi;
+  const [bankG, fauteuilG, lampG, kastG, bankjeG, fanG, kleedG, tvG, hengelG] = await Promise.all(["bank", "fauteuil", "schemerlamp", "kastje", "bankje", "ventilator", "kleed", "tv"].map((n) => laad(`binnen/${n}.glb`)).concat([laad("hengels/hengel.glb")]));
+  const schaduw = (o) => { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; };
+  /** Een model op maat (b: de grootste maat in het vlak, h: de hoogte) met de onderkant op y en het midden op (x, z), in de kamer. */
+  const plaats = (bron, { b = null, h = null, x = 0, y = y0, z = 0, yaw = 0, kloon = false }) => {
+    const binnen = kloon ? bron.clone(true) : bron, buiten = new THREE.Group(); buiten.add(binnen); binnen.updateMatrixWorld(true);
+    let bb = new THREE.Box3().setFromObject(binnen); const m = bb.getSize(V(0, 0, 0)), s = h ? h / m.y : b / Math.max(m.x, m.z); binnen.scale.multiplyScalar(s); binnen.updateMatrixWorld(true);
+    bb = new THREE.Box3().setFromObject(binnen); const c = bb.getCenter(V(0, 0, 0)); binnen.position.sub(V(c.x, bb.min.y, c.z));
+    buiten.position.set(x, y, z); buiten.rotation.y = yaw; kamer.add(schaduw(buiten)); return buiten; };
+  const kleed = (kleur, n = 128, teken) => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.fillStyle = kleur; x.fillRect(0, 0, n, n); teken?.(x, n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+
+  // ---------- de meubels (in de assen van de toren: +x naar het westen, +z naar de rivier; de trap staat langs de westmuur) ----------
+  plaats(bankG.scene, { b: 2.05, x: -bi + 0.48, z: -0.05, yaw: Math.PI / 2 });   // de bruine leren bank langs de oostmuur
+  { // een gebloemde plaid over de rugleuning (rood-roze bloemen, zoals op de video)
+    const t = kleed("#3d5a3a", 128, (x, n) => { for (let i = 0; i < 60; i++) { x.fillStyle = ["#c8455a", "#e88a9a", "#d9b36c", "#8d2f3c"][i % 4]; x.beginPath(); x.arc(Math.random() * n, Math.random() * n, 4 + Math.random() * 7, 0, 6.3); x.fill(); } }); t.repeat.set(2, 1);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.32), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95, side: THREE.DoubleSide })); p.position.set(-bi + 0.17, y0 + 0.8, -0.05); p.rotation.set(0, Math.PI / 2, -0.2); kamer.add(p); }
+  { // de fauteuil met koeienhuid in ruiten (bruin, beige, wit)
+    const f = plaats(fauteuilG.scene, { b: 0.9, x: 0.55, z: 0.35, yaw: -Math.PI / 2 - 0.35, kloon: true });
+    const t = kleed("#efe9df", 128, (x, n) => { const s = n / 4; for (let i = -1; i < 5; i++) for (let j = -1; j < 5; j++) { x.fillStyle = ["#5a3a24", "#b88d62", "#efe9df", "#7d5236"][(i + j * 2 + 8) % 4]; x.beginPath(); x.moveTo(i * s + s / 2, j * s); x.lineTo(i * s + s, j * s + s / 2); x.lineTo(i * s + s / 2, j * s + s); x.lineTo(i * s, j * s + s / 2); x.fill(); } }); t.repeat.set(3, 3);
+    f.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); }); }
+  { const r = plaats(fauteuilG.scene, { b: 0.85, x: 0.45, z: -1.2, yaw: -Math.PI / 2 + 0.4, kloon: true });   // de rode fauteuil bij de tv
+    r.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color = new THREE.Color("#c0392b"); } }); }
+  const lamp = plaats(lampG.scene, { h: 1.62, x: -bi + 0.35, z: bi - 0.35 });   // de schemerlamp in de hoek bij de deur
+  { // franjes onder de kap (Bobs video: een crème kap met een rand van bolletjes)
+    const bb = new THREE.Box3().setFromObject(lamp), top = bb.max.y, k = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: "#d9c28f", roughness: 0.8 }); let r = 0.2;
+    for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2, f = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.05, 0.004), m); f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); f.rotation.y = -a; k.add(f); }
+    k.position.set(lamp.position.x, top - 0.27, lamp.position.z); kamer.add(k);
+    const licht = new THREE.PointLight("#ffd39a", 2.2, 5, 1.5); licht.position.set(lamp.position.x, top - 0.15, lamp.position.z); kamer.add(licht); }
+  const kast = plaats(kastG.scene, { b: 1.0, x: -0.35, z: -bi + 0.28 });   // het kastje met de tv tegen de achtermuur
+  plaats(tvG.scene, { b: 0.95, x: -0.35, y: new THREE.Box3().setFromObject(kast).max.y - kamer.position.y, z: -bi + 0.25, yaw: Math.PI / 2 });
+  plaats(kleedG.scene, { b: 2.5, x: -0.4, z: 0.05, yaw: Math.PI / 2 });   // het rode Perzische kleed
+  plaats(bankjeG.scene, { b: 1.15, x: 0.72, z: bi - 0.22, yaw: Math.PI });   // het houten bankje voor twee, tussen de deur en de trap
+  // hengels tegen de wand (in de hoek achter de bank)
+  for (const [x, schuin] of [[-1.55, 0.16], [-1.35, 0.11], [-1.15, 0.19]]) { const h = plaats(hengelG.scene, { h: 2.4, x, z: -bi + 0.12, kloon: true }); h.rotation.x = -schuin; h.position.z += 0.18; }
+  // ---------- aan de muren: Klimt, oude prenten, een paars gordijn bij de deur ----------
+  const schilderij = (n, b, h, x, y, z, ry, lijst = "#b08d3c") => { const t = new THREE.TextureLoader().load(`assets/binnen/kunst-${n}.jpg?v=${window.VERSIE ?? ""}`); t.colorSpace = THREE.SRGBColorSpace;
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(b + 0.08, h + 0.08, 0.03), new THREE.MeshStandardMaterial({ color: lijst, metalness: 0.6, roughness: 0.4 })));
+    const doek = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); doek.position.z = 0.017; g.add(doek); g.position.set(x, y, z); g.rotation.y = ry; kamer.add(g); };
+  schilderij("kus", 0.72, 0.72, 0.75, y0 + 1.7, -bi + 0.03, 0);
+  schilderij("millet", 0.5, 0.37, -bi + 0.03, y0 + 1.75, -0.5, Math.PI / 2, "#6b4a2e"); schilderij("jongkind", 0.5, 0.37, -bi + 0.03, y0 + 1.75, 0.4, Math.PI / 2, "#6b4a2e");
+  schilderij("reiger", 0.42, 0.24, -1.25, y0 + 1.6, bi - 0.03, Math.PI, "#3a2a1c");
+  { const g = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 2.3), new THREE.MeshStandardMaterial({ color: "#6a2c6e", roughness: 0.95, side: THREE.DoubleSide })); g.position.set(T.DEUR.x + T.DEUR.b / 2 + 0.35, y0 + 1.15, bi - 0.06); g.rotation.y = Math.PI; kamer.add(g); }
+
+  // ---------- de plafondventilator: lange donkere houten bladen aan een stang, en zijn lamp ----------
+  const fan = plaats(fanG.scene, { b: 1.35, x: -0.3, y: 2.92, z: 0.05 });
+  let bladen = null; { let best = 0; fan.traverse((o) => { if (!o.isMesh) return; const s = new THREE.Box3().setFromObject(o).getSize(V(0, 0, 0)); if (s.x * s.z > best) { best = s.x * s.z; bladen = o; } }); }
+  const draai = new THREE.Group(); if (bladen) { const c = new THREE.Box3().setFromObject(bladen).getCenter(V(0, 0, 0)); kamer.worldToLocal(c); draai.position.copy(c); kamer.add(draai); draai.attach(bladen); }
+  const top = new THREE.Box3().setFromObject(fan).max.y - kamer.position.y, stang = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, T.HV - 0.1 - top, 8), new THREE.MeshStandardMaterial({ color: "#3b2f27", metalness: 0.6, roughness: 0.4 }));
+  stang.position.set(-0.3, (top + T.HV - 0.1) / 2, 0.05); kamer.add(stang);
+  const fanLicht = new THREE.PointLight("#ffe2b0", 3, 7, 1.4); fanLicht.position.set(-0.3, 2.7, 0.05); kamer.add(fanLicht);
+  const F = { toeren: 6.5, aan: true };
+
+  // ---------- de grap (Bob 1-12): Wim loopt binnen met zijn hengel rechtop en breekt de top op de draaiende ventilator ----------
+  // Ben je even binnen (5 s), dan komt Wim door de deur, de hengel omhoog in zijn rechterhand; waar de hengel door het vlak van de
+  // bladen gaat, breekt hij af: een knap, het topje vliegt weg en ligt op de vloer. Wim schrikt, kijkt boos omhoog en loopt weer naar buiten.
+  const ROEDE = 2.6, roede = new THREE.Group(), stok = hengelG.scene.clone(true); stok.rotation.x = -Math.PI / 2; stok.scale.setScalar(ROEDE / 3.3); roede.add(schaduw(stok)); roede.visible = false; scene.add(roede);
+  const topMat = new THREE.MeshStandardMaterial({ color: "#1b1c1e", roughness: 0.4 }), stukken = [];
+  const G = { fase: null, t: 0, binnenT: 0, rust: 8, w: null };
+  const wereldIn = (x, z) => kamer.localToWorld(V(x, y0, z)), DEUR = T.DEUR;
+  const loopNaar = (w, doel, dt, v = 1.1) => { const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.08) return true; const s_ = Math.min(l, v * dt); p.x += (dx / l) * s_; p.z += (dz / l) * s_; let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 8); return false; };
+  const zetY = (w) => { const l = kamer.worldToLocal(w.g.position.clone()); w.g.position.y = Math.abs(l.x) < bi + 0.2 && Math.abs(l.z) < bi + 0.35 ? kamer.localToWorld(V(0, y0, 0)).y : W.vloer(w.g.position.x, w.g.position.z); };
+  function houdRoede(w, op = 1) { const hand = w.m.plek("DEF-handR", V()), f = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), dir = V(0, 1, 0).multiplyScalar(op).addScaledVector(f, 0.28).normalize();
+    roede.position.copy(hand); roede.quaternion.setFromUnitVectors(V(0, 1, 0), dir); return { hand, dir }; }
+  function stapGrap(dt) {
+    const sp = speler(); if (!sp?.g) return; const ls = kamer.worldToLocal(sp.g.position.clone()), binnen = Math.abs(ls.x) < bi && Math.abs(ls.z) < bi && ls.y < T.HV - 0.5;
+    if (!G.fase) { G.rust -= dt; G.binnenT = binnen ? G.binnenT + dt : 0; if (G.binnenT < 5 || G.rust > 0 || !F.aan) return;
+      const w = wim(); if (!w || w === sp || w.extern || w.weg || !w.g.visible || w.helpt) { G.rust = 20; return; }
+      G.w = w; w.helpt = true; w.volgt = false; w.zit = false; w.g.position.copy(wereldIn(DEUR.x, bi + 1.6)); w.g.rotation.set(0, Math.atan2(-Math.sin(dom.yaw + Math.PI), 1) * 0 + dom.yaw + Math.PI, 0); w.m.zet("lopen", 1, 0);
+      roede.visible = true; roede.scale.set(1, 1, 1); G.fase = "in"; G.t = 0; G.doel = wereldIn(-0.3 + 0.25, 0.05 + 0.75); G.door = wereldIn(DEUR.x, bi - 0.3); return; }
+    const w = G.w; G.t += dt; zetY(w);
+    if (G.fase === "in") { const naarDeur = !G.binnen; if (naarDeur && loopNaar(w, G.door, dt)) G.binnen = true; if (!naarDeur) loopNaar(w, G.doel, dt, 0.9);
+      const { hand, dir } = houdRoede(w); const c = draai.getWorldPosition(V()); if (dir.y > 0.05) { const t = (c.y - hand.y) / dir.y, P = hand.clone().addScaledVector(dir, t);
+        if (t > 0 && t < ROEDE && Math.hypot(P.x - c.x, P.z - c.z) < 0.67) {   // de bladen raken de hengel: knap
+          geluid.speel("knap", { gain: 1 }); geluid.speel("klap", { gain: 0.7, rate: 1.7 }); roede.scale.y = t / ROEDE;
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.007, ROEDE - t, 6), topMat); st.position.copy(P).addScaledVector(dir, (ROEDE - t) / 2); st.quaternion.copy(roede.quaternion); scene.add(st);
+          const raak = V(P.z - c.z, 0, -(P.x - c.x)).normalize(); stukken.push({ m: st, v: raak.multiplyScalar(4.5).add(V(0, 1.2, 0)), w: V(Math.random() * 9, Math.random() * 4, Math.random() * 9), ligt: false, t: 0 });
+          G.fase = "knap"; G.t = 0; w.m.zet("schrik", 1.2, 0); } }
+      if (G.t > 14) { G.fase = "uit"; G.t = 0; } return; }
+    if (G.fase === "knap") { houdRoede(w, 1); if (G.t > 1.2 && !G.boos) { G.boos = true; w.m.zet("boos", 1, 0); } if (G.t > 4) { G.fase = "uit"; G.t = 0; G.binnen = true; w.m.zet("lopen"); } return; }
+    if (G.fase === "uit") { houdRoede(w, 0.85); const doel = G.binnen ? G.door : wereldIn(DEUR.x, bi + 1.8); if (loopNaar(w, doel, dt)) { if (G.binnen) G.binnen = false; else { roede.visible = false; w.helpt = false; G.w = null; G.fase = null; G.boos = false; G.rust = 180; w.terug?.(); } } }
+  }
+  function stapStukken(dt) { for (const s_ of stukken) { if (s_.ligt) { if ((s_.t += dt) > 90) { s_.m.removeFromParent(); s_.weg = true; } continue; } s_.v.y -= 9.8 * dt; s_.m.position.addScaledVector(s_.v, dt); s_.m.rotation.x += s_.w.x * dt; s_.m.rotation.y += s_.w.y * dt; s_.m.rotation.z += s_.w.z * dt;
+      const l = kamer.worldToLocal(s_.m.position.clone()); if (Math.abs(l.x) > bi - 0.1) { s_.v.x *= -0.4; s_.v.z *= -0.4; } if (Math.abs(l.z) > bi - 0.1) { s_.v.x *= -0.4; s_.v.z *= -0.4; }
+      const vloer = kamer.localToWorld(V(0, y0 + 0.01, 0)).y; if (s_.m.position.y < vloer) { s_.m.position.y = vloer; s_.m.rotation.set(Math.PI / 2, Math.random() * 6, 0); s_.ligt = true; geluid.speel("fles-neer", { gain: 0.25, rate: 2.2 }); } }
+    for (let i = stukken.length - 1; i >= 0; i--) if (stukken[i].weg) stukken.splice(i, 1); }
+
+  return {
+    fan: draai, F, G, stukken,
+    /** (voor de test) de grap nu */ __grap() { G.rust = 0; G.binnenT = 99; },
+    /** Waar de bladen draaien (wereld) en hoe groot: voor de grap met Wims hengel. */
+    fanPlek() { return draai.getWorldPosition(V(0, 0, 0)); }, fanStraal: 0.67,
+    stap(dt) { if (F.aan) draai.rotation.y += dt * F.toeren; stapGrap(dt); stapStukken(dt); },
+  };
+}

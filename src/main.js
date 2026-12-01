@@ -183,7 +183,7 @@ let peppie = C.paul, cocks = C.bob, rest = [C.dave, C.wim];
 // uitsteekt (tegelrand en terras, src/domein.js vlakken), anders het gras; en daar bovenop wat er los op ligt (het uitgeklapte zeil meldt zich aan via
 // W.extraVloer). Eerst rekende alles met de hoogte van het gras en zakte het door tegels en zeil. (lokaal 30-11)
 W.extraVloer = [];
-W.vloer = (x, z) => { let y = W.opSteiger(x, z) ?? W.opVlak?.(x, z) ?? W.hoogte(x, z); for (const f of W.extraVloer) { const e = f(x, z); if (e != null && e > y) y = e; } return y; };
+W.vloer = (x, z, yNu = null) => { let y = W.opSteiger(x, z) ?? W.opVlak?.(x, z, yNu) ?? W.hoogte(x, z); for (const f of W.extraVloer) { const e = f(x, z); if (e != null && e > y) y = e; } return y; };
 // Lopen over randen (lokaal 1-12): wie loopt (spelers, bots, Jan en Nicole, kippen, teckels) heeft voeten om zich heen, tot r van zijn midden. Een rand tot
 // STAP (30 cm) hoger stap je op: zodra een voet erboven komt, sta je erop (W.vloerLoper). Hoger is een muur: zo dichtbij kom je niet (W.magLoper). Naar beneden
 // stap of spring je gewoon. yNu = de hoogte waar je nu staat (null: de vloer onder je midden). Eerst telde alleen de vloer onder het midden: de voeten gingen
@@ -191,16 +191,16 @@ W.vloer = (x, z) => { let y = W.opSteiger(x, z) ?? W.opVlak?.(x, z) ?? W.hoogte(
 { const STAP = 0.3, RING = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4), Math.cos(i * Math.PI / 4)]);
   W.STAP = STAP;
   // de vloer met wat het is (steiger, vlak, zeil of gras): op een helling van gras volg je het gras onder je midden, alleen een ánder stuk vloer (een rand) til je op
-  const metSoort = (x, z) => { const s = W.opSteiger(x, z), v = s == null ? W.opVlak?.(x, z) : null; let y = s ?? v ?? W.hoogte(x, z), k = s != null ? "s" + s : v != null ? "v" + v : "g"; for (const f of W.extraVloer) { const e = f(x, z); if (e != null && e > y) { y = e; k = "z"; } } return [y, k]; };
+  const metSoort = (x, z, yNu = null) => { const s = W.opSteiger(x, z), v = s == null ? W.opVlak?.(x, z, yNu) : null; let y = s ?? v ?? W.hoogte(x, z), k = s != null ? "s" + s : v != null ? "v" + v : "g"; for (const f of W.extraVloer) { const e = f(x, z); if (e != null && e > y) { y = e; k = "z"; } } return [y, k]; };
   // waar de voeten kunnen staan: met een looprichting (yaw) tot r voor en achter en 11 cm opzij; zonder: een kring met straal r (alleen randen, niet de helling)
   const punten = (x, z, r, yaw) => { const l = []; if (yaw == null) { for (const k of [0.5, 1]) for (const [a, b] of RING) l.push([x + a * r * k, z + b * r * k]); return l; }
     const fx = Math.sin(yaw), fz = Math.cos(yaw), zij = r >= 0.13 ? 0.11 : r * 0.6; for (const f of [-1, -0.5, 0, 0.5, 1]) for (const z_ of f === 0 || Math.abs(f) === 0.5 ? [-zij, 0, zij] : [0]) if (f || z_) l.push([x + fx * f * r + fz * z_, z + fz * f * r - fx * z_]); return l; };
-  W.vloerLoper = (x, z, yNu = null, r = 0.3, yaw = null) => { const [h0, k0] = metSoort(x, z), max = (yNu ?? h0) + STAP + 0.005; let y = h0;
+  W.vloerLoper = (x, z, yNu = null, r = 0.3, yaw = null) => { const [h0, k0] = metSoort(x, z, yNu), max = (yNu ?? h0) + STAP + 0.005; let y = h0;
     // een ander stuk vloer (een rand): erop; hetzelfde gras: alleen op een steile helling, en dan zo dat de voet hooguit 2 cm in het gras staat
-    for (const [px, pz] of punten(x, z, r, yaw)) { const [h, kh] = metSoort(px, pz); if (h > max) continue; if (kh !== k0) { if (h > y) y = h; } else if (yaw != null && h - 0.02 > y) y = h - 0.02; } return y; };
-  W.magLoper = (x, z, yNu = null, r = 0.3, yaw = null) => { const max = (yNu ?? W.vloer(x, z)) + STAP + 0.005; if (W.vloer(x, z) > max) return false; for (const [px, pz] of punten(x, z, r, yaw)) if (W.vloer(px, pz) > max) return false; return true; };
+    for (const [px, pz] of punten(x, z, r, yaw)) { const [h, kh] = metSoort(px, pz, yNu); if (h > max) continue; if (kh !== k0) { if (h > y) y = h; } else if (yaw != null && h - 0.02 > y) y = h - 0.02; } return y; };
+  W.magLoper = (x, z, yNu = null, r = 0.3, yaw = null) => { const max = (yNu ?? W.vloer(x, z)) + STAP + 0.005; if (W.vloer(x, z, yNu) > max) return false; for (const [px, pz] of punten(x, z, r, yaw)) if (W.vloer(px, pz, yNu) > max) return false; return true; };
   /** Zet iemand die op p staat een stap naar (nx, nz) als dat mag (geen hoge rand), en op de goede hoogte. Geeft false als de stap niet mag. */
-  W.stapNaar = (p, nx, nz, r = 0.3) => { const yNu = Math.max(p.y, W.vloer(p.x, p.z)), yaw = Math.atan2(nx - p.x, nz - p.z), ok = W.magLoper(nx, nz, yNu, r, yaw); if (ok) { p.x = nx; p.z = nz; } p.y = W.vloerLoper(p.x, p.z, yNu, r, yaw); return ok; }; }
+  W.stapNaar = (p, nx, nz, r = 0.3) => { const yNu = Math.max(p.y, W.vloer(p.x, p.z, p.y)), yaw = Math.atan2(nx - p.x, nz - p.z), ok = W.magLoper(nx, nz, yNu, r, yaw); if (ok) { p.x = nx; p.z = nz; } p.y = W.vloerLoper(p.x, p.z, yNu, r, yaw); return ok; }; }
 const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.vloer(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null, !!zit);   /* zitten: direct, want hieronder wordt de heup gemeten (lokaal 30-11) */ w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = W.tafelVoor?.(p) ?? dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); /* recht tegenover je plek aan de lange tafel (lokaal 1-12) */ w.g.updateMatrixWorld(true);
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
       const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup boven de bank */
@@ -304,7 +304,7 @@ W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse 
   W.steunHengels = W.grasHengels.hengels.map((r) => r.h.g); /* staan stil: mogen in de bundel (lokaal 2-12); melder en bellen blijven los */ }
 const kippen = new Kippen(scene, {
   grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, 0.1, yaw),   // met de randen: een kip met een poot op de tegelrand staat erop (lokaal 1-12)
-  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !W.inTafel(x, z) && !W.inBlok?.(x, z, 0.05) /* niet door stoelen, emmers en zo (Bob 30-11) */ && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
+  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !dom.inToren(x, z) /* niet de duiventil in (Bob 1-12) */ && !W.inTafel(x, z) && !W.inBlok?.(x, z, 0.05) /* niet door stoelen, emmers en zo (Bob 30-11) */ && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
   plek: () => { for (let i = 0; i < 40; i++) { if (Math.random() < 0.12) { const s = kies(W.steigers), p = dom.wereld(s.x + tussen(-2.5, 2.5), 0, s.z0 + tussen(0, 1)); if (W.opSteiger(p.x, p.z) !== null) return { x: p.x, z: p.z }; }
     const lx = tussen(-18, 22), p = dom.wereld(lx, 0, tussen(1.5, dom.oeverZ(lx) - 1)); if (!W.inHuis(p.x, p.z, 0.3) && W.oever(p.x, p.z) < -0.8) return { x: p.x, z: p.z }; } const p = W.tuin; return { x: p.x, z: p.z }; },
   aantal: telefoon ? 13 : 18,
@@ -372,6 +372,9 @@ W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem,
   W.bewoners = maakBewoners({ jan, nicole, teckels: W.teckels, grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, yaw == null ? 0.22 : 0.25, yaw), vlak: (p) => { let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.785) { const h = W.vloer(p.x + Math.sin(a) * 0.3, p.z + Math.cos(a) * 0.3); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 0.08; }, mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.3), plek: kippen.plek }); }   // met de randen, zoals jij (lokaal 1-12)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), Lc = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   W.chez = await (await import("./chezjan.js")).maakChezJan({ scene, W, geluid, wim: () => C.wim, speler: () => peppie, laad: (p) => Lc.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }   // Chez Jan et Nicole (Bob 1-12)
+// (Bob 1-12) de duiventil van binnen: de kamer uit Bobs video's (src/binnen.js; muren, trap en vloeren in src/domein.js)
+{ const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  W.binnen = await (await import("./binnen.js")).maakBinnen({ scene, dom, W, geluid, wim: () => C.wim, speler: () => peppie, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
 // (Bob 1-12) de schapenweide naast de oprit met drie schapen en een bok, de ezel met zijn deken, de kippenren en het schuurtje (src/weide.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: (p) => L.loadAsync(`assets/${p}?v=${window.VERSIE ?? ""}`) }); }
@@ -506,11 +509,11 @@ function stapLopen(dt, snelheid = 3.4) {
     const dx = -Math.sin(cam.yaw) * s.y + Math.cos(cam.yaw) * s.x, dz = -Math.cos(cam.yaw) * s.y - Math.sin(cam.yaw) * s.x;
     const l = Math.hypot(dx, dz) || 1, vx = (dx / l) * snelheid * Math.min(1, kracht), vz = (dz / l) * snelheid * Math.min(1, kracht);
     const nx = loop.pos.x + vx * dt, nz = loop.pos.z + vz * dt;
-    const yNu = Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z)), mag = (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < 0.4) && !W.inHuis(x, z) && !W.botst?.(x, z, loop.pos) && W.magLoper(x, z, yNu, 0.3, Math.atan2(vx, vz));   // geen hoge rand in (lokaal 1-12)
+    const yNu = Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z, loop.pos.y)), mag = (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < 0.4) && !W.inHuis(x, z) && !W.botst?.(x, z, loop.pos) && W.magLoper(x, z, yNu, 0.3, Math.atan2(vx, vz));   // geen hoge rand in (lokaal 1-12)
     if (mag(nx, nz)) { loop.pos.x = nx; loop.pos.z = nz; } else if (mag(nx, loop.pos.z)) loop.pos.x = nx; else if (mag(loop.pos.x, nz)) loop.pos.z = nz;
     let d = Math.atan2(vx, vz) - loop.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); loop.yaw += d * Math.min(1, dt * 10); loop.v = snelheid * Math.min(1, kracht);
   } else loop.v = 0;
-  loop.pos.y = Math.max(W.vloerLoper(loop.pos.x, loop.pos.z, Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z)), Math.min(0.5, 0.13 + Math.hypot(loop.pos.x - x0, loop.pos.z - z0) / Math.max(dt, 1e-3) * 0.08), loop.yaw), -0.2);   // stilstaand staan de voeten dicht bij elkaar, rennend reikt een pas verder (de echte vaart: wie vastloopt, staat)   // op de rand gestapt zodra een voet erboven is (lokaal 1-12)
+  loop.pos.y = Math.max(W.vloerLoper(loop.pos.x, loop.pos.z, Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z, loop.pos.y)), Math.min(0.5, 0.13 + Math.hypot(loop.pos.x - x0, loop.pos.z - z0) / Math.max(dt, 1e-3) * 0.08), loop.yaw), -0.2);   // stilstaand staan de voeten dicht bij elkaar, rennend reikt een pas verder (de echte vaart: wie vastloopt, staat)   // op de rand gestapt zodra een voet erboven is (lokaal 1-12)
   peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0);
 }
 const voor = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
@@ -1121,7 +1124,7 @@ function uitstappen() { const b = belly, eb = eigenBoot(); if (eb) { const vrij 
   if (beste) p = beste.q; loop.pos.copy(p); loop.yaw = Math.atan2(p.x - b.pos.x, p.z - b.pos.z); spel.uitgestapt = true; start("vrij"); }
 
 // ---------- camera ----------
-function volg(doel) { const p = doel.clone().add(V(Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.afstand, Math.sin(cam.pitch) * cam.afstand + 0.3, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.afstand)); p.y = Math.max(p.y, Math.max(0, W.hoogte(p.x, p.z)) + 0.35); camera.position.copy(p); camera.lookAt(doel); zon.target.position.copy(doel); zon.position.copy(doel).add(V(40, 70, 25)); }
+function volg(doel) { let p = doel.clone().add(V(Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.afstand, Math.sin(cam.pitch) * cam.afstand + 0.3, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.afstand)); p.y = Math.max(p.y, Math.max(0, W.hoogte(p.x, p.z)) + 0.35); p = dom.klemBinnen?.(p, doel) ?? p;   /* binnen in de duiventil: binnen de muren en onder het plafond (Bob 1-12) */ camera.position.copy(p); camera.lookAt(doel); zon.target.position.copy(doel); zon.position.copy(doel).add(V(40, 70, 25)); }
 
 // ---------- menu en lus ----------
 function beginRij() { W.rij.stapIn(spel.opties.auto); peppie.g.visible = false; hud.missie.textContent = ""; hud.tel.textContent = ""; $("#vecht").hidden = true; }
@@ -1213,7 +1216,7 @@ function lus() {
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
   W.badmeester?.stap(dt);   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
-  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.grasHengels?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
+  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.grasHengels?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ schaduwVoorBeeld(); renderer.render(scene, camera); if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
