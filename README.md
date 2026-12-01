@@ -342,6 +342,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/vechten.js` | slaan, schoppen en terugvechten |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
+| `src/kleding.js` | kleding over het lijf (lokaal, nog niet in het spel): `verbergOnder(mens, pak)` verbergt bij het aantrekken wat onder een pak zit (korte broek, huid, shirt, sneakers onder de bovenrand die het pak zelf meegeeft) en zet het bij het uittrekken terug; nu alleen gebruikt door `tools/waadpak/proef.js` |
 | `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
 | `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas; kippen meppen van het madentafeltje |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
@@ -388,7 +389,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/hengels/` | karperhengel, molens, hengelsteunen, bel, beetmelder |
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
-| `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
+| `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks en de hoogte van de bovenrand; verberg eronder met `src/kleding.js`; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
 | `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
@@ -476,7 +477,7 @@ Per asset een map:
 | `tools/vis/` | de zonnebaars (omgekleurd) |
 | `tools/voer/` | zakken witvisvoer en pellets |
 | `tools/voerschep/` | de voerschep |
-| `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel, staan/lopen/zitten, meten of het door het lijf steekt). Referentiefoto's lokaal in `ref/waadpakken/`. Voor het aantrekken later: het pak koppelt op botnaam aan het skelet van de eigenaar; korte broek en sneakers mogen eronder blijven (het pak is eromheen gebouwd) |
+| `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel met `src/kleding.js`, staan/lopen/zitten, meten of het door het lijf steekt en hoe ver de stof rekt). Referentiefoto's lokaal in `ref/waadpakken/`. Twee losse pijpen vanaf het kruis: onder het kruis is elk bovenbeen een strakke dij (gemeten op huid en broek), en het spel verbergt bij het aantrekken wat eronder zit (`verbergOnder`, de bovenrand staat als `rand` in het pak). De benen buigen op de botten zelf (dij/scheen, 11 cm overgang om de knie), niet op de wijde broek. Het pak koppelt op botnaam aan het skelet van de eigenaar |
 | `tools/whisky-glas/` | het whiskyglaasje |
 | `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
 | `tools/zwembad/` | zwembadrobot, kabel en voeding |

@@ -45,11 +45,57 @@ bron = kopie(lijf); delen = [kopie(s) for s in schoenen]
 bpy.ops.object.select_all(action='DESELECT')
 for o in [bron] + delen: o.select_set(True)
 bpy.context.view_layer.objects.active = bron; bpy.ops.object.join(); bron.name = 'bron'
-# De korte broek blijft gewoon onder het pak zitten (het spel hoeft bij het aantrekken niets te verbergen). Gevolg: het pak volgt de wijde
-# pijpen van de broek, die aan de binnenkant van de dijen aan elkaar zitten, en heeft daar dus wijde, aaneengesloten pijpen tot de knie.
-# Geprobeerd (1-12): de broek weg en een strakke buis om elk dijbeen. Dat gaf mooie losse neopreen benen, maar het MakeHuman-lijf heeft bij
-# de zoom van de broek een platte huidrand van 11 cm breed (z = 0,60) die dan door het pak steekt. Dat kan pas als de mensen een eigen
-# lijf zonder die rand krijgen (tools/mensen of tools/ubc).
+# Losse pijpen vanaf het kruis (2-12). Wat onder het pak zit, verbergt het spel bij het aantrekken (src/kleding.js: korte broek, huid, shirt en
+# sneakers onder de bovenrand), zoals games dat doen. Dus hoeft het pak niet meer om de wijde korte broek heen (die zat aan de binnenkant van de
+# dijen aan elkaar: een rokje tot de knie). Hier: de broekpijpen onder het kruis en de platte huidrand bij de zoom (z 0,56-0,60, 11 cm breed)
+# gaan eruit, en elk bovenbeen wordt een strakke ronde dij: van de echte huid net boven de knie (gemeten) tot het broekbeen net onder het
+# kruis (gemeten, 8% smaller). Bovenaan (heupen, billen, buik) blijft de broek de vorm geven.
+assert (bron.matrix_world.to_translation().length < 1e-6 and abs(bron.matrix_world.to_scale().x - 1) < 1e-6), 'lijf niet in de oorsprong'
+_mats = [m.name for m in bron.data.materials]
+_ib = {i for i, m in enumerate(_mats) if 'broek' in m}; _ih = {i for i, m in enumerate(_mats) if m.startswith('MI_')}
+_bm = bmesh.new(); _bm.from_mesh(bron.data); _bm.faces.ensure_lookup_table(); _bm.verts.ensure_lookup_table()
+_dl = _bm.verts.layers.deform.verify(); _gi = {g.name: g.index for g in bron.vertex_groups}
+def _bvh(mi):
+    b_ = bmesh.new(); b_.from_mesh(bron.data); bmesh.ops.delete(b_, geom=[f for f in b_.faces if f.material_index not in mi], context='FACES'); return BVHTree.FromBMesh(b_)
+_tb, _th = _bvh(_ib), _bvh(_ih)
+def _hits(t, o_, d_):
+    hs = []
+    while True:
+        h_ = t.ray_cast(o_, d_, 1.0)
+        if h_[0] is None: return hs
+        hs.append(h_[0]); o_ = h_[0] + d_ * 0.0005
+bxL = bz('DEF-thigh.L').x
+ZK = 0.62   # het kruis: waar de twee broekpijpen samenkomen (een straal vanuit het midden raakt dan alleen nog de buitenkant)
+while ZK < 1.0 and len(_hits(_tb, Vector((0, yc, ZK)), Vector((1, 0, 0)))) >= 2: ZK += 0.005
+def sectie(t, z_):   # binnen- en buitenkant (x) en voor- en achterkant (y, op de lijn van het dijbeen) van het linkerbeen
+    hx = [h_.x for h_ in _hits(t, Vector((0, yc, z_)), Vector((1, 0, 0)))]; hy = [h_.y for h_ in _hits(t, Vector((bxL, -0.5, z_)), Vector((0, 1, 0)))]
+    return (min(hx) + max(hx)) / 2, (max(hx) - min(hx)) / 2, (min(hy) + max(hy)) / 2, (max(hy) - min(hy)) / 2
+za = 0.55; zt = ZK - 0.03
+S0, S1 = sectie(_th, za), sectie(_tb, zt); S1 = (S1[0], S1[1] * 0.92, S1[2], S1[3] * 0.92)
+print('dij: kruis', round(ZK, 3), 'onder', [round(x, 3) for x in S0], 'boven', [round(x, 3) for x in S1])
+M['kruis'] = ZK - 0.02
+def _dom(v):
+    ws = v[_dl]; return max(ws.items(), key=lambda kv: kv[1])[0] if ws else -1
+_been = {_gi[k] for k in _gi if 'thigh' in k or 'shin' in k}
+weg_ = [f for f in _bm.faces if (f.material_index in _ib and min(v.co.z for v in f.verts) < zt) or
+        (f.material_index in _ih and max(v.co.z for v in f.verts) > za + 0.005 and min(v.co.z for v in f.verts) < ZK and any(_dom(v) in _been for v in f.verts))]
+bmesh.ops.delete(_bm, geom=weg_, context='FACES')
+K_ = 32
+for s, k in ((1, 'L'), (-1, 'R')):
+    rijen = []; zs_ = np.arange(za - 0.012, ZK + 0.025, 0.01)
+    for z_ in zs_:
+        t_ = min(1, max(0, (z_ - za) / (zt - za))); c_ = [S0[j] + (S1[j] - S0[j]) * t_ for j in range(4)]
+        rij = []
+        for j in range(K_):
+            a_ = 2 * math.pi * j / K_; v = _bm.verts.new((s * (c_[0] + c_[1] * math.cos(a_)), c_[2] + c_[3] * math.sin(a_), z_))
+            v[_dl][_gi[f'DEF-thigh.{k}']] = 1.0; rij.append(v)
+        rijen.append(rij)
+    for r0_, r1_ in zip(rijen, rijen[1:]):
+        for j in range(K_):
+            f = _bm.faces.new((r0_[j], r0_[(j + 1) % K_], r1_[(j + 1) % K_], r1_[j])); f.material_index = min(_ih)
+            f.normal_update()
+            if f.normal.dot(f.calc_center_median() - Vector((s * c_[0], c_[2], f.calc_center_median().z))) < 0: f.normal_flip()
+_bm.to_mesh(bron.data); _bm.free()
 groepen = [g.name for g in bron.vertex_groups]
 nb = len(bron.data.vertices); Wb = np.zeros((nb, len(groepen)), np.float32)
 for v in bron.data.vertices:
@@ -253,6 +299,7 @@ if os.environ.get('WP_DEBUG'): print(sorted(UITP, key=lambda q: -q[3])[:40])
 # de bovenrand recht afgesneden (geen kartels van de voxels)
 for i in np.nonzero(rand)[0]:
     if abs(X[i, 2] - snede(X[i, 0], X[i, 1])) < 0.03: X[i, 2] = snede(X[i, 0], X[i, 1])
+RAND = float(min(X[i, 2] for i in np.nonzero(rand)[0] if X[i, 2] > M['ztV'] - 0.2))   # laagste punt van de bovenrand: daaronder verbergt het spel het lijf
 for v, x in zip(bm.verts, X): v.co = x
 bm.normal_update()
 
@@ -328,6 +375,29 @@ def gewichten(p):
 Wp = np.zeros((len(bm.verts), len(groepen)), np.float32)
 for i, v in enumerate(bm.verts):
     Wp[i] = gewichten(X0[i] if i < npak else v.co[:])
+# de benen (2-12): tussen laarsrand en kruis niet van het dichtstbijzijnde stukje lijf (dat gaf scheuren achter knie en dij), maar van de botten
+# zelf: dijbeen boven, scheenbeen onder, met een zachte overgang van 11 cm om de knie; naar het kruis en de laarzen toe weer de gewone gewichten.
+# Daarna alles een paar keer met de buren gemiddeld, zodat de stof geleidelijk rekt in plaats van op één naad open te gaan.
+def ss(a_, b_, x): t_ = np.clip((x - a_) / (b_ - a_), 0, 1); return t_ * t_ * (3 - 2 * t_)
+gi_ = {g: j for j, g in enumerate(groepen)}; kz = bz('DEF-shin.L').z
+for i in range(npak):
+    x0, z0 = X0[i, 0], X0[i, 2]
+    b_ = ss(ZK + 0.01, ZK - 0.08, z0) * ss(lt - 0.02, lt + 0.04, z0)
+    if b_ <= 0: continue
+    k = 'L' if x0 > 0 else 'R'; g = np.zeros(len(groepen), np.float32); ws_ = ss(kz + 0.055, kz - 0.055, z0)
+    g[gi_[f'DEF-shin.{k}']] = ws_; g[gi_[f'DEF-thigh.{k}']] = 1 - ws_
+    Wp[i] = b_ * g + (1 - b_) * Wp[i]
+# het kruis zelf (midden tussen de benen, de onderste 12 cm): half heup, een kwart elk dijbeen, zodat de stof daar meegaat met beide benen
+# en niet op de middellijn openscheurt als de benen uit elkaar gaan
+for i in range(npak):
+    c_ = ss(0.04, 0.0, abs(X0[i, 0])) * ss(ZK - 0.13, ZK - 0.04, X0[i, 2]) * ss(ZK + 0.08, ZK + 0.02, X0[i, 2])
+    if c_ <= 0: continue
+    g = np.zeros(len(groepen), np.float32); g[gi_['DEF-hips']] = 0.5; g[gi_['DEF-thigh.L']] = 0.25; g[gi_['DEF-thigh.R']] = 0.25
+    Wp[i] = c_ * g + (1 - c_) * Wp[i]
+Ep = E[(E[:, 0] < npak) & (E[:, 1] < npak)]; dp = np.bincount(Ep.ravel(), minlength=npak).astype(np.float32)[:, None]
+for _ in range(4):
+    s_ = np.zeros((npak, len(groepen)), np.float32); np.add.at(s_, Ep[:, 0], Wp[Ep[:, 1]]); np.add.at(s_, Ep[:, 1], Wp[Ep[:, 0]])
+    Wp[:npak] = np.where(dp > 0, 0.5 * Wp[:npak] + 0.5 * s_ / np.maximum(dp, 1), Wp[:npak])
 # vier grootste, opnieuw naar 1
 idx = np.argsort(-Wp, axis=1)[:, :4]; W4 = np.zeros_like(Wp)
 for i in range(len(Wp)): W4[i, idx[i]] = Wp[i, idx[i]]
@@ -353,12 +423,13 @@ mat.node_tree.links.new(im.outputs['Color'], bsdf.inputs['Base Color'])
 bsdf.inputs['Roughness'].default_value = 0.85 if P['stof'] == 'neopreen' else 0.5
 pakme.materials.append(mat)
 pak.parent = A; am = pak.modifiers.new('Armature', 'ARMATURE'); am.object = A
+pak['rand'] = round(RAND, 4); pak['kleding'] = 'waadpak'   # glTF extras -> userData in three (src/kleding.js)
 
 def exporteer(pad, objs):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=pad, export_format='GLB', use_selection=True, export_yup=True, export_image_format='WEBP', export_image_quality=85,
-                              export_animations=False, export_skins=True, export_def_bones=False, export_apply=False, export_morph=False)
+                              export_animations=False, export_skins=True, export_def_bones=False, export_apply=False, export_morph=False, export_extras=True)
 for pb in A.pose.bones: pb.custom_shape = None   # de botvorm (Icosphere) hoort niet in het bestand
 for o in list(bpy.data.objects):
     if o not in (A, pak): bpy.data.objects.remove(o)

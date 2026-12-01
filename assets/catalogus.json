@@ -2792,14 +2792,14 @@
   "naam": "Waadpak van Bob, dubbelgevouwen over een railing (Fox Lightweight Green Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
   "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Bob leeg en plat over een railing gevouwen; naar hertog-hengelsport.nl/fox-lightweight-green-waders-8-42; nylon ambientCG Fabric036 en Rubber004",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 186,
+  "kb": 187,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
   },
-  "driehoeken": 6740,
+  "driehoeken": 6733,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-bob-hangend.glb.jpg"
@@ -2810,14 +2810,14 @@
   "naam": "Waadpak van Bob: Fox Lightweight Green Waders (groen PVC/nylon, strak, oranje elastische banden gekruist op de rug; aan te trekken, op Bobs skelet)",
   "bron": "Zelf gebouwd in Blender op het lijf van Bob (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van hertog-hengelsport.nl/fox-lightweight-green-waders-8-42; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 285,
+  "kb": 286,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "kleding: zit op het lijf van Bob en beweegt met zijn skelet mee; de mens botst al als cirkel"
   },
-  "driehoeken": 6740,
+  "driehoeken": 6733,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-bob.glb.jpg"
@@ -2828,14 +2828,14 @@
   "naam": "Waadpak van Dave, dubbelgevouwen over een railing (Shakespeare Sigma Neopreen Waadpak; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
   "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Dave leeg en plat over een railing gevouwen; naar tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html; neopreen ambientCG Fabric030 en Rubber004",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 180,
+  "kb": 181,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
   },
-  "driehoeken": 6712,
+  "driehoeken": 6717,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-dave-hangend.glb.jpg"
@@ -2846,14 +2846,14 @@
   "naam": "Waadpak van Dave: Shakespeare Sigma Neopreen Waadpak (bruin neopreen, strak, met een bruine vlek op de billen; aan te trekken, op Daves skelet)",
   "bron": "Zelf gebouwd in Blender op het lijf van Dave (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van tackleshop.nl/Shakespeare-Sigma-Neopreen-Waadpak-maat-43-p43096.html; neopreen ambientCG Fabric030 en rubber Rubber004 (CC0)",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 277,
+  "kb": 280,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "kleding: zit op het lijf van Dave en beweegt met zijn skelet mee; de mens botst al als cirkel"
   },
-  "driehoeken": 6712,
+  "driehoeken": 6717,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-dave.glb.jpg"
@@ -2864,14 +2864,14 @@
   "naam": "Waadpak van Paul, dubbelgevouwen over een railing (Fox Rage Neoprene Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
   "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Paul leeg en plat over een railing gevouwen; naar visdeal.nl/t/waadpakken/fox-rage-neoprene-waders; neopreen ambientCG Fabric030 en Rubber004",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 179,
+  "kb": 181,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
   },
-  "driehoeken": 6717,
+  "driehoeken": 6715,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-paul-hangend.glb.jpg"
@@ -2882,14 +2882,14 @@
   "naam": "Waadpak van Paul: Fox Rage Neoprene Waders (grijs neopreen, strak; aan te trekken, op Pauls skelet)",
   "bron": "Zelf gebouwd in Blender op het lijf van Paul (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van visdeal.nl/t/waadpakken/fox-rage-neoprene-waders; neopreen ambientCG Fabric030 en rubber Rubber004 (CC0)",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 277,
+  "kb": 280,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "kleding: zit op het lijf van Paul en beweegt met zijn skelet mee; de mens botst al als cirkel"
   },
-  "driehoeken": 6717,
+  "driehoeken": 6715,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-paul.glb.jpg"
@@ -2900,14 +2900,14 @@
   "naam": "Waadpak van Wim, dubbelgevouwen over een railing (Fox Khaki HD Waders; laarzen naar beneden, knoop \"railing\" = bovenkant van de railing)",
   "bron": "Zelf gebouwd in Blender (tools/waadpak/bouw.py): het pak van Wim leeg en plat over een railing gevouwen; naar eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en Rubber004",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 301,
+  "kb": 303,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
   },
-  "driehoeken": 11229,
+  "driehoeken": 11220,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-wim-hangend.glb.jpg"
@@ -2918,14 +2918,14 @@
   "naam": "Waadpak van Wim: Fox Khaki HD Waders (khaki PVC/nylon, heel los en lubberig; aan te trekken, op Wims skelet)",
   "bron": "Zelf gebouwd in Blender op het lijf van Wim (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
   "licentie": "Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare",
-  "kb": 456,
+  "kb": 458,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "kleding: zit op het lijf van Wim en beweegt met zijn skelet mee; de mens botst al als cirkel"
   },
-  "driehoeken": 11229,
+  "driehoeken": 11220,
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-wim.glb.jpg"
@@ -3029,14 +3029,14 @@
   "naam": "Nicole",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 596,
+  "kb": 404,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 20317,
+  "driehoeken": 20277,
   "texturen": 8,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_nicole.glb.jpg"
@@ -3058,6 +3058,20 @@
   "texturen": 19,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
+ },
+ {
+  "bestand": "mensen/schoolslag.glb",
+  "map": "mensen",
+  "naam": "Schoolslag (één slag, echte opname)",
+  "bron": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597; overgezet met tools/zwemmen/amc2bvh.py en overzet.py",
+  "licentie": "CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)",
+  "kb": 117,
+  "nieuw": true,
+  "oud": false,
+  "driehoeken": 0,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/mensen_schoolslag.glb.jpg"
  },
  {
   "bestand": "mensen/wim.glb",
