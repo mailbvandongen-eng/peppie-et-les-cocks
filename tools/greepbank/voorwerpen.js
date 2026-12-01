@@ -128,6 +128,23 @@ export const VOORWERPEN = [
     maak: async (scene) => { const k = (await visspullen(scene)).vorm("krat"); scene.add(k); return { item: k, extra: {} }; },
     handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee(), "erop-zitten": B.eropZitten({ omgekeerd: true }) } },
 ];
+// ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
+// voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en
+// de andere hand onder de buik; aanDeBek = hangend aan de duim in de bek. Welke houding het spel bij welke lengte kiest:
+// assets/grepen.json "vissen". De grepen: vis-grepen.js (node tools/greepbank/test.cjs --maak vis/meerval.glb,…).
+export const VISSEN = [
+  { pad: "vis/meerval.glb", naam: "Meerval (1 m in het bestand)", houdingen: ["voorBorst"] },   // lippen/aan de bek: de bek van het model is dicht (de duim zou erin steken)
+  { pad: "vis/karper.glb", naam: "Karper (75 cm)", houdingen: ["voorBorst"] },
+  { pad: "vis/brasem.glb", naam: "Brasem (36 cm)", houdingen: ["voorBorst"] },
+  { pad: "vis/snoekbaars.glb", naam: "Snoekbaars (55 cm; ook de barbeel)", houdingen: ["voorBorst"] },
+  { pad: "vis/blackbass.glb", naam: "Blackbass (ultralight)", houdingen: ["aanDeBek", "voorBorst"] },   // lippen (duim in de bek + hand onder de buik): de pols kwam steeds over zijn grens (2-12)
+];
+const VISHANDELING = { voorBorst: "voor je borst", lippen: "lippen", aanDeBek: "aan de bek" };
+// een vis heeft een skelet: kloon hem zoals het spel (SkeletonUtils.clone, src/spullen.js), anders hangt de huid aan de botten van het origineel
+const visBron = {}, maakVis = (pad) => async (scene) => { const g = await (visBron[pad] ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`../assets/${pad}`)); const { SkeletonUtils } = await import("../../lib/three-addons.js");
+  const o = SkeletonUtils.clone(g.scene); scene.add(o); o.updateMatrixWorld(true); o.traverse((x) => { if (x.isSkinnedMesh) { x.skeleton.update(); x.frustumCulled = false; } }); return { item: o, extra: {} }; };
+for (const v of VISSEN) VOORWERPEN.push({ pad: v.pad, naam: v.naam, maak: maakVis(v.pad), uitleg: "src/spullen.js (zwembad, S16) en src/ultralight.js (landen): zetVis in src/grepen.js legt de vis, de handen gaan erop met de grepen",
+  handelingen: Object.fromEntries(v.houdingen.map((h) => [VISHANDELING[h], B.visVast(VISHANDELING[h])])) });
 /** Handelingen voor elk ander voorwerp (uit de catalogus). */
 // (vasthouden: het voorwerp draait om zijn staande as tot de pols recht staat; aan de hand: het hangt loodrecht naast het been, vrij van het lijf)
 export const ALGEMEEN = { vasthouden: B.voorHeup({ rond: true }), "aan de hand": B.aanHengsel(), "voor je borst": B.voorBorst(), dragen: B.dragen() };

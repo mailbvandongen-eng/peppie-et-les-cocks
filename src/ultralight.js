@@ -107,11 +107,18 @@ export async function maakUltralight({ scene, W, geluid, spetter, planten, laad 
         const staart = groot ? r.clone().negate() /* Bobs foto van een blackbass uit de Lot (ref/blackbass-lot.jpg): aan de duim hangt hij bijna recht naar beneden */ : r.clone().multiplyScalar(0.22).add(V(0, -0.96, 0)).addScaledVector(f, 0.1).normalize();   // richting van de bek naar de staart
         const plek = bek.clone().addScaledVector(staart, half);
         const kijk = (p) => { vis.lookAt(p.clone().addScaledVector(staart, -1)); if (!groot) vis.rotateZ(Math.PI / 2 * Math.sign(r.dot(V(1, 0, 0)) || 1) * 0.3); };   // de kop naar de hand
+        // (lokaal 2-12, R29) vasthouden met de greep uit de greepbank: tot 42 cm hangend aan de duim in de bek, groter horizontaal met de andere hand
+        // onder de buik (assets/grepen.json "vissen" Blackbass; c.houdVis = W.houdVis in main.js). Eerst schoof alleen de pols naar de bek en
+        // hing de vis los naast de hand. Zonder greep: zoals eerst.
+        let vast = false; if (k >= 0.8 && k < 4.4 && c.houdVis) { const p0 = vis.position.clone(), q0 = vis.quaternion.clone(); vis.scale.setScalar(v.lengte / L0);
+          if ((vast = c.houdVis(vis, v.lengte)) && k < 1.6) { const u = Math.min(1, dt * 5); vis.position.lerpVectors(p0, vis.position.clone(), u); vis.quaternion.slerpQuaternions(q0, vis.quaternion.clone(), u); vis.updateMatrixWorld(true); }
+          if (vast && k - dt < 0.8) { spetter?.(zij.clone().setY(0), 10, 0.4); geluid.speel("plons-meerval", { gain: 0.15, rate: 2.4 }); } }
         if (k < 0.8) { vis.position.lerp(zij.clone().setY(-0.04), Math.min(1, dt * 4)); vis.lookAt(zij.clone().addScaledVector(f, 1).setY(-0.04)); }   // naar het oppervlak naast de boot
+        else if (vast) { /* de handen liggen op de vis (houdVis) */ }
         else if (k < 1.6) { vis.position.lerp(plek, Math.min(1, dt * 5)); kijk(vis.position); if (k - dt < 0.8) { spetter?.(zij.clone().setY(0), 10, 0.4); geluid.speel("plons-meerval", { gain: 0.15, rate: 2.4 }); } }
         else if (k < 4.4) { vis.position.copy(plek); kijk(plek); if (groot) c.hand2?.(plek.clone().add(V(0, -0.06, 0))); }   // even laten zien
         else { vis.position.lerp(zij.clone().setY(-0.3), Math.min(1, dt * 3)); if (k > 5.0) { spetter?.(zij.clone().setY(0), 12, 0.45); geluid.speel("plons-meerval", { gain: 0.2, rate: 2.2 }); vis.visible = false; S.gevangen++; c.vangst?.(v); S.vis = null; zet("klaar"); } }
-        if (k > 0.5 && k < 4.6) c.hand?.(k < 1.6 ? vis.localToWorld(V(0, 0, 0.5 * L0)) : bek);
+        if (k > 0.5 && k < 4.6 && !vast) c.hand?.(k < 1.6 ? vis.localToWorld(V(0, 0, 0.5 * L0)) : bek);
         aas.position.copy(vis.localToWorld(V(0, 0, 0.5 * L0))); lijn = [top, aas.position.clone(), 0.05];
       }
       return { top, lijn, A, B };

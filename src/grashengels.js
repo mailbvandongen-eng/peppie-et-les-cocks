@@ -36,7 +36,9 @@ export async function maakGrasHengels({ scene, dom, W, geluid, maakHengel, laad 
     const b = belG.scene.clone(true); zicht(b); b.traverse((m) => { if (m.isMesh) m.frustumCulled = false; }); b.position.copy(b.getObjectByName("klem").position).negate();
     const bel = new THREE.Group(); bel.add(b); h.g.add(bel); const bellen = ["bel-1", "bel-2"].map((n) => b.getObjectByName(n));
     // de lijn: van de top naar een plek 25-35 m het water in, en daar de bodem in
-    let punt = null; for (let d = 30; d >= 12 && !punt; d -= 3) { const p = voet.clone().addScaledVector(naarWater, d).addScaledVector(V(-naarWater.z, 0, naarWater.x), k * 2.5); if (W.inWater(p.x, p.z)) punt = p.setY(0); }
+    // opzij = van het midden naar déze hengel (lokaal 2-12: eerst V(-z, 0, x) * k, en die wees de andere kant op: de lijnen kruisten elkaar)
+    const opzij = voet.clone().sub(lok(SM.x, SM.z0 + LZ)).setY(0).normalize();
+    let punt = null; for (let d = 30; d >= 12 && !punt; d -= 2) { const p = voet.clone().addScaledVector(naarWater, d).addScaledVector(opzij, 2.5); if (W.inWater(p.x, p.z)) punt = p.setY(0); }
     punt ??= voet.clone().addScaledVector(naarWater, 20).setY(0);
     const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(16).fill(0).map(() => V())), lijnMat); lijn.frustumCulled = false; scene.add(lijn);
     return { steun, h, melder, ledMat, bel, bellen, lijn, punt, kolf, richting, top, beet: 0, piepT: 0, belT: 0, vuil: true };
@@ -46,7 +48,9 @@ export async function maakGrasHengels({ scene, dom, W, geluid, maakHengel, laad 
     const neer = V(0, -1, 0).applyQuaternion(r.bellen[0].parent.getWorldQuaternion(new THREE.Quaternion()).invert());   // de bellen hangen recht naar beneden
     r.bellen.forEach((o, i) => { o.quaternion.setFromUnitVectors(V(0, -1, 0), neer); if (r.beet > 0) o.rotateZ(Math.sin(t * 17 + i * 2.1) * 0.5); }); }
   function zetLijn(r) { const p = r.lijn.geometry.attributes.position, top = r.top;
-    for (let i = 0; i < 16; i++) { const f = i / 15, q = top.clone().lerp(r.punt, f); q.y = top.y * (1 - f) - Math.sin(f * Math.PI) * (r.beet > 0 ? 0.05 : 0.6); p.setXYZ(i, q.x, Math.max(q.y, -0.02), q.z); } p.needsUpdate = true; r.lijn.geometry.computeBoundingSphere(); }
+    // licht doorhangend (30 cm) en schuin het water in, tot 40 cm onder het oppervlak (lokaal 2-12: met 60 cm doorhang en het eind óp het water
+    // liep de lijn de laatste meters bijna plat over het water en zag je vanaf de steiger een lusje)
+    for (let i = 0; i < 16; i++) { const f = i / 15, q = top.clone().lerp(r.punt, f); q.y = top.y * (1 - f) - 0.4 * f - Math.sin(f * Math.PI) * (r.beet > 0 ? 0.05 : 0.3); p.setXYZ(i, q.x, Math.max(q.y, -0.4), q.z); } p.needsUpdate = true; r.lijn.geometry.computeBoundingSphere(); }
   let t = 0; for (const r of hengels) { zetBel(r, 0); zetLijn(r); }
   return {
     hengels, steunen: hengels.map((r) => r.steun),

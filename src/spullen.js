@@ -62,8 +62,14 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   const dieren = () => [...kippen.lijst.map((k) => ({ d: k, p: k.g.position, kip: true, a: aard(k, "dieren/kip.glb") })), ...(W.teckels?.lijst ?? []).map((t) => ({ d: t, p: t.groep.position, kip: false, a: aard(t, "dieren/teckel") }))];
   const vrij = (e) => (e.kip ? !e.d.vlucht : !e.d.jacht) && e.a.vol <= 0;
   /** Er valt voer op (x, z): elk dier dat het ruikt en trek heeft, besluit zelf of hij gaat (kans = zijn trek), en wanneer. */
-  const lok = (x, z) => { for (const e of dieren()) if (vrij(e) && !e.a.komt && Math.hypot(e.p.x - x, e.p.z - z) < e.a.ruikt_m && Math.random() < e.a.trek) e.a.komt = { x: x + tussen(-0.6, 0.6), z: z + tussen(-0.6, 0.6), na: e.a.aarzelt_s * tussen(0.4, 1.3) }; };
-  const stuur = (e) => { const k = e.a.komt, ren = Math.random() < e.a.rent; e.a.komt = null; e.d.doel = { x: k.x, z: k.z }; e.d.wacht = 0; if (e.kip) e.d.ren = ren ? 1 : 0; else e.d.rent = ren ? 2.5 : 0; };
+  const lok = (x, z) => { for (const e of dieren()) if (vrij(e) && !e.a.komt && !e.a.pel && Math.hypot(e.p.x - x, e.p.z - z) < e.a.ruikt_m && Math.random() < e.a.trek) e.a.komt = { x: x + tussen(-0.6, 0.6), z: z + tussen(-0.6, 0.6), na: e.a.aarzelt_s * tussen(0.4, 1.3) }; };
+  // (lokaal nr. 77) Een dier kiest één pellet en houdt die vast tot hij op is; daarna de dichtste van hetzelfde hoopje. Eerst koos elk dier om de paar
+  // seconden een willekeurige pellet uit alles wat er lag (ook midden onder het eten) en rende hij er 2,5 s lang heen: wie er eerder was, bleef rennen en trilde over zijn doel.
+  const dichtste = (x, z, max) => { let b = null, bd = max; for (const l of ligt) { const d = Math.hypot(l.p.x - x, l.p.z - z); if (d < bd) { bd = d; b = l; } } return b; };
+  const naarPel = (e, l, ren) => { const dx = e.p.x - l.p.x, dz = e.p.z - l.p.z, d = Math.hypot(dx, dz) || 1, af = e.kip ? 0.1 : 0.24;   // met de bek bij de pellet, niet met het midden erop
+    e.a.pel = l; e.d.doel = e.a.pelDoel = { x: l.p.x + (dx / d) * af, z: l.p.z + (dz / d) * af }; e.d.wacht = 0; e.d.eet = true; if (e.kip) e.d.ren = ren ? 1 : 0; else e.d.rent = ren ? 2.5 : 0; };
+  const stuur = (e) => { const k = e.a.komt, ren = Math.random() < e.a.rent && Math.hypot(k.x - e.p.x, k.z - e.p.z) > 2, l = dichtste(k.x, k.z, 1.2); e.a.komt = null;
+    if (l) naarPel(e, l, ren); else { e.d.doel = { x: k.x, z: k.z }; e.d.wacht = 0; if (e.kip) e.d.ren = ren ? 1 : 0; else e.d.rent = ren ? 2.5 : 0; } };
 
   // (lokaal 1-12, S11/S17) schep, bak, fles en de handelingen staan in src/voeren.js; hier alleen de pellets die vliegen (en daarna blijven liggen)
   const voer = { geweekt: 0 };
@@ -266,9 +272,12 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       const s = v.snel * (Math.abs(dh) > 1.2 ? 0.35 : 1), nx = q.x + Math.sin(v.h) * s * dt, nz = q.z + Math.cos(v.h) * s * dt, ny = q.y + Math.max(-0.08, Math.min(0.08, d.y)) * dt;
       if (magIn(v, nx, ny, nz)) q.set(nx, ny, nz); else if (magIn(v, q.x, ny, q.z)) { q.y = ny; nieuwDoel(v); } else { nieuwDoel(v); if (!magIn(v, q.x, q.y, q.z)) { const c = V(ZB.x + 1.2, (BIN.y0 + BIN.y1) / 2, ZB.z + 0.4); q.lerp(c, Math.min(1, dt * 0.5)); } }   // klem: zit hij ergens in, dan schuift hij terug naar het midden
       v.g.rotation.set(Math.sin(v.fase * 0.5) * 0.04, v.h + Math.sin(v.fase) * 0.09, 0); }
-    // de vis in je handen: op twee open handen voor je buik, de kop naar links (alleen bij vrij rondlopen, dan is speler.m er)
+    // de vis in je handen (alleen bij vrij rondlopen, dan is speler.m er). Lokaal 2-12 (R29): zoals een visser hem vasthoudt, per soort en
+    // lengte (assets/grepen.json "vissen"; W.houdVis in main.js): horizontaal voor de borst met een handpalm onder de kop en een onder de buik,
+    // of met de duim in de bek. Zonder greep (geen grepen.json) nog de oude twee open handen.
     const H = BAD.handG; if (H) H.visible = !!(BAD.inHand && speler.m);
-    if (H && H.visible) { const m = speler.m, y = speler.yaw, f = V(Math.sin(y), 0, Math.cos(y)), r = V(-Math.cos(y), 0, Math.sin(y)), L = BAD.inHand.lengte;
+    if (H && H.visible && W.houdVis?.(speler.m, H.children[0], BAD.inHand.soort, BAD.inHand.lengte)) { /* de handen liggen op de vis */ }
+    else if (H && H.visible) { const m = speler.m, y = speler.yaw, f = V(Math.sin(y), 0, Math.cos(y)), r = V(-Math.cos(y), 0, Math.sin(y)), L = BAD.inHand.lengte;
       const c = m.plek("DEF-spine002").clone().addScaledVector(f, 0.3 + Math.min(0.12, L * 0.05)).add(V(0, -0.12, 0)); H.position.copy(c); H.rotation.set(0, Math.atan2(-r.x, -r.z), 0);
       const onder = c.clone().add(V(0, -H.userData.half * 0.85, 0)), a = Math.min(0.32, L * 0.28);
       m.arm("L", onder.clone().addScaledVector(r, -a), V(0, -1, 0).addScaledVector(r, -0.6)); m.arm("R", onder.clone().addScaledVector(r, a), V(0, -1, 0).addScaledVector(r, 0.6));
@@ -288,6 +297,26 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     leeg() { for (const v of BAD.vissen) v.g?.removeFromParent(); BAD.vissen.length = 0; badBewaar(); },
   };
 
+  // ---------- het restaurantbelletje en de menukaart op de picknicktafel (Paul, lokaal 1-12) ----------
+  // Vast op het blad (kind van de tafel, geen natuurkunde), op de middellijn aan het eind waar Wim (zit-3) niet zit. Tik je erop (A), dan klinkt "ding".
+  // De hoogte wordt gemeten met een straal recht omlaag op het tafelmodel, zodat ze óp het hout staan (R16).
+  let belP = null;
+  if (W.tafel) { const T = W.tafel, tel = matchMedia("(pointer: coarse)").matches;
+    const [belG, kaartG] = await Promise.all(["spullen/bel.glb", `spullen/menukaart${tel ? ".tel" : ""}.glb`].map(laad));
+    T.updateMatrixWorld(true); const wim = T.getObjectByName("zit-3"), e = wim ? -Math.sign(T.worldToLocal(wim.getWorldPosition(V())).x || 1) : 1;
+    const opBlad = (o, lx, lz, ry) => { const w = T.localToWorld(V(lx, 0, lz)), raak = new THREE.Raycaster(V(w.x, w.y + 2, w.z), V(0, -1, 0), 0, 3).intersectObject(T, true)[0];
+      o.position.copy(T.worldToLocal(V(w.x, raak ? raak.point.y : (W.tafelBlad ?? w.y + 0.765), w.z))); o.rotation.y = ry; schaduw(o); T.add(o); return o; };
+    // elk midden op een plank (z = ±0,065), niet boven een kier tussen de planken (z = 0 en ±0,13); de kaart met de voorkant naar een lange kant, iets naar het midden gedraaid
+    const bel = opBlad(belG.scene, e * 1.2, 0.065, 0.4); opBlad(kaartG.scene, e * 1.38, -0.065, -e * 0.5);
+    // (lokaal 2-12) Chroom: de koepel is volledig metaal en spiegelde alleen de lucht van het spel (scene.environment, blauw en ook onder de horizon
+    // licht): hij was donkerblauw. Nu een eigen kleine omgeving (64 x 32, een verloop): lichte lucht, witte horizon, donker bruingrijs eronder
+    // (tafel en gras), zoals een verchroomde tafelbel buiten: licht van boven, een donkere band onderaan. Zie ook assets/bronnen.json.
+    { const d = new Uint8Array(64 * 32 * 4), cb = new THREE.Color("#dfe4ea"), ch = new THREE.Color("#ffffff"), co = new THREE.Color("#6a5e54");
+      for (let j = 0; j < 32; j++) { const y = (2 * j + 1) / 32 - 1, c = y > 0 ? ch.clone().lerp(cb, Math.min(1, y * 2.5)) : ch.clone().lerp(co, Math.min(1, -y * 6)); for (let i = 0; i < 64; i++) d.set([c.r, c.g, c.b, 1].map((x) => Math.round(x * 255)), (j * 64 + i) * 4); }
+      const omg = new THREE.DataTexture(d, 64, 32); omg.mapping = THREE.EquirectangularReflectionMapping; omg.colorSpace = THREE.SRGBColorSpace; omg.needsUpdate = true;
+      bel.traverse((o) => { if (o.isMesh && o.material?.metalnessMap) { o.material.envMap = omg; o.material.envMapIntensity = 1; o.material.roughness = 0.16; o.material.needsUpdate = true; } }); }
+    bel.updateMatrixWorld(true); belP = bel.getWorldPosition(V()); }
+
   return {
     jbl, zak, zwembad, voeren: VR,   // VR: src/voeren.js (lokaal 1-12)
     /** Het afdekzeil (Paul, lokaal 30-11); naar(t, speler) zet doek en speler stil op tijd t van de clip (voor de tests). */
@@ -303,6 +332,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       if (bijJbl) A = { tekst: muziek.aan ? "Stil" : "Muziek", doe: () => { muziek.aan = !muziek.aan; if (muziek.aan) muziek.nr = (muziek.nr + 1) % muziek.lijst.length; } };
       { const v = VR.acties(pos); if (v.voeren || v.A || v.B) { A = v.A ?? A; B = v.B ?? B; } if (VR.bezig) return v; }   // schep, bak vullen, voeren, halibut, omscheppen (src/voeren.js, lokaal 1-12)
       if (!A && !VR.voer.inHand && bijZeil(pos)) A = { tekst: zeil.open ? "Opvouwen" : "Uitklappen", doe: beginZeil };   // het afdekzeil (Paul, lokaal 30-11)
+      if (!A && belP && Math.hypot(belP.x - pos.x, belP.z - pos.z) < 1.4) A = { tekst: "Bel", doe: () => geluid.speel("bel", { gain: 0.7 }) };   // het restaurantbelletje (lokaal 1-12)
       return { A, B, voeren: VR.voer.inHand };
     },
     /** dt; speler = { pos, yaw, m, g, loop } (m, g en loop alleen bij vrij rondlopen: voor het afdekzeil) */
@@ -318,9 +348,13 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
         tmp.position.copy(f.p); tmp.updateMatrix(); bol.setMatrixAt(n++, tmp.matrix); }
       lokT -= dt;
       { const D = ligt.length || W.teckels ? dieren() : [];
-        for (const e of D) { const a = e.a; if (a.vol > 0) a.vol -= dt; if (a.moet >= 0 && (a.moet -= dt) < 0 && (e.kip ? !e.d.vlucht : !e.d.jacht)) poepNu(e, speler); if (a.komt && (a.komt.na -= dt) <= 0) { if (vrij(e)) stuur(e); else a.komt = null; }
-          // zolang er nog ligt: af en toe (ieder op zijn eigen moment) kijkt hij opnieuw, als hij nog trek heeft
-          if (ligt.length && !a.komt && vrij(e) && (a.kijk -= dt) <= 0) { a.kijk = a.terug_s * tussen(0.6, 1.5); const l = ligt[(Math.random() * ligt.length) | 0]; if (Math.hypot(e.p.x - l.p.x, e.p.z - l.p.z) < a.ruikt_m && Math.random() < a.trek * 0.6) a.komt = { x: l.p.x + tussen(-0.3, 0.3), z: l.p.z + tussen(-0.3, 0.3), na: tussen(0, 1.5) }; } }
+        for (const e of D) { const a = e.a; if (a.vol > 0) a.vol -= dt; if (a.moet >= 0 && (a.moet -= dt) < 0 && (e.kip ? !e.d.vlucht : !e.d.jacht)) poepNu(e, speler); if (a.komt && (a.komt.na -= dt) <= 0) { if (vrij(e) && !a.pel) stuur(e); else a.komt = null; }
+          // zijn pellet (nr. 77): op of weg, dan de dichtste binnen 80 cm (hetzelfde hoopje); ging hij iets anders doen (wegrennen, poepen, verder scharrelen), dan laat hij hem los
+          if (a.pel) { const weg = e.d.doel !== a.pelDoel && Math.hypot(e.p.x - a.pel.p.x, e.p.z - a.pel.p.z) > 0.5;
+            if (!vrij(e) || weg) { a.pel = null; e.d.eet = false; }
+            else if (!ligt.includes(a.pel)) { const l = dichtste(e.p.x, e.p.z, 0.8); if (l) naarPel(e, l, false); else { a.pel = null; e.d.eet = false; } } }
+          // zolang er nog ligt: af en toe (ieder op zijn eigen moment) kijkt hij opnieuw, als hij nog trek heeft en niet al met een pellet bezig is
+          if (ligt.length && !a.komt && !a.pel && vrij(e) && (a.kijk -= dt) <= 0) { a.kijk = a.terug_s * tussen(0.6, 1.5); const l = ligt[(Math.random() * ligt.length) | 0]; if (Math.hypot(e.p.x - l.p.x, e.p.z - l.p.z) < a.ruikt_m && Math.random() < a.trek * 0.6) a.komt = { x: l.p.x + tussen(-0.3, 0.3), z: l.p.z + tussen(-0.3, 0.3), na: tussen(0, 1.5) }; } }
         for (let i = ligt.length - 1; i >= 0; i--) { const l = ligt[i]; l.t -= dt; let weg = l.t <= 0;
           if (!weg) for (const e of D) if (vrij(e) && Math.hypot(e.p.x - l.p.x, e.p.z - l.p.z) < 0.45 && Math.random() < dt * 2.5) { weg = true; const a = e.a; if (++a.gegeten >= a.vol_na) { a.gegeten = 0; a.vol = a.vol_s * tussen(0.7, 1.3); } if (++a.buik >= a.poep.per_pellets && a.moet < 0) { a.buik = 0; a.moet = a.poep.na_s * tussen(0.6, 1.4); } break; }
           if (weg) { ligt.splice(i, 1); continue; } tmp.position.copy(l.p); tmp.updateMatrix(); bol.setMatrixAt(n++, tmp.matrix); } }

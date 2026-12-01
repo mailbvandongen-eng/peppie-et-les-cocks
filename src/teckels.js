@@ -61,16 +61,19 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
           else if (t.jacht.t > 7 || t.jacht.kip.vlucht) t.jacht = null; }
         else if (t.rent > 0) { t.rent -= dt; snel = 3; }
         const dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz);
+        // (lokaal nr. 77) aangekomen = niet meer rennen: eerst rende hij na het aankomen nog tot 2,5 s door (rent > 0), schoot elk beeld over zijn doel heen
+        // en draaide zich om: trillen en schudden bij de pellets
+        if (!t.jacht && l < 0.25) t.rent = 0;
         if (!t.jacht && t.rent <= 0 && (l < 0.25 || t.wacht > 0)) {
           // stilstaan: snuffelen, rondkijken, of een hoopje doen
-          t.v = 0; if (t.wacht > 0) t.wacht -= dt; else { t.wacht = tussen(2, 7); t.snuf = Math.random(); }
+          t.v = 0; if (t.wacht > 0) t.wacht -= dt; else { t.wacht = tussen(2, 7); t.snuf = t.eet ? 0 : Math.random(); }   // bij zijn pellet: eten (t.eet uit src/spullen.js, nr. 77)
           if ((t.poep -= dt) <= 0 && t.wacht > 1.5) { t.poep = tussen(45, 120); t.poepT = 1.8; }
           if (t.poepT > 0) { t.poepT -= dt; zet(t, "staan", 0.5); if (t.poepT <= 0) poep(t); }
           else zet(t, t.snuf < 0.45 ? "eten" : t.snuf < 0.75 ? "staan-rondkijken" : "staan");
           if (t.wacht <= 0) t.doel = Math.random() < 0.6 ? { x: p.x + tussen(-4, 4), z: p.z + tussen(-4, 4) } : plek();
         } else {
           snel *= t.tempo ?? 1;   // de aard van deze teckel (assets/gedrag.json, lokaal 30-11)
-          const nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt;
+          const s = Math.min(snel * dt, l) / (l || 1), nx = p.x + dx * s, nz = p.z + dz * s;   // niet verder dan zijn doel (nr. 77)
           if (mag(nx, nz)) { p.x = nx; p.z = nz; t.v = snel; } else { t.doel = plek(); t.jacht = null; t.v = 0; }
           let d = Math.atan2(dx, dz) - t.groep.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); t.groep.rotation.y += d * Math.min(1, dt * 7);
           zet(t, snel > 2 ? "rennen" : "lopen", snel > 2 ? 1.1 : 1.2);

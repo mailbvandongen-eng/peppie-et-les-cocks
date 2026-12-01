@@ -1,11 +1,13 @@
 // Door een kunststof stoeltje zakken (Paul 2-12: "dat moet juist een feature zijn"). Gaat Wim op een kunststof tuinstoel zitten
-// (de monobloc, soort "kunststofstoel"; de kuipfauteuils tellen niet mee), dan bezwijkt die soms: de poten knikken uit, de stoel klapt
+// (de monobloc, soort "kunststofstoel") of op een groene kuipfauteuil bij het zwembad (Paul 2-12: "doe maar die witte en groene stoeltjes";
+// welke soorten: gedrag.json mensen.stoelbreuk.stoelen), dan bezwijkt die soms: de poten knikken uit, de stoel klapt
 // plat en Wim zakt met zijn kont op de grond, zit even en krabbelt op (de bewegingen die er al zijn: zitten, opstaan uit liggen).
 // Soms blijft er een stoelpoot in zijn kont steken (aan het heupbot). Speel je zelf Wim, dan trek je hem eruit met knop A; is Wim een
 // bot, dan doet hij dat na een tijdje zelf. Daarna is de poot een los ding (W.fys.dingen): oppakken, ermee slaan (src/vechten.js, wapen)
-// en gooien. Na het opkrabbelen loopt Wim een tijd mank (ongelijke pas en scheef lijf, op zijn mixer; jij loopt ook langzamer).
+// en gooien; Wim is linkshandig (gedrag.json mensen.linkshandig): hij houdt en trekt de poot links en zwaait gespiegeld. Na het opkrabbelen loopt Wim een tijd mank (ongelijke pas en scheef lijf, op zijn mixer; jij loopt ook langzamer).
 // De kapotte stoel blijft liggen (soort "wrak": niet meer om op te zitten, wel op te pakken) tot het spel opnieuw laadt.
-// De stukken zijn het echte model: de driehoeken van de stoel (assets/meubels/kunststofstoel.glb) in zitting en vier poten geknipt.
+// De stukken zijn het echte model: de driehoeken van de stoel (assets/meubels/kunststofstoel.glb of kuipfauteuil.glb) in zitting en vier poten
+// geknipt; bij de kuipfauteuil breken de poten op 20 cm af (gedrag.json poot_m), onder het schort en de ronde voorrand.
 // Alle getallen staan in assets/gedrag.json, mensen.stoelbreuk (kans per speler; wie er niet in staat, zakt er nooit door).
 import * as THREE from "three";
 import * as CANNON from "../lib/cannon-es.js";
@@ -15,7 +17,7 @@ const tussen = (a, b) => a + Math.random() * (b - a);
 const getal = (r, d) => (Array.isArray(r) ? tussen(r[0], r[1]) : r ?? d);
 const LOPEN = new Set(["Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Walk_Carry_Loop"]);
 const KANTEL = 0.75;   // zo ver (rad) valt hij achterover in de platte stoel: billen op de grond, knieën omhoog
-const AS_HAND = V(0, 0, 1);   // de richting van de poot in de assen van het handbot (DEF-handR) als knuppel
+const AS_HAND = V(0, 0, 1);   // de richting van de poot in de assen van het handbot (DEF-handR of DEF-handL) als knuppel
 
 /** W, scene, geluid, fys (W.fys), zit (W.zit), speler() = wie je speelt, loop() = jouw loop (wankel = even stilstaan). */
 export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
@@ -23,6 +25,7 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
   let B = null;                  // de breuk die nu bezig is
   const poten = [];              // in een kont: { w, g (aan de heup), t, trekT, trek (s), bot }
   const q1 = new THREE.Quaternion();
+  const hand = (w) => ((W.gedrag?.mensen?.linkshandig ?? ["wim"]).includes(w?.m?.naam) ? "L" : "R");   // linkshandig (Wim): de poot links (lokaal 2-12)
 
   /** Knip de stoel in stukken (in de assen van d.g): de zitting met rug en armen, en vier poten (driehoeken onder 40 % van de hoogte, per hoek). */
   function knip(d) {
@@ -35,9 +38,17 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
       for (let i = 0; i < tel; i += 3) { const ix = [0, 1, 2].map((k) => (I ? I.getX(i + k) : i + k));
         const p = ix.map((j) => V().fromBufferAttribute(P, j).applyMatrix4(rel)), nn = ix.map((j) => (N ? V().fromBufferAttribute(N, j).applyMatrix3(nm).normalize() : V(0, 1, 0))), uu = ix.map((j) => (U ? [U.getX(j), U.getY(j)] : [0, 0]));
         tri.push({ p, nn, uu, mat: o.material }); for (const q of p) { H = Math.max(H, q.y); cx += q.x; cz += q.z; n++; } } }
-    cx /= n || 1; cz /= n || 1; const grens = 0.4 * H;
+    cx /= n || 1; cz /= n || 1; const snij = R().poot_m?.[d.soort], grens = snij ?? 0.4 * H;   // de kuipfauteuil: 20 cm, onder het schort en de ronde voorrand (alleen de hoekpoten)
+    // met een vaste breukhoogte (poot_m) de driehoeken die de breuk kruisen echt doorknippen: de kuipfauteuil heeft hoge vlakken langs de poten
+    // (tot 33 cm), die anders half aan de kuip en half aan de poot bleven hangen
+    if (snij != null) { const heel = tri.splice(0); for (const t of heel) { const onder = t.p.map((q) => q.y < grens); if (onder.every((x) => x) || onder.every((x) => !x)) { tri.push(t); continue; }
+      const zij = [[], []];   // [onder, boven]: veelhoeken van { p, nn, uu }
+      for (let k = 0; k < 3; k++) { const k2 = (k + 1) % 3, A = { p: t.p[k], nn: t.nn[k], uu: t.uu[k] }; zij[onder[k] ? 0 : 1].push(A);
+        if (onder[k] !== onder[k2]) { const f = (grens - t.p[k].y) / (t.p[k2].y - t.p[k].y), X = { p: t.p[k].clone().lerp(t.p[k2], f), nn: t.nn[k].clone().lerp(t.nn[k2], f).normalize(), uu: [t.uu[k][0] + (t.uu[k2][0] - t.uu[k][0]) * f, t.uu[k][1] + (t.uu[k2][1] - t.uu[k][1]) * f] };
+          zij[0].push(X); zij[1].push({ ...X, p: X.p.clone() }); } }
+      for (const [s, l] of zij.entries()) for (let k = 1; k + 1 < l.length; k++) { const v3 = [l[0], l[k], l[k + 1]]; tri.push({ p: v3.map((x) => x.p), nn: v3.map((x) => x.nn), uu: v3.map((x) => x.uu), mat: t.mat, kant: s }); } } }
     for (const t of tri) { const m = t.p[0].clone().add(t.p[1]).add(t.p[2]).multiplyScalar(1 / 3);
-      if (m.y < grens) stukken.poot[(m.x > cx ? 1 : 0) + (m.z > cz ? 2 : 0)].push(t); else stukken.top.push(t); }
+      if (t.kant === 0 || (t.kant == null && m.y < grens)) stukken.poot[(m.x > cx ? 1 : 0) + (m.z > cz ? 2 : 0)].push(t); else stukken.top.push(t); }
     const bouw = (lijst, terug = V()) => { const pos = [], nor = [], uv = []; for (const t of lijst) for (let k = 0; k < 3; k++) { pos.push(t.p[k].x - terug.x, t.p[k].y - terug.y, t.p[k].z - terug.z); nor.push(t.nn[k].x, t.nn[k].y, t.nn[k].z); uv.push(...t.uu[k]); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.computeBoundingBox(); geo.computeBoundingSphere();
       const mesh = new THREE.Mesh(geo, lijst[0]?.mat); mesh.castShadow = mesh.receiveShadow = true; return mesh; };
@@ -52,8 +63,9 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
       lijst.push({ g: pg, mesh, p0: bov.clone(), L: y1 - y0, as, draai: V(-uit.z, 0, uit.x), knik: tussen(0.92, 1.06), weg: false }); }
     for (const o of bron) o.visible = false;   // het hele model uit, de stukken erin
     g.add(kapot); kapot.userData.bundel = { soort: "los" };
-    // de zitting (op de helft van de hoogte) zakt tot 9 cm boven de grond; een poot knikt hooguit 85° uit
-    return { kapot, top, poten: lijst, val: Math.max(0.1, 0.5 * H - 0.09), H };
+    // de zitting (op de helft van de hoogte) zakt tot 9 cm boven de grond, maar niet verder dan 5 cm minder dan de breuk hoog is (de kuipfauteuil:
+    // de kuip komt op de platgeknikte poten te liggen, niet in de grond); een poot knikt hooguit 85° uit
+    return { kapot, top, poten: lijst, val: Math.max(0.1, Math.min(0.5 * H - 0.09, snij != null ? grens - 0.05 : Infinity)), H };
   }
   /** e = 0 (heel) … 1 (plat): de zitting zakt, de poten knikken naar buiten (hun voet schuift over de grond weg). */
   function knik(s, e) { const val = e * s.val; s.top.position.y = -val; s.top.rotation.x = -0.1 * e;
@@ -64,6 +76,23 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     const maat = b.getSize(V()), mid = b.getCenter(V()), half = new CANNON.Vec3(Math.max(0.05, maat.x / 2), Math.max(0.04, maat.y / 2), Math.max(0.05, maat.z / 2)), body = d.body;
     while (body.shapes.length) body.removeShape(body.shapes[0]);
     body.addShape(new CANNON.Box(half), new CANNON.Vec3(mid.x, mid.y, mid.z)); d.half = half; d.lok = mid; d.soort = "wrak"; d.wrak = true; }
+
+  /** Waar hij naast de kapotte stoel gaat staan: van zijn plek recht naar voren, opzij of naar achteren tot buiten de stukken (hun omtrek + 30 cm,
+   *  zijn lijf is 25 cm), de kortste weg die niet in het water, het huis of een ander meubel uitkomt. { x, z, yaw } (yaw = de looprichting). */
+  function uitstap(w, s) { const bb = new THREE.Box3().setFromObject(s.kapot), p = w.g.position, M = 0.3;
+    const buiten = (x, z) => x < bb.min.x - M || x > bb.max.x + M || z < bb.min.z - M || z > bb.max.z + M;
+    const vrij = (x, z) => !(W.inWater?.(x, z) && W.opSteiger?.(x, z) == null) && !W.inHuis?.(x, z) && !W.inBlok?.(x, z, 0.25);
+    let best = null;
+    for (const da of [0, Math.PI / 2, -Math.PI / 2, Math.PI, Math.PI / 4, -Math.PI / 4]) { const a = B.yaw + da, dx = Math.sin(a), dz = Math.cos(a);
+      for (let t = 0; t <= 2.0; t += 0.05) { const x = p.x + dx * t, z = p.z + dz * t; if (!buiten(x, z)) continue; if (vrij(x, z) && (!best || t < best.t)) best = { x, z, yaw: a, t }; break; } }
+    return best ?? { x: p.x, z: p.z, yaw: B.yaw, t: 0 }; }
+  /** Het wrak is hard voor wie loopt (jij en de anderen, W.botst): een blok in W.blokken om de stukken heen, elk beeld bijgewerkt (je kunt het
+   *  wrak oppakken en ergens anders neerzetten); zolang je het vasthoudt of het drijft, telt het niet. */
+  const wrakken = [];
+  function hard(d, s) { if (!W.blokken) return; const k = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, wrak: d }; W.blokken.push(k); wrakken.push({ d, s, k }); werkBij(wrakken.at(-1)); }
+  const bbW = new THREE.Box3();
+  function werkBij({ d, s, k }) { if (d === fys.vast || d.nat || !d.g.parent) { k.x0 = k.z0 = Infinity; k.x1 = k.z1 = -Infinity; return; }
+    bbW.setFromObject(s.kapot); k.x0 = bbW.min.x; k.x1 = bbW.max.x; k.z0 = bbW.min.z; k.z1 = bbW.max.z; }
 
   /** Een los ding maken van een poot (zoals de andere spullen in W.fys.dingen): oppakken, gooien, drijven. */
   function losDing(gp, as) { scene.attach(gp); gp.scale.set(1, 1, 1); gp.updateMatrixWorld(true);
@@ -115,8 +144,13 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     else if (B.fase === "op") { const k = Math.min(1, B.t / 0.3); w.g.rotation.set(-KANTEL * (1 - k), B.yaw, 0); w.g.position.y = W.vloer(w.g.position.x, w.g.position.z);
       if (B.t < 0.35) { w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.x += B.pin.x - hp.x; w.g.position.z += B.pin.z - hp.z; }
       if (B.t > 1.45) { w.m.zet("staan"); B.fase = "staan"; B.t = 0; } }
-    else if (B.fase === "staan") { w.g.rotation.set(0, B.yaw, 0); w.g.rotation.order = "XYZ"; w.g.position.y = W.vloer(w.g.position.x, w.g.position.z);
-      if (B.t > 0.3) { w.stoelBreuk = false; maakWrak(B.d, s); mank(w, getal(r.mank_s, 20)); B.fase = "klaar"; return true; } }
+    else if (B.fase === "staan") { w.g.rotation.order = "XYZ";
+      // hij staat nog midden in de kapotte stoel: eerst een paar passen eruit, naar de dichtste vrije kant (Paul 2-12: "hij staat DOOR de stoel heen")
+      B.uit ??= uitstap(w, s); const u = B.uit, p = w.g.position, rest = Math.hypot(u.x - p.x, u.z - p.z);
+      if (rest > 0.02) { const v = Math.min(rest, 1.1 * dt); p.x += ((u.x - p.x) / rest) * v; p.z += ((u.z - p.z) / rest) * v; w.g.rotation.set(0, u.yaw, 0); w.m.zet("lopen"); B.t = 0; }
+      else { w.g.rotation.set(0, u.yaw, 0); w.m.zet("staan"); }
+      p.y = W.vloer(p.x, p.z);
+      if (rest <= 0.02 && B.t > 0.2) { B.yaw = u.yaw; w.stoelBreuk = false; maakWrak(B.d, s); hard(B.d, s); mank(w, getal(r.mank_s, 20)); B.fase = "klaar"; return true; } }
     return false; }
 
   /** Begin het bezwijken: de stoel in stukken, Wim gemeten (zijn zitvlak nu, en hoe ver de heup daarboven zit als hij achterover ligt). */
@@ -131,13 +165,13 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     geluid.speel("knap", { gain: 1, rate: 1.5 }); B.fase = "zak"; B.t = 0; }
 
   /** Trek de poot eruit: de hand naar de kont, eruit, en dan heb je hem vast (jij) of valt hij naast hem (bot). */
-  function stapTrek(p, dt) { const w = p.w, m = w.m; p.trekT += dt; const t = p.trekT, f = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), rechts = V(-f.z, 0, f.x);
+  function stapTrek(p, dt) { const w = p.w, m = w.m, k_ = hand(w); p.trekT += dt; const t = p.trekT, f = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), rechts = V(-f.z, 0, f.x).multiplyScalar(k_ === "L" ? -1 : 1);   // rechts = de kant van zijn hand (een linkshandige: links)
     p.g.updateMatrixWorld(true); const greep = V(0, 0, 0).addScaledVector(p.as, 0.12).applyMatrix4(p.g.matrixWorld);
-    if (t < 0.45) { m.arm("R", greep, V(0, -0.3, 0).addScaledVector(f, -1).addScaledVector(rechts, 0.5)); m.vuist("R"); return false; }
+    if (t < 0.45) { m.arm(k_, greep, V(0, -0.3, 0).addScaledVector(f, -1).addScaledVector(rechts, 0.5)); m.vuist(k_); return false; }
     if (!p.los) { p.los = true; scene.attach(p.g); p.g.scale.set(1, 1, 1); geluid.speel("oef", { gain: 0.9, rate: 1.15 }); p.van = p.g.position.clone(); }
-    const k = Math.min(1, (t - 0.45) / 0.35), hand = w.g.position.clone().add(V(0, 1.0, 0)).addScaledVector(f, 0.35).addScaledVector(rechts, 0.28), van = greep.clone();
-    const doel = van.lerp(hand, k); m.arm("R", doel, V(0, -1, 0).addScaledVector(rechts, 0.5)); m.vuist("R");
-    const h = m.plek("DEF-handR", V()); p.g.position.add(h.clone().sub(V(0, 0, 0).addScaledVector(p.as, 0.12).applyMatrix4(p.g.matrixWorld)));
+    const k = Math.min(1, (t - 0.45) / 0.35), voorHand = w.g.position.clone().add(V(0, 1.0, 0)).addScaledVector(f, 0.35).addScaledVector(rechts, 0.28), van = greep.clone();
+    const doel = van.lerp(voorHand, k); m.arm(k_, doel, V(0, -1, 0).addScaledVector(rechts, 0.5)); m.vuist(k_);
+    const h = m.plek("DEF-hand" + k_, V()); p.g.position.add(h.clone().sub(V(0, 0, 0).addScaledVector(p.as, 0.12).applyMatrix4(p.g.matrixWorld)));
     if (t < 0.8) return false;
     const d = losDing(p.g, p.as); poten.splice(poten.indexOf(p), 1);
     if (p.w === speler() && !fys.vast) fys.pak(d); else { d.body.wakeUp(); d.body.velocity.set(rechts.x * 0.8, 0.5, rechts.z * 0.8); }
@@ -165,16 +199,20 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     tempo(w) { return w.mankT > 0 ? 1 - (1 - (R().mank_tempo ?? 0.6)) * Math.min(1, w.mankT / 3) : 1; },
     /** Elk beeld, na W.fys.stap en de mixers van de anderen. */
     stap(dt) {
+      for (const x of wrakken) werkBij(x);   // het wrak blijft hard waar het ligt
       if (B && B.w !== speler()) { if (B.fase === "wacht") { if (B.w.helpt !== "stoelpoot") B = null; else if ((B.t += dt) >= B.wacht) bezwijk(); } else if (stapBreuk(dt, false)) { if (B.w.helpt === "stoelpoot") B.w.helpt = false; B.w.terug?.(); B = null; } }
       for (const p of [...poten]) { if (B?.w === p.w) continue; p.t += dt;
         if (p.trekT == null && p.w !== speler() && p.t > p.trek && !p.w.vecht && !p.w.zit) { p.trekT = 0; p.w.helpt = "stoelpoot"; }
         if (p.trekT != null) stapTrek(p, dt); }
-      // de poot als knuppel: in je rechterhand, met de breuk in je vuist
-      const d = fys.vast, w = speler(); if (d?.knuppel && w?.g.visible) { const h = w.m.object.getObjectByName("DEF-handR"); if (h) { h.updateWorldMatrix(true, false);
+      // de poot als knuppel: in je rechterhand (een linkshandige als Wim: links), met de breuk in je vuist. AS_HAND en de palm gelden voor
+      // beide handen: het linker handbot is het spiegelbeeld van het rechter (x gespiegeld), en de poot ligt in het y-z-vlak van de hand.
+      const d = fys.vast, w = speler(), k_ = hand(w); if (d?.knuppel && w?.g.visible) { const h = w.m.object.getObjectByName("DEF-hand" + k_); if (h) { h.updateWorldMatrix(true, false);
         const hq = h.getWorldQuaternion(q1), as = AS_HAND.clone().applyQuaternion(hq), palm = h.getWorldPosition(V()).add(V(0, 0.08, 0).applyQuaternion(hq));
         d.g.quaternion.setFromUnitVectors(d.as, as); d.g.position.copy(palm).addScaledVector(as, -0.06); d.g.updateMatrixWorld(true);
-        d.body.position.set(d.g.position.x, d.g.position.y, d.g.position.z); d.body.quaternion.set(d.g.quaternion.x, d.g.quaternion.y, d.g.quaternion.z, d.g.quaternion.w); w.m.vuist("R"); } }
+        d.body.position.set(d.g.position.x, d.g.position.y, d.g.position.z); d.body.quaternion.set(d.g.quaternion.x, d.g.quaternion.y, d.g.quaternion.z, d.g.quaternion.w); w.m.vuist(k_); } }
     },
+    /** Met welke hand w een stoelpoot vasthoudt en ermee zwaait: "L" als hij linkshandig is (gedrag.json mensen.linkshandig), anders "R". */
+    hand,
     /** Voor de waakhond. */
     get breuk() { return B; }, poten,
   };

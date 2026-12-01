@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { Chirp } from "./chirp.js";
 import { Aasgedrag } from "./meerval.js";
 import { HOUDING, legInHand, elleboogHengel } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18)
+import { zetOpStoel, voetenStap } from "./zitten.js";   // de billen óp de zitting van de stoel (lokaal 2-12, R30)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
@@ -54,8 +55,11 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
 
   const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
 
-  function zetZitten(w, p) {
+  function zetZitten(w, p, stoel) {
     w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = null;
+    // op de stoel: de billen op de zitting zoals gemeten op stoel en lijf (lokaal 2-12, R30). Eerst ging de heup naar het midden van de plek op 54 cm:
+    // Wim zat dan vóór de zitting van de klapstoel, met de rugleuning door zijn lijf. Zonder stoel (te weinig stoelen) blijft het oude.
+    if (stoel) { zetOpStoel(w, stoel, yawWater, W.vloer); return; }
     w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.45 + 0.09 - hp.y, p.z - hp.z));
   }
   return {
@@ -70,15 +74,15 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
       const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, 4);
       if (fys.vast) fys.laatLos(false, 0);
-      stoelen.forEach((d, i) => { const p = plekken[i]; d.body.position.set(p.x, p.y + 0.02, p.z); const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yawWater); d.body.quaternion.set(q.x, q.y, q.z, q.w); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); });
+      stoelen.forEach((d, i) => { const p = plekken[i]; d.body.position.set(p.x, p.y + 0.001, p.z);   /* op het dek (eerst 2 cm erboven: de waakhond zag de stoelen zweven; lokaal 2-12) */ const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yawWater); d.body.quaternion.set(q.x, q.y, q.z, q.w); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.type = 4; d.body.sleep(); /* 4 = kinematisch, zoals src/zitten.js: de stoel blijft onder je staan (lokaal 2-12) */ });
       T.stoelen = stoelen;
       // iedereen zit, met zijn eigen drank (Wim een Fristi)
       T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
-      T.wie.forEach((w) => { if (w.extern) return; const i = Math.max(0, ["paul", "dave", "bob", "wim"].indexOf(w.m.naam)); zetZitten(w, plekken[i]); /* ieder zijn vaste stoel */ const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); d.visible = true; /* het voorbeeld (W.drankModel) is een kopie van de verborgen tafeldrank: zonder dit hield iedereen een onzichtbare fles vast (lokaal 30-11) */ scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
+      T.wie.forEach((w) => { if (w.extern) return; const i = Math.max(0, ["paul", "dave", "bob", "wim"].indexOf(w.m.naam)); zetZitten(w, plekken[i], stoelen[i]); /* ieder zijn vaste stoel */ const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); d.visible = true; /* het voorbeeld (W.drankModel) is een kopie van de verborgen tafeldrank: zonder dit hield iedereen een onzichtbare fles vast (lokaal 30-11) */ scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
       // de hengel ligt uit
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = true; hengel.g.visible = true;
     },
-    stop() { T.aan = false; for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
+    stop() { T.aan = false; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; geluid.zet("beetmelder", 0); },
     /** Een slok of een rondje proosten (jij en de rest). */
     slok: (w) => leven.slok(w),
@@ -95,7 +99,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.t += dt;
       // een verhaal: na een tijdje de eerste regel, daarna elke 5 à 7 s de volgende
       const vh = T.verhaal; if (vh && vh.i < vh.v.regels.length && (vh.wacht -= dt) <= 0) { W.zeg?.(vh.v.wie, vh.v.regels[vh.i++]); vh.wacht = tussen(5, 7); }
-      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); leven.stap(w, dt, speler?.g?.position ?? null); }
+      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null); }
       // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint.
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
       // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),

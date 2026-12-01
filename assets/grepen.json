@@ -2088,6 +2088,701 @@
           "grepen": ["greep"]
         }
       }
+    },
+    "vis/meerval.glb": {
+      "versie": 2,
+      "soort": "palm-support",
+      "regel": "recept (vis-grepen.js): Meerval (1 m in het bestand); voor je borst. kop/buik: de handpalm onder de vis, bek: de duim in de bek op de onderkaak",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.1568, -0.0586, 0.3322],
+            "quat": [0.6977, -0.5745, -0.4123, -0.1147]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.029999999999999995,
+            "max": 0.029999999999999995
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 0.7,
+              "tegen": 0,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.0377,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.0422, 0.0359, 0.035]
+            },
+            "middel": {
+              "krom": 0.0979,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.1533, 0.1028, 0.0377]
+            },
+            "ring": {
+              "krom": 0.1993,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.1819, 0.2101, 0.2059]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "kop"
+        },
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0868, -0.1185, 0.0395],
+            "quat": [-0.4691, 0.2635, 0.6562, 0.5291]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.029999999999999995,
+            "max": 0.029999999999999995
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 0.1,
+              "tegen": 0,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "buik"
+        }
+      ],
+      "handelingen": {
+        "voor je borst": {
+          "grepen": ["kop", "buik"]
+        }
+      }
+    },
+    "vis/karper.glb": {
+      "versie": 2,
+      "soort": "palm-support",
+      "regel": "recept (vis-grepen.js): Karper (75 cm); voor je borst. kop/buik: de handpalm onder de vis, bek: de duim in de bek op de onderkaak",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0282, -0.0882, -0.1327],
+            "quat": [-0.3265, 0.3265, 0.6272, 0.6272]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.022499999963992667,
+            "max": 0.022499999963992667
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 1.1,
+              "tegen": 0.2,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "buik"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.003, -0.1115, 0.2532],
+            "quat": [-0.6272, 0.6272, 0.3265, 0.3265]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.022499999963992667,
+            "max": 0.022499999963992667
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 1.1,
+              "tegen": 0.2,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.3271,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.2813, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "kop"
+        }
+      ],
+      "handelingen": {
+        "voor je borst": {
+          "grepen": ["kop", "buik"]
+        }
+      }
+    },
+    "vis/brasem.glb": {
+      "versie": 2,
+      "soort": "palm-support",
+      "regel": "recept (vis-grepen.js): Brasem (36 cm); voor je borst. kop/buik: de handpalm onder de vis, bek: de duim in de bek op de onderkaak",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0107, -0.0547, 0.1232],
+            "quat": [-0.6533, 0.6533, 0.2706, 0.2706]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.010799999999999999,
+            "max": 0.010799999999999999
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 0.7,
+              "tegen": 0,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "kop"
+        },
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0104, -0.0362, -0.0695],
+            "quat": [-0.2706, 0.2706, 0.6533, 0.6533]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.010799999999999999,
+            "max": 0.010799999999999999
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 0.1,
+              "tegen": 0,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "buik"
+        }
+      ],
+      "handelingen": {
+        "voor je borst": {
+          "grepen": ["kop", "buik"]
+        }
+      }
+    },
+    "vis/snoekbaars.glb": {
+      "versie": 2,
+      "soort": "palm-support",
+      "regel": "recept (vis-grepen.js): Snoekbaars (55 cm; ook de barbeel); voor je borst. kop/buik: de handpalm onder de vis, bek: de duim in de bek op de onderkaak",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0101, -0.0312, -0.0608],
+            "quat": [-0.3265, 0.3265, 0.6272, 0.6272]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.0165,
+            "max": 0.0165
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 1.1,
+              "tegen": 0.2,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "buik"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0099, -0.0371, 0.1947],
+            "quat": [-0.6272, 0.6272, 0.3265, 0.3265]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.0165,
+            "max": 0.0165
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 1.1,
+              "tegen": 0.2,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "kop"
+        }
+      ],
+      "handelingen": {
+        "voor je borst": {
+          "grepen": ["kop", "buik"]
+        }
+      }
+    },
+    "vis/blackbass.glb": {
+      "versie": 2,
+      "soort": "palm-support",
+      "regel": "recept (vis-grepen.js): Blackbass (ultralight); aan de bek, voor je borst. kop/buik: de handpalm onder de vis, bek: de duim in de bek op de onderkaak",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.001, -0.0362, 0.0804],
+            "quat": [-0.6533, 0.6533, 0.2706, 0.2706]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.010567627921700478,
+            "max": 0.010567627921700478
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 0.7,
+              "tegen": 0,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "kop"
+        },
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "palm-support",
+          "palm": {
+            "pos": [0.0178, -0.0046, -0.0925],
+            "quat": [-0.2706, 0.2706, 0.6533, 0.6533]
+          },
+          "schuif": {
+            "as": [0, 0, 1],
+            "min": -0.010567627921700478,
+            "max": 0.010567627921700478
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0,
+              "spreid": 0.1,
+              "tegen": 0,
+              "modus": "vast",
+              "g": [0, 0, 0]
+            },
+            "wijs": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "middel": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "ring": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            },
+            "pink": {
+              "krom": 0.35,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.35, 0.35, 0.35]
+            }
+          },
+          "id": "buik"
+        },
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "pinch",
+          "anker": [0, -0.005, 0.1151],
+          "knijp": {
+            "c": [0, -0.005, 0.1151],
+            "A": [0, 1, 0],
+            "R": [-0.9553, 0, -0.2955],
+            "dikte": 0.0068
+          },
+          "palm": {
+            "pos": [0.0515, 0.0349, 0.1802],
+            "quat": [0.7666, -0.637, -0.0277, 0.0763]
+          },
+          "vingers": {
+            "duim": {
+              "tegen": 0.5,
+              "spreid": 0.4,
+              "krom": 0.55,
+              "g": [0.55, 0.55, 0.55],
+              "modus": "vast",
+              "los": false
+            },
+            "wijs": {
+              "g": [0.65, 0.45, 0.35],
+              "krom": 0.4833,
+              "spreid": 0,
+              "modus": "vast",
+              "los": false
+            },
+            "middel": {
+              "krom": 0.7333,
+              "spreid": 0,
+              "modus": "beperkt",
+              "g": [0.7333, 0.7333, 0.7333]
+            },
+            "ring": {
+              "krom": 0.7833,
+              "spreid": 0,
+              "modus": "beperkt",
+              "g": [0.7833, 0.7833, 0.7833]
+            },
+            "pink": {
+              "krom": 0.8333,
+              "spreid": 0,
+              "modus": "beperkt",
+              "g": [0.8333, 0.8333, 0.8333]
+            }
+          },
+          "id": "bek"
+        }
+      ],
+      "handelingen": {
+        "aan de bek": {
+          "grepen": ["bek"]
+        },
+        "voor je borst": {
+          "grepen": ["kop", "buik"]
+        }
+      }
+    }
+  },
+  "vissen": {
+    "uitleg": "Hoe je een vis vasthoudt, per soort en lengte (lokaal 2-12, regel R29). houdingen: de eerste waarvan de lengte (m) kleiner is dan 'tot' (zonder 'tot': de rest). De handeling verwijst naar de grepen van het model in 'voorwerpen' (gemaakt en getoetst in de greepbank: tools/greepbank/vis-grepen.js, node tools/greepbank/test.cjs vis/<model>.glb). Een nieuwe vis: een rij hier, het model in tools/greepbank/voorwerpen.js VISSEN, de grepen maken (--maak), en de toets moet slagen voor alle vier de Cocks. Bronnen: carpology.net (karper: hand bij de borstvin, de andere bij de aarsvin), fieldandstream.com (bass: kleine rechtop aan de bek, grote horizontaal met een hand onder de buik), si.com en themeateater.com (grote vissen horizontaal, het gewicht van onderen gesteund, dicht bij het lijf).",
+    "houdingen": {
+      "voor je borst": {
+        "soort": "horizontaal",
+        "onderElleboog": 0.92,
+        "marge": 0.02,
+        "uitleg": "de vis dwars voor de borst, de ene handpalm onder de kop (achter de borstvinnen), de andere onder de buik (bij de aarsvin); zittend (in de bellyboat): hoger voor de borst",
+        "zittend": {
+          "onderElleboog": 0.6
+        }
+      },
+      "lippen": {
+        "soort": "horizontaal",
+        "onderElleboog": 0.92,
+        "marge": 0.02,
+        "uitleg": "zoals 'voor je borst', maar de ene hand met de duim in de bek op de onderkaak (lippen); zittend: hoger voor de borst. Nog door geen enkele vis gebruikt: de pols kwam over zijn grens (2-12)",
+        "zittend": {
+          "onderElleboog": 0.6
+        },
+        "gier": -1
+      },
+      "aan de bek": {
+        "soort": "hangend",
+        "voor": 0.33,
+        "opzij": 0.18,
+        "kantel": 0.9,
+        "onder": 0.12,
+        "uitleg": "de duim in de bek op de onderkaak, de wijsvinger onder de kin; de vis hangt rechtop, de kop omhoog; zittend (in de bellyboat): hoger en opzij, boven de ponton",
+        "zittend": {
+          "voor": 0.25,
+          "opzij": 0.3,
+          "onder": -0.05
+        }
+      }
+    },
+    "soorten": {
+      "Meerval": {
+        "model": "vis/meerval.glb",
+        "houdingen": [
+          {
+            "handeling": "voor je borst"
+          }
+        ],
+        "waarom": "horizontaal, een handpalm onder de kop en een onder de buik. Met de duim in de bek (lippen) kan pas met een model met een open bek: in dit model zou de duim in de kop steken"
+      },
+      "Karper": {
+        "model": "vis/karper.glb",
+        "houdingen": [
+          {
+            "handeling": "voor je borst"
+          }
+        ]
+      },
+      "Brasem": {
+        "model": "vis/brasem.glb",
+        "houdingen": [
+          {
+            "handeling": "voor je borst"
+          }
+        ]
+      },
+      "Snoekbaars": {
+        "model": "vis/snoekbaars.glb",
+        "houdingen": [
+          {
+            "handeling": "voor je borst"
+          }
+        ],
+        "waarom": "scherpe tanden: niet aan de bek"
+      },
+      "Barbeel": {
+        "model": "vis/snoekbaars.glb",
+        "houdingen": [
+          {
+            "handeling": "voor je borst"
+          }
+        ],
+        "waarom": "geen eigen model: de snoekbaars staat in (zie src/spullen.js VISMODEL)"
+      },
+      "Blackbass": {
+        "model": "vis/blackbass.glb",
+        "houdingen": [
+          {
+            "tot": 0.42,
+            "handeling": "aan de bek"
+          },
+          {
+            "handeling": "voor je borst"
+          }
+        ],
+        "waarom": "tot 42 cm rechtop aan de duim in de bek (Bobs foto, fieldandstream.com); groter horizontaal met twee handen eronder. Met de duim in de bek en een hand onder de buik (lippen) kwam de pols steeds over zijn grens: nog open"
+      }
     }
   }
 }
