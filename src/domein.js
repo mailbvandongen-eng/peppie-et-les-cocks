@@ -72,7 +72,7 @@ export function bouwDomein(W, scene) {
   /** Waar begint het water, recht voor x? */
   const oeverZ = (x) => { let z = 0; while (z < 90) { const p = wereld(x, 0, z); if (W.inWater(p.x, p.z)) return z; z += 0.2; } return z; };
 
-  const ZBgat = [6, 5.5, 16, 10.5];   // het gat voor het zwembad (ZB hieronder: x 1,2 ± 5, z 8 ± 2,5)
+  const ZBgat = [4.5, 5.5, 14.5, 10.5];   /* zwembad op x 9,5 (dronefoto's, 1-12) */   // het gat voor het zwembad (ZB hieronder: x 1,2 ± 5, z 8 ± 2,5)
   { const nx = Math.round((VK.x1 - VK.x0) / VK.stap), nz = Math.round((VK.z1 - VK.z0) / VK.stap), pos = new Float32Array((nx + 1) * (nz + 1) * 3), kl = new Float32Array(pos.length), nat = new Float32Array((nx + 1) * (nz + 1)), idx = [], c = new THREE.Color();
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const lx = VK.x0 + i * VK.stap, lz = VK.z0 + j * VK.stap, p = wereld(lx, 0, lz), h = W.hoogte(p.x, p.z), s = W.oever(p.x, p.z), k = (j * (nx + 1) + i) * 3;
       pos.set([lx, h - 0.005, lz], k);
