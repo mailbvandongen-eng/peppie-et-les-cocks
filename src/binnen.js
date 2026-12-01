@@ -9,7 +9,7 @@ import * as THREE from "three";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null, speler = () => null }) {
+export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, wim = () => null, speler = () => null }) {
   const T = dom.torenBinnen, kamer = T.groep, y0 = T.y0, bi = T.bi;
   const [bankG, fauteuilG, lampG, kastG, bankjeG, fanG, kleedG, tvG, hengelG] = await Promise.all(["bank", "fauteuil", "schemerlamp", "kastje", "bankje", "ventilator", "kleed", "tv"].map((n) => laad(`binnen/${n}.glb`)).concat([laad("hengels/hengel.glb")]));
   const schaduw = (o) => { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; };
@@ -89,7 +89,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null
           const raak = V(P.z - c.z, 0, -(P.x - c.x)).normalize(); stukken.push({ m: st, v: raak.multiplyScalar(4.5).add(V(0, 1.2, 0)), w: V(Math.random() * 9, Math.random() * 4, Math.random() * 9), ligt: false, t: 0 });
           G.fase = "knap"; G.t = 0; w.m.zet("schrik", 1.2, 0); } }
       if (G.t > 14) { G.fase = "uit"; G.t = 0; } return; }
-    if (G.fase === "knap") { houdRoede(w, 1); if (G.t > 1.2 && !G.boos) { G.boos = true; w.m.zet("boos", 1, 0); } if (G.t > 4) { G.fase = "uit"; G.t = 0; G.binnen = true; w.m.zet("lopen"); } return; }
+    if (G.fase === "knap") { houdRoede(w, 1); if (G.t > 1.2 && !G.boos) { G.boos = true; w.m.zet("boos", 1, 0); const k = camera ? Math.hypot(camera.position.x - w.g.position.x, camera.position.z - w.g.position.z) : 0; geluid.speel("wim-niet-leuk", { gain: Math.max(0.3, 1 - k / 30) }); }   /* (Bob 1-12) Wims echte zin uit de video */ if (G.t > 4) { G.fase = "uit"; G.t = 0; G.binnen = true; w.m.zet("lopen"); } return; }
     if (G.fase === "uit") { houdRoede(w, 0.85); const doel = G.binnen ? G.door : wereldIn(DEUR.x, bi + 1.8); if (loopNaar(w, doel, dt)) { if (G.binnen) G.binnen = false; else { roede.visible = false; w.helpt = false; G.w = null; G.fase = null; G.boos = false; G.rust = 180; w.terug?.(); } } }
   }
   function stapStukken(dt) { for (const s_ of stukken) { if (s_.ligt) { if ((s_.t += dt) > 90) { s_.m.removeFromParent(); s_.weg = true; } continue; } s_.v.y -= 9.8 * dt; s_.m.position.addScaledVector(s_.v, dt); s_.m.rotation.x += s_.w.x * dt; s_.m.rotation.y += s_.w.y * dt; s_.m.rotation.z += s_.w.z * dt;
