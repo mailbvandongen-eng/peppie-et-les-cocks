@@ -718,15 +718,18 @@ export const aanHengsel = () => ({ duur: 2.5, clip: "staan", modus: "wereld", tr
 /** Een knoop van het voorwerp (bv. "mond") in de eigen assen van het voorwerp, of null. */
 const knoopIn = (c, naam) => { const o = c.item.getObjectByName(naam); if (!o) return null; c.item.updateMatrixWorld(true); return c.item.worldToLocal(o.getWorldPosition(V())); };
 /** Fluiten: het fluitje tussen duim en wijsvinger (knijpgreep), van vóór het lijf naar de mond en terug. Bij de mond ligt het mondstuk
- *  (knoop "mond", aan de +z-kant van het fluitje) op de lippen, het fluitje horizontaal recht naar voren (de +z-kant naar je toe), het
- *  blaasgat boven; de elleboog gaat omlaag en iets opzij. t ± 1,0–1,9 s: bij de mond (drie korte stoten).
- *  Het mondstuk komt op het midden van de mond (mondMidden, 2 cm onder lip()), niet onder de neus. In rust (vóór het lijf) is het
- *  fluitje 0,4 rad naar binnen gedraaid en 0,4 rad gerold (rust = [kantel, gier, rol]): zo blijft de pols recht (anders 51° naar de
- *  duim geknikt); onderweg naar de mond draait het vloeiend recht. Bij de mond 0,3 rad gerold (rol): de pols buigt dan 6-14° minder. (Paul 1-12: "mondstuk te hoog, pols te ver gestrekt".) */
+ *  (knoop "mond", aan de +z-kant van het fluitje) op de lippen (mondMidden, 2 cm onder lip(): niet onder de neus), het fluitje recht
+ *  naar voren (de +z-kant naar je toe). t ± 1,0–1,9 s: bij de mond (drie korte stoten).
+ *  Zoals een badmeester het doet (Paul 2-12: "de vuist vóór neus en ogen ziet er raar uit"): de hand ONDER het fluitje, duim en
+ *  wijsvinger aan de zijkanten van de bol, de elleboog laag en dicht bij het lijf (ez: hoe ver de elleboog opzij mag), het gezicht vrij.
+ *  Daarvoor staat het fluitje bij de mond 0,4 rad gekanteld (de bol iets omlaag), 0,4 rad gedraaid en 0,6 rad gerold (kantel, gier, rol);
+ *  in rust vóór het lijf rust = [kantel, gier, rol]. Gezocht over de greep en deze standen bij paul, bob, dave en wim
+ *  (scratchpad fluit5/zoek.cjs): bij de mond ligt de handpalm 7,5-11 cm onder het hoofdbot en de elleboog 21-27 cm onder de schouder,
+ *  en geen pols of onderarm over zijn grens. (Eerder: de hand kneep van bovenaf, de vuist voor neus en ogen, pols 86-97° gebogen.) */
 export const fluiten = (o = {}) => ({ duur: 3, clip: "staan", modus: "wereld", trek: false, volg: false, sleutel: [1.45],
   stap(c, tijd) {
-    const Q = { kantel: 0.12, gier: 0, rol: -0.3, af: 0.032, dy: -0.02, rust: [0, -0.4, -0.4], ...o }, t = Math.min(1, tijd / 2.8), f = voor(c), k = glad(klem((t - 0.08) / 0.27, 0, 1)) * (1 - glad(klem((t - 0.72) / 0.22, 0, 1)));
+    const Q = { kantel: 0.4, gier: 0.4, rol: 0.6, af: 0.032, dy: -0.02, rust: [1.3, 0.3, 0.2], ez: 0.3, ...o }, t = Math.min(1, tijd / 2.8), f = voor(c), k = glad(klem((t - 0.08) / 0.27, 0, 1)) * (1 - glad(klem((t - 0.72) / 0.22, 0, 1)));
     const mond = knoopIn(c, "mond") ?? vormVan(c).top, anker = palmVan(c).lerp(mond, k), doel = heupPalm(c).lerp(mondMidden(c, Q.dy).addScaledVector(f, Q.af), k), j = 1 - k;
     zetNaarJe(c, anker, doel, Q.kantel * k + Q.rust[0] * j, Q.gier * k + Q.rust[1] * j, Q.rol * k + Q.rust[2] * j);
-    return { R: V(0, -1, 0).addScaledVector(rechts(c), 0.3 + 0.4 * k).addScaledVector(f, -0.3 * (1 - k)) };
+    return { R: V(0, -1, 0).addScaledVector(rechts(c), 0.3 + (Q.ez - 0.3) * k).addScaledVector(f, -0.3 * j) };
   } });

@@ -131,8 +131,8 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
     const rust = bob.m.plek("DEF-upper_armR").addScaledVector(f, 0.3).addScaledVector(rechtsBob(), 0.02).add(V(0, -0.33, 0));
     // het midden van de mond: 9,5 cm vóór en 0,2 cm boven het hoofdbot (greepbank: mondMidden), het mondstuk 3,2 cm daarvoor
     const mond = bob.m.plek("DEF-head").addScaledVector(f, 0.095 + 0.032).add(V(0, 0.002, 0));
-    zetFluitje(GREEP.clone().lerp(MOND, k), rust.lerp(mond, k), 0.12 * k, -0.4 * j, -0.3 * k - 0.4 * j); fluitje.visible = true;
-    W.houd(bob.m, fluitje, "zwembad/fluitje.glb", "fluiten", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(rechtsBob(), 0.3 + 0.4 * k).addScaledVector(f, -0.3 * j) } });
+    zetFluitje(GREEP.clone().lerp(MOND, k), rust.lerp(mond, k), 0.4 * k + 1.3 * j, 0.4 * k + 0.3 * j, 0.6 * k + 0.2 * j);   /* de hand ónder het fluitje, het gezicht vrij (greepbank fluiten, 2-12) */ fluitje.visible = true;
+    W.houd(bob.m, fluitje, "zwembad/fluitje.glb", "fluiten", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(rechtsBob(), 0.3).addScaledVector(f, -0.3 * j) } });   /* de elleboog laag en dicht bij het lijf */
     if (k > 0.9 && !B.gefloten) { B.gefloten = true; tel.fluit++; geluid.speel?.("fluitje", { gain: sterk(mond, 1, 90) }); roepHonden(H.raam); }
   }
   /** De boei met twee handen: van de borst omhoog boven het hoofd (uithalen) en dan naar voren; op het eind laat hij los. */

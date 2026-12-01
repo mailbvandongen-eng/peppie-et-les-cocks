@@ -28,10 +28,11 @@ Object.assign(RECEPTEN, {
     grepen: [{ id: "greep", stand: [["fluiten", 1.45], ["fluiten", 0]],
       keur: ({ item, greep }) => { const c = knoop(item, "greep"), p = greep.palm.pos; return -400 * Math.max(0, p[1] - (c.y - 0.02)) - 400 * Math.max(0, p[2] - c.z); },
       varianten: ({ H, item }) => { const c = knoop(item, "greep"), d = breedte(item), K = knijpStand(H, item, "R", d);
-        // (1-12) alleen de stand die bij de mond past: de duim aan de +x-kant (sa = 1), de rij vingers 270° om de as (i = 9: de vingers
-        // van onderen, de handpalm naar het gezicht, de onderarm komt recht van onderen). Alle 24 rondom geprobeerd (scratchpad
-        // verken2/3): alleen deze knikt de pols bij Bob nergens te ver; de oude keuze (i = 3) gaf een handpalm omhoog en 129° gestrekt.
-        return lijst([9], [1], [-0.008, 0, 0.008]).map(([i, sa, dz]) => { const A = [sa, 0, 0], R = [0, -Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6)], p = [c.x, c.y, c.z + dz].map(rond);
+        // (2-12) de stand van een badmeester: de hand ónder het fluitje, het gezicht vrij (Paul: "de vuist vóór neus en ogen ziet er raar
+        // uit"). De duim aan de -x-kant (sa = -1), de rij vingers 240° om de as (i = 8), samen met de standen van "fluiten"
+        // (tools/greepbank/handelingen.js) gezocht over alle 24 rondom (scratchpad fluit5/zoek.cjs): alleen zo is de pols bij alle vier
+        // overal binnen zijn grenzen mét de handpalm onder de mond. (1-12 was het i = 9, sa = 1: de vuist voor het gezicht, pols 86-97° gebogen.)
+        return lijst([8], [-1], [0]).map(([i, sa, dz]) => { const A = [sa, 0, 0], R = [0, -Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6)], p = [c.x, c.y, c.z + dz].map(rond);
           return { hand: "R", primair: true, soort: "pinch", groep: `${i}/${sa}`, anker: p, knijp: { c: p, A, R, dikte: rond(d) }, palm: knijpPalm(K, p, A, R), vingers: structuredClone(K.vingers) }; }); } }] },
   // Reddingsboei (60 cm buiten, 40 cm binnen, buis 10 cm): met twee handen aan de buitenkant, links en rechts (knopen greep-rechts en
   // greep-links): de handpalm op de buitenkant van de buis, de vingers over de bovenkant naar binnen. Dragen met twee handen; gooien

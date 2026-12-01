@@ -88,7 +88,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** voor = hoe ver het lijf op die hoogte naar voren steekt (gemeten door wie draagt, main.js stapVrij); de dichte kant van het ding komt daar. (lokaal 1-12) */
     voor: null,
     draagPlek(p, yaw, midden = false) { if (!vast) return null; const h = f.haal, af = (f.voor ?? 0.2 - 0.05 * h) + vast.half.z, s = Math.sin(yaw), c = Math.cos(yaw), l = midden ? { x: 0, z: 0 } : vast.lok ?? { x: 0, z: 0 };   /* het midden van de doos op af vóór je, de oorsprong van het ding daar vandaan (lokaal 1-12) */
-      return V(p.x + s * af - (c * l.x + s * l.z), p.y + Math.max(0.62, 1.0 - vast.half.y * 2) + 0.3 * h, p.z + c * af - (-s * l.x + c * l.z)); },
+      return V(p.x + s * af - (c * l.x + s * l.z), p.y + (vast.draagY ?? Math.max(0.62, 1.0 - vast.half.y * 2)) + 0.3 * h,   /* draagY: een eigen draaghoogte (de reddingsboei, main.js; lokaal 2-12) */ p.z + c * af - (-s * l.x + c * l.z)); },
     /** Neerzetten (zacht, vóór je) of gooien (met vaart). */
     laatLos(gooi, yaw) { const d = vast; if (!d) return; vast = null; d.body.type = CANNON.Body.DYNAMIC; d.body.collisionResponse = true; d.body.wakeUp();
       const fx = Math.sin(yaw), fz = Math.cos(yaw);

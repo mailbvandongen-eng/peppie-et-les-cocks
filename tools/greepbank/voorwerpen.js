@@ -133,7 +133,7 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: netHandeling("dragen"), scheppen: netHandeling("scheppen"), "scheppen vlak": netHandeling("scheppen vlak") } },
   // ---- de badmeester (1-12): fluitje en reddingsboei; de grepen uit badmeester-grepen.js; in het spel: src/badmeester.js (2-12) ----
   { pad: "zwembad/fluitje.glb", naam: "Badmeesterfluitje (rood, met koordje)", uitleg: "5,0 × 2,1 × 2,4 cm, ± 10 g: knijpgreep (duim en wijsvinger om de bol, knoop \"greep\"); fluiten: het mondstuk (knoop \"mond\") op het midden van de mond. In het spel: src/badmeester.js",
-    handelingen: { vasthouden: B.portofoonVast(0), fluiten: B.fluiten() } },
+    handelingen: { vasthouden: { ...B.fluiten(), sleutel: [0], stap: (c) => B.fluiten().stap(c, 0) } /* in rust vóór het lijf, zoals bij fluiten t = 0 (2-12) */, fluiten: B.fluiten() } },
   { pad: "zwembad/reddingsboei.glb", naam: "Reddingsboei (van de vakantieboot, 60 cm)", uitleg: "60 cm buiten, 40 cm binnen, buis 10 cm, ± 2,5 kg, drijft: twee handen aan de buitenkant (knopen greep-rechts en greep-links). Gooien met twee handen (R18). In het spel: src/badmeester.js",
     handelingen: { dragen: B.dragen() } },
 ];

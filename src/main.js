@@ -1016,11 +1016,22 @@ function stapVrij(dt) {
     // plus 1 cm. Snel verder weg als het lijf naar voren komt, langzaam terug; hooguit 26 cm, verder reiken de armen niet om de zijkanten. (lokaal 1-12; eerst
     // een vaste 20 cm. De waakhond zag het krat 8-9 cm in buik en dij, maar dat was grotendeels zijn eigen meetfout: de flesjes in het krat zijn één
     // InstancedMesh en hij legde die op de verkeerde plek; zie tools/waakhond/pagina.js opp)
-    { const q = W.fys.draagPlek(peppie.g.position, loop.yaw), nodig = Math.min(0.26, peppie.m.voorkant(q.y - 0.02, q.y + d.half.y * 2 + 0.02, d.half.x + 0.03) + 0.01); W.fys.voor = Math.max(nodig, (W.fys.voor ?? nodig) - dt * 0.15); }
+    if (d.soort !== "reddingsboei") { const q = W.fys.draagPlek(peppie.g.position, loop.yaw), nodig = Math.min(0.26, peppie.m.voorkant(q.y - 0.02, q.y + d.half.y * 2 + 0.02, d.half.x + 0.03) + 0.01); W.fys.voor = Math.max(nodig, (W.fys.voor ?? nodig) - dt * 0.15); }
     const ruggen = ["DEF-spine001", "DEF-spine002"].map((n) => peppie.m.object.getObjectByName(n)); for (const b of ruggen) if (b) { b.rotateX(-0.08); b.updateMatrixWorld(true); }   // iets achterover leunen tegen het gewicht
     const c = (W.fys.draagPlek(peppie.g.position, loop.yaw, true) ?? d.g.position.clone()).add(V(0, d.half.y * 1.6, 0));   /* true: het midden van het ding (lokaal 1-12) */   // de plek van dit beeld, niet die van het vorige: anders lopen de handen bij het rennen achter en lijken de armen mee te zwaaien (lokaal 30-11)
-    peppie.m.arm("L", c.clone().addScaledVector(r, -w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, -0.5).addScaledVector(f, -0.3)); peppie.m.arm("R", c.clone().addScaledVector(r, w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, 0.5).addScaledVector(f, -0.3));
-    peppie.m.vuist("L"); peppie.m.vuist("R"); }
+    // de reddingsboei (src/badmeester.js): beide handen op de ring met de greep "dragen" uit de greepbank (R29), niet om een doos van 60 cm (de rechterhand zat 7 cm
+    // van de ring; lokaal 2-12). Zoals de greepbank hem draagt: de ring vóór de dijen (op de huid gemeten, 6 cm vrij, ook de dij die bij een pas naar voren komt),
+    // en zo hoog dat de handpalmen met licht gebogen armen bij de grepen komen (W.fys.voor en d.draagY, src/fysica.js draagPlek).
+    const vwB = d.soort === "reddingsboei" && W.grepen?.voorwerpen?.["zwembad/reddingsboei.glb"], boei = !!vwB && (() => {
+      const zet = () => { const q = W.fys.draagPlek(peppie.g.position, loop.yaw); d.g.position.copy(q); d.g.rotation.set(0, loop.yaw, 0); d.g.updateMatrixWorld(true); };
+      const hoogte = () => { let dy = -Infinity; for (const g of vwB.grepen) { const k = g.hand, sch = peppie.m.plek("DEF-upper_arm" + k), el = peppie.m.plek("DEF-forearm" + k), arm = (sch.distanceTo(el) + el.distanceTo(peppie.m.plek("DEF-hand" + k)) + 0.06) * 0.95;
+        const p = d.g.localToWorld(V().fromArray(g.palm.pos)), vlak = Math.hypot(p.x - sch.x, p.z - sch.z); dy = Math.max(dy, sch.y - Math.sqrt(Math.max(0.01, arm * arm - vlak * vlak)) - p.y); }   /* de hand die het minst ver reikt, bepaalt de hoogte */
+        if (dy > -Infinity) { d.draagY = (d.draagY ?? 0.9) + dy; zet(); } };
+      zet(); for (let i = 0; i < 2; i++) { const y0 = d.g.localToWorld(d.lok.clone()).y, nodig = Math.max(0.1, peppie.m.voorkant(y0 - d.half.y - 0.02, y0 + d.half.y + 0.02, d.half.x + 0.03) + 0.06);
+        W.fys.voor = i ? Math.max(nodig, W.fys.voor) : Math.max(nodig, (W.fys.voor ?? nodig) - dt * 0.15); zet(); hoogte(); }   /* snel verder weg als het lijf naar voren komt, langzaam terug */
+      return W.houd(peppie.m, d.g, "zwembad/reddingsboei.glb", "dragen", { modus: "wereld", trek: false, volg: false }); })();
+    if (!boei) { peppie.m.arm("L", c.clone().addScaledVector(r, -w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, -0.5).addScaledVector(f, -0.3)); peppie.m.arm("R", c.clone().addScaledVector(r, w).addScaledVector(f, -0.02), V(0, -1, 0).addScaledVector(r, 0.5).addScaledVector(f, -0.3));
+      peppie.m.vuist("L"); peppie.m.vuist("R"); } }
   // wat is er in de buurt?
   const eb = eigenBoot(), bijBoot = eb && Math.hypot(eb.b.position.x - loop.pos.x, eb.b.position.z - loop.pos.z) < 3.2, opSteiger = W.opSteiger(loop.pos.x, loop.pos.z) !== null;
   const maat = bijBoot ? null : W.leven.dichtste(rest.filter((w) => !w.volgt), loop.pos), volger = rest.find((w) => w.volgt);   /* wie meeloopt telt niet als maat bij wie je staat */   // naast een van de anderen: proosten
