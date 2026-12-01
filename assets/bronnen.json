@@ -1919,5 +1919,29 @@
   "bron": "“Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps)",
   "maker": "felix.blume",
   "licentie": "CC0"
+ },
+ "geluid/wim-heerlijk.mp3": {
+  "naam": "Wim: \"Oh, heerlijk.\" (als Jan het eten brengt)",
+  "bron": "Bobs rondgang door de gîtes (april 2023), 92,0 tot 93,05 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/rekening-120.mp3": {
+  "naam": "\"120 euro, alsjeblieft\" (de rekening na het eten bij Chez Jan)",
+  "bron": "Bobs video in de duiventil (1-12), 1,95 tot 3,75 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/jan-niet-om.mp3": {
+  "naam": "Jan: \"Dat gaat niet om, hoor.\" (het blauwe bootje)",
+  "bron": "Bobs video van Jan in het blauwe bootje (1-12), 3,62 tot 4,97 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/jan-stabiel.mp3": {
+  "naam": "Jan: \"Nee, nee, nee, maar het is als je stabiel wil vissen.\"",
+  "bron": "Bobs video van Jan in het blauwe bootje (1-12), 5,12 tot 9,17 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
  }
 }

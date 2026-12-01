@@ -8,6 +8,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   p.on("pageerror", (e) => console.log("FOUT", e.message));
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
+  await p.evaluate(() => { const s = window.__spel, o = s.W.zeg; s.W.zegLog = []; s.W.zeg = (n, ...r) => { s.W.zegLog.push(n); return o?.(n, ...r); }; });   // welke echte zinnen klinken (Bob 1-12)
   // wacht tot er sec spelseconden voorbij zijn (ook als start() de klok op 0 zet)
   const st = (sec) => p.evaluate((sec) => { const s = window.__spel; for (let t = 0; t < sec; t += 0.05) { s.MISSIES.vrij[1](0.05); s.W.bewoners.stap(0.05); } }, sec);
   console.log("bij de bel:", await p.evaluate(() => { const s = window.__spel, T = s.W.tafel; T.updateMatrixWorld(true); const b = T.getObjectByName("bel") ?? null; let p0 = null; T.traverse((o) => { if (!p0 && /bel/i.test(o.name)) p0 = o.getWorldPosition(new s.THREE.Vector3()); });
@@ -29,4 +30,10 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await p.waitForTimeout(1500); await p.screenshot({ path: "/tmp/lot/chez-wim.png", timeout: 240000 });
   console.log("leeg:", await p.evaluate(() => { const s = window.__spel; s.spel.modus = "vrij"; for (let t = 0; t < 40; t += 0.05) s.MISSIES.vrij[1](0.05); return s.W.chez.fase + ", hap " + s.W.chez.__E.hap; }));
   await p.evaluate(() => { const s = window.__spel, b = s.W.chez.borden[0]; if (b) { s.camera.position.copy(b.position).add(new s.THREE.Vector3(0.6, 0.6, 0.6)); s.camera.lookAt(b.position); s.spel.modus = "kijk"; } });
-  await p.waitForTimeout(3000); await p.screenshot({ path: "/tmp/lot/chez-bord.png", timeout: 240000 }); await b.close(); })();
+  await p.waitForTimeout(3000); await p.screenshot({ path: "/tmp/lot/chez-bord.png", timeout: 240000 });
+  // het blauwe bootje: ertegenaan lopen, het wiebelt, Jan zegt het (Bob 1-12)
+  const boot = await p.evaluate(() => { const s = window.__spel, W = s.W, B = W.stemmen.boot, g = W.stalenBootje; W.stemmen.stap(0.05, null); const c = g.localToWorld(B.mid.clone()), uit = [];
+    const zet = (afstand) => ({ x: c.x + afstand, z: c.z, v: 2 }); for (const [af, sec] of [[5, 0.5], [0.2, 0.5], [5, 5], [0.2, 0.5]]) { for (let t = 0; t < sec; t += 0.05) W.stemmen.stap(0.05, zet(af)); uit.push(+B.t.toFixed(2)); } return uit; });
+  await p.waitForTimeout(1500); const log = await p.evaluate(() => window.__spel.W.zegLog);
+  console.log("bootje wiebelt (tijd sinds bots):", JSON.stringify(boot)); console.log("zinnen:", JSON.stringify(log));
+  const ok = ["wim-heerlijk", "rekening-120", "jan-niet-om", "jan-stabiel"].every((n) => log.includes(n)); console.log(ok ? "ok   alle vier de zinnen klinken" : "FOUT niet alle zinnen"); await b.close(); process.exit(ok ? 0 : 1); })();
