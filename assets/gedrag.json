@@ -79,6 +79,25 @@
         8,
         25
       ]
+    },
+    "tafel": {
+      "uitleg": "De madentafel (src/madentafel.js, Paul 2-12): een tafeltje midden op het gazon met het open madenbakje. kijkt_s = om de hoeveel seconden een kip overweegt erheen te gaan; trek = kans dat hij dan gaat (0-1); ruikt_m = van hoe ver; eet_s = hoe lang hij op het blad blijft pikken; wacht_s = hoe lang hij hooguit om het tafeltje wacht tot er plek is; jaagt = hoe graag hij een andere wachter wegjaagt (0-1); max_op = hoeveel kippen tegelijk op het blad (1-3, elk een eigen vaste plek); max_rond = hoeveel er daarnaast hooguit naartoe lopen of wachten.",
+      "kijkt_s": [15, 45],
+      "trek": [0.25, 0.8],
+      "ruikt_m": [8, 22],
+      "eet_s": [5, 14],
+      "wacht_s": [8, 20],
+      "jaagt": [0, 0.5],
+      "max_op": 1,
+      "max_rond": 3
+    },
+    "acties": {
+      "uitleg": "Wat een kip doet als hij niet eet (src/madentafel.js, Paul 2-12), alleen met de bewegingen van het model. kijkt_s = om de hoeveel seconden een stilstaande kip iets anders gaat doen; krabbelt = kans op krabbelen in het gras (op de plaats trappelen, stapje achteruit, pikken); krabbel_s = hoe lang; stofbad = kans op een stofbad (hurken, wiebelen, stof, opstaan); stofbad_s = hoe lang. Alleen op het gras, niet op steiger of tegels.",
+      "kijkt_s": [5, 12],
+      "krabbelt": [0.1, 0.35],
+      "krabbel_s": [3, 8],
+      "stofbad": [0.02, 0.1],
+      "stofbad_s": [8, 18]
     }
   },
   "dieren/teckel": {

@@ -211,6 +211,10 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - **Kippen**: een troep van allerlei kleuren met een haan (op de telefoon wat minder). Ze pikken, scharrelen, rennen weg als je op ze af
   rent, en stormen af op de roze verrassing die af en toe in het gras ligt. Een geschopte kip vliegt de lucht in. Belandt er een in het
   water, dan dobbert hij en peddelt naar de kant, tenzij een grote meerval hem van onderen weghapt of een beverrat hem grijpt.
+  Midden op het gazon (tussen zwembad, picknicktafel en huis) staat een wit kunststof tafeltje met een open madenbakje: de kippen
+  wachten eromheen, springen fladderend op het blad (hooguit twee tegelijk, elk op een eigen plek), pikken maden en springen er weer af;
+  een wachter jaagt soms een andere weg. Als ze niet eten, krabbelen ze in het gras of nemen ze een stofbad (`src/madentafel.js`,
+  instelbaar in `assets/gedrag.json` "dieren/kip.glb".tafel en .acties).
 - **De Pleurisbeesten**: vijf teckels, van zwart tot lichtbruin. Ze snuffelen, rennen elkaar na, schijten het terrein onder en pakken
   regelmatig een kip (en lopen dan rond met een bek vol veren). Loop je hard op ze af, dan rennen ze weg.
 - **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
@@ -336,6 +340,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/langsvaart.js` | de karperboot van Lot Experience die af en toe midden over de rivier langsvaart (en soms terug), met motorgeluid en kielzog |
 | `src/rijden.js` | rijden met de RAV4 of de Vito over de echte wegen |
 | `src/kippen.js` | de kippen, de roze verrassing en de kip in het water |
+| `src/madentafel.js` | het tafeltje met het open madenbakje midden op het gazon: kippen springen erop en pikken; ook krabbelen, stofbaden en wegjagen |
 | `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |
 | `src/pad.js` | de pad op de rand van het zwembad, 's avonds en 's nachts |
 | `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op) |
