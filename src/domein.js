@@ -189,7 +189,7 @@ export function bouwDomein(W, scene) {
   const toren = new THREE.Group(); toren.position.set(1.8, Math.min(gy(-0.5, 0), gy(4.1, 0), gy(-0.5, -4.6), gy(4.1, -4.6)) - 0.1, -2.3); D.add(toren);   // direct naast het witte huis (Bobs foto's)
   // (Bob 1-12) de duiventil is van binnen te bereiken: alleen de muren zijn hard, met de deur aan de rivierkant open (DEUR, in de assen van de toren)
   const DEUR = { x: -0.1, b: 0.9, h: 2.15 }, TX = 1.8, TZ = -2.3;
-  blokken.push([-0.5, -4.6, 4.1, -4.3], [-0.5, -4.6, -0.2, 0], [3.8, -4.6, 4.1, 0], [-0.5, -0.3, TX + DEUR.x - DEUR.b / 2, 0], [TX + DEUR.x + DEUR.b / 2, -0.3, 4.1, 0]);
+  blokken.push(...[[-0.5, -4.6, 4.1, -4.3], [-0.5, -4.6, -0.2, 0], [3.8, -4.6, 4.1, 0], [-0.5, -0.3, TX + DEUR.x - DEUR.b / 2, 0], [TX + DEUR.x + DEUR.b / 2, -0.3, 4.1, 0]].map((b) => [...b, 0.12]));   // [.., 0.12]: binnen loop je tot 12 cm langs de muur (anders bleef je 40 cm weg en was de deur dicht)
   const dozen = []; const tdoos = (x, y, z, bx, by, bz, m, bots = true) => { doos(x, y, z, bx, by, bz, m, toren); if (bots) dozen.push([x - bx / 2, y - by / 2, z - bz / 2, x + bx / 2, y + by / 2, z + bz / 2]); };
   const RAAM = { x: -0.2, y: 5.2, b: 0.95, h: 1.15 };   // het raam halverwege (Bobs foto 29-11)
   tdoos(0, TH / 2, -TB / 2 + MD / 2, TB, TH, MD, Mb); tdoos(-TB / 2 + MD / 2, TH / 2, 0, MD, TH, TB, Mb); tdoos(TB / 2 - MD / 2, TH / 2, 0, MD, TH, TB, Mb);
@@ -467,7 +467,7 @@ export function bouwDomein(W, scene) {
     const boven = ld.y > HV - 0.4, lp = toren.worldToLocal(p.clone()), m = bi - 0.25; lp.x = Math.max(-m, Math.min(m, lp.x)); lp.z = Math.max(-m, Math.min(m, lp.z)); lp.y = boven ? Math.max(HV + 0.6, Math.min(TH - 0.5, lp.y)) : Math.max(0.7, Math.min(HV - 0.35, lp.y)); return toren.localToWorld(lp); };
   const huis = { groep: toren, pos: toren.getWorldPosition(V(0, 0, 0)), yaw, u, t, naarBinnen: (p) => toren.worldToLocal(p.clone()), uit: (x, y, z) => tw(V(x, y, z)), raam: tw(V(RAAM.x, RAAM.y, TB / 2)), bed: tw(V(BED.x, BED.y + 0.58, BED.z)), vloerY: tw(V(0, HV + 0.1, 0)).y, RAAM, BX: TB, BZ: TB, HT: TH };
   const opSteiger = (x, z) => { const l = lokaal(V(x, 0, z)); for (const s of steigers) { if (Math.abs(l.x - s.x) >= 7) continue; const h = s.op(l.x, l.z); if (h !== null) return h; } return null; };
-  const inGebouw = (x, z, marge = 0.4) => { const l = lokaal(V(x, 0, z)); for (const [x0, z0, x1, z1] of blokken) if (l.x > x0 - marge && l.x < x1 + marge && l.z > z0 - marge && l.z < z1 + marge) return true;
+  const inGebouw = (x, z, marge = 0.4) => { const l = lokaal(V(x, 0, z)); for (const [x0, z0, x1, z1, mm] of blokken) { const mg = mm == null ? marge : Math.min(marge, mm); if (l.x > x0 - mg && l.x < x1 + mg && l.z > z0 - mg && l.z < z1 + mg) return true; }
     for (const [ax, az, bx, bz, r] of ERF.lijnen) { const R = r + marge, dx = bx - ax, dz = bz - az; if (l.x < Math.min(ax, bx) - R || l.x > Math.max(ax, bx) + R || l.z < Math.min(az, bz) - R || l.z > Math.max(az, bz) + R) continue;
       const t = Math.max(0, Math.min(1, ((l.x - ax) * dx + (l.z - az) * dz) / (dx * dx + dz * dz))); if (Math.hypot(l.x - ax - dx * t, l.z - az - dz * t) < R) return true; }   /* het erf: heggen, erfgrenzen, het hek van de weide (Bob 1-12) */
     return false; };

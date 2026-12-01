@@ -43,7 +43,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null
   plaats(kleedG.scene, { b: 2.5, x: -0.4, z: 0.05, yaw: Math.PI / 2 });   // het rode Perzische kleed
   plaats(bankjeG.scene, { b: 1.15, x: 0.72, z: bi - 0.22, yaw: Math.PI });   // het houten bankje voor twee, tussen de deur en de trap
   // hengels tegen de wand (in de hoek achter de bank)
-  for (const [x, schuin] of [[-1.55, 0.16], [-1.35, 0.11], [-1.15, 0.19]]) { const h = plaats(hengelG.scene, { h: 2.4, x, z: -bi + 0.12, kloon: true }); h.rotation.x = -schuin; h.position.z += 0.18; }
+  for (const [x, schuin] of [[-1.55, 0.16], [-1.35, 0.11], [-1.15, 0.19]]) { const h = hengelG.scene.clone(true); h.scale.setScalar(2.4 / 3.3); h.rotation.x = -Math.PI / 2 - schuin; h.position.set(x, y0, -bi + 0.08 + 2.4 * Math.sin(schuin)); kamer.add(schaduw(h)); }   // het model ligt langs z, de voet op 0: rechtop, met de top tegen de muur
   // ---------- aan de muren: Klimt, oude prenten, een paars gordijn bij de deur ----------
   const schilderij = (n, b, h, x, y, z, ry, lijst = "#b08d3c") => { const t = new THREE.TextureLoader().load(`assets/binnen/kunst-${n}.jpg?v=${window.VERSIE ?? ""}`); t.colorSpace = THREE.SRGBColorSpace;
     const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(b + 0.08, h + 0.08, 0.03), new THREE.MeshStandardMaterial({ color: lijst, metalness: 0.6, roughness: 0.4 })));
@@ -71,7 +71,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, wim = () => null
   const wereldIn = (x, z) => kamer.localToWorld(V(x, y0, z)), DEUR = T.DEUR;
   const loopNaar = (w, doel, dt, v = 1.1) => { const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.08) return true; const s_ = Math.min(l, v * dt); p.x += (dx / l) * s_; p.z += (dz / l) * s_; let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 8); return false; };
   const zetY = (w) => { const l = kamer.worldToLocal(w.g.position.clone()); w.g.position.y = Math.abs(l.x) < bi + 0.2 && Math.abs(l.z) < bi + 0.35 ? kamer.localToWorld(V(0, y0, 0)).y : W.vloer(w.g.position.x, w.g.position.z); };
-  function houdRoede(w, op = 1) { const hand = w.m.plek("DEF-handR", V()), f = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), dir = V(0, 1, 0).multiplyScalar(op).addScaledVector(f, 0.28).normalize();
+  function houdRoede(w, op = 1) { w.g.updateMatrixWorld(true); const hand = w.m.plek("DEF-handR", V()), f = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), dir = V(0, 1, 0).multiplyScalar(op).addScaledVector(f, 0.28).normalize();
     roede.position.copy(hand); roede.quaternion.setFromUnitVectors(V(0, 1, 0), dir); return { hand, dir }; }
   function stapGrap(dt) {
     const sp = speler(); if (!sp?.g) return; const ls = kamer.worldToLocal(sp.g.position.clone()), binnen = Math.abs(ls.x) < bi && Math.abs(ls.z) < bi && ls.y < T.HV - 0.5;
