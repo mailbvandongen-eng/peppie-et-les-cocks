@@ -29,7 +29,8 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await p.evaluate(() => { const s = window.__spel, w = s.C.wim; s.spel.modus = "kijk"; const v = new s.THREE.Vector3(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)); s.camera.position.copy(w.g.position).addScaledVector(v, 1.6).add(new s.THREE.Vector3(0.6, 1.3, 0)); s.camera.lookAt(w.g.position.clone().add(new s.THREE.Vector3(0, 0.9, 0))); });
   for (let i = 0; i < 3; i++) { await p.evaluate(() => { const s = window.__spel; for (let t = 0; t < 1.1; t += 0.05) { s.W.chez.stap(0.05); } }); }
   if (process.env.BEELD) { await p.waitForTimeout(1500); await p.screenshot({ path: "/tmp/lot/chez-wim.png", timeout: 240000 }); }   // beelden alleen met BEELD=1 (SwiftShader tekent traag)
-  console.log("leeg:", await p.evaluate(() => { const s = window.__spel; s.spel.modus = "vrij"; for (let t = 0; t < 40; t += 0.05) s.MISSIES.vrij[1](0.05); return s.W.chez.fase + ", hap " + s.W.chez.__E.hap; }));
+  console.log("leeg:", await p.evaluate(() => { const s = window.__spel; s.spel.modus = "vrij"; s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; for (let i = 0; i < 4000 && s.W.chez.fase !== "leeg"; i++) s.lus("test"); s.spel.geenBeeld = false; s.spel.vasteDt = null; return s.W.chez.fase + ", hap " + s.W.chez.__E.hap; }));   // de echte lus tot de slabak leeg is
+  await p.waitForTimeout(2500);   // de rekening klinkt 1,8 s na "leeg"
   await p.evaluate(() => { const s = window.__spel, b = s.W.chez.borden[0]; if (b) { s.camera.position.copy(b.position).add(new s.THREE.Vector3(0.6, 0.6, 0.6)); s.camera.lookAt(b.position); s.spel.modus = "kijk"; } });
   if (process.env.BEELD) { await p.waitForTimeout(3000); await p.screenshot({ path: "/tmp/lot/chez-bord.png", timeout: 240000 }); }
   // het blauwe bootje: ertegenaan lopen, het wiebelt, Jan zegt het (Bob 1-12)
