@@ -1,6 +1,6 @@
-// NODE_PATH=<map met playwright-core> node tools/vakantieboot/render-r2.cjs [achtervoegsel] [views...]
+// node tools/vakantieboot/render-r2.cjs [achtervoegsel] [views...]
 // Ronde 2: één headless Chrome (swiftshader, 1000x700) via de statische server op 127.0.0.1:8081; schrijft render/<view><achtervoegsel>.png.
-const { chromium } = require("playwright-core"); const path = require("path");
+const { lanceer } = require("../omgeving.cjs"); const path = require("path");
 const V = {
   zij: "c=-11,2.3,-0.8&t=0,1.0,-0.2&f=38&water=1",
   bakboord: "c=10,1.6,-0.6&t=0,1.0,0&f=42&water=1",
@@ -26,7 +26,7 @@ const V = {
 };
 const [suf = "-r2", ...views] = process.argv.slice(2);
 (async () => {
-  const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--use-angle=swiftshader"] });
+  const b = await lanceer();
   try {
     const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
     p.on("pageerror", (e) => console.log("FOUT", e.message));

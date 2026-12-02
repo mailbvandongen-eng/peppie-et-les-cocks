@@ -129,8 +129,9 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
   function stapFluit(t) {
     const k = glad((t / G.fluit_s - 0.08) / 0.27) * (1 - glad((t / G.fluit_s - 0.72) / 0.22)), f = voorBob(), j = 1 - k;
     const rust = bob.m.plek("DEF-upper_armR").addScaledVector(f, 0.3).addScaledVector(rechtsBob(), 0.02).add(V(0, -0.33, 0));
-    // het midden van de mond: 9,5 cm vóór en 0,2 cm boven het hoofdbot (greepbank: mondMidden), het mondstuk 3,2 cm daarvoor
-    const mond = bob.m.plek("DEF-head").addScaledVector(f, 0.095 + 0.032).add(V(0, 0.002, 0));
+    // de knoop "mond" van het fluitje 1,7 cm vóór de lippen (m.lippen(): de spleet tussen de lippen, op de huid van het gezicht gemeten). Eerst een vaste 9,5 cm vóór
+    // en 0,2 cm boven het hoofdbot plus 3,2 cm: rechtop precies dezelfde plek (de huid zit 11 cm vóór het hoofdbot), maar nu gaat hij mee met het hoofd (dave-drinken 2-12)
+    const mond = (bob.m.lippen?.() ?? bob.m.plek("DEF-head").addScaledVector(f, 0.11).add(V(0, 0.005, 0))).addScaledVector(f, 0.017).add(V(0, -0.003, 0));
     zetFluitje(GREEP.clone().lerp(MOND, k), rust.lerp(mond, k), 0.4 * k + 1.3 * j, 0.4 * k + 0.3 * j, 0.6 * k + 0.2 * j);   /* de hand ónder het fluitje, het gezicht vrij (greepbank fluiten, 2-12) */ fluitje.visible = true;
     W.houd(bob.m, fluitje, "zwembad/fluitje.glb", "fluiten", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(rechtsBob(), 0.3).addScaledVector(f, -0.3 * j) } });   /* de elleboog laag en dicht bij het lijf */
     if (k > 0.9 && !B.gefloten) { B.gefloten = true; tel.fluit++; geluid.speel?.("fluitje", { gain: sterk(mond, 1, 90) }); roepHonden(H.raam); }

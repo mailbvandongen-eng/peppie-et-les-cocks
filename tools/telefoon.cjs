@@ -1,13 +1,11 @@
-// node tools/telefoon.cjs — de bellyboat-missie op een iPhone (liggend en staand), varen en livescope; beelden in /tmp/lot/tel.
-const { chromium, devices } = require("/root/tools/pw/node_modules/playwright-core");
-const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), UIT = "/tmp/lot/tel"; fs.mkdirSync(UIT, { recursive: true });
-const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".webp": "image/webp", ".webp": "image/webp", ".jpg": "image/jpeg", ".hdr": "application/octet-stream" };
+// node tools/telefoon.cjs — de bellyboat-missie op een iPhone (liggend en staand), varen en livescope; beelden in <tmp>/lot/tel.
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs");
+const UIT = uitmap("tel");
 (async () => {
-  const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const b = await lanceer();
   for (const [naam, vp] of [["liggend", { width: 844, height: 390 }], ["staand", { width: 390, height: 844 }]]) {
     const p = await b.newPage({ viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-    await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+    await serveer(p);
     p.on("pageerror", (e) => console.log("FOUT", e.message));
     await p.goto("http://spel.test/"); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
     if (process.argv[2] === "menu") { await p.waitForTimeout(3000); await p.screenshot({ path: `${UIT}/${naam}-menu.png` }); }

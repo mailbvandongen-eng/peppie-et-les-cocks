@@ -1,16 +1,15 @@
 // node tools/bewoners.cjs — Jan (mank, hand in de rug, voorover), Nicole (ruimt een hoopje op) en de Pleurisbeesten.
-// Beelden: /tmp/lot/bew{1,2,3,4}.png
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
-(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+// Beelden: <tmp>/lot/bew{1,2,3,4}.png
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
+(async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 720, height: 460 } });
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   p.on("pageerror", (e) => console.log("FOUT", e.message));
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
   const wachtSpel = (sec) => p.evaluate((sec) => new Promise((ok) => { let som = 0, vorig = window.__spel.spel.t; const f = () => { const t = window.__spel.spel.t; som += t >= vorig ? t - vorig : t; vorig = t; if (som >= sec) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), sec);
   const kijk = async (naam, wat, a, h) => { await p.evaluate(([wat, a, h]) => { const s = window.__spel, q = eval(wat).clone(), y = s.W.hoogte(q.x, q.z); s.spel.modus = "kijk"; s.camera.position.set(q.x + a * 0.8, y + h, q.z + a * 0.6); s.camera.lookAt(q.x, y + h * 0.45, q.z); }, [wat, a, h]);
-    await p.waitForTimeout(2000); await p.screenshot({ path: `/tmp/lot/${naam}.png`, timeout: 180000 }); await p.evaluate(() => { window.__spel.spel.modus = "vrij"; }); };
+    await p.waitForTimeout(2000); await p.screenshot({ path: `${LOT}/${naam}.png`, timeout: 180000 }); await p.evaluate(() => { window.__spel.spel.modus = "vrij"; }); };
   await wachtSpel(0.3);
   // Jan in de tuin: eerst hand in de rug, dan voorover
   await p.evaluate(() => { const s = window.__spel, w = s.W.bewonersLijst[0], m = s.W.tuin; w.g.position.set(m.x + 3, s.W.hoogte(m.x + 3, m.z), m.z); s.W.__J = true; });

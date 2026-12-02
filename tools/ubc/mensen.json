@@ -19,8 +19,8 @@
   {
    "naam": "dave",
    "huid": "#e6b496",
-   "shirt": "#9fd6c4",
-   "broek": "#3d4148",
+   "shirt": "#17181b",
+   "broek": "#a7a9ac",
    "schoen": "#f0f0ec",
    "haar": "buzzed",
    "haarKleur": "#6b625a",
@@ -29,7 +29,39 @@
    "buik": 0.0,
    "borst": 0.9,
    "wenkbrauw": "#5a524a",
-   "pet": "#f2f2ee"
+   "pet": "#f2f2ee",
+   "omkleden": {
+    "_uitleg": "Paul 1-12: Daves outfit van de foto voorbeeld/dave.jpg (lichtgrijs vest met rits en capuchon, open; zwart T-shirt; lichtgrijze joggingbroek met boord; grijze sneakers) en een poepvlek bij zijn kont. De pet blijft. tools/ubc/omkleden.sh dave",
+    "kleur": {
+     "shirt": "#17181b",
+     "broek": "#a7a9ac"
+    },
+    "lang": {
+     "enkel": 0.1,
+     "hoog": 0.045,
+     "boord": "#9a9c9f"
+    },
+    "vest": {
+     "kleur": "#aeb0b3",
+     "rand": "#3a3b40",
+     "boord": "#a3a5a8",
+     "open": 0.11
+    },
+    "prints": [
+     {
+      "stof": "broek",
+      "beeld": "tools/ubc/bron/vlek-dave.png",
+      "kant": "achter",
+      "vak": [
+       -0.1,
+       0.1,
+       0.72,
+       0.92
+      ]
+     }
+    ],
+    "sneaker": "#6e7074"
+   }
   },
   {
    "naam": "bob",
@@ -46,14 +78,38 @@
   {
    "naam": "wim",
    "huid": "#efbaa4",
-   "shirt": "#26385a",
+   "shirt": "#24304d",
    "broek": "#5a4632",
    "schoen": "#ecece8",
    "haar": "randje",
    "haarKleur": "#a8a49c",
    "buik": 0.32,
    "borst": 1.12,
-   "wenkbrauw": "#bdb7ae"
+   "wenkbrauw": "#bdb7ae",
+   "omkleden": {
+    "_uitleg": "Paul 1-12: Wims eigen shirt (donkerblauw, 'I'M OVERWORKED & UNDERFISHED' met een baars, foto voorbeeld/2026-12-01_21-17-24.jpg) en zwarte klompen maat 44 (Husta 500). tools/ubc/omkleden.sh wim",
+    "kleur": {
+     "shirt": "#24304d"
+    },
+    "prints": [
+     {
+      "stof": "shirt",
+      "beeld": "tools/ubc/bron/print-wim.png",
+      "kant": "voor",
+      "vak": [
+       -0.2304,
+       0.2304,
+       0.952,
+       1.413
+      ]
+     }
+    ],
+    "schoenen": {
+     "model": "assets/kleding/klomp-husta-500.glb",
+     "lengte": 0.258,
+     "_lengte": "29 cm echt; Wim staat in het spel op 1,90/1,81 x 1,07 = 1,123 (src/mensen.js LENGTE, src/main.js)"
+    }
+   }
   },
   {
    "naam": "jan",

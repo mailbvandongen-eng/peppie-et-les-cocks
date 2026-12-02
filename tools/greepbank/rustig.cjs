@@ -1,4 +1,4 @@
-// Rustig testen (regel R22): de headless Chrome van de greepbank-scripts krijgt een lage prioriteit en maar een deel van de kernen,
+// Rustig testen (regel R22): de headless Chrome van de greepbank-scripts en van alle andere browserscripts (via tools/omgeving.cjs) krijgt een lage prioriteit en maar een deel van de kernen,
 // zodat wie achter de pc zit er niets van merkt.
 //
 //   const rustig = require("./rustig.cjs");
