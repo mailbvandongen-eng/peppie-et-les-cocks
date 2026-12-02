@@ -2,6 +2,7 @@
 // licentie ouverte Etalab 2.0, opgehaald met tools/overkant/haal.py. Een gebied van 6 bij 6 km rond het huis; het middenstuk
 // (waar het speelterrein ligt, ± 540 m) blijft open, en aan de rand loopt de echte grond zacht over in het speelterrein.
 import * as THREE from "three";
+import { glad } from "./wiskunde.js";
 
 export async function maakVerte({ scene, W }) {
   // (lokaal 1-12, plan-snelheid stap 7) de luchtfoto als KTX2 (assets/overkant.ktx2, van overkant.jpg met tools/ktx2/omzetten.mjs, al omgekeerd
@@ -13,7 +14,7 @@ export async function maakVerte({ scene, W }) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i, x = -HALF + i * S, z = -HALF + j * S, rand = Math.max(Math.abs(x), Math.abs(z));   // hoe ver buiten het vierkant
     let y = h[k];
-    if (rand < BIN + RAND) { const kx = Math.max(-BIN + 1, Math.min(BIN - 1, x)), kz = Math.max(-BIN + 1, Math.min(BIN - 1, z)), eigen = W.hoogte(kx, kz), t = Math.max(0, (rand - BIN) / RAND), f = t * t * (3 - 2 * t); y = eigen + (y - eigen) * f; }   // zacht overlopen
+    if (rand < BIN + RAND) { const kx = Math.max(-BIN + 1, Math.min(BIN - 1, x)), kz = Math.max(-BIN + 1, Math.min(BIN - 1, z)), eigen = W.hoogte(kx, kz), f = glad((rand - BIN) / RAND); y = eigen + (y - eigen) * f; }   // zacht overlopen
     if (W.inWater(Math.max(-BIN, Math.min(BIN, x)), Math.max(-BIN, Math.min(BIN, z))) && rand < BIN + RAND) y = Math.min(y, -0.4);   // de rivier loopt door
     pos.set([x, y - 0.15, z], k * 3); uv.set([i / (N - 1), 1 - j / (N - 1)], k * 2); binnen[k] = rand < BIN - S ? 1 : 0;
   }

@@ -14,9 +14,8 @@
 // Je drilt door de hengel op te trekken (▲), snel te laten zakken (▼) en ondertussen in te draaien (de rode knop vasthouden).
 // Trekt hij harder dan je slip, dan loopt de lijn eraf (en gilt de reel). Met 50-80 ponds lijn kan de slip bijna op slot.
 // Duur in het spel: 80 cm ± 20 s, 120 cm ± 1 min, 150 cm ± 1,5 min, 200 cm ± 3,5 min, de grootste ± 5 min.
+import { tussen, klem, afstandXZ } from "./wiskunde.js";
 
-const tussen = (a, b) => a + Math.random() * (b - a);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export class Aasgedrag {
   constructor() { this.aanT = tussen(180, 360); this.aan = 0; this.vorigAas = 0; this.beweging = 0; this.stil = 0; this.pakt = null; this.paktT = 0; this.pluk = 0; }
@@ -36,7 +35,7 @@ export class Aasgedrag {
     let n = 0, pluk = 0;
     for (const f of vissen) {
       if (f.vast) continue;
-      const afst = Math.hypot(f.x - top.x, f.z - top.z), dd = Math.abs(f.d - aas), klein = f.soort !== "Meerval" || f.lengte < 1.1;
+      const afst = afstandXZ(f, top), dd = Math.abs(f.d - aas), klein = f.soort !== "Meerval" || f.lengte < 1.1;
       // één keer beslissen: wil hij of niet?
       if (!f.nieuws && !(f.negeer > 0) && afst < 6 && dd < 3.5) {
         const kans = f.soort === "Meerval" ? (f.lengte < 1.1 ? 0.8 : f.lengte < 1.7 ? 0.5 : 0.35) : f.soort === "Brasem" ? (opBodem ? 0.7 : 0.15) : f.soort === "Karper" ? 0.08 : 0.25;
@@ -67,7 +66,7 @@ export class Aasgedrag {
   }
   laatGaan(f) { f.nieuws = false; f.lok = null; f.zin = 0; f.straal = f.soort === "Meerval" ? 8 : 14; f.negeer = tussen(30, 90); f.x0 = f.x + tussen(-8, 8); f.z0 = f.z + tussen(-8, 8); }
   /** Aanslaan op niets: het aas springt omhoog en de vissen in de buurt schrikken. */
-  mis(vissen, top) { for (const f of vissen) if (f.nieuws && Math.hypot(f.x - top.x, f.z - top.z) < 4) { f.zin = Math.max(0, f.zin - 0.5); if (Math.random() < 0.4) this.laatGaan(f); } }
+  mis(vissen, top) { for (const f of vissen) if (f.nieuws && afstandXZ(f, top) < 4) { f.zin = Math.max(0, f.zin - 0.5); if (Math.random() < 0.4) this.laatGaan(f); } }
 }
 
 export class Dril {

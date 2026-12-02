@@ -1,8 +1,9 @@
 // Echte mensen: gemaakt met MakeHuman (CC0), bewegingen uit de Universal Animation Library van Quaternius (CC0).
 // Zie tools/mensen/. Elke mens is één SkinnedMesh met één textuur, in een gedetailleerde en een lichte versie.
 import * as THREE from "three";
-import { GLTFLoader, SkeletonUtils } from "../lib/three-addons.js";
-import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
+import { klem, afstandXZ } from "./wiskunde.js";
+import { SkeletonUtils } from "../lib/three-addons.js";
+import { glbLader, laadGlb } from "./lader.js";
 
 const ROLLEN = { paul: ["paul"], dave: ["dave"], bob: ["bob"], wim: ["wim"], jan: ["jan"], nicole: ["nicole"] };   // de vier Cocks (tools/ubc); de oude visser en rooie uit Fatbike Sniper zijn weg
 // houding in het spel -> beweging uit de bibliotheek
@@ -48,11 +49,10 @@ function draaiBot(bot, van, naar) {
   const ouder = bot.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
   bot.quaternion.copy(ouder.multiply(q2));
 }
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 /** Laadt één model (ook van buiten assets/mensen: de dieren van het kooigevecht) en maakt het klaar voor gebruik. */
 export async function laadModel(n, pad = null) {
-  const g = await loader.loadAsync(pad ?? `assets/mensen/${n}.glb?v=${window.VERSIE ?? ""}`), spiegel = new Map();
+  const g = await (pad ? glbLader.loadAsync(pad) : laadGlb(`mensen/${n}.glb`)), spiegel = new Map();
   g.scene.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material;
@@ -80,7 +80,7 @@ export async function laadModel(n, pad = null) {
 export async function laadMensen(voortgang) {
   const namen = Object.values(ROLLEN).flat();
   let klaar = 0;
-  const bew = loader.loadAsync(`assets/mensen/bewegingen.glb?v=${window.VERSIE ?? ""}`).then((g) => {
+  const bew = laadGlb("mensen/bewegingen.glb").then((g) => {
     for (const c of g.animations) {
       // alleen draaiingen (en de heup op hoogte): de botten van elke mens staan op zijn eigen gewrichten
       c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion") || /DEF-hips\.position$/.test(t.name));
@@ -167,7 +167,7 @@ export function maakMens(rol = "voetganger") {
      *  35-40 cm vóór de billen: wie daarmee op een stoel gezet wordt, zit op de voorrand of ervoor (lokaal 2-12, Wim op de klapstoel). */
     billen() { object.updateMatrixWorld(true); const h = bot["DEF-hips"]?.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(); let best = null; if (!h) return m.zitvlak();
       object.traverse((mesh) => { if (!mesh.isSkinnedMesh || !mesh.visible) return; if (!mesh.userData.zitPunten) m.zitvlak();
-        for (const i of mesh.userData.zitPunten ?? []) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (Math.hypot(v.x - h.x, v.z - h.z) < 0.13 && (!best || v.y < best.y)) best = v.clone(); } });
+        for (const i of mesh.userData.zitPunten ?? []) { mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld); if (afstandXZ(v, h) < 0.13 && (!best || v.y < best.y)) best = v.clone(); } });
       return best ?? m.zitvlak(); },
     /** De lippen (wereld): de spleet tussen de lippen, op de huid, recht voor het midden. Gemeten op het gezicht van het model zelf, in de rusthouding
      *  (bind) en in de assen van het hoofdbot (+z = voor, +y = boven), dus los van hoe het hoofd nu staat: het profiel van het gezicht in het midden,
@@ -219,11 +219,11 @@ export function maakMens(rol = "voetganger") {
       const a = A.getWorldPosition(v1), b = B.getWorldPosition(v2), c = C.getWorldPosition(v3);
       const la = a.distanceTo(b), lb = b.distanceTo(c);
       const naar = v4.copy(doel).sub(a);
-      const d = THREE.MathUtils.clamp(naar.length(), Math.abs(la - lb) + 1e-3, la + lb - 1e-3);
+      const d = klem(naar.length(), Math.abs(la - lb) + 1e-3, la + lb - 1e-3);
       const n = naar.normalize();
       // waar de elleboog moet komen: wet van de cosinus, in het vlak van de buigrichting
       const p = v5.copy(buig).addScaledVector(n, -buig.dot(n)).normalize();
-      const hoek = Math.acos(THREE.MathUtils.clamp((la * la + d * d - lb * lb) / (2 * la * d), -1, 1));
+      const hoek = Math.acos(klem((la * la + d * d - lb * lb) / (2 * la * d), -1, 1));
       const elleboog = v6.copy(a).addScaledVector(n, la * Math.cos(hoek)).addScaledVector(p, la * Math.sin(hoek));
       draaiBot(A, v7.copy(b).sub(a), v8.copy(elleboog).sub(a));
       A.updateWorldMatrix(false, true);
@@ -412,7 +412,7 @@ export const mensenGeladen = () => Object.keys(modellen).length > 0;
 // ver naar achteren (het voorhoofd stak door de voorkant, achter een gat van 5 cm), Wims bril was 12 cm breed op een hoofd van 17 cm, 2 cm vóór zijn
 // ogen en met de poten 3 cm in zijn hoofd.
 const DRAAG = /^(Pet|Hoofdband|Object_11)$/;   // in het model ingebakken (tools/ubc/bouw.py): telt niet mee als hoofd
-const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1), KOPMAAT = new Map(), klem = THREE.MathUtils.clamp;
+const AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1), KOPMAAT = new Map();
 const uitersten = (L) => { const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = lo.clone().negate(); for (const p of L) { lo.min(p); hi.max(p); } return { lo, hi }; };
 /** De maat van het hoofd in K (één keer per model, uit de rusthouding van de huid, dus in elke houding hetzelfde): de punten van huid en haar (alle),
  *  brauwen en ogen, en de oren (bovenkant, plek, hoe ver opzij). */

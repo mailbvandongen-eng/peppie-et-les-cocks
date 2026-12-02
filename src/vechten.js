@@ -2,13 +2,9 @@
 // (karatetrappen uit motion capture, src/karate.js). Kippen vliegen de lucht in. Sla je een van de anderen, dan vecht hij
 // terug: hij komt op je af en haalt om de beurt uit. Wie neergaat, staat weer op; daarna is het goed en loopt hij terug
 // naar zijn plek. Niemand raakt gewond. Geluiden: echte opnames (Freesound, CC0).
-import * as THREE from "three";
+import { V, tussen, hoekVerschil, hoekNaar, afstandXZ } from "./wiskunde.js";
 import { TECHNIEK } from "./karate.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const hoekNaar = (van, naar) => Math.atan2(naar.x - van.x, naar.z - van.z);
-const verschil = (a, b) => { const d = a - b; return Math.atan2(Math.sin(d), Math.cos(d)); };
 
 // je vuisten: beweging, duur, moment van raken, tempo (uit Fatbike Sniper)
 const SLAGEN = [["jab", 0.4, 0.2, 1.7], ["stomp", 0.46, 0.22, 1.75], ["stomp", 0.8, 0.36, 1.05]];
@@ -98,7 +94,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
       const { loop } = speler(), sp = loop.pos; v.t += dt;
       if (v.duw) { if (!schuif(w, v.duw.clone().multiplyScalar(dt))) v.duw.multiplyScalar(0.3); v.duw.multiplyScalar(Math.max(0, 1 - dt * 5)); if (v.duw.lengthSq() < 0.01) v.duw = null; }
       w.g.position.y = w.grondY?.() ?? w.g.position.y;
-      const afst = Math.hypot(sp.x - w.g.position.x, sp.z - w.g.position.z);
+      const afst = afstandXZ(sp, w.g.position);
       if (v.fase === "geraakt") { if (v.t > 0.55) { v.fase = "boos"; v.t = 0; } return true; }
       if (v.fase === "neer") { if (v.t > 1.6) { v.fase = "op"; v.t = 0; w.m.zet("opstaan", 1.1, 0); } return true; }
       if (v.fase === "op") { if (v.t > 2.2) { v.fase = "klaar"; v.t = 0; w.m.zet("staan"); } return true; }
@@ -106,7 +102,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
       // boos: op je af en om de beurt uithalen; loop je weg (of laat je hem lang met rust), dan is het over
       v.stil += dt;
       if (afst > 9 || v.stil > 14) { v.fase = "klaar"; v.t = 0; return true; }
-      const naar = hoekNaar(w.g.position, sp); w.g.rotation.y += verschil(naar, w.g.rotation.y) * Math.min(1, dt * 6);
+      const naar = hoekNaar(w.g.position, sp); w.g.rotation.y += hoekVerschil(naar, w.g.rotation.y) * Math.min(1, dt * 6);
       if (v.slag > 0) {
         v.slag -= dt;
         if (!v.raakte && v.slag <= v.raakOp) { v.raakte = true; if (afst < 1.25) { geraakt(v.zwaar, w); geluid.speel("klap", { gain: 0.8, rate: tussen(0.85, 1) }); } }

@@ -4,13 +4,12 @@
 // het visje wordt onrustig); pakt hij, dan gaat de beetmelder af en sla je aan: je staat op en drilt hem vanaf de steiger.
 // Starten kan vanaf elke plek (de knop 🍺). Samen spelen met een chatbox volgt (PLAN §14, server nodig).
 import * as THREE from "three";
+import { V, tussen, afstandXZ } from "./wiskunde.js";
 import { Chirp } from "./chirp.js";
 import { Aasgedrag } from "./meerval.js";
 import { HOUDING, legInHand, elleboogHengel } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18)
 import { zetOpStoel, voetenStap } from "./zitten.js";   // de billen óp de zitting van de stoel (lokaal 2-12, R30)
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 // Verhalen op de steiger (lokaal 30-11, Paul): af en toe vertelt iemand iets, regel voor regel in de chatbox (W.zeg, zoals een bericht van een
 // andere speler). Eén verhaal per steigertalk, na een halve tot een hele minuut. Alleen tekst: er verandert niets aan het spel.
 const VERHALEN = [
@@ -69,7 +68,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const drinkt = (w) => !!w.eigen && w.eigen.position.y - w.m.plek("DEF-hips").y > 0.4;
   const kipBij = (w, welke = null) => { if (!kippen || !w?.zit || !w.m.plek) return null; const sch = { L: w.m.plek("DEF-upper_armL"), R: drinkt(w) ? null : w.m.plek("DEF-upper_armR") }; let b = null, bd = MEP.reik;
     for (const k of kippen.lijst) { if (k.vlucht || k.nat || !k.g.visible || (welke && !welke(k))) continue; const s = sch[kantVan(w, k.g.position)]; if (!s) continue;
-      const d = Math.hypot(k.g.position.x - s.x, k.g.position.z - s.z); if (d < bd) { bd = d; b = k; } } return b; };   // vanaf de schouder aan de kant van de kip
+      const d = afstandXZ(k.g.position, s); if (d < bd) { bd = d; b = k; } } return b; };   // vanaf de schouder aan de kant van de kip
   const opBlad = (k) => k.actie?.fase === "op";
   function mep(w, welke = null) { if (w.mep || !w.zit) return false; const k = kipBij(w, welke); if (!k) return false; w.mep = { t: 0, k, raak: false, hand: kantVan(w, k.g.position) }; geluid.speel("zwiep", { gain: 0.6, rate: tussen(0.95, 1.15) }); return true; }
   /** Na leven.stap: de arm aan de kant van de kip haalt uit (omhoog, dan neer op de kip, dan terug), en op het moment van raken vliegt de kip weg.
@@ -153,7 +152,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       if (T.beet) { T.beetT += dt; T.piepT -= dt; if (T.piepT <= 0) { geluid.speel("beetmelder", { gain: 0.9, rate: tussen(0.98, 1.04) }); T.piepT = tussen(0.09, 0.16); } if (T.beetT > 9) T.beet = null; }   // na een tijdje laat hij los
       // het sonarbeeld van de Deeper (CHIRP): vissen in de kegel, het aasvisje, onrustig als er een grote in de buurt is
       const vissen = []; let dichtst = Infinity;
-      for (const f of vb.lijst) { const r = Math.hypot(f.x - deeperPlek.x, f.z - deeperPlek.z); if (r < 9) { vissen.push({ r, d: f.d, lengte: f.lengte }); if (f.soort === "Meerval" && f.lengte > 0.9) dichtst = Math.min(dichtst, r); } }
+      for (const f of vb.lijst) { const r = afstandXZ(f, deeperPlek); if (r < 9) { vissen.push({ r, d: f.d, lengte: f.lengte }); if (f.soort === "Meerval" && f.lengte > 0.9) dichtst = Math.min(dichtst, r); } }
       T.onrust += ((dichtst < 4 ? 1 : 0) - T.onrust) * Math.min(1, dt * 2);
       const aasje = { r: Math.abs(Math.sin(T.t * (1 + T.onrust * 5))) * (0.2 + T.onrust * 0.8), d: T.aasD + Math.sin(T.t * (0.7 + T.onrust * 6)) * (0.1 + T.onrust * 0.6) };
       chirp.stap(dt, { onder: bodem, vissen, aas: aasje, temp: 15.2, tijd: new Date().toTimeString().slice(0, 5) }); tex.needsUpdate = true;

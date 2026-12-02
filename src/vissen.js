@@ -4,9 +4,10 @@
 // Ze zijn echt te zien in het heldere water (modellen: Sketchfab CC BY, zie README) en op de livescope.
 // Aan het oppervlak: kringen van vissen die azen, en af en toe springt er een karper of een voorntje.
 import * as THREE from "three";
+import { V, tussen, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 import { onderWater } from "./water.js";
+import { laadGlb } from "./lader.js";
 
-const tussen = (a, b) => a + Math.random() * (b - a);
 // Bob (28-11): geen vissen zichtbaar in het water (ze zwommen stijf als blokken) en geen springende karper. Alleen op de livescope.
 const ZICHTBAAR = false, SPRONG = false;
 // de verhouding zoals op de Lot: vooral meerval (van klein tot reus), veel kleine vis op de bodem en in scholen, karper zelden
@@ -21,9 +22,8 @@ const meervalLengte = () => { const r = Math.random(); return r < 0.5 ? tussen(0
 const NAMEN = Object.keys(SOORTEN);
 
 export async function maakVisbestand(scene, W, { telefoon = false, fx = null, geluid = null } = {}) {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), M = {};
-  await Promise.all(["meerval", "karper", "brasem", "snoekbaars", "voorn"].map(async (n) => { M[n] = await L.loadAsync(`assets/vis/${n}.glb?v=${window.VERSIE ?? ""}`); }));
+  const M = {};
+  await Promise.all(["meerval", "karper", "brasem", "snoekbaars", "voorn"].map(async (n) => { M[n] = await laadGlb(`vis/${n}.glb`); }));
   // elk bestand: kop naar +z, midden in de oorsprong, op een gewone lengte (meerval 1 m, karper 75 cm, brasem 36, snoekbaars 55, voorn 17; in het bestand zelf, issue #16, lokaal 1-12).
   // De lengte van elke vis is een factor op die gewone lengte (L0, gemeten uit het bestand). Tot 1-12 werd elk model hier gedraaid, gecentreerd en op lengte 1 gezet.
   const vorm = {}, L0 = {};
@@ -38,7 +38,7 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
   const bodem = (x, z) => W.diepte(x, z);
   /** Een plek in het water rond het midden (niet te ondiep). */
   // een derde van de vis zoekt de structuur op: rond de muren onder water is het altijd druk
-  const bijMuur = () => { const m = W.muren.filter((q) => Math.hypot(q.midden.x - midden.x, q.midden.z - midden.z) < R * 1.4); if (!m.length) return null; const q = m[(Math.random() * m.length) | 0], f = tussen(-0.6, 0.6), dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1];
+  const bijMuur = () => { const m = W.muren.filter((q) => afstandXZ(q.midden, midden) < R * 1.4); if (!m.length) return null; const q = m[(Math.random() * m.length) | 0], f = tussen(-0.6, 0.6), dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1];
     return [q.midden.x + dx * f * 0.5 + tussen(-3.5, 3.5), q.midden.z + dz * f * 0.5 + tussen(-3.5, 3.5)]; };
   const plek = (rmin, rmax, minDiep = 1.5) => { if (Math.random() < 0.33) { const p = bijMuur(); if (p && bodem(p[0], p[1]) > minDiep) return p; } for (let i = 0; i < 25; i++) { const a = Math.random() * 6.283, r = tussen(rmin, rmax), x = midden.x + Math.cos(a) * r, z = midden.z + Math.sin(a) * r; if (bodem(x, z) > minDiep) return [x, z]; } return null; };
   const nieuw = (v, soort, x, z) => { const S = SOORTEN[soort]; Object.assign(v, { soort, x, z, x0: x, z0: z, tx: x, tz: z, h: Math.random() * 6.28, lengte: soort === "Meerval" ? meervalLengte() : tussen(...S.lengte), boven: tussen(...S.boven), zin: 0, d: 0, staart: Math.random() * 6, lok: null, straal: soort === "Meerval" ? 8 : 14 }); v.d = Math.max(0.5, bodem(x, z) - v.boven); return v; };
@@ -67,13 +67,12 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
   // De meerval zwemt (op de livescope te zien) naar de kip toe, komt onder hem omhoog, breekt met zijn bek door het water en duikt weer weg.
   // Alleen bij de hap is hij in 3D te zien (de vissen zelf staan uit, zie ZICHTBAAR). Zijn aard (van hoe ver, hoe graag, hoe snel): assets/gedrag.json "vis/meerval.glb".kip.
   const happer = new THREE.Group(); for (const d of vorm.meerval) happer.add(new THREE.Mesh(d.geo, d.mat)); happer.visible = false; scene.add(happer);
-  const glad = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   let hap = null;
   /** Gaat er een grote meerval op de kip bij p af? Elke meerval die hem opmerkt beslist één keer (gezien = de meervallen die al beslist hebben). */
   function kipJager(p, gezien = new Set(), g = {}) { if (hap || bodem(p.x, p.z) < (g.min_diepte_m ?? 0.7)) return null;
     const rol = (w, s) => (Array.isArray(w) ? tussen(w[0], w[1]) : w ?? s);
     for (const v of lijst.concat(reuzen)) { if (v.vast || v.soort !== "Meerval" || v.lengte < (g.groot_vanaf_m ?? 1.4) || gezien.has(v)) continue;
-      const a = (v.kipAard ??= { ziet_m: rol(g.ziet_m, 10), hapt: rol(g.hapt, 0.35), komt_s: rol(g.komt_s, 4) }); if (Math.hypot(v.x - p.x, v.z - p.z) > a.ziet_m) continue;
+      const a = (v.kipAard ??= { ziet_m: rol(g.ziet_m, 10), hapt: rol(g.hapt, 0.35), komt_s: rol(g.komt_s, 4) }); if (afstandXZ(v, p) > a.ziet_m) continue;
       gezien.add(v); if (Math.random() < a.hapt) return v; }
     return null; }
   function doeHap(v, p, klaar) { hap = { v, p, klaar, t: 0, T: v.kipAard?.komt_s ?? 4, x0: v.x, z0: v.z, d0: v.d, gehapt: false }; v.vast = true; v.nieuws = false; v.lok = null; }
@@ -88,9 +87,9 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
       const bekY = s < 0.45 ? -0.5 + (s / 0.45) * 0.72 : 0.22 - (s - 0.45) * 1.6;
       _f.set(Math.sin(v.h) * Math.cos(a), Math.sin(a), Math.cos(v.h) * Math.cos(a)); c = p3.set(H.kx, bekY, H.kz).addScaledVector(_f, -L * 0.5).addScaledVector(_f.set(Math.sin(v.h), 0, Math.cos(v.h)), Math.max(0, s - 0.45) * 0.8);
       v.x = c.x; v.z = c.z; v.d = Math.max(0.2, -c.y);
-      if (s >= 0.4 && !H.gehapt) { H.gehapt = true; kring(H.kx, H.kz, 2.2); kring(H.kx, H.kz, 1.2); fx?.(V3(H.kx, 0, H.kz), 30); H.klaar?.(); }
+      if (s >= 0.4 && !H.gehapt) { H.gehapt = true; kring(H.kx, H.kz, 2.2); kring(H.kx, H.kz, 1.2); fx?.(V(H.kx, 0, H.kz), 30); H.klaar?.(); }
       if (s >= 1.6) { hap = null; happer.visible = false; v.vast = false; v.d = 1.2; v.x0 = v.x; v.z0 = v.z; v.tx = v.x; v.tz = v.z; return; } }
-    happer.visible = c.y > -1.4 && Math.hypot(c.x - cp.x, c.z - cp.z) < 80; happer.position.copy(c); happer.rotation.set(0, v.h, 0); happer.rotateX(-a); happer.scale.setScalar(L / L0.meerval); }
+    happer.visible = c.y > -1.4 && afstandXZ(c, cp) < 80; happer.position.copy(c); happer.rotation.set(0, v.h, 0); happer.rotateX(-a); happer.scale.setScalar(L / L0.meerval); }
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   let ringT = 0, sprongT = tussen(4, 10), klok = 0;
@@ -99,15 +98,15 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
     klok += dt; midden.copy(centrum); stapHap(dt, camera.position);   // de meerval die een kip pakt (S8, lokaal 1-12)
     if (!lijst.length) { vulGroep(); for (let i = 0; i < NSCHOOL; i++) scholen.push(nieuweSchool({}, 6, R)); }
     // te ver weg: opnieuw ergens om de boot heen (buiten beeld van de livescope)
-    for (let i = lijst.length - 1; i >= 0; i--) { const v = lijst[i]; if (v.vast) continue; if (Math.hypot(v.x - midden.x, v.z - midden.z) > R * 1.35) { const p = plek(R * 0.55, R * 1.2); if (p) nieuw(v, v.soort, p[0], p[1]); } }
-    for (const s of scholen) { s.x += s.vx * dt; s.z += s.vz * dt; if (Math.random() < dt * 0.05) s.dDoel = tussen(0.8, Math.max(1, bodem(s.x, s.z) - 0.6)); if (s.dDoel != null) s.d += (s.dDoel - s.d) * Math.min(1, dt * 0.25); if (Math.hypot(s.x - midden.x, s.z - midden.z) > R * 1.4 || bodem(s.x, s.z) < s.d + 0.5) nieuweSchool(s, R * 0.5, R * 1.1); }
+    for (let i = lijst.length - 1; i >= 0; i--) { const v = lijst[i]; if (v.vast) continue; if (afstandXZ(v, midden) > R * 1.35) { const p = plek(R * 0.55, R * 1.2); if (p) nieuw(v, v.soort, p[0], p[1]); } }
+    for (const s of scholen) { s.x += s.vx * dt; s.z += s.vz * dt; if (Math.random() < dt * 0.05) s.dDoel = tussen(0.8, Math.max(1, bodem(s.x, s.z) - 0.6)); if (s.dDoel != null) s.d += (s.dDoel - s.d) * Math.min(1, dt * 0.25); if (afstandXZ(s, midden) > R * 1.4 || bodem(s.x, s.z) < s.d + 0.5) nieuweSchool(s, R * 0.5, R * 1.1); }
     const alle = lijst.concat(reuzen);
     for (const v of alle) { if (v.vast) continue;
       if (!v.leider && Math.hypot(v.tx - v.x, v.tz - v.z) < 0.8) { const a = Math.random() * 6.28, r = Math.random() * v.straal; v.tx = v.x0 + Math.cos(a) * r; v.tz = v.z0 + Math.sin(a) * r; }
       if (v.leider && !v.nieuws) { const L = v.leider; if (L.vast || !lijst.includes(L)) v.leider = null; else { const vh = L.h; v.tx = L.x - Math.sin(vh) * 0.9 + Math.cos(vh) * 0.6 * v.zij; v.tz = L.z - Math.cos(vh) * 0.9 - Math.sin(vh) * 0.6 * v.zij; v.boven = L.boven + 0.15; } }   // het maatje volgt
       const dx = v.tx - v.x, dz = v.tz - v.z, l = Math.hypot(dx, dz) || 1, sn = (SOORTEN[v.soort].snel * (0.7 + v.lengte * 0.3) + (v.zin > 0 ? 0.3 : 0)) * (v.leider ? Math.min(2.2, 0.8 + l * 0.6) : 1);
       const nx = v.x + (dx / l) * sn * dt, nz = v.z + (dz / l) * sn * dt; if (bodem(nx, nz) > 0.8) { v.x = nx; v.z = nz; } else { v.tx = v.x0; v.tz = v.z0; }
-      let dh = Math.atan2(dx, dz) - v.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const dr = dh * Math.min(1, dt * 2); v.h += dr; v.draai = (v.draai ?? 0) * 0.9 + (dr / Math.max(dt, 0.001)) * 0.1;
+      let dh = kortsteHoek(Math.atan2(dx, dz) - v.h); const dr = dh * Math.min(1, dt * 2); v.h += dr; v.draai = (v.draai ?? 0) * 0.9 + (dr / Math.max(dt, 0.001)) * 0.1;
       const doelD = v.lok ?? Math.max(0.4, bodem(v.x, v.z) - v.boven); v.d += (doelD - v.d) * Math.min(1, dt * (v.lok != null ? 1.2 : 0.4)); v.staart += dt * (4 + sn * 8); }
     if (!ZICHTBAAR) { for (const ms of Object.values(inst)) for (const m of ms) m.count = 0; for (const m of voorn) m.count = 0; }
     else {
@@ -122,14 +121,13 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
     }
     // kringen en sprongen
     if ((ringT -= dt) <= 0) { ringT = tussen(0.4, 1.6); const s = scholen[(Math.random() * scholen.length) | 0], v = lijst[(Math.random() * lijst.length) | 0];
-      if (Math.random() < 0.6 && s && Math.hypot(s.x - midden.x, s.z - midden.z) < 45) { for (let k = 0; k < 3; k++) kring(s.x + tussen(-s.r, s.r), s.z + tussen(-s.r, s.r), tussen(0.3, 0.7)); } else if (v && v.soort === "Karper" && Math.hypot(v.x - midden.x, v.z - midden.z) < 45) kring(v.x, v.z, 1.3); }
+      if (Math.random() < 0.6 && s && afstandXZ(s, midden) < 45) { for (let k = 0; k < 3; k++) kring(s.x + tussen(-s.r, s.r), s.z + tussen(-s.r, s.r), tussen(0.3, 0.7)); } else if (v && v.soort === "Karper" && afstandXZ(v, midden) < 45) kring(v.x, v.z, 1.3); }
     for (const k of ringen) { if (k.t >= 1) continue; k.t = Math.min(1, k.t + dt / 2.6); const s = (0.15 + k.t * 1.6) * k.groot; k.r.scale.set(s, 1, s); k.r.material.opacity = (1 - k.t) * 0.55; if (k.t >= 1) k.r.visible = false; }
-    if (SPRONG && (sprongT -= dt) <= 0 && sprong.t >= 1) { sprongT = tussen(6, 16); const p = plek(8, 38, 1.5); if (p) { Object.assign(sprong, { t: 0, x: p[0], z: p[1], h: Math.random() * 6.28, l: tussen(0.5, 0.9) }); fx?.(V3(p[0], 0, p[1]), 10); } }
+    if (SPRONG && (sprongT -= dt) <= 0 && sprong.t >= 1) { sprongT = tussen(6, 16); const p = plek(8, 38, 1.5); if (p) { Object.assign(sprong, { t: 0, x: p[0], z: p[1], h: Math.random() * 6.28, l: tussen(0.5, 0.9) }); fx?.(V(p[0], 0, p[1]), 10); } }
     if (sprong.t < 1) { const t0 = sprong.t; sprong.t = Math.min(1, sprong.t + dt / 1.1); const f = sprong.t, h = Math.sin(f * Math.PI) * 1.1 * sprong.l, vx = Math.sin(sprong.h), vz = Math.cos(sprong.h);
       springer.visible = f < 0.97; springer.position.set(sprong.x + vx * (f - 0.5) * 1.6, h - 0.2, sprong.z + vz * (f - 0.5) * 1.6); springer.rotation.set(0, sprong.h, 0); springer.rotateX(-Math.cos(f * Math.PI) * 0.9); springer.scale.setScalar(sprong.l / L0.karper);
-      if (t0 < 0.82 && f >= 0.82) { fx?.(springer.position.clone().setY(0), 26); kring(springer.position.x, springer.position.z, 1.6); geluid?.(Math.hypot(sprong.x - cp.x, sprong.z - cp.z)); } }
+      if (t0 < 0.82 && f >= 0.82) { fx?.(springer.position.clone().setY(0), 26); kring(springer.position.x, springer.position.z, 1.6); geluid?.(afstandXZ(sprong, cp)); } }
   }
-  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   /** De plek van vis i in een school (voor de livescope en in 3D). */
   function schoolPunt(s, i) { const a = s.zaad + i * 2.4, f = (i * 0.618) % 1; return { x: s.x + Math.sin(a + klok * 0.3) * s.r * f, z: s.z + Math.cos(a * 1.3 + klok * 0.25) * s.r * f, d: s.d + Math.sin(a * 0.7) * 0.6 * f }; }
   return { lijst, reuzen, scholen, stap, schoolPunt, kipJager, hap: doeHap, get hapBezig() { return hap; }, happer, alle: () => lijst.concat(reuzen), weg: (v) => { const i = lijst.indexOf(v); if (i >= 0) lijst.splice(i, 1); const j = reuzen.indexOf(v); if (j >= 0) reuzen.splice(j, 1); vulGroep(); } };

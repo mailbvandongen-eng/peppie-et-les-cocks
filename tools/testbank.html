@@ -70,8 +70,7 @@
 </aside>
 <script type="module">
 import * as THREE from "three";
-import { GLTFLoader } from "../lib/three-addons.js";
-import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
+import { glbLader } from "../src/lader.js";
 const $ = (s) => document.querySelector(s);
 // zuinige stand (zie boven): voor scripts, zodat een test de pc niet bezighoudt met tekenen
 const Q = new URLSearchParams(location.search), ZUINIG = Q.has("zuinig") && Q.get("zuinig") !== "0";
@@ -94,7 +93,6 @@ const laadLucht = () => (luchtKlaar ??= Promise.all([
   new Promise((ok) => { grond.material.map = tl.load("../assets/gras.jpg", (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(30, 30); ok(); }, undefined, ok); grond.material.needsUpdate = true; }),
 ]));
 if (!ZUINIG) laadLucht();
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 // ---------- camera: slepen = draaien, rechts = schuiven, wiel = zoomen ----------
 const st = { doel: new THREE.Vector3(0, 0.3, 0), hoek: 0.7, hoogte: 0.35, afstand: 3, draai: false };
@@ -143,7 +141,7 @@ const klok = new THREE.Clock();
 async function laad(p) {
   huidig = p; toonLijst(); location.hash = p; $("#laden").textContent = "laden…"; zetMetPersonage();
   if (model) { sc.remove(model); mixer?.stopAllAction(); }
-  const g = await loader.loadAsync(`../assets/${p}?v=${Date.now()}`); model = g.scene; clips = g.animations; mixer = new THREE.AnimationMixer(model);
+  const g = await glbLader.loadAsync(`../assets/${p}?v=${Date.now()}`); model = g.scene; clips = g.animations; mixer = new THREE.AnimationMixer(model);
   model.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); sc.add(model); $("#laden").textContent = "";
   const box = new THREE.Box3().setFromObject(model), m = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   st.doel.copy(mid); st.afstand = Math.max(m.x, m.y, m.z, 0.05) * 2.2; st.hoek = 0.7; st.hoogte = 0.35;
@@ -170,7 +168,7 @@ async function laad(p) {
 }
 // Paul ernaast, voor de maat
 async function zetPaul() {
-  if (paulAan && !paul) { paul = (await loader.loadAsync("../assets/mensen/paul.glb")).scene; paul.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material.transparent = false; o.material.alphaTest = 0.5; o.material.depthWrite = true; } }); sc.add(paul); }
+  if (paulAan && !paul) { paul = (await glbLader.loadAsync("../assets/mensen/paul.glb")).scene; paul.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material.transparent = false; o.material.alphaTest = 0.5; o.material.depthWrite = true; } }); sc.add(paul); }
   if (paul) { paul.visible = paulAan; if (model) { const box = new THREE.Box3().setFromObject(model); paul.position.set(box.max.x + 0.5, 0, (box.min.z + box.max.z) / 2); } }
   if (paulAan && model) { const box = new THREE.Box3().setFromObject(model).union(new THREE.Box3().setFromObject(paul)), m = box.getSize(new THREE.Vector3()); st.doel.copy(box.getCenter(new THREE.Vector3())); st.afstand = Math.max(m.x, m.y, m.z) * 1.8; }
 }

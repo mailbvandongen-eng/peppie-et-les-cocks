@@ -4,9 +4,8 @@
 // - Nicole loopt de hoopjes van de Pleurisbeesten af: ze gaat erheen, hurkt, raapt het op (het hoopje verdwijnt) en zoekt
 //   het volgende. Is er niets, dan scharrelt ze wat rond.
 import * as THREE from "three";
+import { V, tussen, kortsteHoek } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 const qA = new THREE.Quaternion(), X = V(1, 0, 0);
 
 export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = () => true }) {   // vlak(p): staat iemand daar met beide voeten op één hoogte? (lokaal 1-12)
@@ -18,7 +17,7 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
   function loopNaar(w, doel, snel, dt) {
     const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.3) { p.y = grond(p.x, p.z); return true; }   /* stilstaan: de voeten ook opzij (lokaal 1-12) */
     const nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt; if (mag(nx, nz)) { p.x = nx; p.z = nz; } else { p.y = grond(p.x, p.z); return true; }
-    let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z, w.g.rotation.y); /* met de looprichting: de voeten voor en achter (lokaal 1-12) */ return false;
+    let d = kortsteHoek(Math.atan2(dx, dz) - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z, w.g.rotation.y); /* met de looprichting: de voeten voor en achter (lokaal 1-12) */ return false;
   }
   return {
     /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */

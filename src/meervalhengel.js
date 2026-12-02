@@ -2,8 +2,8 @@
 // (multiplier) bovenop, de ogen aan de bovenkant, gele lijn. In de dril buigt de top tot bijna dubbel.
 // Assen van de hengel: +z = van het handvat naar de top, +y = de bovenkant (reel en ogen). links = de draaiknop links (Wim).
 import * as THREE from "three";
+import { V } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function maakMeervalhengel(scene, { links = false, lengte = 1.8, blank = "groen", reelMaat = 1 } = {}) {
   const L = lengte, HANDVAT = 0.62, N = 46, ZIJ = 8;

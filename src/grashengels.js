@@ -5,9 +5,8 @@
 // Bij een beet (beet(i)) piept de melder (geluid/beetmelder.mp3), brandt het lampje, buigt de top en slingeren en rinkelen de bellen.
 // Er is nog geen vis die hier bijt: beet() wordt nog nergens aangeroepen (alleen de test). De lijnen lopen van de toppen naar het water.
 import * as THREE from "three";
+import { V, tussen } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 const LX = 1.7, LZ = -2.0, KANTEL = 0.52, DIEP = 0.25, MELDER = 0.72;   // m naast het midden, m achter de oever, rad uit het lood, m in de grond, m van de kolf
 
 export async function maakGrasHengels({ scene, dom, W, geluid, maakHengel, laad }) {

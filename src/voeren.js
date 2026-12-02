@@ -10,11 +10,8 @@
 // Voorwerpen bewegen alleen in een hand (W.houd: de hand op de greep, modus "wereld" = het voorwerp staat waar de beweging het
 // wil en de arm gaat erheen; kan de arm er niet bij, dan komt het voorwerp naar de hand: nooit zwevend).
 import * as THREE from "three";
+import { V, tussen, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const glad = (t) => { t = klem(t); return t * t * (3 - 2 * t); };
 const D2R = Math.PI / 180;
 /** Waarde op tijd t langs sleutels [[t, w], ...], glad tussen twee sleutels. */
 const langs = (k, t) => { if (t <= k[0][0]) return k[0][1]; for (let i = 0; i < k.length - 1; i++) { const [a, va] = k[i], [b, vb] = k[i + 1]; if (t <= b) return va + (vb - va) * glad((t - a) / (b - a)); } return k[k.length - 1][1]; };
@@ -153,7 +150,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
   function omBak(p, doel) { const b = bakInfo(); if (!b) return doel; const c = b.c, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.05) return doel;
     const ux = dx / l, uz = dz / l, t = klem((c.x - p.x) * ux + (c.z - p.z) * uz, 0, l), qx = p.x + ux * t - c.x, qz = p.z + uz * t - c.z; if (Math.hypot(qx, qz) > 0.4 || t >= l - 0.05) return doel;
     const ql = Math.hypot(qx, qz), zx = ql > 0.01 ? qx / ql : -uz, zz = ql > 0.01 ? qz / ql : ux;   // opzij: de kant waar de lijn al langs gaat, anders loodrecht
-    for (const k of [1, -1]) { const o = V(c.x + zx * k * 0.7, 0, c.z + zz * k * 0.7); if (Math.hypot(o.x - p.x, o.z - p.z) > 0.1 && (W.opSteiger(o.x, o.z) != null || !W.inWater(o.x, o.z))) return o; }
+    for (const k of [1, -1]) { const o = V(c.x + zx * k * 0.7, 0, c.z + zz * k * 0.7); if (afstandXZ(o, p) > 0.1 && (W.opSteiger(o.x, o.z) != null || !W.inWater(o.x, o.z))) return o; }
     return doel; }
   /** Mag je hier staan: op een steiger of op de kant, niet boven het water (de bak staat op de hoek van de steiger; lokaal 2-12). */
   const TREDE = 0.45;   // hoogste trede die hij bij deze handelingen op- of afstapt: de lage steiger ligt 35 cm onder het verhoogde dek met de bak, het gras ± 57 cm (lokaal 2-12)
@@ -165,13 +162,13 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
         if (a === undefined) { this.vast = (this.vast ?? 0) + dt; houding(sp.m, "staan"); vastHouden(sp); return; } [dx, dz] = [dx * Math.cos(a) + dz * Math.sin(a), dz * Math.cos(a) - dx * Math.sin(a)]; }
       L.pos.x += dx / l * st; L.pos.z += dz / l * st; L.pos.y = W.vloer(L.pos.x, L.pos.z); act.yaw = L.yaw = Math.atan2(dx, dz); houding(sp.m, l > 0.15 ? "lopen" : "staan"); vastHouden(sp); } },
     draai(yaw)];
-  const draai = (yaw, duur = 0.4) => ({ duur, start() { this.y0 = act.yaw; }, stap(u, t, dt, sp) { const y = yaw(), dy = Math.atan2(Math.sin(y - this.y0), Math.cos(y - this.y0)); act.yaw = sp.loop.yaw = this.y0 + dy * glad(u); houding(sp.m, "staan"); vastHouden(sp); } });
+  const draai = (yaw, duur = 0.4) => ({ duur, start() { this.y0 = act.yaw; }, stap(u, t, dt, sp) { const y = yaw(), dy = kortsteHoek(y - this.y0); act.yaw = sp.loop.yaw = this.y0 + dy * glad(u); houding(sp.m, "staan"); vastHouden(sp); } });
   /** Tijdens lopen en draaien: wat je vasthebt blijft in je hand (de schep, of de fles tijdens het gieten). */
   const vastHouden = (sp) => { if (act?.fles) houdH(sp.m, fles, FLES, "vasthouden"); else if (voer.inHand) houdH(sp.m, schepM, SCHEP, "vasthouden"); };
 
   // ---------- 1. voeren ----------
   function voeren(sp) {
-    const b = bakInfo(), uitBak = b && bak.vol > 0.05 && Math.hypot(b.c.x - sp.loop.pos.x, b.c.z - sp.loop.pos.z) < 1.3, yaw0 = sp.loop.yaw, st = [];
+    const b = bakInfo(), uitBak = b && bak.vol > 0.05 && afstandXZ(b.c, sp.loop.pos) < 1.3, yaw0 = sp.loop.yaw, st = [];
     if (uitBak && !voer.vol) st.push(draai(() => Math.atan2(b.c.x - sp.loop.pos.x, b.c.z - sp.loop.pos.z), 0.35),
       { duur: 1.1, start() { this.van = schepNu(); }, stap(u, t, dt, s) { schepUit(s, u, b.c, b.top, this.van); if (u > 0.7 && !voer.vol) { voer.vol = true; voer.bron = bak.geweekt * (0.55 + 0.45 * bak.gemengd); } } },
       draai(() => yaw0, 0.35));
@@ -318,7 +315,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
     /** De knoppen bij de zak en de bak (en voeren met de schep in de hand, waar je ook bent). */
     acties(pos) {
       if (act) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };
-      const bijZak = zak.getWorldPosition(V()).distanceTo(pos) < 1.7, b = bakInfo(), bijBak = b && Math.hypot(b.c.x - pos.x, b.c.z - pos.z) < 1.7;
+      const bijZak = zak.getWorldPosition(V()).distanceTo(pos) < 1.7, b = bakInfo(), bijBak = b && afstandXZ(b.c, pos) < 1.7;
       const bez = (f) => ({ doe: () => { act = { soort: "wacht", f }; } });
       const bijSchep = schepM.parent === schepRust && schepM.getWorldPosition(V()).distanceTo(pos) < 1.6;
       if (!voer.inHand) return { A: bijSchep ? { tekst: "Schep", doe: pakSchep } : null, B: bijBak && bak.vol > 0.05 && bak.geweekt < 0.99 && fles.parent === flesRust.parent ? { tekst: "Halibut", ...bez(giet) } : null, voeren: false };
@@ -342,7 +339,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
       val.count = n; val.instanceMatrix.needsUpdate = true;
       // de straal halibut: druppels langs een boog naar beneden, gerekt in hun looprichting; waar ze op de pellets vallen worden die donker
       n = 0; for (let i = druppels.length - 1; i >= 0; i--) { const q = druppels[i]; q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); const bk = b ?? q.bk;
-        if (q.p.y <= bk.top + 0.004) { druppels.splice(i, 1); if (Math.hypot(q.p.x - bk.c.x, q.p.z - bk.c.z) < BAK.r + 0.05) { bak.geweekt = Math.min(1, bak.geweekt + 1 / 620); bak.gemengd = Math.max(0, bak.gemengd - 1 / 300); } continue; }
+        if (q.p.y <= bk.top + 0.004) { druppels.splice(i, 1); if (afstandXZ(q.p, bk.c) < BAK.r + 0.05) { bak.geweekt = Math.min(1, bak.geweekt + 1 / 620); bak.gemengd = Math.max(0, bak.gemengd - 1 / 300); } continue; }
         if (n >= NS) continue; const sn = q.v.length(); tmp.position.copy(q.p); tmp.quaternion.setFromUnitVectors(Y, q.v.clone().normalize()); tmp.scale.set(0.0055, Math.max(0.012, sn * 0.022), 0.0055); tmp.updateMatrix(); straal.setMatrixAt(n++, tmp.matrix); }
       straal.count = n; straal.instanceMatrix.needsUpdate = true; tmp.quaternion.identity(); tmp.scale.set(1, 1, 1);
       toonBak();

@@ -8,10 +8,9 @@
 // Botsen: zijn omtrek komt uit de catalogus (botsing.omtrek); src/main.js telt hem mee in W.botsBoot, en hij wacht zelf of wijkt uit
 // als er iemand op zijn pad ligt. Geluid: een echte buitenboordmotor (Freesound #690161, CC0), harder naarmate hij dichterbij is.
 import * as THREE from "three";
+import { V, bereik, klem, kortsteHoek } from "./wiskunde.js";
+import { laadGlb } from "./lader.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (r) => (Array.isArray(r) ? r[0] + Math.random() * (r[1] - r[0]) : r);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 // zelfde omrekening als tools/bouw.py en tools/overkant/haal.py (x = oost, z = zuid, het huis in de oorsprong)
 const LAT0 = 44.3835, LON0 = 0.5085, KX = 111320 * Math.cos((LAT0 * Math.PI) / 180), KY = 110950, OX = 160, OY = -176;
 const naarSpel = (lat, lon) => ({ x: (lon - LON0) * KX - OX, z: -((lat - LAT0) * KY - OY) });
@@ -22,7 +21,7 @@ const STANDAARD = { thuis: { lat: 44.384707, lon: 0.505122 }, eerste_s: [60, 180
 /** scene, W (wereld), geluid, fx (src/effecten.js), camera, mens(naam) (een personage uit assets/mensen), spelerBoot() = waar jouw bellyboat ligt (of null). */
 export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot }) {
   const C = { ...STANDAARD, ...(W.gedrag?.["boten/karperboot.glb"]?.langsvaart ?? {}) }, tel = matchMedia("(pointer: coarse)").matches;
-  const S = { fase: "wacht", t: tussen(C.eerste_s), richting: 1, s: 0, v: 0, vDoel: 0, zij: 0, zijDoel: 0, zijTot: 0, vast: 0, klok: 0, zog: 0, laden: null, boot: null, pad: null, schipper: null, ritten: 0, geblokt: 0 };
+  const S = { fase: "wacht", t: bereik(C.eerste_s), richting: 1, s: 0, v: 0, vDoel: 0, zij: 0, zijDoel: 0, zijTot: 0, vast: 0, klok: 0, zog: 0, laden: null, boot: null, pad: null, schipper: null, ritten: 0, geblokt: 0 };
   const _p = V(), _q = V(), _c = V(), _r = V(), _o = V();
 
   // ---------- de rivier: het midden van de Lot, van Lot Experience tot voorbij_m voorbij het huis ----------
@@ -53,9 +52,7 @@ export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot 
 
   // ---------- het model (pas bij de eerste rit) ----------
   async function laad() {
-    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-    const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), naam = `boten/karperboot${tel ? ".tel" : ""}.glb`;
-    const [g, cat] = await Promise.all([L.loadAsync(`assets/${naam}?v=${window.VERSIE ?? ""}`), fetch(`assets/catalogus.json?v=${window.VERSIE ?? ""}`).then((r) => r.json()).catch(() => [])]);
+    const [g, cat] = await Promise.all([laadGlb("boten/karperboot.glb", { tel }), fetch(`assets/catalogus.json?v=${window.VERSIE ?? ""}`).then((r) => r.json()).catch(() => [])]);
     const m = g.scene; m.traverse((o) => { if (!o.isMesh) return; if ([o.material].flat().some((q) => q?.name === "onzichtbaar") || o.name === "botsing") o.visible = false; else { o.castShadow = true; o.receiveShadow = true; } });
     const wl = m.getObjectByName("waterlijn"); m.position.y = -(wl?.position.y ?? 0.2);   // de waterlijn op het water
     const boot = new THREE.Group(); boot.name = "karperboot"; boot.add(m); boot.visible = false; scene.add(boot);
@@ -73,12 +70,12 @@ export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot 
 
   function begin(richting) {
     S.pad ??= maakPad(); if (!S.pad) { S.fase = "wacht"; S.t = 1e9; return; }
-    S.richting = richting; S.s = richting > 0 ? 0 : S.pad.L; S.v = 0; S.vDoel = tussen(C.snelheid_ms); S.zij = S.zijDoel = 0; S.vast = 0; S.fase = "vaart"; S.ritten++;
+    S.richting = richting; S.s = richting > 0 ? 0 : S.pad.L; S.v = 0; S.vDoel = bereik(C.snelheid_ms); S.zij = S.zijDoel = 0; S.vast = 0; S.fase = "vaart"; S.ritten++;
     const p = op(S.s, 0, {}); S.boot.position.set(p.x, 0, p.z); S.boot.rotation.y = Math.atan2(p.dx * richting, p.dz * richting); S.boot.visible = true;
   }
   function klaar() {
     S.boot.visible = false; geluid?.zet?.("buitenboord", 0); S.fase = "wacht";
-    if (S.richting > 0 && Math.random() < C.terug_kans) { S.volgende = -1; S.t = tussen(C.terug_na_s); } else { S.volgende = 1; S.t = tussen(C.tussen_s); }
+    if (S.richting > 0 && Math.random() < C.terug_kans) { S.volgende = -1; S.t = bereik(C.terug_na_s); } else { S.volgende = 1; S.t = bereik(C.tussen_s); }
   }
   /** Ligt er iets op (x, z) met deze draai: een andere boot (W.botsBoot) of jouw bellyboat? Geeft de plek van wat er ligt, of null. */
   function inDeWeg(x, z, yaw) {
@@ -102,7 +99,7 @@ export function maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot 
     S.v += (doelV - S.v) * Math.min(1, dt * (weg ? 1.5 : 0.35));
     const nZij = S.zij + klem(S.zijDoel - S.zij, -dt * 1.2, dt * 1.2), nS = S.s + R * S.v * dt, n = op(nS, nZij, {}), nYaw = Math.atan2(n.dx * R, n.dz * R);
     // de stap zelf: alleen als hij daar vrij en in diep water ligt
-    if (!inDeWeg(n.x, n.z, nYaw) && W.inWater(n.x, n.z) && (W.diepte(n.x, n.z) ?? 0) > 1.2) { S.s = nS; S.zij = nZij; b.position.x = n.x; b.position.z = n.z; let dy = nYaw - b.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.rotation.y += dy * Math.min(1, dt * 1.5); }
+    if (!inDeWeg(n.x, n.z, nYaw) && W.inWater(n.x, n.z) && (W.diepte(n.x, n.z) ?? 0) > 1.2) { S.s = nS; S.zij = nZij; b.position.x = n.x; b.position.z = n.z; let dy = kortsteHoek(nYaw - b.rotation.y); b.rotation.y += dy * Math.min(1, dt * 1.5); }
     else S.v *= 0.5;
     b.position.y = Math.sin(S.klok * 1.3) * 0.025; b.rotation.x = -0.035 * (S.v / 3) + Math.sin(S.klok * 0.9) * 0.008; b.rotation.z = Math.sin(S.klok * 1.1 + 1) * 0.012;
     if (S.schipper) { const m_ = S.schipper.m; m_.mixer.update(dt); b.updateMatrixWorld(true);

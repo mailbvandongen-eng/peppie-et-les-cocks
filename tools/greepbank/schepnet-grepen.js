@@ -5,12 +5,11 @@
 //   achter : scheppen (op de hurken, één hand): de rechterhand om het eind van het handvat; de linkerhand blijft vrij (op de knie, zoals de
 //            hurkhouding hem zet). Met twee handen kwam de linkeronderarm steeds over zijn grens (146-166° gedraaid, 2-12): die hand is eruit.
 // De stand van het net bij elke handeling komt uit src/nicolenet.js (netStand): dezelfde als in het spel.
-import * as THREE from "three";
+import { V } from "../../src/wiskunde.js";
 import { RECEPTEN, omAs, vrij, lijst } from "./kern-grepen.js";
 import { punten } from "./auto.js";
 import { netAs, STEEL, HAAL } from "../../src/nicolenet.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** De straal van het handvat op tt m langs de steel (vanaf het midden van het handvat), gemeten op de hoekpunten. */
 function straal(item, tt) {
   const { p, a } = netAs(item); let r = 0;

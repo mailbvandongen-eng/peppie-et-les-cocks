@@ -2,8 +2,8 @@
 // lamp tussen de stoelen, iedereen een hoofdlampje op (jij schijnt waar je kijkt), de ramen van het huis branden warm, en
 // in plaats van de vogels de krekels. Met de knop 🌙 / ☀️ wissel je; de overgang duurt een paar seconden.
 import * as THREE from "three";
+import { V } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, f) => a + (b - a) * f;
 
 export function maakNacht({ scene, renderer, zon, hemel, dom, mensen, speler }) {

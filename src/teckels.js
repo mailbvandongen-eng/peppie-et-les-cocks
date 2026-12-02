@@ -4,9 +4,8 @@
 // regelmatig een kip: de kip ontsnapt fladderend, er stuift een wolk veren op, en het beest loopt nog een tijd rond met een
 // bek vol veren. Loop je hard op ze af, dan rennen ze weg. Geluid: alleen echte opnames (kippen via kippen.geluid).
 import * as THREE from "three";
+import { V, tussen, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 const KLEUREN = ["1-zwart", "2-donkerbruin", "3-bruin", "4-roodbruin", "5-lichtbruin"];
 const LENGTE = [0.62, 0.55, 0.6, 0.5, 0.58];   // van neus tot staart; elk beest een eigen maat
 
@@ -49,12 +48,12 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
       for (const t of lijst) {
         const p = t.groep.position;
         // een kip op het oog: als hij er een ziet binnen 6 m, gaat hij erachteraan (niet te vaak)
-        if (!t.jacht && t.veren <= 0 && Math.random() < dt / 40) { let best = null, bd = 6; for (const k of kippen.lijst) { if (k.vlucht) continue; const d = Math.hypot(k.g.position.x - p.x, k.g.position.z - p.z); if (d < bd) { bd = d; best = k; } } if (best) t.jacht = { kip: best, t: 0 }; }
+        if (!t.jacht && t.veren <= 0 && Math.random() < dt / 40) { let best = null, bd = 6; for (const k of kippen.lijst) { if (k.vlucht) continue; const d = afstandXZ(k.g.position, p); if (d < bd) { bd = d; best = k; } } if (best) t.jacht = { kip: best, t: 0 }; }
         // wegrennen als je hard op hem afkomt
         if (speler) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3 : 0.9) && sl > 0.01) { t.doel = { x: p.x + (sx / sl) * 4, z: p.z + (sz / sl) * 4 }; t.rent = 1.5; t.wacht = 0; t.jacht = null; } }
         let doel = t.doel, snel = 0.7;
         if (t.jacht) { const k = t.jacht.kip.g.position; doel = { x: k.x, z: k.z }; snel = 3.2; t.jacht.t += dt;
-          if (Math.hypot(k.x - p.x, k.z - p.z) < 0.35) {   // gepakt: de kip ontsnapt, maar laat een bos veren achter
+          if (afstandXZ(k, p) < 0.35) {   // gepakt: de kip ontsnapt, maar laat een bos veren achter
             const r = V(k.x - p.x, 0, k.z - p.z).normalize(); kippen.trap(p, r, 0.8, 0.7);
             for (let i = 0; i < 18; i++) fx?.deeltje(V(k.x, 0.25, k.z), { leven: tussen(1.2, 2.6), kleur: i % 3 ? "#f1ece2" : "#a0683a", r0: 0.04, r1: 0.07, v: V(tussen(-1.2, 1.2), tussen(0.6, 2.2), tussen(-1.2, 1.2)), g: 1.2, a: 1 });
             t.veren = tussen(18, 35); t.jacht = null; t.rent = 2; t.doel = plek(); }
@@ -75,7 +74,7 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
           snel *= t.tempo ?? 1;   // de aard van deze teckel (assets/gedrag.json, lokaal 30-11)
           const s = Math.min(snel * dt, l) / (l || 1), nx = p.x + dx * s, nz = p.z + dz * s;   // niet verder dan zijn doel (nr. 77)
           if (mag(nx, nz)) { p.x = nx; p.z = nz; t.v = snel; } else { t.doel = plek(); t.jacht = null; t.v = 0; }
-          let d = Math.atan2(dx, dz) - t.groep.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); t.groep.rotation.y += d * Math.min(1, dt * 7);
+          let d = kortsteHoek(Math.atan2(dx, dz) - t.groep.rotation.y); t.groep.rotation.y += d * Math.min(1, dt * 7);
           zet(t, snel > 2 ? "rennen" : "lopen", snel > 2 ? 1.1 : 1.2);
         }
         // de pootjes voor en achter (tot ± 27 cm, ook rennend) op de vloer: op de helling of met de voorpoten op een rand kantelt hij mee (lokaal 1-12; eerst stond hij met zijn

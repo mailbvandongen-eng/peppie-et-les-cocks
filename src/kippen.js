@@ -2,9 +2,9 @@
 // zwarte met een witte krullenbol, en een haan. Ze pikken, scharrelen, rennen weg als je op ze af rent, en ze zijn gek op
 // verrassingen: af en toe ligt er iets roze in het gras (zie de foto's van Bob) en dan stormt de hele troep erop af.
 import * as THREE from "three";
+import { V, tussen, kortsteHoek, afstandXZ } from "./wiskunde.js";
+import { laadGlb } from "./lader.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 
 // de soorten: de kleur van de veren (de kam, de lellen en de poten blijven zoals ze zijn)
 const SOORTEN = [
@@ -24,8 +24,7 @@ const DRIJF = -0.2;   // een drijvende kip: de poten en de buik onder water, rug
 
 /** Het model laden (Sketchfab, CC BY: "Chicken Model (CS2)" van kill6lucius, zie README). */
 async function laadModel() { if (MODEL) return;
-  const [{ GLTFLoader, SkeletonUtils }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-  const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/dieren/kip.glb?v=${window.VERSIE ?? ""}`);
+  const [{ SkeletonUtils }, g] = await Promise.all([import("../lib/three-addons.js"), laadGlb("dieren/kip.glb")]);
   MODEL = { scene: g.scene, clone: SkeletonUtils.clone }; ANIMS = g.animations; g.scene.traverse((o) => { if (o.isMesh && !BRON) BRON = o.material; }); }
 /** Een materiaal met andere veren: de bruine veren krijgen de nieuwe kleur, de rode kam en de grijze poten blijven. */
 function verenMat(kleur, gestreept) { const sleutel = kleur + (gestreept ? "s" : ""); if (KLEURMAT[sleutel]) return KLEURMAT[sleutel];
@@ -179,11 +178,11 @@ export class Kippen {
       if (k.actie) continue;   // op of bij de madentafel, krabbelen, stofbad: dat stuurt src/madentafel.js (lokaal 2-12)
       const p = k.g.position;
       if (!lokt) k.lok = false;
-      else if (!k.lok && !k.ren && Math.hypot(p.x - speler.x, p.z - speler.z) < 14 && Math.random() < dt / 2.5) { const d = rondJe(); if (this.mag(d.x, d.z)) { k.lok = true; k.doel = d; k.wacht = 0; } }
+      else if (!k.lok && !k.ren && afstandXZ(p, speler) < 14 && Math.random() < dt / 2.5) { const d = rondJe(); if (this.mag(d.x, d.z)) { k.lok = true; k.doel = d; k.wacht = 0; } }
       let dx = k.doel.x - p.x, dz = k.doel.z - p.z, l = Math.hypot(dx, dz);
       // wegrennen voor de speler als die snel dichtbij komt
       if (speler && speler.v > 0.2) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3.2 : 1.1) && sl > 0.01) { k.doel = { x: p.x + (sx / sl) * 3, z: p.z + (sz / sl) * 3 }; k.ren = 1; k.fladder = speler.v > 2.5 ? 0.6 : 0; k.wacht = 0; dx = k.doel.x - p.x; dz = k.doel.z - p.z; l = Math.hypot(dx, dz); if (k.fladder && Math.random() < 0.3) this.geluid?.("kakel"); } }
-      const bijVerrassing = vr.aan && Math.hypot(p.x - vr.g.position.x, p.z - vr.g.position.z) < 0.9;
+      const bijVerrassing = vr.aan && afstandXZ(p, vr.g.position) < 0.9;
       if (l < 0.15 || k.wacht > 0) {
         // staan en pikken
         k.v = 0; if (k.wacht > 0) k.wacht -= dt; else { k.wacht = bijVerrassing ? tussen(0.5, 1.5) : tussen(1, 5); k.pik = Math.random() < 0.8 ? 1 : 0; }
@@ -192,7 +191,7 @@ export class Kippen {
       } else {
         const snel = (k.ren ? 2.6 : 0.55) * (k.tempo ?? 1), nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt;
         if (this.mag(nx, nz)) { p.x = nx; p.z = nz; k.v = snel; } else { k.doel = this.plek(); k.v = 0; }
-        let d = Math.atan2(dx, dz) - k.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); k.g.rotation.y += d * Math.min(1, dt * 8);
+        let d = kortsteHoek(Math.atan2(dx, dz) - k.g.rotation.y); k.g.rotation.y += d * Math.min(1, dt * 8);
       }
       p.y = this.grond(p.x, p.z, k.g.rotation.y);   // met de looprichting: de pootjes voor en achter (lokaal 1-12)
       // de beweging: de echte bewegingen van het model (lopen, rennen, fladderen, pikken, rondkijken)

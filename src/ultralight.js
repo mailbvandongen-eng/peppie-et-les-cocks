@@ -5,10 +5,8 @@
 // en schudt met zijn kop (dan kan hij loskomen). Bij de boot pak je hem met je duim in zijn bek en til je hem uit het water,
 // je houdt hem even vast, en dan gaat hij weer terug. Model: "Largemouth Bass" van DigitalLife3D (CC BY-NC), een scan.
 import * as THREE from "three";
+import { V, tussen, klem, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export async function maakUltralight({ scene, W, geluid, spetter, planten, laad }) {
   const g = await laad("vis/blackbass.glb");
@@ -70,13 +68,13 @@ export async function maakUltralight({ scene, W, geluid, spetter, planten, laad 
         if (S.fase === "zakt") { if (zak(0.22)) zet("ligt"); } else zak(0.5);
         if (invoer.A) { const naar = c.boot.position.clone().sub(S.p).setY(0), l = naar.length(); if (l > 0.01) S.p.addScaledVector(naar.normalize(), Math.min(l, 0.32 * dt)); geluid.zet("reel", 0.06, 1.7); } else geluid.zet("reel", 0);
         aas.position.copy(S.p); lijn = [top, S.p.clone(), 0.25];
-        if (Math.hypot(S.p.x - c.boot.position.x, S.p.z - c.boot.position.z) < 2.2) { geluid.zet("reel", 0); zet("klaar"); }
+        if (afstandXZ(S.p, c.boot.position) < 2.2) { geluid.zet("reel", 0); zet("klaar"); }
         // een beet: midden op de rivier zelden, bij structuur en tussen de planten vaak
         const d = structuur(S.p.x, S.p.z), kans = 0.012 + 0.32 * Math.exp(-d / 1.8) * (S.fase === "ligt" ? 1 : 0.5);
         if (S.t > 1.2 && Math.random() < kans * dt) { zet("beet"); S.beetT = tussen(1.1, 1.8); }
       } else if (S.fase === "beet") {   // tik… tik: een paar tikjes op de top; sla nu aan
         const tik = Math.max(0, Math.sin(S.t * 13)) ** 6 * 0.18; top = c.top(0.28, 0.05 + tik); A = "Sla aan!"; aas.position.copy(S.p); lijn = [top, S.p.clone().add(V(Math.sin(S.t * 9) * 0.1, 0, 0)), 0.15];
-        if (invoer.Atik) { const L = Math.random() < 0.7 ? tussen(0.26, 0.4) : tussen(0.4, 0.52); S.vis = { soort: "Blackbass", lengte: L, kracht: L * 2.2, uit: 0 }; S.sprongen = 0; S.lijn = Math.hypot(S.p.x - top.x, S.p.z - top.z); geluid.speel("zwiep", { gain: 0.3, rate: 1.8 }); zet("dril"); }
+        if (invoer.Atik) { const L = Math.random() < 0.7 ? tussen(0.26, 0.4) : tussen(0.4, 0.52); S.vis = { soort: "Blackbass", lengte: L, kracht: L * 2.2, uit: 0 }; S.sprongen = 0; S.lijn = afstandXZ(S.p, top); geluid.speel("zwiep", { gain: 0.3, rate: 1.8 }); zet("dril"); }
         else if (S.t > S.beetT) zet(Math.random() < 0.25 ? "klaar" : "ligt");   // gemist (en soms is de worm eraf)
       } else if (S.fase === "dril") {   // de dril: hij zwemt weg en trekt slip; A vasthouden = binnendraaien; en hij springt
         const v = S.vis, naar = c.boot.position.clone().sub(S.p).setY(0), afst = naar.length(); naar.normalize();

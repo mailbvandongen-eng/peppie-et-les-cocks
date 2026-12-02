@@ -365,6 +365,8 @@ schrijft het in `index.html` en `versie.json`).
 | `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
 | `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
 | `src/hengel.js` | de hengel en molen voor vissen vanaf de kant, en hoe je de hengel vasthoudt bij wachten, werpen en drillen |
+| `src/lader.js` | de ene lader voor alle modellen (.glb) van het spel en de greepbank: meshopt aan, KTX2 vanzelf (uit `lib/three-addons.js`), `laadGlb(pad, { tel })` met het versienummer en desgewenst de lichte `.tel.glb` |
+| `src/wiskunde.js` | de kleine rekenhulpjes die overal nodig zijn, één keer: `V`, `tussen`, `bereik` (getal of bereik uit gedrag.json), `kies`, `klem`, `glad`, `gladTussen`, `kortsteHoek` (-π..π), `hoekVerschil`, `hoekNaar`, `afstandXZ` (afstand in het platte vlak) |
 | `src/grashengels.js` | de twee karperhengels in Sand Spikes in het gras achter de middelste steiger, met beetmelder en bellen |
 | `src/groeneboot.js` | de groene boot: lijnen uitvaren naar de MADCAT-boei, beetmelders en Big Bells-hengelbellen op de steiger |
 | `src/langsvaart.js` | de karperboot van Lot Experience die af en toe midden over de rivier langsvaart (en soms terug), met motorgeluid en kielzog |
@@ -577,7 +579,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (231 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (251 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -600,6 +602,23 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
+
+#### `assets/binnen/` (14)
+
+- `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
+- `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `kastje.glb` **Laag houten kastje**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `kleed.glb` **Rood Perzisch kleed**: “Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a). *CC BY 4.0* — <https://sketchfab.com/3d-models/6ef5b9ed72b445e0b6bcbabef2a6e43a>
+- `kunst-jongkind.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
+- `kunst-kus.jpg` **Gustav Klimt, De kus**: Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg. *publiek domein*
+- `kunst-millet.jpg` **Jean-François Millet, De arenleesters**: Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg. *publiek domein*
+- `kunst-reiger.jpg` **John James Audubon, Grote blauwe reiger**: Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg. *CC0*
+- `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
+- `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
+- `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
+- `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
 
 #### `assets/bomen/` (4)
 
@@ -670,7 +689,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (43)
+#### `assets/geluid/` (49)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -682,8 +701,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ezel.mp3` **Balkende ezel, van dichtbij**: “Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/705300/>
 - `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
+- `haak-zit-er-nog-in.mp3` **"De haak zit er nog in, hè?"**: zelf gemaakt. *eigen opname*
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
+- `jan-niet-om.mp3` **Jan: "Dat gaat niet om, hoor."**: zelf gemaakt. *eigen opname*
+- `jan-stabiel.mp3` **Jan: "Nee**: zelf gemaakt. *eigen opname*
 - `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
 - `kip-dichtbij.mp3` **Kip dichtbij**: “R01-58-Close Chicken Vocals.wav” — craigsmith, Freesound. *CC0* — <https://freesound.org/people/craigsmith/sounds/479593/>
 - `kip-schrik.mp3` **Geschrokken kip**: “Chicken Single Alarm Call” van Rudmer_Rotteveel — Freesound #316920. *CC0* — <https://freesound.org/s/316920/>
@@ -705,6 +727,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `portofoon-ruis.mp3` **Portofoon: korte ruis**: “Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop). *CC0* — <https://freesound.org/s/760245/>
 - `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
 - `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
+- `rekening-120.mp3` **"120 euro, alsjeblieft"**: zelf gemaakt. *eigen opname*
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
 - `schaap-bang.mp3` **Luid, angstig blaten**: “Loud Sheep Bah” van Breviceps — Freesound #644830 (ingekort tot 4,3 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/644830/>
 - `schapen.mp3` **Blatende schapen op een boerderij**: “Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps). *CC0* — <https://freesound.org/s/362283/>
@@ -712,6 +735,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
+- `wim-heerlijk.mp3` **Wim: "Oh, heerlijk."**: zelf gemaakt. *eigen opname*
+- `wim-niet-leuk.mp3` **Wim: "Ik vind het niet leuk, Bobje"**: zelf gemaakt. *eigen opname*
 - `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
 - `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
 - `zwiep.mp3` **Zwiep**: “Swing Woosh” van Jofae — Freesound #389590. *CC0* — <https://freesound.org/s/389590/>

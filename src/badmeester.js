@@ -14,13 +14,9 @@
 // Wie springt: Bobs zwemmen (W.zwem, src/zwemmen.js: fase "lucht" = in de lucht boven het bad, "zakt" = erin gevallen) of iedereen
 // (mensen()) die in het bad onder de rand staat. W.badmeester.alarm(p) zet het tafereel ook zelf in gang.
 import * as THREE from "three";
+import { V, tussen, bereik, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 import * as CANNON from "../lib/cannon-es.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const uit = (x) => (Array.isArray(x) ? tussen(x[0], x[1]) : x);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
-const glad = (x) => { const t = klem(x, 0, 1); return t * t * (3 - 2 * t); };
 const STANDAARD = { kans: 1, opnieuw_s: 25, verschijnt_s: [0.6, 1.4], op_s: 0.5, fluit_s: 2.8, boei_s: 0.5, gooi_s: 1.1, kijkt_s: [7, 10], weg_s: 0.5, vlucht_s: 1.3,
   teckels: { hoort_m: 70, reageert_s: [0.2, 1.0], blaft_na_s: [6, 11], blaf_s: [0.7, 1.9], rent: 1 } };
 
@@ -84,18 +80,18 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
       if (!W.inHuis(p.x, p.z, 0.3) && W.magLoper(p.x, p.z, null, 0.28) && !W.inBlok?.(p.x, p.z, 0.1)) return p; } return H.uit(R.x, 0, zRaam + 2.6); };
   const kopRaam = () => H.raam.clone();
   function roepHonden(p) { if (!T) return; const lijst = T.lijst.filter((t) => t.groep.position.distanceTo(p) < G.teckels.hoort_m); lijst.sort((a, b) => a.groep.position.x - b.groep.position.x);
-    lijst.forEach((t, i) => { const h = honden.get(t) ?? {}; Object.assign(h, { plek: plekOnder(i, lijst.length), wacht: uit(G.teckels.reageert_s), blafT: tussen(0.2, 1.2), schok: 0, klaar: null, zoekt: 0 }); honden.set(t, h); }); }
+    lijst.forEach((t, i) => { const h = honden.get(t) ?? {}; Object.assign(h, { plek: plekOnder(i, lijst.length), wacht: bereik(G.teckels.reageert_s), blafT: tussen(0.2, 1.2), schok: 0, klaar: null, zoekt: 0 }); honden.set(t, h); }); }
   if (T) { const stap0 = T.stap.bind(T);
     // vóór de eigen stap van de teckels: zijn doel is de plek onder het raam (rennend), en daar blijft hij staan (geen nieuw doel, niet eten)
-    const voor = (dt) => { for (const [t, h] of honden) { if (h.wacht > 0) { h.wacht -= dt; continue; } const p = t.groep.position, l = Math.hypot(h.plek.x - p.x, h.plek.z - p.z);
+    const voor = (dt) => { for (const [t, h] of honden) { if (h.wacht > 0) { h.wacht -= dt; continue; } const p = t.groep.position, l = afstandXZ(h.plek, p);
         t.jacht = null; t.doel = { x: h.plek.x, z: h.plek.z }; t.wacht = l < 0.3 ? 5 : 0; t.rent = l > 0.35 ? 9 * G.teckels.rent : 0; t.snuf = 0.9; t.poepT = 0; h.aan = l < 0.45; } };
     // na de stap (de beweging is gezet): naar het raam kijken, kop omhoog, en blaffen
     const na = (dt) => { for (const [t, h] of [...honden]) { const p = t.groep.position;
         // Bob is weg: na blaft_na_s houdt hij op; komt hij niet bij zijn plek (iets in de weg), dan geeft hij het na 15 s op
         if ((h.klaar != null && (h.klaar -= dt) <= 0) || (!h.aan && (h.zoekt = (h.zoekt ?? 0) + dt) > 15)) { honden.delete(t); t.wacht = 0; t.rent = 0; t.doel = { x: p.x + tussen(-3, 3), z: p.z + tussen(-3, 3) }; continue; }
         if (h.wacht > 0 || !h.aan) continue; const r = kopRaam();
-        let d = Math.atan2(r.x - p.x, r.z - p.z) - t.groep.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); t.groep.rotation.y += d * Math.min(1, dt * 6); t.groep.updateMatrixWorld(true);
-        if ((h.blafT -= dt) <= 0) { h.blafT = uit(G.teckels.blaf_s); h.schok = 0.18; tel.blaf++; geluid.stuk?.("teckel-blaf", 0.55, sterk(p, 0.9, 45)); }
+        let d = kortsteHoek(Math.atan2(r.x - p.x, r.z - p.z) - t.groep.rotation.y); t.groep.rotation.y += d * Math.min(1, dt * 6); t.groep.updateMatrixWorld(true);
+        if ((h.blafT -= dt) <= 0) { h.blafT = bereik(G.teckels.blaf_s); h.schok = 0.18; tel.blaf++; geluid.stuk?.("teckel-blaf", 0.55, sterk(p, 0.9, 45)); }
         h.schok = Math.max(0, h.schok - dt); kopOp(t, 0.55 + (h.schok > 0 ? 0.35 * Math.sin((h.schok / 0.18) * Math.PI) : 0)); } };
     T.stap = (dt, sp) => { voor(dt); stap0(dt, sp); na(dt); }; }
   /** De kop omhoog: hals en kop samen a rad omhoog gedraaid (om de as dwars op de neus), bovenop de beweging. */
@@ -109,7 +105,7 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
   const isBot = () => bob !== speler() && !bob.extern && !W.samen?.online?.has?.("bob");
   function begin(p) {
     if (B.fase !== "rust" || B.rust > 0 || !isBot() || !mag() || Math.random() > G.kans) return false;
-    B.fase = "wacht"; B.t = 0; B.wacht = uit(G.verschijnt_s); B.p = p.clone(); buf("fluitje"); buf("teckel-blaf"); return true;
+    B.fase = "wacht"; B.t = 0; B.wacht = bereik(G.verschijnt_s); B.p = p.clone(); buf("fluitje"); buf("teckel-blaf"); return true;
   }
   function verschijn() {
     B.bewaard = { p: bob.g.position.clone(), r: bob.g.rotation.clone(), clip: bob.m.huidig, zicht: bob.g.visible, weg: bob.weg, zit: bob.zit };
@@ -119,7 +115,7 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
     fluitje.visible = false; if (D && D.body.type === CANNON.Body.KINEMATIC && W.fys.vast !== D) { boei.visible = false; }
     if (terug && B.bewaard) { const s = B.bewaard; bob.g.position.copy(s.p); bob.g.rotation.copy(s.r); bob.g.visible = s.zicht; bob.zit = s.zit; if (s.clip) { bob.m.zet(s.clip, 1, "eind", true); bob.m.mixer.update(0.5); } }
     bob.weg = B.bewaard?.weg ?? false; bob.badmeester = false; B.bewaard = null; B.fase = "rust"; B.rust = G.opnieuw_s;
-    for (const h of honden.values()) h.klaar ??= uit(G.teckels.blaft_na_s);
+    for (const h of honden.values()) h.klaar ??= bereik(G.teckels.blaft_na_s);
   }
   /** Het lijf in de raamopening: hoe ver het al omhoog is gekomen (0 = net onder de vensterbank, 1 = het bovenlijf erboven). */
   function zetInRaam(op, dt) { bob.g.position.set(RAAM_PLEK.x, VOET_Y - 0.55 * (1 - glad(op)), RAAM_PLEK.z); bob.g.rotation.set(0, YAW, 0); bob.m.zet("staan"); bob.m.mixer.update(dt); bob.g.updateMatrixWorld(true); }
@@ -179,7 +175,7 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
       if (B.fase === "boei") { if (W.fys.vast && W.fys.vast === D) { B.fase = "kijkt"; B.t = 0; B.kijkt = 1; return; }   // jij hebt de boei vast: alleen fluiten
         if (B.t === dt && D) { const i = W.fys.dingen.indexOf(D); if (i >= 0) W.fys.dingen.splice(i, 1); D.body.type = CANNON.Body.KINEMATIC; D.body.collisionResponse = false; D.body.velocity.setZero(); D.body.angularVelocity.setZero(); D.nat = false; }
         stapBoei(B.t, false); if (B.t >= G.boei_s) { B.fase = "gooi"; B.t = 0; } return; }
-      if (B.fase === "gooi") { const u = stapBoei(B.t, true); if (u >= 0.85) { werp(); B.fase = "kijkt"; B.t = 0; B.kijkt = uit(G.kijkt_s); } return; }
+      if (B.fase === "gooi") { const u = stapBoei(B.t, true); if (u >= 0.85) { werp(); B.fase = "kijkt"; B.t = 0; B.kijkt = bereik(G.kijkt_s); } return; }
       if (B.fase === "kijkt") { if (B.t >= B.kijkt) { B.fase = "weg"; B.t = 0; } return; }
       if (B.fase === "weg") { zetInRaam(1 - B.t / G.weg_s, 0); if (B.t >= G.weg_s) klaar(true); }
     },

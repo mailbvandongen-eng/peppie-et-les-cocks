@@ -20,6 +20,7 @@
 //   onderarm: draait ± 85–90° vanuit duim-boven (handpalm omhoog = supinatie, omlaag = pronatie); zie pronatie() en rolArm().
 // De controle op deze grenzen staat in toets.js (en draait vanaf de opdrachtregel met tools/greepbank/test.cjs).
 import * as THREE from "three";
+import { V } from "./wiskunde.js";
 
 export const VINGERS = ["duim", "wijs", "middel", "ring", "pink"];
 const BOT = { duim: "thumb", wijs: "f_index", middel: "f_middle", ring: "f_ring", pink: "f_pinky" };
@@ -35,7 +36,7 @@ const KNOKKEL = 0.012 / 0.0725;   // de knokkelrij ligt 1,2 cm (bij Pauls handbr
 /** Straal van een vinger als de huid niet te meten is (noodgreep). */
 export const DIKTE = { duim: 0.011, wijs: 0.0105, middel: 0.011, ring: 0.0105, pink: 0.0095 };
 
-const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
+const Q = () => new THREE.Quaternion();
 const _p = V(), _q = Q(), _s = V(), _m = new THREE.Matrix4(), _q2 = Q(), _v = V(), _v2 = V();
 
 /**

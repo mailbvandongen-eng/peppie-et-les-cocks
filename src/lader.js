@@ -1,0 +1,15 @@
+// Eén lader voor alle modellen (.glb) van het spel en de greepbank (opruimen, 2-12). Tot nu toe zette elk bestand zijn eigen GLTFLoader op
+// (27 keer in src/, 6 keer in de greepbank, testbank en model.html), op één na met meshopt. Nu staat het hier, één keer.
+//  - meshopt (EXT_meshopt_compression): aan, voor elk bestand.
+//  - KTX2 (KHR_texture_basisu): regelt lib/three-addons.js zelf. Daar krijgt elke GLTFLoader de ene gedeelde KTX2Loader, maar pas
+//    wanneer een bestand echt KTX2 bevat (tools/ktx2/bouw-addons.mjs). Daarom hoeft hier niets bij.
+//  - draco: niet nodig. Geen enkel model in assets/ gebruikt KHR_draco_mesh_compression.
+//  - tel: de lichte telefoonversie <naam>.tel.glb. Die bestaat maar voor een paar modellen; wie hem wil, vraagt erom ({ tel: true }).
+import { GLTFLoader } from "../lib/three-addons.js";
+import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
+
+/** De gedeelde GLTFLoader (meshopt aan; KTX2 komt vanzelf uit three-addons.js). Voor een eigen adres (de greepbank, tools/): glbLader.loadAsync(url). */
+export const glbLader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+/** Laadt assets/<pad> met ?v=<versie> (een nieuwe versie komt dan niet uit de cache). Met { tel: true } de lichte <naam>.tel.glb. */
+export const laadGlb = (pad, { tel = false } = {}) => glbLader.loadAsync(`assets/${tel ? pad.replace(/\.glb$/, ".tel.glb") : pad}?v=${window.VERSIE ?? ""}`);

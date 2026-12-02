@@ -6,9 +6,8 @@
 // "Wire Fence" van Pixel-bit (Sketchfab, CC BY 4.0); geluiden van Freesound (CC0). Het schaap heeft een echte rustbeweging (ademen,
 // knipperen, krabben met een voorpoot); lopen, grazen en het bespringen doen we met zijn eigen botten (src/weide.js: poseer).
 import * as THREE from "three";
+import { V, tussen, kortsteHoek, hoekVerschil, hoekNaar, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 const ZIJ = V(1, 0, 0);   // de dwarsas van een dier (het model kijkt naar +z)
 
 /** Een bot draaien om een as in de assen van het model (niet die van het bot zelf: elk skelet heeft andere assen). */
@@ -146,7 +145,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
     hek(E.west, 3.2); hek(E.oost, 3.2);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(1, 1, 1), YAS = V(0, 1, 0);
     const pi = new THREE.InstancedMesh(een, pMat, palen.length); palen.forEach(([x, z], i) => { const p = wereld(x, z); q.setFromAxisAngle(YAS, Y + ruis(x, z) * 6); pi.setMatrixAt(i, m4.compose(p, q, sc.set(1, 0.85 + ruis(z, x) * 0.15, 1))); });
-    const di = new THREE.InstancedMesh(draad, dMat, stukken.length); stukken.forEach(([x, z, x2, z2], i) => { const a = wereld(x, z), b = wereld(x2, z2); q.setFromAxisAngle(YAS, Math.atan2(b.x - a.x, b.z - a.z)); a.y = Math.min(a.y, b.y); di.setMatrixAt(i, m4.compose(a, q, sc.set(1, 1, Math.hypot(b.x - a.x, b.z - a.z)))); });
+    const di = new THREE.InstancedMesh(draad, dMat, stukken.length); stukken.forEach(([x, z, x2, z2], i) => { const a = wereld(x, z), b = wereld(x2, z2); q.setFromAxisAngle(YAS, Math.atan2(b.x - a.x, b.z - a.z)); a.y = Math.min(a.y, b.y); di.setMatrixAt(i, m4.compose(a, q, sc.set(1, 1, afstandXZ(b, a)))); });
     for (const im of [pi, di]) { im.castShadow = true; im.receiveShadow = false; im.frustumCulled = false; scene.add(im); } }
 
   // ---------- de kippenren met het hok, en het schuurtje van de ezel ----------
@@ -180,9 +179,9 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
 
   // de wereldplek en de draaiing van een dier zetten (lokaal x, z, yaw in de assen van het domein)
   const zet = (d) => { const p = wereld(d.x, d.z); d.g.position.copy(p); d.g.rotation.y = Y + d.yaw; };
-  const naar = (d, dt, v, x, z) => { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); if (l < 0.05) return true; const doelYaw = Math.atan2(dx, dz); let dy = doelYaw - d.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  const naar = (d, dt, v, x, z) => { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); if (l < 0.05) return true; const doelYaw = Math.atan2(dx, dz); let dy = kortsteHoek(doelYaw - d.yaw);
     d.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.2); const stap = Math.min(l, v * dt * Math.max(0, Math.cos(dy))); d.x += Math.sin(d.yaw) * stap; d.z += Math.cos(d.yaw) * stap; return l < 0.3; };
-  const camAfstand = (d) => Math.hypot(camera.position.x - d.g.position.x, camera.position.z - d.g.position.z);
+  const camAfstand = (d) => afstandXZ(camera.position, d.g.position);
   const gehoord = [];
   const klank = (d, n, opties = {}) => { gehoord.push(n); const k = camAfstand(d); if (k < 55) geluid.speel(n, { ...opties, gain: (opties.gain ?? 1) * Math.max(0.08, 1 - k / 55) }); };
   const blaat = (d) => { const k = camAfstand(d); if (k < 60) geluid.stuk("schapen", tussen(1.4, 2.4), 0.55 * Math.max(0.08, 1 - k / 60)); };
@@ -192,7 +191,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
   function stapSchaap(s, dt) {
     let v = 0, graas = 0;
     // weg van de speler (wie op de kudde af loopt, ziet ze wegdrentelen)
-    if (spelerL && !s.dekt && Math.hypot(spelerL.x - s.x, spelerL.z - s.z) < 2.6 && s.toestand !== "vlucht") { const a = Math.atan2(s.x - spelerL.x, s.z - spelerL.z); let x = s.x + Math.sin(a) * 5, z = s.z + Math.cos(a) * 5; if (!binnen(x, z, 1.2)) [x, z] = ergens(); s.doel = [x, z]; s.toestand = "vlucht"; }
+    if (spelerL && !s.dekt && afstandXZ(spelerL, s) < 2.6 && s.toestand !== "vlucht") { const a = Math.atan2(s.x - spelerL.x, s.z - spelerL.z); let x = s.x + Math.sin(a) * 5, z = s.z + Math.cos(a) * 5; if (!binnen(x, z, 1.2)) [x, z] = ergens(); s.doel = [x, z]; s.toestand = "vlucht"; }
     if (s.toestand === "graas") { graas = 1; if ((s.wacht -= dt) <= 0) { s.toestand = Math.random() < 0.65 ? "loop" : "staan"; s.wacht = tussen(2, 6); if (s.toestand === "loop") { let x = s.x + tussen(-6, 6), z = s.z + tussen(-6, 6); if (!binnen(x, z, 1.2)) [x, z] = ergens(); s.doel = [x, z]; } } }
     else if (s.toestand === "staan") { if ((s.wacht -= dt) <= 0) { s.toestand = "graas"; s.wacht = tussen(4, 12); } }
     else if (s.toestand === "loop" || s.toestand === "vlucht") { v = s.toestand === "vlucht" ? 1.3 : 0.45; if (naar(s, dt, v, ...s.doel) || !binnen(s.x, s.z, 0.6)) { if (!binnen(s.x, s.z, 0.6)) { const [x, z] = ergens(); s.doel = [x, z]; } else { s.toestand = "graas"; s.wacht = tussen(4, 12); } } }
@@ -210,7 +209,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
     if (K.fase === "erheen") { o.dekt = true; if (o.toestand === "loop" || o.toestand === "vlucht") { o.toestand = "graas"; o.wacht = 30; }
       if (naar(bok, dt, 0.75, ...achter) || K.t > 25) { K.fase = "op"; K.t = 0; } return { v: 0.75 }; }
     // recht achter haar, met de kop naar haar toe
-    let dy = o.yaw - bok.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); bok.yaw += dy * Math.min(1, dt * 6); bok.x += (achter[0] - bok.x) * Math.min(1, dt * 5); bok.z += (achter[1] - bok.z) * Math.min(1, dt * 5);
+    let dy = kortsteHoek(o.yaw - bok.yaw); bok.yaw += dy * Math.min(1, dt * 6); bok.x += (achter[0] - bok.x) * Math.min(1, dt * 5); bok.z += (achter[1] - bok.z) * Math.min(1, dt * 5);
     if (K.fase === "op") { const s = Math.min(1, K.t / 0.7); if (K.t > 0.15 && !K.bang) { K.bang = true; klank(o, "schaap-bang", { gain: 0.9, rate: tussen(1.05, 1.2) }); o.schrikK = 1; } if (s >= 1) { K.fase = "rij"; K.t = 0; K.duur = tussen(4, 7); } return { sprong: s }; }
     if (K.fase === "rij") { K.rij += dt * 15; const naar_ = Math.sin(K.rij) * 0.07; bok.x += Math.sin(bok.yaw) * naar_ * dt * 10; bok.z += Math.cos(bok.yaw) * naar_ * dt * 10; o.schrikK = 1;
       if (!K.tweede && K.t > K.duur * 0.55) { K.tweede = true; klank(o, "schaap-bang", { gain: 0.8, rate: tussen(1.1, 1.25) }); }
@@ -229,7 +228,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
     if (e.toestand === "trap") { e.trapT += dt; if (!e.raak && e.trapT > 0.55) { e.raak = true; if (achter && achter.langs > -2.9 && Math.abs(achter.zij) < 1.2) { klank(e, "boef", { gain: 1, rate: 0.7 }); const w = dom.wereld(spelerL.x - e.x, 0, spelerL.z - e.z).sub(dom.wereld(0, 0, 0)).setY(0).normalize(); D.trappen++; opTrap?.(w); } }
       if (e.trapT > 1.25) { e.toestand = "staan"; e.wacht = tussen(1.5, 3); if (e.raak) { D.balk = 0.6; } } e.zet("Attack_Back_Legs", 0.12); return; }
     if (achter?.in && e.toestand !== "slaap" && D.trapRust <= 0) { e.toestand = "trap"; e.trapT = 0; e.raak = false; D.trapRust = tussen(6, 10); const a = e.mixer.clipAction(e.clips.Attack_Back_Legs); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; e.zet("Attack_Back_Legs", 0.12); return; }
-    if (spelerL && !achter?.in && achter.langs > -0.3 && Math.hypot(spelerL.x - e.x, spelerL.z - e.z) < 2.2 && e.toestand !== "slaap") { e.yaw += Math.atan2(Math.sin(Math.atan2(spelerL.x - e.x, spelerL.z - e.z) - e.yaw), Math.cos(Math.atan2(spelerL.x - e.x, spelerL.z - e.z) - e.yaw)) * Math.min(1, dt * 1.5); }
+    if (spelerL && !achter?.in && achter.langs > -0.3 && afstandXZ(spelerL, e) < 2.2 && e.toestand !== "slaap") { e.yaw += hoekVerschil(hoekNaar(e, spelerL), e.yaw) * Math.min(1, dt * 1.5); }
     switch (e.toestand) {
       case "staan": case "eet": if ((e.wacht -= dt) <= 0) { if (e.toestand === "staan" && Math.random() < 0.5) { e.toestand = "eet"; e.wacht = tussen(6, 16); } else { e.toestand = "loop"; let k = 0, p; do p = EZELPLEKKEN[(Math.random() * EZELPLEKKEN.length) | 0]; while (k++ < 8 && Math.hypot(p[0] - e.x, p[1] - e.z) < 4); e.doel = [p[0] + tussen(-2, 2), p[1] + tussen(-2, 2)]; } }
         e.zet(e.toestand === "eet" ? "Eat" : "Idle_01"); break;
@@ -244,7 +243,7 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
   function stapVeulen(dt) {
     const e = ezel, v = veulen, a = e.yaw + 2.6, doel = [e.x + Math.sin(a) * 1.7, e.z + Math.cos(a) * 1.7], l = Math.hypot(doel[0] - v.x, doel[1] - v.z);
     if (l > 0.5) { const ox = v.x, oz = v.z; naar(v, dt, Math.min(1.6, 0.6 + l * 0.5), ...doel); if (!magEzel(v.x, v.z)) { v.x = ox; v.z = oz; } v.zet(l > 2.5 ? "Trot" : "Walk"); }
-    else { let dy = e.yaw - v.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); v.yaw += dy * Math.min(1, dt); v.zet(e.toestand === "eet" ? "Eat" : e.toestand === "slaap" ? "Sleep_Loop" : "Idle_01"); }
+    else { let dy = kortsteHoek(e.yaw - v.yaw); v.yaw += dy * Math.min(1, dt); v.zet(e.toestand === "eet" ? "Eat" : e.toestand === "slaap" ? "Sleep_Loop" : "Idle_01"); }
   }
   const raakDieren = [...kudde.map((s) => ({ d: s, r: 0.32, half: 0.45 })), { d: ezel, r: 0.42, half: 0.7 }, { d: veulen, r: 0.26, half: 0.4 }];
   return {

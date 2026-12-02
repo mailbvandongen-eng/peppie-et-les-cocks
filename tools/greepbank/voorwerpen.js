@@ -9,8 +9,7 @@ import { MOLEN_Z } from "./handelingen.js";
 import { maakMeervalhengel } from "../../src/meervalhengel.js";
 import { netHandeling } from "../../src/nicolenet.js";   // Nicoles schepnetje (lokaal 2-12): dezelfde stand als in het spel
 import { laadVisspullen, spiegelOpdruk } from "../../src/hengel.js";
-import { GLTFLoader } from "../../lib/three-addons.js";
-import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+import { glbLader } from "../../src/lader.js";
 
 // src/hengel.js laadt "assets/hengels/…", "assets/drank/…" vanaf de hoofdmap van het spel; de greepbank staat in tools/, dus daar "../assets/…".
 // (zonder src te veranderen: de loader van three krijgt een adresvertaling)
@@ -34,7 +33,7 @@ export const laadBellyboten = () => (boten ??= (async () => { spelPaden(); const
  */
 export const MOLEN = { z: MOLEN_Z, y: -0.019 };   // plek van het voetje op de hengel (onderkant van de reelhouder)
 let molenBron = null;
-const laadMolen = () => (molenBron ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("../assets/hengels/penn-spinfisher.glb").then((g) => g.scene));
+const laadMolen = () => (molenBron ??= glbLader.loadAsync("../assets/hengels/penn-spinfisher.glb").then((g) => g.scene));
 const puntenVan = (o, M = null) => { const P = [], v = new THREE.Vector3(); o.updateMatrixWorld(true); o.traverse((x) => { if (x.isMesh) { const p = x.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(x.matrixWorld); if (M) v.applyMatrix4(M); P.push(v.clone()); } } }); return P; };
 /** De matrix die de molen (zijn eigen vaste assen) op de hengel zet: alleen verplaatsen, en spiegelen voor een linkshandige. */
 const molenMatrix = (links) => new THREE.Matrix4().makeTranslation(0, MOLEN.y, MOLEN.z).multiply(new THREE.Matrix4().makeScale(links ? -1 : 1, 1, 1));
@@ -150,7 +149,7 @@ export const VISSEN = [
 ];
 const VISHANDELING = { voorBorst: "voor je borst", lippen: "lippen", aanDeBek: "aan de bek" };
 // een vis heeft een skelet: kloon hem zoals het spel (SkeletonUtils.clone, src/spullen.js), anders hangt de huid aan de botten van het origineel
-const visBron = {}, maakVis = (pad) => async (scene) => { const g = await (visBron[pad] ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`../assets/${pad}`)); const { SkeletonUtils } = await import("../../lib/three-addons.js");
+const visBron = {}, maakVis = (pad) => async (scene) => { const g = await (visBron[pad] ??= glbLader.loadAsync(`../assets/${pad}`)); const { SkeletonUtils } = await import("../../lib/three-addons.js");
   const o = SkeletonUtils.clone(g.scene); scene.add(o); o.updateMatrixWorld(true); o.traverse((x) => { if (x.isSkinnedMesh) { x.skeleton.update(); x.frustumCulled = false; } }); return { item: o, extra: {} }; };
 for (const v of VISSEN) VOORWERPEN.push({ pad: v.pad, naam: v.naam, maak: maakVis(v.pad), uitleg: "src/spullen.js (zwembad, S16) en src/ultralight.js (landen): zetVis in src/grepen.js legt de vis, de handen gaan erop met de grepen",
   handelingen: Object.fromEntries(v.houdingen.map((h) => [VISHANDELING[h], B.visVast(VISHANDELING[h])])) });

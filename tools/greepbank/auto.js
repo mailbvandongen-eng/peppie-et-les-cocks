@@ -18,8 +18,8 @@
 import * as THREE from "../../lib/three.module.js";
 import { MeshBVH } from "./lib/three-mesh-bvh.js";
 import { VINGERS, zetVingers, vingerPunten, palmPunten, palmWereld, handSchaal } from "./grepen.js";
+import { V } from "../../src/wiskunde.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const rond = (x) => Math.round(x * 10000) / 10000;
 const bvhs = new WeakMap();
 /** Telt dit stuk mee? (niet de hulpmiddelen van de greepbank die aan het voorwerp hangen) */

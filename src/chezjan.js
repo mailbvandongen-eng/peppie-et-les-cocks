@@ -2,8 +2,8 @@
 // mankend aanlopen met je bord. Wat je ook kiest: het is altijd kip cashew met witte rijst.
 // Het bord: "Singapore Chicken Rice" van VDOFX (Sketchfab, CC BY), alleen het bord met rijst en kip (tools/chezjan/).
 import * as THREE from "three";
+import { V } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const KAART = [
   ["Entrées", [["Soupe à l'oignon gratinée", 8.5], ["Escargots de Bourgogne (6)", 12], ["Foie gras maison, confiture de figues", 16], ["Salade de chèvre chaud", 11]]],
   ["Plats", [["Confit de canard, pommes sarladaises", 22], ["Magret de canard au miel", 24], ["Sandre de la Lot, beurre blanc", 21], ["Silure grillé façon Paul", 19], ["Cassoulet du Sud-Ouest", 20], ["Entrecôte frites", 23], ["Kip cashew met witte rijst", 14.5]]],

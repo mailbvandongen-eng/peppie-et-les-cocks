@@ -3,6 +3,7 @@
 // (de esdoorns hebben er zelf een; voor de wilg en de populier maken we het bij het laden). Elke soort is één
 // InstancedMesh per onderdeel, dus duizend bomen kosten maar een handvol tekenopdrachten.
 import * as THREE from "three";
+import { laadGlb } from "./lader.js";
 
 const SOORTEN = {
   // Bob 30-11: de esdoorns waren van dichtbij een oerwoud van platte vlakken. Nu bomen uit EZ-Tree (Daniel Greenheck, MIT) met
@@ -46,9 +47,8 @@ function doorzicht(mat) {
   mat.customProgramCacheKey = () => "doorzicht";
 }
 export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {}) {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), modellen = {};
-  await Promise.all(Object.values(SOORTEN).map(async (s) => { modellen[s.bestand] = await L.loadAsync(`assets/bomen/${s.bestand}.glb?v=${window.VERSIE ?? ""}`); }));
+  const modellen = {};
+  await Promise.all(Object.values(SOORTEN).map(async (s) => { modellen[s.bestand] = await laadGlb(`bomen/${s.bestand}.glb`); }));
   const groepen = []; // per variant: { soort, dicht: [InstancedMesh], ver: InstancedMesh, bomen: [...] }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   for (const [soortNaam, S] of Object.entries(SOORTEN)) {

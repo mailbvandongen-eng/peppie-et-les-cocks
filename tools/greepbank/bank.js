@@ -5,8 +5,8 @@
 // Zuinige stand voor scripts (testbank.html?zuinig=1&wie=paul,wim, regel R22): alleen de gevraagde personages (plus de referentie),
 // geen catalogus, en de toets in stap() alleen als er echt getekend wordt (stap(dt, { rood: true })).
 import * as THREE from "three";
-import { GLTFLoader } from "../../lib/three-addons.js";
-import { MeshoptDecoder } from "../../lib/meshopt_decoder.mjs";
+import { V } from "../../src/wiskunde.js";
+import { glbLader } from "../../src/lader.js";
 import { TransformControls } from "./lib/TransformControls.js";
 import { laadModel, maakMens, registreerClip, zetBril, zetGoPro } from "../../src/mensen.js";
 import { maakHanden, houd, kiesGrepen, spiegelGreep, spiegelVlak, palmWereld, vingerPunten, handAfdruk, handSchaal, VINGERS } from "./grepen.js";
@@ -16,7 +16,6 @@ import { toets, alsRegel, diepte, GRENS } from "./toets.js";
 import { GEBOGEN } from "./handelingen.js";
 import { lijfVorm } from "./lijf.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const VNAAM = { duim: "Duim", wijs: "Wijsvinger", middel: "Middelvinger", ring: "Ringvinger", pink: "Pink" };
 const kloon = (x) => (x === undefined ? undefined : structuredClone(x));
 const lees = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
@@ -26,11 +25,10 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash, z
   // de personages die er zijn: alle, of alleen de gevraagde; de referentie altijd (de grepen zijn voor zijn hand gemaakt)
   const PERS = wie?.length ? PERSONAGES.filter((n) => n === REFERENTIE || wie.includes(n)) : PERSONAGES;
   for (const n of wie ?? []) if (!PERSONAGES.includes(n)) console.warn(`greepbank: onbekend personage "${n}" (er zijn: ${PERSONAGES.join(", ")})`);
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const meld = (t) => { const e = document.querySelector("#laden"); if (e) e.textContent = t; };
   meld("personages laden…");
   // ---------- personages en bewegingen (zoals laadMensen in src/mensen.js, met paden vanaf tools/) ----------
-  const bew = loader.loadAsync("../assets/mensen/bewegingen.glb").then((g) => { for (const c of g.animations) { c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion") || /DEF-hips\.position$/.test(t.name)); registreerClip(c.name, c); } });
+  const bew = glbLader.loadAsync("../assets/mensen/bewegingen.glb").then((g) => { for (const c of g.animations) { c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion") || /DEF-hips\.position$/.test(t.name)); registreerClip(c.name, c); } });
   await Promise.all([bew, ...PERS.map((n) => laadModel(n, `../assets/mensen/${n}.glb`))]);
   const figuren = {};
   for (const n of PERS) {
@@ -108,7 +106,7 @@ export async function startGreepbank({ sc, cam, st, r, links, rechts, zetHash, z
   async function maakItem(d, naam) {
     let item, extra = {};
     if (d.maak) ({ item, extra } = await d.maak(sc, naam));
-    else { glbs[d.pad] ??= loader.loadAsync(`../assets/${d.pad}`); item = (await glbs[d.pad]).scene.clone(true); sc.add(item); }
+    else { glbs[d.pad] ??= glbLader.loadAsync(`../assets/${d.pad}`); item = (await glbs[d.pad]).scene.clone(true); sc.add(item); }
     // hulpvormen (botsvorm, loopvlak, watermasker: regel R5) zijn er alleen voor het spel: onzichtbaar, en ze tellen niet mee als
     // voorwerp (auto.js telt() en de toets slaan over wat userData.hulp heeft of onzichtbaar is): je pakt de stoel, niet zijn botsdoos
     item.traverse((o) => { if (!o.isMesh) return; if (/^(loopvlak|romp-botsing|water-masker|botsing)/i.test(o.name) || [o.material].flat().some((m) => m?.name === "onzichtbaar")) { o.visible = false; o.userData.hulp = true; } else o.castShadow = true; });

@@ -14,11 +14,12 @@
 // De grenzen (GRENS) zijn die van een mensenhand en -arm (Kapandji; AAOS-bewegingsuitslagen), met een paar graden speling.
 // fouten = dit kan een mens niet of het is nep (door het voorwerp, zwevend, arm te kort); let op = het kan, maar het is krap.
 import * as THREE from "three";
+import { V } from "../../src/wiskunde.js";
 import { VINGERS, MAX, SPREID, vingerPunten, palmPunten, palmWereld, vingerHoeken, pronatie, elleboogAs } from "./grepen.js";
 import { afstand } from "./auto.js";
 import { lijfMeting, lijfVorm, oppervlak, DEEL } from "./lijf.js";
 
-const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), GR = 180 / Math.PI;
+const Q = () => new THREE.Quaternion(), GR = 180 / Math.PI;
 export const GRENS = {
   vingerErin: 3,        // mm: zo diep mag de huid van een vinger in het voorwerp (huid geeft ± 2 mm mee)
   palmErin: 7,          // mm: de kussentjes van de handpalm geven meer mee

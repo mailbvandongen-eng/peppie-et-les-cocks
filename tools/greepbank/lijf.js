@@ -10,8 +10,8 @@
 //   L.straal(a, b)   → [{ t, bot }]: waar het lijnstuk a→b de huid kruist (t in meters vanaf a)
 import * as THREE from "../../lib/three.module.js";
 import { MeshBVH } from "./lib/three-mesh-bvh.js";
+import { V } from "../../src/wiskunde.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const HAND = /hand|f_index|f_middle|f_ring|f_pinky|thumb/;
 /** Het lichaamsdeel bij een bot, in gewone woorden. */
 export const DEEL = (bot = "") => /head/.test(bot) ? "het hoofd" : /neck/.test(bot) ? "de nek" : /spine003|spine002/.test(bot) ? "de borst" : /spine001/.test(bot) ? "de buik" : /hips/.test(bot) ? "de heupen"

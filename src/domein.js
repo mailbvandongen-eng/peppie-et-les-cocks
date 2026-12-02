@@ -4,9 +4,9 @@
 // de bakstenen schuur met het rode dak. Voor de toren het zwembad. Langs de oever drie steigers: de rechter onder de bomen
 // (oost), de middelste, en de linker bij de toren met de groene boot (links en rechts zoals je ze vanaf het huis ziet).
 import * as THREE from "three";
+import { V, gladTussen } from "./wiskunde.js";
 import { grondMat, natUit } from "./grond.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function ruis(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
 
 // ---------- texturen, op de canvas getekend; 1 herhaling = 1 meter ----------
@@ -54,12 +54,12 @@ export function bouwDomein(W, scene) {
   const lokaal = (p) => { if (_invVan === null || !_invVan.equals(D.matrixWorld)) { D.updateWorldMatrix(true, false); _inv.copy(D.matrixWorld).invert(); _invVan = D.matrixWorld.clone(); } return p.clone().applyMatrix4(_inv); };
   // ---------- het gazon en de wal: een fijn eigen grondstuk (0,5 m) in plaats van het grove raster (3 m) ----------
   // Op de foto's loopt het gazon vlak tot de oever en dan een wal van een meter steil naar het water, met stenen treden.
-  const VK = { x0: -46, x1: 46, z0: -32, z1: 30, stap: 0.5 }, basisH = W.hoogte, zacht = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+  const VK = { x0: -46, x1: 46, z0: -32, z1: 30, stap: 0.5 }, basisH = W.hoogte;
   const naarLokaal = (x, z) => { const dx = x - O.x, dz = z - O.z; return [-(dx * t.x + dz * t.z), dx * u.x + dz * u.z]; };
   const fijnH = (x, z) => { const [lx, lz] = naarLokaal(x, z), b = basisH(x, z);
     const rand = Math.min(lx - VK.x0, VK.x1 - lx, lz - VK.z0, VK.z1 - lz); if (rand <= 0) return b;
     const s = W.oever(x, z); if (s > 0) return b; // in het water: de rivierbodem blijft zoals hij is
-    const gras = 0.05 + 0.95 * zacht(0, 2.2, -s) + 0.25 * zacht(4, 40, -s) + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = zacht(0, 8, rand);
+    const gras = 0.05 + 0.95 * gladTussen(0, 2.2, -s) + 0.25 * gladTussen(4, 40, -s) + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = gladTussen(0, 8, rand);
     return b * (1 - w) + gras * w; };
   W.hoogte = (x, z) => fijnH(x, z);
   const gy = (x, z) => { const p = wereld(x, 0, z); return W.hoogte(p.x, p.z); };
@@ -76,7 +76,7 @@ export function bouwDomein(W, scene) {
   { const nx = Math.round((VK.x1 - VK.x0) / VK.stap), nz = Math.round((VK.z1 - VK.z0) / VK.stap), pos = new Float32Array((nx + 1) * (nz + 1) * 3), kl = new Float32Array(pos.length), nat = new Float32Array((nx + 1) * (nz + 1)), idx = [], c = new THREE.Color();
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const lx = VK.x0 + i * VK.stap, lz = VK.z0 + j * VK.stap, p = wereld(lx, 0, lz), h = W.hoogte(p.x, p.z), s = W.oever(p.x, p.z), k = (j * (nx + 1) + i) * 3;
       pos.set([lx, h - 0.005, lz], k);
-      if (s > 0) c.set("#5b5a44").lerp(new THREE.Color("#2a3328"), zacht(0, 5, -h)); else if (s > -0.5) c.set("#6a6142"); else if (s > -2.4) c.set("#5f8a3c").lerp(new THREE.Color("#4f7a34"), ruis(i, j));
+      if (s > 0) c.set("#5b5a44").lerp(new THREE.Color("#2a3328"), gladTussen(0, 5, -h)); else if (s > -0.5) c.set("#6a6142"); else if (s > -2.4) c.set("#5f8a3c").lerp(new THREE.Color("#4f7a34"), ruis(i, j));
       else { c.set(Math.floor(lx / 1.6) % 2 ? "#6b8f45" : "#638840").lerp(new THREE.Color("#8d9a50"), ruis(Math.round(lx / 3), Math.round(lz / 3)) * 0.6); }
       kl.set([c.r, c.g, c.b], k); nat[k / 3] = s > 0 ? natUit(s) : Math.max(0, 1 + s / 0.7); }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = VK.x0 + (i + 0.5) * VK.stap, z = VK.z0 + (j + 0.5) * VK.stap; if (x > ZBgat[0] && x < ZBgat[2] && z > ZBgat[1] && z < ZBgat[3]) continue; const a = j * (nx + 1) + i, b = a + nx + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }

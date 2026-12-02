@@ -3,9 +3,9 @@
 // loopt, je loopt niet meer vast) en het water in gooien: daar drijven ze (stoelen, emmers, de box) of zinken ze.
 // Een schop of klap geeft ze een zet. De grond is een hoogteveld van het terrein, de steigers zijn vaste planken.
 import * as THREE from "three";
+import { V, afstandXZ } from "./wiskunde.js";
 import * as CANNON from "../lib/cannon-es.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LOS = new Set(["krat", "kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak", "kuipfauteuil"]);
 const DRIJFT = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak", "kuipfauteuil"]);
 const GEWICHT = { krat: 11, kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4, kuipfauteuil: 5 };   // kuipfauteuil: holle gegoten kunststof, ± 5 kg (lokaal 1-12)
@@ -78,7 +78,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
   // (Bob 1-12) wat je ergens neerlegt, blijft daar liggen, ook na herladen: de plek van elk verplaatst ding in de browser bewaard
   const BEWAAR = "peppie-spullen-v1", leg = (d, w) => { d.body.position.set(w[0], w[1], w[2]); d.body.quaternion.set(w[3], w[4], w[5], w[6]); d.g.position.set(w[0], w[1], w[2]); d.g.quaternion.set(w[3], w[4], w[5], w[6]); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); };
   try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); for (const d of dingen) if (b[d.id]) leg(d, b[d.id]); } catch {}
-  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast) continue; const p = d.body.position, q = d.body.quaternion; if (Math.hypot(p.x - d.start.x, p.z - d.start.z) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
+  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast) continue; const p = d.body.position, q = d.body.quaternion; if (afstandXZ(p, d.start) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
     try { localStorage.setItem(BEWAAR, JSON.stringify(b)); } catch {} };
   let vast = null; const vorige = V();
 
@@ -117,7 +117,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       if ((bewaarT -= dt) <= 0) { bewaarT = 3; bewaar(); }
     },
     /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
-    verplaatst() { return dingen.filter((d) => d !== vast && Math.hypot(d.body.position.x - d.start.x, d.body.position.z - d.start.z) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
+    verplaatst() { return dingen.filter((d) => d !== vast && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
     /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
   };
   return f;

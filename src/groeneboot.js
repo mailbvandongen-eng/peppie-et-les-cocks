@@ -4,12 +4,10 @@
 // lijn loopt dan van de hengeltop naar de boei. Terug aan de steiger stap je uit; pakt er een meerval, dan gaat de
 // beetmelder en ren je naar die hengel om aan te slaan (dril vanaf de kant).
 import * as THREE from "three";
+import { V, tussen, afstandXZ } from "./wiskunde.js";
 import { Aasgedrag } from "./meerval.js";
 import { zetOpStoel } from "./zitten.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, laad }) {
   const boot = dom.boot, SL = dom.steigers.find((s) => s.naam === "links"), D = dom.groep, lok = (x, y, z) => D.localToWorld(V(x, y, z));
@@ -55,7 +53,7 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
     boot, hengels,
     get aan() { return B.aan; },
     /** Sta je bij de boot (aan de linker steiger)? */
-    bij: (p) => !B.aan && Math.hypot(boot.position.x - p.x, boot.position.z - p.z) < 2.6,
+    bij: (p) => !B.aan && afstandXZ(boot.position, p) < 2.6,
     /** (voor de test) */ __zetYaw(y) { B.yaw = y; },
     stapIn(w) { B.aan = true; B.v = 0; B.yaw = boot.rotation.y; B.zit = null; w.g.visible = true; w.m.zet("zitten", 1, 0); w.zit = true; geluid.speel("plons-meerval", { gain: 0.1, rate: 2 }); },
     stapUit(w) { B.aan = false; B.v = 0; w.zit = false; geluid.zet("motor", 0); boot.position.copy(rust.p); boot.rotation.y = rust.yaw;   // de boot ligt weer vast

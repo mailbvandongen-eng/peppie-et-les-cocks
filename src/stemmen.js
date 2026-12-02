@@ -2,12 +2,12 @@
 // harder), en het blauwe bootje van Paul dat wiebelt als je ertegenaan loopt. Jan houdt vol dat het stabiel is: eerst "Dat gaat niet om,
 // hoor", en bots je er kort daarna weer tegen: "Nee, nee, nee, maar het is als je stabiel wil vissen." (Jan in Bobs video van het bootje.)
 import * as THREE from "three";
+import { V, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function maakStemmen({ W, geluid, camera }) {
   /** Een zin laten horen vanaf pos (wereld; null = gewoon), zachter naarmate de camera verder weg is. */
-  const zeg = (naam, pos = null, gain = 1) => { const k = pos ? Math.hypot(camera.position.x - pos.x, camera.position.z - pos.z) : 0; geluid.speel(naam, { gain: gain * Math.max(0.3, 1 - k / 40) }); };
+  const zeg = (naam, pos = null, gain = 1) => { const k = pos ? afstandXZ(camera.position, pos) : 0; geluid.speel(naam, { gain: gain * Math.max(0.3, 1 - k / 40) }); };
   // het blauwe bootje: omgekeerd op de kant (src/spullen.js, W.stalenBootje); de maat in zijn eigen assen, de lange as
   const B = { g: null, q0: null, as: null, half: null, t: 9, a: 0, binnen: false, botsT: -99, zinT: -99, n: 0, tijd: 0 };
   function meet() { const g = W.stalenBootje; if (!g) return false; B.g = g; B.q0 = g.quaternion.clone(); g.updateMatrixWorld(true);
