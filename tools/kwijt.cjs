@@ -1,10 +1,9 @@
-// node tools/kwijt.cjs — spullen overal neerleggen, ze blijven liggen (ook na herladen), en de zoekknop wijst ze aan (Bob 1-12). Beeld: /tmp/lot/kwijt.png
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ktx2": "image/ktx2" };
+// node tools/kwijt.cjs — spullen overal neerleggen, ze blijven liggen (ook na herladen), en de zoekknop wijst ze aan (Bob 1-12). Beeld: <tmp>/lot/kwijt.png
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
-(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+(async () => { const b = await lanceer();
   const ctx = await b.newContext({ viewport: { width: 960, height: 540 } }), p = await ctx.newPage();
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
   const laad = async () => { await p.goto("http://spel.test/?snel", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 }); await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); }); };
   await laad();
@@ -23,7 +22,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r1.schepA === "Schep" && r1.schepB === "Neerleggen" && r1.schep, "de schep kun je overal neerleggen");
   await p.evaluate(() => { const s = window.__spel; s.W.zoek.toon(8); s.W.zoek.stap(0.05); }); const pijlen = await p.evaluate(() => window.__spel.W.zoek.aantal);
   console.log("pijlen", pijlen); moet(pijlen >= 2, "de zoekknop wijst de stoel en de schep aan (" + pijlen + ")");
-  await p.screenshot({ path: "/tmp/lot/kwijt.png", timeout: 300000 });
+  await p.screenshot({ path: `${LOT}/kwijt.png`, timeout: 300000 });
   await laad();
   const r2 = await p.evaluate((id) => { const s = window.__spel, d = s.W.fys.dingen.find((x) => x.id === id), bp = d.body.position; return { pos: [bp.x, bp.y, bp.z], schep: s.W.spullen.voeren.schepWeg()?.toArray() ?? null }; }, r1.id);
   console.log(JSON.stringify(r2));

@@ -398,11 +398,17 @@ const palmVan = (c, i = 0) => { const g = c.grepen?.[i]; return g ? V().fromArra
 /** De lippen (gemeten op het Fristi-blikje bij een slok zoals het spel hem doet): 8,5 cm vóór en 3,5 cm onder het hoofdbot. */
 // de lippen: het hoofdbot zit op kaakhoogte (1,57 m bij een hoofd van 1,55 tot 1,78 m); de mond zit ± 3 cm daarboven en ± 9,5 cm naar voren.
 // (Stond 3,5 cm ónder het hoofdbot: de fles kwam op de kin. Paul, 30-11.)
-const lip = (c) => c.m.plek("DEF-head").addScaledVector(voor(c), 0.095).add(V(0, 0.022, 0));
+// (dave-drinken 2-12) Nu vanaf de lippen die het spel op het gezicht meet (src/mensen.js m.lippen(): rechtop 11 cm vóór en 0,5 cm boven het hoofdbot):
+// lip() = 1,5 cm daarachter en 1,7 cm daarboven, rechtop dus precies de oude plek, maar het gaat mee met het hoofd.
+const lippen = (c) => c.m.lippen?.() ?? c.m.plek("DEF-head").addScaledVector(voor(c), 0.11).add(V(0, 0.005, 0));
+const lip = (c) => lippen(c).addScaledVector(voor(c), -0.015).add(V(0, 0.017, 0));
 /** Het midden van de mond, tussen de lippen (waar een fluitje in gaat): lip() is de plek waar de opening van een fles of blik
  *  komt (de bovenlip, de fles leunt op de onderlip); het mondstuk van een fluitje zat daarmee 1-2 cm te hoog, onder de neus
  *  (Paul, 1-12). Gemeten op de vier personages in de greepbank: de spleet tussen de lippen ligt ± 2 cm onder lip(). */
 const mondMidden = (c, dy = -0.02) => lip(c).add(V(0, dy, 0));
+/** Waar de opening van een fles of blik komt bij een slok: de lippen zoals het spel ze meet (src/mensen.js lippen(): de spleet tussen de lippen,
+ *  op de huid van het model zelf), 5 mm ervoor, net als src/leven.js. lip() hierboven lag 2 cm boven de mond, onder de neus (dave-drinken 2-12). */
+const drinkLip = (c) => lippen(c).addScaledVector(voor(c), 0.005);
 /** Waar de handpalm is als je iets rechtop vóór je lijf houdt: de bovenarm hangt, de onderarm wijst naar voren, ± 15° omlaag
  *  (dan hoeft de pols maar ± 15° naar de duim te knikken om een blikje rechtop te houden; met een hangende arm zou dat 55° zijn). */
 const heupPalm = (c, k = "R") => {
@@ -441,7 +447,7 @@ export const neerzetten = ({ rond = false } = {}) => ({ duur: 3, sleutel: [2.4],
 export const slokOpening = (proost, kantel = 1.25, { rond = false } = {}) => ({ duur: proost ? 4.3 : 3.5, sleutel: proost ? [1.45, 2.7] : [1.65], clip: "staan", modus: "wereld", trek: false, volg: false,
   stap(c, tijd) {
     const t = Math.min(1, tijd / (proost ? 3.8 : 3)), v = vormVan(c), pa = palmVan(c), f = voor(c), g = c.grepen?.[0];
-    const rust = heupPalm(c), li = lip(c), mo = li.clone().addScaledVector(f, 0.05).add(V(0, -0.12, 0)), pr = proostPalm(c);
+    const rust = heupPalm(c), li = drinkLip(c), mo =li.clone().addScaledVector(f, 0.05).add(V(0, -0.12, 0)), pr = proostPalm(c);
     const l = proost ? [[0, rust], [0.12, rust], [0.3, pr], [0.45, pr], [0.62, mo], [0.8, mo], [0.95, rust], [1, rust]] : [[0, rust], [0.15, rust], [0.4, mo], [0.7, mo], [0.9, rust], [1, rust]];
     const aan = proost ? [0.62, 0.8] : [0.4, 0.7], k = t > aan[0] - 0.12 && t < aan[1] + 0.12 ? Math.sin(Math.PI * klem((t - aan[0] + 0.12) / (aan[1] - aan[0] + 0.24), 0, 1)) : 0;
     const u = glad(klem(k * 1.6, 0, 1));   // hoeveel de opening (i.p.v. de handpalm) het ankerpunt is

@@ -5,9 +5,8 @@
 // --mat <regex>: kijk naar de meshes met dat materiaal of die textuur (naam); --verberg <regex>: meshes/materialen weglaten (bv. een dak).
 // --iphone: verbergt de pc-formaten (S3TC/BPTC), dan wordt KTX2 net als op een iPhone ETC1/ETC2/ASTC. Bestanden mogen overal staan (ook in de kladmap).
 // Rustig: lage prioriteit, één headless Chrome. De lokale server (127.0.0.1:8080) levert lib/ en de lucht.
-const path = require("path"), fs = require("fs"), os = require("os");
-const PW = process.env.PLAYWRIGHT_CORE ?? path.join(os.tmpdir(), "claude/e8776558374a48e5/29bd7a28-667b-4b8c-b091-ff0391000952/scratchpad/blik/node_modules/playwright-core");
-const { chromium } = require(PW), rustig = require("../greepbank/rustig.cjs");
+const path = require("path"), fs = require("fs");
+const { lanceer } = require("../omgeving.cjs");
 const arg = process.argv.slice(2), opt = (k, d) => { const i = arg.indexOf(k); return i < 0 ? d : arg.splice(i, 2)[1]; }, vlag = (k) => { const i = arg.indexOf(k); if (i < 0) return false; arg.splice(i, 1); return true; };
 const iphone = vlag("--iphone"), zoom = +opt("--zoom", 1), doel = opt("--doel", "0.5,0.5,0.5"), richting = opt("--richting", "0.72,0.42,0.82"), [W, H] = opt("--maat", "900x520").split("x").map(Number);
 const mat = opt("--mat", ""), verberg = opt("--verberg", ""); const [A, B, UIT] = arg; const BASIS = process.env.SPEL ?? "http://127.0.0.1:8080";
@@ -34,9 +33,7 @@ window.KLAAR = JSON.stringify({ maat: m.toArray().map((v) => +v.toFixed(2)), a: 
 </script></body></html>`;
 
 (async () => {
-  let server;
-  const br = await rustig.lanceer({ launch: async (o) => { server = await chromium.launchServer(o); const x = await chromium.connect(server.wsEndpoint()); x.process = () => server.process(); return x; } },
-    { executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio"] });
+  const br = await lanceer();
   try {
     const p = await br.newPage({ viewport: { width: W, height: H } });
     if (iphone) await p.addInitScript(() => { const G = WebGL2RenderingContext.prototype, ge = G.getExtension, gs = G.getSupportedExtensions, V = /s3tc|bptc|rgtc/i;
@@ -46,5 +43,5 @@ window.KLAAR = JSON.stringify({ maat: m.toArray().map((v) => +v.toFixed(2)), a: 
     await p.route(BASIS + "/__kijk.html**", (r) => r.fulfill({ body: pagina, contentType: "text/html" }));
     await p.goto(`${BASIS}/__kijk.html?zoom=${zoom}&doel=${doel}&richting=${richting}&mat=${encodeURIComponent(mat)}&verberg=${encodeURIComponent(verberg)}`); await p.waitForFunction(() => window.KLAAR, null, { timeout: 300000 });
     console.log(await p.evaluate(() => window.KLAAR)); await p.screenshot({ path: UIT });
-  } finally { await br.close().catch(() => {}); await server?.close().catch(() => {}); }
+  } finally { await br.close(); }
 })();

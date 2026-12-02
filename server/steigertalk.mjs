@@ -11,7 +11,11 @@ import { WebSocketServer } from "ws";
 const PORT = +(process.env.PORT ?? 8796), MAP = process.env.MAP ?? "/root/data/steigertalk";
 fs.mkdirSync(MAP, { recursive: true });
 const NAMEN = new Set(["paul", "dave", "bob", "wim"]);
-const kamers = new Map();   // naam -> { spelers: Map(ws -> { naam }), sessie }
+const kamers = new Map();   // naam -> { spelers: Map(ws -> { naam }), sessie, spullen }
+// (Bob 1-12) waar de spullen liggen, per kamer en blijvend (ook als iedereen weg is): wie inlogt, ziet ze waar een ander ze liet
+const wereldBestand = (kamer) => path.join(MAP, `wereld-${kamer.replace(/[^\w-]/g, "_")}.json`);
+const laadSpullen = (kamer) => { try { return JSON.parse(fs.readFileSync(wereldBestand(kamer), "utf8")); } catch { return {}; } };
+function bewaarSpullen(k, kamer) { clearTimeout(k.spulT); k.spulT = setTimeout(() => fs.writeFileSync(wereldBestand(kamer), JSON.stringify(k.spullen)), 1500); }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const nu = () => new Date().toISOString();
 
@@ -49,17 +53,19 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 8 * 1024 });
 wss.on("connection", (ws, req) => {
   const u = new URL(req.url, "http://x"), naam = u.searchParams.get("naam"), kamerNaam = (u.searchParams.get("kamer") || "lot").slice(0, 32);
   if (!NAMEN.has(naam)) { ws.close(4000, "onbekende naam"); return; }
-  let k = kamers.get(kamerNaam); if (!k) kamers.set(kamerNaam, (k = { spelers: new Map(), sessie: null }));
+  let k = kamers.get(kamerNaam); if (!k) kamers.set(kamerNaam, (k = { spelers: new Map(), sessie: null, spullen: laadSpullen(kamerNaam) }));
   if ([...k.spelers.values()].some((x) => x.naam === naam)) { ws.close(4001, "bezet"); return; }   // die speler is al aangemeld
   if (!k.sessie) { const t = nu(); k.sessie = { kamer: kamerNaam, begin: t, eind: t, wie: [], berichten: [], vangsten: [], bestand: `${t.replace(/[:.]/g, "-")}-${kamerNaam}.json` }; }
   ws.leeft = true; ws.on("pong", () => { ws.leeft = true; });
   k.spelers.set(ws, { naam }); k.sessie.wie.push(naam); bewaar(k);
-  ws.send(JSON.stringify({ soort: "welkom", wie: [...k.spelers.values()].map((s) => s.naam), berichten: k.sessie.berichten.slice(-30) }));
+  ws.send(JSON.stringify({ soort: "welkom", wie: [...k.spelers.values()].map((s) => s.naam), berichten: k.sessie.berichten.slice(-30), spullen: Object.fromEntries(Object.entries(k.spullen).map(([id, x]) => [id, x.w])) }));
   stuur(k, { soort: "binnen", naam }, ws);
   ws.on("message", (data) => {
     let b; try { b = JSON.parse(data); } catch { return; }
     if (b.soort === "stand") stuur(k, { soort: "stand", naam, p: b.p, yaw: b.yaw, houding: b.houding, talk: !!b.talk }, ws);   // plek en houding: niet bewaren
     else if (b.soort === "chat" && typeof b.tekst === "string" && b.tekst.trim()) { const bericht = { t: nu(), naam, tekst: b.tekst.trim().slice(0, 300) }; k.sessie.berichten.push(bericht); k.sessie.eind = bericht.t; bewaar(k); stuur(k, { soort: "chat", ...bericht }); }
+    else if (b.soort === "spul" && typeof b.id === "string" && /^[\w-]{1,40}$/.test(b.id) && Array.isArray(b.w) && b.w.length <= 8 && b.w.every((v) => typeof v === "number" && isFinite(v))) {   // een ding ligt ergens anders (Bob 1-12)
+      if (!(b.id in k.spullen) && Object.keys(k.spullen).length >= 400) return; k.spullen[b.id] = { w: b.w, naam, t: nu() }; bewaarSpullen(k, kamerNaam); stuur(k, { soort: "spul", naam, id: b.id, w: b.w }, ws); }
     else if (b.soort === "vangst") { const v = { t: nu(), naam, vis: String(b.vis ?? "vis").slice(0, 30), lengte: String(b.lengte ?? "").slice(0, 12) }; k.sessie.vangsten.push(v); bewaar(k); stuur(k, { soort: "vangst", ...v }); }
   });
   ws.on("close", () => { k.spelers.delete(ws); stuur(k, { soort: "weg", naam }); k.sessie.eind = nu(); bewaar(k);

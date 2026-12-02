@@ -18,7 +18,11 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
   const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
   const voor = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
   const rechts = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
-  const mond = (w) => w.m.plek("DEF-head").addScaledVector(voor(w), 0.17).addScaledVector(rechts(w), 0.03).add(V(0, -0.07, 0));
+  /** De lippen (wereld): m.lippen() (src/mensen.js, op het gezicht gemeten); zonder model-meting 11 cm vóór en 0,5 cm boven het hoofdbot (rechtop gemeten). */
+  const lippen = (w) => w.m.lippen?.() ?? w.m.plek("DEF-head").addScaledVector(voor(w), 0.11).add(V(0, 0.005, 0));
+  /** Waar de hand heen gaat bij een slok: 6 cm vóór, 3 cm rechts van en 7,5 cm onder de lippen (de drank zelf komt met zijn opening op de lippen, zie aanLip).
+   *  Eerst een vaste 17 cm vóór en 7 cm onder het hoofdbot: rechtop dezelfde plek, maar met het hoofd voorover of opzij niet (dave-drinken 2-12). */
+  const mond = (w) => lippen(w).addScaledVector(voor(w), 0.06).addScaledVector(rechts(w), 0.03).add(V(0, -0.075, 0));
   /** Een pad langs sleutelpunten [[t, punt], ...], vloeiend. */
   const pad = (t, l) => { for (let i = 1; i < l.length; i++) if (t <= l[i][0]) { const [t0, a] = l[i - 1], [t1, b] = l[i]; return a.clone().lerp(b, glad((t - t0) / Math.max(1e-6, t1 - t0))); } return l[l.length - 1][1].clone(); };
 
@@ -38,7 +42,25 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     if (s.inHandTafel && s.rustTafel) { d.position.copy(s.rustTafel); if (s.rustTafelQ) d.quaternion.copy(s.rustTafelQ); else d.rotation.set(0, d.rotation.y, 0); d.updateMatrixWorld(true); } else d.visible = false;
   }
 
+  /**
+   * Een drank (flesje, blikje) in de rechterhand van m: de énige plek die dat doet (opruimen 2-12; eerst had elke plek eigen getallen: Dave bij het plassen
+   * een vuist, aan het raam 6 cm onder de pols, de drone 6 cm, een echte medespeler 8 cm onder de pols met een open hand). De drank staat rechtop
+   * (of kantel rad naar het gezicht) in de handpalm, en daarna gaat de hand er met de greep uit de greepbank omheen (assets/grepen.json, W.houd);
+   * is er geen greep vastgelegd, dan de vuist van vroeger. Roep aan na mixer.update en na wat de arm nog stuurt.
+   * opt: yaw = de kijkrichting; pols = op de pols zelf, zonder de draai van de pols (in rust: bij praten gebaart de pols mee en ging de fles door de lucht, S5);
+   * lip = de lippen (wereld) en aan = 0..1: zo ver gaat de opening van de drank naar de lippen.
+   */
+  function inHand(m, drank, { yaw, pols = false, kantel = 0, lip = null, aan = 0 } = {}) {
+    const f = V(Math.sin(yaw), 0, Math.cos(yaw)), r = V(-Math.cos(yaw), 0, Math.sin(yaw)), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y);
+    const h = pols ? m.plek("DEF-handR").add(V(0, 0.03, 0)) : m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55);   // de handpalm: tussen pols en middelvinger
+    drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(f, 0.03); drank.rotation.set(-kantel, yaw, 0, "YXZ");
+    if (lip && aan > 0) { const op = V(0, 1, 0).applyQuaternion(drank.quaternion); drank.position.lerp(lip.clone().addScaledVector(f, 0.005).addScaledVector(op, -hoog), Math.min(1, aan)); }   // de opening 5 mm vóór de lippen (src/mensen.js lippen)
+    drank.updateMatrixWorld(true);
+    if (!houd?.(m, drank, drank.userData.pad ?? "drank/heineken-fles.glb", kantel > 0.07 ? "drinken" : "vasthouden", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(r, 0.6) } })) m.vuist("R");
+  }
+
   return {
+    inHand,
     /** Elke frame na mixer.update: w = { m, g, zit }, speler = Vector3 of null. */
     stap(w, dt, speler) {
       const s = staat(w), m = w.m; s.gestapt = true;   // voor ruimOp: wie deze beeld niet gestapt wordt, laat los
@@ -96,13 +118,8 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
         // de drank zit in de hand; aan de mond kantelt hij naar het gezicht
         // in rust (geen slok) staat de drank op de rustplek zelf, niet waar de beweging de hand heen zwaait: bij praten gebaart de pols mee en ging
         // de fles door de lucht (S5). De hand gaat er daarna met de greep omheen; de vrije (linker)arm blijft gebaren.
-        if (s.vast) { const h = s.slok < 0 && !tafel ? m.plek("DEF-handR").add(V(0, 0.03, 0)) :   /* de pols (die de armsturing op de rustplek zette, of zo dichtbij als de arm reikt), zonder de draai van de pols */ m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55), hoog = (drank.userData.hoog ??= new THREE.Box3().setFromObject(drank).getSize(V()).y); drank.position.copy(h).add(V(0, -0.45 * hoog, 0)).addScaledVector(voor(w), 0.03); drank.rotation.set(-1.35 * kantel, w.g.rotation.y, 0, "YXZ");   /* was 1,1 rad: te vlak om uit te drinken */
-          // aan de mond: de opening van het flesje of blikje (de bovenkant) komt op de lippen, hoe ver hij ook kantelt; eerst kwam hij ergens op het hoofd uit (lokaal 30-11)
-          if (kantel > 0) { const op = V(0, 1, 0).applyQuaternion(drank.quaternion), aanLip = (m.lippen?.()?.addScaledVector(voor(w), 0.005) ?? m.plek("DEF-head").addScaledVector(voor(w), 0.095).add(V(0, 0.022, 0))).addScaledVector(op, -hoog);   /* de lippen op de huid gemeten, de opening er 5 mm voor (lokaal 1-12) */   /* de lippen: dezelfde plek als in de greepbank (handelingen.js lip), het hoofdbot zit op kaakhoogte, de mond ± 3 cm erboven */ drank.position.lerp(aanLip, Math.min(1, kantel * 1.6)); }
-          // de hand om de drank volgens de greepbank (assets/grepen.json): de drank blijft staan waar hij hierboven is gezet (rechtop, of gekanteld aan de mond),
-          // de pols en de vingers gaan naar de greep op het flesje of blikje. Is er geen greep vastgelegd, dan de vuist van vroeger. (lokaal 30-11)
-          drank.updateMatrixWorld(true);
-          if (!houd?.(m, drank, drank.userData.pad ?? "drank/heineken-fles.glb", kantel > 0.05 ? "drinken" : "vasthouden", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(rechts(w), 0.6) } })) m.vuist("R"); }
+        // aan de mond: de opening van het flesje of blikje (de bovenkant) komt op de lippen, hoe ver hij ook kantelt (lokaal 30-11; was 1,1 rad: te vlak om uit te drinken)
+        if (s.vast) inHand(m, drank, { yaw: w.g.rotation.y, pols: s.slok < 0 && !tafel, kantel: 1.35 * kantel, lip: kantel > 0 ? lippen(w) : null, aan: kantel * 1.6 });
       }
     },
     /** Proost met w: hij heft zijn drank naar je en neemt een slok. */

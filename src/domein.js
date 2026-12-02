@@ -497,7 +497,7 @@ function maakGroeneBoot(mat, cil, doos, zet) {
   { const pts = []; for (let i = 0; i <= NS; i++) { const s = i / NS; pts.push(new THREE.Vector3(breed(s), sheer(s) - 0.18, (s - 0.5) * L)); } for (let i = NS; i >= 0; i--) { const s = i / NS; pts.push(new THREE.Vector3(-breed(s), sheer(s) - 0.18, (s - 0.5) * L)); }
     const rand = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 80, 0.035, 6, true), mat("bootrand", { color: "#3a8a7a", roughness: 0.5 })); g.add(rand); }
   // zitbanken van hout en de beugels op de zijkant
-  const bank = mat("bank", { color: "#b48a5a", roughness: 0.8 }); for (const [z, b] of [[-1.35, 1.15], [0.05, 1.25], [0.95, 1.05]]) doos(0, 0.2, z, b, 0.05, 0.28, bank, g);
+  const bank = mat("bank", { color: "#b48a5a", roughness: 0.8 }); for (const [z, b] of [[-1.35, 1.15], [0.05, 1.25], [0.95, 1.05]]) doos(0, 0.2, z, b, 0.05, 0.28, bank, g).name = z < 0 ? "achterbank" : "bank";   // achterbank: daar zit je bij de motor (src/groeneboot.js)
   // een vierde plank, doormidden gebroken (Paul, lokaal 30-11): in de grootste open ruimte, tussen de achterste en de middelste bank, net vóór de voeten van wie
   // achterin bij de motor zit. De twee helften hangen aan de boorden en zakken naar het midden; daar zit de breuk, met een paar splinters.
   { const zb = -0.25, lang = 0.54, breuk = mat("bankbreuk", { color: "#d8b98a", roughness: 0.9 });

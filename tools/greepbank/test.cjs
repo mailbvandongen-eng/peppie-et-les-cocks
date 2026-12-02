@@ -17,16 +17,12 @@
 // Regel R22: de testbank draait in de zuinige stand (testbank.html?zuinig=1&wie=<--personages>): alleen die personages (plus Paul,
 // de referentie), geen assetlijst, geen tekenlus; er wordt alleen getekend voor --beeld (window.greepbank.teken()). Chrome draait op
 // lage prioriteit en een deel van de kernen (rustig.cjs; GREEPBANK_KERNEN=n, GREEPBANK_RUSTIG=0 om uit te zetten).
-// Nodig: de spelmap op http://127.0.0.1:8080 (regel R23: de enige server; een andere: GREEPBANK_URL), Chrome (CHROME) en
-// puppeteer-core (PUPPETEER_CORE, anders <tmp>/node_modules of de spelmap).
+// Nodig: de spelmap op http://127.0.0.1:8080 (regel R23: de enige server; een andere: GREEPBANK_URL), Chrome (CHROME of CHROMIUM) en
+// puppeteer-core (PUPPETEER_CORE, anders <tmp>/node_modules of de spelmap); zoeken zoals alle browserscripts (tools/omgeving.cjs).
 // Uitgang 1 als er fouten zijn. Eén Chrome, venster 1000 × 700, na afloop gesloten (regel R22).
-const fs = require("fs"), path = require("path"), os = require("os");
+const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "../.."), URL0 = process.env.GREEPBANK_URL ?? "http://127.0.0.1:8080";
-function puppeteer() {
-  for (const p of [process.env.PUPPETEER_CORE, "puppeteer-core", path.join(os.tmpdir(), "node_modules/puppeteer-core"), path.join(ROOT, "node_modules/puppeteer-core")].filter(Boolean)) { try { return require(p); } catch {} }
-  throw new Error("puppeteer-core niet gevonden (zet PUPPETEER_CORE op de map van puppeteer-core)");
-}
-const CHROME = process.env.CHROME ?? ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/chromium", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => fs.existsSync(p));
+const { puppeteer, CHROME, SANDBOX } = require("../omgeving.cjs");
 const rustig = require("./rustig.cjs");
 const KERN = ["spullen/voerschep.glb", "drank/fristi.glb", "hengels/hengel.glb", "proc/meervalhengel"];
 
@@ -60,7 +56,7 @@ alles wat je vasthoudt heeft een greep (${Object.keys(soorten).length} vissoorte
   process.exit(F.length ? 1 : 0);
 }
 (async () => {
-  const pp = puppeteer(), O = { executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: ["--window-size=1000,700", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 1000, height: 700 } };
+  const pp = puppeteer(), O = { executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: [...SANDBOX(), "--window-size=1000,700", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 1000, height: 700 } };
   const b = await (opt.vol ? pp.launch(O) : rustig.lanceer(pp, O));
   let fouten = 0, p = null, main = null;
   /** Een verse pagina met de greepbank (ook na een combinatie die vastliep: de oude pagina gaat dicht). */
