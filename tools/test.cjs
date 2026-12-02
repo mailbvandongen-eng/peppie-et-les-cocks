@@ -1,12 +1,11 @@
-// node tools/test.cjs — laadt het spel in headless Chromium, speelt elke missie kort (versneld waar dat kan) en maakt beelden in /tmp/lot/test.
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core");
-const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), UIT = "/tmp/lot/test"; fs.mkdirSync(UIT, { recursive: true });
-const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".webp": "image/webp" };
+// node tools/test.cjs — laadt het spel in headless Chromium, speelt elke missie kort (versneld waar dat kan) en maakt beelden in <tmp>/lot/test.
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs");
+const path = require("path");
+const UIT = uitmap("test");
 (async () => {
-  const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   const fout = []; p.on("pageerror", (e) => { fout.push(e.message); console.log("FOUT", e.message); }); p.on("console", (m) => { if (m.type() === "error") console.log("C", m.text().slice(0, 200)); });
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
   const beeld = async (n, wacht = 2500) => { await p.waitForTimeout(wacht); await p.screenshot({ path: `${UIT}/${n}.png`, timeout: 240000 }); };

@@ -16,14 +16,15 @@
 //   --plekken        alleen de plekken en hun wereldcoördinaten tonen
 //   --plek a,b       alleen deze plekken (namen uit budget.json, of een stuk ervan); voor een snelle controle, niet samen met --basis
 //   --vergelijk f    een eerdere meting.json (uit --rapport) opnieuw langs het budget en de basis leggen, zonder browser
-// Omgeving (zelfde als tools/test.cjs en de waakhond): PW_CORE (playwright-core), CHROMIUM of CHROME (de browser), SPEL_URL,
-// GREEPBANK_RUSTIG=0 (niet op lage prioriteit), GREEPBANK_KERNEN (hoeveel kernen), BUDGET_LEEG_LAAT=1 (pas bij het meten leeg tekenen, ter controle).
+// Omgeving: zoals alle browserscripts (tools/omgeving.cjs: PW_CORE, CHROMIUM of CHROME, SPEL_GPU, GREEPBANK_RUSTIG=0 (niet op lage prioriteit),
+// GREEPBANK_KERNEN (hoeveel kernen)), plus SPEL_URL en BUDGET_LEEG_LAAT=1 (pas bij het meten leeg tekenen, ter controle).
+// SPEL_GPU wint hier niets: de budgettest tekent toch al leeg.
 //
 // Snel: vanaf het laden worden de tekenaanroepen van WebGL zelf (drawElements, drawArrays, ...) leeg gemaakt. three.js telt opdrachten
 // en driehoeken vóór die aanroep, en alles daarvoor (wat in beeld is, schaduw, spiegeling) draait gewoon; alleen het inkleuren van pixels
 // door de software-videokaart valt weg (dat kost hier seconden per beeld). Met --echt kun je nagaan dat de getallen gelijk zijn.
-const fs = require("fs"), path = require("path"), os = require("os");
-const ROOT = path.resolve(__dirname, ".."), BESTAND = path.join(__dirname, "budget.json");
+const fs = require("fs"), path = require("path");
+const BESTAND = path.join(__dirname, "budget.json");
 const arg = process.argv.slice(2), heeft = (n) => arg.includes(n), waarde = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
 if (heeft("--help") || heeft("-h")) { console.log(fs.readFileSync(__filename, "utf8").split("\n").filter((r) => r.startsWith("//")).map((r) => r.slice(3)).join("\n")); process.exit(0); }
 const CONF = JSON.parse(fs.readFileSync(BESTAND, "utf8"));
@@ -33,14 +34,7 @@ const STANDEN = (waarde("--stand") ?? "telefoon,pc").split(",").map((s) => s.tri
 const ECHT = heeft("--echt-ook") ? "beide" : heeft("--echt"), ALLEEN_PLEKKEN = heeft("--plekken");
 const RAPPORT = waarde("--rapport") ? path.resolve(waarde("--rapport")) : null;
 
-const pw = (() => { for (const p of [process.env.PW_CORE, process.env.PLAYWRIGHT_CORE, "playwright-core", "/root/tools/pw/node_modules/playwright-core", path.join(os.tmpdir(), "node_modules/playwright-core"), path.join(ROOT, "node_modules/playwright-core")].filter(Boolean)) { try { return require(p); } catch {} }
-  console.error("playwright-core niet gevonden: zet PW_CORE op het pad van playwright-core"); process.exit(2); })();
-const CHROME = process.env.CHROMIUM ?? process.env.CHROME ?? ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => fs.existsSync(p));
-// SPEL_GPU=1: de echte videokaart (ANGLE/D3D11 op Windows, standaard ANGLE op Linux/Mac) in plaats van SwiftShader: veel sneller tekenen, zelfde tellingen.
-// Niet voor het textuurgeheugen: de NVIDIA kent geen ETC2/ASTC, dus KTX2 wordt daar anders uitgepakt dan op een telefoon (gemeten 116 i.p.v. 68 MB). De budgettest tekent toch al leeg: daar wint SPEL_GPU niets.
-const GL = process.env.SPEL_GPU === "1" ? ["--use-gl=angle", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : []), "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
-const rustig = require("./greepbank/rustig.cjs");
-const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".mp3": "audio/mpeg", ".css": "text/css", ".ktx2": "image/ktx2", ".bin": "application/octet-stream", ".wasm": "application/wasm" };
+const { lanceer, serveer, CHROME } = require("./omgeving.cjs");
 const URL_ = waarde("--url") ?? process.env.SPEL_URL ?? null;
 const ADRES = (() => { const u = new URL(URL_ ?? "http://spel.test/"); u.searchParams.set("kamer", "budget"); return u.href; })();   // een eigen ?vlag in --url blijft staan; nooit ?snel: dat zet de schaduw uit
 const STAND = { telefoon: { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }, pc: { viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 } };
@@ -135,11 +129,7 @@ const mln = (n) => (n / 1e6).toLocaleString("nl-NL", { maximumFractionDigits: 2 
   let meting, mislukt = null;
   if (VERGELIJK) meting = JSON.parse(fs.readFileSync(VERGELIJK, "utf8"));   // een eerdere meting.json opnieuw langs budget en basis leggen, zonder browser
   else {
-  if (!CHROME) { console.error("geen Chrome/Chromium gevonden: zet CHROME of CHROMIUM"); process.exit(2); }
-  // rustig.lanceer verwacht puppeteer (launch + process()); playwright via een server, zodat het proces bekend is
-  const lanceerder = { launch: async (o) => { const srv = await pw.chromium.launchServer(o), b = await pw.chromium.connect(srv.wsEndpoint());
-    b.process = () => srv.process(); const sluit = b.close.bind(b); b.close = async () => { await sluit().catch(() => {}); await srv.close().catch(() => {}); }; return b; } };
-  const b = await rustig.lanceer(lanceerder, { executablePath: CHROME, args: [...(process.platform === "linux" ? ["--no-sandbox"] : []), ...GL, "--mute-audio", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
+  const b = await lanceer({ args: ["--enable-precise-memory-info", "--js-flags=--expose-gc"] });
   meting = { tijd: new Date().toISOString(), adres: ADRES, chrome: CHROME, platform: process.platform, echt: ECHT, standen: {} };
   try {
     for (const stand of STANDEN) {
@@ -147,8 +137,7 @@ const mln = (n) => (n / 1e6).toLocaleString("nl-NL", { maximumFractionDigits: 2 
       const ctx = await b.newContext(STAND[stand]), p = await ctx.newPage(), fouten = [];
       await p.addInitScript(VOORAF, ECHT !== true && !process.env.BUDGET_LEEG_LAAT);
       await p.route("**/talk.bobvindt.nl/**", (r) => r.abort());
-      if (!URL_) await p.route("http://spel.test/**", (r) => { let f = decodeURIComponent(new URL(r.request().url()).pathname); if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f);
-        r.fulfill(fs.existsSync(f) && fs.statSync(f).isFile() ? { body: fs.readFileSync(f), contentType: T[path.extname(f).toLowerCase()] ?? "application/octet-stream" } : { status: 404 }); });
+      if (!URL_) await serveer(p);
       p.on("pageerror", (e) => fouten.push(e.message.slice(0, 300)));
       for (let poging = 0; ; poging++) { try { await p.goto(ADRES, { timeout: 300000, waitUntil: "domcontentloaded" }); break; } catch (e) { if (poging >= 1) throw e; } }
       await p.waitForSelector("#menu:not([hidden])", { timeout: 900000 }); const laadS = (Date.now() - ts) / 1000;

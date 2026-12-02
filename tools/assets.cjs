@@ -4,7 +4,6 @@ const fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, ".."), A = path.join(ROOT, "assets"), VB = path.join(A, "_voorbeeld"); fs.mkdirSync(VB, { recursive: true });
 const bronnen = JSON.parse(fs.readFileSync(path.join(A, "bronnen.json"), "utf8"));
 const alle = []; (function loop(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (f.startsWith("_") || f === "bronnen.json" || f === "catalogus.json") continue; if (fs.statSync(p).isDirectory()) loop(p); else alle.push(path.relative(A, p).split(path.sep).join("/")); } })(A);
-const T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg" };
 // Botsing (regel R28, Paul 30-11: "alles heeft een harde kant"): elk model (.glb) heeft in bronnen.json een veld "botsing" met een soort:
 //   blok  staat stil, je loopt er niet doorheen (W.blokken)      — "kader": [breed, hoog, diep] in m, of leeg: dan meet deze tool het model
 //   romp  een boot (W.rompVrij, W.botsBoot)                      — "omtrek": [[x, z], ...] in m, of leeg: dan de bolle omtrek zoals src/main.js vormVan
@@ -26,10 +25,10 @@ const meldBotsing = () => { for (const f of fouten) console.log("FOUT botsing:",
   console.log(`botsing: ${fouten.length} fout(en), ${twijfel.length} met "?"`); if (fouten.length) process.exitCode = 1; };
 if (process.argv.includes("--controle")) { meldBotsing(); return; }
 (async () => {
-  const { chromium } = require(process.env.PW_CORE ?? "/root/tools/pw/node_modules/playwright-core");
-  const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const { lanceer, serveer } = require("./omgeving.cjs");
+  const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 320, height: 240 } });
-  await p.route("http://a.test/**", (r) => { const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname)); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p, { basis: "http://a.test" });
   const lijst = [];
   for (const rel of alle.sort()) { const ext = path.extname(rel), st = fs.statSync(path.join(A, rel)), info = bronnen[rel] ?? {}, rij = { bestand: rel, map: rel.includes("/") ? rel.split("/")[0] : "texturen", naam: info.naam ?? rel, bron: info.bron ?? "?", licentie: info.licentie ?? "?", kb: Math.round(st.size / 1024), nieuw: Date.now() - st.mtimeMs < 3 * 864e5, oud: !!info.oud, ...(info.botsing ? { botsing: info.botsing } : {}) };
     if (ext === ".glb") { await p.goto(`http://a.test/tools/model.html?m=../assets/${rel}&zij=${rel.startsWith("boten") || rel.startsWith("vis") ? "1" : ""}`); await p.waitForFunction(() => window.KLAAR, null, { timeout: 120000 });

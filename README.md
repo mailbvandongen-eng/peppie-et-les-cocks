@@ -378,6 +378,8 @@ schrijft het in `index.html` en `versie.json`).
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
 | `src/beverrat.js` | de beverrat die een kip uit het water pakt: laadt het model pas bij de eerste kip in het water, zwemt erheen, bijt, zwemt weg of duikt (het gedrag in `src/kippen.js`) |
+| `src/chezjan.js` | Chez Jan et Nicole (Bob): het belletje op de picknicktafel, de kaart, en Jan brengt altijd kip cashew |
+| `src/weide.js` | de schapenweide en de dieren van het erf (Bob): schapen en de bok, de ezel, de kippenren en het schuurtje |
 | `src/badmeester.js` | de badmeester: springt iemand in het zwembad en is Bob een bot, dan fluit Bob vanuit het raam van het torentje en gooit hij de reddingsboei; de teckels blaffen naar boven |
 | `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
 | `src/effecten.js` | stof, spetters, vuur en rook |
@@ -418,6 +420,7 @@ schrijft het in `index.html` en `versie.json`).
 
 | Wat | Waarvoor |
 |---|---|
+| `tools/omgeving.cjs` | de testopzet van alle browserscripts op één plek: playwright-core en Chrome vinden (Windows, Linux, Mac), de spelbestanden serveren onder `http://spel.test/`, de uitvoermap en de Chrome-vlaggen (rustig, SwiftShader of `SPEL_GPU=1`); `node tools/omgeving.cjs` toont wat er gevonden is |
 | `tools/test.cjs` | speelt het spel kort af in een onzichtbare browser (vrij rondlopen, in- en uitstappen, vissen en de oude missies) en maakt beelden; `BUDGET=1` draait de budgettest erachteraan |
 | `tools/budget.cjs`, `tools/budget.json` | de snelheidstest voor telefoon en pc: tekenopdrachten, driehoeken, textuurgeheugen, download en rekentijd per plek, vergeleken met het budget en de basis (`--help` voor de opties) |
 | `tools/waakhond/` | een robot die het spel speelt en bugs zoekt (zweven, door het lijf, door elkaar varen ...); zie `tools/waakhond/README.md` |
@@ -433,6 +436,10 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
+| `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
+| `tools/weide.cjs`, `tools/weide/` | de schapenweide (Bob): dieren, heg en poort, de bok; een dier los door een beweging (`kijk.cjs`), houdingen (`pose.cjs`), modellen klaarmaken (`maak.mjs`) |
+| `tools/ezeltrap.cjs` | achter de ezel langs: hij trapt, je vliegt, ligt en krabbelt op (Bob) |
+| `tools/kwijt.cjs` | spullen neerleggen, ze blijven liggen (ook na herladen) en de zoekknop wijst ze aan (Bob) |
 | `tools/tpose.cjs` | na een beweging met gewicht 0 (zoals bij het zeil) loopt iedereen weer gewoon, geen armen wijd (Bob) |
 | `tools/clips.cjs` | per beweging nakijken of de sporen aan de botten binden en de armen langs het lijf hangen, geen T-houding (Bob) |
 | `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
@@ -442,9 +449,9 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/ktx2/` | texturen in de modellen en hun GPU-geheugen (`lijst.mjs`, `geheugen.cjs`) |
 | `tools/bewoners.cjs`, `tools/drijf.cjs`, `tools/fysica.cjs`, `tools/kant.cjs`, `tools/leven.cjs`, `tools/nacht.cjs`, `tools/proost.cjs`, `tools/rij.cjs`, `tools/rondje.cjs`, `tools/samen.cjs`, `tools/spullen.cjs`, `tools/tafel.cjs`, `tools/talk.cjs`, `tools/teckels.cjs`, `tools/vecht.cjs`, `tools/verte.cjs`, `tools/zit.cjs` | losse proefscripts per onderdeel (bewoners, drijven, natuurkunde, de kant, leven, nacht en groene boot, proosten, rijden, een rondje, samen spelen, spullen, de picknicktafel, steigertalk, teckels, vechten, de verte, zitten); elk maakt beelden en meldt de uitkomst |
 
-`tools/test.cjs` en de proef- en beeldscripts zijn geschreven voor Bobs server (Linux: `/root/tools/pw`, `/usr/bin/chromium`).
-`tools/budget.cjs`, de waakhond en de greepbank-scripts zoeken zelf playwright-core en Chrome (`PW_CORE`, `CHROME`, `SPEL_URL`) en
-draaien ook op een Windows-pc, standaard op lage prioriteit.
+Alle browserscripts halen hun opzet uit `tools/omgeving.cjs` en draaien op Bobs server (Linux) en op een Windows-pc of Mac, standaard op lage prioriteit.
+playwright-core: `PW_CORE`, anders `/root/tools/pw`, gewoon `require`, `<tmp>/node_modules` of de spelmap. Chrome: `CHROMIUM` of `CHROME`, anders de vaste plek
+(Linux `/usr/bin/chromium`, Windows `Program Files`, Mac `/Applications`). Beelden komen in `<tmp>/lot` (Linux `/tmp/lot`, Windows `%TEMP%lot`; of `SPEL_UIT`).
 
 **Assets maken (bouwscripts per asset)**
 
