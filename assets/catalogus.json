@@ -2211,6 +2211,17 @@
   "geluid": "assets/geluid/fluitje.mp3"
  },
  {
+  "bestand": "geluid/haak-zit-er-nog-in.mp3",
+  "map": "geluid",
+  "naam": "\"De haak zit er nog in, hè?\" (als een vis losschiet of de lijn breekt)",
+  "bron": "Bobs eigen video in de duiventil (1-12), 8,68 tot 10,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/haak-zit-er-nog-in.mp3"
+ },
+ {
   "bestand": "geluid/haan.mp3",
   "map": "geluid",
   "naam": "Haan",

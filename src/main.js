@@ -107,7 +107,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "wim-niet-leuk", "schapen", "schaap-bang", "ezel", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel", "fles-neer", "pellets-bak", "pellets-roeren" /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "wim-niet-leuk", "haak-zit-er-nog-in", "schapen", "schaap-bang", "ezel", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel", "fles-neer", "pellets-bak", "pellets-roeren" /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
@@ -549,7 +549,9 @@ function stapDril(dt, haalt) {
   if (d.breek > 0.9) return stopDril("breuk"); if (d.slap > 3.2) return stopDril("los"); if (d.afstand <= 1.4) return stopDril("binnen");
   return "bezig";
 }
-function stopDril(uit) { dril.aan = false; hud.span.hidden = hud.meter.hidden = true; return uit; }
+function stopDril(uit) { dril.aan = false; hud.span.hidden = hud.meter.hidden = true;
+  if (uit === "los" || uit === "breuk") setTimeout(() => geluid.speel("haak-zit-er-nog-in", { gain: 1 }), 900);   // (Bob 1-12) een echte opname uit Bobs video: de vis is weg, de haak zit er nog in
+  return uit; }
 function vangst(vis) { if (!vis.rommel && vis.soort) W.zwem?.inEmmer({ soort: vis.soort, lengte: vis.lengte });   // kan straks in het zwembad (Bob 30-11)
  if (vis.rommel) { const g = vis.rommel.grappen ?? [], tekst = g.length ? kies(g) : `${vis.soort}…`; meld(tekst, 4.5); geluid.speel("plons-meerval", { gain: 0.25, rate: 1.5 }); return tekst; }   // rommel telt niet als vangst (S15, lokaal 1-12)
   const cm = Math.round(vis.lengte * 100), tekst = vis.lengte >= 1 ? `${vis.soort} · ${vis.lengte.toFixed(2).replace(".", ",")} m` : `${vis.soort} · ${cm} cm`; W.samen?.vangst(vis.soort, tekst.split(" · ")[1]); spel.vangsten.push(vis); meld(tekst, 4); geluid.goed(); geluid.speel("plons-meerval", { gain: 0.6 });

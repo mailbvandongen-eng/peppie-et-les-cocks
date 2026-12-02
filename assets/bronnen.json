@@ -1920,6 +1920,12 @@
   "maker": "felix.blume",
   "licentie": "CC0"
  },
+ "geluid/haak-zit-er-nog-in.mp3": {
+  "naam": "\"De haak zit er nog in, hè?\" (als een vis losschiet of de lijn breekt)",
+  "bron": "Bobs eigen video in de duiventil (1-12), 8,68 tot 10,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
  "geluid/wim-niet-leuk.mp3": {
   "naam": "Wim: \"Ik vind het niet leuk, Bobje\" (als zijn hengeltop op de ventilator breekt)",
   "bron": "Bobs eigen video in het torentje (1-12), 3,6 tot 5,0 s, mono 96 kbps; plek gevonden met faster-whisper",
