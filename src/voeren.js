@@ -303,12 +303,16 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
   // (Bob 1-12) de schep kun je overal neerleggen, en daar blijft hij liggen (ook na herladen): schepRust verhuist mee. Zonder plek: terug waar hij het laatst lag.
   const BEWAAR = "peppie-schep";
   function legSchep(pos = null) { voer.inHand = false; voer.vol = false;
-    if (pos) { const l = dom.lokaal(V(pos.x, 0, pos.z)); schepRust.position.set(l.x, W.vloer(pos.x, pos.z), l.z); schepRust.rotation.y = Math.random() * 6.28; schepRust.updateMatrixWorld(true); try { localStorage.setItem(BEWAAR, JSON.stringify([l.x, schepRust.position.y, l.z, schepRust.rotation.y])); } catch {} }
+    if (pos) { const l = dom.lokaal(V(pos.x, 0, pos.z)); schepRust.position.set(l.x, W.vloer(pos.x, pos.z), l.z); schepRust.rotation.y = Math.random() * 6.28; schepRust.updateMatrixWorld(true); try { localStorage.setItem(BEWAAR, JSON.stringify([l.x, schepRust.position.y, l.z, schepRust.rotation.y])); } catch {} uit.opVerplaatst?.("schep", [l.x, schepRust.position.y, l.z, schepRust.rotation.y]); }
     schepRust.add(schepM); schepM.position.set(0, 0, 0); schepM.rotation.set(0, 0, 0); }
+  const uit = { opVerplaatst: null };   // samen spelen (Bob 1-12)
   const schepStart = schepRust.position.clone();   // de vaste plek bij de zak
   try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "null"); if (b) { schepRust.position.set(b[0], b[1], b[2]); schepRust.rotation.y = b[3]; schepRust.updateMatrixWorld(true); } } catch {}
 
   return {
+    get opVerplaatst() { return uit.opVerplaatst; }, set opVerplaatst(f) { uit.opVerplaatst = f; },
+    /** Samen spelen: een ander legde de schep hier ([x, y, z, draai] in de assen van het domein). Wie hem vasthoudt, houdt hem. */
+    zetSchepVanAnder(w) { if (voer.inHand || !Array.isArray(w) || w.length < 4) return false; schepRust.position.set(w[0], w[1], w[2]); schepRust.rotation.y = w[3]; schepRust.updateMatrixWorld(true); if (schepM.parent !== schepRust) { schepRust.add(schepM); schepM.position.set(0, 0, 0); schepM.rotation.set(0, 0, 0); } try { localStorage.setItem(BEWAAR, JSON.stringify(w)); } catch {} return true; },
     /** Ligt de schep ergens anders dan bij de zak? Dan de plek (voor de zoekknop). */
     schepWeg() { return schepM.parent === schepRust && schepRust.position.distanceTo(schepStart) > 0.5 ? schepM.getWorldPosition(V()) : null; },
         bak, voer, get bezig() { return act?.soort ?? null; }, get act() { return act; }, bakInfo, delen: { fles, schep: schepM },   // delen: voor de tests (de waakhond kijkt of ze nergens blijven hangen)

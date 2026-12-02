@@ -115,7 +115,12 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       wereld.step(1 / 60, dt, 3);
       for (const d of dingen) { const bp = d.body.position, bq = d.body.quaternion; d.g.position.set(bp.x, bp.y, bp.z); d.g.quaternion.set(bq.x, bq.y, bq.z, bq.w); }
       if ((bewaarT -= dt) <= 0) { bewaarT = 3; bewaar(); }
+      // samen spelen (Bob 1-12): wat jij verplaatst (oppakken, neerzetten, gooien, schoppen, opzij duwen), meld je als het weer stilligt
+      for (const d of dingen) { if (d === vast) continue; const wakker = d.body.sleepState !== CANNON.Body.SLEEPING; if (wakker && !d.vanAnder) d.gemeld = false; if (!wakker && d.gemeld === false) { d.gemeld = true; const p = d.body.position, q = d.body.quaternion; f.opVerplaatst?.(d.id, [p.x, p.y, p.z, q.x, q.y, q.z, q.w]); } if (!wakker) d.vanAnder = false; }
     },
+    /** Samen spelen: een ander legde dit ding hier (w = [x, y, z, qx, qy, qz, qw]). */
+    zetVanAnder(id, w) { const d = dingen.find((x) => x.id === id); if (!d || d === vast || !Array.isArray(w) || w.length < 7) return false; leg(d, w); d.vanAnder = true; d.gemeld = true; return true; },
+    opVerplaatst: null,
     /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
     verplaatst() { return dingen.filter((d) => d !== vast && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
     /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },

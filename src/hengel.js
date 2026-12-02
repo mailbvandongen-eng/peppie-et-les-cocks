@@ -1,6 +1,6 @@
 // Hengels en andere vismodellen (Sketchfab, CC BY 4.0; zie README). Overgenomen uit het vislevel van Fatbike Sniper.
 import * as THREE from "three";
-import { V, glad } from "./wiskunde.js";
+import { V, glad, tussen } from "./wiskunde.js";
 import { laadGlb } from "./lader.js";
 
 // De bestanden hebben hun ware grootte en stand zelf (issue #16, regel R1; lokaal 1-12): het spel meet en schaalt ze niet meer.
@@ -134,4 +134,49 @@ export function legInHand(h, m, yaw, s, links = false) {
 export function elleboogHengel(yaw, links = false, hoog = 0) {
   const f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), zij = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw)).multiplyScalar(links ? -1 : 1), k = links ? "L" : "R", a = links ? "R" : "L";
   return { [k]: new THREE.Vector3(0, -0.45 - 0.5 * hoog, 0).addScaledVector(zij, 0.45).addScaledVector(f, -1 + 1.3 * hoog), [a]: new THREE.Vector3(0, -0.7, 0).addScaledVector(zij, -0.9).addScaledVector(f, -0.3) };
+}
+
+// ---------- de vislijn en de beetmelder: één versie voor elke visplek (opruimen 2-12) ----------
+// Tot 2-12 had elke visplek een eigen kopie (de steiger, een stoel, de groene boot, de hengels in het gras, de lijn van de speler), elk met
+// andere getallen: doorhang 0,3 tot 0,7 m, vier kleuren, 3 tot 16 punten, en op de steiger trok de lijn bij een beet niet strak.
+/** De vislijn: kleur, doorzichtigheid, punten; doorhang in rust en bij een beet (m, in het midden); diep = hoe ver de lijn naar
+ *  een aas op de bodem het water in loopt voor hij uit beeld is (m; met het eind óp het water lag de lijn de laatste meters plat en zag je een lusje). */
+export const LIJN = { kleur: "#d8e8c0", dekking: 0.7, punten: 16, rust: 0.3, beet: 0.05, diep: 0.4 };
+let lijnMat = null;
+/** Een nieuwe vislijn in de scene (verborgen tot hij gespannen wordt, zichtbaar = true om hem meteen te tonen). */
+export function maakLijn(scene, zichtbaar = false) {
+  lijnMat ??= new THREE.LineBasicMaterial({ color: LIJN.kleur, transparent: true, opacity: LIJN.dekking });
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: LIJN.punten }, () => V(0, 0, 0))), lijnMat);
+  l.frustumCulled = false; l.visible = zichtbaar; scene.add(l); return l;
+}
+/** Span de lijn van de top naar het eind, met doorhang (m in het midden; LIJN.rust, LIJN.beet of een eigen waarde). diep: het eind zoveel
+ *  onder het eindpunt (LIJN.diep voor een aas op de bodem). De lijn komt nooit lager dan zijn laagste eind (anders een lusje boven het water). */
+export function spanLijn(lijn, top, eind, doorhang = LIJN.rust, diep = 0) {
+  const p = lijn.geometry.attributes.position, n = p.count - 1, ey = eind.y - diep, laag = Math.min(top.y, ey);
+  for (let i = 0; i <= n; i++) { const f = i / n, y = top.y + (ey - top.y) * f - Math.sin(f * Math.PI) * doorhang;
+    p.setXYZ(i, top.x + (eind.x - top.x) * f, Math.max(y, laag), top.z + (eind.z - top.z) * f); }
+  p.needsUpdate = true;
+}
+
+/** De beetmelder: piept zolang er een vis aan zit en laat na MELDER.los seconden los (de vis lost). Een meerval trekt hard: snel piepen;
+ *  een andere vis (brasem, karper) trekt rustig: traag piepen. */
+export const MELDER = { snel: [0.08, 0.14], traag: [0.3, 0.6], los: 8, belT: [0.7, 1.2] };
+/**
+ * Een beetmelder voor één hengel. geluid = het geluid van het spel. los = na hoeveel seconden de vis lost (groter als je eerst naar de
+ * hengel moet lopen); bel = er hangen bellen aan de hengel (Big Bells): die rinkelen mee.
+ * m.beet = de vis (of null); m.t = hoe lang hij al trekt; m.aan = piept hij nu.
+ */
+export function maakMelder(geluid, { los = MELDER.los, bel = false } = {}) {
+  const m = { beet: null, t: 0, duur: los, piepT: 0, belT: 0,
+    get aan() { return !!m.beet; },
+    /** Een vis pakt het aas (vis = { soort, lengte }); sec = hoe lang hij blijft trekken (standaard los). */
+    start(vis, sec = los) { m.beet = vis; m.t = 0; m.duur = sec; m.piepT = 0; m.belT = 0; },
+    /** Aangeslagen of opgeruimd: stil (elke piep is los, er loopt niets door). Geeft de vis terug. */
+    stop() { const v = m.beet; m.beet = null; return v; },
+    stap(dt) { if (!m.beet) return; m.t += dt;
+      if ((m.piepT -= dt) <= 0) { geluid.speel("beetmelder", { gain: 0.9 }); m.piepT = tussen(...(m.beet.soort && m.beet.soort !== "Meerval" ? MELDER.traag : MELDER.snel)); }
+      if (bel && (m.belT -= dt) <= 0) { geluid.speel("hengelbel", { gain: 0.8, rate: tussen(0.97, 1.03) }); m.belT = tussen(...MELDER.belT); }
+      if (m.t > m.duur) m.beet = null; },   // na een tijdje laat hij los
+  };
+  return m;
 }
