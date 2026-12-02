@@ -2,6 +2,7 @@
 
 Een visspel in de browser (three.js) over vier vrienden, **de Cocks**, op vakantie aan de **Lot bij Le Temple-sur-Lot** (Frankrijk).
 Je speelt één van hen: **Paul** (de rooie), **Bob** (de kale), **Dave** (pet op) of **Wim** (de strepenkijker, drinkt alleen Fristi).
+Wim draagt zijn eigen donkerblauwe visshirt ("I'M OVERWORKED & UNDERFISHED" met een baars) en zwarte klompen; Dave een lichtgrijs joggingpak met een open vest over een zwart T-shirt (en een poepvlek achterop).
 Je loopt vrij rond op het domein: het huis met de toren, het zwembad, het gazon en drie steigers aan de rivier. Je vist vanaf de kant,
 vanuit je eigen bellyboat met een livescope, of vanuit de groene boot; je drinkt, proost, voert, vecht, rijdt auto, en 's nachts gaat de
 hoofdlamp aan. De andere drie leven intussen door, net als de kippen, de vijf teckels ("Pleurisbeesten") en de bewoners Jan en Nicole.
@@ -474,7 +475,7 @@ Per asset een map:
 | `tools/koelbox/` | Bosch-koelkast (ook gevuld met dauwwormen) |
 | `tools/livescope/` | Garmin LiveScope-onderdelen en lichte telefoonversies |
 | `tools/mensen/` | bewegingen omzetten naar het skelet, getekende portretten (`cartoon.py`) |
-| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren (ook een vlakje op het shirt: `logo`). Op Windows: de mappen met de bron en het skelet via `UBC` en `UAL` (omgevingsvariabelen) |
+| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren (ook een vlakje op het shirt: `logo`). Op Windows: de mappen met de bron en het skelet via `UBC` en `UAL` (omgevingsvariabelen). **Omkleden** (1-12): `omkleden.sh <naam>` geeft een bestaande Cock andere kleren zonder de rest te veranderen (regel `omkleden` in `mensen.json`): `omkleden.mjs` pakt het model uit en weer in (oude texturen bit voor bit terug), `omkleden.py` doet in Blender de kleren: andere kleur, een lange joggingbroek, een open vest met rits, capuchon en koorden, een plaatje op de stof (`prints`) en andere schoenen. Zo kreeg Wim zijn eigen shirt (`print-wim.py`, nagetekend) en zwarte klompen (`klomp.py`, Husta 500 maat 44 → `assets/kleding/klomp-husta-500.glb`), en Dave zijn grijze joggingpak met een poepvlek (`vlek-dave.py`) |
 | `tools/meubels/` | meubels op maat zetten, kuipfauteuil, verlengde picknicktafel |
 | `tools/molen/` | Penn Spinfisher-molen |
 | `tools/overkant/` | de IGN-luchtfoto en hoogtes van de omgeving ophalen (`haal.py`) |
@@ -576,7 +577,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (230 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (231 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -737,8 +738,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
 
-#### `assets/kleding/` (8)
+#### `assets/kleding/` (9)
 
+- `klomp-husta-500.glb` **Klomp Husta 500, zwart, maat 44**: zelf gemaakt (`tools/ubc/klomp.py`). *Eigen werk (Husta is een merknaam)*
 - `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
@@ -752,12 +754,12 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `bewegingen.glb` **Bewegingen**: Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2); 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. *CC0* — <https://quaternius.itch.io/universal-animation-library>
 - `bob.glb` **Bob**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
-- `dave.glb` **Dave**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0 + CC BY 4.0 (pet)* — <https://github.com/slopwarefactory/terra>
+- `dave.glb` **Dave**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. *CC0 + CC BY 4.0 (pet, sneakers); kleren eigen werk* — <https://github.com/slopwarefactory/terra>
 - `jan.glb` **Jan**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 - `nicole.glb` **Nicole**: Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 - `paul.glb` **Paul**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0). *CC0* — <https://github.com/slopwarefactory/terra>
 - `schoolslag.glb` **Schoolslag**: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597. *CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)*
-- `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg). *CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk* — <https://github.com/slopwarefactory/terra>
 - `wouter.glb` **Wouter**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), donker gemaakt. *CC0 + CC BY 4.0 (pet, sneakers)* — <https://github.com/slopwarefactory/terra>
 
 #### `assets/meubels/` (20)

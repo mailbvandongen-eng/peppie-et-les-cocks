@@ -52,6 +52,26 @@
   const lokaal = (p) => { const l = W.domein.lokaal(V(p.x, 0, p.z)); return [r2(l.x), r2(l.z)]; };
   const zichtbaarObj = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
   const palm = (w, k) => w.m.plek(`DEF-hand${k}`).lerp(w.m.plek(`DEF-f_middle01${k}`), 0.55);
+  /** De mond (wereld), zelf gemeten en niet via m.lippen() van het spel (die kan zelf fout zijn): het profiel van het gezicht in het midden, in de
+   *  rusthouding en de assen van het hoofdbot; de onderkant van de neus (het profiel valt 1 cm terug onder de neuspunt) en de spleet tussen de lippen
+   *  2 cm daaronder, op de huid (dave-drinken 2-12; per model één keer). */
+  const mondLokaal = new WeakMap();
+  const mond = (w) => { const m = w.m; let hb = null; m.object.traverse((o) => { if (!hb && o.isBone && o.name === "DEF-head") hb = o; }); if (!hb) return null;
+    if (!mondLokaal.has(m)) { const k = hb.getWorldScale(V()).x, v = V(), R = new T.Matrix4(), bak = new Map(), pt = []; let uit = null;
+      m.object.traverse((me) => { if (!me.isSkinnedMesh || !me.visible) return; const h = me.skeleton.bones.findIndex((b) => b.name === "DEF-head"); if (h < 0) return;
+        R.multiplyMatrices(me.skeleton.boneInverses[h], me.bindMatrix); const SI = me.geometry.attributes.skinIndex, SW = me.geometry.attributes.skinWeight, P = me.geometry.attributes.position;
+        for (let i = 0; i < SI.count; i++) { let bj = 0, bw = -1; for (let j = 0; j < 4; j++) { const g = SW.getComponent(i, j); if (g > bw) { bw = g; bj = SI.getComponent(i, j); } } if (bj !== h) continue;
+          v.fromBufferAttribute(P, i).applyMatrix4(R).multiplyScalar(k); if (Math.abs(v.x) > 0.005 || v.y < -0.03 || v.y > 0.1) continue; pt.push(v.clone()); const b = Math.round(v.y / 0.002); if (!(bak.get(b) >= v.z)) bak.set(b, v.z); } });
+      let neus = null; for (const [b, z] of bak) if (b >= 10 && (!neus || z > neus[1])) neus = [b, z];
+      if (neus) for (let b = neus[0] - 1; b > neus[0] - 40; b--) { const z = bak.get(b); if (z === undefined || z < neus[1] - 0.04) continue; if (z < neus[1] - 0.01) { const y = b * 0.002 - 0.02; let zz = -Infinity; for (const p of pt) if (Math.abs(p.y - y) <= 0.003) zz = Math.max(zz, p.z); if (isFinite(zz)) uit = V(0, y / k, zz / k); break; } }
+      mondLokaal.set(m, uit); }
+    const l = mondLokaal.get(m); return l ? hb.localToWorld(l.clone()) : null; };
+  /** De opening van een flesje of blikje (wereld): het midden van de bovenkant, in de eigen assen van het voorwerp gemeten (per voorwerp één keer). */
+  const openingLokaal = new WeakMap();
+  const opening = (o) => { o.updateMatrixWorld(true); if (!openingLokaal.has(o)) { const b = new T.Box3(), inv = o.matrixWorld.clone().invert(), m4 = new T.Matrix4();
+      o.traverse((q) => { if (!q.isMesh || q.visible === false) return; q.geometry.boundingBox ?? q.geometry.computeBoundingBox(); m4.multiplyMatrices(inv, q.matrixWorld); b.union(q.geometry.boundingBox.clone().applyMatrix4(m4)); });
+      openingLokaal.set(o, V((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2)); }
+    return o.localToWorld(openingLokaal.get(o).clone()); };
 
   // ---------- het lijf: punten van de huid in de houding van nu ----------
   // Per huid één keer: welke punten horen bij de voeten (de laagste derde langs de lengteas van het lijf) en welke bij billen en dijen.
@@ -261,8 +281,12 @@
     for (const h of vast) try {
       const pts = oppWereld(h.item); if (!pts.length) continue;
       for (const k of h.handen) { const pm = h.knijp ? h.wie.m.plek(`DEF-thumb03${k}`) : palm(h.wie, k);   /* aan de bek (knijpgreep): de duim zit op de vis, de handpalm niet (2-12) */ let d = Infinity; for (const q of pts) d = Math.min(d, q.distanceTo(pm)); const sl = `${naam(h.wie)}|${h.naam}|${k}`; H.handTel ??= {}; H.handTel[sl] = d > 0.04 ? (H.handTel[sl] ?? 0) + 1 : 0; if (H.handTel[sl] >= 2) meld("in-hand", `${naam(h.wie)} ${h.naam} ${k}`, d, `${naam(h.wie)} houdt ${h.naam} vast, maar zijn ${k === "R" ? "rechter" : "linker"}handpalm zit ${cm(d)} cm ervan af`, pm); }
-      if (h.drank) { const op = V(0, 1, 0).applyQuaternion(h.item.getWorldQuaternion(new T.Quaternion())), hoek = (Math.acos(Math.min(1, Math.max(-1, op.y))) * 180) / Math.PI, c = new T.Box3().setFromObject(h.item).getCenter(_v()), slok = c.clone().addScaledVector(op, (h.item.userData.hoog ?? 0.24) / 2).distanceTo(h.wie.m.plek("DEF-head")) < 0.22;   // een slok: de opening (bovenkant) bij het hoofd; eerst het midden, en dat ligt bij een fles op de lippen ± 25 cm van het hoofdbot (1-12)
-        if (hoek > 20 && !slok) meld("drank-kantel", `${naam(h.wie)} ${h.naam}`, hoek, `${naam(h.wie)}: ${h.naam} in de hand kantelt ${Math.round(hoek)}° (niet tijdens een slok)`, c); }
+      if (h.drank) { const op = V(0, 1, 0).applyQuaternion(h.item.getWorldQuaternion(new T.Quaternion())), hoek = (Math.acos(Math.min(1, Math.max(-1, op.y))) * 180) / Math.PI, c = new T.Box3().setFromObject(h.item).getCenter(_v()), ope = opening(h.item), slok = ope.distanceTo(h.wie.m.plek("DEF-head")) < 0.22;   // een slok: de opening (bovenkant) bij het hoofd; eerst het midden, en dat ligt bij een fles op de lippen ± 25 cm van het hoofdbot (1-12)
+        if (hoek > 20 && !slok) meld("drank-kantel", `${naam(h.wie)} ${h.naam}`, hoek, `${naam(h.wie)}: ${h.naam} in de hand kantelt ${Math.round(hoek)}° (niet tijdens een slok)`, c);
+        // slok-mond (dave-drinken 2-12, Paul: "Dave drinkt nog steeds met zijn voorhoofd"): op het diepst van een slok (meer dan 55° gekanteld, de opening bij het hoofd)
+        // zit de opening op de lippen: hooguit 3 cm van de mond die de waakhond zelf op het gezicht meet (mond(), niet m.lippen() van het spel). Twee beelden achter elkaar.
+        const mo = hoek > 55 && slok ? mond(h.wie) : null, dm = mo ? ope.distanceTo(mo) : 0, sl = `${naam(h.wie)}|${h.naam}|mond`; H.handTel ??= {}; H.handTel[sl] = dm > 0.03 ? (H.handTel[sl] ?? 0) + 1 : 0;
+        if (H.handTel[sl] >= 2) meld("slok-mond", `${naam(h.wie)} ${h.naam}`, dm, `${naam(h.wie)} drinkt uit ${h.naam}, maar de opening zit ${cm(dm)} cm van zijn mond (${cm(Math.abs(ope.y - mo.y))} cm ${ope.y > mo.y ? "erboven" : "eronder"})`, ope); }
       if (lijf && (H.beeld % 30 === 0 || zwaar)) { const L = lijf.lijfVorm(h.wie.m, { zonder: h.handen }); let diep = 0, bot = "", waar = null;
         for (const q of pts) { if (!L.box.containsPoint(q) || !L.binnen(q)) continue; const a = L.afstand(q); if (a.d > diep) { diep = a.d; bot = a.bot; waar = q; } }
         if (diep > 0.015) meld("door-lijf", `${naam(h.wie)} ${h.naam}`, diep, `${h.naam} steekt ${cm(diep)} cm in ${lijf.DEEL(bot)} van ${naam(h.wie)}`, waar, { bot }); }

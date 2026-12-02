@@ -50,7 +50,7 @@ export async function maakChezJan({ scene, W, geluid, laad, wim = () => null, sp
         const zit = tafel.getObjectByName("zit-3"), zl = zit ? tafel.worldToLocal(zit.getWorldPosition(V())) : V(0.8, 0, 0); const bl = V(Math.max(-1.3, Math.min(1.3, zl.x)), 0, 0);
         const bw = tafel.localToWorld(bl.clone()); const r2 = new THREE.Raycaster(bw.clone().add(V(0, 2, 0)), V(0, -1, 0), 0, 3).intersectObject(tafel, true)[0]; bak.position.set(bw.x, r2 ? r2.point.y + 0.003 : bw.y + 0.76, bw.z); bak.visible = true; zetSla(1); }
       E.fase = "eten"; E.t = 0; E.hap = 0;
-      b.userData.neer = true; b.position.copy(opTafel); b.rotation.y = Math.random() * 6.28; geluid.speel("fles-neer", { gain: 0.5, rate: 0.8 }); borden.push(b); while (borden.length > 3) borden.shift().removeFromParent(); });
+      b.userData.neer = true; b.position.copy(opTafel); b.rotation.y = Math.random() * 6.28; geluid.speel("fles-neer", { gain: 0.5, rate: 0.8 }); if (!E.heerlijk) { E.heerlijk = true; setTimeout(() => W.stem?.("wim-heerlijk", wim()?.g.position ?? b.position), 1300); }   /* (Bob 1-12) Wims echte "Oh, heerlijk." */ borden.push(b); while (borden.length > 3) borden.shift().removeFromParent(); });
   }
   el.addEventListener("click", (e) => { const k = e.target.closest("button"); if (!k) return; el.hidden = true; if (k.dataset.g && wacht) { geluid.speel("bel", { gain: 0.5 }); W.verzamel?.(); E.wachtJan = wacht.clone(); E.verzamelT = 0; } wacht = null; });   // eerst iedereen aan tafel, dan Jan (stap)   // wat je ook kiest: kip cashew met witte rijst
   /** Elk beeld: na het eten de borden leeg, en dan lepelt Wim de slabak leeg (alleen als Wim een bot is en aan tafel zit). */
@@ -62,11 +62,11 @@ export async function maakChezJan({ scene, W, geluid, laad, wim = () => null, sp
     const w = wim();
     if (E.fase !== "lepelen" || !w || w === speler() || w.extern || !w.zit || !bak.visible) { lepel.visible = false; return; }
     // één hap: de lepel de bak in (scheppen), naar de mond, en terug
-    E.cyclus += dt / 2.6; const k = E.cyclus % 1, mond = w.m.plek("DEF-head").add(V(Math.sin(w.g.rotation.y) * 0.12, -0.07, Math.cos(w.g.rotation.y) * 0.12)), inBak = bak.position.clone().add(V(0, 0.07, 0));
+    E.cyclus += dt / 2.6; const k = E.cyclus % 1, fv = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), mond = (w.m.lippen?.() ?? w.m.plek("DEF-head").addScaledVector(fv, 0.11).add(V(0, 0.005, 0))).addScaledVector(fv, 0.01).add(V(0, -0.075, 0))   /* de hand: 1 cm vóór en 7,5 cm onder de lippen (m.lippen(), op het gezicht gemeten; eerst een vaste 12 cm vóór en 7 cm onder het hoofdbot) */, inBak = bak.position.clone().add(V(0, 0.07, 0));
     const naarMond = k < 0.25 ? 0 : k < 0.5 ? (k - 0.25) / 0.25 : k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2, doel = inBak.clone().lerp(mond, naarMond * naarMond * (3 - 2 * naarMond));
     w.m.arm("R", doel, V(0, -1, 0)); const hand = w.m.plek("DEF-handR"); lepel.visible = true; lepel.position.copy(hand); lepel.lookAt(doel.clone().lerp(inBak, 0.4)); lepel.rotateY(Math.PI / 2);
     if (k < 0.25 && k + dt / 2.6 >= 0.25) geluid.speel("pellets-roeren", { gain: 0.12, rate: 1.4 });   // scheppen
-    if (Math.floor(E.cyclus) > E.hap) { E.hap = Math.floor(E.cyclus); zetSla(1 - E.hap / E.haps); if (E.hap >= E.haps) { E.fase = "leeg"; lepel.visible = false; } }
+    if (Math.floor(E.cyclus) > E.hap) { E.hap = Math.floor(E.cyclus); zetSla(1 - E.hap / E.haps); if (E.hap >= E.haps) { E.fase = "leeg"; lepel.visible = false; E.heerlijk = false; setTimeout(() => W.stem?.("rekening-120", W.tafel?.getWorldPosition(new THREE.Vector3()) ?? null), 1800); }   /* (Bob 1-12) de rekening: "120 euro, alsjeblieft" (echte opname) */ }
   }
   return {
     stap,
