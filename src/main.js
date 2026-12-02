@@ -936,15 +936,23 @@ function stapPiloten(dt) {
     p.fase += dt; const zw = Math.sin(p.fase * 0.9) * 0.07 + Math.sin(p.fase * 2.3 + 1) * 0.03, vw = Math.sin(p.fase * 0.7 + 2) * 0.05;
     p.wandel.lerp(V(Math.sin(p.fase * 0.31) * 0.5, 0, Math.cos(p.fase * 0.23) * 0.35), dt * 0.5); p.w.g.position.copy(p.basis).addScaledVector(t, p.wandel.x).addScaledVector(u, p.wandel.z);
     p.w.g.rotation.x = vw; p.w.g.rotation.z = zw; m.zet("staan", 0.7); m.mixer.update(dt);
-    const g = p.w.g, fv = voor(g.rotation.y), borst = m.plek("DEF-spine003").clone(), mond = m.plek("DEF-head").clone().addScaledVector(fv, 0.12).add(V(0, -0.05, 0)), links = V(fv.z, 0, -fv.x);
+    const g = p.w.g, fv = voor(g.rotation.y), borst = m.plek("DEF-spine003").clone(), links = V(fv.z, 0, -fv.x);
     // een slok: de ander vaak, de piloot soms (dan één hand van de bediening!)
     if ((p.drink -= dt) <= 0 && p.slok <= 0) { p.slok = 2.4; p.drink = heeft ? tussen(14, 24) : tussen(5, 10); }
     const drinkt = p.slok > 0; if (drinkt) p.slok -= dt; const op = drinkt ? Math.sin(Math.min(1, (2.4 - p.slok) / 2.4) * Math.PI) : 0;
     if (heeft) { const voorBorst = borst.clone().addScaledVector(fv, 0.32).add(V(0, -0.12, 0)); ab.position.copy(voorBorst); ab.rotation.set(0.5, g.rotation.y, 0, "YXZ");
       m.arm("L", voorBorst.clone().addScaledVector(links, 0.08), V(0, -1, 0)); if (!drinkt) m.arm("R", voorBorst.clone().addScaledVector(links, -0.08), V(0, -1, 0));
       uit.wiebel.x = zw * 3.5; uit.wiebel.y = vw * 3; uit.wiebel.h = Math.sin(p.fase * 1.7) * 0.5; if (drinkt) { uit.wiebel.x += Math.sin(piloot.t * 3) * 0.6; uit.wiebel.h -= 0.5; } }
+    // de lippen (m.lippen(), op het gezicht gemeten) alleen tijdens een slok; de hand gaat naar 1 cm vóór en 5,5 cm onder de lippen (eerst een vaste 12 cm vóór en 5 cm onder het hoofdbot)
+    const lip = drinkt ? m.lippen?.() ?? m.plek("DEF-head").addScaledVector(fv, 0.11).add(V(0, 0.005, 0)) : null, mond = lip?.clone().addScaledVector(fv, 0.01).add(V(0, -0.055, 0));
     const hand = drinkt ? borst.clone().lerp(mond, op).addScaledVector(fv, 0.05 * (1 - op)) : borst.clone().addScaledVector(links, -0.28).add(V(0, -0.35, 0)).addScaledVector(fv, 0.08);
-    if (!heeft || drinkt) { m.arm("R", hand, V(0, -1, 0)); p.blik.visible = true; p.blik.position.copy(m.plek("DEF-handR")).add(V(0, -0.06, 0)); p.blik.rotation.set(drinkt ? -op * 1.9 : 0, g.rotation.y, 0, "YXZ"); } else p.blik.visible = false; }
+    if (!heeft || drinkt) { p.blik.visible = true; p.blik.rotation.set(drinkt ? -op * 1.9 : 0, g.rotation.y, 0, "YXZ");
+      // aan de mond (dave-drinken 2-12): de opening (het midden van de bovenkant) op de lippen (m.lippen(), op het gezicht gemeten), 5 mm ervoor, en de hand om het blikje;
+      // eerst ging de hand naar een vaste plek 12 cm vóór en 5 cm onder het hoofdbot en hing het blikje daar 6 cm onder
+      const k = Math.min(1, op * 1.6); let doel = hand;
+      if (k > 0) { p.blik.position.set(0, 0, 0); p.blik.updateMatrixWorld(true); const top = (p.blik.userData.top ??= (() => { const b = new THREE.Box3(), inv = p.blik.matrixWorld.clone().invert(); p.blik.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } }); return V((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2); })());
+        const aan = lip.clone().addScaledVector(fv, 0.005).sub(p.blik.localToWorld(top.clone())), midden = aan.clone().add(p.blik.localToWorld(top.clone().multiplyScalar(0.5))); doel = hand.clone().lerp(midden, k); m.arm("R", doel, V(0, -1, 0)); p.blik.position.copy(m.plek("DEF-handR")).add(V(0, -0.06, 0)).lerp(aan, k); }
+      else { m.arm("R", doel, V(0, -1, 0)); p.blik.position.copy(m.plek("DEF-handR")).add(V(0, -0.06, 0)); } } else p.blik.visible = false; }
   // af en toe valt er een om; heeft hij de bediening, dan pakt de ander hem op zodra hij kan
   if ((piloot.valT -= dt) <= 0) { piloot.valT = tussen(22, 45); const p = piloot.lijst[Math.random() < 0.6 ? piloot.lijst.indexOf(piloot.heeft) : 1 - piloot.lijst.indexOf(piloot.heeft)];
     if (p.val <= 0) { p.val = 6; p.w.m.zet("liggen", 1, 0); geluid.ruis({ duur: 0.4, freq: 300, gain: 0.4 }); meld(`${p.w === C.paul ? "Paul" : "Bob"} gaat onderuit!`, 2.5);
