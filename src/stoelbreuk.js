@@ -30,7 +30,7 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
   function knip(d) {
     const g = d.g; g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), bron = [];
     g.traverse((o) => { if (o.isMesh && o.visible) bron.push(o); });
-    let H = 0, cx = 0, cz = 0, n = 0; const a = V(), b = V(), c = V(), na = V(), nb = V(), nc = V();
+    let H = 0, cx = 0, cz = 0, n = 0;
     const stukken = { top: [], poot: [[], [], [], []] }, tri = [];
     for (const o of bron) { o.updateMatrixWorld(true); const rel = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), nm = new THREE.Matrix3().getNormalMatrix(rel);
       const G = o.geometry, P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv, I = G.index, tel = I ? I.count : P.count;

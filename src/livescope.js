@@ -18,7 +18,7 @@ const FONT = '"Helvetica Neue", Arial, sans-serif';
 export class Livescope {
   constructor(canvas) { this.c = canvas; this.x = canvas.getContext("2d"); this.klein = document.createElement("canvas"); this.kx = this.klein.getContext("2d"); this.t = 0; this.diepte = 12; this.vooruit = 12; this.gain = 68; this.pauze = false; this.knoppen = []; }
   /** Een tik op het scherm (in canvas-pixels): de knoppen van het toestel werken. Geeft true als er een knop geraakt is. */
-  tik(px, py) { const STAP = [8, 12, 16, 20, 28, 36]; for (const k of this.knoppen) { if (px < k.x0 || px > k.x1 || py < k.y0 || py > k.y1) continue;
+  tik(px, py) { for (const k of this.knoppen) { if (px < k.x0 || px > k.x1 || py < k.y0 || py > k.y1) continue;
       if (k.id === "bereik-") this.vooruit = Math.max(4, this.vooruit - 1); if (k.id === "bereik+") this.vooruit = Math.min(40, this.vooruit + 1); // per meter, zoals op het toestel
       if (k.id === "ver-") this.gain = Math.max(0, this.gain - 2); if (k.id === "ver+") this.gain = Math.min(100, this.gain + 2); if (k.id === "pauze") this.pauze = !this.pauze; if (k.id === "diep-" || k.id === "diep+" || k.id === "auto") this.autoUit = k.id !== "auto";
       if (k.id === "diep-") this.diepte = Math.max(4, this.diepte - 1); if (k.id === "diep+") this.diepte = Math.min(40, this.diepte + 1); return true; } return false; }
@@ -71,7 +71,7 @@ export class Livescope {
     for (const s of school) { if (s.v < X0 || s.v > X1) continue; stip(X(s.v) + Math.sin(t * 0.7 + s.d * 9) * 0.8, Y(s.d) + Math.cos(t * 0.5 + s.v * 7) * 0.5, 2.0, 0.7); }
     // de vorm verraadt de soort: een meerval is een kikkervisje (dikke kop, pens, dunne staart), een karper bol en hoog
     for (const f of vissen) { if (f.v < X0 || f.v > X1 || f.d > D1) continue;
-      const ver = Math.max(0, f.v) / 30, cs = Math.cos(f.hoek ?? 0), kop = cs >= 0 ? 1 : -1, L = f.lengte * ppm * (0.45 + 0.55 * Math.abs(cs)) + ver * 6, hY = f.lengte * ppmY, cx = X(f.v), cy = Y(f.d), wieg = Math.sin(t * 0.25 + f.v * 3) * 0.5, z = (f.sterk ?? 1) * (1 - ver * 0.45) * Math.min(1.3, versterk); // verder weg: groter, vager
+      const ver = Math.max(0, f.v) / 30, cs = Math.cos(f.hoek ?? 0), kop = cs >= 0 ? 1 : -1, L = f.lengte * ppm * (0.45 + 0.55 * Math.abs(cs)) + ver * 6, cx = X(f.v), cy = Y(f.d), wieg = Math.sin(t * 0.25 + f.v * 3) * 0.5, z = (f.sterk ?? 1) * (1 - ver * 0.45) * Math.min(1.3, versterk); // verder weg: groter, vager
       if (f.lengte < 0.3) { stip(cx, cy, 2.6, 0.85); continue; }
       if (f.staand) { // een grote vis aan de haak die rechtop in het water hangt: een staande streep, zoals op Bobs opname
         const hS = f.lengte * ppmY; for (let i = 0; i < 9; i++) { const a = i / 8; vlek(cx + Math.sin(t * 0.6 + a * 5) * 1.2, cy - hS * (a - 0.35), Math.max(2.2, f.lengte * ppm * 0.08), Math.max(1.8, hS * 0.09), z * (1 - Math.abs(a - 0.35) * 0.6)); } continue; }

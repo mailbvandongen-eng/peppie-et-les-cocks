@@ -102,7 +102,7 @@ export const HOUDING = {
 export const drilHouding = (w, bocht = 0.22) => ({ p: [0.2 + 0.04 * Math.abs(w), -0.1 + 0.05 * Math.max(0, w) + 0.01 * Math.min(0, w), 0.3 + 0.04 * Math.min(0, w)], steil: 0.75 + 0.22 * w, gier: 0.75, bocht, draai: 1 });
 /** Inwerpen over de kop met twee handen (de greepbank, handelingen.js hengelWerpen: klaar, op, achter, laden, duw, los, uit), t in s; los op 1,15 s.
  *  De standen zijn die de greepbank (zoekStand) bij Paul vond rond de wensen van hengelWerpen: beide handen erbij, hengel en molen vrij van het lijf. */
-export const WORP = [[0, { p: [0.28, 0.09, 0.4], steil: 0.9, gier: 0.1, bocht: 0.02 }], [0.25, null], [0.5, { p: [0.3, 0.2, 0.3], steil: 1.32, gier: 0.15, bocht: 0.01 }], [0.75, { p: [0.26, 0.34, 0.14], steil: 1.9, gier: 0.35, bocht: 0 }],
+const WORP = [[0, { p: [0.28, 0.09, 0.4], steil: 0.9, gier: 0.1, bocht: 0.02 }], [0.25, null], [0.5, { p: [0.3, 0.2, 0.3], steil: 1.32, gier: 0.15, bocht: 0.01 }], [0.75, { p: [0.26, 0.34, 0.14], steil: 1.9, gier: 0.35, bocht: 0 }],
   [0.85, { p: [0.26, 0.34, 0.14], steil: 1.93, gier: 0.35, bocht: 0.05 }], [1.0, { p: [0.36, 0.28, 0.24], steil: 1.45, gier: 0.2, bocht: -0.04 }], [1.15, { p: [0.3, 0.2, 0.44], steil: 1.0, gier: 0.15, bocht: -0.06 }], [1.4, { p: [0.22, 0.01, 0.495], steil: 0.55, gier: 0.1, bocht: 0.02 }]];
 WORP.forEach((k, i) => { k[1] ??= WORP[i - 1][1]; });
 /** De worphouding op tijdstip t (s), vloeiend tussen de sleutelstanden. */
@@ -115,7 +115,7 @@ export const mengHouding = (a, b, u) => ({ p: a.p.map((x, i) => x + (b.p[i] - x)
 export const lijfYaw = (yaw, s, links = false) => yaw - (links ? -1 : 1) * (s.gier ?? 0) * (s.draai ?? 0);
 const _o = new THREE.Vector3(0, 1, 0), _m4 = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Vector3();
 /** De armlengte van dit personage t.o.v. Paul (0,547 m van schouder tot pols), één keer gemeten. */
-export const armMaat = (m) => (m._armMaat ??= (() => { m.object.updateMatrixWorld(true); const a = m.plek("DEF-upper_armR"), b = m.plek("DEF-forearmR"), c = m.plek("DEF-handR"); return (a.distanceTo(b) + b.distanceTo(c)) / 0.547; })());
+const armMaat = (m) => (m._armMaat ??= (() => { m.object.updateMatrixWorld(true); const a = m.plek("DEF-upper_armR"), b = m.plek("DEF-forearmR"), c = m.plek("DEF-handR"); return (a.distanceTo(b) + b.distanceTo(c)) / 0.547; })());
 /**
  * Leg hengel h (uit maakHengel) in de houding s (zie HOUDING) bij personage m, dat naar yaw kijkt. links = linkshandig (Wim): alles
  * gespiegeld, de hengel in de linkerhand. Roep aan na mixer.update; daarna de handen met W.houd (modus "wereld"). Geeft de top (wereld).
@@ -160,7 +160,7 @@ export function spanLijn(lijn, top, eind, doorhang = LIJN.rust, diep = 0) {
 
 /** De beetmelder: piept zolang er een vis aan zit en laat na MELDER.los seconden los (de vis lost). Een meerval trekt hard: snel piepen;
  *  een andere vis (brasem, karper) trekt rustig: traag piepen. */
-export const MELDER = { snel: [0.08, 0.14], traag: [0.3, 0.6], los: 8, belT: [0.7, 1.2] };
+const MELDER = { snel: [0.08, 0.14], traag: [0.3, 0.6], los: 8, belT: [0.7, 1.2] };
 /**
  * Een beetmelder voor één hengel. geluid = het geluid van het spel. los = na hoeveel seconden de vis lost (groter als je eerst naar de
  * hengel moet lopen); bel = er hangen bellen aan de hengel (Big Bells): die rinkelen mee.

@@ -4,9 +4,7 @@
 import * as THREE from "three";
 
 /** (lokaal 1-12) De laag die de spiegelcamera ziet: alleen wat hierop staat, komt in de spiegeling (zie spiegelLaag in maakWater). */
-export const SPIEGEL = 3;
-/** Iets wat later bijkomt toch (of zeker) spiegelen, met alles eronder. */
-export function spiegelOok(o) { o.traverse((x) => x.layers.enable(SPIEGEL)); }
+const SPIEGEL = 3;
 
 export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = false } = {}) {
   // de diepte van de rivier als textuur (2 m per pixel, 0 – 12,75 m)

@@ -3,8 +3,8 @@
 // als je stil ligt, schoolslag als je de joystick gebruikt (trekken, ademen, schoppen, glijden; zie tools/zwemmen/LEESMIJ.md),
 // A = onder water duiken of weer boven komen, B = er aan de rand uit klimmen. Gevangen vissen kun je in het bad loslaten
 // (knop bij de rand); daar zwemmen ze rond, en jij ertussen.
-// Bewegingen: de Universal Animation Library (Swim_Idle_Loop, Swim_Fwd_Loop, Climb_Exit, Sitting_Idle_Loop, Jump_Loop); de
-// schoolslag, de beenslag, de kopsprong en het bommetje worden er per beeld bovenop gelegd (armen met IK, benen per bot).
+// Bewegingen: de Universal Animation Library (Swim_Idle_Loop, Swim_Fwd_Loop, Climb_Exit, Sitting_Idle_Loop, Jump_Loop) en de schoolslag
+// (een echte opname, zie hieronder); de kopsprong en het bommetje worden er per beeld bovenop gelegd (armen met IK, benen per bot).
 import * as THREE from "three";
 import { V, tussen, klem, gladTussen, kortsteHoek, afstandXZ } from "./wiskunde.js";
 import { registreerClip } from "./mensen.js";
@@ -19,7 +19,6 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   const inBad = (p, marge = 0) => { const l = lok(p); return Math.abs(l.x - ZB.x) < HB - marge && Math.abs(l.z - ZB.z) < HD - marge; };
   /** Het dichtste punt op de waterrand (wereld) en de richting het water in. */
   function rand(p) { const l = lok(p), x = klem(l.x, ZB.x - HB, ZB.x + HB), z = klem(l.z, ZB.z - HD, ZB.z + HD); const naar = wer(ZB.x, 0, ZB.z).sub(wer(x, 0, z)).setY(0).normalize(); return { p: wer(x, 0, z), naar }; }
-  const assen = (() => { const o = dom.wereld(0, 0, 0); return { x: dom.wereld(1, 0, 0).sub(o).normalize(), z: dom.wereld(0, 0, 1).sub(o).normalize() }; })();
   // ---------- de vissen in het bad ----------
   const modellen = {}; for (const [soort, pad] of [["Blackbass", "vis/blackbass.glb"], ["Karper", "vis/karper.glb"], ["Brasem", "vis/brasem.glb"], ["Snoekbaars", "vis/snoekbaars.glb"], ["Meerval", "vis/meerval.glb"]]) { try { modellen[soort] = await laad(pad); } catch {} }
   const vissen = [];
@@ -45,24 +44,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   const S = { fase: "uit", t: 0, p: V(), v: V(), yaw: 0, onder: false, slag: 0, snel: 0, naar: V(), emmer: 0 };
   const zet = (f) => { S.fase = f; S.t = 0; };
   function draai(w, naam, as, hoek) { const b = w.m.object.getObjectByName(naam); if (!b) return; b.parent.updateWorldMatrix(true, false); const wq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(), a = as.clone().applyQuaternion(w.g.quaternion).applyQuaternion(wq).normalize(); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(a, hoek)); b.updateWorldMatrix(false, true); }
-  const X = V(1, 0, 0), Z = V(0, 0, 1);
-  /** De schoolslag bovenop Swim_Fwd_Loop: fase 0..1 van één slag (trekken, ademen, schoppen, glijden). */
-  function schoolslag(w, fase, f) {
-    const r = V(-f.z, 0, f.x), kop = w.m.plek("DEF-head"), schouder = (k) => w.m.plek(`DEF-upper_arm${k}`);
-    // armen: uitzwaai 0-0,2, inzwaai 0,2-0,42 (handen naar de kin), terug naar voren 0,42-0,58, dan glijden met de armen gestrekt
-    const uit = gladTussen(0, 0.2, fase), in_ = gladTussen(0.2, 0.42, fase), terug = gladTussen(0.42, 0.58, fase);
-    for (const [k, s] of [["L", -1], ["R", 1]]) {
-      const sp = schouder(k), voor = kop.clone().addScaledVector(f, 0.65).addScaledVector(r, s * 0.1).add(V(0, -0.12, 0));
-      const breed = kop.clone().addScaledVector(f, 0.45).addScaledVector(r, s * 0.5).add(V(0, -0.2, 0)), kin = sp.clone().addScaledVector(f, 0.28).addScaledVector(r, -s * 0.12).add(V(0, -0.25, 0));
-      let doel = voor.clone().lerp(breed, uit); doel.lerp(kin, in_); doel.lerp(voor, terug);
-      w.m.arm(k, doel, V(0, 1, 0).addScaledVector(r, s * 0.6));   // ellebogen hoog
-    }
-    // ademen: hoofd en schouders omhoog tijdens de inzwaai
-    const adem = Math.sin(klem((fase - 0.2) / 0.38, 0, 1) * Math.PI); draai(w, "DEF-spine003", X, -0.35 * adem); draai(w, "DEF-head", X, -0.25 * adem);
-    // beenslag (zweepslag): hielen naar de billen 0,45-0,6, dan krachtig naar buiten en dicht 0,6-0,74
-    const buig = gladTussen(0.45, 0.6, fase) * (1 - gladTussen(0.6, 0.74, fase)), wijd = Math.sin(klem((fase - 0.55) / 0.2, 0, 1) * Math.PI);
-    for (const [k, s] of [["L", 1], ["R", -1]]) { draai(w, `DEF-thigh${k}`, X, -0.75 * buig); draai(w, `DEF-thigh${k}`, Z, s * 0.45 * wijd); draai(w, `DEF-shin${k}`, X, 1.9 * buig); }
-  }
+  const X = V(1, 0, 0);
   /** Bommetje: knieën tegen de borst, armen om de schenen. */
   function bal(w) { for (const [k] of [["L"], ["R"]]) { draai(w, `DEF-thigh${k}`, X, -1.0); draai(w, `DEF-shin${k}`, X, 1.2); } draai(w, "DEF-spine002", X, 0.35); for (const k of ["L", "R"]) w.m.arm(k, w.m.plek(`DEF-shin${k}`).add(V(0, 0.05, 0)), V(0, 1, 0)); }
   /** Kopsprong: armen gestrekt boven het hoofd, handen op elkaar. */

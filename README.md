@@ -344,7 +344,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/spullen.js` | Pauls spullen: madenbak, pellets en halibut, karpertent met JBL en muziek, afdekzeil, zwembadrobot, vakantieboot, stalen bootje, koelkast; vis loslaten in het zwembad; restaurantbelletje (A: "ding") en menukaart op de picknicktafel |
 | `src/voeren.js` | voeren met de voerschep, de bak vullen, halibut gieten, omscheppen en uitglijden |
 | `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
-| `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet, hoed en GoPro |
+| `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet en GoPro |
 | `src/grepen.js` | hoe een hand een voorwerp vasthoudt, met de grepen uit `assets/grepen.json` (dezelfde code als de greepbank) |
 | `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten |
 | `src/vechten.js` | slaan, schoppen en terugvechten |
@@ -361,6 +361,10 @@ schrijft het in `index.html` en `versie.json`).
 | `src/iconen.js` | de iconen op de knoppen (Bob), van game-icons.net (CC BY 3.0) |
 | `src/ultralight.js` | Wims ultralight (Bob): lichte spinhengel met een worm, uitgooien met één hand, vissen op blackbass |
 | `src/zwemmen.js` | zwemmen in het zwembad (Bob): erin springen of bommetje, schoolslag, duiken, eruit klimmen |
+| `src/binnen.js` | de duiventil van binnen (Bob): planken wanden, tegels, plafondventilator, bank, fauteuil, kleed, tv en schilderijen; de trap naar de slaapkamer |
+| `src/stemmen.js` | echte stemmen uit Bobs video's (wie wat zegt, hoe hard) en het blauwe bootje dat wiebelt als je ertegenaan loopt |
+| `src/lader.js` | één lader voor alle modellen (`laadGlb`, `glbLader`): meshopt aan, `?v=<versie>`, desgewenst de lichte `.tel.glb` |
+| `src/wiskunde.js` | de kleine rekenhulpjes op één plek: `V`, `tussen`, `bereik`, `kies`, `klem`, `glad`, `gladTussen`, hoeken en `afstandXZ` |
 | `src/vissen.js` | het visbestand: honderden vissen rond de speler, te zien in het water en op de sonar |
 | `src/meerval.js` | aasgedrag (wanneer een vis pakt) en de dril met een meerval |
 | `src/meervalhengel.js` | de korte, zware meervalhengel met de multiplier bovenop, die in de dril dubbel buigt |
@@ -435,6 +439,8 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/hard.cjs` | alles heeft een harde kant: boten niet door de steiger, auto, kippen en maten niet door meubels (Bob) |
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
+| `tools/duiventil.cjs`, `tools/binnen/` | de duiventil van binnen (Bob): naar binnen, de muren hard, de trap op en af, Wims hengeltop in de ventilator; `kamers.md` (de kamers uit Bobs video's), `maak.mjs`; beelden |
+| `tools/samen-spullen.cjs` | samen spelen met spullen (Bob): wat jij neerzet wordt gemeld, wat een ander neerlegde komt bij jou op die plek |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
 | `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
 | `tools/weide.cjs`, `tools/weide/` | de schapenweide (Bob): dieren, heg en poort, de bok; een dier los door een beweging (`kijk.cjs`), houdingen (`pose.cjs`), modellen klaarmaken (`maak.mjs`) |

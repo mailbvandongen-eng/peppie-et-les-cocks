@@ -50,7 +50,7 @@ export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {
   const modellen = {};
   await Promise.all(Object.values(SOORTEN).map(async (s) => { modellen[s.bestand] = await laadGlb(`bomen/${s.bestand}.glb`); }));
   const groepen = []; // per variant: { soort, dicht: [InstancedMesh], ver: InstancedMesh, bomen: [...] }
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  const q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   for (const [soortNaam, S] of Object.entries(SOORTEN)) {
     const sc = modellen[S.bestand].scene; sc.updateMatrixWorld(true);
     const bomen = lijst.filter((b) => b.soort === soortNaam); if (!bomen.length) continue;

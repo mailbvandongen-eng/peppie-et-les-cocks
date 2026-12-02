@@ -40,7 +40,7 @@
 import * as THREE from "three";
 
 /** Standaardinstellingen; alles is per aanroep te veranderen. */
-export const BUNDEL = {
+const BUNDEL = {
   cel: 12,              // vakmaat (m) voor het samenvoegen; kleiner = beter wegsnijden, groter = minder opdrachten
   herhaling: 12,        // vanaf zoveel gelijke stilstaande exemplaren (zelfde geometrie + materiaal) wordt het een InstancedMesh
   herhalingMaxTri: 3000,// … zolang één exemplaar niet meer driehoeken heeft dan dit (een InstancedMesh tekent altijd alle exemplaren)

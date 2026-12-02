@@ -80,10 +80,10 @@ export function maakEzel(bron, { clone, schaal = 0.9, deken = true, broek = true
   // meten in de staande houding (de rusthouding van het bestand is een andere: daar zit de romp waar de voorpoot staat)
   { const mx = new THREE.AnimationMixer(m), c = bron.animations.find((a) => /Idle_01/.test(a.name)); if (c) { mx.clipAction(c).play(); mx.update(0.01); g.updateMatrixWorld(true); } }
   if (romp) {
-    const geo = romp.geometry, pos = geo.attributes.position, nor = geo.attributes.normal, idx = geo.index, wp = [], v = V(0, 0, 0), M = romp.matrixWorld, inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+    const geo = romp.geometry, pos = geo.attributes.position, idx = geo.index, wp = [], v = V(0, 0, 0), M = romp.matrixWorld, inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
     let x0 = Infinity, x1 = -Infinity, y1 = -Infinity; let r0 = Infinity, r1 = -Infinity; for (let i = 0; i < pos.count; i++) { romp.getVertexPosition(i, v); r0 = Math.min(r0, pos.getZ(i), pos.getX(i)); r1 = Math.max(r1, pos.getZ(i), pos.getX(i)); v.applyMatrix4(M).applyMatrix4(inv); wp.push(v.clone());   /* met de botten: de rusthouding van het skelet, niet die van het bestand */ x0 = Math.min(x0, v.z); x1 = Math.max(x1, v.z); y1 = Math.max(y1, v.y); }
     // in de assen van de groep kijkt de ezel naar +z: de romp van het kruis (12 % van achter) tot de schoft (58 %), boven 60 % van de schofthoogte (daaronder de bovenbenen)
-    const L = x1 - x0, za = x0 + L * 0.04, zb = x0 + L * 0.6, rugTop = wp.reduce((h, w) => (w.z > za && w.z < zb ? Math.max(h, w.y) : h), 0), yb = rugTop * 0.62, rand = new Set(), houd = [];
+    const L = x1 - x0, za = x0 + L * 0.04, zb = x0 + L * 0.6, rugTop = wp.reduce((h, w) => (w.z > za && w.z < zb ? Math.max(h, w.y) : h), 0), yb = rugTop * 0.62, houd = [];
     const in_ = (i) => wp[i].z > za && wp[i].z < zb && wp[i].y > yb;
     for (let t = 0; t < idx.count; t += 3) { const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2); if (in_(a) && in_(b) && in_(c)) houd.push(a, b, c); }
     Object.assign(info, { L, za, zb, yb, y1, houd: houd.length / 3, tri: idx.count / 3 });

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { V, gladTussen } from "./wiskunde.js";
 import { bouwDomein } from "./domein.js";
-import { grondMat, natUit } from "./grond.js";
+import { natUit } from "./grond.js";
 
 function ruis(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
 function golf(x, z) { return Math.sin(x * 0.043 + 1.3) * Math.cos(z * 0.037 - 0.4) * 0.6 + Math.sin(x * 0.11 + z * 0.09) * 0.4; }

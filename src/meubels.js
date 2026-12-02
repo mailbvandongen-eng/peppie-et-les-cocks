@@ -1,7 +1,6 @@
 // De meubels van het domein als echte modellen (assets/meubels, zie bronnen.json; gemaakt met tools/meubels/bouw.sh):
 // stoelen, tafeltjes, parasols, emmers, prullenbak, krukje, potplanten, ligbedden, banden. Het domein bouwt elk meubel
 // eerst uit vormen (reserve); hier komt het model erin en gaat de reserve uit. Kleur = de kleur van dat ene meubel.
-import * as THREE from "three";
 import { laadGlb } from "./lader.js";
 
 const BESTAND = { curver: "spullen/curver-handy-50l.glb", krat: "drank/heineken-krat.glb" };

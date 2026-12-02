@@ -102,9 +102,9 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   // Elk staat zo hoog als het hoogste stuk grond onder zijn voet (de grond helt), op ware grootte uit het bestand. Nog niet op te pakken: het spel kan
   // losse spullen alleen met twee handen dragen (src/fysica.js), en een fles pak je met één hand (R18).
   { const drank = await Promise.all(["drank/whisky.glb", "drank/whisky-glas.glb", "drank/kronenbourg-fles.glb"].map(laadGlb)), c = Math.cos(tentO.rotation.y), s = Math.sin(tentO.rotation.y);
-    W.tentDrank = [[-0.42, -0.3, 0.5], [-0.24, -0.22, 0], [-0.6, -0.2, 2.1]].map(([lx, lz, r], i) => { const g = drank[i].scene, x = tentO.position.x + lx * c + lz * s, z = tentO.position.z - lx * s + lz * c;
+    for (const [i, [lx, lz, r]] of [[-0.42, -0.3, 0.5], [-0.24, -0.22, 0], [-0.6, -0.2, 2.1]].entries()) { const g = drank[i].scene, x = tentO.position.x + lx * c + lz * s, z = tentO.position.z - lx * s + lz * c;
       zet(g, x, z, tentO.rotation.y + r); const bb = new THREE.Box3().setFromObject(g), rr = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2; let y = -Infinity;
-      for (let a = 0; a < 6.28; a += 0.785) { const w = dom.wereld(x + Math.sin(a) * rr, 0, z + Math.cos(a) * rr); y = Math.max(y, W.vloer(w.x, w.z)); } g.position.y = Math.max(y, g.position.y); g.updateMatrixWorld(true); return g; }); }
+      for (let a = 0; a < 6.28; a += 0.785) { const w = dom.wereld(x + Math.sin(a) * rr, 0, z + Math.cos(a) * rr); y = Math.max(y, W.vloer(w.x, w.z)); } g.position.y = Math.max(y, g.position.y); g.updateMatrixWorld(true); } }
   const jbl = tentO.getObjectByName("speaker");
   const muziek = { aan: false, nr: 0, lijst: ["muziek-zomer", "muziek-reggae"] };
 
@@ -132,7 +132,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     let y = bodem, pitch = 0, x = R.x, z = baanZ(R.baan);
     if (R.fase === "rij") { R.x += R.rich * SNEL * dt; x = R.x; if ((R.x - wand) * R.rich >= 0) { R.x = wand; R.fase = "op"; R.h = 0; } }
     else if (R.fase === "op" || R.fase === "neer") {
-      R.h += (R.fase === "op" ? 1 : -1) * SNEL * dt; const top = waterY - bodem - 0.3; pitch = -Math.PI / 2 * Math.min(1, R.h / 0.15 + (R.fase === "op" ? 0 : 0));
+      R.h += (R.fase === "op" ? 1 : -1) * SNEL * dt; const top = waterY - bodem - 0.3;
       if (R.fase === "op" && R.h >= top) { R.fase = "wacht"; R.t = 0; }
       if (R.fase === "neer" && R.h <= 0) { R.h = 0; R.fase = "rij"; R.rich *= -1; R.baan = (R.baan + 1) % BANEN; }
       x = wand + R.rich * 0.05; y = bodem + Math.max(0, R.h); pitch = R.h > 0.02 ? -Math.PI / 2 : 0;
@@ -321,7 +321,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       naar(t, sp) { zeil.aanloop = false; zetZeil(t - 0.1); zetZeil(t); if (sp?.m) zeilSpeler(0, sp); } },
     /** Wat kun je hier doen? Geeft { A, B } met { tekst, doe() } of null. */
     acties(pos, hand) {
-      const bijZak = zak.getWorldPosition(V()).distanceTo(pos) < 1.7, bijJbl = jbl && jbl.getWorldPosition(V()).distanceTo(pos) < 2.6;
+      const bijJbl = jbl && jbl.getWorldPosition(V()).distanceTo(pos) < 2.6;
       if (zeil.bezig) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };   // tijdens het uitklappen geen knoppen (Paul, lokaal 30-11)
       if (BAD.inHand) { const vol = BAD.vissen.length >= BAD.max, rivier = W.oever(pos.x, pos.z) > -2.5 || W.opSteiger(pos.x, pos.z) !== null;   // een vis in je handen: loslaten in het bad of terug in de rivier, verder niets (S16, lokaal 1-12)
         return { A: bijBad(pos) ? { tekst: vol ? "Bad vol" : "Loslaten", doe: () => { if (!vol) zwembad.laatLos(pos); } } : { tekst: "", doe() {} }, B: rivier ? { tekst: "Terug", doe: () => zwembad.terug() } : null, voeren: true }; }
