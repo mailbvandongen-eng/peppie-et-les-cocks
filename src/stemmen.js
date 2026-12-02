@@ -21,11 +21,11 @@ export function maakStemmen({ W, geluid, camera }) {
       if (tegen && (!B.binnen || (speler.v > 0.5 && B.tijd - B.botsT > 1.6))) { B.botsT = B.tijd; B.t = 0; B.a = 0.07 + Math.min(0.06, (speler.v ?? 0) * 0.015); geluid.speel("boef", { gain: 0.35, rate: 1.4 });
         // Jan: de eerste keer "Dat gaat niet om, hoor", komt er binnen 10 s nog een bots: "het is als je stabiel wil vissen"
         if (B.tijd - B.zinT > 4) { const jan = W.bewoners?.jan?.g?.position ?? g.position; const tweede = B.n > 0 && B.tijd - B.zinT < 14; B.zinT = B.tijd; B.n = tweede ? 0 : 1;
-          setTimeout(() => W.zeg(tweede ? "jan-stabiel" : "jan-niet-om", jan, 1.1), 450); } }
+          setTimeout(() => W.stem(tweede ? "jan-stabiel" : "jan-niet-om", jan, 1.1), 450); } }
       B.binnen = tegen; }
     // het wiebelen: een uitdempende schommeling om de lange as
     if (B.t < 4) { B.t += dt; const h = B.a * Math.sin(B.t * 9) * Math.exp(-B.t * 1.6); g.quaternion.copy(B.q0).multiply(new THREE.Quaternion().setFromAxisAngle(B.as, h)); if (B.t >= 4) g.quaternion.copy(B.q0); }
   }
-  W.zeg = zeg;
+  W.stem = zeg;   // niet W.zeg: dat is de chat (een verhaal in de chatbox)
   return { zeg, stap(dt, speler) { stapBoot(dt, speler); }, get boot() { return B; } };
 }

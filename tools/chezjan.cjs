@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   p.on("pageerror", (e) => console.log("FOUT", e.message));
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
-  await p.evaluate(() => { const s = window.__spel, o = s.W.zeg; s.W.zegLog = []; s.W.zeg = (n, ...r) => { s.W.zegLog.push(n); return o?.(n, ...r); }; });   // welke echte zinnen klinken (Bob 1-12)
+  await p.evaluate(() => { const s = window.__spel, o = s.W.stem; s.W.zegLog = []; s.W.stem = (n, ...r) => { s.W.zegLog.push(n); return o?.(n, ...r); }; });   // welke echte zinnen klinken (Bob 1-12)
   // wacht tot er sec spelseconden voorbij zijn (ook als start() de klok op 0 zet)
   const st = (sec) => p.evaluate((sec) => { const s = window.__spel; for (let t = 0; t < sec; t += 0.05) { s.MISSIES.vrij[1](0.05); s.W.bewoners.stap(0.05); } }, sec);
   console.log("bij de bel:", await p.evaluate(() => { const s = window.__spel, T = s.W.tafel; T.updateMatrixWorld(true); const b = T.getObjectByName("bel") ?? null; let p0 = null; T.traverse((o) => { if (!p0 && /bel/i.test(o.name)) p0 = o.getWorldPosition(new s.THREE.Vector3()); });
