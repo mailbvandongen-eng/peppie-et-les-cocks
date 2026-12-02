@@ -1919,5 +1919,11 @@
   "bron": "“Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps)",
   "maker": "felix.blume",
   "licentie": "CC0"
+ },
+ "geluid/haak-zit-er-nog-in.mp3": {
+  "naam": "\"De haak zit er nog in, hè?\" (als een vis losschiet of de lijn breekt)",
+  "bron": "Bobs eigen video in de duiventil (1-12), 8,68 tot 10,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
  }
 }
