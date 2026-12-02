@@ -525,6 +525,9 @@ export function bouwDomein(W, scene) {
   const klemKamer = (p, doel) => { const ld = lokaal(doel.clone()), k = GB.kamers.find((q) => ld.x > q.x0 && ld.x < q.x1 && ld.z > q.z0 && ld.z < q.z1 && ld.y > q.y0 - 0.5 && ld.y < q.y1 + 0.5); if (!k) return null;
     const lp = lokaal(p.clone()), m = 0.22; lp.x = Math.max(k.x0 + m, Math.min(k.x1 - m, lp.x)); lp.z = Math.max(k.z0 + m, Math.min(k.z1 - m, lp.z)); lp.y = Math.max(k.y0 + 0.7, Math.min(k.y1 - 0.25, lp.y)); return wereld(lp.x, lp.y, lp.z); };
   const inToren = (x, z) => { const l = lokaal(V(x, 0, z)); return l.x > TX - TB / 2 && l.x < TX + TB / 2 && l.z > TZ - TB / 2 && l.z < TZ + TB / 2 + 0.25; };   // voor kippen en teckels: die blijven buiten
+  // binnen (Bob 2-12, voor de camera door je eigen ogen): in de duiventil, of in een kamer van gîte B
+  const binnen = (p) => { if (inToren(p.x, p.z)) { const l = toren.worldToLocal(p.clone()); return l.y > -0.5 && l.y < TH; } const l = lokaal(p.clone());
+    return GB.kamers.some((k) => l.x > k.x0 - 0.1 && l.x < k.x1 + 0.1 && l.z > k.z0 - 0.1 && l.z < k.z1 + 0.1 && l.y > k.y0 - 0.5 && l.y < k.y1); };
   const klemBinnen = (p, doel) => { const ld = toren.worldToLocal(doel.clone()), bi = TBIN.bi; if (Math.abs(ld.x) > bi || Math.abs(ld.z) > bi || ld.y < 0 || ld.y > TH) return klemKamer(p, doel);
     const boven = ld.y > HV - 0.4, lp = toren.worldToLocal(p.clone()), m = bi - 0.25; lp.x = Math.max(-m, Math.min(m, lp.x)); lp.z = Math.max(-m, Math.min(m, lp.z)); lp.y = boven ? Math.max(HV + 0.6, Math.min(TH - 0.5, lp.y)) : Math.max(0.7, Math.min(HV - 0.35, lp.y)); return toren.localToWorld(lp); };
   const huis = { groep: toren, pos: toren.getWorldPosition(V(0, 0, 0)), yaw, u, t, naarBinnen: (p) => toren.worldToLocal(p.clone()), uit: (x, y, z) => tw(V(x, y, z)), raam: tw(V(RAAM.x, RAAM.y, TB / 2)), bed: tw(V(BED.x, BED.y + 0.58, BED.z)), vloerY: tw(V(0, HV + 0.1, 0)).y, RAAM, BX: TB, BZ: TB, HT: TH };
@@ -536,7 +539,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { erf: ERF, torenBinnen: TBIN, giteB: GB, klemBinnen, inToren, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { erf: ERF, torenBinnen: TBIN, giteB: GB, klemBinnen, inToren, binnen, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 
