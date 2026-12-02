@@ -110,7 +110,7 @@
  },
  "mensen/paul.glb": {
   "naam": "Paul",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0",
   "botsing": {
    "soort": "?",
@@ -119,7 +119,7 @@
  },
  "mensen/dave.glb": {
   "naam": "Dave",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. Kleren omgekleed op 1-12 naar Pauls foto voorbeeld/dave.jpg (tools/ubc/omkleden.sh dave; het lijf bleef gelijk): lichtgrijs vest met rits, capuchon en trekkoorden, open over een zwart T-shirt, lichtgrijze joggingbroek met boord, en een bruine poepvlek achterop (tools/ubc/vlek-dave.py, zoals op zijn waadpak)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. Kleren omgekleed op 1-12 naar Pauls foto voorbeeld/dave.jpg (tools/ubc/omkleden.sh dave; het lijf bleef gelijk): lichtgrijs vest met rits, capuchon en trekkoorden, open over een zwart T-shirt, lichtgrijze joggingbroek met boord, en een bruine poepvlek achterop (tools/ubc/vlek-dave.py, zoals op zijn waadpak); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0 + CC BY 4.0 (pet, sneakers); kleren eigen werk",
   "botsing": {
    "soort": "?",
@@ -128,7 +128,7 @@
  },
  "mensen/bob.glb": {
   "naam": "Bob",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0",
   "botsing": {
    "soort": "?",
@@ -137,7 +137,7 @@
  },
  "mensen/wim.glb": {
   "naam": "Wim",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc. Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); zwarte klompen Husta 500 maat 44 (kleding/klomp-husta-500.glb, zelf gebouwd)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc. Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); zwarte klompen Husta 500 maat 44 (kleding/klomp-husta-500.glb, zelf gebouwd); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk",
   "botsing": {
    "soort": "?",

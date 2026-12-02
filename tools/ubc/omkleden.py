@@ -219,7 +219,11 @@ if C.get('schoenen'):
     for o in oude:
         co = np.array([list(o.matrix_world @ v.co) for v in o.data.vertices]); plek['L' if co[:, 0].mean() > 0 else 'R'] = (co.min(0), co.max(0))
         bpy.data.objects.remove(o)
-    voor = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, S_['model']))
+    voor = set(bpy.data.objects); pad_ = os.path.join(ROOT, S_['model'])
+    try: bpy.ops.import_scene.gltf(filepath=pad_)
+    except RuntimeError as e_:   # Blender zonder meshopt (4.x op Linux): eerst uitpakken (tools/ubc/uitpakken.mjs)
+        if 'meshopt' not in str(e_): raise
+        import subprocess, tempfile; los = os.path.join(tempfile.gettempdir(), 'los-' + os.path.basename(pad_)); subprocess.run(['node', os.path.join(ROOT, 'tools/ubc/uitpakken.mjs'), pad_, los], check=True); bpy.ops.import_scene.gltf(filepath=los)
     nieuw = [o for o in bpy.data.objects if o not in voor]; sm = next(o for o in nieuw if o.type == 'MESH')
     mw = sm.matrix_world.copy(); sm.parent = None; sm.matrix_world = mw
     for o in nieuw:
