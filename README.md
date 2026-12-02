@@ -345,7 +345,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
 | `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet, hoed en GoPro |
 | `src/grepen.js` | hoe een hand een voorwerp vasthoudt, met de grepen uit `assets/grepen.json` (dezelfde code als de greepbank) |
-| `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten |
+| `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten; `inHand`: de énige plek die een drank in iemands hand zet (greep uit de greepbank), ook voor Dave, de drone en een echte medespeler |
 | `src/vechten.js` | slaan, schoppen en terugvechten |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
@@ -569,7 +569,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (218 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (246 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -592,6 +592,23 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
+
+#### `assets/binnen/` (14)
+
+- `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
+- `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `kastje.glb` **Laag houten kastje**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `kleed.glb` **Rood Perzisch kleed**: “Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a). *CC BY 4.0* — <https://sketchfab.com/3d-models/6ef5b9ed72b445e0b6bcbabef2a6e43a>
+- `kunst-jongkind.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
+- `kunst-kus.jpg` **Gustav Klimt, De kus**: Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg. *publiek domein*
+- `kunst-millet.jpg` **Jean-François Millet, De arenleesters**: Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg. *publiek domein*
+- `kunst-reiger.jpg` **John James Audubon, Grote blauwe reiger**: Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg. *CC0*
+- `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
+- `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
+- `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
+- `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
 
 #### `assets/bomen/` (4)
 
@@ -662,7 +679,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (40)
+#### `assets/geluid/` (45)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -671,8 +688,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
 - `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
+- `ezel.mp3` **Balkende ezel, van dichtbij**: “Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/705300/>
 - `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
+- `haak-zit-er-nog-in.mp3` **"De haak zit er nog in, hè?"**: zelf gemaakt. *eigen opname*
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
 - `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
@@ -697,10 +716,13 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
 - `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
+- `schaap-bang.mp3` **Luid, angstig blaten**: “Loud Sheep Bah” van Breviceps — Freesound #644830 (ingekort tot 4,3 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/644830/>
+- `schapen.mp3` **Blatende schapen op een boerderij**: “Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps). *CC0* — <https://freesound.org/s/362283/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
+- `wim-niet-leuk.mp3` **Wim: "Ik vind het niet leuk, Bobje"**: zelf gemaakt. *eigen opname*
 - `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
 - `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
 - `zwiep.mp3` **Zwiep**: “Swing Woosh” van Jofae — Freesound #389590. *CC0* — <https://freesound.org/s/389590/>
@@ -780,7 +802,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (22)
+#### `assets/spullen/` (25)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -792,12 +814,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `bel.glb` **Restaurantbelletje**: “Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116). *CC BY 4.0* — <https://sketchfab.com/3d-models/cc21b304c4bb4750bdde7a8fb538b116>
 - `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
+- `kip-cashew.glb` **Bord kip met witte rijst , 24 cm**: “Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d). *CC BY 4.0* — <https://sketchfab.com/3d-models/17178469a639453491ad907195cd443d>
 - `koelvries-wormen.glb` **Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
 - `koelvries.glb` **Koel-vriescombinatie Bosch Serie 4 KGV33VWEA**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
+- `lepel.glb` **Grote opscheplepel, wit plastic**: “Wooden Ladle Spoon” van creativejenna — Sketchfab (uid d12eadb24d774c889fde840e5fca767d). *CC BY 4.0* — <https://sketchfab.com/3d-models/d12eadb24d774c889fde840e5fca767d>
 - `madcat-boei.glb` **MADCAT Inflatable Tubeless meerval-boei**: zelf gemaakt (`tools/boei/boei.py`). *Eigen werk; merkopdruk MADCAT/DAM uit productfoto*
 - `menukaart.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0). *Eigen werk; texturen CC0*
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
+- `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-koeltas.glb` **Vistas: Trakker NXG Chilla Bag Standard**: zelf gemaakt (`tools/tassen/vistas-koeltas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
@@ -814,6 +839,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `snoekbaars.glb` **Snoekbaars**: “Zander (Sander lucioperca)” — Nullifiedit, Sketchfab. *CC BY 4.0*
 - `voorn.glb` **Voorn**: “Common Roach” — robert.meier.art, Sketchfab. *CC BY 4.0*
 - `zonnebaars.glb` **Zonnebaars**: “CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/). *CC0*
+
+#### `assets/weide/` (6)
+
+- `draad.glb` **Houten paal met prikkeldraad**: “Wire Fence” — Pixel-bit, Sketchfab (uid a9fd3ae41f744b9bb8becb64180a1231). *CC BY 4.0* — <https://sketchfab.com/3d-models/a9fd3ae41f744b9bb8becb64180a1231>
+- `ezel.glb` **Ezel ; zonder zadel, met paardendeken**: “Realistic Animated Donkey 3D Model” — WildMesh_3D, Sketchfab (uid 2b4086035df94d9e88fd0f18d34b3872). *CC BY 4.0* — <https://sketchfab.com/3d-models/2b4086035df94d9e88fd0f18d34b3872>
+- `hoorns.glb` **Ramshoorns**: “Ram Horns” — WolkaiserDrake, Sketchfab (uid bdc9c176ca7041788b0f814e55b98197). *CC BY 4.0* — <https://sketchfab.com/3d-models/bdc9c176ca7041788b0f814e55b98197>
+- `kippenhok.glb` **Houten kippenhok op poten, met loopplank**: “Chicken Coop (Free)” — wolfgar74, Sketchfab (uid 360923e446994fe8a3db68e016cc57b1). *CC BY 4.0* — <https://sketchfab.com/3d-models/360923e446994fe8a3db68e016cc57b1>
+- `schaap.glb` **Schaap**: “Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53). *CC BY 4.0* — <https://sketchfab.com/3d-models/08b05ae799d947f1a68c49b2d661eb53>
+- `schuurtje.glb` **Houten schuurtje van de ezel**: “Wooden Garden Shed” — Poligonik, Sketchfab (uid 9211065317ae4705b4b42bcb336585a4). *CC BY 4.0* — <https://sketchfab.com/3d-models/9211065317ae4705b4b42bcb336585a4>
 
 #### `assets/zwembad/` (5)
 

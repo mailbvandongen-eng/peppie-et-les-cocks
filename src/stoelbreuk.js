@@ -11,6 +11,7 @@
 // Alle getallen staan in assets/gedrag.json, mensen.stoelbreuk (kans per speler; wie er niet in staat, zakt er nooit door).
 import * as THREE from "three";
 import * as CANNON from "../lib/cannon-es.js";
+import { zetOpStoel } from "./zitten.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
@@ -185,7 +186,7 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
       B = { w, d, fase: "wacht", t: 0, wacht: getal(r.wacht_s, 1.5) }; return true; },
     /** Een bot zakt door deze stoel (voor als bots ooit op de stoeltjes gaan zitten; nu alleen vanuit de waakhond). */
     zakDoor(w, d) { w.helpt = "stoelpoot"; w.zit = true; w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01); w.g.rotation.set(0, w.g.rotation.y, 0);
-      const b = d.body.position; w.g.position.set(b.x, b.y, b.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(b.x, b.y + 0.54, b.z).sub(hp));
+      zetOpStoel(w, d, w.g.rotation.y, W.vloer);   // de billen op de zitting, zoals jij gaat zitten (src/zitten.js; eerst de heup op een vaste 54 cm boven het midden van de stoel)
       B = { w, d, fase: "wacht", t: 0, wacht: 0.5 }; },
     get bezig() { return !!B && B.fase !== "wacht"; },
     /** In stapZit (main.js): null = gewoon zitten; anders is hij aan het doorzakken ({ klaar, p, yaw } aan het eind: jij staat weer). */

@@ -73,18 +73,14 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const opBlad = (k) => k.actie?.fase === "op";
   function mep(w, welke = null) { if (w.mep || !w.zit) return false; const k = kipBij(w, welke); if (!k) return false; w.mep = { t: 0, k, raak: false, hand: kantVan(w, k.g.position) }; geluid.speel("zwiep", { gain: 0.6, rate: tussen(0.95, 1.15) }); return true; }
   /** Na leven.stap: de arm aan de kant van de kip haalt uit (omhoog, dan neer op de kip, dan terug), en op het moment van raken vliegt de kip weg.
-   *  Met de drankhand (rechts) gaat de drank mee: eerst de hele stand t.o.v. het handbot (de palm blijft om de fles), dan om de palm heen weer rechtop gedraaid
-   *  (gemeten: alleen bijschuiven liet hem 5-9 cm uit de hand, alleen het handbot volgen kantelde hem 40-45°: bier eruit). leven.stap zet hem het volgende beeld weer op zijn rustplek. */
+   *  Met de drankhand (rechts) gaat de drank mee, rechtop in de hand (leven.inHand, opruimen 2-12; eerst een eigen som: de stand t.o.v. het handbot en dan
+   *  om de palm rechtop gedraaid; alleen het handbot volgen kantelde hem 40-45°: bier eruit). leven.stap zet hem het volgende beeld weer op zijn rustplek. */
   function stapMep(w, dt) { const M = w.mep, H = M.hand ?? "L", f = (M.t += dt) / MEP.duur; if (f >= 1) { w.mep = null; return; }
     const s = w.m.plek("DEF-upper_arm" + H), kp = M.k.g.position, naar = V(kp.x - s.x, 0, kp.z - s.z).normalize(), opzij = links(w).multiplyScalar(H === "L" ? 1 : -1);
     const rust = s.clone().add(V(0, -0.4, 0)).addScaledVector(naar, 0.15), hoog = s.clone().add(V(0, 0.3, 0)).addScaledVector(naar, 0.2), raak = V(kp.x, kp.y + 0.22, kp.z);
     const hand = f < 0.35 ? rust.lerp(hoog, f / 0.35) : f < 0.55 ? hoog.lerp(raak, (f - 0.35) / 0.2) : raak.lerp(rust, (f - 0.55) / 0.45);
-    const hb = H === "R" && w.eigen && w.eigen.parent === scene ? w.m.object.getObjectByName("DEF-handR") : null; let rel = null;
-    if (hb) { hb.updateWorldMatrix(true, false); w.eigen.updateMatrixWorld(true); rel = hb.matrixWorld.clone().invert().multiply(w.eigen.matrixWorld); }
     w.m.arm(H, hand, V(0, -1, 0).addScaledVector(opzij, 0.7));
-    if (rel) { hb.updateWorldMatrix(true, false); const e = w.eigen; hb.matrixWorld.clone().multiply(rel).decompose(e.position, e.quaternion, e.scale);
-      const palm = w.m.plek("DEF-handR").lerp(w.m.plek("DEF-f_middle01R"), 0.55), C = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0).applyQuaternion(e.quaternion), V(0, 1, 0));
-      e.position.sub(palm).applyQuaternion(C).add(palm); e.quaternion.premultiply(C); w.eigen.updateMatrixWorld(true); }
+    if (H === "R" && w.eigen && w.eigen.parent === scene) leven.inHand(w.m, w.eigen, { yaw: w.g.rotation.y });   // de drank gaat mee, rechtop in de hand met de greep (src/leven.js inHand)
     if (!M.raak && f >= 0.55) { M.raak = true; const n = kippen.trap(V(s.x, 0, s.z), naar, MEP.reik + 0.3, MEP.kracht); if (n) { geluid.speel("boef", { gain: 0.6, rate: tussen(0.9, 1.05) }); kippen.geluid?.("kakel"); } } }
 
   const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
@@ -92,9 +88,8 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   function zetZitten(w, p, stoel) {
     w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = null;
     // op de stoel: de billen op de zitting zoals gemeten op stoel en lijf (lokaal 2-12, R30). Eerst ging de heup naar het midden van de plek op 54 cm:
-    // Wim zat dan vóór de zitting van de klapstoel, met de rugleuning door zijn lijf. Zonder stoel (te weinig stoelen) blijft het oude.
-    if (stoel) { zetOpStoel(w, stoel, yawWater, W.vloer); return; }
-    w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, p.y + 0.45 + 0.09 - hp.y, p.z - hp.z));
+    // Wim zat dan vóór de zitting van de klapstoel, met de rugleuning door zijn lijf. Zonder stoel (te weinig stoelen) de terugval van zetOpStoel zelf (een plek zonder zitting).
+    if (stoel) zetOpStoel(w, stoel, yawWater, W.vloer); else { const g = new THREE.Object3D(); g.position.copy(p); zetOpStoel(w, { g }, yawWater); }
   }
   return {
     get aan() { return T.aan; },
