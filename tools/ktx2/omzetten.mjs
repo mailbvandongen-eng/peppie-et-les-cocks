@@ -42,7 +42,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 // losse .jpg/.png alleen als ze zelf genoemd worden (niet uit een map)
 const doelen = []; const loop = (p, zelf) => { const s = fs.statSync(p); if (s.isDirectory()) for (const f of fs.readdirSync(p)) loop(path.join(p, f), false); else if (p.endsWith(".glb") || (zelf && /\.(jpe?g|png)$/i.test(p))) doelen.push(p); };
 for (const a of arg) loop(path.resolve(a), true);
-const TMP = fs.mkdtempSync(path.join(KLAD, "ktx2/tmp-"));
+fs.mkdirSync(path.join(KLAD, "ktx2"), { recursive: true }); const TMP = fs.mkdtempSync(path.join(KLAD, "ktx2/tmp-"));   // de werkmap bestaat niet overal (Linux, lokaal 2-12)
 const pot = (x) => 2 ** Math.round(Math.log2(x));
 
 /** Eén plaatje naar KTX2: macht van twee, mipmaps, de instelling van zijn soort; onder MIN_PSNR nog eens met qlevel 255. */
