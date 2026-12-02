@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { Aasgedrag } from "./meerval.js";
 import { maakLijn, spanLijn, LIJN, maakMelder } from "./hengel.js";   // de lijn en de beetmelder van elke visplek (opruimen 2-12)
+import { zetOpStoel } from "./zitten.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const tussen = (a, b) => a + Math.random() * (b - a);
@@ -43,6 +44,13 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
     h.bellen.forEach((o, i) => { o.quaternion.setFromUnitVectors(V(0, -1, 0), neer); if (h.melder.aan) o.rotateZ(Math.sin(t * 17 + i * 2.1) * 0.5); }); }
   const B ={ aan: false, v: 0, yaw: rust.yaw, t: 0, motor: 0 };
   const bijBoei = () => boot.position.distanceTo(V(boeiPlek.x, boot.position.y, boeiPlek.z)) < 4;
+  /** Waar jij zit (in de assen van de boot): op de achterbank bij de motor, met zetOpStoel (src/zitten.js) zoals op elke stoel: de onderkant van je billen
+   *  óp de bank. Eén keer per keer instappen gemeten; daarna gaat de boot onder je mee. (opruimen 2-12; eerst de heup op een vaste 36 cm boven een punt
+   *  30 cm vóór de bank: je zweefde 17 cm boven de vloer, vóór de bank.) */
+  const zitPlek = (w) => { boot.updateMatrixWorld(true); const bank = boot.getObjectByName("achterbank"), K = new THREE.Object3D();
+    bank.getWorldPosition(K.position); K.position.y = boot.position.y; K.quaternion.copy(boot.quaternion); K.updateMatrixWorld(true);
+    w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct in de zithouding: de billen worden hierna gemeten (net als src/steigertalk.js) */ zetOpStoel(w, { g: boot, kader: K, soort: "groeneboot-achterbank", bereik: new THREE.Box3(V(-0.3, -0.2, -0.2), V(0.3, 5, 0.2)) }, B.yaw);
+    return boot.worldToLocal(w.g.position.clone()); };
   const bijSteiger = () => boot.position.distanceTo(V(rust.p.x, boot.position.y, rust.p.z)) < 3.5;
   return {
     boot, hengels,
@@ -50,7 +58,7 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
     /** Sta je bij de boot (aan de linker steiger)? */
     bij: (p) => !B.aan && Math.hypot(boot.position.x - p.x, boot.position.z - p.z) < 2.6,
     /** (voor de test) */ __zetYaw(y) { B.yaw = y; },
-    stapIn(w) { B.aan = true; B.v = 0; B.yaw = boot.rotation.y; w.g.visible = true; w.m.zet("zitten", 1, 0); w.zit = true; geluid.speel("plons-meerval", { gain: 0.1, rate: 2 }); },
+    stapIn(w) { B.aan = true; B.v = 0; B.yaw = boot.rotation.y; B.zit = null; w.g.visible = true; w.m.zet("zitten", 1, 0); w.zit = true; geluid.speel("plons-meerval", { gain: 0.1, rate: 2 }); },
     stapUit(w) { B.aan = false; B.v = 0; w.zit = false; geluid.zet("motor", 0); boot.position.copy(rust.p); boot.rotation.y = rust.yaw;   // de boot ligt weer vast
       return lok(SL.x - 0.6, 0, SL.z0 + 0.6); },
     /** Wat kan er nu: { A, B } (teksten) */
@@ -73,8 +81,7 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
         if (W.inWater(n.x, n.z) && (W.diepte(n.x, n.z) ?? 0) > 0.35 && (W.rompVrij(boot, n.x, n.z, B.yaw, 0.3) || !W.rompVrij(boot, boot.position.x, boot.position.z, B.yaw, 0.3))) { boot.position.x = n.x; boot.position.z = n.z; } else B.v *= -0.2;   // de hele romp: niet door de steiger of de kant (Bob 30-11)
         boot.position.y = 0.02 + Math.sin(B.t * 1.6) * 0.02; boot.rotation.set(Math.sin(B.t * 1.1) * 0.015, B.yaw, Math.sin(B.t * 1.4) * 0.02 - draai * 0.03 * Math.abs(B.v));
         // jij zit achterin bij de motor
-        boot.updateMatrixWorld(true); const zit = boot.localToWorld(V(0, 0.12, -1.05)); w.g.position.copy(zit); w.g.rotation.y = B.yaw; w.m.mixer.update(dt);
-        w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(zit.x - hp.x, zit.y + 0.36 - hp.y, zit.z - hp.z));
+        boot.updateMatrixWorld(true); w.m.mixer.update(dt); w.g.rotation.y = B.yaw; w.g.position.copy(boot.localToWorld((B.zit ??= zitPlek(w)).clone()));
         geluid.zet("motor", 0.12 + Math.abs(gas) * 0.18, 1.6 + Math.abs(B.v) * 0.4);   // het zoemen van een elektromotor (de motoropname hoog afgespeeld)
         if (Math.abs(B.v) > 0.4 && Math.random() < dt * 3) geluid.speel("kabbelen", { gain: 0.05 });
       }

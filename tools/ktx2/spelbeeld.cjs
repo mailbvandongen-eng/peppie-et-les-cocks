@@ -3,16 +3,13 @@
 // om vóór en na de KTX2-omzetting naast elkaar te leggen. Camera: afstand × de grootte van het object, schuin van voren en iets van boven.
 // Telefoonstand (430 × 932, aanraakscherm) tenzij --pc (960 × 600). --iphone: KTX2 als op een iPhone (ETC/ASTC). --namen: alleen de namen tonen.
 // Rustig: lage prioriteit, één headless Chrome. De lokale server (127.0.0.1:8080) moet draaien.
-const path = require("path"), fs = require("fs"), os = require("os");
-const PW = process.env.PLAYWRIGHT_CORE ?? path.join(os.tmpdir(), "claude/e8776558374a48e5/29bd7a28-667b-4b8c-b091-ff0391000952/scratchpad/blik/node_modules/playwright-core");
-const { chromium } = require(PW), rustig = require("../greepbank/rustig.cjs");
+const path = require("path"), fs = require("fs");
+const { lanceer } = require("../omgeving.cjs");
 const arg = process.argv.slice(2), vlag = (k) => { const i = arg.indexOf(k); if (i < 0) return false; arg.splice(i, 1); return true; };
 { const i = arg.indexOf("--oud"); if (i >= 0) arg.splice(i, 2); }
 const pc = vlag("--pc"), iphone = vlag("--iphone"), namen = vlag("--namen"), [UIT, ...DOEL] = arg; fs.mkdirSync(UIT, { recursive: true });
 (async () => {
-  let server;
-  const b = await rustig.lanceer({ launch: async (o) => { server = await chromium.launchServer(o); const x = await chromium.connect(server.wsEndpoint()); x.process = () => server.process(); return x; } },
-    { executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio"] });
+  const b = await lanceer();
   try {
     const ctx = await b.newContext(pc ? { viewport: { width: 960, height: 600 } } : { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     if (iphone) await ctx.addInitScript(() => { const G = WebGL2RenderingContext.prototype, ge = G.getExtension, gs = G.getSupportedExtensions, V = /s3tc|bptc|rgtc/i;
@@ -37,5 +34,5 @@ const pc = vlag("--pc"), iphone = vlag("--iphone"), namen = vlag("--namen"), [UI
       await p.evaluate(() => { const s = window.__spel; s.camera.position.copy(window.__vast.p); s.camera.lookAt(window.__vast.c); });
       await p.screenshot({ timeout: 300000, path: path.join(UIT, `${d.replace(/[:.]/g, "_")}${pc ? "-pc" : "-tel"}.png`) }); console.log(d);
     }
-  } finally { await b.close().catch(() => {}); await server?.close().catch(() => {}); }
+  } finally { await b.close(); }
 })();

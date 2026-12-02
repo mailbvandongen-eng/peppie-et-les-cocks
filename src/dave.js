@@ -28,8 +28,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
 
   // ---------- het biertje: in zijn hand, en op de grond terwijl hij plast ----------
   const bier = fles.clone(true); bier.traverse((o) => { if (o.isMesh) o.castShadow = true; }); bier.visible = false; scene.add(bier);
-  const bierHoog = new THREE.Box3().setFromObject(fles).getSize(V()).y;
-  const inHand = () => { const h = m.plek("DEF-handR").lerp(m.plek("DEF-f_middle01R"), 0.55); bier.position.copy(h).add(V(0, -0.45 * bierHoog, 0)).addScaledVector(f(dave.g.rotation.y), 0.03); bier.rotation.set(0, dave.g.rotation.y, 0); m.vuist("R"); };
+  const inHand = () => W.leven?.inHand(m, bier, { yaw: dave.g.rotation.y });   // in de hand met de greep uit de greepbank, zoals aan tafel (src/leven.js inHand; eerst een vuist)
 
   // ---------- de straal: druppels langs een worpbaan (één InstancedMesh), kringen op het water ----------
   const N = 120, druppels = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshStandardMaterial({ color: "#efe2a0", transparent: true, opacity: 0.6, roughness: 0.2, depthWrite: false }), N);
