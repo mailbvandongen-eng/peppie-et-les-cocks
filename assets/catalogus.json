@@ -2454,6 +2454,28 @@
   "geluid": "assets/geluid/hengelbel.mp3"
  },
  {
+  "bestand": "geluid/jan-niet-om.mp3",
+  "map": "geluid",
+  "naam": "Jan: \"Dat gaat niet om, hoor.\" (het blauwe bootje)",
+  "bron": "Bobs video van Jan in het blauwe bootje (1-12), 3,62 tot 4,97 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 17,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/jan-niet-om.mp3"
+ },
+ {
+  "bestand": "geluid/jan-stabiel.mp3",
+  "map": "geluid",
+  "naam": "Jan: \"Nee, nee, nee, maar het is als je stabiel wil vissen.\"",
+  "bron": "Bobs video van Jan in het blauwe bootje (1-12), 5,12 tot 9,17 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 49,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/jan-stabiel.mp3"
+ },
+ {
   "bestand": "geluid/kabbelen.mp3",
   "map": "geluid",
   "naam": "Kabbelend water",
@@ -2693,6 +2715,17 @@
   "geluid": "assets/geluid/reel.mp3"
  },
  {
+  "bestand": "geluid/rekening-120.mp3",
+  "map": "geluid",
+  "naam": "\"120 euro, alsjeblieft\" (de rekening na het eten bij Chez Jan)",
+  "bron": "Bobs video in de duiventil (1-12), 1,95 tot 3,75 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 22,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/rekening-120.mp3"
+ },
+ {
   "bestand": "geluid/rivier-vogels.mp3",
   "map": "geluid",
   "naam": "Rivier met vogels",
@@ -2768,6 +2801,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/trap.mp3"
+ },
+ {
+  "bestand": "geluid/wim-heerlijk.mp3",
+  "map": "geluid",
+  "naam": "Wim: \"Oh, heerlijk.\" (als Jan het eten brengt)",
+  "bron": "Bobs rondgang door de gîtes (april 2023), 92,0 tot 93,05 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/wim-heerlijk.mp3"
  },
  {
   "bestand": "geluid/wim-niet-leuk.mp3",
