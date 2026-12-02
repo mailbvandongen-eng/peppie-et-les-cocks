@@ -31,7 +31,7 @@ import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
 import { Chirp } from "./chirp.js";
 import { bouwWereld } from "./wereld.js";
-import { laadVisspullen, HOUDING, MOLEN_Z, mengHouding, legInHand, elleboogHengel, drilHouding, worpHouding, lijfYaw } from "./hengel.js";   /* lokaal 1-12: de hengel in de hand (S12/S18) */
+import { laadVisspullen, HOUDING, MOLEN_Z, mengHouding, legInHand, elleboogHengel, drilHouding, worpHouding, lijfYaw, maakLijn, spanLijn, LIJN } from "./hengel.js";   /* lokaal 1-12: de hengel in de hand (S12/S18) */
 import { Kippen } from "./kippen.js";
 import { maakBellyboat2 as maakBellyboat, laadBoten } from "./bellyboat.js";
 import { maakWater } from "./water.js";
@@ -602,8 +602,8 @@ function stapWimHengels(dt) {
     const voet = bb.g.localToWorld(STEUNEN[s++].clone()), op = bb.g.localToWorld(V(0, 1, -0.25)).sub(bb.g.localToWorld(V(0, 0, 0))).normalize(); h.g.visible = true; h.buig(0.02); h.leg(voet, op); }
   const v = wimH.val; if (v) { v.t += dt; v.v.y -= 9.8 * dt; v.p.addScaledVector(v.v, dt); v.h.g.visible = true; v.h.g.position.copy(v.p); v.h.g.rotation.x += v.draai.x * dt; v.h.g.rotation.z += v.draai.z * dt;
     if (v.p.y < 0) { spetter(v.p.clone().setY(0), 26, 0.8); geluid.speel("plons-meerval", { gain: 0.55, rate: 1.7 }); geluid.stem("oeps"); v.h.g.visible = false; wimH.val = null; } } }
-const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)]), new THREE.LineBasicMaterial({ color: "#f2f6f8", transparent: true, opacity: 0.8 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);
-function zetLijn(a, b, slap = 0) { const p = lijn.geometry.attributes.position, m = a.clone().lerp(b, 0.5); m.y -= slap; p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, m.x, m.y, m.z); p.setXYZ(2, b.x, b.y, b.z); p.needsUpdate = true; lijn.visible = true; }
+const lijn = maakLijn(scene);   // dezelfde lijn als op elke visplek (src/hengel.js, opruimen 2-12)
+function zetLijn(a, b, slap = 0) { spanLijn(lijn, a, b, slap); lijn.visible = true; }
 /** Peppie houdt de hengel vast: steil = hoe ver omhoog, bocht = hoe krom. Geeft de top terug. */
 /** Op de kant: de kolf van de hengel tegen de rechterheup, de hengel schuin omhoog naar het water, de molen eronder;
  *  de rechterhand om de hengel bij de molen, de linker aan de slinger van de molen (zoals in Bobs video ref/dril-kant.mp4).
@@ -647,7 +647,7 @@ function stapKant(dt) {
     knoppen({});
   } else if (k.fase === "wacht" || k.fase === "beet") {
     peppie.m.zet("staan"); peppie.m.mixer.update(dt); top = houdHengel(loop.yaw, HOUDING.wachten, "wachten");   /* lokaal 1-12: twee handen, de linker aan de slinger */
-    const onder = k.fase === "beet"; dobber.position.copy(k.doel); dobber.position.y = onder ? -0.22 + Math.sin(k.t * 20) * 0.03 : Math.sin(k.t * 2.2) * 0.02; zetLijn(top, dobber.position, onder ? 0.05 : 0.6);
+    const onder = k.fase === "beet"; dobber.position.copy(k.doel); dobber.position.y = onder ? -0.22 + Math.sin(k.t * 20) * 0.03 : Math.sin(k.t * 2.2) * 0.02; zetLijn(top, dobber.position, onder ? LIJN.beet : LIJN.rust);
     knoppen({ A: onder ? "Sla aan!" : "Haal in" });
     if (!onder && k.t > k.wacht) { k.fase = "beet"; k.t = 0; geluid.piep(); spetter(k.doel, 6, 0.4); }
     else if (onder && invoer.Atik) { k.vis = rommel("kant") ?? nieuweVis(); /* soms rommel (S15, lokaal 1-12) */ k.fase = "dril"; beginDril(k.vis, loop.pos.distanceTo(k.doel)); }

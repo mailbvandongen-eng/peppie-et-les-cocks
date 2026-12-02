@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { Chirp } from "./chirp.js";
 import { Aasgedrag } from "./meerval.js";
-import { HOUDING, legInHand, elleboogHengel } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18)
+import { HOUDING, legInHand, elleboogHengel, maakLijn, spanLijn, LIJN, maakMelder } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18); de lijn en de beetmelder zijn die van elke visplek (opruimen 2-12)
 import { zetOpStoel, voetenStap } from "./zitten.js";   // de billen óp de zitting van de stoel (lokaal 2-12, R30)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -42,7 +42,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const deeper = new THREE.Group(); { const bol = new THREE.Mesh(new THREE.SphereGeometry(0.0325, 24, 16), new THREE.MeshStandardMaterial({ color: "#16191d", roughness: 0.35 })); deeper.add(bol);
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.0326, 0.004, 8, 32), new THREE.MeshStandardMaterial({ color: "#2fbf5b", roughness: 0.4 })); band.rotation.x = Math.PI / 2; deeper.add(band); }
   deeper.position.copy(deeperPlek); deeper.visible = false; scene.add(deeper);
-  const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(12).fill(0).map(() => V())), new THREE.LineBasicMaterial({ color: "#c9d6c4", transparent: true, opacity: 0.7 })); lijn.frustumCulled = false; lijn.visible = false; scene.add(lijn);
+  const lijn = maakLijn(scene), melder = maakMelder(geluid);
   // de iPad aan een stok op de steiger, schuin naar de stoelen; het scherm is de CHIRP van de Deeper
   const ipadPlek = lok(SM.x + 0.4, DEK + 0.22, SM.z0 + 2.3);   // op het verhoogde deel
   const paal = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), stok.material); paal.position.copy(ipadPlek).add(V(0, 0.52, 0)); paal.visible = false; scene.add(paal);
@@ -87,7 +87,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       e.position.sub(palm).applyQuaternion(C).add(palm); e.quaternion.premultiply(C); w.eigen.updateMatrixWorld(true); }
     if (!M.raak && f >= 0.55) { M.raak = true; const n = kippen.trap(V(s.x, 0, s.z), naar, MEP.reik + 0.3, MEP.kracht); if (n) { geluid.speel("boef", { gain: 0.6, rate: tussen(0.9, 1.05) }); kippen.geluid?.("kakel"); } } }
 
-  const T = { aan: false, beet: null, beetT: 0, piepT: 0, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
+  const T = { aan: false, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
 
   function zetZitten(w, p, stoel) {
     w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = null;
@@ -98,13 +98,13 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   }
   return {
     get aan() { return T.aan; },
-    get beet() { return !!T.beet; },
+    get beet() { return melder.aan; },
     /** (voor de test) een meerval pakt het aasvisje */
-    testBeet() { T.beet = { soort: "Meerval", lengte: 1.7 }; T.beetT = 0; },
+    testBeet() { melder.start({ soort: "Meerval", lengte: 1.7 }); },
     get ipad() { return ipadG; },
     /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
     begin(speler) {
-      T.aan = true; T.t = 0; T.beet = null; T.wie = mensen(); T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
+      T.aan = true; T.t = 0; melder.stop(); T.wie = mensen(); T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
       const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, 4);
       if (fys.vast) fys.laatLos(false, 0);
@@ -121,7 +121,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     /** w geeft de dichtstbijzijnde kip een mep (als er een binnen bereik is). */
     mep: (w) => T.aan && mep(w),
     stop() { T.aan = false; for (const w of T.wie) w.mep = null; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
-      for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; geluid.zet("beetmelder", 0); },
+      for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; melder.stop(); },
     /** Een slok of een rondje proosten (jij en de rest). */
     slok: (w) => leven.slok(w),
     proost() { for (const w of T.wie) leven.proost(w); },
@@ -131,7 +131,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
         f = waterKant.clone().multiplyScalar(8.6).add(V(0, -1.7, 0)).applyAxisAngle(Y, draai), h = Math.hypot(f.x, f.z), e = Math.atan2(f.y, h) - kanteld;
       camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(camera.position.clone().add(V(f.x / h * Math.cos(e), Math.sin(e), f.z / h * Math.cos(e)))); },
     /** Hoe ver weg en waarheen is de vis als je aanslaat (voor de dril). */
-    dril() { const v = T.beet; T.beet = null; geluid.zet("beetmelder", 0); return { vis: { soort: "Meerval", lengte: v?.lengte ?? tussen(1.0, 2.2) }, doel: deeperPlek.clone(), steiger: lok(SM.x + 2.9, DEK, SM.z0 + 1.8) }; },
+    dril() { const v = melder.stop(); return { vis: { soort: "Meerval", lengte: v?.lengte ?? tussen(1.0, 2.2) }, doel: deeperPlek.clone(), steiger: lok(SM.x + 2.9, DEK, SM.z0 + 1.8) }; },
     stap(dt, speler) {
       if (!T.aan) return;
       T.t += dt;
@@ -140,22 +140,22 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
         if (!w.mep && w !== speler && w.zit && Math.random() < dt * MEP.bot) mep(w, opBlad);   // een bot mept af en toe een kip van het tafeltje (lokaal 2-12: eerst moest de dichtstbijzijnde kip op het blad staan; meestal stond er een wachtende kip dichterbij, dus mepte nooit een bot)
         if (w.mep) stapMep(w, dt); }
-      // de hengel op de steun, de lijn naar de Deeper (licht doorhangend), de Deeper deint.
+      // de hengel op de steun, de lijn naar de Deeper (licht doorhangend, strak bij een beet), de Deeper deint.
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
       // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),
       // de hand via de greep uit de greepbank (W.houd). Zit hij er niet (of speelt iemand anders hem over het net), dan ligt de hengel op de steun.
-      const bocht = T.beet ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && w.mep?.hand !== "L");   // mept hij links: de hengel even op de steun (rechts mept hij met zijn Fristi)
+      const bocht = melder.aan ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && w.mep?.hand !== "L");   // mept hij links: de hengel even op de steun (rechts mept hij met zijn Fristi)
       let top; hengel.links?.(!!wim);   // Wims molen: de slinger rechts
       if (wim) { top = legInHand(hengel, wim.m, yawWater, { ...HOUDING.zitten, bocht }, true); W.houd(wim.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: true, buig: elleboogHengel(yawWater, true) }); }
       else { const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
         hengel.buig(bocht); top = hengel.leg(kolf, rest.clone().sub(kolf).normalize()); }
       deeper.position.set(deeperPlek.x, Math.sin(T.t * 1.7) * 0.012 + 0.01, deeperPlek.z);
-      const p = lijn.geometry.attributes.position; for (let i = 0; i < 12; i++) { const f = i / 11, q = top.clone().lerp(deeper.position, f); q.y -= Math.sin(f * Math.PI) * 0.6; p.setXYZ(i, q.x, q.y, q.z); } p.needsUpdate = true;
+      spanLijn(lijn, top, deeper.position, melder.aan ? LIJN.beet : LIJN.rust);
       // onder de Deeper: het aasvisje op ± 3 m, en wat er langs komt
       const bodem = W.diepte(deeperPlek.x, deeperPlek.z) || 6; T.aasD = Math.min(bodem - 0.8, 3);
       const res = aas.stap(dt, vb.lijst, { x: deeperPlek.x, z: deeperPlek.z }, T.aasD, bodem);
-      if (res.pakt && !T.beet && res.pakt.soort === "Meerval") { T.beet = res.pakt; T.beetT = 0; }
-      if (T.beet) { T.beetT += dt; T.piepT -= dt; if (T.piepT <= 0) { geluid.speel("beetmelder", { gain: 0.9, rate: tussen(0.98, 1.04) }); T.piepT = tussen(0.09, 0.16); } if (T.beetT > 9) T.beet = null; }   // na een tijdje laat hij los
+      if (res.pakt && !melder.aan && res.pakt.soort === "Meerval") melder.start(res.pakt);
+      melder.stap(dt);
       // het sonarbeeld van de Deeper (CHIRP): vissen in de kegel, het aasvisje, onrustig als er een grote in de buurt is
       const vissen = []; let dichtst = Infinity;
       for (const f of vb.lijst) { const r = Math.hypot(f.x - deeperPlek.x, f.z - deeperPlek.z); if (r < 9) { vissen.push({ r, d: f.d, lengte: f.lengte }); if (f.soort === "Meerval" && f.lengte > 0.9) dichtst = Math.min(dichtst, r); } }
