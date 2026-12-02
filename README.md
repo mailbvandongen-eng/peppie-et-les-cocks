@@ -2,6 +2,7 @@
 
 Een visspel in de browser (three.js) over vier vrienden, **de Cocks**, op vakantie aan de **Lot bij Le Temple-sur-Lot** (Frankrijk).
 Je speelt één van hen: **Paul** (de rooie), **Bob** (de kale), **Dave** (pet op) of **Wim** (de strepenkijker, drinkt alleen Fristi).
+Wim draagt zijn eigen donkerblauwe visshirt ("I'M OVERWORKED & UNDERFISHED" met een baars) en zwarte klompen; Dave een lichtgrijs joggingpak met een open vest over een zwart T-shirt (en een poepvlek achterop).
 Je loopt vrij rond op het domein: het huis met de toren, het zwembad, het gazon en drie steigers aan de rivier. Je vist vanaf de kant,
 vanuit je eigen bellyboat met een livescope, of vanuit de groene boot; je drinkt, proost, voert, vecht, rijdt auto, en 's nachts gaat de
 hoofdlamp aan. De andere drie leven intussen door, net als de kippen, de vijf teckels ("Pleurisbeesten") en de bewoners Jan en Nicole.
@@ -345,7 +346,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
 | `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet, hoed en GoPro |
 | `src/grepen.js` | hoe een hand een voorwerp vasthoudt, met de grepen uit `assets/grepen.json` (dezelfde code als de greepbank) |
-| `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten; `inHand`: de énige plek die een drank in iemands hand zet (greep uit de greepbank), ook voor Dave, de drone en een echte medespeler |
+| `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten |
 | `src/vechten.js` | slaan, schoppen en terugvechten |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
@@ -377,6 +378,8 @@ schrijft het in `index.html` en `versie.json`).
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
 | `src/beverrat.js` | de beverrat die een kip uit het water pakt: laadt het model pas bij de eerste kip in het water, zwemt erheen, bijt, zwemt weg of duikt (het gedrag in `src/kippen.js`) |
+| `src/chezjan.js` | Chez Jan et Nicole (Bob): het belletje op de picknicktafel, de kaart, en Jan brengt altijd kip cashew |
+| `src/weide.js` | de schapenweide en de dieren van het erf (Bob): schapen en de bok, de ezel, de kippenren en het schuurtje |
 | `src/badmeester.js` | de badmeester: springt iemand in het zwembad en is Bob een bot, dan fluit Bob vanuit het raam van het torentje en gooit hij de reddingsboei; de teckels blaffen naar boven |
 | `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
 | `src/effecten.js` | stof, spetters, vuur en rook |
@@ -417,6 +420,7 @@ schrijft het in `index.html` en `versie.json`).
 
 | Wat | Waarvoor |
 |---|---|
+| `tools/omgeving.cjs` | de testopzet van alle browserscripts op één plek: playwright-core en Chrome vinden (Windows, Linux, Mac), de spelbestanden serveren onder `http://spel.test/`, de uitvoermap en de Chrome-vlaggen (rustig, SwiftShader of `SPEL_GPU=1`); `node tools/omgeving.cjs` toont wat er gevonden is |
 | `tools/test.cjs` | speelt het spel kort af in een onzichtbare browser (vrij rondlopen, in- en uitstappen, vissen en de oude missies) en maakt beelden; `BUDGET=1` draait de budgettest erachteraan |
 | `tools/budget.cjs`, `tools/budget.json` | de snelheidstest voor telefoon en pc: tekenopdrachten, driehoeken, textuurgeheugen, download en rekentijd per plek, vergeleken met het budget en de basis (`--help` voor de opties) |
 | `tools/waakhond/` | een robot die het spel speelt en bugs zoekt (zweven, door het lijf, door elkaar varen ...); zie `tools/waakhond/README.md` |
@@ -432,6 +436,10 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
+| `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
+| `tools/weide.cjs`, `tools/weide/` | de schapenweide (Bob): dieren, heg en poort, de bok; een dier los door een beweging (`kijk.cjs`), houdingen (`pose.cjs`), modellen klaarmaken (`maak.mjs`) |
+| `tools/ezeltrap.cjs` | achter de ezel langs: hij trapt, je vliegt, ligt en krabbelt op (Bob) |
+| `tools/kwijt.cjs` | spullen neerleggen, ze blijven liggen (ook na herladen) en de zoekknop wijst ze aan (Bob) |
 | `tools/tpose.cjs` | na een beweging met gewicht 0 (zoals bij het zeil) loopt iedereen weer gewoon, geen armen wijd (Bob) |
 | `tools/clips.cjs` | per beweging nakijken of de sporen aan de botten binden en de armen langs het lijf hangen, geen T-houding (Bob) |
 | `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
@@ -441,9 +449,9 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/ktx2/` | texturen in de modellen en hun GPU-geheugen (`lijst.mjs`, `geheugen.cjs`) |
 | `tools/bewoners.cjs`, `tools/drijf.cjs`, `tools/fysica.cjs`, `tools/kant.cjs`, `tools/leven.cjs`, `tools/nacht.cjs`, `tools/proost.cjs`, `tools/rij.cjs`, `tools/rondje.cjs`, `tools/samen.cjs`, `tools/spullen.cjs`, `tools/tafel.cjs`, `tools/talk.cjs`, `tools/teckels.cjs`, `tools/vecht.cjs`, `tools/verte.cjs`, `tools/zit.cjs` | losse proefscripts per onderdeel (bewoners, drijven, natuurkunde, de kant, leven, nacht en groene boot, proosten, rijden, een rondje, samen spelen, spullen, de picknicktafel, steigertalk, teckels, vechten, de verte, zitten); elk maakt beelden en meldt de uitkomst |
 
-`tools/test.cjs` en de proef- en beeldscripts zijn geschreven voor Bobs server (Linux: `/root/tools/pw`, `/usr/bin/chromium`).
-`tools/budget.cjs`, de waakhond en de greepbank-scripts zoeken zelf playwright-core en Chrome (`PW_CORE`, `CHROME`, `SPEL_URL`) en
-draaien ook op een Windows-pc, standaard op lage prioriteit.
+Alle browserscripts halen hun opzet uit `tools/omgeving.cjs` en draaien op Bobs server (Linux) en op een Windows-pc of Mac, standaard op lage prioriteit.
+playwright-core: `PW_CORE`, anders `/root/tools/pw`, gewoon `require`, `<tmp>/node_modules` of de spelmap. Chrome: `CHROMIUM` of `CHROME`, anders de vaste plek
+(Linux `/usr/bin/chromium`, Windows `Program Files`, Mac `/Applications`). Beelden komen in `<tmp>/lot` (Linux `/tmp/lot`, Windows `%TEMP%lot`; of `SPEL_UIT`).
 
 **Assets maken (bouwscripts per asset)**
 
@@ -467,7 +475,7 @@ Per asset een map:
 | `tools/koelbox/` | Bosch-koelkast (ook gevuld met dauwwormen) |
 | `tools/livescope/` | Garmin LiveScope-onderdelen en lichte telefoonversies |
 | `tools/mensen/` | bewegingen omzetten naar het skelet, getekende portretten (`cartoon.py`) |
-| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren (ook een vlakje op het shirt: `logo`). Op Windows: de mappen met de bron en het skelet via `UBC` en `UAL` (omgevingsvariabelen) |
+| `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren (ook een vlakje op het shirt: `logo`). Op Windows: de mappen met de bron en het skelet via `UBC` en `UAL` (omgevingsvariabelen). **Omkleden** (1-12): `omkleden.sh <naam>` geeft een bestaande Cock andere kleren zonder de rest te veranderen (regel `omkleden` in `mensen.json`): `omkleden.mjs` pakt het model uit en weer in (oude texturen bit voor bit terug), `omkleden.py` doet in Blender de kleren: andere kleur, een lange joggingbroek, een open vest met rits, capuchon en koorden, een plaatje op de stof (`prints`) en andere schoenen. Zo kreeg Wim zijn eigen shirt (`print-wim.py`, nagetekend) en zwarte klompen (`klomp.py`, Husta 500 maat 44 → `assets/kleding/klomp-husta-500.glb`), en Dave zijn grijze joggingpak met een poepvlek (`vlek-dave.py`) |
 | `tools/meubels/` | meubels op maat zetten, kuipfauteuil, verlengde picknicktafel |
 | `tools/molen/` | Penn Spinfisher-molen |
 | `tools/overkant/` | de IGN-luchtfoto en hoogtes van de omgeving ophalen (`haal.py`) |
@@ -569,7 +577,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (246 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (231 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -592,23 +600,6 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
-
-#### `assets/binnen/` (14)
-
-- `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
-- `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
-- `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
-- `kastje.glb` **Laag houten kastje**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
-- `kleed.glb` **Rood Perzisch kleed**: “Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a). *CC BY 4.0* — <https://sketchfab.com/3d-models/6ef5b9ed72b445e0b6bcbabef2a6e43a>
-- `kunst-jongkind.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
-- `kunst-kus.jpg` **Gustav Klimt, De kus**: Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg. *publiek domein*
-- `kunst-millet.jpg` **Jean-François Millet, De arenleesters**: Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg. *publiek domein*
-- `kunst-reiger.jpg` **John James Audubon, Grote blauwe reiger**: Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg. *CC0*
-- `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
-- `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
-- `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
-- `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
-- `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
 
 #### `assets/bomen/` (4)
 
@@ -679,7 +670,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (45)
+#### `assets/geluid/` (43)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -691,7 +682,6 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ezel.mp3` **Balkende ezel, van dichtbij**: “Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/705300/>
 - `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
-- `haak-zit-er-nog-in.mp3` **"De haak zit er nog in, hè?"**: zelf gemaakt. *eigen opname*
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
 - `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
@@ -722,7 +712,6 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
-- `wim-niet-leuk.mp3` **Wim: "Ik vind het niet leuk, Bobje"**: zelf gemaakt. *eigen opname*
 - `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
 - `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
 - `zwiep.mp3` **Zwiep**: “Swing Woosh” van Jofae — Freesound #389590. *CC0* — <https://freesound.org/s/389590/>
@@ -749,8 +738,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
 
-#### `assets/kleding/` (8)
+#### `assets/kleding/` (9)
 
+- `klomp-husta-500.glb` **Klomp Husta 500, zwart, maat 44**: zelf gemaakt (`tools/ubc/klomp.py`). *Eigen werk (Husta is een merknaam)*
 - `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
@@ -764,12 +754,12 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `bewegingen.glb` **Bewegingen**: Universal Animation Library 1 en 2 — Quaternius (quaternius.itch.io/universal-animation-library en …-2); 24 erbij (Fish_*, Farm_ScatteringSeeds, Farm_Watering, Sitting_Enter/Exit, Turn90/180_L/R, Swim_Idle/Fwd_Loop, Climb_Up_Loop, Climb_Exit, ClimbUp_2m, Idle_Tired_Loop, PickUp_Kneeling, Surprise, LiftAir_Fall, LiftAir_Fall_Air_Loop, StepUp) uit de volledige bibliotheek (versie zonder root motion), via de openbare kopie github.com/tilakpatell/tilakverse-assets (commit 85064399, quaternius/universal-animation-library[-2]/Unreal-Godot/UAL1.glb en UAL2.glb); de gratis Standard-zip van itch.io heeft die 24 niet. *CC0* — <https://quaternius.itch.io/universal-animation-library>
 - `bob.glb` **Bob**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
-- `dave.glb` **Dave**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0 + CC BY 4.0 (pet)* — <https://github.com/slopwarefactory/terra>
+- `dave.glb` **Dave**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. *CC0 + CC BY 4.0 (pet, sneakers); kleren eigen werk* — <https://github.com/slopwarefactory/terra>
 - `jan.glb` **Jan**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 - `nicole.glb` **Nicole**: Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
 - `paul.glb` **Paul**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0). *CC0* — <https://github.com/slopwarefactory/terra>
 - `schoolslag.glb` **Schoolslag**: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), proefpersoon 125 “Swimming”, opname 2 (breast stroke), frames 2400–2597. *CMU: vrij te gebruiken, ook in producten (niet als losse data doorverkopen)*
-- `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt. *CC0* — <https://github.com/slopwarefactory/terra>
+- `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg). *CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk* — <https://github.com/slopwarefactory/terra>
 - `wouter.glb` **Wouter**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), donker gemaakt. *CC0 + CC BY 4.0 (pet, sneakers)* — <https://github.com/slopwarefactory/terra>
 
 #### `assets/meubels/` (20)

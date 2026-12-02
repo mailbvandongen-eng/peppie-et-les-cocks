@@ -1,10 +1,9 @@
 // node tools/spullen.cjs — Pauls spullen in het spel (#12): madenbak, pellets/schep/halibut, tent met JBL, zwembadrobot.
-// Beelden: /tmp/lot/spul{1..5}.png
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
-(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+// Beelden: <tmp>/lot/spul{1..5}.png
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
+(async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 900, height: 700 } });
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   p.on("pageerror", (e) => console.log("FOUT", e.message));
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("paul"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
@@ -13,7 +12,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   // camera kijkt naar een object (wereld), van afstand a, hoogte h; daarna weer spelen
   const kijk = async (naam, wat, a = 2.2, h = 1.2) => { await p.evaluate(([wat, a, h]) => { const s = window.__spel, o = eval(wat), q = o.getWorldPosition(new s.THREE.Vector3()), d = s.W.domein;
       s.spel.modus = "kijk"; const u = d.wereld(0, 0, 1).sub(d.wereld(0, 0, 0)), t = d.wereld(1, 0, 0).sub(d.wereld(0, 0, 0)); s.camera.position.copy(q).addScaledVector(u, a * 0.8).addScaledVector(t, a * 0.6).add(new s.THREE.Vector3(0, h, 0)); s.camera.lookAt(q.x, q.y + 0.2, q.z); }, [wat, a, h]);
-    await p.waitForTimeout(1500); await p.screenshot({ path: `/tmp/lot/${naam}.png` }); await p.evaluate(() => { window.__spel.spel.modus = "vrij"; }); };
+    await p.waitForTimeout(1500); await p.screenshot({ path: `${LOT}/${naam}.png` }); await p.evaluate(() => { window.__spel.spel.modus = "vrij"; }); };
   const ALLEEN2 = process.argv[2] === "voer";
   // 1. madenbak
   if (!ALLEEN2) await kijk("spul1", "s.W.domein.groep.children.find((o) => o.getObjectByName && o.getObjectByName('klepje'))", 1.6, 0.9);

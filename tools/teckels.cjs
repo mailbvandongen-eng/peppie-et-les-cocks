@@ -1,9 +1,8 @@
-// node tools/teckels.cjs — de Pleurisbeesten: alle vijf in beeld, een hoopje, een kip pakken (veren in de bek). /tmp/lot/teckel{1,2}.png
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
-(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+// node tools/teckels.cjs — de Pleurisbeesten: alle vijf in beeld, een hoopje, een kip pakken (veren in de bek). <tmp>/lot/teckel{1,2}.png
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
+(async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 1000, height: 650 } });
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   p.on("pageerror", (e) => console.log("FOUT", e.message));
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
@@ -17,7 +16,7 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
   await wachtSpel(1.5);
   console.log("veren:", await p.evaluate(() => window.__spel.W.teckels.lijst[0].veren.toFixed(1)), "hoopjes:", await p.evaluate(() => window.__spel.W.drollen.length), "maten:", await p.evaluate(() => window.__spel.W.teckels.lijst.map((t) => { const b = new window.__spel.THREE.Box3().setFromObject(t.o), m = b.getSize(new window.__spel.THREE.Vector3()); return m.y.toFixed(2); }).join(",")));
   await p.evaluate(() => { const s = window.__spel, m = s.W.tuin; s.spel.modus = "kijk"; s.camera.position.set(m.x + 2.6, 1.3, m.z + 5.2); s.camera.lookAt(m.x - 0.3, 0.2, m.z + 2.4); });
-  await p.waitForTimeout(2000); await p.screenshot({ path: "/tmp/lot/teckel1.png", timeout: 180000 });
+  await p.waitForTimeout(2000); await p.screenshot({ path: `${LOT}/teckel1.png`, timeout: 180000 });
   await p.evaluate(() => { const s = window.__spel, t = s.W.teckels.lijst[0].groep.position; s.camera.position.set(t.x + 0.9, 0.6, t.z + 0.9); s.camera.lookAt(t.x, 0.25, t.z); });
-  await p.waitForTimeout(2000); await p.screenshot({ path: "/tmp/lot/teckel2.png", timeout: 180000 });
+  await p.waitForTimeout(2000); await p.screenshot({ path: `${LOT}/teckel2.png`, timeout: 180000 });
   await b.close(); })();

@@ -7,9 +7,8 @@
 // --bestanden: ook welke modellen/plaatjes er geladen zijn.
 // --lijst: ook de 60 grootste texturen met hun eigenaar in de scene.
 // Rustig: lage prioriteit voor node en Chrome (tools/greepbank/rustig.cjs), één headless Chrome, klein venster.
-const path = require("path"), os = require("os"), fs = require("fs");
-const PW = process.env.PLAYWRIGHT_CORE ?? path.join(os.tmpdir(), "claude/e8776558374a48e5/29bd7a28-667b-4b8c-b091-ff0391000952/scratchpad/blik/node_modules/playwright-core");
-const { chromium } = require(PW), rustig = require("../greepbank/rustig.cjs");
+const path = require("path"), fs = require("fs");
+const { lanceer } = require("../omgeving.cjs");
 const arg = process.argv.slice(2), url = arg.find((a, i) => !a.startsWith("--") && arg[i - 1] !== "--oud") ?? "http://127.0.0.1:8080/", pc = arg.includes("--pc"), iphone = arg.includes("--iphone");
 
 function haak(iphone) {   // draait in de pagina vóór alles
@@ -41,9 +40,7 @@ function haak(iphone) {   // draait in de pagina vóór alles
 }
 
 (async () => {
-  const O = { executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info", "--mute-audio", "--window-size=430,932"] };
-  let server;
-  const b = await rustig.lanceer({ launch: async (o) => { server = await chromium.launchServer(o); const br = await chromium.connect(server.wsEndpoint()); br.process = () => server.process(); return br; } }, O);
+  const b = await lanceer({ args: ["--enable-precise-memory-info", "--window-size=430,932"] });
   try {
     const ctx = await b.newContext(pc ? { viewport: { width: 960, height: 600 } } : { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
     await ctx.addInitScript(haak, iphone);
@@ -66,5 +63,5 @@ function haak(iphone) {   // draait in de pagina vóór alles
         heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }; }, arg.includes("--lijst"));
     if (arg.includes("--bestanden")) console.log((await p.evaluate(() => performance.getEntriesByType("resource").map((r) => decodeURIComponent(new URL(r.name).pathname)).filter((n) => /\.(glb|ktx2|jpg|png|webp)$/.test(n)))).join("\n"));
     console.log(JSON.stringify({ url, stand: pc ? "pc" : iphone ? "telefoon (iPhone-formaten)" : "telefoon", laad_s: laad, MB_geladen: Math.round(bytes / 1048576 * 10) / 10, ...r, fouten: fouten.slice(0, 8) }, null, 1));
-  } finally { await b.close().catch(() => {}); await server?.close().catch(() => {}); }
+  } finally { await b.close(); }
 })();

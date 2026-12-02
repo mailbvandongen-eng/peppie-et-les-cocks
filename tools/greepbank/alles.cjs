@@ -11,16 +11,15 @@
 // klassen.json: { voorwerpen: [{ pad, naam, tillen, groep, handelingen }] } (de indeling van stap 5 van de straat).
 // Voorwerpen die al grepen hebben in assets/grepen.json houden die (ze worden wel getoetst); de rest krijgt de automatische greep.
 // Uit: <uitmap>/grepen-auto.json (zelfde vorm als assets/grepen.json), uitslag.json, uitslag.md en met --beeld per voorwerp twee plaatjes.
-const fs = require("fs"), path = require("path"), os = require("os");
+const fs = require("fs"), path = require("path"), omgeving = require("../omgeving.cjs");
 const ROOT = path.resolve(__dirname, "../.."), URL0 = process.env.GREEPBANK_URL ?? "http://127.0.0.1:8080";
-const puppeteer = (() => { for (const p of [process.env.PUPPETEER_CORE, "puppeteer-core", path.join(os.tmpdir(), "node_modules/puppeteer-core")].filter(Boolean)) { try { return require(p); } catch {} } throw new Error("puppeteer-core niet gevonden"); })();
+const puppeteer = omgeving.puppeteer(), CHROME = omgeving.CHROME;
 const rustig = require("./rustig.cjs");
-const CHROME = process.env.CHROME ?? ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/chromium", "/usr/bin/google-chrome"].find((p) => fs.existsSync(p));
 const arg = process.argv.slice(2), opt = { tijden: 5, personages: "paul,wim", limiet: 90 }, vrij = [];
 for (let i = 0; i < arg.length; i++) { const a = arg[i]; if (a === "--beeld" || a === "--vol") opt[a.slice(2)] = true; else if (a.startsWith("--")) opt[a.slice(2)] = arg[++i]; else vrij.push(a); }
 const [klassenPad, UIT] = vrij; if (!klassenPad || !UIT) { console.log("gebruik: node tools/greepbank/alles.cjs <klassen.json> <uitmap>"); process.exit(2); }
 fs.mkdirSync(UIT, { recursive: true });
-const OPTIES = { executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: ["--window-size=900,640", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 900, height: 640 } };
+const OPTIES = { executablePath: CHROME, headless: "new", protocolTimeout: 3600000, args: [...omgeving.SANDBOX(), "--window-size=900,640", "--mute-audio", "--enable-unsafe-swiftshader"], defaultViewport: { width: 900, height: 640 } };
 const lanceer = () => (opt.vol ? puppeteer.launch(OPTIES) : rustig.lanceer(puppeteer, OPTIES));
 const metLimiet = (b, ms) => { let k; return Promise.race([b, new Promise((_, nee) => { k = setTimeout(() => nee(new Error("tijd")), ms); })]).finally(() => clearTimeout(k)); };
 
