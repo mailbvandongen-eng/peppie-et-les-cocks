@@ -2,10 +2,9 @@
 // meter onder water, met een richel bovenop; daar verzamelt zich de vis. En takken van omgevallen bomen waar het ondieper wordt.
 // De muren tellen mee in W.diepte (zie wereld.js); hier komen hun plek, hun 3D-vorm en de takken.
 import * as THREE from "three";
+import { V, tussen } from "./wiskunde.js";
 import { onderWater } from "./water.js";
 
-const tussen = (a, b) => a + Math.random() * (b - a);
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export function bouwStructuur(scene, W, { start, u, t }) {
   const steen = onderWater(new THREE.MeshStandardMaterial({ color: "#5d5a4c", roughness: 0.95 }));

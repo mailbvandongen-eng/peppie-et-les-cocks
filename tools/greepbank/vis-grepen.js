@@ -11,10 +11,10 @@
 //           er rechtop aan, een grote (meerval, grote bass) ligt horizontaal met de andere hand onder de buik
 // Welke houding bij welke soort en lengte hoort, staat als data in assets/grepen.json ("vissen"), niet hier.
 import * as THREE from "three";
+import { V } from "../../src/wiskunde.js";
 import { RECEPTEN, omAs, vrij, lijst, knijpStand, knijpPalm } from "./kern-grepen.js";
 import { punten, rond } from "./auto.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const vormen = new WeakMap();
 /**
  * De vorm van een vis in zijn eigen assen: L (lengte), s (+1 als de kop aan +z zit, anders −1), kop (z van de snuit),

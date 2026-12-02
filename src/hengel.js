@@ -1,6 +1,7 @@
 // Hengels en andere vismodellen (Sketchfab, CC BY 4.0; zie README). Overgenomen uit het vislevel van Fatbike Sniper.
 import * as THREE from "three";
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+import { V, glad, tussen } from "./wiskunde.js";
+import { laadGlb } from "./lader.js";
 
 // De bestanden hebben hun ware grootte en stand zelf (issue #16, regel R1; lokaal 1-12): het spel meet en schaalt ze niet meer.
 // Tot 1-12 legde recht() ze hier recht en op maat (hoofdas uit de punten, schaal op een gevraagde lengte).
@@ -32,13 +33,12 @@ export function spiegelOpdruk(o) {
   return o;
 }
 export async function laadVisspullen(scene) {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), M = {};
+  const M = {};
   // de visspullen staan sinds 1-12 in de map van wat ze zijn (regel R26): hengel en molen in hengels/, de stoel in meubels/, blik en krat in drank/
   const PAD = { hengel: "hengels/hengel.glb", molen: "hengels/molen.glb", stoel: "meubels/campingstoel.glb", blik: "drank/blik.glb", krat: "drank/krat.glb", karper: "vis/karper.glb" };
-  await Promise.all(Object.entries(PAD).map(async ([n, pad]) => { M[n] = await L.loadAsync(`assets/${pad}?v=${window.VERSIE ?? ""}`); }));
+  await Promise.all(Object.entries(PAD).map(async ([n, pad]) => { M[n] = await laadGlb(pad); }));
   // de nieuwe molen voor onder de hengel (lokaal 30-11); op de telefoon de lichte uitvoering (regel R17)
-  M.penn = await L.loadAsync(`assets/hengels/penn-spinfisher${matchMedia("(pointer: coarse)").matches ? ".tel" : ""}.glb?v=${window.VERSIE ?? ""}`);
+  M.penn = await laadGlb("hengels/penn-spinfisher.glb", { tel: matchMedia("(pointer: coarse)").matches });
   for (const g of Object.values(M)) g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const HENGEL = 3.3;
   const molenVorm = M.molen.scene; // de reel bovenop: hengels/molen.glb, ± 17 cm, lengte langs +z, onderkant op 0 (maat en stand in het bestand, lokaal 1-12)
@@ -106,7 +106,7 @@ export const WORP = [[0, { p: [0.28, 0.09, 0.4], steil: 0.9, gier: 0.1, bocht: 0
   [0.85, { p: [0.26, 0.34, 0.14], steil: 1.93, gier: 0.35, bocht: 0.05 }], [1.0, { p: [0.36, 0.28, 0.24], steil: 1.45, gier: 0.2, bocht: -0.04 }], [1.15, { p: [0.3, 0.2, 0.44], steil: 1.0, gier: 0.15, bocht: -0.06 }], [1.4, { p: [0.22, 0.01, 0.495], steil: 0.55, gier: 0.1, bocht: 0.02 }]];
 WORP.forEach((k, i) => { k[1] ??= WORP[i - 1][1]; });
 /** De worphouding op tijdstip t (s), vloeiend tussen de sleutelstanden. */
-export function worpHouding(t) { let i = 1; while (i < WORP.length - 1 && t > WORP[i][0]) i++; const [t0, a] = WORP[i - 1], [t1, b] = WORP[i], u = Math.min(1, Math.max(0, (t - t0) / Math.max(1e-6, t1 - t0))); return mengHouding(a, b, u * u * (3 - 2 * u)); }
+export function worpHouding(t) { let i = 1; while (i < WORP.length - 1 && t > WORP[i][0]) i++; const [t0, a] = WORP[i - 1], [t1, b] = WORP[i], u = glad((t - t0) / Math.max(1e-6, t1 - t0)); return mengHouding(a, b, u); }
 /** Waar de reelhouder op de hengel zit (m van het eind van de kolf, bij een hengel van 3,30 m). */
 export const MOLEN_Z = 0.88;
 /** Een houding tussen a (u = 0) en b (u = 1). */
@@ -161,7 +161,6 @@ export function spanLijn(lijn, top, eind, doorhang = LIJN.rust, diep = 0) {
 /** De beetmelder: piept zolang er een vis aan zit en laat na MELDER.los seconden los (de vis lost). Een meerval trekt hard: snel piepen;
  *  een andere vis (brasem, karper) trekt rustig: traag piepen. */
 export const MELDER = { snel: [0.08, 0.14], traag: [0.3, 0.6], los: 8, belT: [0.7, 1.2] };
-const tussen = (a, b) => a + Math.random() * (b - a);
 /**
  * Een beetmelder voor één hengel. geluid = het geluid van het spel. los = na hoeveel seconden de vis lost (groter als je eerst naar de
  * hengel moet lopen); bel = er hangen bellen aan de hengel (Big Bells): die rinkelen mee.

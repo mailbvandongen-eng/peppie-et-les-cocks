@@ -10,12 +10,10 @@
 // geknipt; bij de kuipfauteuil breken de poten op 20 cm af (gedrag.json poot_m), onder het schort en de ronde voorrand.
 // Alle getallen staan in assets/gedrag.json, mensen.stoelbreuk (kans per speler; wie er niet in staat, zakt er nooit door).
 import * as THREE from "three";
+import { V, tussen, bereik, afstandXZ } from "./wiskunde.js";
 import * as CANNON from "../lib/cannon-es.js";
 import { zetOpStoel } from "./zitten.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const getal = (r, d) => (Array.isArray(r) ? tussen(r[0], r[1]) : r ?? d);
 const LOPEN = new Set(["Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Walk_Carry_Loop"]);
 const KANTEL = 0.75;   // zo ver (rad) valt hij achterover in de platte stoel: billen op de grond, knieën omhoog
 const AS_HAND = V(0, 0, 1);   // de richting van de poot in de assen van het handbot (DEF-handR of DEF-handL) als knuppel
@@ -116,7 +114,7 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     const richting = f.clone().multiplyScalar(-0.8).add(V(0, -0.6, 0)).normalize();
     gp.quaternion.setFromUnitVectors(p.as, richting); gp.position.copy(bil).addScaledVector(richting, -0.04); gp.updateMatrixWorld(true); m.heup.attach(gp);
     m.zet("zitten", 1, 0, true); m.mixer.update(0); w.g.rotation.copy(rot); w.g.position.copy(pos); w.g.updateMatrixWorld(true);
-    poten.push({ w, g: gp, as: p.as, t: 0, trekT: null, trek: getal(R().bot_trek_s, 7) }); }
+    poten.push({ w, g: gp, as: p.as, t: 0, trekT: null, trek: bereik(R().bot_trek_s, 7) }); }
 
   /** Wim zo neerzetten: kantel (rad achterover) en zijn heup op doel (wereld). Na mixer.update. */
   function plaats(w, kantel, doel) { w.g.rotation.order = "YXZ"; w.g.rotation.set(-kantel, B.yaw, 0); w.g.updateMatrixWorld(true);
@@ -147,11 +145,11 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
       if (B.t > 1.45) { w.m.zet("staan"); B.fase = "staan"; B.t = 0; } }
     else if (B.fase === "staan") { w.g.rotation.order = "XYZ";
       // hij staat nog midden in de kapotte stoel: eerst een paar passen eruit, naar de dichtste vrije kant (Paul 2-12: "hij staat DOOR de stoel heen")
-      B.uit ??= uitstap(w, s); const u = B.uit, p = w.g.position, rest = Math.hypot(u.x - p.x, u.z - p.z);
+      B.uit ??= uitstap(w, s); const u = B.uit, p = w.g.position, rest = afstandXZ(u, p);
       if (rest > 0.02) { const v = Math.min(rest, 1.1 * dt); p.x += ((u.x - p.x) / rest) * v; p.z += ((u.z - p.z) / rest) * v; w.g.rotation.set(0, u.yaw, 0); w.m.zet("lopen"); B.t = 0; }
       else { w.g.rotation.set(0, u.yaw, 0); w.m.zet("staan"); }
       p.y = W.vloer(p.x, p.z);
-      if (rest <= 0.02 && B.t > 0.2) { B.yaw = u.yaw; w.stoelBreuk = false; maakWrak(B.d, s); hard(B.d, s); mank(w, getal(r.mank_s, 20)); B.fase = "klaar"; return true; } }
+      if (rest <= 0.02 && B.t > 0.2) { B.yaw = u.yaw; w.stoelBreuk = false; maakWrak(B.d, s); hard(B.d, s); mank(w, bereik(r.mank_s, 20)); B.fase = "klaar"; return true; } }
     return false; }
 
   /** Begin het bezwijken: de stoel in stukken, Wim gemeten (zijn zitvlak nu, en hoe ver de heup daarboven zit als hij achterover ligt). */
@@ -162,7 +160,7 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     B.s = knip(d); B.yaw = w.g.rotation.y; w.g.updateMatrixWorld(true); B.zit0 = w.m.zitvlak() ?? w.m.heup.getWorldPosition(V()).add(V(0, -0.1, 0)); B.heup0 = w.m.heup.getWorldPosition(V());
     w.g.rotation.order = "YXZ"; w.g.rotation.set(-KANTEL, B.yaw, 0); w.g.updateMatrixWorld(true); const zv = w.m.zitvlak(), hp = w.m.heup.getWorldPosition(V()); B.dz = zv ? hp.y - zv.y : 0.12; w.g.rotation.set(0, B.yaw, 0); w.g.updateMatrixWorld(true);
     B.zitEind = B.zit0.y - B.s.val;
-    if (Math.random() < (r.poot_kans ?? 0.5)) { let best = null, bd = Infinity; for (const p of B.s.poten) { const pw = d.g.localToWorld(p.p0.clone()), l = Math.hypot(pw.x - B.heup0.x, pw.z - B.heup0.z); if (l < bd) { bd = l; best = p; } } B.poot = best; }
+    if (Math.random() < (r.poot_kans ?? 0.5)) { let best = null, bd = Infinity; for (const p of B.s.poten) { const pw = d.g.localToWorld(p.p0.clone()), l = afstandXZ(pw, B.heup0); if (l < bd) { bd = l; best = p; } } B.poot = best; }
     geluid.speel("knap", { gain: 1, rate: 1.5 }); B.fase = "zak"; B.t = 0; }
 
   /** Trek de poot eruit: de hand naar de kont, eruit, en dan heb je hem vast (jij) of valt hij naast hem (bot). */
@@ -183,7 +181,7 @@ export function maakStoelbreuk({ W, scene, geluid, fys, zit, speler, loop }) {
     /** Je gaat zitten (src/zitten.js begin): zakt hij er deze keer doorheen? */
     zit(w, d) { const r = R(), kans = r.kans?.[w.m.naam] ?? 0; B = null;
       if (!d || !(r.stoelen ?? ["kunststofstoel"]).includes(d.soort) || !(Math.random() < kans)) return false;
-      B = { w, d, fase: "wacht", t: 0, wacht: getal(r.wacht_s, 1.5) }; return true; },
+      B = { w, d, fase: "wacht", t: 0, wacht: bereik(r.wacht_s, 1.5) }; return true; },
     /** Een bot zakt door deze stoel (voor als bots ooit op de stoeltjes gaan zitten; nu alleen vanuit de waakhond). */
     zakDoor(w, d) { w.helpt = "stoelpoot"; w.zit = true; w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01); w.g.rotation.set(0, w.g.rotation.y, 0);
       zetOpStoel(w, d, w.g.rotation.y, W.vloer);   // de billen op de zitting, zoals jij gaat zitten (src/zitten.js; eerst de heup op een vaste 54 cm boven het midden van de stoel)

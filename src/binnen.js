@@ -6,8 +6,8 @@
 // (RenendStudio), "Fancy Persian Carpet" (zzzhya), "1800s Simple Wooden Benches" (Mad_Lobster_Workshop), "Flat Screen Television"
 // (hippostance). Schilderijen: Wikimedia Commons, publiek domein. De muren, de trap en de vloeren zelf staan in src/domein.js.
 import * as THREE from "three";
+import { V, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, wim = () => null, speler = () => null }) {
   const T = dom.torenBinnen, kamer = T.groep, y0 = T.y0, bi = T.bi;
@@ -70,7 +70,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
   const topMat = new THREE.MeshStandardMaterial({ color: "#1b1c1e", roughness: 0.4 }), stukken = [];
   const G = { fase: null, t: 0, binnenT: 0, rust: 8, w: null };
   const wereldIn = (x, z) => kamer.localToWorld(V(x, y0, z)), DEUR = T.DEUR;
-  const loopNaar = (w, doel, dt, v = 1.1) => { const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.08) return true; const s_ = Math.min(l, v * dt); p.x += (dx / l) * s_; p.z += (dz / l) * s_; let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 8); return false; };
+  const loopNaar = (w, doel, dt, v = 1.1) => { const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.08) return true; const s_ = Math.min(l, v * dt); p.x += (dx / l) * s_; p.z += (dz / l) * s_; let d = kortsteHoek(Math.atan2(dx, dz) - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 8); return false; };
   const zetY = (w) => { const l = kamer.worldToLocal(w.g.position.clone()); w.g.position.y = Math.abs(l.x) < bi + 0.2 && Math.abs(l.z) < bi + 0.35 ? kamer.localToWorld(V(0, y0, 0)).y : W.vloer(w.g.position.x, w.g.position.z); };
   function houdRoede(w, op = 1) { w.g.updateMatrixWorld(true); const hand = w.m.plek("DEF-handR", V()), f = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), dir = V(0, 1, 0).multiplyScalar(op).addScaledVector(f, 0.28).normalize();
     roede.position.copy(hand); roede.quaternion.setFromUnitVectors(V(0, 1, 0), dir); return { hand, dir }; }
@@ -82,14 +82,14 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
       roede.visible = true; roede.scale.set(1, 1, 1); G.fase = "in"; G.t = 0; G.doel = wereldIn(-0.3 + 0.25, 0.05 + 0.75); G.door = wereldIn(DEUR.x, bi - 0.3); return; }
     const w = G.w; G.t += dt; zetY(w);
     if (G.fase === "in") { const naarDeur = !G.binnen; if (naarDeur && loopNaar(w, G.door, dt)) G.binnen = true; if (!naarDeur) loopNaar(w, G.doel, dt, 0.9);
-      const { hand, dir } = houdRoede(w); const c = draai.getWorldPosition(V()); if (dir.y > 0.05) { const t = (c.y - hand.y) / dir.y, P = hand.clone().addScaledVector(dir, t); const af = Math.hypot(P.x - c.x, P.z - c.z); if (!G.dbg || af < G.dbg.af) G.dbg = { af: +af.toFixed(2), t: +t.toFixed(2), handY: +(hand.y - c.y).toFixed(2), w: kamer.worldToLocal(w.g.position.clone()).toArray().map((v) => +v.toFixed(2)) };
-        if (t > 0 && t < ROEDE && Math.hypot(P.x - c.x, P.z - c.z) < 0.67) {   // de bladen raken de hengel: knap
+      const { hand, dir } = houdRoede(w); const c = draai.getWorldPosition(V()); if (dir.y > 0.05) { const t = (c.y - hand.y) / dir.y, P = hand.clone().addScaledVector(dir, t); const af = afstandXZ(P, c); if (!G.dbg || af < G.dbg.af) G.dbg = { af: +af.toFixed(2), t: +t.toFixed(2), handY: +(hand.y - c.y).toFixed(2), w: kamer.worldToLocal(w.g.position.clone()).toArray().map((v) => +v.toFixed(2)) };
+        if (t > 0 && t < ROEDE && afstandXZ(P, c) < 0.67) {   // de bladen raken de hengel: knap
           geluid.speel("knap", { gain: 1 }); geluid.speel("klap", { gain: 0.7, rate: 1.7 }); roede.scale.y = t / ROEDE;
           const st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.007, ROEDE - t, 6), topMat); st.position.copy(P).addScaledVector(dir, (ROEDE - t) / 2); st.quaternion.copy(roede.quaternion); scene.add(st);
           const raak = V(P.z - c.z, 0, -(P.x - c.x)).normalize(); stukken.push({ m: st, v: raak.multiplyScalar(4.5).add(V(0, 1.2, 0)), w: V(Math.random() * 9, Math.random() * 4, Math.random() * 9), ligt: false, t: 0 });
           G.fase = "knap"; G.t = 0; w.m.zet("schrik", 1.2, 0); } }
       if (G.t > 14) { G.fase = "uit"; G.t = 0; } return; }
-    if (G.fase === "knap") { houdRoede(w, 1); if (G.t > 1.2 && !G.boos) { G.boos = true; w.m.zet("boos", 1, 0); const k = camera ? Math.hypot(camera.position.x - w.g.position.x, camera.position.z - w.g.position.z) : 0; geluid.speel("wim-niet-leuk", { gain: Math.max(0.3, 1 - k / 30) }); }   /* (Bob 1-12) Wims echte zin uit de video */ if (G.t > 4) { G.fase = "uit"; G.t = 0; G.binnen = true; w.m.zet("lopen"); } return; }
+    if (G.fase === "knap") { houdRoede(w, 1); if (G.t > 1.2 && !G.boos) { G.boos = true; w.m.zet("boos", 1, 0); const k = camera ? afstandXZ(camera.position, w.g.position) : 0; geluid.speel("wim-niet-leuk", { gain: Math.max(0.3, 1 - k / 30) }); }   /* (Bob 1-12) Wims echte zin uit de video */ if (G.t > 4) { G.fase = "uit"; G.t = 0; G.binnen = true; w.m.zet("lopen"); } return; }
     if (G.fase === "uit") { houdRoede(w, 0.85); const doel = G.binnen ? G.door : wereldIn(DEUR.x, bi + 1.8); if (loopNaar(w, doel, dt)) { if (G.binnen) G.binnen = false; else { roede.visible = false; w.helpt = false; G.w = null; G.fase = null; G.boos = false; G.rust = 180; w.terug?.(); } } }
   }
   function stapStukken(dt) { for (const s_ of stukken) { if (s_.ligt) { if ((s_.t += dt) > 90) { s_.m.removeFromParent(); s_.weg = true; } continue; } s_.v.y -= 9.8 * dt; s_.m.position.addScaledVector(s_.v, dt); s_.m.rotation.x += s_.w.x * dt; s_.m.rotation.y += s_.w.y * dt; s_.m.rotation.z += s_.w.z * dt;

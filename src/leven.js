@@ -2,11 +2,8 @@
 // (Wim van zijn Fristi, de rest bier), en als je bij ze staat kun je proosten: dan heffen ze hun drank naar je en tikt het glas.
 // Alles met de bestaande bewegingen (bewegingen.glb) en armsturing (m.arm); de geluiden zijn echte opnames (Freesound, CC0).
 import * as THREE from "three";
+import { V, tussen, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
-const glad = (t) => t * t * (3 - 2 * t);
 const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.Quaternion(), Y = V(0, 1, 0);
 
 /**
@@ -74,12 +71,12 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       if (w.klets) { s.kletsT = (s.kletsT ?? tussen(1, 6)) - dt; if (s.kletsT <= 0) { s.praat = Math.random() < 0.55 ? 4 : 0; s.kletsT = tussen(3, 9); } }
       // kijken: draai het hoofd (en een beetje de nek) naar je toe, als je binnen 7 m bent en niet achter hem
       let doel = 0, afst = Infinity;
-      if (speler) { const d = speler.clone().sub(w.g.position); afst = Math.hypot(d.x, d.z); let a = Math.atan2(d.x, d.z) - w.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); if (afst < 7 && Math.abs(a) < 2.2) doel = klem(a, -1.1, 1.1); }
+      if (speler) { const d = speler.clone().sub(w.g.position); afst = Math.hypot(d.x, d.z); let a = kortsteHoek(Math.atan2(d.x, d.z) - w.g.rotation.y); if (afst < 7 && Math.abs(a) < 2.2) doel = klem(a, -1.1, 1.1); }
       // wie staat en met je praat of proost, draait zich naar je toe (en daarna terug naar zijn plek)
       if (!w.zit) { w.plekYaw ??= w.g.rotation.y; let naar = w.plekYaw;
         if (speler && (s.praat > 0.3 || s.proost) && afst < 4) naar = Math.atan2(speler.x - w.g.position.x, speler.z - w.g.position.z);
-        let dy = naar - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.2);
-        if (speler) { const d = speler.clone().sub(w.g.position); let a = Math.atan2(d.x, d.z) - w.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); doel = afst < 7 && Math.abs(a) < 2.2 ? klem(a, -1.1, 1.1) : 0; } }
+        let dy = kortsteHoek(naar - w.g.rotation.y); w.g.rotation.y += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.2);
+        if (speler) { const d = speler.clone().sub(w.g.position); let a = kortsteHoek(Math.atan2(d.x, d.z) - w.g.rotation.y); doel = afst < 7 && Math.abs(a) < 2.2 ? klem(a, -1.1, 1.1) : 0; } }
       s.kijk += (doel - s.kijk) * Math.min(1, dt * 2.5);
       m.object.updateMatrixWorld(true); draaiY(s.nek, s.kijk * 0.4); draaiY(s.kop, s.kijk * 0.6);
       // praten als je er vlak bij staat
@@ -102,7 +99,7 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
         if (s.slok === 0) s.start = m.plek("DEF-handR");
         const duur = s.proost ? 3.8 : 3; s.slok += dt / duur; const t = Math.min(1, s.slok);
         const pak = rust.clone().add(V(0, 0.07, 0)), mo = mond(w), van = tafel ? s.start : pak;
-        let voorMij = false; if (speler) { const d = speler.clone().sub(w.g.position); let a = Math.atan2(d.x, d.z) - w.g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); voorMij = Math.abs(a) < 0.9; }
+        let voorMij = false; if (speler) { const d = speler.clone().sub(w.g.position); let a = kortsteHoek(Math.atan2(d.x, d.z) - w.g.rotation.y); voorMij = Math.abs(a) < 0.9; }
         const pr = s.proost ? (voorMij ? mo.clone().lerp(V(speler.x, mo.y + 0.2, speler.z), 0.4) : mo.clone().addScaledVector(voor(w), 0.28).add(V(0, 0.18, 0))) : mo;
         const l = s.proost ? [[0, van], [0.12, pak], [0.3, pr], [0.45, pr], [0.62, mo], [0.8, mo], [0.95, pak], [1, pak]]
                            : [[0, van], [0.15, pak], [0.4, mo], [0.7, mo], [0.9, pak], [1, pak]];
@@ -125,7 +122,7 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     /** Proost met w: hij heft zijn drank naar je en neemt een slok. */
     proost(w) { const s = staat(w); if (s.slok >= 0 || s.wacht > 0) return; if (w.zit) s.slok = 0; else s.wacht = 1; s.proost = 1; s.praat = 4; s.slokT = tussen(14, 35); },   // staand: eerst ± 1 s omdraaien
     /** Wie van de lijst staat er binnen r m van p? */
-    dichtste(lijst, p, r = 2.2) { let best = null, bd = r; for (const w of lijst) { if (!w.g.visible) continue; const d = Math.hypot(w.g.position.x - p.x, w.g.position.z - p.z); if (d < bd) { bd = d; best = w; } } return best; },
+    dichtste(lijst, p, r = 2.2) { let best = null, bd = r; for (const w of lijst) { if (!w.g.visible) continue; const d = afstandXZ(w.g.position, p); if (d < bd) { bd = d; best = w; } } return best; },
     /** Een slok (op verzoek, bijvoorbeeld jouw knop). */
     slok(w) { const s = staat(w); if (s.slok < 0 && !(s.wacht > 0)) { s.slok = 0; s.proost = 0; } },
     verberg() { for (const s of L.values()) if (s.fles) s.fles.visible = false; },

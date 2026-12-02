@@ -2,14 +2,13 @@
 // tuindeur, grijnzend, met een biertje in zijn hand en de lamp aan achter hem. Hij blijft even staan en is dan weer weg.
 // Alleen als Dave een bot is (niet als jij Dave speelt of als iemand anders hem speelt) en als jij in de buurt van de deur bent.
 import * as THREE from "three";
+import { V, tussen, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 
 export function maakDaveRaam({ scene, dom, W, dave, fles, speler, nacht, leven }) {
   // het glas van de tuindeur van het witte huis (raam(-6.2, …, { deur: true }) in domein.js)
   const doel = dom.wereld(-6.2, 0, 0); let glas = null, bd = Infinity;
-  dom.groep.traverse((o) => { if (o.isMesh && o.material?.name === "deurglas") { const p = o.getWorldPosition(V()), d = Math.hypot(p.x - doel.x, p.z - doel.z); if (d < bd) { bd = d; glas = o; } } });
+  dom.groep.traverse((o) => { if (o.isMesh && o.material?.name === "deurglas") { const p = o.getWorldPosition(V()), d = afstandXZ(p, doel); if (d < bd) { bd = d; glas = o; } } });
   if (!glas) return { stap() {} };
   glas.material = glas.material.clone(); const glasDag = { o: glas.material.opacity, t: glas.material.transparent };
   const p = glas.getWorldPosition(V()), naarBuiten = V(0, 0, 1).applyQuaternion(glas.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize();
@@ -19,7 +18,7 @@ export function maakDaveRaam({ scene, dom, W, dave, fles, speler, nacht, leven }
   return {
     stap(dt) {
       const sp = speler(), mag = nacht.aan && dave !== sp && !dave.extern && !dave.volgt && !dave.helpt;
-      const dichtbij = sp && Math.hypot(sp.g.position.x - p.x, sp.g.position.z - p.z) < 14;
+      const dichtbij = sp && afstandXZ(sp.g.position, p) < 14;
       if (R.aan > 0) {
         R.aan -= dt;
         dave.g.position.set(plek.x, p.y - 1.05, plek.z); dave.g.rotation.y = Math.atan2(naarBuiten.x, naarBuiten.z);

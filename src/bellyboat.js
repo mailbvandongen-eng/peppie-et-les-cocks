@@ -5,8 +5,9 @@
 // Een U-vorm: twee pontons met spitse neuzen die achter de stoel in een boog samenkomen. Je zit laag, met je benen in het water.
 // Assen: +z = vooruit, x = opzij, y = omhoog; y = 0 is de waterlijn.
 import * as THREE from "three";
+import { V } from "./wiskunde.js";
+import { laadGlb } from "./lader.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const KLEUREN = {
   paul: { romp: "#1d1f22", neus: "#1d1f22", band: "#2c2f33", stoel: "#141517", sticker: null, logo: "RAPTOR" },
   bob: { romp: "#1d1f22", neus: "#1d1f22", band: "#2c2f33", stoel: "#141517", sticker: null, logo: "RAPTOR" },
@@ -113,15 +114,13 @@ export function maakBellyboat(soort = "paul", { scherm = null } = {}) {
 // Paul en Bob: Raptor 180 (zwart carbon), Wim: Black Cat Battle Boat (grijs, klein schermpje), Dave: MADCAT (zwart met groen).
 const MODELLEN = {}, DRANK = {}; const SOORT = { paul: "raptor", bob: "raptor", wim: "blackcat", dave: "madcat" };
 export async function laadBoten() {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  await Promise.all(["raptor", "blackcat", "madcat"].map(async (n) => { MODELLEN[n] = (await L.loadAsync(`assets/boten/${n}.glb?v=${window.VERSIE ?? ""}`)).scene; }));
+  await Promise.all(["raptor", "blackcat", "madcat"].map(async (n) => { MODELLEN[n] = (await laadGlb(`boten/${n}.glb`)).scene; }));
   // de drank van Paul (assets/drank): een Heineken-flesje, bij Wim het Fristi-blikje
-  await Promise.all([["bier", "heineken-fles"], ["fristi", "fristi"]].map(async ([k, n]) => { DRANK[k] = (await L.loadAsync(`assets/drank/${n}.glb?v=${window.VERSIE ?? ""}`)).scene; DRANK[k].traverse((o) => { if (o.isMesh) o.castShadow = true; }); }));
+  await Promise.all([["bier", "heineken-fles"], ["fristi", "fristi"]].map(async ([k, n]) => { DRANK[k] = (await laadGlb(`drank/${n}.glb`)).scene; DRANK[k].traverse((o) => { if (o.isMesh) o.castShadow = true; }); }));
   // (lokaal 1-12) het eigen Garmin-scherm en de eigen transducer per persoon (assets/elektronica). Het scherm krijgt het spelbeeld via een
   // CanvasTexture (flipY), de uv van glTF staat andersom: die draaien we één keer om. De atlas van de transducers (1024 px) gaat naar 256 px:
   // hij hangt 15 cm groot onder water, en zo wordt het spel er niet zwaarder van.
-  await Promise.all([...new Set([...Object.values(SCHERM), ...Object.values(XDCR)])].map(async (n) => { const s = (await L.loadAsync(`assets/elektronica/${n}.glb?v=${window.VERSIE ?? ""}`)).scene; EL[n] = s; const klaar = new Set();
+  await Promise.all([...new Set([...Object.values(SCHERM), ...Object.values(XDCR)])].map(async (n) => { const s = (await laadGlb(`elektronica/${n}.glb`)).scene; EL[n] = s; const klaar = new Set();
     s.traverse((o) => { if (!o.isMesh) return; o.castShadow = /behuizing|zonnekap/.test(o.name); /* alleen de kast werpt schaduw: beeld, glas, opdruk en de transducer onder water niet (scheelt tekenopdrachten) */
       if (o.name === "beeld") { const uv = o.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; }
       const t = o.material?.map; if (t?.isCompressedTexture && !klaar.has(t)) { klaar.add(t); while (t.mipmaps.length > 1 && t.image.width > 256) { t.mipmaps.shift(); t.image = { width: t.mipmaps[0].width, height: t.mipmaps[0].height }; } t.needsUpdate = true; }   // (lokaal 1-12) KTX2: de grootste mipmap-niveaus vallen af

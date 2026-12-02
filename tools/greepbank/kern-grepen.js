@@ -4,10 +4,10 @@
 // referentiehand (Paul). Draaien: node tools/greepbank/test.cjs --maak kern   (schrijft assets/grepen.json en toetst daarna).
 // Nieuwe voorwerpen met een eigen greep: een recept erbij in RECEPTEN; de rest gaat met "Automatisch" in de greepbank.
 import * as THREE from "three";
+import { V } from "../../src/wiskunde.js";
 import { legPalm, ontlast, sluitVingers, zetInHand, tijdelijk, botsVorm, rond, diep, palmStand, knijpStand, knijpPalm, afstand } from "./auto.js";
 import { VINGERS, vingerPunten, handSchaal, zetVingers, palmWereld } from "./grepen.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /**
  * Een handpalm om een as (een steel, een blik, een hengel), in de assen van het voorwerp.
  * c = punt op de as, wijs = de kant van de as waar de wijsvinger zit, uit = van de as naar de handpalm, r = straal ter plekke,

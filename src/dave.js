@@ -6,13 +6,8 @@
 // Komt de camera vóór hem, dan draait hij weg (zo ver dat de straal nog in het water komt). Niets expliciets: er is geen lichaamsdeel en er
 // komt er ook geen; de straal begint tussen zijn handen. Alleen als Dave een bot is, niet in een gevecht, niet als hij meeloopt of helpt.
 import * as THREE from "three";
+import { V, tussen, bereik, klem, glad, hoekVerschil, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const rol = (r, std) => (Array.isArray(r) ? tussen(r[0], r[1]) : r ?? std);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
-const glad = (t) => { t = klem(t, 0, 1); return t * t * (3 - 2 * t); };
-const hoekVerschil = (a, b) => { const d = a - b; return Math.atan2(Math.sin(d), Math.cos(d)); };
 const G = 9.81, WATER_Y = 0;
 const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.Quaternion(), Y = V(0, 1, 0);
 
@@ -23,7 +18,7 @@ const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.
 export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, boten, modus, geluid, fles }) {
   const A = () => W.gedrag?.mensen?.plassen?.dave ?? {};
   const m = dave.m;
-  const S = { fase: "wacht", t: 0, tijd: 0, T: rol(A().elke_s, 420), slokken: 0, bijMond: false, keer: 0, reden: null, landingen: [], laatst: null };
+  const S = { fase: "wacht", t: 0, tijd: 0, T: bereik(A().elke_s, 420), slokken: 0, bijMond: false, keer: 0, reden: null, landingen: [], laatst: null };
   const f = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw)), r = (yaw) => V(-Math.cos(yaw), 0, Math.sin(yaw));
 
   // ---------- het biertje: in zijn hand, en op de grond terwijl hij plast ----------
@@ -81,9 +76,9 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
     const mid = groep.length ? groep.reduce((s, p) => s.add(p), V()).multiplyScalar(1 / groep.length) : null;
     const bootDozen = boten().filter((o) => o?.visible).map((o) => new THREE.Box3().setFromObject(o));
     let best = null; S.wegens = { randen: randen.length }; const nee = (k) => { S.wegens[k] = (S.wegens[k] ?? 0) + 1; };
-    for (const R of randen) { const { E, n } = R, tenen = rol(a.tenen_m, 0.25), P = E.clone().addScaledVector(n, -(tenen + tn)); P.y = R.dek;
+    for (const R of randen) { const { E, n } = R, tenen = bereik(a.tenen_m, 0.25), P = E.clone().addScaledVector(n, -(tenen + tn)); P.y = R.dek;
       if (W.opSteiger(P.x, P.z) == null || Math.abs(W.opSteiger(P.x, P.z) - R.dek) > 0.01) { nee('dek'); continue; }
-      const d = rol(a.afstand_m, 1.6), Lp = E.clone().addScaledVector(n, d).setY(WATER_Y);
+      const d = bereik(a.afstand_m, 1.6), Lp = E.clone().addScaledVector(n, d).setY(WATER_Y);
       // het water ervoor: overal waar de straal kan komen water, geen steiger
       let nat = true; for (let k = 0.2; k <= d + 0.6 && nat; k += 0.2) for (const z of [-0.5, 0, 0.5]) { const q = E.clone().addScaledVector(n, k).addScaledVector(V(n.z, 0, -n.x), z); if (!W.inWater(q.x, q.z) || W.opSteiger(q.x, q.z) != null) { nat = false; break; } }
       if (!nat) { nee('water'); continue; }
@@ -92,11 +87,11 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
       let open = true; for (let k = 0; k <= tenen + tn + 0.5; k += 0.1) { const q = P.clone().addScaledVector(n, k); if (!vrij(L, q.x, q.z, 0.12, R.dek + 0.04, R.dek + 1.3)) { open = false; break; } } if (!open) { nee('voor'); continue; }
       // geen boot of bellyboat binnen 3 m van waar hij neerkomt; niemand naast de plek
       if (bootDozen.some((b) => Math.hypot(Lp.x - klem(Lp.x, b.min.x, b.max.x), Lp.z - klem(Lp.z, b.min.z, b.max.z)) < 3)) { nee('boot'); continue; }
-      if (groep.some((p) => Math.hypot(p.x - P.x, p.z - P.z) < 1.0)) { nee('iemand'); continue; }
+      if (groep.some((p) => afstandXZ(p, P) < 1.0)) { nee('iemand'); continue; }
       // rug naar de groep: de hoek tussen zijn kijkrichting en de richting naar het midden van de anderen
       const hoek = mid ? Math.acos(klem(n.dot(mid.clone().sub(P).setY(0).normalize()), -1, 1)) : Math.PI;
       if (hoek < (2 * Math.PI) / 3) { nee('rug'); continue; }
-      const lang = Math.hypot(P.x - start.x, P.z - start.z); if (lang > (a.max_pad_m ?? 30)) { nee('ver'); continue; }
+      const lang = afstandXZ(P, start); if (lang > (a.max_pad_m ?? 30)) { nee('ver'); continue; }
       const score = Math.cos(Math.PI - hoek) * 2 - lang * 0.05 + (hoek >= (150 / 180) * Math.PI ? 1 : 0);
       if (best && score <= best.score) continue;
       // het pad erheen: rechtdoor, met de randen (W.stapNaar), om niets heen en niet door het water
@@ -113,9 +108,9 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
   const bezet = () => dave.volgt || dave.vecht || dave.helpt || W.daveRaam?.bezig || ["talk", "menu", "kijk"].includes(modus()) || anderen().some((w) => w.vecht);
   const magBeginnen = () => !geenBot() && !bezet() && !dave.zit && !dave.weg && !dave.terugLoop && !dave.eigen;
 
-  function begin(plek) { Object.assign(S, { fase: "neer", t: 0, plek, yaw0: dave.g.rotation.y, start: dave.g.position.clone(), duur: rol(A().duur_s, 11), th: (rol(A().hoek_graden, 27) * Math.PI) / 180, delta: 0, deltaDoel: 0, keerT: 0, min: null, bierOp: null, reden: null, landingen: [], straalAan: false });
+  function begin(plek) { Object.assign(S, { fase: "neer", t: 0, plek, yaw0: dave.g.rotation.y, start: dave.g.position.clone(), duur: bereik(A().duur_s, 11), th: (bereik(A().hoek_graden, 27) * Math.PI) / 180, delta: 0, deltaDoel: 0, keerT: 0, min: null, bierOp: null, reden: null, landingen: [], straalAan: false });
     S.laatst = dave.g.position.clone(); dave.weg = true; W.leven?.verberg(); bier.visible = true; inHand(); S.keer++; }
-  function stop(reden) { S.reden = reden; S.fase = "wacht"; S.t = 0; S.tijd = 0; S.T = rol(A().elke_s, 420); S.slokken = 0; bier.visible = false; druppels.visible = false; lijst.length = 0; druppels.count = 0; geluid?.zet?.("dave-plas", 0);
+  function stop(reden) { S.reden = reden; S.fase = "wacht"; S.t = 0; S.tijd = 0; S.T = bereik(A().elke_s, 420); S.slokken = 0; bier.visible = false; druppels.visible = false; lijst.length = 0; druppels.count = 0; geluid?.zet?.("dave-plas", 0);
     if (!W.daveRaam?.bezig) dave.weg = false; }
 
   // ---------- lopen langs een rechte lijn ----------
@@ -157,7 +152,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
         if (geenBot() || dave.weg) return;
         // slokken tellen: zijn rechterhand bij zijn mond (leven.js geeft hem een slok)
         const mond = m.lippen?.(); if (mond) { const bij = m.plek("DEF-handR").distanceTo(mond) < 0.13; if (bij && !S.bijMond) S.slokken++; S.bijMond = bij; }
-        const bieren = S.slokken / rol(A().slokken_per_bier, 8); S.tijd += dt * Math.min(8, Math.pow(1 / rol(A().per_bier, 0.5), bieren));
+        const bieren = S.slokken / bereik(A().slokken_per_bier, 8); S.tijd += dt * Math.min(8, Math.pow(1 / bereik(A().per_bier, 0.5), bieren));
         if (S.tijd >= S.T) { if (magBeginnen()) { const p = kiesPlek(); if (p) begin(p); else S.tijd = S.T - 20; } else S.tijd = S.T - 5; }
         return; }
       // eruit gehaald (jij speelt hem nu, hij vecht, loopt mee, helpt, staat achter het raam, of is ergens anders neergezet)?
@@ -175,7 +170,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
           const omlaag = S.min && h.y > S.min.y + 0.02 && S.t > 0.3;
           if (S.fase === "neer") { if (!S.bierOp) { inHand(); if (omlaag) { S.bierOp = bier.position.clone().setY(W.vloer(bier.position.x, bier.position.z)); bier.position.copy(S.bierOp); bier.rotation.set(0, yaw(), 0); } } }
           else { if (omlaag || S.bierOp == null) { inHand(); S.bierOp = null; } }
-          if (S.t >= 1.93) { if (S.fase === "neer") verder("heen"); else { S.laatst = null; bier.visible = false; dave.weg = false; S.fase = "wacht"; S.t = 0; S.tijd = 0; S.T = rol(A().elke_s, 420); S.slokken = 0; dave.terug?.(); return; } }
+          if (S.t >= 1.93) { if (S.fase === "neer") verder("heen"); else { S.laatst = null; bier.visible = false; dave.weg = false; S.fase = "wacht"; S.t = 0; S.tijd = 0; S.T = bereik(A().elke_s, 420); S.slokken = 0; dave.terug?.(); return; } }
           break; }
         case "heen": { if (loopNaar(dt, P.P)) verder("draai"); mixer(); break; }
         case "draai": { const klaar = draaiNaar(dt, P.yaw, 1.6); mixer(); if (klaar) { m.zet("staan"); verder("kijk"); } break; }
@@ -216,7 +211,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
       if (s0 || lijst.length) straal(dt, s0 ?? S.s0 ?? dave.g.position, straalAan, factor);
       S.straalAan = straalAan;
       // het geluid: luider als de camera dichtbij is
-      if (geluid?.ctx) { const c = camera.position, lp = S.landingen[S.landingen.length - 1] ?? P.Lp, d = Math.hypot(c.x - lp.x, c.z - lp.z); geluid.zet("dave-plas", straalAan ? 0.55 * Math.max(0, 1 - d / 28) : 0, factor); }
+      if (geluid?.ctx) { const c = camera.position, lp = S.landingen[S.landingen.length - 1] ?? P.Lp, d = afstandXZ(c, lp); geluid.zet("dave-plas", straalAan ? 0.55 * Math.max(0, 1 - d / 28) : 0, factor); }
       dave.g.position.y = W.vloerLoper(dave.g.position.x, dave.g.position.z, dave.g.position.y, 0.13, yaw());
       S.laatst = dave.g.position.clone();
     },

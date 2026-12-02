@@ -9,14 +9,11 @@
 // De handen liggen op het handvat met de grepen uit de greepbank (assets/grepen.json, recept tools/greepbank/schepnet-grepen.js, R29);
 // de stand van het net (netStand) is dezelfde in het spel en in de greepbank (tools/greepbank/voorwerpen.js).
 import * as THREE from "three";
+import { V, tussen, bereik, kies, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
+import { laadGlb } from "./lader.js";
 
 export const NET = "spullen/schepnet.glb";
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
-const tussen = (a, b) => a + Math.random() * (b - a);
-const getal = (x, d) => (Array.isArray(x) ? tussen(x[0], x[1]) : x ?? d);
-const glad = (t) => t * t * (3 - 2 * t);
-const kies = (l) => l[Math.floor(Math.random() * l.length)];
 /** Een waarde langs sleutels [[u, waarde], ...] (u 0..1), glad tussen de sleutels. */
 const sleutel = (u, l) => { for (let i = 1; i < l.length; i++) if (u <= l[i][0]) { const [u0, a] = l[i - 1], [u1, b] = l[i]; return a + (b - a) * glad((u - u0) / Math.max(1e-6, u1 - u0)); } return l[l.length - 1][1]; };
 
@@ -85,8 +82,7 @@ const OP = ["Laat ook maar. Stomme vissen.", "Ik geef het op. Jan, dit is jouw s
  * stap(dt) na W.bewoners.stap (dan is haar beweging al afgespeeld en kunnen de armen naar het netje).
  */
 export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-  const net = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/${NET}?v=${window.VERSIE ?? ""}`)).scene;
+  const net = (await laadGlb(NET)).scene;
   net.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); net.name = "schepnet"; scene.add(net);
   const G = () => W.gedrag?.[NET]?.nicole ?? {}, ZB = dom.zwembad, waterY = ZB.y - 0.12, BIN = { x0: ZB.x - ZB.b / 2 + 0.1, x1: ZB.x + ZB.b / 2 - 0.1, z0: ZB.z - ZB.d / 2 + 0.1, z1: ZB.z + ZB.d / 2 - 0.1 };
   const w = nicole, L = (x, z) => dom.wereld(x, 0, z), richtingL = (x, z) => dom.wereld(x, 0, z).sub(dom.wereld(0, 0, 0)).normalize(), yawL = (x, z) => { const d = richtingL(x, z); return Math.atan2(d.x, d.z); };
@@ -114,13 +110,13 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
   const inRand = () => { const x = raak(); return Math.max(x.rand, x.bodem); };
 
   // ---- de toestand ----
-  const N = { fase: "rust", t: 0, zie: 0, wacht: getal(G().opnieuw_s, 180) * 0.25, probeer: 0, haal: null, praat: 0, doel: null, vlucht: new Map(), y: 0 };
-  const zeg = (l) => { if (N.praat > 0) return; W.zeg?.("Nicole", kies(l)); N.praat = getal(G().praat_s, 7); };
+  const N = { fase: "rust", t: 0, zie: 0, wacht: bereik(G().opnieuw_s, 180) * 0.25, probeer: 0, haal: null, praat: 0, doel: null, vlucht: new Map(), y: 0 };
+  const zeg = (l) => { if (N.praat > 0) return; W.zeg?.("Nicole", kies(l)); N.praat = bereik(G().praat_s, 7); };
   const fase = (f) => { N.fase = f; N.t = 0; };
   function loopNaar(doel, snel, dt) {
     const p = w.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.12) { p.y = grond(p.x, p.z); return true; }
     const s = Math.min(l, snel * dt), nx = p.x + (dx / l) * s, nz = p.z + (dz / l) * s; if (mag(nx, nz)) { p.x = nx; p.z = nz; } else { p.y = grond(p.x, p.z); return true; }
-    let d = Math.atan2(dx, dz) - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 6); p.y = grond(p.x, p.z, w.g.rotation.y); return false;
+    let d = kortsteHoek(Math.atan2(dx, dz) - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 6); p.y = grond(p.x, p.z, w.g.rotation.y); return false;
   }
   /** Een klein stapje naar of van de rand (lokaal z), zonder te lopen: op de hurken schuift ze naar 24 cm van de rand, staand blijft ze op 36 cm. */
   const schuif = (afstand, dt) => { const p = dom.lokaal(w.g.position.clone()), z = ZB.z - ZB.d / 2 - afstand, dz = Math.max(-0.5 * dt, Math.min(0.5 * dt, z - p.z)); if (Math.abs(dz) < 1e-4) return; const q = dom.wereld(p.x, 0, p.z + dz); w.g.position.set(q.x, grond(q.x, q.z, w.g.rotation.y), q.z); };
@@ -163,22 +159,22 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
     const o = dom.lokaal(w.g.position.clone()).z; let ver = 0; for (const k of ["L", "R"]) for (const p of voetPunten(k)) ver = Math.max(ver, dom.lokaal(p).z - o);
     return ver;
   }
-  const draai = (yaw, dt) => { let d = yaw - w.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); w.g.rotation.y += d * Math.min(1, dt * 6); };
+  const draai = (yaw, dt) => { let d = kortsteHoek(yaw - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 6); };
   const vissen = () => (W.spullen?.zwembad?.vissen ?? []).filter((v) => v.g);
   /** De plek op de tegelrand aan de huiskant, recht voor de dichtstbijzijnde vis (voeten 30 cm van de rand; niet bij de trap, niet bij de rol). */
   const randPlek = () => { const p = dom.lokaal(w.g.position.clone()), l = vissen(); if (!l.length) return null;
-    const v = l.reduce((a, x) => (Math.hypot(x.g.position.x - p.x, x.g.position.z - p.z) < Math.hypot(a.g.position.x - p.x, a.g.position.z - p.z) ? x : a), l[0]);
+    const v = l.reduce((a, x) => (afstandXZ(x.g.position, p) < afstandXZ(a.g.position, p) ? x : a), l[0]);
     return { x: Math.min(ZB.x + ZB.b / 2 - 0.9, Math.max(ZB.x - ZB.b / 2 + 2.0, v.g.position.x + tussen(-0.3, 0.3))), z: ZB.z - ZB.d / 2 - 0.36, vis: v }; };   // 36 cm van de rand: staand komt haar voorste voet niet over de rand
   const houd = (handeling, buig) => W.houd(w.m, net, NET, handeling, { modus: "wereld", trek: false, volg: false, buig });
   const terug = () => { net.position.copy(rustPos); net.quaternion.copy(rustQ); net.updateMatrixWorld(true); };
-  const klaar = () => { terug(); N.vlucht.clear(); fase("rust"); N.wacht = getal(G().opnieuw_s, 180); N.zie = 0; };
+  const klaar = () => { terug(); N.vlucht.clear(); fase("rust"); N.wacht = bereik(G().opnieuw_s, 180); N.zie = 0; };
   /** Overgang tussen de rustplek en de draagstand (k 0 = tegen de muur, 1 = in de hand). */
   const tussenStand = (k) => { const b = netStand(w.g, w.m, net, "dragen"), p = net.position.clone(), q = net.quaternion.clone(); net.position.copy(rustPos).lerp(p, glad(k)); net.quaternion.copy(rustQ).slerp(q, glad(k)); net.updateMatrixWorld(true); return b; };
 
   /** De vissen schieten weg van het net: wie binnen 0,9 m van de beugel zit terwijl die in of vlak boven het water is, zwemt 0,8 s hard de andere kant op. */
   function schrikVissen(dt) {
     const Z = W.spullen?.zwembad; if (!Z) return; const kop = dom.lokaal(netAs(net).kop.clone().applyMatrix4(net.matrixWorld));
-    for (const v of vissen()) { const q = v.g.position, d = Math.hypot(q.x - kop.x, q.z - kop.z);
+    for (const v of vissen()) { const q = v.g.position, d = afstandXZ(q, kop);
       if (kop.y < waterY + 0.35 && d < 0.9 + v.lengte * 0.3 && !N.vlucht.has(v)) { const r = V(q.x - kop.x, 0, q.z - kop.z); if (r.lengthSq() < 1e-4) r.set(Math.random() - 0.5, 0, Math.random() - 0.5); r.normalize();
         N.vlucht.set(v, { t: 0.8, r }); v.h = Math.atan2(r.x, r.z); for (let i = 0; i < 12; i++) { const x = q.x + r.x * tussen(1.5, 3.5), z = q.z + r.z * tussen(1.5, 3.5), y = q.y + tussen(-0.3, 0.1); if (Z.magIn(v, x, y, z)) { v.doel = V(x, y, z); break; } r.applyAxisAngle(UP, 0.5); } } }
     for (const [v, s] of N.vlucht) { s.t -= dt; if (s.t <= 0) { N.vlucht.delete(v); continue; } const q = v.g.position, sn = 1.8 * Math.min(1, s.t / 0.4);
@@ -187,11 +183,11 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
 
   /** Eén nieuwe haal: naar de vis toe gericht, wild opzij vegend. */
   function nieuweHaal() {
-    const p = dom.lokaal(w.g.position.clone()), v = N.doel?.vis && vissen().includes(N.doel.vis) ? N.doel.vis : null, wild = getal(G().wild, 1);
+    const p = dom.lokaal(w.g.position.clone()), v = N.doel?.vis && vissen().includes(N.doel.vis) ? N.doel.vis : null, wild = bereik(G().wild, 1);
     // de hoek naar de vis in haar eigen assen (+ = naar rechts): ze kijkt naar +z (lokaal), rechts is dan -x
     const gier = v ? Math.max(-0.3, Math.min(0.3, Math.atan2(-(v.g.position.x - p.x), v.g.position.z - p.z))) : 0;
     const veeg = Math.min(0.4, tussen(0.2, 0.35) * wild) * (Math.random() < 0.5 ? -1 : 1);
-    N.haal = { t: 0, duur: getal(G().haal_s, HAAL), gier0: Math.max(-0.5, Math.min(0.5, gier - veeg / 2)), gier1: Math.max(-0.5, Math.min(0.5, gier + veeg / 2)), diep: tussen(0.85, 1.0), voor: tussen(0, 0.04), plons: false };
+    N.haal = { t: 0, duur: bereik(G().haal_s, HAAL), gier0: Math.max(-0.5, Math.min(0.5, gier - veeg / 2)), gier1: Math.max(-0.5, Math.min(0.5, gier + veeg / 2)), diep: tussen(0.85, 1.0), voor: tussen(0, 0.04), plons: false };
   }
 
   return {
@@ -205,7 +201,7 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
       if (!w.g.visible) return; N.t += dt; N.praat -= dt;
       if (N.fase === "rust") { N.wacht -= dt; if (N.wacht > 0) return;
         const p = dom.lokaal(w.g.position.clone()), ver = Math.hypot(Math.max(0, Math.abs(p.x - ZB.x) - ZB.b / 2), Math.max(0, Math.abs(p.z - ZB.z) - ZB.d / 2));
-        if (vissen().length && ver < getal(G().zicht_m, 35) && !w.vecht) { N.zie += dt; if (N.zie >= (N.zieNodig ??= getal(G().ziet_s, 6))) { N.zieNodig = null; fase("schrik"); w.m.zet("schrikMolen"); zeg(ZIET); N.praat = 0; } } else N.zie = 0;
+        if (vissen().length && ver < bereik(G().zicht_m, 35) && !w.vecht) { N.zie += dt; if (N.zie >= (N.zieNodig ??= bereik(G().ziet_s, 6))) { N.zieNodig = null; fase("schrik"); w.m.zet("schrikMolen"); zeg(ZIET); N.praat = 0; } } else N.zie = 0;
         return; }
       if (w.vecht) { klaar(); return; }   // een klap (src/vechten.js): het netje staat meteen weer tegen de muur
       const tot = (x, z, snel) => loopNaar(L(x, z), snel, dt);
@@ -225,7 +221,7 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
           houd("scheppen", b); schrikVissen(dt);
           const kop = dom.lokaal(netAs(net).kop.clone().applyMatrix4(net.matrixWorld)); if (!H.plons && kop.y < waterY) { H.plons = true; geluid?.plons?.(0.35); }
           if (H.t >= H.duur) { N.haal = null;
-            if (!vissen().length || N.probeer > (N.probeerNodig ??= getal(G().probeert_s, 40))) { fase("opgeven"); break; }
+            if (!vissen().length || N.probeer > (N.probeerNodig ??= bereik(G().probeert_s, 40))) { fase("opgeven"); break; }
             const r = Math.random(); if (r < 0.3) { fase("boos"); w.m.zet("boos"); zeg(MIS); } else if (r < 0.5) { const d = randPlek(); if (d && Math.abs(d.x - N.doel.x) > 1.2) { N.doel = d; fase("naarBad"); } } else if (r < 0.6) zeg(MIS); }
           break; }
         case "boos": { draai(yawBad, dt); schuif(0.36, dt); houd("vasthouden", netStand(w.g, w.m, net, "dragen")); if (N.t > 1.7) { const d = randPlek(); if (d && Math.abs(d.x - dom.lokaal(w.g.position.clone()).x) > 1.2) { N.doel = d; fase("naarBad"); } else fase("scheppen"); } break; }

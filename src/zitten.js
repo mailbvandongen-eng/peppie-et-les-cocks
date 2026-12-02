@@ -3,11 +3,10 @@
 // Pakt er iets, dan gaat de beetmelder en buigt de top: sla aan en je staat op en drilt hem (de dril van vissen vanaf de kant).
 // De stoel draait naar het water; je zit waar de stoel staat, dus zet hem eerst waar je wilt (oppakken en neerzetten).
 import * as THREE from "three";
+import { V, tussen, klem, afstandXZ } from "./wiskunde.js";
 import { Aasgedrag } from "./meerval.js";
 import { HOUDING, legInHand, elleboogHengel, maakLijn, spanLijn, LIJN, maakMelder } from "./hengel.js";   // de hengel in de hand (lokaal 1-12, S12/S18); de lijn en de beetmelder van elke visplek (opruimen 2-12)
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const tussen = (a, b) => a + Math.random() * (b - a);
 
 // ---------- op een stoel zitten (lokaal 2-12, regel R30): voor iedereen en elke stoel dezelfde som ----------
 // Eerst ging de heup naar het midden van de stoel, op een vaste hoogte (54 cm boven de onderkant). Bij de klapstoel ligt de zitting niet
@@ -80,7 +79,6 @@ export function zetOpStoel(w, stoel, yaw, vloer = null) {
 }
 // ---------- beensturing (twee botten, zoals eropZitten in tools/greepbank/handelingen.js): de enkel op een punt, de knie omhoog en naar voren ----------
 const BEEN = ["DEF-thighL", "DEF-shinL", "DEF-footL", "DEF-thighR", "DEF-shinR", "DEF-footR"];
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 function been(m, k, doel, buig, hak = 0) {
   const a = m.plek("DEF-thigh" + k), b = m.plek("DEF-shin" + k), e = m.plek("DEF-foot" + k), teen = m.plek("DEF-toe" + k).sub(e);
   // hak: de enkel staat hak hoger en de voet kantelt naar voren (de schoen is stijf: hij staat op zijn neus; zetOpStoel zet de zool daarna op de vloer)
@@ -121,7 +119,7 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
     get beet() { return melder.aan; },
     testBeet() { melder.start({ soort: "Meerval", lengte: 1.4 }); },
     /** De stoel waar je op kunt gaan zitten (binnen 1,3 m, met water ervoor), of null. */
-    stoelBij(p) { let best = null, bd = 1.3; for (const d of fys.dingen) { if (!isStoel(d) || d === fys.vast || d.nat || !rechtop(d)) continue; const b = d.body.position, l = Math.hypot(b.x - p.x, b.z - p.z); if (l < bd && Math.abs(b.y - p.y) < 0.6 && waterVoor(V(b.x, 0, b.z))) { bd = l; best = d; } } return best; },
+    stoelBij(p) { let best = null, bd = 1.3; for (const d of fys.dingen) { if (!isStoel(d) || d === fys.vast || d.nat || !rechtop(d)) continue; const b = d.body.position, l = afstandXZ(b, p); if (l < bd && Math.abs(b.y - p.y) < 0.6 && waterVoor(V(b.x, 0, b.z))) { bd = l; best = d; } } return best; },
     /** Ga zitten op deze stoel: de stoel draait naar het water, de hengel gaat uit op een steun naast je. */
     begin(w, stoel) {
       const b = stoel.body.position, p = V(b.x, b.y, b.z);

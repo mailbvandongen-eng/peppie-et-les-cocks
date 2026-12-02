@@ -5,12 +5,13 @@
 // Dit bestand laadt het model pas als er voor het eerst een kip in het water ligt, en geeft één beverrat (er is er hooguit één tegelijk).
 // Hij zit niet in de bundel (hij beweegt): hij hangt los in de scene, niet onder dom.groep.
 import * as THREE from "three";
+import { V, kortsteHoek, afstandXZ } from "./wiskunde.js";
+import { laadGlb } from "./lader.js";
 
 export function maakBeverrat({ scene, telefoon = false }) {
   let g = null, laden = null, klaarZonder = false;
   async function laad() {
-    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import("../lib/three-addons.js"), import("../lib/meshopt_decoder.mjs")]);
-    const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`assets/dieren/beverrat${telefoon ? ".tel" : ""}.glb?v=${window.VERSIE ?? ""}`);
+    const gl = await laadGlb("dieren/beverrat.glb", { tel: telefoon });
     const m = gl.scene; m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     const wl = m.getObjectByName("waterlijn"); m.position.y = -(wl?.position.y ?? 0.18);   // de waterlijn van het model op y = 0 van de groep: groep op het water = zwemhouding
     g = new THREE.Group(); g.name = "beverrat"; g.rotation.order = "YXZ"; g.add(m); g.visible = false; scene.add(g);   // YXZ: bij het duiken kantelt de neus om zijn eigen as omlaag
@@ -37,8 +38,7 @@ export function maakBeverrat({ scene, telefoon = false }) {
   };
 }
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const draai = (van, naar, max) => { let d = naar - van; d = Math.atan2(Math.sin(d), Math.cos(d)); return van + Math.max(-max, Math.min(max, d)); };
+const draai = (van, naar, max) => { let d = kortsteHoek(naar - van); return van + Math.max(-max, Math.min(max, d)); };
 /** Eén beeld van de beverrat bij kip k (aangeroepen door src/kippen.js stapNat; K = de kippen, R = { g, a, fase, t }). Fasen:
  *  zwemt (uit de oever omhoog en naar de kip, kop en rug boven water) → bijt (de bijtbeweging; halverwege zit de kip in de bek) →
  *  weg (met de kip terug naar de oever, waar zijn hol is) of meteen duik → duik (neus omlaag, met kip en al onder water) → weg.
@@ -49,7 +49,7 @@ function stap(K, k, R, dt) {
   const voor = () => V(Math.sin(g.rotation.y), 0, Math.cos(g.rotation.y));
   if (R.fase === "zwemt") { u.zet("zwemmen");
     const bk = u.bek(), dx = p.x - r.x, dz = p.z - r.z, l = Math.hypot(dx, dz);
-    if (Math.hypot(p.x - bk.x, p.z - bk.z) < 0.22 || l < 0.3) { R.fase = "bijt"; R.b = 0; u.zet("bijten"); K.geluid?.("kakel"); Wt.spetter?.(p, 14); }
+    if (afstandXZ(p, bk) < 0.22 || l < 0.3) { R.fase = "bijt"; R.b = 0; u.zet("bijten"); K.geluid?.("kakel"); Wt.spetter?.(p, 14); }
     else { g.rotation.y = draai(g.rotation.y, Math.atan2(dx, dz), dt * 2.5); const f = voor(); r.x += f.x * zw * dt; r.z += f.z * zw * dt; } }
   else if (R.fase === "bijt") { R.b += dt; if (R.b > 0.35) R.vast = true;
     if (R.b > 0.85) { R.fase = Math.random() < (a.duikt ?? 0.4) ? "duik" : "weg"; R.w = a.weg_s ?? 5; R.d = 0; u.zet("zwemmen", 0.8); if (R.fase === "duik") Wt.spetter?.(r, 12); } }

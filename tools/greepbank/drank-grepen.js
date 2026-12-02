@@ -7,12 +7,12 @@
 // de dop, het deksel) worden op het model zelf gemeten (profiel), in de assen en de schaal van het voorwerp zoals het in de
 // greepbank staat. Zo werkt hetzelfde recept voor een blikje van 5,7 cm, een flesje van 6 cm en een vierkante fles van 7,9 cm.
 import * as THREE from "three";
+import { V, afstandXZ } from "../../src/wiskunde.js";
 import { RECEPTEN, omAs, vrij, lijst, knijpStand, knijpPalm } from "./kern-grepen.js";
 import { punten, rond, classificeer, legGrepen, autoGreep } from "./auto.js";
 import * as B from "./handelingen.js";
 import { spiegelGreep } from "./grepen.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const vormen = new WeakMap();
 /**
  * De vorm van een staand voorwerp (blik, fles) in zijn eigen assen: box, s (schaal: eigen eenheden → meter), het midden c,
@@ -27,8 +27,8 @@ export function profiel(item, P = null) {
   const band = (y) => { for (let d = 0.004 / s; d < 1; d *= 2) { const l = Q.filter((p) => Math.abs(p.y - y) < d); if (l.length >= 6) return l; } return Q; };
   const v = { P: Q, box, s, c, top: box.max.y, onder: box.min.y,
     ver: (y, r) => { const R = V(...r).setY(0).normalize(); let m = 0; for (const p of band(y)) m = Math.max(m, (p.x - c.x) * R.x + (p.z - c.z) * R.z); return m; },
-    straal: (y) => { let m = 0; for (const p of band(y)) m = Math.max(m, Math.hypot(p.x - c.x, p.z - c.z)); return m; },
-    vlak: (r) => { let m = -Infinity; for (const p of Q) if (Math.hypot(p.x - c.x, p.z - c.z) < r) m = Math.max(m, p.y); return m; } };
+    straal: (y) => { let m = 0; for (const p of band(y)) m = Math.max(m, afstandXZ(p, c)); return m; },
+    vlak: (r) => { let m = -Infinity; for (const p of Q) if (afstandXZ(p, c) < r) m = Math.max(m, p.y); return m; } };
   if (!P) vormen.set(item, v); return v;
 }
 
@@ -89,7 +89,7 @@ const omHals = () => ({ item, extra }) => {
   for (let i = 0; i < g.count; i++) P.push(V().fromBufferAttribute(g, i).applyMatrix4(naar));
   const v = profiel(item, P), hals = P.filter((p) => p.y > v.top - 0.05), c = hals.reduce((a, p) => a.add(p), V()).multiplyScalar(1 / hals.length);
   return lijst([0.028, 0.04, 0.052], [-1.2, -0.6, 0, 0.6, 1.2, 1.8]).map(([onder, rol]) => { const y = v.top - onder, uit = [-Math.cos(rol), 0, -Math.sin(rol)];
-    let r = 0; for (const p of P) if (Math.abs(p.y - y) < 0.006) r = Math.max(r, Math.hypot(p.x - c.x, p.z - c.z));
+    let r = 0; for (const p of P) if (Math.abs(p.y - y) < 0.006) r = Math.max(r, afstandXZ(p, c));
     return { hand: "R", primair: false, soort: "power-cylinder", groep: String(rol), anker: [c.x, y, c.z].map(rond), palm: omAs("R", { c: [c.x, y, c.z], wijs: [0, 1, 0], uit, r: r + 0.001, schuin: 0, dy: 0.004 }), vingers: vrij() }; });
 };
 

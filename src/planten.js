@@ -2,9 +2,9 @@
 // oppervlak groeit, velden waterlelies, en riet langs de waterlijn. Op de livescope zie je het fonteinkruid als pluimen
 // die van de bodem omhoog staan.
 import * as THREE from "three";
+import { tussen } from "./wiskunde.js";
 import { onderWater } from "./water.js";
 
-const tussen = (a, b) => a + Math.random() * (b - a);
 function tex(b, h, teken) { const c = document.createElement("canvas"); c.width = b; c.height = h; const x = c.getContext("2d"); teken(x, b, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 /** Twee gekruiste vlakken, onderkant op 0, hoogte 1, breedte b. */
 function kruis(b = 1) { const g = new THREE.PlaneGeometry(b, 1).translate(0, 0.5, 0), g2 = g.clone().rotateY(Math.PI / 2), out = new THREE.BufferGeometry();

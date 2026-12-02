@@ -2,6 +2,7 @@
 // Een beweging = { duur, clip, snelheid, modus, stap(c, t) }. c = { m (maakMens), g (groep van het personage), item, extra, hoog }.
 // stap() zet het voorwerp neer (modus "wereld") en/of geeft de elleboogrichting terug; houd() uit grepen.js doet daarna de handen.
 import * as THREE from "three";
+import { V, klem, glad, afstandXZ } from "../../src/wiskunde.js";
 import { houd, palmWereld, VINGERS, vingerPunten, palmPunten } from "./grepen.js";
 import { polsHoeken, armStand, GRENS } from "./toets.js";
 import { lijfVorm, oppervlak } from "./lijf.js";
@@ -18,9 +19,6 @@ export const visVast = (handeling) => ({ duur: 2.5, clip: "staan", modus: "werel
     return hz.soort === "hangend" ? { R: V(0, -1, 0).addScaledVector(r, 0.6).addScaledVector(f, -0.2), L: V(0, -1, 0).addScaledVector(r, -0.6).addScaledVector(f, -0.2) }
       : { R: V(0, -1, 0).addScaledVector(r, 0.35).addScaledVector(f, -0.3), L: V(0, -1, 0).addScaledVector(r, -0.35).addScaledVector(f, -0.3) }; } });
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const glad = (t) => t * t * (3 - 2 * t);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 const voor = (c) => V(Math.sin(c.g.rotation.y), 0, Math.cos(c.g.rotation.y));
 const rechts = (c) => V(-Math.cos(c.g.rotation.y), 0, Math.sin(c.g.rotation.y));
 const pad = (t, l) => { for (let i = 1; i < l.length; i++) if (t <= l[i][0]) { const [t0, a] = l[i - 1], [t1, b] = l[i]; return a.clone().lerp(b, glad((t - t0) / Math.max(1e-6, t1 - t0))); } return l[l.length - 1][1].clone(); };
@@ -545,7 +543,7 @@ export const eropZitten = ({ omgekeerd = false } = {}) => ({ duur: 2.5, clip: "z
     const m = c.m, f = voor(c), half = c.half ?? V(0.15, 0.14, 0.15), dwars = half.z > half.x * 1.05, v = vormVan(c), s = c.item.getWorldScale(V()).x, hoog = (v.top.y - v.onder) * s;
     for (const n of GEBOGEN) m.los(n); m.object.updateMatrixWorld(true);
     // hoe ver zit de onderkant van de billen onder het heupbot (op de huid gemeten, één keer per personage)
-    const heup = m.plek("DEF-hips"), bil = (c.extra.bil ??= (() => { let y = Infinity; for (const q of rompVan(c).punten) if (/hips|thigh/.test(q.bot) && Math.hypot(q.p.x - heup.x, q.p.z - heup.z) < 0.13 && q.p.y < y) y = q.p.y; return heup.y - y; })());
+    const heup = m.plek("DEF-hips"), bil = (c.extra.bil ??= (() => { let y = Infinity; for (const q of rompVan(c).punten) if (/hips|thigh/.test(q.bot) && afstandXZ(q.p, heup) < 0.13 && q.p.y < y) y = q.p.y; return heup.y - y; })());
     const voet = { R: m.plek("DEF-footR"), L: m.plek("DEF-footL") }, zak = heup.y - bil + 0.002 - (c.g.position.y + hoog);   // 2 mm indrukken
     c.g.position.y -= zak; c.g.updateMatrixWorld(true);
     const benen = () => { for (const n of GEBOGEN) m.los(n); m.object.updateMatrixWorld(true); for (const k of ["R", "L"]) been(c, k, voet[k], V(0, 1, 0).addScaledVector(f, 0.6)); };
@@ -669,7 +667,7 @@ export const portofoonRiem = (o = {}) => ({ duur: 2.5, clip: "staan", modus: "we
  *  het lijf, boven de rand van de lader) brengt hem van 14 cm erboven recht omlaag de zitplaats in en weer terug.
  *  t = 2: hij staat in de lader (de onderkant op de bodem van de zitplaats, 7 mm boven het blad). */
 let laderBron = null;
-const laadLader = () => (laderBron ??= Promise.all([import("../../lib/three-addons.js"), import("../../lib/meshopt_decoder.mjs")]).then(([A, M]) => new A.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).loadAsync(new URL("../../assets/spullen/alecto-fr300oe-lader.glb", import.meta.url).href)).then((g) => g.scene));
+const laadLader = () => (laderBron ??= import("../../src/lader.js").then(({ glbLader }) => glbLader.loadAsync(new URL("../../assets/spullen/alecto-fr300oe-lader.glb", import.meta.url).href)).then((g) => g.scene));
 const ZIT = { pos: [-0.029, 0.007, 0], rot: -(Math.PI / 2 - 15 * Math.PI / 180) };   // zit-links in de lader (wordt uit het model gelezen zodra het geladen is)
 export const portofoonLader = () => ({ duur: 4, clip: "zitten", modus: "wereld", trek: false, volg: false, sleutel: [2.0],
   stap(c, tijd) {

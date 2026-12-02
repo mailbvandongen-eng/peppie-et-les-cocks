@@ -1,10 +1,10 @@
 // De recepten voor de grepen van de badmeester (1-12, regel R29): het fluitje (zwembad/fluitje.glb) en de reddingsboei (zwembad/reddingsboei.glb).
 // Maken: node tools/greepbank/test.cjs --maak zwembad/fluitje.glb,zwembad/reddingsboei.glb
 import * as THREE from "three";
+import { V } from "../../src/wiskunde.js";
 import { RECEPTEN, omAs, vrij, lijst, knijpStand, knijpPalm } from "./kern-grepen.js";
 import { rond } from "./auto.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** Een knoop van het voorwerp in zijn eigen assen. */
 const knoop = (item, naam) => { const o = item.getObjectByName(naam); item.updateMatrixWorld(true); return item.worldToLocal(o.getWorldPosition(V())); };
 /** De breedte (x) van het lijf van het fluitje (zonder het koordje) bij de knoop "greep". */

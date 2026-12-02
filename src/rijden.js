@@ -3,9 +3,8 @@
 // en gas/remmen (vooruit/achteruit); de auto volgt het terrein (helt mee), botst tegen huizen en bomen en rijdt niet de Lot in.
 // Geluid: echte opnames (motor stationair die hoger gaat lopen bij gas, de deur, starten).
 import * as THREE from "three";
+import { V, klem, afstandXZ } from "./wiskunde.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /** autos: { naam: group }; W: wereld; geluid; bomen: [{ x, z }] */
 export function maakRijden({ autos, W, geluid, bomen }) {
@@ -27,7 +26,7 @@ export function maakRijden({ autos, W, geluid, bomen }) {
     get aan() { return R.aan; },
     get auto() { return R.auto; },
     /** De auto waar je naast staat (binnen 3,4 m). */
-    autoBij(p) { let best = null, bd = 3.4; for (const a of lijst) { const d = Math.hypot(a.g.position.x - p.x, a.g.position.z - p.z); if (d < bd) { bd = d; best = a; } } return best; },
+    autoBij(p) { let best = null, bd = 3.4; for (const a of lijst) { const d = afstandXZ(a.g.position, p); if (d < bd) { bd = d; best = a; } } return best; },
     stapIn(a) { Object.assign(R, { aan: true, auto: a, v: 0, stuur: 0, richting: a.g.rotation.y, start: 1.4 }); geluid.speel("autodeur", { gain: 0.8 }); setTimeout(() => geluid.speel("motorstart", { gain: 0.7 }), 350); },
     /** Uitstappen: links naast de auto, anders rechts of erachter. Geeft de plek, of null als je klem staat. */
     stapUit() { const a = R.auto, c = Math.cos(R.richting), s = Math.sin(R.richting);

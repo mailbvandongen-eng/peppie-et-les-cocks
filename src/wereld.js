@@ -1,11 +1,10 @@
 // De wereld: de Lot (170 m breed) met oevers, bos en heggen, de huizen van het dorp, en het huis aan de oever met steiger.
 // Alles komt uit data/lot.json (IGN BD TOPO); de bodem van de rivier is een hoogteveld, zodat de livescope echte dieptes ziet.
 import * as THREE from "three";
+import { V, gladTussen } from "./wiskunde.js";
 import { bouwDomein } from "./domein.js";
 import { grondMat, natUit } from "./grond.js";
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const zacht = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function ruis(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
 function golf(x, z) { return Math.sin(x * 0.043 + 1.3) * Math.cos(z * 0.037 - 0.4) * 0.6 + Math.sin(x * 0.11 + z * 0.09) * 0.4; }
 
@@ -25,10 +24,10 @@ export function bouwWereld(d, scene) {
   // kuilen: hier en daar een uitschieter tot ± 14 m (daar liggen de reuzen)
   W.kolken = [[-55, -95, 18, 2.6], [95, -120, 22, 3.2], [-150, -60, 16, 2.4], [170, -70, 18, 2.8], [30, -150, 14, 2.2]];
   const hoogteUit = (x, z, s) => {
-    if (s <= 0) return 0.85 * zacht(0, 7, -s) + 0.25 * zacht(20, 120, -s) * (0.5 + golf(x, z) * 0.5) + 0.05; // land: een oeverwal en dan zacht glooiend
+    if (s <= 0) return 0.85 * gladTussen(0, 7, -s) + 0.25 * gladTussen(20, 120, -s) * (0.5 + golf(x, z) * 0.5) + 0.05; // land: een oeverwal en dan zacht glooiend
     const ons = onzeKant(x, z), glooi = Math.sin(x * 0.021 + 0.7) * Math.cos(z * 0.017 - 1.1) * 0.6 + Math.sin(x * 0.047 - z * 0.039 + 2) * 0.4, vlak = 10 + glooi * 2.1 + (ruis(Math.round(x / 9), Math.round(z / 9)) - 0.5) * 0.3; // tussen 8 en 12 m
-    let h = -(0.3 + (vlak - 0.3) * (ons ? zacht(0, 7, s) ** 0.7 : zacht(0, 45, s) ** 1.3)) - ruis(Math.round(x / 4), Math.round(z / 4)) * 0.15;
-    for (const [kx, kz, kr, kd] of W.kolken) h -= kd * zacht(kr, 0, Math.hypot(x - kx, z - kz));
+    let h = -(0.3 + (vlak - 0.3) * (ons ? gladTussen(0, 7, s) ** 0.7 : gladTussen(0, 45, s) ** 1.3)) - ruis(Math.round(x / 4), Math.round(z / 4)) * 0.15;
+    for (const [kx, kz, kr, kd] of W.kolken) h -= kd * gladTussen(kr, 0, Math.hypot(x - kx, z - kz));
     return Math.min(-0.25, h);
   };
   W.onzeKant = onzeKant;
@@ -47,7 +46,7 @@ export function bouwWereld(d, scene) {
   W.bodemZonderMuur = (x, z) => Math.max(0, -lees(H, x, z));
   { const g = new THREE.PlaneGeometry(MAAT, MAAT, N, N).rotateX(-Math.PI / 2), p = g.attributes.position, kleur = new Float32Array(p.count * 3), c = new THREE.Color();
     for (let k = 0; k < p.count; k++) { const h = H[k], s = S[k]; p.setY(k, h);
-      if (s > 0) c.set("#5b5a44").lerp(new THREE.Color("#2a3328"), zacht(0, 5, -h)); else if (s > -1.2) c.set("#6d6a48"); else c.set("#6f9a4a").lerp(new THREE.Color("#8aa856"), ruis(Math.round(p.getX(k) / 9), Math.round(p.getZ(k) / 9)));
+      if (s > 0) c.set("#5b5a44").lerp(new THREE.Color("#2a3328"), gladTussen(0, 5, -h)); else if (s > -1.2) c.set("#6d6a48"); else c.set("#6f9a4a").lerp(new THREE.Color("#8aa856"), ruis(Math.round(p.getX(k) / 9), Math.round(p.getZ(k) / 9)));
       kleur.set([c.r, c.g, c.b], k * 3); }
     g.setAttribute("color", new THREE.BufferAttribute(kleur, 3)); g.setAttribute("nat", new THREE.BufferAttribute(Float32Array.from(S, natUit), 1)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, null); m.receiveShadow = true; scene.add(m); W.grond = m; }

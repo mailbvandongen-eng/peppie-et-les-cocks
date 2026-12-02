@@ -4,6 +4,7 @@
 // de grote boom op de oever. Loop je er als Wim overheen, dan pak je het op; vanaf dan werkt de sonar. Model: Pauls
 // stroomkabel (assets/elektronica/kabel-stroom.glb).
 import * as THREE from "three";
+import { afstandXZ } from "./wiskunde.js";
 
 export async function maakWimKabel({ scene, dom, W, laad }) {
   const g = (await laad("elektronica/kabel-stroom.glb")).scene; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -20,7 +21,7 @@ export async function maakWimKabel({ scene, dom, W, laad }) {
     /** Wim stapt in: merkt hij dat zijn kabeltje er niet is? (één keer per spel) */
     instappen() { K.gemerkt = K.kwijt; return K.kwijt; },
     /** dt; p = plek van de speler (alleen als Wim loopt) */
-    stap(dt, p) { if (!K.kwijt || !p) return false; if (Math.hypot(p.x - pakket.position.x, p.z - pakket.position.z) < 1.1) { K.kwijt = false; pakket.visible = false; return true; } return false; },
+    stap(dt, p) { if (!K.kwijt || !p) return false; if (afstandXZ(p, pakket.position) < 1.1) { K.kwijt = false; pakket.visible = false; return true; } return false; },
     /** (voor de test) */
     __leg: leg,
   };
