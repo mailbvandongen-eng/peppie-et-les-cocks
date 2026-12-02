@@ -92,12 +92,13 @@ if (C.get('gewicht') and C.get('lijf') != 'vrouw') or (C.get('zacht') and C.get(
     mavg, mzw = MH['avg'], MH['heavy']; grond, top = float(MH['ground'][1]), float(mavg[:, 1].max()); sc = (Z0.max() - Z0.min()) / (top - grond)
     def naarUbc(q): return np.stack([q[:, 0] * sc, -q[:, 2] * sc, (q[:, 1] - grond) * sc], 1)
     A_, Zw = naarUbc(mavg), naarUbc(mzw) - naarUbc(mavg)
+    Zb = (naarUbc(MH['buik']) - naarUbc(mavg)) if 'buik' in MH.files else np.zeros_like(Zw)   # de ronde buik (MakeHuman stomach-pregnant-incr)
     # de armen van MakeHuman (A-houding) niet gebruiken: alles dicht bij de lijn schouder-elleboog-hand
     def seg(p_, a_, b_):
         ab = b_ - a_; t = np.clip(((p_ - a_) @ ab) / (ab @ ab), 0, 1); return np.linalg.norm(p_ - (a_ + t[:, None] * ab), axis=1)
     J = {k: naarUbc(MH[k][None])[0] for k in ('l_shoulder', 'l_elbow', 'l_hand', 'r_shoulder', 'r_elbow', 'r_hand')}
     darm = np.minimum.reduce([seg(A_, J[f'{k}_shoulder'] * [1.25, 1, 1], J[f'{k}_elbow']) for k in 'lr'] + [seg(A_, J[f'{k}_elbow'], J[f'{k}_hand'] + (J[f'{k}_hand'] - J[f'{k}_elbow']) * 0.6) for k in 'lr'])
-    ok = darm > 0.075; A_, Zw = A_[ok], Zw[ok]
+    ok = darm > 0.075; A_, Zw, Zb = A_[ok], Zw[ok], Zb[ok]
     # op elkaar leggen: hoogte via kruis en schouder, diepte via het midden van de taille
     def kruis(q): s_ = q[(np.abs(q[:, 0]) < 0.025) & (q[:, 2] > 0.5) & (q[:, 2] < 1.0)]; return s_[:, 2].min()
     k_u, k_m = kruis(np.stack([X0, Y0, Z0], 1)), kruis(A_); sh_u, sh_m = 1.40, float(np.mean([J['l_shoulder'][2], J['r_shoulder'][2]]))
@@ -106,13 +107,16 @@ if (C.get('gewicht') and C.get('lijf') != 'vrouw') or (C.get('zacht') and C.get(
     A_[:, 1] += (Y0[tu].min() + Y0[tu].max()) / 2 - (A_[tm, 1].min() + A_[tm, 1].max()) / 2
     print('MH kruis', round(k_u, 3), round(k_m, 3), 'schouder', round(sh_m, 3))
     if C.get('zacht'): f = float(C['zacht']); print('zacht', f)
-    else: bmi = C['gewicht'] / C.get('lengte', 1.8) ** 2; f = float(np.clip((bmi - 20) / 7, 0, 1.9)); print('BMI', round(bmi, 1), 'f', round(f, 2))
+    # Bob 1-12: "pak de gewichten en de lengte erbij". f is de plek tussen het gemiddelde MakeHuman-lijf (BMI ± 22) en het zwaarste (f = 1 bij BMI 32, nooit verder)
+    # gemeten (maxweight, BMI ± 38): binnen de echte, gemeten lichamen. Eerst f = (BMI - 20) / 7 tot 1,9: dat schoot ver voorbij het
+    # zwaarste lijf (Bob 1,6, Wim 1,9 keer) en gaf de "lompe" lijven met de dikke reet van 30-11.
+    else: bmi = C['gewicht'] / C.get('lengte', 1.8) ** 2; f = float(np.clip((bmi - 22) / 10, 0, 1)); g = 0.6 * float(np.clip((bmi - 24) / 9, 0, 1)); print('BMI', round(bmi, 1), 'f', round(f, 2), 'buik', round(g, 2))   # de buik: hooguit 60 % van de MakeHuman-buik (anders zwanger)
     wat = np.clip((0.27 - ax0) / 0.06, 0, 1) * ~((ax0 > 0.17) & (Z0 > 1.33)) * np.clip((1.64 - Z0) / 0.08, 0, 1) * np.where(Z0 < 0.78, 0.6, 1)   # romp, nek en benen, niet de armen en het hoofd
     sel = np.where(wat > 0)[0]; Q0 = np.stack([X0, Y0, Z0], 1)
     for i0 in range(0, len(sel), 400):
         j = sel[i0:i0 + 400]; d2 = ((Q0[j, None, :] - A_[None, :, :]) ** 2).sum(2); nb = np.argpartition(d2, 6, axis=1)[:, :6]
         dn = np.take_along_axis(d2, nb, 1); w_ = 1 / (np.sqrt(dn) + 0.004); w_ /= w_.sum(1, keepdims=True)
-        dv = (w_[:, :, None] * Zw[nb]).sum(1) * f * wat[j, None]
+        dv = (w_[:, :, None] * (Zw[nb] * f + Zb[nb] * (0 if C.get('zacht') else g))).sum(1) * wat[j, None]
         if not C.get('zacht'): dv[:, 1] = np.minimum(dv[:, 1], 0.006)   # Bob 30-11: geen bult op het zitvlak en geen bochel; aan de achterkant (+y) komt er (bijna) niets bij
         P[j] = Q0[j] + dv
     romp = wat * (Z0 > 0.74)

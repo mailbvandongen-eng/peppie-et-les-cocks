@@ -3360,7 +3360,7 @@
   "bestand": "mensen/bob.glb",
   "map": "mensen",
   "naam": "Bob",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0",
   "kb": 570,
   "nieuw": true,
@@ -3369,7 +3369,7 @@
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 17920,
+  "driehoeken": 17884,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_bob.glb.jpg"
@@ -3378,16 +3378,16 @@
   "bestand": "mensen/dave.glb",
   "map": "mensen",
   "naam": "Dave",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. Kleren omgekleed op 1-12 naar Pauls foto voorbeeld/dave.jpg (tools/ubc/omkleden.sh dave; het lijf bleef gelijk): lichtgrijs vest met rits, capuchon en trekkoorden, open over een zwart T-shirt, lichtgrijze joggingbroek met boord, en een bruine poepvlek achterop (tools/ubc/vlek-dave.py, zoals op zijn waadpak)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. Kleren omgekleed op 1-12 naar Pauls foto voorbeeld/dave.jpg (tools/ubc/omkleden.sh dave; het lijf bleef gelijk): lichtgrijs vest met rits, capuchon en trekkoorden, open over een zwart T-shirt, lichtgrijze joggingbroek met boord, en een bruine poepvlek achterop (tools/ubc/vlek-dave.py, zoals op zijn waadpak); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0 + CC BY 4.0 (pet, sneakers); kleren eigen werk",
-  "kb": 761,
+  "kb": 759,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 20966,
+  "driehoeken": 20824,
   "texturen": 8,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_dave.glb.jpg"
@@ -3432,7 +3432,7 @@
   "bestand": "mensen/paul.glb",
   "map": "mensen",
   "naam": "Paul",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; GoPro: “GoPro Camera” van edwincgstudio (Sketchfab, CC BY 4.0); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0",
   "kb": 818,
   "nieuw": true,
@@ -3441,7 +3441,7 @@
    "soort": "?",
    "waarom": "mens: botst al als cirkel van 0,55 m (W.botst, W.iemandBij); past in geen van de vier soorten"
   },
-  "driehoeken": 30543,
+  "driehoeken": 30519,
   "texturen": 19,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_paul.glb.jpg"
@@ -3468,16 +3468,16 @@
   "bestand": "mensen/wim.glb",
   "map": "mensen",
   "naam": "Wim",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc. Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); zwarte klompen Husta 500 maat 44 (kleding/klomp-husta-500.glb, zelf gebouwd)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc. Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); zwarte klompen Husta 500 maat 44 (kleding/klomp-husta-500.glb, zelf gebouwd); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk",
-  "kb": 709,
+  "kb": 704,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 19619,
+  "driehoeken": 19587,
   "texturen": 6,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_wim.glb.jpg"
@@ -4862,10 +4862,10 @@
  {
   "bestand": "weide/schaap.glb",
   "map": "weide",
-  "naam": "Schaap (ooi), met een rustbeweging: ademen, knipperen, krabben met een voorpoot (ook de bok, groter en met hoorns)",
-  "bron": "“Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); afbeeldingen webp 512 px (tools/weide/maak.mjs); lopen, grazen en springen met de eigen botten (src/weide.js)",
+  "naam": "Schaap (ooi) met bewegingen: rust (ademen, knipperen, krabben), lopen, draven, grazen, kop schudden (ook de bok, groter en met hoorns)",
+  "bron": "“Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); lopen, draven, grazen en kop schudden overgezet van de ezel (“Realistic Animated Donkey 3D Model”, WildMesh_3D, CC BY) met tools/weide/ezel2schaap.py; afbeeldingen webp 512 px (tools/weide/maak.mjs)",
   "licentie": "CC BY 4.0",
-  "kb": 263,
+  "kb": 416,
   "nieuw": true,
   "oud": false,
   "botsing": {

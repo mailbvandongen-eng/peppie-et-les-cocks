@@ -14,7 +14,9 @@
    "buik": 0.02,
    "borst": 1.0,
    "wenkbrauw": "#b98a62",
-   "gopro": true
+   "gopro": true,
+   "gewicht": 90,
+   "lengte": 1.8
   },
   {
    "naam": "dave",
@@ -61,7 +63,9 @@
      }
     ],
     "sneaker": "#6e7074"
-   }
+   },
+   "gewicht": 95,
+   "lengte": 1.8
   },
   {
    "naam": "bob",
@@ -73,7 +77,9 @@
    "baardKleur": "#a08a76",
    "buik": 0.1,
    "borst": 1.0,
-   "wenkbrauw": "#6e5a48"
+   "wenkbrauw": "#6e5a48",
+   "gewicht": 95,
+   "lengte": 1.75
   },
   {
    "naam": "wim",
@@ -109,7 +115,9 @@
      "lengte": 0.258,
      "_lengte": "29 cm echt; Wim staat in het spel op 1,90/1,81 x 1,07 = 1,123 (src/mensen.js LENGTE, src/main.js)"
     }
-   }
+   },
+   "gewicht": 120,
+   "lengte": 1.9
   },
   {
    "naam": "jan",
