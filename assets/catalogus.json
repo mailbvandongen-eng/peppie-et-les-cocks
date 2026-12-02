@@ -4862,10 +4862,10 @@
  {
   "bestand": "weide/schaap.glb",
   "map": "weide",
-  "naam": "Schaap (ooi), met een rustbeweging: ademen, knipperen, krabben met een voorpoot (ook de bok, groter en met hoorns)",
-  "bron": "“Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); afbeeldingen webp 512 px (tools/weide/maak.mjs); lopen, grazen en springen met de eigen botten (src/weide.js)",
+  "naam": "Schaap (ooi) met bewegingen: rust (ademen, knipperen, krabben), lopen, draven, grazen, kop schudden (ook de bok, groter en met hoorns)",
+  "bron": "“Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); lopen, draven, grazen en kop schudden overgezet van de ezel (“Realistic Animated Donkey 3D Model”, WildMesh_3D, CC BY) met tools/weide/ezel2schaap.py; afbeeldingen webp 512 px (tools/weide/maak.mjs)",
   "licentie": "CC BY 4.0",
-  "kb": 263,
+  "kb": 416,
   "nieuw": true,
   "oud": false,
   "botsing": {

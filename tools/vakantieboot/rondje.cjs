@@ -1,9 +1,9 @@
-// NODE_PATH=<map met playwright-core> node tools/vakantieboot/rondje.cjs views.json achtervoegsel
+// node tools/vakantieboot/rondje.cjs views.json achtervoegsel
 // Eén headless Chrome (1000x700) via recensent.html; views.json = {naam: "c=x,y,z&t=x,y,z&f=fov&water=1"}; schrijft render/<naam><achtervoegsel>.png
-const { chromium } = require("playwright-core"); const fs = require("fs"); const path = require("path");
+const { lanceer } = require("../omgeving.cjs"); const fs = require("fs"); const path = require("path");
 const views = JSON.parse(fs.readFileSync(process.argv[2], "utf8")); const suf = process.argv[3] || "";
 (async () => {
-  const b = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
+  const b = await lanceer({ gpu: true });
   try {
     const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
     p.on("pageerror", (e) => console.log("FOUT", e.message));

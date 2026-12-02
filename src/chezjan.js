@@ -62,7 +62,7 @@ export async function maakChezJan({ scene, W, geluid, laad, wim = () => null, sp
     const w = wim();
     if (E.fase !== "lepelen" || !w || w === speler() || w.extern || !w.zit || !bak.visible) { lepel.visible = false; return; }
     // één hap: de lepel de bak in (scheppen), naar de mond, en terug
-    E.cyclus += dt / 2.6; const k = E.cyclus % 1, mond = w.m.plek("DEF-head").add(V(Math.sin(w.g.rotation.y) * 0.12, -0.07, Math.cos(w.g.rotation.y) * 0.12)), inBak = bak.position.clone().add(V(0, 0.07, 0));
+    E.cyclus += dt / 2.6; const k = E.cyclus % 1, fv = V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y)), mond = (w.m.lippen?.() ?? w.m.plek("DEF-head").addScaledVector(fv, 0.11).add(V(0, 0.005, 0))).addScaledVector(fv, 0.01).add(V(0, -0.075, 0))   /* de hand: 1 cm vóór en 7,5 cm onder de lippen (m.lippen(), op het gezicht gemeten; eerst een vaste 12 cm vóór en 7 cm onder het hoofdbot) */, inBak = bak.position.clone().add(V(0, 0.07, 0));
     const naarMond = k < 0.25 ? 0 : k < 0.5 ? (k - 0.25) / 0.25 : k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2, doel = inBak.clone().lerp(mond, naarMond * naarMond * (3 - 2 * naarMond));
     w.m.arm("R", doel, V(0, -1, 0)); const hand = w.m.plek("DEF-handR"); lepel.visible = true; lepel.position.copy(hand); lepel.lookAt(doel.clone().lerp(inBak, 0.4)); lepel.rotateY(Math.PI / 2);
     if (k < 0.25 && k + dt / 2.6 >= 0.25) geluid.speel("pellets-roeren", { gain: 0.12, rate: 1.4 });   // scheppen

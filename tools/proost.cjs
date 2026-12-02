@@ -1,9 +1,8 @@
-// node tools/proost.cjs — jij staat ACHTER Dave op de steiger en proost: hij moet zich eerst omdraaien. /tmp/lot/proost{1,2,3}.png
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
-(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+// node tools/proost.cjs — jij staat ACHTER Dave op de steiger en proost: hij moet zich eerst omdraaien. <tmp>/lot/proost{1,2,3}.png
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
+(async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 900, height: 700 } });
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   p.on("pageerror", (e) => console.log("FOUT", e.message));
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 300000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
@@ -17,6 +16,6 @@ const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "
     await p.waitForTimeout(sec(wacht));
     await p.evaluate(() => { const s = window.__spel, w = s.C.paul, h = w.m.plek("DEF-head"), f = new s.THREE.Vector3(Math.sin(w.plekYaw), 0, Math.cos(w.plekYaw)), r = new s.THREE.Vector3(-f.z, 0, f.x);
       s.spel.modus = "kijk"; s.camera.position.copy(h).addScaledVector(r, 3).add(new s.THREE.Vector3(0, 0.3, 0)); s.camera.lookAt(h.x, h.y - 0.5, h.z); });
-    await p.waitForTimeout(1500); await p.screenshot({ path: `/tmp/lot/${naam}.png` });
+    await p.waitForTimeout(1500); await p.screenshot({ path: `${LOT}/${naam}.png` });
     await p.evaluate(() => { window.__spel.spel.modus = "vrij"; }); }
   await b.close(); })();

@@ -203,8 +203,8 @@ W.vloer = (x, z, yNu = null) => { let y = W.opSteiger(x, z) ?? W.opVlak?.(x, z, 
   W.stapNaar = (p, nx, nz, r = 0.3) => { const yNu = Math.max(p.y, W.vloer(p.x, p.z, p.y)), yaw = Math.atan2(nx - p.x, nz - p.z), ok = W.magLoper(nx, nz, yNu, r, yaw); if (ok) { p.x = nx; p.z = nz; } p.y = W.vloerLoper(p.x, p.z, yNu, r, yaw); return ok; }; }
 const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.vloer(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null, !!zit);   /* zitten: direct, want hieronder wordt de heup gemeten (lokaal 30-11) */ w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = W.tafelVoor?.(p) ?? dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); /* recht tegenover je plek aan de lange tafel (lokaal 1-12) */ w.g.updateMatrixWorld(true);
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
-      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup boven de bank */
-      // en dan de billen precies óp de bank: het laagste punt van billen en dijen van dít personage (op de huid gemeten) op de zitting van het model eronder (lokaal 1-12)
+      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true);
+      // de billen precies óp de bank: het laagste punt van billen en dijen van dít personage (op de huid gemeten) op de zitting van het model eronder (lokaal 1-12)
       // (lokaal 2-12, R30) Nu met dezelfde som als op een stoel (src/zitten.js zetOpStoel, de onderkant van de billen): zitvlak() was in de zithouding
       // de onderkant van de knie, onder het blad; de straal van daar raakte het blad en Dave zweefde 30 cm boven de bank (als je Wim speelde).
       { const st = W.tafelStoel?.(w.g.position); if (st) zetOpStoel(w, st, w.g.rotation.y); }
@@ -360,6 +360,7 @@ W.houdVis = (m, item, soort, lengte, opt = {}) => { const k = visGreep(W.grepen,
   try { m.H ??= maakHanden(m); const hz = W.grepen.vissen?.houdingen?.[k.handeling], gr = zetVis(m, item, vw, k.handeling, opt.zit && hz?.zittend ? { ...hz, ...hz.zittend } : hz);   /* zittend (in de bellyboat): hoger en meer opzij */ return houd(m.H, item, vw, k.handeling, { modus: "wereld", trek: false, volg: false, grepen: gr }).grepen.length > 0; }   /* geen trek: dan trok houd de vis tegen de schouder (waakhond: tot 8 cm door het lijf) */
   catch (e) { if (!W.visFout) { W.visFout = true; console.warn("visgreep:", soort, e.message); } return false; } };
 W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
+W.fys.opVerplaatst = (id, w) => W.samen?.spul(id, w); if (W.spullen.voeren) W.spullen.voeren.opVerplaatst = (id, w) => W.samen?.spul(id, w);   // samen spelen: wat jij verplaatst, zien de anderen ook (Bob 1-12)
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
 { const { GLTFLoader } = await import("../lib/three-addons.js"), { MeshoptDecoder } = await import("../lib/meshopt_decoder.mjs"), L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   W.talk = await maakSteigertalk({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim], kippen /* meppen (Paul 2-12) */,
@@ -422,7 +423,7 @@ W.breuk = maakStoelbreuk({ W, scene, geluid, fys: W.fys, zit: W.zit, speler: () 
 { const lijst = $("#chat"), toon = (m) => { const r = document.createElement("div"); r.innerHTML = `<b></b> <span></span>`; r.firstChild.textContent = m.naam[0].toUpperCase() + m.naam.slice(1) + ":"; r.lastChild.textContent = m.tekst; lijst.append(r);
     while (lijst.children.length > 6) lijst.firstChild.remove(); setTimeout(() => r.classList.add("oud"), 15000); };
   W.zeg = (naam, tekst) => toon({ naam, tekst });   // iemand in het spel vertelt iets (alleen bij jou, niet over het net): de verhalen van de steigertalk (lokaal 30-11)
-  W.samen = maakSamen({ kamer: new URLSearchParams(location.search).get("kamer") ?? (location.hostname === "spel.test" ? "test-" + Math.random().toString(36).slice(2, 8) : "lot") /* de testmachine speelt in een eigen kamer: nooit Paul of Dave bezet houden in het echte spel */, opChat: (m) => toon(m), opBezet: () => { naarMenu(); kijkWieSpeelt(); }, opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
+  W.samen = maakSamen({ opSpul: (id, w) => { if (id === "schep") W.spullen?.voeren?.zetSchepVanAnder(w); else W.fys?.zetVanAnder(id, w); }   /* samen spelen: wat een ander neerlegde (Bob 1-12) */, kamer: new URLSearchParams(location.search).get("kamer") ?? (location.hostname === "spel.test" ? "test-" + Math.random().toString(36).slice(2, 8) : "lot") /* de testmachine speelt in een eigen kamer: nooit Paul of Dave bezet houden in het echte spel */, opChat: (m) => toon(m), opBezet: () => { naarMenu(); kijkWieSpeelt(); }, opWie: () => { const n = W.samen.online.size; $("#chatKnop").hidden = !W.samen.verbonden; $("#chatKnop").dataset.n = n ? `${n + 1}` : "";
       for (const w of Object.values(C)) if (w.extern && !W.samen.online.has(w.m.naam)) { w.extern = false; externBoot(w, false); if (spel.modus === "vrij") kiesSpeler(spelerNaam); else if (rest.includes(w)) plekken[rest.indexOf(w)]?.(w); else if (w === cocks) legCocks(false); } } });   /* ook buiten "vrij" terug naar zijn plek: eerst bleef hij staan of zitten waar hij uitlogde, bv. op het water (lokaal 1-12) */
   $("#chatKnop").addEventListener("pointerdown", (e) => { e.preventDefault(); const f = $("#chatInvoer"); f.hidden = !f.hidden; if (!f.hidden) f.querySelector("input").focus(); });
   $("#chatInvoer").addEventListener("submit", (e) => { e.preventDefault(); const i = e.target.querySelector("input"); if (i.value.trim()) W.samen.chat(i.value.trim()); i.value = ""; e.target.hidden = true; i.blur(); }); }
@@ -915,7 +916,7 @@ const ab = new THREE.Group(); { const zw = new THREE.MeshStandardMaterial({ colo
   for (const x of [-0.05, 0.05]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.025, 6), zw); st.position.set(x, 0.025, 0); ab.add(st); }
   const tel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.008, 0.075), new THREE.MeshStandardMaterial({ color: "#10141a", emissive: "#3a6aa0", emissiveIntensity: 0.6 })); tel.position.set(0, 0.06, -0.03); tel.rotation.x = -0.9; ab.add(tel); ab.visible = false; scene.add(ab); }
 const blikMat = new THREE.MeshStandardMaterial({ color: "#16803a", roughness: 0.3, metalness: 0.55 });
-const maakBlik = () => { const b = spul.vorm("blik");   /* maat in het bestand (lokaal 1-12) */ b.traverse((o) => { if (o.isMesh) o.material = blikMat; }); b.visible = false; scene.add(b); return b; };
+const maakBlik = () => { const b = spul.vorm("blik"); b.userData.pad = "drank/blik.glb";   /* voor de greep (assets/grepen.json) */   /* maat in het bestand (lokaal 1-12) */ b.traverse((o) => { if (o.isMesh) o.material = blikMat; }); b.visible = false; scene.add(b); return b; };
 function beginDrone() {
   // rollen: Paul en Bob vliegen, Dave slaapt, Wim aan tafel
   cocks = C.dave; rest = [C.wim]; plekken[1](C.wim); for (const w of Object.values(C)) w.g.visible = true;
@@ -937,15 +938,20 @@ function stapPiloten(dt) {
     p.fase += dt; const zw = Math.sin(p.fase * 0.9) * 0.07 + Math.sin(p.fase * 2.3 + 1) * 0.03, vw = Math.sin(p.fase * 0.7 + 2) * 0.05;
     p.wandel.lerp(V(Math.sin(p.fase * 0.31) * 0.5, 0, Math.cos(p.fase * 0.23) * 0.35), dt * 0.5); p.w.g.position.copy(p.basis).addScaledVector(t, p.wandel.x).addScaledVector(u, p.wandel.z);
     p.w.g.rotation.x = vw; p.w.g.rotation.z = zw; m.zet("staan", 0.7); m.mixer.update(dt);
-    const g = p.w.g, fv = voor(g.rotation.y), borst = m.plek("DEF-spine003").clone(), mond = m.plek("DEF-head").clone().addScaledVector(fv, 0.12).add(V(0, -0.05, 0)), links = V(fv.z, 0, -fv.x);
+    const g = p.w.g, fv = voor(g.rotation.y), borst = m.plek("DEF-spine003").clone(), links = V(fv.z, 0, -fv.x);
     // een slok: de ander vaak, de piloot soms (dan één hand van de bediening!)
     if ((p.drink -= dt) <= 0 && p.slok <= 0) { p.slok = 2.4; p.drink = heeft ? tussen(14, 24) : tussen(5, 10); }
     const drinkt = p.slok > 0; if (drinkt) p.slok -= dt; const op = drinkt ? Math.sin(Math.min(1, (2.4 - p.slok) / 2.4) * Math.PI) : 0;
     if (heeft) { const voorBorst = borst.clone().addScaledVector(fv, 0.32).add(V(0, -0.12, 0)); ab.position.copy(voorBorst); ab.rotation.set(0.5, g.rotation.y, 0, "YXZ");
       m.arm("L", voorBorst.clone().addScaledVector(links, 0.08), V(0, -1, 0)); if (!drinkt) m.arm("R", voorBorst.clone().addScaledVector(links, -0.08), V(0, -1, 0));
       uit.wiebel.x = zw * 3.5; uit.wiebel.y = vw * 3; uit.wiebel.h = Math.sin(p.fase * 1.7) * 0.5; if (drinkt) { uit.wiebel.x += Math.sin(piloot.t * 3) * 0.6; uit.wiebel.h -= 0.5; } }
+    // de lippen (m.lippen(), op het gezicht gemeten) alleen tijdens een slok; de hand gaat naar 1 cm vóór en 5,5 cm onder de lippen (eerst een vaste 12 cm vóór en 5 cm onder het hoofdbot)
+    const lip = drinkt ? m.lippen?.() ?? m.plek("DEF-head").addScaledVector(fv, 0.11).add(V(0, 0.005, 0)) : null, mond = lip?.clone().addScaledVector(fv, 0.01).add(V(0, -0.055, 0));
     const hand = drinkt ? borst.clone().lerp(mond, op).addScaledVector(fv, 0.05 * (1 - op)) : borst.clone().addScaledVector(links, -0.28).add(V(0, -0.35, 0)).addScaledVector(fv, 0.08);
-    if (!heeft || drinkt) { m.arm("R", hand, V(0, -1, 0)); p.blik.visible = true; p.blik.position.copy(m.plek("DEF-handR")).add(V(0, -0.06, 0)); p.blik.rotation.set(drinkt ? -op * 1.9 : 0, g.rotation.y, 0, "YXZ"); } else p.blik.visible = false; }
+    if (!heeft || drinkt) { p.blik.visible = true; m.arm("R", hand, V(0, -1, 0));
+      // het blikje in de hand met de greep uit de greepbank (src/leven.js inHand, dave-drinken/opruimen 2-12); aan de mond de opening op de lippen (m.lippen(), op het gezicht gemeten).
+      // Eerst hing het blikje 6 cm onder de pols, met een eigen som voor de bovenkant
+      W.leven.inHand(m, p.blik, { yaw: g.rotation.y, kantel: drinkt ? op * 1.9 : 0, lip, aan: op * 1.6 }); } else p.blik.visible = false; }
   // af en toe valt er een om; heeft hij de bediening, dan pakt de ander hem op zodra hij kan
   if ((piloot.valT -= dt) <= 0) { piloot.valT = tussen(22, 45); const p = piloot.lijst[Math.random() < 0.6 ? piloot.lijst.indexOf(piloot.heeft) : 1 - piloot.lijst.indexOf(piloot.heeft)];
     if (p.val <= 0) { p.val = 6; p.w.m.zet("liggen", 1, 0); geluid.ruis({ duur: 0.4, freq: 300, gain: 0.4 }); meld(`${p.w === C.paul ? "Paul" : "Bob"} gaat onderuit!`, 2.5);
@@ -1211,7 +1217,7 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
     let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt);
     externBoot(w, /^Sitting/.test(o.houding ?? "") && W.inWater(w.g.position.x, w.g.position.z) && W.opSteiger(w.g.position.x, w.g.position.z) === null); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw, m: spel.modus === "vrij" ? peppie.m : null, g: peppie.g, loop });   // m, g, loop: voor het afdekzeil (Paul, lokaal 30-11)
   for (const w of Object.values(C)) { if (w === peppie) continue; const o = W.samen.online.get(w.m.naam), drinkt = w.extern && o?.talk;   // een echte speler op de steiger: zijn drank in de hand
-    if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; const h = w.m.plek("DEF-handR"); w.netDrank.position.copy(h).add(V(0, -0.08, 0)); w.netDrank.rotation.set(0, w.g.rotation.y, 0); }
+    if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; W.leven.inHand(w.m, w.netDrank, { yaw: w.g.rotation.y }); }   /* met de greep uit de greepbank (src/leven.js inHand; eerst hing hij 8 cm onder de pols, met een open hand) */
     else if (w.netDrank) w.netDrank.visible = false; }
   for (const w of rest) if (w.volgt && !w.extern) volgMaat(w, dt);
   for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern) continue; if (w.helpt) { w.m.mixer.update(dt); continue; } if (w.weg) continue;

@@ -1,11 +1,10 @@
 // node tools/weide.cjs — de schapenweide (Bob 1-12): de dieren in de weide, de ezel buiten de weide, de heg en de erfgrenzen hard,
-// de oprit en de poort open, de bok die springt en rijdt (en het schaap dat blaat). Beelden: /tmp/lot/weide-*.png
-const { chromium } = require("/root/tools/pw/node_modules/playwright-core"); const fs = require("fs"), path = require("path");
-const ROOT = path.resolve(__dirname, ".."), T = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary", ".jpg": "image/jpeg", ".webp": "image/webp", ".mp3": "audio/mpeg", ".ktx2": "image/ktx2" };
+// de oprit en de poort open, de bok die springt en rijdt (en het schaap dat blaat). Beelden: <tmp>/lot/weide-*.png
+const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
-(async () => { const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+(async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 960, height: 540 } });
-  await p.route("http://spel.test/**", (r) => { let f = new URL(r.request().url()).pathname; if (f.endsWith("/")) f += "index.html"; f = path.join(ROOT, f); r.fulfill(fs.existsSync(f) ? { body: fs.readFileSync(f), contentType: T[path.extname(f)] ?? "application/octet-stream" } : { status: 404 }); });
+  await serveer(p);
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
   await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(() => { document.querySelector("#menu").hidden = true; window.__spel.spel.modus = "kijk"; });
@@ -37,7 +36,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   // beelden: de weide van boven, de bok bezig (van dichtbij), de ezel, de heg met de oprit
   const kijk = (oog, doel) => p.evaluate(([oog, doel]) => { const s = window.__spel, d = s.W.domein, V = (a) => { const w = d.wereld(a[0], 0, a[2]); w.y = Math.max(0, s.W.hoogte(w.x, w.z)) + a[1]; return w; };
     const o = V(oog), t = V(doel); s.camera.position.copy(o); s.camera.lookAt(t); s.zon.target.position.copy(t); s.zon.position.copy(t).add(new s.THREE.Vector3(40, 70, 25)); }, [oog, doel]);
-  const foto = async (naam) => { await p.waitForTimeout(1200); await p.screenshot({ path: `/tmp/lot/weide-${naam}.png`, timeout: 300000 }); console.log("beeld", naam); };
+  const foto = async (naam) => { await p.waitForTimeout(1200); await p.screenshot({ path: `${LOT}/weide-${naam}.png`, timeout: 300000 }); console.log("beeld", naam); };
   await kijk([2, 75, -55], [2, 0, -70.1]); await foto("boven");
   // de bok op een schaap, van dichtbij
   const plek = await p.evaluate(() => { const s = window.__spel, wz = s.W.weide; wz.__dek(1); for (let i = 0; i < 900; i++) { wz.stap(0.05, null); if (wz.dekken?.fase === "rij") break; } const l = s.W.domein.lokaal(wz.bok.g.position.clone()); return [l.x, l.z]; });

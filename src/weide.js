@@ -28,17 +28,25 @@ export function maakSchaap(bron, { bok = false, hoorns = null, clone }) {
   const B = { lijf: bot(/^Body/), voorL: bot(/^FrontUpperLeg\.?L/), voorR: bot(/^FrontUpperLeg\.?R/), voorLo: bot(/^FrontLowerLeg\.?L/), voorRo: bot(/^FrontLowerLeg\.?R/),
     achterL: bot(/^BackLeg\.?L/), achterR: bot(/^BackLeg\.?R/), achterLo: bot(/^BackLowerLeg\.?L/), achterRo: bot(/^BackLowerLeg\.?R/),
     nek1: bot(/^Neck1/), nek2: bot(/^Neck2/), nek3: bot(/^Neck3/), kop: bot(/^Head/), staart: bot(/^Tail1/) };
-  const mixer = new THREE.AnimationMixer(m), rust = mixer.clipAction(bron.animations[0]); rust.play(); rust.time = Math.random() * 8;
+  // de bewegingen: de eigen rust van het schaap, en lopen, draven en grazen van de ezel overgezet op zijn skelet (tools/weide/ezel2schaap.py, Bob 1-12: "beter lopende schapen")
+  const mixer = new THREE.AnimationMixer(m), clip = (n) => bron.animations.find((c) => c.name === n), act = (n) => { const c = clip(n); if (!c) return null; const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); a.time = Math.random() * c.duration; return a; };
+  const rust = act("Animation") ?? mixer.clipAction(bron.animations[0]); rust.play(); rust.setEffectiveWeight(1);
+  const A = { lopen: act("lopen"), draven: act("draven"), grazen: act("grazen") };
   // de hoorns van een ram op de kop (in de rusthouding op de goede plek gezet, dan aan het bot gehangen)
   if (hoorns && B.kop) { const h = hoorns.clone(true); g.updateMatrixWorld(true); const kp = B.kop.getWorldPosition(V(0, 0, 0)); const hs = 0.8; h.scale.setScalar(hs); h.position.set(0, kp.y + 0.06 - 0.3 * hs, kp.z - 0.04); h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); Object.assign(o.material, { color: new THREE.Color("#bba783"), roughness: 0.55 }); } });   /* hoornkleur: het model is wit */ g.add(h); g.updateMatrixWorld(true); B.kop.attach(h); }
   g.updateMatrixWorld(true);
   const kp = B.kop?.getWorldPosition(V(0, 0, 0)) ?? V(0, 0.8, 0.6), maat = new THREE.Box3().setFromObject(m, true);
-  return { g, kantel, m, B, mixer, rust, bok, lengte: maat.max.z - maat.min.z, rug: maat.max.y * 0.78, kopZ: kp.z, fase: Math.random() * 6, graas: 0, loop: 0 };
+  return { g, kantel, m, B, mixer, rust, A, bok, lengte: maat.max.z - maat.min.z, rug: maat.max.y * 0.78, kopZ: kp.z, fase: Math.random() * 6, graas: 0, loop: 0 };
 }
 
 /** De houding na de echte rustbeweging: lopen (v in m/s), grazen (0..1), en de bok die springt (sprong 0..1) en rijdt (rij: fase). */
 export function poseer(s, dt, { v = 0, graas = 0, sprong = 0, rij = 0, schrik = 0 } = {}) {
   const B = s.B, m = s.m, loopt = Math.min(1, v / 0.35);
+  if (s.A?.lopen) {   // de echte bewegingen mengen: lopen en draven naar de vaart, grazen als hij stilstaat
+    const draf = Math.min(1, Math.max(0, (v - 0.8) / 0.4)), wl = loopt * (1 - draf), wd = loopt * draf, wg = graas * (1 - loopt) * (1 - sprong);
+    s.A.lopen.setEffectiveWeight(wl); s.A.lopen.timeScale = Math.max(0.6, v / 0.5); s.A.draven.setEffectiveWeight(wd); s.A.draven.timeScale = Math.max(0.8, v / 1.4);
+    s.A.grazen.setEffectiveWeight(wg); s.rust.setEffectiveWeight(Math.max(0, 1 - wl - wd - wg)); s.mixer.update(dt); s.fase += dt;
+  } else {   // (zonder de overgezette bewegingen: zoals eerst, met de eigen botten)
   s.rust.setEffectiveWeight(1 - loopt * 0.85); s.mixer.update(dt);
   s.fase += dt * (2.2 + v * 5.2);
   const f = s.fase, A = 0.42 * loopt;
@@ -51,6 +59,7 @@ export function poseer(s, dt, { v = 0, graas = 0, sprong = 0, rij = 0, schrik = 
   }
   // grazen: de nek omlaag tot de bek in het gras, en af en toe een hap (kauwen met de kop)
   if (graas > 0.01) { const k = graas * (1 - sprong); draai(B.nek1, ZIJ, 0.55 * k, m); draai(B.nek2, ZIJ, 0.35 * k, m); draai(B.nek3, ZIJ, 0.25 * k, m); draai(B.kop, ZIJ, (0.25 + 0.06 * Math.sin(f * 3.1)) * k, m); }
+  }
   if (schrik > 0.01) { draai(B.nek1, ZIJ, -0.35 * schrik, m); draai(B.kop, ZIJ, -0.3 * schrik, m); draai(B.staart, ZIJ, -0.6 * schrik, m); }
   // de bok: op de achterpoten (het hele lijf kantelt om de achterpoten), de voorpoten over de rug van het schaap, en rijden
   const kh = -0.5 * sprong + (rij ? 0.05 * Math.sin(rij * 2) * sprong : 0);
