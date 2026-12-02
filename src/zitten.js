@@ -17,7 +17,7 @@ const ZITTING = new Map(), _ray = new THREE.Raycaster();
 const zichtbaarIn = (o, g) => { for (let x = o; x && x !== g.parent; x = x.parent) if (!x.visible) return false; return true; };
 /** De zitting van een stoel, gemeten op het model (straal van boven op een raster van 2,5 cm), in de assen van de stoel (de voorkant is +z):
  *  { x: midden opzij, y: hoogte, voor, achter: de voor- en achterrand }. Het zitvlak is het grootste vlakke stuk tussen 25 en 65 cm hoog. */
-export function zittingVan(stoel) {
+function zittingVan(stoel) {
   const g = stoel.g ?? stoel, K = stoel.kader ?? g, sleutel = stoel.soort ?? g.uuid; if (ZITTING.has(sleutel)) return ZITTING.get(sleutel);
   // kader (lokaal 2-12): een bank met meer plekken (de picknicktafel) meet je in de assen van één zitplek (K, oorsprong op de vloer, +z naar de tafel), binnen bereik
   g.updateMatrixWorld(true); K.updateMatrixWorld(true); const inv = K.matrixWorld.clone().invert(), delen = [], box = new THREE.Box3();

@@ -25,7 +25,7 @@ function buis(pad, straal, hoogte, n = 14) {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
-export function maakBellyboat(soort = "paul", { scherm = null } = {}) {
+function maakBellyboat(soort = "paul", { scherm = null } = {}) {
   const k = KLEUREN[soort] ?? KLEUREN.paul, g = new THREE.Group(), R = 0.19, B = 0.5, VOOR = 0.98, ACHTER = -0.3;
   const zet = (m, x, y, z, ouder = g) => { m.position.set(x, y, z); m.castShadow = true; ouder.add(m); return m; };
   const doos = (x, y, z, bx, by, bz, m, ouder = g) => zet(new THREE.Mesh(new THREE.BoxGeometry(bx, by, bz), m), x, y, z, ouder);
@@ -82,7 +82,7 @@ export function maakBellyboat(soort = "paul", { scherm = null } = {}) {
     if (soort === "wim") { const pak = new THREE.Group(); pak.position.set(-0.04, 0.05, 0); plank.add(pak); doos(0, 0.06, 0, 0.065, 0.16, 0.065, M("#ece6d8"), pak); doos(0, 0.07, 0, 0.067, 0.06, 0.067, M("#d8357a"), pak); const nok = new THREE.Mesh(new THREE.CylinderGeometry(0, 0.046, 0.035, 4), M("#ece6d8")); nok.rotation.y = Math.PI / 4; zet(nok, 0, 0.157, 0, pak); }
     else { const fles = new THREE.Group(); fles.position.set(-0.04, 0.03, 0); plank.add(fles); const glas = M("#1f7a2e", { roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.9 });
       cil(0, 0.08, 0, 0.032, 0.16, glas, fles, 16); { const sch = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.032, 0.06, 16), glas); zet(sch, 0, 0.19, 0, fles); } cil(0, 0.25, 0, 0.013, 0.06, glas, fles, 12); cil(0, 0.283, 0, 0.015, 0.008, M("#c9a33a", { metalness: 0.8, roughness: 0.3 }), fles, 12);
-      const etiket = cil(0, 0.1, 0, 0.0335, 0.07, M("#f2f2f0"), fles, 16); cil(0, 0.1, 0, 0.0337, 0.02, M("#c8262b"), fles, 16); } }
+      cil(0, 0.1, 0, 0.0335, 0.07, M("#f2f2f0"), fles, 16); cil(0, 0.1, 0, 0.0337, 0.02, M("#c8262b"), fles, 16); } }
   // de MADCAT-letters op de neuzen van Dave
   const opdruk = (tekst, achter, kleur, breed = 0.3, z0 = 0.45) => { const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d"); if (achter) { x.fillStyle = achter; x.fillRect(20, 14, 472, 100); } x.font = "italic 900 78px Arial Black, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = kleur; x.fillText(tekst, 256, 66);
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const mm = new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false });
@@ -98,11 +98,11 @@ export function maakBellyboat(soort = "paul", { scherm = null } = {}) {
     for (const k_ of [-1, 1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.105), mm); pl.position.set(k_ * (B + R + 0.004), 0.14, 0.62); pl.rotation.y = k_ * Math.PI / 2; g.add(pl); } }
   // ---- de motor: achter rechts, kop met helmstok, schacht omlaag, schroef onder water ----
   const motor = new THREE.Group(); motor.position.set(0.34, 0, -0.98); g.add(motor); const zwart = M("#16171a", { roughness: 0.4 });
-  doos(0, 0.3, 0.12, 0.08, 0.1, 0.2, alu, motor); cil(0, 0.12, 0, 0.022, 0.9, zwart, motor); const kop = doos(0, 0.6, 0, 0.13, 0.13, 0.22, zwart, motor); const helm = doos(-0.12, 0.6, 0.12, 0.04, 0.04, 0.32, zwart, motor); helm.rotation.y = 0.9;
+  doos(0, 0.3, 0.12, 0.08, 0.1, 0.2, alu, motor); cil(0, 0.12, 0, 0.022, 0.9, zwart, motor); doos(0, 0.6, 0, 0.13, 0.13, 0.22, zwart, motor); const helm = doos(-0.12, 0.6, 0.12, 0.04, 0.04, 0.32, zwart, motor); helm.rotation.y = 0.9;
   const pod = cil(0, -0.34, 0, 0.045, 0.2, zwart, motor, 12); pod.rotation.x = Math.PI / 2; const schroef = new THREE.Group(); schroef.position.set(0, -0.34, -0.12); motor.add(schroef); for (let i = 0; i < 3; i++) { const b = doos(0, 0.05, 0, 0.02, 0.1, 0.012, M("#3a3d42"), schroef); b.position.set(Math.sin((i * 2 * Math.PI) / 3) * 0.05, Math.cos((i * 2 * Math.PI) / 3) * 0.05, 0); b.rotation.z = -(i * 2 * Math.PI) / 3; }
   doos(-0.34, 0.3, -0.05, 0.22, 0.16, 0.16, M("#202225"), motor); // de accu op de boog
   // ---- twee hengelsteunen achter naast de stoel, met reservehengels rechtop (met een reel en een lichtje op de top) ----
-  for (const [x, kl] of [[-0.42, "#ff4a2a"], [0.42, "#f5b21e"]]) { cil(x, 0.5, -0.62, 0.022, 0.42, alu); const st = cil(x, 1.65, -0.62, 0.008, 2.3, M("#1a1d21"), g, 6); cil(x, 0.62, -0.62, 0.016, 0.3, M("#2b2b2b"));
+  for (const [x, kl] of [[-0.42, "#ff4a2a"], [0.42, "#f5b21e"]]) { cil(x, 0.5, -0.62, 0.022, 0.42, alu); cil(x, 1.65, -0.62, 0.008, 2.3, M("#1a1d21"), g, 6); cil(x, 0.62, -0.62, 0.016, 0.3, M("#2b2b2b"));
     doos(x, 0.86, -0.6, 0.06, 0.05, 0.08, M("#b99a3a", { metalness: 0.6, roughness: 0.35 })); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: kl })); zet(lamp, x, 2.78, -0.62); }
   // grote tas achter de stoel
   doos(0, 0.42, -0.86, 0.46, 0.26, 0.22, M("#4a4e52", { roughness: 0.95 }));

@@ -40,11 +40,11 @@ export async function maakChezJan({ scene, W, geluid, laad, wim = () => null, sp
   function serveer(plek) {
     const jan = W.bewoners?.jan, tafel = W.tafel; if (!jan || !tafel) return;
     // het bord: in Jans hand, dan voor jou op tafel
-    const b = bord(); const hand = jan.m.object.getObjectByName("DEF-handR"); const volg = () => { if (!b.parent || b.userData.neer) return; const p = jan.m.plek("DEF-handR"); b.position.copy(p).add(V(0, -0.02, 0)); b.rotation.set(0, jan.g.rotation.y, 0); requestAnimationFrame(volg); }; b.userData.neer = false; volg();
+    const b = bord(); const volg = () => { if (!b.parent || b.userData.neer) return; const p = jan.m.plek("DEF-handR"); b.position.copy(p).add(V(0, -0.02, 0)); b.rotation.set(0, jan.g.rotation.y, 0); requestAnimationFrame(volg); }; b.userData.neer = false; volg();
     // de plek op tafel: het dichtste punt op het blad bij jou
     tafel.updateMatrixWorld(true); const l = tafel.worldToLocal(plek.clone()); l.x = Math.max(-1.5, Math.min(1.5, l.x)); l.z = Math.max(-0.3, Math.min(0.3, l.z)); l.y = 0;
     const opTafel = tafel.localToWorld(l.clone()); const ray = new THREE.Raycaster(opTafel.clone().add(V(0, 2, 0)), V(0, -1, 0), 0, 3).intersectObject(tafel, true)[0]; opTafel.y = ray ? ray.point.y + 0.005 : (W.tafelBlad ?? opTafel.y + 0.76);
-    const naast = opTafel.clone().add(plek.clone().sub(opTafel).setY(0).normalize().multiplyScalar(-0.2)); const loop = tafel.localToWorld(V(l.x, 0, l.z > 0 ? -1.15 : 1.15));   // Jan staat aan de overkant van de tafel
+    const loop = tafel.localToWorld(V(l.x, 0, l.z > 0 ? -1.15 : 1.15));   // Jan staat aan de overkant van de tafel
     W.bewoners.serveer(loop, () => {
       if (!bak.visible || E.fase === "leeg") {   // de slabak (vol) midden op tafel, aan Wims kant
         const zit = tafel.getObjectByName("zit-3"), zl = zit ? tafel.worldToLocal(zit.getWorldPosition(V())) : V(0.8, 0, 0); const bl = V(Math.max(-1.3, Math.min(1.3, zl.x)), 0, 0);

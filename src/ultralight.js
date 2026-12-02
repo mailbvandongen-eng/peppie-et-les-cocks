@@ -13,7 +13,7 @@ export async function maakUltralight({ scene, W, geluid, spetter, planten, laad 
   // het model: kop naar +z, midden in de oorsprong, lengte 1 (daarna op de echte lengte van de vis)
   const vis = new THREE.Group(), binnen = g.scene; vis.add(binnen); binnen.updateMatrixWorld(true);
   binnen.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); }); const bb = new THREE.Box3().setFromObject(binnen, true);   // precies: met de botten (de gewone box van een skinned mesh klopt niet)
-  const c = bb.getCenter(V()), L0 = Math.max(bb.max.z - bb.min.z, bb.max.x - bb.min.x);
+  const L0 = Math.max(bb.max.z - bb.min.z, bb.max.x - bb.min.x);
   vis.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); vis.visible = false; scene.add(vis);
   const mixer = new THREE.AnimationMixer(binnen); const zwem = g.animations[0] ? mixer.clipAction(g.animations[0]) : null; zwem?.play();
   // het aas: een enkele haak met een worm erop (klein: alleen te zien in de lucht en vlak bij de boot)

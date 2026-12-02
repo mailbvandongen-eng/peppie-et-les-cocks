@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { V, tussen, bereik, kies, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 import { laadGlb } from "./lader.js";
 
-export const NET = "spullen/schepnet.glb";
+const NET = "spullen/schepnet.glb";
 const UP = V(0, 1, 0);
 /** Een waarde langs sleutels [[u, waarde], ...] (u 0..1), glad tussen de sleutels. */
 const sleutel = (u, l) => { for (let i = 1; i < l.length; i++) if (u <= l[i][0]) { const [u0, a] = l[i - 1], [u1, b] = l[i]; return a + (b - a) * glad((u - u0) / Math.max(1e-6, u1 - u0)); } return l[l.length - 1][1]; };
@@ -25,7 +25,7 @@ export function netAs(item) {
   return (item.userData.netAs = { p: k.getWorldPosition(V()).applyMatrix4(inv), a: V(1, 0, 0).applyQuaternion(q).normalize(), kop: b.getWorldPosition(V()).applyMatrix4(inv) });
 }
 /** Een greep uit de hoekpunten van het netje (assen van het netje), voor de controle op de rand en de vloer. */
-export function netPunten(item, n = 400) {
+function netPunten(item, n = 400) {
   if (item.userData.netPunten) return item.userData.netPunten;
   item.updateMatrixWorld(true); const inv = item.matrixWorld.clone().invert(), l = [], v = V();
   item.traverse((o) => { if (!o.isMesh) return; const P = o.geometry.attributes.position, M = inv.clone().multiply(o.matrixWorld), stap = Math.max(1, Math.floor(P.count / n)); for (let i = 0; i < P.count; i += stap) l.push(v.fromBufferAttribute(P, i).applyMatrix4(M).clone()); });
@@ -36,7 +36,7 @@ const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quate
  * Leg het netje (in de wereld; zijn ouder is de scene) zo dat het punt tt m langs de steel (vanaf het midden van het handvat, + = naar het eind)
  * op wereldpunt hand ligt, de steel van daar naar het net in richting d wijst, en de beugel niet om de steel gekanteld is (zijn dwarsas horizontaal).
  */
-export function legNet(item, hand, d, tt = 0) {
+function legNet(item, hand, d, tt = 0) {
   const { p, a } = netAs(item), na = a.clone().negate(), z0 = V(0, 0, 1).addScaledVector(na, -na.z).normalize(), b0 = V().crossVectors(z0, na);
   const dn = d.clone().normalize(), zw = V().crossVectors(UP, dn); if (zw.lengthSq() < 1e-6) zw.set(1, 0, 0); zw.normalize(); const bw = V().crossVectors(zw, dn);
   _m1.makeBasis(na, b0, z0); _m2.makeBasis(dn, bw, zw); _q.setFromRotationMatrix(_m2.multiply(_m1.transpose()));
@@ -52,7 +52,7 @@ export const STEEL = { achter: 0.13 };
  * één hand): t = tijd in de haal (0..o.duur): opzwaaien, het net schuin het water in, een haastige veeg opzij (o.gier0 → o.gier1, rad;
  * + = naar rechts), en weer omhoog. o.diep = hoe steil de steel in het water gaat (rad onder de horizon). Geeft de richting van de ellebogen.
  */
-export function netStand(g, m, item, soort, t = 0, o = {}) {
+function netStand(g, m, item, soort, t = 0, o = {}) {
   const y = g.rotation.y, f = V(Math.sin(y), 0, Math.cos(y)), r = V(-Math.cos(y), 0, Math.sin(y)), h = m.plek("DEF-hips").clone();
   const richting = (e, gier) => f.clone().multiplyScalar(Math.cos(gier)).addScaledVector(r, Math.sin(gier)).multiplyScalar(Math.cos(e)).addScaledVector(UP, Math.sin(e));
   if (soort === "dragen") { legNet(item, h.addScaledVector(r, 0.25).addScaledVector(f, 0.14).addScaledVector(UP, 0.02), richting(0.3, -0.12), STEEL.achter);

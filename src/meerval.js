@@ -35,7 +35,7 @@ export class Aasgedrag {
     let n = 0, pluk = 0;
     for (const f of vissen) {
       if (f.vast) continue;
-      const afst = afstandXZ(f, top), dd = Math.abs(f.d - aas), klein = f.soort !== "Meerval" || f.lengte < 1.1;
+      const afst = afstandXZ(f, top), dd = Math.abs(f.d - aas);
       // één keer beslissen: wil hij of niet?
       if (!f.nieuws && !(f.negeer > 0) && afst < 6 && dd < 3.5) {
         const kans = f.soort === "Meerval" ? (f.lengte < 1.1 ? 0.8 : f.lengte < 1.7 ? 0.5 : 0.35) : f.soort === "Brasem" ? (opBodem ? 0.7 : 0.15) : f.soort === "Karper" ? 0.08 : 0.25;

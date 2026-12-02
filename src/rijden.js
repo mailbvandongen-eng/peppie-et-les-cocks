@@ -20,7 +20,6 @@ export function maakRijden({ autos, W, geluid, bomen }) {
     return { naam, g, L: Math.max(m.x, m.z), B: Math.min(m.x, m.z), wielen, straal: 0.34 };
   });
   const R = { aan: false, auto: null, v: 0, stuur: 0, richting: 0, botsT: 0, start: 0 };
-  const voorDeur = (a) => a.g.position;
   function vrij(x, z) { if (W.inHuis(x, z, 0.2) || W.inWater(x, z) || W.oever(x, z) > -0.6 || W.opSteiger(x, z) !== null || W.inBlok?.(x, z, 0.1) || W.inTafel?.(x, z) || W.iemandBij?.(x, z, 0.45)) return false;   /* ook meubels, de tafel, steigers en mensen (Bob 30-11) */ for (const b of bomen) if ((x - b.x) ** 2 + (z - b.z) ** 2 < 0.25) return false; return true; }
   return {
     get aan() { return R.aan; },

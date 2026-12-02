@@ -63,7 +63,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
 
   /** De randen van alle steigers: punten om de 0,4 m langs elke buitenrand van elk dekstuk, met de normaal naar buiten. */
   let randen = null; function maakRanden() { randen = []; for (const s of W.steigers) for (const stuk of s.stukken) { const dek = stuk.children[0], p = dek.geometry.parameters; stuk.updateMatrixWorld(true);
-      const y = stuk.userData.dek, hw = p.width / 2, hd = p.depth / 2;
+      const hw = p.width / 2, hd = p.depth / 2;
       for (const [nx, nz, len] of [[0, 1, p.width], [0, -1, p.width], [1, 0, p.depth], [-1, 0, p.depth]]) for (let a = -len / 2 + 0.45; a <= len / 2 - 0.45; a += 0.4) {
         const lx = nx ? nx * hw : a, lz = nz ? nz * hd : a, E = stuk.localToWorld(V(lx, 0, lz)), n = stuk.localToWorld(V(lx + nx, 0, lz + nz)).sub(E).setY(0).normalize(); E.y = W.opSteiger(E.x - n.x * 0.1, E.z - n.z * 0.1) ?? 0;
         if (W.opSteiger(E.x + n.x * 0.12, E.z + n.z * 0.12) != null) continue;   // geen buitenrand: daar ligt nog een stuk dek

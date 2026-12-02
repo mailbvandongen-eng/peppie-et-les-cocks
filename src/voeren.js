@@ -28,7 +28,7 @@ export function maakVoeren({ scene, dom, W, geluid, zak, fles, schepM, schepRust
   // de bak: het losse meubel "prullenbak" (src/fysica.js); hij kan verplaatst worden, dus elke keer opnieuw kijken waar hij staat
   const bakDing = () => W.fys?.dingen?.find((d) => d.soort === "prullenbak");
   const bakG = bakDing()?.g;
-  const LX = dom.wereld(1, 0, 0).sub(dom.wereld(0, 0, 0)).setY(0).normalize(), LZ = dom.wereld(0, 0, 1).sub(dom.wereld(0, 0, 0)).setY(0).normalize();
+  const LZ = dom.wereld(0, 0, 1).sub(dom.wereld(0, 0, 0)).setY(0).normalize();
   const bak = { vol: 0, geweekt: 0, gemengd: 0 };
   const BAK = { bodem: 0.502, dik: 0.02, rand: 0.76, r: 0.197 };   // de zwarte zak in de bak: bodem op 50 cm, rand op 76 cm (gemeten in meubels/prullenbak.glb)
   /** Waar de bak is, of null als hij weg is (gedragen, omgevallen, in het water). */

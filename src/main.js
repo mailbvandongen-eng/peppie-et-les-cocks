@@ -27,7 +27,7 @@ import { maakWimKabel } from "./kabel.js";
 import { maakDaveRaam } from "./daveraam.js";
 import { maakDavePlas } from "./dave.js";   /* Dave aan de rand van de steiger (S19, lokaal 1-12) */
 import { maakVerte } from "./verte.js";
-import { laadMensen, maakMens, zetBril, zetHoed, zetGoPro } from "./mensen.js";
+import { laadMensen, maakMens, zetBril } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
 import { Chirp } from "./chirp.js";
@@ -578,7 +578,7 @@ function wisselHengel() {
   const kan = [0, 1, 2].filter((i) => i !== 2 || wimH.ultralight), oud = wimH.actief; wimH.actief = kan[(kan.indexOf(oud) + 1) % kan.length];
   if (oud === 2) W.ul?.stop();   // de ultralight weggelegd
   if (wimH.ultralight && !wimH.val && oud !== 2 && wimH.actief !== 2 && Math.random() < 0.35) {   // en daar gaat de ultralight (niet altijd: Bob wil er ook mee vissen)
-    const h = wimHengels[2], p = h.g.position.clone(), naarBuiten = V(0, 0, 0).sub(bb.g.position).setY(0); const zij = V(Math.cos(belly.yaw), 0, -Math.sin(belly.yaw)).multiplyScalar(Math.random() < 0.5 ? -1 : 1);
+    const h = wimHengels[2], p = h.g.position.clone(); const zij = V(Math.cos(belly.yaw), 0, -Math.sin(belly.yaw)).multiplyScalar(Math.random() < 0.5 ? -1 : 1);
     wimH.val = { h, p, v: zij.multiplyScalar(2.2).add(V(0, 2.4, 0)), t: 0, draai: V(Math.random() * 6, Math.random() * 6, Math.random() * 6) }; wimH.ultralight = false; if (wimH.actief === 2) wimH.actief = 0;
     geluid.speel("zwiep", { gain: 0.5, rate: 1.2 }); } }
 /** Elke stap in de bellyboat (alleen Wim): de reservehengels in de steunen, en de vallende ultralight. */
@@ -760,7 +760,7 @@ function bellyHengel(b, f, op, bocht, duik = 0) { const m = peppie.m, buik = m.p
   m.arm(k, hengelKort.reelHand(), V(0, -1, 0).addScaledVector(links, zijk * 0.7)); m.arm(ander, hengelKort.voorHand(), V(0, -1, 0).addScaledVector(links, -zijk * 0.7)); return top; }
 const bodycam = { aan: false, schok: 0 };
 /** Je eigen hoofd weg als je door je eigen ogen kijkt (anders zit het in beeld). */
-function eigenHoofd(weg) { const hoofd = peppie.m.object.getObjectByName("DEF-head"); if (hoofd) hoofd.scale.setScalar(weg ? 0.001 : peppie.m.hoofdMaat ?? 1); for (const a of [peppie.m.pet, peppie.m.bril, peppie.m.hoed, peppie.m.gopro]) if (a) a.visible = !weg; }
+function eigenHoofd(weg) { const hoofd = peppie.m.object.getObjectByName("DEF-head"); if (hoofd) hoofd.scale.setScalar(weg ? 0.001 : 1); for (const a of [peppie.m.pet, peppie.m.bril, peppie.m.hoed, peppie.m.gopro]) if (a) a.visible = !weg; }
 function zetBodycam(aan) { bodycam.aan = aan; bodycam.oog = bodycam.kijk = null; eigenHoofd(aan || belly.weergave === "zelf"); hud.scope.hidden = aan; $("#slip").hidden = !aan; }
 function stapBelly(dt) {
   stapWimHengels(dt);
@@ -1100,8 +1100,7 @@ function stapVrij(dt) {
   const sp = bijBoot ? { A: null, B: null } : W.spullen.acties(loop.pos, () => peppie.m.object.getObjectByName("DEF-handR"));   // Pauls spullen: schep, halibut, muziek
   // losse spullen: oppakken, neerzetten (A) en gooien (B)
   const inHand = W.fys.vast, ding = !inHand && !bijBoot && !sp.voeren ? W.fys.dichtste(loop.pos, loop.yaw) : null;
-  const auto = !bijBoot && !inHand && !sp.voeren ? W.rij.autoBij(loop.pos) : null;
-  const lijnBeet = W.groen.beetBij(loop.pos), groenBij = !bijBoot && !inHand && W.groen.bij(loop.pos);
+  const lijnBeet = W.groen.beetBij(loop.pos);
   const rand = !inHand && !bijBoot && !lijnBeet ? W.zwem?.bijRand(loop.pos) : null;   // bij het zwembad: bommetje, kopsprong of vissen loslaten; geen slaan en schoppen (Bob 30-11)
   const pootA = W.breuk?.knop(peppie) /* een stoelpoot in je kont: eruit trekken (src/stoelbreuk.js) */, A_ = pootA ? pootA : lijnBeet ? { tekst: "Sla aan!", doe: () => { const d = W.groen.dril(lijnBeet); start("kant", { hier: true, dril: d }); } } : instap ? { tekst: "Instappen", doe: instap.doe } : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => proostMet(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
   const stoel = !inHand && !bijBoot && !sp.voeren && !sp.B ? W.zit.stoelBij(loop.pos) : null;
@@ -1260,5 +1259,5 @@ water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water z
     const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
     W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
-window.__spel = { lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, C, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
+window.__spel = { lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);

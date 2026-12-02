@@ -29,12 +29,12 @@ export const MAX = { duim: [0.45, 0.8, 1.0], wijs: [1.45, 1.7, 1.15], middel: [1
 /** Spreiden (radialen bij spreid = 1), weg van de middelvinger. */
 export const SPREID = { wijs: 0.3, middel: 0.2, ring: 0.25, pink: 0.35 };
 /** Duim: tegenoverstellen (rad bij tegen = 1) en spreiden (rad per eenheid, rond spreid = 0,3). */
-export const DUIM = { tegen: 1.1, spreid: 0.7, spreidNul: 0.3 };
+const DUIM = { tegen: 1.1, spreid: 0.7, spreidNul: 0.3 };
 /** Handbreedte (wijs- tot pinkknokkel) van het referentiepersonage (Paul), in meter. */
-export const REF_BREEDTE = 0.0725;
+const REF_BREEDTE = 0.0725;
 const KNOKKEL = 0.012 / 0.0725;   // de knokkelrij ligt 1,2 cm (bij Pauls handbreedte) boven de oorsprong van de handpalm
 /** Straal van een vinger als de huid niet te meten is (noodgreep). */
-export const DIKTE = { duim: 0.011, wijs: 0.0105, middel: 0.011, ring: 0.0105, pink: 0.0095 };
+const DIKTE = { duim: 0.011, wijs: 0.0105, middel: 0.011, ring: 0.0105, pink: 0.0095 };
 
 const Q = () => new THREE.Quaternion();
 const _p = V(), _q = Q(), _s = V(), _m = new THREE.Matrix4(), _q2 = Q(), _v = V(), _v2 = V();
@@ -185,7 +185,7 @@ const _rq = Q(), _rq2 = Q(), _rq3 = Q();
  *    dan half zo ver gedraaid als de hand (bij duim-boven vrijwel niet).
  * Elleboog en pols blijven op hun plek. Bij een (bijna) gestrekte arm is er geen scharnieras: dan blijft de arm zoals hij is.
  */
-export function rolArm(H, k, qH) {
+function rolArm(H, k, qH) {
   const h = H[k], A = h.arm.A, B = h.arm.B; A.updateWorldMatrix(true, true);
   const as = elleboogAs(H, k); if (!as) return;
   const om = (bot, richting, van, naar, extra = 0) => {   // draai bot (wereld) om `richting` zodat `van` op `naar` komt (beide dwars op richting gemeten), plus extra rad
@@ -203,7 +203,7 @@ export function rolArm(H, k, qH) {
   const qB0 = B.quaternion.clone(); om(B, as.a, as.e, as.e, w0 / 2); if (Math.abs(wring()) > Math.abs(w0)) { B.quaternion.copy(qB0); B.updateWorldMatrix(false, true); om(B, as.a, as.e, as.e, -w0 / 2); }
 }
 /** De draai (rad) die in de pols zelf zit: het handbot (qLokaal = t.o.v. het onderarmbot) om de as van de hand, t.o.v. de bindhouding. */
-export function polsWring(h, qLokaal) {
+function polsWring(h, qLokaal) {
   const delta = h.rustHand.clone().invert().multiply(qLokaal), y = V().set(0, 1, 0).applyQuaternion(h.ql), r = V().set(delta.x, delta.y, delta.z).dot(y);
   let w = 2 * Math.atan2(r, delta.w); if (w > Math.PI) w -= 2 * Math.PI; if (w < -Math.PI) w += 2 * Math.PI; return w;
 }

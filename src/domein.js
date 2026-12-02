@@ -64,10 +64,6 @@ export function bouwDomein(W, scene) {
   W.hoogte = (x, z) => fijnH(x, z);
   const gy = (x, z) => { const p = wereld(x, 0, z); return W.hoogte(p.x, p.z); };
   // het grove raster binnen dit stuk niet tekenen
-  const knip = (m, rects) => { m.onBeforeCompile = (sh) => { sh.uniforms.uO = { value: new THREE.Vector2(O.x, O.z) }; sh.uniforms.uT = { value: new THREE.Vector2(t.x, t.z) }; sh.uniforms.uU = { value: new THREE.Vector2(u.x, u.z) }; sh.uniforms.uKnip = { value: rects.map((r) => new THREE.Vector4(...r)) };
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWp; uniform vec2 uO, uT, uU; uniform vec4 uKnip[${rects.length}];`).replace("void main() {", "void main() {\n  { vec2 d = vWp.xz - uO; float lx = -dot(d, uT), lz = dot(d, uU); for (int i = 0; i < " + rects.length + "; i++) { vec4 r = uKnip[i]; if (lx > r.x && lx < r.z && lz > r.y && lz < r.w) discard; } }"); };
-    m.needsUpdate = true; };
   if (W.grond) W.grond.material = grondMat({ O, t, u, rects: [[VK.x0 + 0.3, VK.z0 + 0.3, VK.x1 - 0.3, VK.z1 - 0.3]] });
   /** Waar begint het water, recht voor x? */
   const oeverZ = (x) => { let z = 0; while (z < 90) { const p = wereld(x, 0, z); if (W.inWater(p.x, p.z)) return z; z += 0.2; } return z; };
@@ -304,7 +300,6 @@ export function bouwDomein(W, scene) {
   // ---------- meubels ----------
   /** Kuipstoel (grijs op de steiger, turquoise bij het bad): een dichte kunststof stoel met hoge rug en armleuningen. */
   // elk meubel wordt hieronder nog uit vormen opgebouwd (als reserve); src/meubels.js zet er het echte model in (assets/meubels)
-  const hengelsteunen = [];   // de lange hengels met molen komen uit main (spul.maakHengel)
   const meubels = [], reg = (g, soort, kleur = null) => { meubels.push({ g, soort, kleur }); return g; };
   function kuipstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("kuip" + kleur, { color: kleur, roughness: 0.55 }); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.4, 0.02, 0.62, 0.06, 0.55, m, g); doos(0, 0.66, -0.3, 0.7, 0.62, 0.08, m, g); for (const k of [-1, 1]) { doos(k * 0.33, 0.48, -0.02, 0.07, 0.42, 0.62, m, g); doos(k * 0.3, 0.2, 0.22, 0.12, 0.4, 0.12, m, g); doos(k * 0.3, 0.2, -0.25, 0.12, 0.4, 0.12, m, g); } return reg(g, "kunststofstoel", kleur); }
@@ -313,8 +308,6 @@ export function bouwDomein(W, scene) {
     for (const k of [-1, 1]) { doos(k * 0.36, 0.58, -0.02, 0.14, 0.03, 0.7, m, g); doos(k * 0.36, 0.28, 0.25, 0.05, 0.56, 0.06, m, g); doos(k * 0.3, 0.2, -0.2, 0.05, 0.4, 0.4, m, g); } return reg(g, "adirondack", kleur); }
   function stapelstoel(x, z, rot, kleur, y = null) { const g = new THREE.Group(), m = mat("st" + kleur, { color: kleur, roughness: 0.5 }); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.44, 0, 0.46, 0.05, 0.46, m, g); doos(0, 0.72, -0.22, 0.46, 0.5, 0.04, m, g); for (const a of [-1, 1]) for (const b of [-1, 1]) doos(a * 0.21, 0.22, b * 0.2, 0.04, 0.44, 0.04, m, g); return reg(g, "klapstoel", kleur); }
-  function biezenstoel(x, z, rot, y = null) { const g = new THREE.Group(); zet(g, x, y ?? vloerOnder(x, z), z); g.rotation.y = rot; doos(0, 0.45, 0, 0.42, 0.06, 0.4, mat("bies", { color: "#b58d55", roughness: 0.95 }), g);
-    for (const a of [-1, 1]) { doos(a * 0.2, 0.22, 0.18, 0.04, 0.45, 0.04, Mwit, g); doos(a * 0.2, 0.5, -0.18, 0.04, 1.0, 0.04, Mwit, g); } for (const y_ of [0.72, 0.86]) doos(0, y_, -0.19, 0.4, 0.06, 0.02, Mwit, g); doos(0, 0.12, 0, 0.4, 0.025, 0.025, Mwit, g); return reg(g, "rotanstoel", null); }
   function tafeltje(x, z, kleur, y = null, b = 0.7) { const g = new THREE.Group(), m = mat("taf" + kleur, { color: kleur, roughness: 0.6 }); zet(g, x, y ?? vloerOnder(x, z), z); doos(0, 0.7, 0, b, 0.04, b, m, g); for (const a of [-1, 1]) for (const c of [-1, 1]) doos(a * (b / 2 - 0.05), 0.35, c * (b / 2 - 0.05), 0.03, 0.7, 0.03, m, g); return reg(g, "tafeltje", kleur); }
   function parasol(x, z, kleur, open, y = null) { const g = new THREE.Group(); zet(g, x, y ?? vloerOnder(x, z), z); cil(0, 0.07, 0, 0.32, 0.36, 0.14, Mzwart, 18, g); cil(0, 1.25, 0, 0.022, 0.022, 2.5, mat("paal", { color: "#c4c4c4", metalness: 0.5 }), 8, g);
     const m = mat("par" + kleur, { color: kleur, roughness: 0.8, side: THREE.DoubleSide }); if (open) zet(new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.45, 8, 1, true), m), 0, 2.4, 0, g); else zet(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.4, 8), m), 0, 1.9, 0, g); return reg(g, "parasol", null); }
@@ -327,8 +320,6 @@ export function bouwDomein(W, scene) {
     return reg(g, palm ? "plant-groot" : "plant-pot"); }
   function lig(x, z, rot) { const g = new THREE.Group(), m = mat("lig", { color: "#5c6166", roughness: 0.75 }); zet(g, x, vloerOnder(x, z, 0.33, 0.95), z); g.rotation.y = rot; doos(0, 0.32, 0.2, 0.65, 0.05, 1.4, m, g); const r = doos(0, 0.52, -0.7, 0.65, 0.05, 0.7, m, g); r.rotation.x = -0.7; for (const a of [-1, 1]) doos(a * 0.3, 0.16, 0, 0.04, 0.32, 1.9, Mzwart, g); return reg(g, "ligbed", "#4a4f54"); }
   function prullenbak(x, y, z) { const g = new THREE.Group(); zet(g, x, y, z); cil(0, 0.38, 0, 0.24, 0.22, 0.76, mat("prul", { color: "#7c8084", metalness: 0.6, roughness: 0.4 }), 16, g); cil(0, 0.78, 0, 0.26, 0.26, 0.05, M.prul, 16, g); return reg(g, "prullenbak", null); }
-  function hengelsteun(x, y, z, rot) { const g = new THREE.Group(); zet(g, x, y, z); g.rotation.y = rot; cil(0, 0.6, 0, 0.012, 0.012, 1.2, Mzwart, 8, g);
-    const v = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), Mzwart); v.rotation.z = Math.PI; zet(v, 0, 1.22, 0, g); hengelsteunen.push(g); return g; }
 
   // tuin bij het huis
   // (lokaal 1-12) de potten zoals op Pauls foto: de grote rode pot met palm op de hoek bij de trap aan de rivierkant, een kleinere rode pot op de rand
@@ -474,7 +465,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { erf: ERF, torenBinnen: TBIN, klemBinnen, inToren, groep: D, meubels, hengelsteunen, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { erf: ERF, torenBinnen: TBIN, klemBinnen, inToren, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 
