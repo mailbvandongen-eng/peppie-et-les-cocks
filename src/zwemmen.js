@@ -100,7 +100,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         else S.snel *= 1 - dt * 2;
         const n = S.p.clone().addScaledVector(f, Math.max(0, S.snel) * dt); if (inBad(n, 0.35)) S.p.copy(n); else S.snel = 0;
         if (invoer.Atik) S.onder = !S.onder;
-        const zwemt = kracht > 0.15 || S.snel > 0.08; w.m.zet("schoolslag", zwemt ? 0.8 + 0.3 * kracht : 0.3);   // stil: dezelfde echte slag, heel langzaam (dobberen, liggend in het water); Swim_Idle_Loop had de armen wijd op schouderhoogte (Bob 30-11: "die gekke ruststand") w.m.mixer.update(dt);
+        const zwemt = kracht > 0.15 || S.snel > 0.08; w.m.zet("schoolslag", zwemt ? 0.8 + 0.3 * kracht : 0.3); w.m.mixer.update(dt);   // stil: dezelfde echte slag, heel langzaam (dobberen, liggend in het water); Swim_Idle_Loop had de armen wijd op schouderhoogte (Bob 30-11: "die gekke ruststand"). De mixer.update stond per ongeluk achter het commentaar: na het bommetje bleef je stil liggen in één stand (Bob 2-12)
         w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + 0.04, 4, dt);
         if (zwemt) { if (!S.onder && Math.random() < dt * 2) spetter?.(w.m.plek("DEF-handR").setY(WATER), 3, 0.2); }
         S.p.y = w.m.plek("DEF-head").y;
