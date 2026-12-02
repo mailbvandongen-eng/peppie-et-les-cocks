@@ -203,8 +203,8 @@ W.vloer = (x, z, yNu = null) => { let y = W.opSteiger(x, z) ?? W.opVlak?.(x, z, 
   W.stapNaar = (p, nx, nz, r = 0.3) => { const yNu = Math.max(p.y, W.vloer(p.x, p.z, p.y)), yaw = Math.atan2(nx - p.x, nz - p.z), ok = W.magLoper(nx, nz, yNu, r, yaw); if (ok) { p.x = nx; p.z = nz; } p.y = W.vloerLoper(p.x, p.z, yNu, r, yaw); return ok; }; }
 const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p = dom.wereld(lx, 0, lz); w.g.position.set(p.x, W.vloer(p.x, p.z), p.z); w.g.rotation.set(0, huis.yaw + rot, 0); w.m.zet(houding, 1, houding === "zitten" ? 0 : null, !!zit);   /* zitten: direct, want hieronder wordt de heup gemeten (lokaal 30-11) */ w.zit = !!zit; w.houding = houding; w.m.mixer.update(0.01); if (zit) { const tf = W.tafelVoor?.(p) ?? dom.wereld(-6.5, 0, dom.oeverZ(-6.5) - 6); /* recht tegenover je plek aan de lange tafel (lokaal 1-12) */ w.g.updateMatrixWorld(true);
       // de knieën wijzen naar de tafel: meet waar ze nu heen wijzen en draai bij
-      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true); const hp = w.m.heup.getWorldPosition(V()); w.g.position.add(V(p.x - hp.x, W.hoogte(p.x, p.z) + 0.46 + 0.09 - hp.y, p.z - hp.z)); /* de heup boven de bank */
-      // en dan de billen precies óp de bank: het laagste punt van billen en dijen van dít personage (op de huid gemeten) op de zitting van het model eronder (lokaal 1-12)
+      const kn = w.m.plek("DEF-shinL").add(w.m.plek("DEF-shinR")).multiplyScalar(0.5).sub(w.m.heup.getWorldPosition(V())); w.g.rotation.y += Math.atan2(tf.x - p.x, tf.z - p.z) - Math.atan2(kn.x, kn.z); w.g.updateMatrixWorld(true);
+      // de billen precies óp de bank: het laagste punt van billen en dijen van dít personage (op de huid gemeten) op de zitting van het model eronder (lokaal 1-12)
       // (lokaal 2-12, R30) Nu met dezelfde som als op een stoel (src/zitten.js zetOpStoel, de onderkant van de billen): zitvlak() was in de zithouding
       // de onderkant van de knie, onder het blad; de straal van daar raakte het blad en Dave zweefde 30 cm boven de bank (als je Wim speelde).
       { const st = W.tafelStoel?.(w.g.position); if (st) zetOpStoel(w, st, w.g.rotation.y); }
@@ -915,7 +915,7 @@ const ab = new THREE.Group(); { const zw = new THREE.MeshStandardMaterial({ colo
   for (const x of [-0.05, 0.05]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.025, 6), zw); st.position.set(x, 0.025, 0); ab.add(st); }
   const tel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.008, 0.075), new THREE.MeshStandardMaterial({ color: "#10141a", emissive: "#3a6aa0", emissiveIntensity: 0.6 })); tel.position.set(0, 0.06, -0.03); tel.rotation.x = -0.9; ab.add(tel); ab.visible = false; scene.add(ab); }
 const blikMat = new THREE.MeshStandardMaterial({ color: "#16803a", roughness: 0.3, metalness: 0.55 });
-const maakBlik = () => { const b = spul.vorm("blik");   /* maat in het bestand (lokaal 1-12) */ b.traverse((o) => { if (o.isMesh) o.material = blikMat; }); b.visible = false; scene.add(b); return b; };
+const maakBlik = () => { const b = spul.vorm("blik"); b.userData.pad = "drank/blik.glb";   /* voor de greep (assets/grepen.json) */   /* maat in het bestand (lokaal 1-12) */ b.traverse((o) => { if (o.isMesh) o.material = blikMat; }); b.visible = false; scene.add(b); return b; };
 function beginDrone() {
   // rollen: Paul en Bob vliegen, Dave slaapt, Wim aan tafel
   cocks = C.dave; rest = [C.wim]; plekken[1](C.wim); for (const w of Object.values(C)) w.g.visible = true;
@@ -947,13 +947,10 @@ function stapPiloten(dt) {
     // de lippen (m.lippen(), op het gezicht gemeten) alleen tijdens een slok; de hand gaat naar 1 cm vóór en 5,5 cm onder de lippen (eerst een vaste 12 cm vóór en 5 cm onder het hoofdbot)
     const lip = drinkt ? m.lippen?.() ?? m.plek("DEF-head").addScaledVector(fv, 0.11).add(V(0, 0.005, 0)) : null, mond = lip?.clone().addScaledVector(fv, 0.01).add(V(0, -0.055, 0));
     const hand = drinkt ? borst.clone().lerp(mond, op).addScaledVector(fv, 0.05 * (1 - op)) : borst.clone().addScaledVector(links, -0.28).add(V(0, -0.35, 0)).addScaledVector(fv, 0.08);
-    if (!heeft || drinkt) { p.blik.visible = true; p.blik.rotation.set(drinkt ? -op * 1.9 : 0, g.rotation.y, 0, "YXZ");
-      // aan de mond (dave-drinken 2-12): de opening (het midden van de bovenkant) op de lippen (m.lippen(), op het gezicht gemeten), 5 mm ervoor, en de hand om het blikje;
-      // eerst ging de hand naar een vaste plek 12 cm vóór en 5 cm onder het hoofdbot en hing het blikje daar 6 cm onder
-      const k = Math.min(1, op * 1.6); let doel = hand;
-      if (k > 0) { p.blik.position.set(0, 0, 0); p.blik.updateMatrixWorld(true); const top = (p.blik.userData.top ??= (() => { const b = new THREE.Box3(), inv = p.blik.matrixWorld.clone().invert(); p.blik.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } }); return V((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2); })());
-        const aan = lip.clone().addScaledVector(fv, 0.005).sub(p.blik.localToWorld(top.clone())), midden = aan.clone().add(p.blik.localToWorld(top.clone().multiplyScalar(0.5))); doel = hand.clone().lerp(midden, k); m.arm("R", doel, V(0, -1, 0)); p.blik.position.copy(m.plek("DEF-handR")).add(V(0, -0.06, 0)).lerp(aan, k); }
-      else { m.arm("R", doel, V(0, -1, 0)); p.blik.position.copy(m.plek("DEF-handR")).add(V(0, -0.06, 0)); } } else p.blik.visible = false; }
+    if (!heeft || drinkt) { p.blik.visible = true; m.arm("R", hand, V(0, -1, 0));
+      // het blikje in de hand met de greep uit de greepbank (src/leven.js inHand, dave-drinken/opruimen 2-12); aan de mond de opening op de lippen (m.lippen(), op het gezicht gemeten).
+      // Eerst hing het blikje 6 cm onder de pols, met een eigen som voor de bovenkant
+      W.leven.inHand(m, p.blik, { yaw: g.rotation.y, kantel: drinkt ? op * 1.9 : 0, lip, aan: op * 1.6 }); } else p.blik.visible = false; }
   // af en toe valt er een om; heeft hij de bediening, dan pakt de ander hem op zodra hij kan
   if ((piloot.valT -= dt) <= 0) { piloot.valT = tussen(22, 45); const p = piloot.lijst[Math.random() < 0.6 ? piloot.lijst.indexOf(piloot.heeft) : 1 - piloot.lijst.indexOf(piloot.heeft)];
     if (p.val <= 0) { p.val = 6; p.w.m.zet("liggen", 1, 0); geluid.ruis({ duur: 0.4, freq: 300, gain: 0.4 }); meld(`${p.w === C.paul ? "Paul" : "Bob"} gaat onderuit!`, 2.5);
@@ -1219,7 +1216,7 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
     let dy = o.yaw - w.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); w.g.rotation.y += dy * Math.min(1, dt * 8); if (o.houding) w.m.zet(o.houding); w.m.mixer.update(dt);
     externBoot(w, /^Sitting/.test(o.houding ?? "") && W.inWater(w.g.position.x, w.g.position.z) && W.opSteiger(w.g.position.x, w.g.position.z) === null); } for (const m of spulMixers) m.update(dt); W.spullen.stap(dt, { pos: peppie.g.position, yaw: loop.yaw, m: spel.modus === "vrij" ? peppie.m : null, g: peppie.g, loop });   // m, g, loop: voor het afdekzeil (Paul, lokaal 30-11)
   for (const w of Object.values(C)) { if (w === peppie) continue; const o = W.samen.online.get(w.m.naam), drinkt = w.extern && o?.talk;   // een echte speler op de steiger: zijn drank in de hand
-    if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; const h = w.m.plek("DEF-handR"); w.netDrank.position.copy(h).add(V(0, -0.08, 0)); w.netDrank.rotation.set(0, w.g.rotation.y, 0); }
+    if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; W.leven.inHand(w.m, w.netDrank, { yaw: w.g.rotation.y }); }   /* met de greep uit de greepbank (src/leven.js inHand; eerst hing hij 8 cm onder de pols, met een open hand) */
     else if (w.netDrank) w.netDrank.visible = false; }
   for (const w of rest) if (w.volgt && !w.extern) volgMaat(w, dt);
   for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern) continue; if (w.helpt) { w.m.mixer.update(dt); continue; } if (w.weg) continue;
