@@ -377,6 +377,8 @@ schrijft het in `index.html` en `versie.json`).
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
 | `src/beverrat.js` | de beverrat die een kip uit het water pakt: laadt het model pas bij de eerste kip in het water, zwemt erheen, bijt, zwemt weg of duikt (het gedrag in `src/kippen.js`) |
+| `src/chezjan.js` | Chez Jan et Nicole (Bob): het belletje op de picknicktafel, de kaart, en Jan brengt altijd kip cashew |
+| `src/weide.js` | de schapenweide en de dieren van het erf (Bob): schapen en de bok, de ezel, de kippenren en het schuurtje |
 | `src/badmeester.js` | de badmeester: springt iemand in het zwembad en is Bob een bot, dan fluit Bob vanuit het raam van het torentje en gooit hij de reddingsboei; de teckels blaffen naar boven |
 | `src/nacht.js` | de nacht: maan, hoofdlampjes, lamp op de steiger, verlichte ramen, krekels |
 | `src/effecten.js` | stof, spetters, vuur en rook |
@@ -417,6 +419,7 @@ schrijft het in `index.html` en `versie.json`).
 
 | Wat | Waarvoor |
 |---|---|
+| `tools/omgeving.cjs` | de testopzet van alle browserscripts op één plek: playwright-core en Chrome vinden (Windows, Linux, Mac), de spelbestanden serveren onder `http://spel.test/`, de uitvoermap en de Chrome-vlaggen (rustig, SwiftShader of `SPEL_GPU=1`); `node tools/omgeving.cjs` toont wat er gevonden is |
 | `tools/test.cjs` | speelt het spel kort af in een onzichtbare browser (vrij rondlopen, in- en uitstappen, vissen en de oude missies) en maakt beelden; `BUDGET=1` draait de budgettest erachteraan |
 | `tools/budget.cjs`, `tools/budget.json` | de snelheidstest voor telefoon en pc: tekenopdrachten, driehoeken, textuurgeheugen, download en rekentijd per plek, vergeleken met het budget en de basis (`--help` voor de opties) |
 | `tools/waakhond/` | een robot die het spel speelt en bugs zoekt (zweven, door het lijf, door elkaar varen ...); zie `tools/waakhond/README.md` |
@@ -432,6 +435,10 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
+| `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
+| `tools/weide.cjs`, `tools/weide/` | de schapenweide (Bob): dieren, heg en poort, de bok; een dier los door een beweging (`kijk.cjs`), houdingen (`pose.cjs`), modellen klaarmaken (`maak.mjs`) |
+| `tools/ezeltrap.cjs` | achter de ezel langs: hij trapt, je vliegt, ligt en krabbelt op (Bob) |
+| `tools/kwijt.cjs` | spullen neerleggen, ze blijven liggen (ook na herladen) en de zoekknop wijst ze aan (Bob) |
 | `tools/tpose.cjs` | na een beweging met gewicht 0 (zoals bij het zeil) loopt iedereen weer gewoon, geen armen wijd (Bob) |
 | `tools/clips.cjs` | per beweging nakijken of de sporen aan de botten binden en de armen langs het lijf hangen, geen T-houding (Bob) |
 | `tools/kabel.cjs` | Wims kabeltje (Bob): het strepenscherm is zwart tot Wim het stroomkabeltje vindt; beeld van voor en na |
@@ -441,9 +448,9 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/ktx2/` | texturen in de modellen en hun GPU-geheugen (`lijst.mjs`, `geheugen.cjs`) |
 | `tools/bewoners.cjs`, `tools/drijf.cjs`, `tools/fysica.cjs`, `tools/kant.cjs`, `tools/leven.cjs`, `tools/nacht.cjs`, `tools/proost.cjs`, `tools/rij.cjs`, `tools/rondje.cjs`, `tools/samen.cjs`, `tools/spullen.cjs`, `tools/tafel.cjs`, `tools/talk.cjs`, `tools/teckels.cjs`, `tools/vecht.cjs`, `tools/verte.cjs`, `tools/zit.cjs` | losse proefscripts per onderdeel (bewoners, drijven, natuurkunde, de kant, leven, nacht en groene boot, proosten, rijden, een rondje, samen spelen, spullen, de picknicktafel, steigertalk, teckels, vechten, de verte, zitten); elk maakt beelden en meldt de uitkomst |
 
-`tools/test.cjs` en de proef- en beeldscripts zijn geschreven voor Bobs server (Linux: `/root/tools/pw`, `/usr/bin/chromium`).
-`tools/budget.cjs`, de waakhond en de greepbank-scripts zoeken zelf playwright-core en Chrome (`PW_CORE`, `CHROME`, `SPEL_URL`) en
-draaien ook op een Windows-pc, standaard op lage prioriteit.
+Alle browserscripts halen hun opzet uit `tools/omgeving.cjs` en draaien op Bobs server (Linux) en op een Windows-pc of Mac, standaard op lage prioriteit.
+playwright-core: `PW_CORE`, anders `/root/tools/pw`, gewoon `require`, `<tmp>/node_modules` of de spelmap. Chrome: `CHROMIUM` of `CHROME`, anders de vaste plek
+(Linux `/usr/bin/chromium`, Windows `Program Files`, Mac `/Applications`). Beelden komen in `<tmp>/lot` (Linux `/tmp/lot`, Windows `%TEMP%lot`; of `SPEL_UIT`).
 
 **Assets maken (bouwscripts per asset)**
 
@@ -569,7 +576,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (218 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (230 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -662,7 +669,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (40)
+#### `assets/geluid/` (43)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -671,6 +678,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
 - `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
+- `ezel.mp3` **Balkende ezel, van dichtbij**: “Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/705300/>
 - `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
@@ -697,6 +705,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
 - `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
+- `schaap-bang.mp3` **Luid, angstig blaten**: “Loud Sheep Bah” van Breviceps — Freesound #644830 (ingekort tot 4,3 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/644830/>
+- `schapen.mp3` **Blatende schapen op een boerderij**: “Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps). *CC0* — <https://freesound.org/s/362283/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
@@ -780,7 +790,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (22)
+#### `assets/spullen/` (25)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -792,12 +802,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `bel.glb` **Restaurantbelletje**: “Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116). *CC BY 4.0* — <https://sketchfab.com/3d-models/cc21b304c4bb4750bdde7a8fb538b116>
 - `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
+- `kip-cashew.glb` **Bord kip met witte rijst , 24 cm**: “Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d). *CC BY 4.0* — <https://sketchfab.com/3d-models/17178469a639453491ad907195cd443d>
 - `koelvries-wormen.glb` **Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
 - `koelvries.glb` **Koel-vriescombinatie Bosch Serie 4 KGV33VWEA**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
+- `lepel.glb` **Grote opscheplepel, wit plastic**: “Wooden Ladle Spoon” van creativejenna — Sketchfab (uid d12eadb24d774c889fde840e5fca767d). *CC BY 4.0* — <https://sketchfab.com/3d-models/d12eadb24d774c889fde840e5fca767d>
 - `madcat-boei.glb` **MADCAT Inflatable Tubeless meerval-boei**: zelf gemaakt (`tools/boei/boei.py`). *Eigen werk; merkopdruk MADCAT/DAM uit productfoto*
 - `menukaart.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0). *Eigen werk; texturen CC0*
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
+- `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-koeltas.glb` **Vistas: Trakker NXG Chilla Bag Standard**: zelf gemaakt (`tools/tassen/vistas-koeltas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
@@ -814,6 +827,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `snoekbaars.glb` **Snoekbaars**: “Zander (Sander lucioperca)” — Nullifiedit, Sketchfab. *CC BY 4.0*
 - `voorn.glb` **Voorn**: “Common Roach” — robert.meier.art, Sketchfab. *CC BY 4.0*
 - `zonnebaars.glb` **Zonnebaars**: “CC0 ブルーギル 🐟 Bluegill, Lepomis macrochirus” — ffishAsia-and-floraZia, Sketchfab (3D-scan, omgekleurd naar zonnebaars met tools/vis/). *CC0*
+
+#### `assets/weide/` (6)
+
+- `draad.glb` **Houten paal met prikkeldraad**: “Wire Fence” — Pixel-bit, Sketchfab (uid a9fd3ae41f744b9bb8becb64180a1231). *CC BY 4.0* — <https://sketchfab.com/3d-models/a9fd3ae41f744b9bb8becb64180a1231>
+- `ezel.glb` **Ezel ; zonder zadel, met paardendeken**: “Realistic Animated Donkey 3D Model” — WildMesh_3D, Sketchfab (uid 2b4086035df94d9e88fd0f18d34b3872). *CC BY 4.0* — <https://sketchfab.com/3d-models/2b4086035df94d9e88fd0f18d34b3872>
+- `hoorns.glb` **Ramshoorns**: “Ram Horns” — WolkaiserDrake, Sketchfab (uid bdc9c176ca7041788b0f814e55b98197). *CC BY 4.0* — <https://sketchfab.com/3d-models/bdc9c176ca7041788b0f814e55b98197>
+- `kippenhok.glb` **Houten kippenhok op poten, met loopplank**: “Chicken Coop (Free)” — wolfgar74, Sketchfab (uid 360923e446994fe8a3db68e016cc57b1). *CC BY 4.0* — <https://sketchfab.com/3d-models/360923e446994fe8a3db68e016cc57b1>
+- `schaap.glb` **Schaap**: “Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53). *CC BY 4.0* — <https://sketchfab.com/3d-models/08b05ae799d947f1a68c49b2d661eb53>
+- `schuurtje.glb` **Houten schuurtje van de ezel**: “Wooden Garden Shed” — Poligonik, Sketchfab (uid 9211065317ae4705b4b42bcb336585a4). *CC BY 4.0* — <https://sketchfab.com/3d-models/9211065317ae4705b4b42bcb336585a4>
 
 #### `assets/zwembad/` (5)
 
