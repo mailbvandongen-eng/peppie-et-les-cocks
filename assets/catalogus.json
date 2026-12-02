@@ -397,6 +397,216 @@
   "oud": false
  },
  {
+  "bestand": "binnen/bank.glb",
+  "map": "binnen",
+  "naam": "Bruine leren Chesterfield-bank",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de bank",
+  "licentie": "CC BY 4.0",
+  "kb": 170,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de duiventil, tegen de muur"
+  },
+  "driehoeken": 4567,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_bank.glb.jpg"
+ },
+ {
+  "bestand": "binnen/bankje.glb",
+  "map": "binnen",
+  "naam": "Houten bankje voor twee",
+  "bron": "“1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen bank B",
+  "licentie": "CC BY 4.0",
+  "kb": 141,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de duiventil, tegen de muur"
+  },
+  "driehoeken": 2814,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_bankje.glb.jpg"
+ },
+ {
+  "bestand": "binnen/fauteuil.glb",
+  "map": "binnen",
+  "naam": "Leren fauteuil (ook als koeienhuid in ruiten en als rode)",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de fauteuil",
+  "licentie": "CC BY 4.0",
+  "kb": 152,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de duiventil"
+  },
+  "driehoeken": 3044,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_fauteuil.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kastje.glb",
+  "map": "binnen",
+  "naam": "Laag houten kastje (onder de tv)",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen het kastje",
+  "licentie": "CC BY 4.0",
+  "kb": 127,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "tegen de muur in de duiventil"
+  },
+  "driehoeken": 1258,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_kastje.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kleed.glb",
+  "map": "binnen",
+  "naam": "Rood Perzisch kleed",
+  "bron": "“Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 17,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat op de vloer"
+  },
+  "driehoeken": 12,
+  "texturen": 1,
+  "maxpx": 128,
+  "voorbeeld": "assets/_voorbeeld/binnen_kleed.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-jongkind.jpg",
+  "map": "binnen",
+  "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame",
+  "bron": "Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-jongkind.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-kus.jpg",
+  "map": "binnen",
+  "naam": "Gustav Klimt, De kus (1907-1908)",
+  "bron": "Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",
+  "licentie": "publiek domein",
+  "kb": 74,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-kus.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-millet.jpg",
+  "map": "binnen",
+  "naam": "Jean-François Millet, De arenleesters (1857)",
+  "bron": "Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-millet.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-reiger.jpg",
+  "map": "binnen",
+  "naam": "John James Audubon, Grote blauwe reiger (plaat 211)",
+  "bron": "Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg",
+  "licentie": "CC0",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-reiger.jpg"
+ },
+ {
+  "bestand": "binnen/planken-gewit.jpg",
+  "map": "binnen",
+  "naam": "Brede gewitte planken (de wanden van de duiventil)",
+  "bron": "“Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt",
+  "licentie": "CC0",
+  "kb": 37,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/planken-gewit.jpg"
+ },
+ {
+  "bestand": "binnen/schemerlamp.glb",
+  "map": "binnen",
+  "naam": "Staande schemerlamp met crème kap (franjes in src/binnen.js)",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de lamp",
+  "licentie": "CC BY 4.0",
+  "kb": 120,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hoek van de duiventil"
+  },
+  "driehoeken": 934,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_schemerlamp.glb.jpg"
+ },
+ {
+  "bestand": "binnen/tegels-beige.jpg",
+  "map": "binnen",
+  "naam": "Beige vloertegels",
+  "bron": "“Floor Tiles 08” — Poly Haven",
+  "licentie": "CC0",
+  "kb": 34,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/tegels-beige.jpg"
+ },
+ {
+  "bestand": "binnen/tv.glb",
+  "map": "binnen",
+  "naam": "Platte tv",
+  "bron": "“Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 71,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het kastje"
+  },
+  "driehoeken": 2706,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_tv.glb.jpg"
+ },
+ {
+  "bestand": "binnen/ventilator.glb",
+  "map": "binnen",
+  "naam": "Plafondventilator met lange donkere houten bladen en lamp (de bladen draaien)",
+  "bron": "“Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2); afbeeldingen webp 512 px (tools/binnen/maak.mjs), niet samengeperst (uv's)",
+  "licentie": "CC BY 4.0",
+  "kb": 297,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan het plafond van de duiventil"
+  },
+  "driehoeken": 3926,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_ventilator.glb.jpg"
+ },
+ {
   "bestand": "bodem.jpg",
   "map": "texturen",
   "naam": "Rivierbodem",
@@ -2211,6 +2421,17 @@
   "geluid": "assets/geluid/fluitje.mp3"
  },
  {
+  "bestand": "geluid/haak-zit-er-nog-in.mp3",
+  "map": "geluid",
+  "naam": "\"De haak zit er nog in, hè?\" (als een vis losschiet of de lijn breekt)",
+  "bron": "Bobs eigen video in de duiventil (1-12), 8,68 tot 10,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/haak-zit-er-nog-in.mp3"
+ },
+ {
   "bestand": "geluid/haan.mp3",
   "map": "geluid",
   "naam": "Haan",
@@ -2547,6 +2768,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/trap.mp3"
+ },
+ {
+  "bestand": "geluid/wim-niet-leuk.mp3",
+  "map": "geluid",
+  "naam": "Wim: \"Ik vind het niet leuk, Bobje\" (als zijn hengeltop op de ventilator breekt)",
+  "bron": "Bobs eigen video in het torentje (1-12), 3,6 tot 5,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "licentie": "eigen opname",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/wim-niet-leuk.mp3"
  },
  {
   "bestand": "geluid/wind-bomen.mp3",
