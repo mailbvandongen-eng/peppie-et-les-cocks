@@ -613,7 +613,7 @@
   "bron": "“river_small_rocks” — Poly Haven",
   "licentie": "CC0",
   "kb": 333,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/bodem.jpg"
  },
@@ -2655,7 +2655,7 @@
   "bron": "Uit Bobs eigen dril-video",
   "licentie": "eigen opname",
   "kb": 27,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/plons-meerval.mp3"
  },
@@ -2710,7 +2710,7 @@
   "bron": "Door Bob aangeleverd",
   "licentie": "toestemming Bob",
   "kb": 59,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/reel.mp3"
  },
@@ -2765,7 +2765,7 @@
   "bron": "Door Bob aangeleverd",
   "licentie": "toestemming Bob",
   "kb": 54,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/slip.mp3"
  },
@@ -2864,7 +2864,7 @@
   "bron": "“sparse_grass” — Poly Haven",
   "licentie": "CC0",
   "kb": 315,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/gras.jpg"
  },
@@ -3324,7 +3324,7 @@
   "bron": "“Kloofendal 48d Partly Cloudy (Pure Sky)” — Poly Haven",
   "licentie": "CC0",
   "kb": 260,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/lucht.jpg"
  },
@@ -4044,7 +4044,7 @@
   "bron": "“brown_mud_rocks_01” — Poly Haven",
   "licentie": "CC0",
   "kb": 432,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/oever.jpg"
  },
@@ -4128,7 +4128,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 246,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/portret/bob.png"
  },
@@ -4139,7 +4139,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 280,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/portret/dave.png"
  },
@@ -4150,7 +4150,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 365,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/portret/paul.png"
  },
@@ -4161,7 +4161,7 @@
   "bron": "Getekend uit Bobs foto (tools/mensen/cartoon.py)",
   "licentie": "eigen werk",
   "kb": 339,
-  "nieuw": false,
+  "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/portret/wim.png"
  },
