@@ -119,8 +119,8 @@
  },
  "mensen/dave.glb": {
   "naam": "Dave",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0 + CC BY 4.0 (pet)",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc; de pet: \"Baseball Cap\" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), grijs gemaakt. Kleren omgekleed op 1-12 naar Pauls foto voorbeeld/dave.jpg (tools/ubc/omkleden.sh dave; het lijf bleef gelijk): lichtgrijs vest met rits, capuchon en trekkoorden, open over een zwart T-shirt, lichtgrijze joggingbroek met boord, en een bruine poepvlek achterop (tools/ubc/vlek-dave.py, zoals op zijn waadpak)",
+  "licentie": "CC0 + CC BY 4.0 (pet, sneakers); kleren eigen werk",
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
@@ -137,8 +137,8 @@
  },
  "mensen/wim.glb": {
   "naam": "Wim",
-  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
-  "licentie": "CC0",
+  "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); haar en vorm in tools/ubc. Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); zwarte klompen Husta 500 maat 44 (kleding/klomp-husta-500.glb, zelf gebouwd)",
+  "licentie": "CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk",
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
@@ -1751,6 +1751,16 @@
    "reden": "hangt plat (± 10 cm dik) over de railing van het terras: de railing zelf is het blok waar je tegenaan loopt; het pak steekt er niet buiten"
   }
  },
+ "kleding/klomp-husta-500.glb": {
+  "naam": "Klomp Husta 500, zwart, maat 44 (één linkerklomp; Wim draagt er twee, tools/ubc/omkleden.py)",
+  "bron": "Zelf gebouwd in Blender (tools/ubc/klomp.py) naar de productfoto's van de Husta 500 (aworkx.nl/assortiment/husta-500-klomp-zwart en https://www.basiqpbm.nl/husta-500-40.html): zwart glad leer met dichte hiel, zwarte PU-zool in de vorm van een klompzool (hielblok, inham onder de wreef), lichte stiksels op de rand, lichte voering. Maat 44: 290 mm lang (zoals de Gevavi 900 maat 44; Husta geeft zelf geen maten), 110 mm breed",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Husta is een merknaam)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding: zit aan Wims voeten en beweegt met zijn skelet mee; de mens botst al als cirkel"
+  }
+ },
  "kleding/waadpak-wim.glb": {
   "naam": "Waadpak van Wim: Fox Khaki HD Waders (khaki PVC/nylon, heel los en lubberig; aan te trekken, op Wims skelet)",
   "bron": "Zelf gebouwd in Blender op het lijf van Wim (tools/waadpak/bouw.py, textuur tools/waadpak/textuur.py) naar de productfoto's van eurotackle.nl/fox-khaki-hd-waders148041.html; nylon ambientCG Fabric036 en rubber Rubber004 (CC0)",
@@ -1919,5 +1929,151 @@
   "bron": "“Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps)",
   "maker": "felix.blume",
   "licentie": "CC0"
+ },
+ "geluid/haak-zit-er-nog-in.mp3": {
+  "naam": "\"De haak zit er nog in, hè?\" (als een vis losschiet of de lijn breekt)",
+  "bron": "Bobs eigen video in de duiventil (1-12), 8,68 tot 10,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/wim-niet-leuk.mp3": {
+  "naam": "Wim: \"Ik vind het niet leuk, Bobje\" (als zijn hengeltop op de ventilator breekt)",
+  "bron": "Bobs eigen video in het torentje (1-12), 3,6 tot 5,0 s, mono 96 kbps; plek gevonden met faster-whisper",
+  "maker": "Bob en Wim",
+  "licentie": "eigen opname"
+ },
+ "binnen/ventilator.glb": {
+  "naam": "Plafondventilator met lange donkere houten bladen en lamp (de bladen draaien)",
+  "bron": "“Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2); afbeeldingen webp 512 px (tools/binnen/maak.mjs), niet samengeperst (uv's)",
+  "maker": "lucaboechat",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan het plafond van de duiventil"
+  }
+ },
+ "binnen/bank.glb": {
+  "naam": "Bruine leren Chesterfield-bank",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de bank",
+  "maker": "RenendStudio",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de duiventil, tegen de muur"
+  }
+ },
+ "binnen/fauteuil.glb": {
+  "naam": "Leren fauteuil (ook als koeienhuid in ruiten en als rode)",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de fauteuil",
+  "maker": "RenendStudio",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de duiventil"
+  }
+ },
+ "binnen/schemerlamp.glb": {
+  "naam": "Staande schemerlamp met crème kap (franjes in src/binnen.js)",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de lamp",
+  "maker": "RenendStudio",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hoek van de duiventil"
+  }
+ },
+ "binnen/kastje.glb": {
+  "naam": "Laag houten kastje (onder de tv)",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen het kastje",
+  "maker": "RenendStudio",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "tegen de muur in de duiventil"
+  }
+ },
+ "binnen/bankje.glb": {
+  "naam": "Houten bankje voor twee",
+  "bron": "“1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen bank B",
+  "maker": "Mad_Lobster_Workshop",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de duiventil, tegen de muur"
+  }
+ },
+ "binnen/kleed.glb": {
+  "naam": "Rood Perzisch kleed",
+  "bron": "“Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "maker": "zzzhya",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "plat op de vloer"
+  }
+ },
+ "binnen/tv.glb": {
+  "naam": "Platte tv",
+  "bron": "“Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "maker": "hippostance",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het kastje"
+  }
+ },
+ "binnen/planken-gewit.jpg": {
+  "naam": "Brede gewitte planken (de wanden van de duiventil)",
+  "bron": "“Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt",
+  "licentie": "CC0"
+ },
+ "binnen/tegels-beige.jpg": {
+  "naam": "Beige vloertegels",
+  "bron": "“Floor Tiles 08” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "binnen/kunst-kus.jpg": {
+  "naam": "Gustav Klimt, De kus (1907-1908)",
+  "bron": "Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",
+  "licentie": "publiek domein"
+ },
+ "binnen/kunst-millet.jpg": {
+  "naam": "Jean-François Millet, De arenleesters (1857)",
+  "bron": "Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg",
+  "licentie": "publiek domein"
+ },
+ "binnen/kunst-jongkind.jpg": {
+  "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame",
+  "bron": "Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg",
+  "licentie": "publiek domein"
+ },
+ "binnen/kunst-reiger.jpg": {
+  "naam": "John James Audubon, Grote blauwe reiger (plaat 211)",
+  "bron": "Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg",
+  "licentie": "CC0"
+ },
+ "geluid/wim-heerlijk.mp3": {
+  "naam": "Wim: \"Oh, heerlijk.\" (als Jan het eten brengt)",
+  "bron": "Bobs rondgang door de gîtes (april 2023), 92,0 tot 93,05 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/rekening-120.mp3": {
+  "naam": "\"120 euro, alsjeblieft\" (de rekening na het eten bij Chez Jan)",
+  "bron": "Bobs video in de duiventil (1-12), 1,95 tot 3,75 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/jan-niet-om.mp3": {
+  "naam": "Jan: \"Dat gaat niet om, hoor.\" (het blauwe bootje)",
+  "bron": "Bobs video van Jan in het blauwe bootje (1-12), 3,62 tot 4,97 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
+ },
+ "geluid/jan-stabiel.mp3": {
+  "naam": "Jan: \"Nee, nee, nee, maar het is als je stabiel wil vissen.\"",
+  "bron": "Bobs video van Jan in het blauwe bootje (1-12), 5,12 tot 9,17 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
+  "maker": "Bob en de maten",
+  "licentie": "eigen opname"
  }
 }
