@@ -397,6 +397,52 @@
   "oud": false
  },
  {
+  "bestand": "binnen/afzuigkap.glb",
+  "map": "binnen",
+  "naam": "Rvs afzuigkap",
+  "bron": "“Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 70,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  },
+  "driehoeken": 7876,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_afzuigkap.glb.jpg"
+ },
+ {
+  "bestand": "binnen/bank-zwart.glb",
+  "map": "binnen",
+  "naam": "Zwarte leren bank",
+  "bron": "“Leather Black Sofa” — dimipe, Sketchfab (uid 312d1d36a2624d0594d282828f562d9e); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 88,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte A: de meubelblokken in GA in src/domein.js",
+   "kader": [
+    2.187,
+    0.85,
+    0.908
+   ],
+   "midden": [
+    0,
+    0.425,
+    0
+   ]
+  },
+  "driehoeken": 5028,
+  "texturen": 3,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_bank-zwart.glb.jpg"
+ },
+ {
   "bestand": "binnen/bank.glb",
   "map": "binnen",
   "naam": "Bruine leren Chesterfield-bank",
@@ -479,6 +525,34 @@
   "voorbeeld": "assets/_voorbeeld/binnen_commode.glb.jpg"
  },
  {
+  "bestand": "binnen/eettafel.glb",
+  "map": "binnen",
+  "naam": "Eettafel van licht hout",
+  "bron": "“Wood Table PBR Low-poly” — Rectan, Sketchfab (uid 3b7d4b3081b14517b1fb3a55f8522a31); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 116,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte A: de meubelblokken in GA in src/domein.js",
+   "kader": [
+    1.9,
+    0.76,
+    0.95
+   ],
+   "midden": [
+    0,
+    0.38,
+    0
+   ]
+  },
+  "driehoeken": 132,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_eettafel.glb.jpg"
+ },
+ {
   "bestand": "binnen/fauteuil.glb",
   "map": "binnen",
   "naam": "Leren fauteuil (ook als koeienhuid in ruiten en als rode)",
@@ -495,6 +569,34 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_fauteuil.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kachel.glb",
+  "map": "binnen",
+  "naam": "Gietijzeren houtkachel",
+  "bron": "“Vintage Cast Iron Wood Burning Stove” — mah.in, Sketchfab (uid c98a16111c7d4ff68aecf1eb4ed4ea57); afbeeldingen webp (tools/binnen/maak.mjs), vereenvoudigd",
+  "licentie": "CC BY 4.0",
+  "kb": 179,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte A: de meubelblokken in GA in src/domein.js",
+   "kader": [
+    0.706,
+    0.949,
+    0.582
+   ],
+   "midden": [
+    0,
+    0.474,
+    0
+   ]
+  },
+  "driehoeken": 8346,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_kachel.glb.jpg"
  },
  {
   "bestand": "binnen/kapstok.glb",
@@ -625,6 +727,35 @@
   "voorbeeld": "assets/_voorbeeld/binnen_klok.glb.jpg"
  },
  {
+  "bestand": "binnen/kuipstoel.glb",
+  "map": "binnen",
+  "naam": "Kuipstoel (oranje in het spel)",
+  "bron": "“Vitra Eames Plastic Chair” — furnny, Sketchfab (uid 0a45955e2328459d95f403cb00c08b3a); afbeeldingen webp (tools/binnen/maak.mjs), vereenvoudigd",
+  "licentie": "CC BY 4.0",
+  "kb": 148,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, om de eettafel"
+  },
+  "driehoeken": 12534,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_kuipstoel.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-jongkind-zw.jpg",
+  "map": "binnen",
+  "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame (zwart-wit gemaakt)",
+  "bron": "Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg; grijs gemaakt met PIL",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-jongkind-zw.jpg"
+ },
+ {
   "bestand": "binnen/kunst-jongkind.jpg",
   "map": "binnen",
   "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame",
@@ -680,6 +811,24 @@
   "voorbeeld": "assets/binnen/kunst-reiger.jpg"
  },
  {
+  "bestand": "binnen/pedaalemmer.glb",
+  "map": "binnen",
+  "naam": "Pedaalemmer (rood in het spel)",
+  "bron": "“Pedal Bin” — sibghatbaloch, Sketchfab (uid 6c05eb39e2014f7a9da5f2b2ebd44ee1); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 20,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, in de nis"
+  },
+  "driehoeken": 1128,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_pedaalemmer.glb.jpg"
+ },
+ {
   "bestand": "binnen/planken-gewit.jpg",
   "map": "binnen",
   "naam": "Brede gewitte planken (de wanden van de duiventil)",
@@ -689,6 +838,24 @@
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/binnen/planken-gewit.jpg"
+ },
+ {
+  "bestand": "binnen/radiator.glb",
+  "map": "binnen",
+  "naam": "Radiator",
+  "bron": "“Heating Radiator I Low-Poly + Game Ready” — pascal.garten, Sketchfab (uid 4565942629194e1da2965d3fe499d0e4); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 40,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  },
+  "driehoeken": 296,
+  "texturen": 4,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_radiator.glb.jpg"
  },
  {
   "bestand": "binnen/schemerlamp.glb",
