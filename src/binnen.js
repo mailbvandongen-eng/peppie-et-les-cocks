@@ -12,13 +12,14 @@ import { V, kortsteHoek, afstandXZ } from "./wiskunde.js";
 export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, wim = () => null, speler = () => null }) {
   const T = dom.torenBinnen, kamer = T.groep, y0 = T.y0, bi = T.bi;
   const [bankG, fauteuilG, lampG, kastG, bankjeG, fanG, kleedG, tvG, hengelG] = await Promise.all(["bank", "fauteuil", "schemerlamp", "kastje", "bankje", "ventilator", "kleed", "tv"].map((n) => laad(`binnen/${n}.glb`)).concat([laad("hengels/hengel.glb")]));
+  const GBM = Object.fromEntries(await Promise.all(["keuken", "toilet", "wastafel", "bed", "kast", "kapstok", "spiegel", "klok", "stoel", "commode"].map(async (n) => [n, await laad(`binnen/${n}.glb`)])));   // gîte B (Bob 1-12)
   const schaduw = (o) => { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; };
   /** Een model op maat (b: de grootste maat in het vlak, h: de hoogte) met de onderkant op y en het midden op (x, z), in de kamer. */
-  const plaats = (bron, { b = null, h = null, x = 0, y = y0, z = 0, yaw = 0, kloon = false }) => {
+  const plaats = (bron, { b = null, h = null, x = 0, y = y0, z = 0, yaw = 0, kloon = false, ouder = kamer }) => {
     const binnen = kloon ? bron.clone(true) : bron, buiten = new THREE.Group(); buiten.add(binnen); binnen.updateMatrixWorld(true);
     let bb = new THREE.Box3().setFromObject(binnen); const m = bb.getSize(V(0, 0, 0)), s = h ? h / m.y : b / Math.max(m.x, m.z); binnen.scale.multiplyScalar(s); binnen.updateMatrixWorld(true);
     bb = new THREE.Box3().setFromObject(binnen); const c = bb.getCenter(V(0, 0, 0)); binnen.position.sub(V(c.x, bb.min.y, c.z));
-    buiten.position.set(x, y, z); buiten.rotation.y = yaw; kamer.add(schaduw(buiten)); return buiten; };
+    buiten.position.set(x, y, z); buiten.rotation.y = yaw; ouder.add(schaduw(buiten)); return buiten; };
   const kleed = (kleur, n = 128, teken) => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.fillStyle = kleur; x.fillRect(0, 0, n, n); teken?.(x, n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
   // ---------- de meubels (in de assen van de toren: +x naar het westen, +z naar de rivier; de trap staat langs de westmuur) ----------
@@ -32,7 +33,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
     f.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); }); }
   { const r = plaats(fauteuilG.scene, { b: 0.85, x: 0.45, z: -1.2, yaw: -Math.PI / 2 + 0.4, kloon: true });   // de rode fauteuil bij de tv
     r.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color = new THREE.Color("#c0392b"); } }); }
-  const lamp = plaats(lampG.scene, { h: 1.62, x: -bi + 0.35, z: bi - 0.35 });   // de schemerlamp in de hoek bij de deur
+  const lamp = plaats(lampG.scene, { h: 1.62, x: -bi + 0.35, z: -bi + 0.55 });   // de schemerlamp in de hoek achter de bank (voor in de oostmuur zit de deur naar het woonhuis, Bob 1-12)
   { // franjes onder de kap (Bobs video: een crème kap met een rand van bolletjes)
     const bb = new THREE.Box3().setFromObject(lamp), top = bb.max.y, k = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: "#d9c28f", roughness: 0.8 }); let r = 0.2;
     for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2, f = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.05, 0.004), m); f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); f.rotation.y = -a; k.add(f); }
@@ -43,11 +44,11 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
   plaats(kleedG.scene, { b: 2.5, x: -0.4, z: 0.05, yaw: Math.PI / 2 });   // het rode Perzische kleed
   plaats(bankjeG.scene, { b: 1.15, x: 0.72, z: bi - 0.22, yaw: Math.PI });   // het houten bankje voor twee, tussen de deur en de trap
   // hengels tegen de wand (in de hoek achter de bank)
-  for (const [x, schuin] of [[-1.55, 0.16], [-1.35, 0.11], [-1.15, 0.19]]) { const h = hengelG.scene.clone(true); h.scale.setScalar(2.4 / 3.3); h.rotation.x = -Math.PI / 2 - schuin; h.position.set(x, y0, -bi + 0.25 + 2.4 * Math.sin(schuin)); kamer.add(schaduw(h)); }   // het model ligt langs z, de voet op 0: rechtop, met de top tegen de muur
+  for (const [x, schuin] of [[-1.28, 0.16], [-1.1, 0.11], [-0.94, 0.19]]) { const h = hengelG.scene.clone(true); h.scale.setScalar(2.4 / 3.3); h.rotation.x = -Math.PI / 2 - schuin; h.position.set(x, y0, -bi + 0.25 + 2.4 * Math.sin(schuin)); kamer.add(schaduw(h)); }   // het model ligt langs z, de voet op 0: rechtop, met de top tegen de muur
   // ---------- aan de muren: Klimt, oude prenten, een paars gordijn bij de deur ----------
-  const schilderij = (n, b, h, x, y, z, ry, lijst = "#b08d3c") => { const t = new THREE.TextureLoader().load(`assets/binnen/kunst-${n}.jpg?v=${window.VERSIE ?? ""}`); t.colorSpace = THREE.SRGBColorSpace;
+  const schilderij = (n, b, h, x, y, z, ry, lijst = "#b08d3c", ouder = kamer) => { const t = new THREE.TextureLoader().load(`assets/binnen/kunst-${n}.jpg?v=${window.VERSIE ?? ""}`); t.colorSpace = THREE.SRGBColorSpace;
     const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(b + 0.08, h + 0.08, 0.03), new THREE.MeshStandardMaterial({ color: lijst, metalness: 0.6, roughness: 0.4 })));
-    const doek = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); doek.position.z = 0.017; g.add(doek); g.position.set(x, y, z); g.rotation.y = ry; kamer.add(g); };
+    const doek = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); doek.position.z = 0.017; g.add(doek); g.position.set(x, y, z); g.rotation.y = ry; ouder.add(g); };
   schilderij("kus", 0.72, 0.72, 0.7, y0 + 1.7, -bi + 0.2, 0);
   schilderij("millet", 0.5, 0.37, -bi + 0.03, y0 + 1.75, -0.5, Math.PI / 2, "#6b4a2e"); schilderij("jongkind", 0.5, 0.37, -bi + 0.03, y0 + 1.75, 0.4, Math.PI / 2, "#6b4a2e");
   schilderij("reiger", 0.42, 0.24, -1.25, y0 + 1.6, bi - 0.03, Math.PI, "#3a2a1c");
@@ -62,6 +63,43 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
   stang.position.set(-0.3, (top + T.HV - 0.1) / 2, 0.05); kamer.add(stang);
   const fanLicht = new THREE.PointLight("#ffe2b0", 3, 7, 1.4); fanLicht.position.set(-0.3, 2.7, 0.05); kamer.add(fanLicht);
   const F = { toeren: 6.5, aan: true };
+
+  // ---------- gîte B: het woonhuis (Bob 1-12, de rondgang van april 2023; de kamers in src/domein.js, GB) ----------
+  { const D = dom.groep, G = dom.giteB, yv = G.yv, H = G.H, P = (bron, o) => plaats(bron, { ...o, y: o.y ?? yv, ouder: D });
+    const kleur = (o, k, re = null, licht = new THREE.Color(k).getHSL({}).l > 0.6) => o.traverse((c) => { if (c.isMesh && (!re || re.test(c.material.name))) { c.material = c.material.clone(); c.material.color = new THREE.Color(k); if (licht) c.material.map = null; } });   // wit of goud over donker hout bleef donker: dan zonder de houtplaat
+    // de keuken: wit, in een L langs de achtermuur en de westmuur, met grijze metrotegels in plaats van het zwarte marmer
+    const keuken = P(GBM.keuken.scene, { b: 3.9, x: -6.15, z: -8.35, yaw: Math.PI });
+    { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#b9c0c4"; x.fillRect(0, 0, 64, 64); x.strokeStyle = "#eef0f0"; x.lineWidth = 2; for (let j = 0; j < 4; j++) { x.beginPath(); x.moveTo(0, j * 16); x.lineTo(64, j * 16); x.stroke(); for (let i = 0; i < 2; i++) { const xx = i * 32 + (j % 2) * 16; x.beginPath(); x.moveTo(xx, j * 16); x.lineTo(xx, j * 16 + 16); x.stroke(); } }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); t.colorSpace = THREE.SRGBColorSpace; const metro = new THREE.MeshStandardMaterial({ map: t, roughness: 0.3 });
+      keuken.traverse((o) => { if (o.isMesh && /Material\.005|Material\.012/.test(o.material.name)) o.material = metro; }); }
+    // de gouden zonneklok en een abstract schilderij (Kandinsky, publiek domein) op de oostmuur van de keuken
+    { const k = P(GBM.klok.scene, { b: 0.3, x: -8.12, y: yv + 1.75, z: -6.35, yaw: Math.PI / 2 }); const zon = new THREE.Group(), goud = new THREE.MeshStandardMaterial({ color: "#c9a227", metalness: 0.8, roughness: 0.3 });
+      for (let i = 0; i < 16; i++) { const st = new THREE.Mesh(new THREE.ConeGeometry(0.025, i % 2 ? 0.14 : 0.2, 4), goud); const a_ = (i / 16) * Math.PI * 2; st.position.set(Math.cos(a_) * (0.18 + (i % 2 ? 0.05 : 0.08)), Math.sin(a_) * (0.18 + (i % 2 ? 0.05 : 0.08)), 0); st.rotation.z = a_ - Math.PI / 2; zon.add(st); }
+      zon.position.set(-8.13, yv + 1.9, -6.35); zon.rotation.y = Math.PI / 2; D.add(zon); }
+    schilderij("kandinsky", 0.9, 0.62, -8.13, yv + 1.6, -7.35, Math.PI / 2, "#f2f2ee", D);
+    // het toilet: de pot tegen de achtermuur, een zwarte wasbak op een houten kastje
+    P(GBM.toilet.scene, { h: 0.78, x: -8.9, z: -9.62, yaw: 0 });
+    { const w = P(GBM.wastafel.scene, { b: 0.62, x: -9.33, z: -7.6, yaw: Math.PI / 2 }); w.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color = new THREE.Color(o.position.y > 0.6 || /sink|basin/i.test(o.material.name) ? "#1d1e20" : "#8a6a48"); } }); }
+    // Wims slaapkamer: houten bed, de donkere antieke kast, de vergulde spiegel, een bureautje met stoel, de gele hanglamp in lagen
+    P(GBM.bed.scene, { b: 2.1, x: -7.3, z: -2.15, yaw: Math.PI / 2 });
+    P(GBM.kast.scene, { h: 2.0, x: -6.3, z: -3.7, yaw: 0 });
+    { const sp = P(GBM.spiegel.scene, { h: 1.1, x: -3.68, y: yv + 1.0, z: -1.2, yaw: -Math.PI / 2 }); kleur(sp, "#c9a227", /frame|wood|Material/i); }
+    P(GBM.commode.scene, { b: 1.0, x: -4.7, z: -0.65, yaw: Math.PI }); P(GBM.stoel.scene, { h: 0.95, x: -4.7, z: -1.25, yaw: 0 });
+    { const lamp = new THREE.Group(), geel = new THREE.MeshStandardMaterial({ color: "#e6b422", emissive: "#5a3c00", roughness: 0.9, side: THREE.DoubleSide });
+      [[0.3, 0.09], [0.24, 0.08], [0.18, 0.07]].forEach(([r, h], i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24, 1, true), geel); c.position.y = -0.35 - i * 0.07; lamp.add(c); });
+      const snoer = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.35, 6), new THREE.MeshStandardMaterial({ color: "#222" })); snoer.position.y = -0.17; lamp.add(snoer);
+      lamp.position.set(-6.0, yv + H, -2.1); D.add(lamp); }
+    // de gang: de witte buffetkast met servies, posters
+    { const b = P(GBM.kast.scene, { h: 2.0, x: -10.6, z: -5.12, yaw: 0, kloon: true }); kleur(b, "#f4f2ec"); }
+    schilderij("millet", 0.6, 0.45, -8.6, yv + 1.6, -5.33, 0, "#2a2a2a", D); schilderij("jongkind", 0.6, 0.44, -2.4, yv + 1.6, -5.33, 0, "#2a2a2a", D);
+    // de hal bij de duiventil: de smeedijzeren kapstok
+    { const k = P(GBM.kapstok.scene, { b: 1.2, x: -3.5, y: yv + 1.7, z: -2.2, yaw: Math.PI / 2 }); kleur(k, "#1f1d1b"); const plank = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 1.25), new THREE.MeshStandardMaterial({ color: "#1f1d1b", roughness: 0.6 })); plank.position.set(-3.53, yv + 1.72, -2.2); D.add(plank); }   // de smeedijzeren kapstok op een zwarte lat
+    // de hal achter: de spiegel met een plankje en haakjes eronder, een kandelaar met een roze kaars
+    { P(GBM.spiegel.scene, { h: 0.9, x: -0.9, y: yv + 1.25, z: -12.2, yaw: -Math.PI / 2, kloon: true }); const pl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.9), new THREE.MeshStandardMaterial({ color: "#8a6a48" })); pl.position.set(-0.9, yv + 1.12, -12.2); D.add(pl);
+      const kh = P(GBM.kapstok.scene, { b: 0.9, x: -0.86, y: yv + 0.95, z: -12.2, yaw: -Math.PI / 2, kloon: true }); kleur(kh, "#8a6a48");
+      const kaars = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 10), new THREE.MeshStandardMaterial({ color: "#e88fb2" })); kaars.position.set(-0.92, yv + 1.95, -11.45); D.add(kaars);
+      const houder = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: "#1f1d1b" })); houder.position.set(-0.86, yv + 1.84, -11.45); houder.rotation.set(0, Math.PI / 2, Math.PI); D.add(houder); }
+  }
 
   // ---------- de grap (Bob 1-12): Wim loopt binnen met zijn hengel rechtop en breekt de top op de draaiende ventilator ----------
   // Ben je even binnen (5 s), dan komt Wim door de deur, de hengel omhoog in zijn rechterhand; waar de hengel door het vlak van de
