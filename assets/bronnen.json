@@ -2180,5 +2180,80 @@
   "naam": "Wassily Kandinsky, Compositie VIII (1923)",
   "bron": "Wikimedia Commons, File:Vassily Kandinsky, 1923 - Composition 8, huile sur toile, 140 cm x 201 cm, Musée Guggenheim, New York.jpg",
   "licentie": "publiek domein"
+ },
+ "binnen/bank-zwart.glb": {
+  "naam": "Zwarte leren bank",
+  "bron": "“Leather Black Sofa” — dimipe, Sketchfab (uid 312d1d36a2624d0594d282828f562d9e); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "maker": "dimipe",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte A: de meubelblokken in GA in src/domein.js"
+  }
+ },
+ "binnen/kachel.glb": {
+  "naam": "Gietijzeren houtkachel",
+  "bron": "“Vintage Cast Iron Wood Burning Stove” — mah.in, Sketchfab (uid c98a16111c7d4ff68aecf1eb4ed4ea57); afbeeldingen webp (tools/binnen/maak.mjs), vereenvoudigd",
+  "maker": "mah.in",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte A: de meubelblokken in GA in src/domein.js"
+  }
+ },
+ "binnen/kuipstoel.glb": {
+  "naam": "Kuipstoel (oranje in het spel)",
+  "bron": "“Vitra Eames Plastic Chair” — furnny, Sketchfab (uid 0a45955e2328459d95f403cb00c08b3a); afbeeldingen webp (tools/binnen/maak.mjs), vereenvoudigd",
+  "maker": "furnny",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, om de eettafel"
+  }
+ },
+ "binnen/eettafel.glb": {
+  "naam": "Eettafel van licht hout",
+  "bron": "“Wood Table PBR Low-poly” — Rectan, Sketchfab (uid 3b7d4b3081b14517b1fb3a55f8522a31); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "maker": "Rectan",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte A: de meubelblokken in GA in src/domein.js"
+  }
+ },
+ "binnen/pedaalemmer.glb": {
+  "naam": "Pedaalemmer (rood in het spel)",
+  "bron": "“Pedal Bin” — sibghatbaloch, Sketchfab (uid 6c05eb39e2014f7a9da5f2b2ebd44ee1); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "maker": "sibghatbaloch",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, in de nis"
+  }
+ },
+ "binnen/radiator.glb": {
+  "naam": "Radiator",
+  "bron": "“Heating Radiator I Low-Poly + Game Ready” — pascal.garten, Sketchfab (uid 4565942629194e1da2965d3fe499d0e4); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "maker": "pascal.garten",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  }
+ },
+ "binnen/afzuigkap.glb": {
+  "naam": "Rvs afzuigkap",
+  "bron": "“Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da); afbeeldingen webp (tools/binnen/maak.mjs)",
+  "maker": "govindu94",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  }
+ },
+ "binnen/kunst-jongkind-zw.jpg": {
+  "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame (zwart-wit gemaakt)",
+  "bron": "Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg; grijs gemaakt met PIL",
+  "licentie": "publiek domein"
  }
 }
