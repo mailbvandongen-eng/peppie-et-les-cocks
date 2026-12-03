@@ -12,6 +12,7 @@ import { V, kortsteHoek, afstandXZ } from "./wiskunde.js";
 export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, wim = () => null, speler = () => null }) {
   const T = dom.torenBinnen, kamer = T.groep, y0 = T.y0, bi = T.bi;
   const [bankG, fauteuilG, lampG, kastG, bankjeG, fanG, kleedG, tvG, hengelG] = await Promise.all(["bank", "fauteuil", "schemerlamp", "kastje", "bankje", "ventilator", "kleed", "tv"].map((n) => laad(`binnen/${n}.glb`)).concat([laad("hengels/hengel.glb")]));
+  const GAM = Object.fromEntries(await Promise.all(["bank-zwart", "kachel", "kuipstoel", "eettafel", "pedaalemmer", "radiator", "afzuigkap"].map(async (n) => [n, await laad(`binnen/${n}.glb`)])));   // gîte A (Bob 2-12)
   const GBM = Object.fromEntries(await Promise.all(["keuken", "toilet", "wastafel", "bed", "kast", "kapstok", "spiegel", "klok", "stoel", "commode"].map(async (n) => [n, await laad(`binnen/${n}.glb`)])));   // gîte B (Bob 1-12)
   const schaduw = (o) => { o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } }); return o; };
   /** Een model op maat (b: de grootste maat in het vlak, h: de hoogte) met de onderkant op y en het midden op (x, z), in de kamer. */
@@ -99,6 +100,46 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
       const kh = P(GBM.kapstok.scene, { b: 0.9, x: -0.86, y: yv + 0.95, z: -12.2, yaw: -Math.PI / 2, kloon: true }); kleur(kh, "#8a6a48");
       const kaars = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 10), new THREE.MeshStandardMaterial({ color: "#e88fb2" })); kaars.position.set(-0.92, yv + 1.95, -11.45); D.add(kaars);
       const houder = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: "#1f1d1b" })); houder.position.set(-0.86, yv + 1.84, -11.45); houder.rotation.set(0, Math.PI / 2, Math.PI); D.add(houder); }
+  }
+
+  // ---------- gîte A: het gastenhuis (Bob 2-12, de rondgang van april 2023, 1-20; de muren in src/domein.js, GA) ----------
+  { const D = dom.groep, G = dom.giteA, yv = G.yv, H = G.H, P = (bron, o) => plaats(bron, { ...o, y: o.y ?? yv, ouder: D });
+    const M = (k, o = {}) => new THREE.MeshStandardMaterial({ color: k, roughness: 0.6, ...o });
+    const box = (x, y, z, b, h, d, m, ouder = D) => { const q = new THREE.Mesh(new THREE.BoxGeometry(b, h, d), m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; ouder.add(q); return q; };
+    const doek = (teken, w = 256, h = 256, rep = [1, 1]) => { const c = document.createElement("canvas"); c.width = w; c.height = h; teken(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    // de woonkamer: de zwarte leren bank met een kleurig kussen, de tv op een lage kast van licht hout met mintgroene laden, een glazen salontafel, een geel kleed
+    P(GAM["bank-zwart"].scene, { b: 2.2, x: 29.4, z: 0.6, yaw: Math.PI / 2 });
+    { const hout = M("#d8c3a0", { roughness: 0.7 }), mint = M("#a6d8c4"); box(32.45, yv + 0.25, 0.6, 0.42, 0.5, 1.8, hout); for (const z of [0.15, 1.05]) box(32.23, yv + 0.2, z, 0.02, 0.3, 0.84, mint); box(32.45, yv + 0.51, 0.6, 0.44, 0.03, 1.82, hout);
+      const tv = plaats(tvG.scene, { b: 1.1, x: 32.45, y: yv + 0.53, z: 0.6, yaw: -Math.PI / 2, kloon: true, ouder: D }); }
+    { const kleed = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.1), M("#e2b437", { roughness: 0.95 })); kleed.rotation.x = -Math.PI / 2; kleed.position.set(31.0, yv + 0.006, 0.6); kleed.receiveShadow = true; D.add(kleed);
+      const glas = M("#cfe3e6", { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.45 }), stang = M("#a9adb0", { metalness: 0.8, roughness: 0.3 }); box(31.0, yv + 0.4, 0.6, 0.55, 0.02, 1.1, glas); box(31.0, yv + 0.12, 0.6, 0.5, 0.02, 1.05, stang); for (const [dx, dz] of [[-0.25, -0.52], [0.25, -0.52], [-0.25, 0.52], [0.25, 0.52]]) box(31.0 + dx, yv + 0.2, 0.6 + dz, 0.025, 0.4, 0.025, stang); }
+    P(GAM.radiator.scene, { b: 0.9, x: 31.0, y: yv + 0.12, z: 2.13, yaw: Math.PI });
+    // een ingelijste zwart-wit foto naast de doorgang
+    schilderij("jongkind-zw", 0.55, 0.42, 27.27, yv + 1.6, -0.55, Math.PI / 2, "#1d1d1d", D);
+    // de eethoek: tafel van licht hout, oranje kuipstoelen, een open kast met groen servies, een hanglamp
+    { const t = P(GAM.eettafel.scene, { b: 1.6, x: 25.0, z: 0.9 }); t.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.multiplyScalar(1.25); } });   /* licht hout */
+      const oranje = (o) => { let kuip = null, maxV = 0; o.traverse((c) => { if (!c.isMesh) return; const z = new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()), v = z.x * z.y * z.z; if (v > maxV) { maxV = v; kuip = c; } }); if (kuip) { kuip.material = kuip.material.clone(); kuip.material.color = new THREE.Color("#ff7a3d"); } };   // de grootste mesh is de kuip (één materiaal met één textuur voor alles); de houten poten blijven
+      for (const [x, z, ry] of [[24.45, 0.25, 0], [25.55, 0.25, 0], [24.45, 1.55, Math.PI], [25.55, 1.55, Math.PI]]) oranje(P(GAM.kuipstoel.scene, { h: 0.82, x, z, yaw: ry, kloon: true }));
+      const lamp = new THREE.Group(); { const sn = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.9, 6), M("#222")); sn.position.y = -0.45; lamp.add(sn); }
+      const kap = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.18, 24, 1, true), M("#2c2c2c", { side: THREE.DoubleSide })); kap.position.y = -0.95; lamp.add(kap); lamp.position.set(25.0, yv + H, 0.9); D.add(lamp);
+      const kast = M("#d8c3a0", { roughness: 0.7 }), groen = M("#4f8a5b", { roughness: 0.3 }); box(22.2, yv + 0.9, 0.9, 0.36, 1.8, 0.02, kast).position.z = 0.4; box(22.2, yv + 0.9, 1.4, 0.36, 1.8, 0.02, kast);
+      for (const hh of [0.02, 0.45, 0.9, 1.35, 1.78]) box(22.2, yv + hh, 0.9, 0.36, 0.03, 1.0, kast);
+      for (const hh of [0.47, 0.92, 1.37]) for (let i = 0; i < 4; i++) { const b_ = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.06 + (i % 2) * 0.05, 16), groen); b_.position.set(22.2, yv + hh + 0.05, 0.55 + i * 0.23); D.add(b_); } }
+    // de keukenhoek: de zwarte houtkachel in een nis van wit gestucte baksteen met rode streepjes, een houten balk erboven, rode tegels, een rode pedaalemmer;
+    // ernaast het aanrecht met blauwe Portugese tegels, een inductieplaat, een oven en een rvs afzuigkap
+    { const steen = M("#ffffff", { roughness: 0.95, map: doek((x, w, h) => { x.fillStyle = "#f1ece2"; x.fillRect(0, 0, w, h); x.fillStyle = "#b5523a"; for (let j = 0; j < 8; j++) for (let i = 0; i < 2; i++) { const xx = i * 128 + (j % 2) * 64 + ((i * 7 + j * 13) % 15); x.fillRect(xx, j * 32 + 12, 70 + ((i + j) % 3) * 10, 7); } }, 256, 256, [1, 1.5]) });   // rode streepjes: de voegen van gewitte baksteen
+      const nx0 = 22.0, nx1 = 23.65, nz = -3.6, diep = 0.75; box((nx0 + nx1) / 2, yv + 1.2, nz + 0.005, nx1 - nx0, 2.4, 0.01, steen); for (const x of [nx0 + 0.05, nx1]) box(x, yv + 1.2, nz + diep / 2, 0.1, 2.4, diep, steen);
+      box((nx0 + nx1) / 2, yv + 1.55, nz + diep - 0.05, nx1 - nx0 + 0.1, 0.2, 0.24, M("#8a5a3a", { roughness: 0.9 }));
+      box((nx0 + nx1) / 2, yv + 0.03, nz + diep / 2, nx1 - nx0 - 0.15, 0.06, diep, M("#9b3a2a", { roughness: 0.8 }));
+      P(GAM.kachel.scene, { h: 0.9, x: 23.0, y: yv + 0.06, z: -3.2 });
+      const pijp = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, H - 0.95, 16), M("#2a2a2a", { metalness: 0.5, roughness: 0.5 })); pijp.position.set(23.0, yv + 0.95 + (H - 0.95) / 2, -3.3); D.add(pijp);
+      P(GAM.pedaalemmer.scene, { h: 0.5, x: 22.38, y: yv + 0.06, z: -3.3 }).traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color = new THREE.Color("#c8221d"); c.material.map = null; } });
+      const wit = M("#f2f2ef", { roughness: 0.4 }), blad = M("#3b3b3b", { roughness: 0.5 }); box(24.85, yv + 0.44, -3.28, 2.3, 0.88, 0.6, wit); box(24.85, yv + 0.9, -3.27, 2.34, 0.04, 0.64, blad);
+      box(24.4, yv + 0.45, -2.975, 0.58, 0.56, 0.02, M("#141414", { roughness: 0.2, metalness: 0.4 })); box(24.4, yv + 0.925, -3.25, 0.58, 0.01, 0.5, M("#0d0d0d", { roughness: 0.1 }));
+      const port = M("#ffffff", { roughness: 0.3, map: doek((x, w) => { const s_ = w / 4; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { x.save(); x.translate(i * s_, j * s_); x.fillStyle = "#f4f1e8"; x.fillRect(0, 0, s_, s_); x.strokeStyle = "#2a5d9a"; x.fillStyle = "#2a5d9a"; x.lineWidth = 3;
+        x.beginPath(); x.arc(s_ / 2, s_ / 2, s_ * 0.28, 0, 6.3); x.stroke(); for (let k = 0; k < 4; k++) { x.beginPath(); x.arc((k % 2) * s_, (k >> 1) * s_, s_ * 0.22, 0, 6.3); x.fill(); } x.beginPath(); x.arc(s_ / 2, s_ / 2, s_ * 0.1, 0, 6.3); x.fillStyle = "#e0a93a"; x.fill(); x.strokeStyle = "#cfd6dd"; x.lineWidth = 1; x.strokeRect(0, 0, s_, s_); x.restore(); } }, 256, 256, [4, 1.1]) });
+      box(24.85, yv + 1.24, -3.59, 2.3, 0.64, 0.01, port);
+      P(GAM.afzuigkap.scene, { b: 0.6, x: 24.4, y: yv + 1.6, z: -3.33 }); }
   }
 
   // ---------- de grap (Bob 1-12): Wim loopt binnen met zijn hengel rechtop en breekt de top op de draaiende ventilator ----------
