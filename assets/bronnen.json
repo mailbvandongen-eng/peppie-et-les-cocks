@@ -2255,5 +2255,11 @@
   "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame (zwart-wit gemaakt)",
   "bron": "Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg; grijs gemaakt met PIL",
   "licentie": "publiek domein"
+ },
+ "geluid/auw.mp3": {
+  "naam": "Auw! (een man die gebeten wordt in zijn kuit)",
+  "bron": "“Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/); stilte vooraf eraf en op -16 LUFS (ffmpeg)",
+  "maker": "balloonhead",
+  "licentie": "CC0"
  }
 }
