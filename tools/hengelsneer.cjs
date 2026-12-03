@@ -67,7 +67,7 @@ const UIT = uitmap("hengels"); let fout = 0; const moet = (ok, wat) => { console
   moet(!!a && !!c && Math.abs(kh(c.richting - a.richting - 1.2)) < 0.08 && Math.abs(kh(c.boot - a.boot - 1.2)) < 0.08, "boot 1,2 rad gedraaid: bundel en bootje in het kaartje draaien mee");
   const d1 = await scope({ sonar: 0, yaw: y0, aas: 4 }); console.log("aas", JSON.stringify(d1));
   moet(!!d1?.aas, "aas op 4 m met de stang vooruit: zichtbaar op de livescope");
-  const d2 = await scope({ sonar: 1.6, yaw: y0, aas: 4 }); moet(!d2?.aas, "stang opzij gedraaid: aas niet in beeld");
+  const d2 = await scope({ sonar: Math.PI, yaw: y0, aas: 4 }); console.log("achter", JSON.stringify(d2)); moet(!!d2?.aas && d2.aas.v < 0 && d1.aas.v > 0, "stang achteruit: het aas (vlak onder je) staat achter de boot op het scherm");
   const r5 = await p.evaluate(() => { const s = window.__spel, a = s.scene.getObjectByName("bellyAas"); return { zicht: a?.visible, y: a ? +a.position.y.toFixed(2) : null, d: +s.belly.aas.toFixed(2) }; });
   console.log("aas3d", JSON.stringify(r5)); moet(r5.zicht && Math.abs(r5.y + r5.d) < 0.05, "het aas hangt in 3D aan het eind van de lijn, op de diepte van het aas");
   // samen spelen: een ander legt een hengel neer, pakt hem, of hij lag nog "in iemands handen" bij binnenkomen
