@@ -16,6 +16,7 @@ export function maakStemmen({ W, geluid, camera }) {
     g.traverse((o) => { if (!o.isMesh || !o.visible || !o.geometry) return; o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
     B.mid = bb.getCenter(V(0, 0, 0)); B.half = bb.getSize(V(0, 0, 0)).multiplyScalar(0.5); B.as = B.half.x > B.half.z ? V(1, 0, 0) : V(0, 0, 1); return true; }
   function stapBoot(dt, speler) {
+    if (W.blauw?.fase === "water") return;   // in het water schommelt het zelf (src/blauweboot.js)
     if (!B.g && !meet()) return; B.tijd += dt; const g = B.g;
     if (speler) { const l = g.worldToLocal(V(speler.x, g.getWorldPosition(V(0, 0, 0)).y, speler.z)).sub(B.mid), r = 0.45 / (g.scale.x || 1), tegen = Math.abs(l.x) < B.half.x + r && Math.abs(l.z) < B.half.z + r;
       if (tegen && (!B.binnen || (speler.v > 0.5 && B.tijd - B.botsT > 1.6))) { B.botsT = B.tijd; B.t = 0; B.a = 0.07 + Math.min(0.06, (speler.v ?? 0) * 0.015); geluid.speel("boef", { gain: 0.35, rate: 1.4 });
