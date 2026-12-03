@@ -12,4 +12,5 @@ import { MeshoptDecoder } from "../lib/meshopt_decoder.mjs";
 export const glbLader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 /** Laadt assets/<pad> met ?v=<versie> (een nieuwe versie komt dan niet uit de cache). Met { tel: true } de lichte <naam>.tel.glb. */
-export const laadGlb = (pad, { tel = false } = {}) => glbLader.loadAsync(`assets/${tel ? pad.replace(/\.glb$/, ".tel.glb") : pad}?v=${window.VERSIE ?? ""}`);
+export const laadGlb = (pad, { tel = false } = {}) => glbLader.loadAsync(`assets/${tel ? pad.replace(/\.glb$/, ".tel.glb") : pad}?v=${window.VERSIE ?? ""}`).then((g) => { g.scene.userData.pad = pad; return g; });
+// userData.pad (issue #44): wie het model ook plaatst of kloont, het spel weet welk asset het is, en zoekt in assets/catalogus.json op of het hard is (botsing).
