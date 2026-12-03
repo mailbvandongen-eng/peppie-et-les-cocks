@@ -314,7 +314,18 @@ const kippen = new Kippen(scene, {
     if (maat.y > 1.9 && maat.x > 1 && maat.z > 1) { b.getCenter(c); blokken.push({ x0: c.x - 0.1, x1: c.x + 0.1, z0: c.z - 0.1, z1: c.z + 0.1 }); } else blokken.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z }); };
   dom.groep.updateMatrixWorld(true); for (const o of dom.groep.children) if (o.isGroup && o.visible) neem(o);
   if (W.tafel) { if (W.tafelBlokken) blokken.push(...W.tafelBlokken); else neem(W.tafel); }   // de lange tafel in zes stukken (lokaal 1-12)
-  W.blokNeem = neem;
+  W.blokNeem = (o) => { o.userData.blok = true; neem(o); };
+  // (issue #44, Bob 2-12: "nieuwe dingen worden vanzelf hard") alles wat geladen is met laadGlb heeft userData.pad; staat er in assets/catalogus.json
+  // botsing.soort "blok" bij, dan wordt het hard, waar het ook staat. Eén keer na het laden, en daarna elke 5 s voor wat er later bij komt.
+  // Niet: wat al hard is (userData.blok), wat onzichtbaar is, wat aan een mens hangt (in de hand) of op een boot staat (die varen).
+  W.hardUitCatalogus = async () => { let cat; try { cat = await (await fetch(`assets/catalogus.json?v=${window.VERSIE ?? ""}`)).json(); } catch { return 0; }
+    const hard = new Set(cat.filter((a) => a.botsing?.soort === "blok").map((a) => a.bestand)); let n = 0;
+    const loopt = () => { scene.updateMatrixWorld(true); scene.traverse((o) => { const pad = o.userData?.pad; if (!pad || !hard.has(pad) || o.userData.blok) return;
+      let zicht = true, vast = true; for (let q = o; q; q = q.parent) { if (!q.visible) zicht = false; if (q.userData?.blok) vast = false; if (q.isBone || q === W.groen?.boot || q === W.stalenBootje) vast = false; }
+      let binnen = false; o.traverse((c) => { if (c !== o && c.userData?.blok) binnen = true; }); if (!zicht || !vast || binnen) return;
+      o.userData.blok = true; o.userData.blokUitCatalogus = true; neem(o); n++; }); };
+    loopt(); setInterval(loopt, 5000); return n; };
+  W.blokNeem.neem = neem;
   W.blokken = blokken;
   const R = 0.25, binnen = (k, x, z, r) => x > k.x0 - r && x < k.x1 + r && z > k.z0 - r && z < k.z1 + r;
   /** Botst (x, z) met een meubel of een mens? van = waar je nu staat: sta je al ergens in, dan mag je eruit. */
@@ -1260,6 +1271,7 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
   if (wie.includes(spelerNaam)) { const vrij = ["paul", "dave", "bob", "wim"].find((n) => !wie.includes(n)); if (vrij) kiesSpeler(vrij); } }
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
+await W.hardUitCatalogus?.();   // (issue #44) wat in de catalogus "blok" is, wordt hard; vóór het bundelen, dan staat alles nog los
 water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
 // (lokaal 2-12, plan-snelheid stap 4-6) Bundelen: wat stilstaat in het domein (huis, steigers, terras, meubels die je niet kunt oppakken, de vakantieboot,
 // de hengels op de steunen) wordt per vak van 12 m en per materiaal één mesh (src/bundel.js); herhalingen worden een InstancedMesh; op de telefoon
@@ -1283,5 +1295,5 @@ water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water z
     const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
     W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
-window.__spel = { knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
+window.__spel = { scene, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);
