@@ -399,9 +399,9 @@ export function bouwDomein(W, scene) {
       // de leuning: een buis van ⌀ 43 mm langs een vloeiende lijn (zoals een gebogen RVS-zwembadleuning), 45 cm uit de wand aan de gebouwkant
       const zl = z0 + 0.45, pt = (x, y) => new THREE.Vector3(x, y, zl);
       const lijn = new THREE.CatmullRomCurve3([pt(x0 - 0.55, yZ), pt(x0 - 0.55, yZ + 0.55), pt(x0 - 0.42, yZ + 0.85), pt(x0 - 0.1, yZ + 0.9), pt(x0 + 0.3, yZ + 0.62),
-        pt(x0 + 0.75, yZ + 0.2), pt(x0 + 0.98, yZ - 0.1), pt(x0 + 1.05, yZ - 0.4), pt(x0 + 1.05, yZ - 0.78)], false, "centripetal");
+        pt(x0 + 0.68, yZ + 0.2), pt(x0 + 0.85, yZ - 0.1), pt(x0 + 0.88, yZ - 0.4), pt(x0 + 0.88, yZ - 0.78)], false, "centripetal");
       const leuning = new THREE.Mesh(new THREE.TubeGeometry(lijn, 48, 0.0215, 8, false), Mrvs); leuning.castShadow = true; D.add(leuning);
-      for (const [x, y] of [[x0 - 0.55, yZ], [x0 + 1.05, yZ - 0.78]]) cil(x, y + 0.004, zl, 0.04, 0.04, 0.008, Mrvs, 12); }   // de twee voetplaatjes (op de tegel en op de trede)
+      for (const [x, y] of [[x0 - 0.55, yZ], [x0 + 0.88, yZ - 0.78]]) cil(x, y + 0.004, zl, 0.04, 0.04, 0.008, Mrvs, 12); }   // de twee voetplaatjes (op de tegel en op de trede)
     blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);
     vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom (zonder het oude terras, lokaal 1-12)
 

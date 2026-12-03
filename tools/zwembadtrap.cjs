@@ -12,11 +12,11 @@ const STANDPUNTEN = [
 ];
 (async () => {
   const b = await lanceer();
-  const p = await b.newPage({ viewport: { width: 1200, height: 675 } });
+  const p = await b.newPage({ viewport: { width: 960, height: 540 } });
   await serveer(p);
   let fout = 0; p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
   await p.goto("http://spel.test/?snel", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
-  await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.spel.modus = "kijk"; });
+  await p.evaluate(() => { document.querySelector("#menu").hidden = true; window.__spel.spel.modus = "kijk"; });   // zoals tools/kijk.cjs: niet starten, alleen kijken (sneller op SwiftShader)
   await p.waitForTimeout(3000);
   for (const [naam, oog, doel] of STANDPUNTEN) {
     await p.evaluate(([naam, oog, doel]) => { const s = window.__spel, W = s.W, d = W.domein, T = s.THREE; let o, t;
