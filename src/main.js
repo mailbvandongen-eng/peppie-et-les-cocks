@@ -1253,7 +1253,9 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
     if (w.terugLoop) { const t = w.terugLoop, p = w.g.position, dx = t.p.x - p.x, dz = t.p.z - p.z, l = Math.hypot(dx, dz);   // terug naar zijn plek lopen (lokaal 30-11)
       if (l < t.r || (t.vast ?? 0) > 4 || (t.tijd = (t.tijd ?? 0) + dt) > 40) { w.terugLoop = null; t.klaar(); } else { const v = Math.min(l, 1.5 * dt);
         // een rand hoger dan een stap: er langs lopen (een kwart of een halve slag opzij); lukt dat 4 s niet, dan staat hij er (lokaal 1-12)
-        let gelukt = false; for (const a of [0, 0.8, -0.8, 1.6, -1.6]) { const c = Math.cos(a), s = Math.sin(a), ux = (dx * c + dz * s) / l, uz = (-dx * s + dz * c) / l; if (W.stapNaar(p, p.x + ux * v, p.z + uz * v)) { gelukt = true; break; } }
+        let gelukt = false; for (const a of [0, 0.8, -0.8, 1.6, -1.6]) { const c = Math.cos(a), s = Math.sin(a), ux = (dx * c + dz * s) / l, uz = (-dx * s + dz * c) / l, nx = p.x + ux * v, nz = p.z + uz * v;
+          if ((W.inTafel(nx, nz) && !W.inTafel(p.x, p.z)) || (W.inBlok?.(nx, nz, 0.2) && !W.inBlok(p.x, p.z, 0.2))) continue;   /* niet door de tafel of een meubel (Bob 3-12: Wim liep dwars door de lange tafel); wie er al in staat, mag eruit */
+          if (W.stapNaar(p, nx, nz)) { gelukt = true; break; } }
         t.vast = gelukt ? 0 : (t.vast ?? 0) + dt; let d = kortsteHoek(Math.atan2(dx, dz) - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 6); w.m.zet("lopen"); }
       w.m.mixer.update(dt); continue; }
     w.m.mixer.update(dt); if (!W.vecht.stapMaat(w, dt) && w.g.visible) W.leven.stap(w, dt, peppie.g.visible ? peppie.g.position : null); } for (const w of Object.values(C)) for (const a of [w.m.pet, w.m.bril, w.m.hoed, w.m.gopro]) a?.userData.pas?.();
