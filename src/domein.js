@@ -316,7 +316,7 @@ export function bouwDomein(W, scene) {
     raam(10.4, yBak + 1.4, z, 0.9, 1.1); raam(13.6, yBak + 1.4, z, 0.9, 1.1, { dicht: true }); }
   // de bakstenen schuur in het westen: rood dak, blauwgrijze deur, bordje
   const ySchuur = gebouw(21.7, 33, -3.9, 2.5, 3.1, Mp, Moranje, 2.1, false, true, { gaten: [["v", 27.55, 28.45, 2.3], ["a", 29.0, 29.85, 2.35]], binnen: mat("binnenwit", { color: "#f3efe7", roughness: 0.95 }) });   /* hol: gîte A van binnen (Bob 2-12) */   /* het gastenhuis: crème stucwerk met een oranje schilddak (dronefoto's 30-11) */   // plek en maat uit IGN BD TOPO (29-11): 6,7 m van het huis, 11,3 × 6,4 m
-  gebouw(21.8, 26.6, -6.1, -3.9, 2.6, Mp, Moranje, 1.2, false, true);   // het aanbouwtje erachter
+  gebouw(21.8, 26.6, -6.45, -4.25, 2.6, Mp, Moranje, 1.2, false, true);   // het aanbouwtje erachter; 35 cm van de muur (de dakrand): eerst stak zijn dak binnen in gîte A door de achtermuur (Bob 2-12)
   gebouw(28.9, 34.5, -21.3, -13.5, 2.9, Mb, mat("grijsdak", { color: "#8c8f92", roughness: 0.8 }), 0.6);   /* grijs, bijna plat dak (dronefoto's) */   // het schuurtje achter de schuur
   gebouw(45.1, 49.6, -16.9, 3.1, 2.4, Mb, Mrood, 1.4, true);   // het lange lage gebouw in het westen (20 m)
   { const z = 2.5; doos(25, ySchuur + 1.05, z + 0.04, 1.0, 2.1, 0.06, M.deurgrijs); doos(25, ySchuur + 1.05, z + 0.02, 1.25, 2.3, 0.04, Mlicht);
