@@ -14,6 +14,6 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     let klaar = false; w.terugLoop = { p: e, r: 0.3, klaar: () => { klaar = true; } }; let erin = 0, n = 0; s.spel.vasteDt = 0.05; s.spel.geenBeeld = true;
     for (let i = 0; i < 400 && !klaar; i++) { s.lus("test"); n++; if (W.inTafel(w.g.position.x, w.g.position.z)) erin++; }
     s.spel.geenBeeld = false; s.spel.vasteDt = null; return { klaar, erin, n, af: +w.g.position.distanceTo(e).toFixed(2), nu: W.inTafel(w.g.position.x, w.g.position.z) }; }, [van, naar]);
-  let r = await loop([0, 2.2], [0, -2.2]); console.log("overkant", JSON.stringify(r)); moet(r.klaar && r.erin === 0, "naar de overkant: om de tafel heen, nooit erin");
+  let r = await loop([0, 2.2], [0, -2.2]); console.log("overkant", JSON.stringify(r)); moet(r.klaar && r.erin === 0 && r.af < 0.6, "naar de overkant: om de tafel heen, nooit erin, en echt aangekomen");
   r = await loop([0, 0], [0, -2.5]); console.log("eruit", JSON.stringify(r)); moet(!r.nu, "wie in de tafel staat, komt eruit");
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
