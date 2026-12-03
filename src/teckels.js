@@ -49,8 +49,8 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
         const p = t.groep.position;
         // een kip op het oog: als hij er een ziet binnen 6 m, gaat hij erachteraan (niet te vaak)
         if (!t.jacht && t.veren <= 0 && Math.random() < dt / 40) { let best = null, bd = 6; for (const k of kippen.lijst) { if (k.vlucht) continue; const d = afstandXZ(k.g.position, p); if (d < bd) { bd = d; best = k; } } if (best) t.jacht = { kip: best, t: 0 }; }
-        // wegrennen als je hard op hem afkomt
-        if (speler) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3 : 0.9) && sl > 0.01) { t.doel = { x: p.x + (sx / sl) * 4, z: p.z + (sz / sl) * 4 }; t.rent = 1.5; t.wacht = 0; t.jacht = null; } }
+        // wegrennen als je hard op hem afkomt (niet als hij je net dreigend omsingelt: src/kuitbijter.js, t.dreigt)
+        if (speler && !t.dreigt) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3 : 0.9) && sl > 0.01) { t.doel = { x: p.x + (sx / sl) * 4, z: p.z + (sz / sl) * 4 }; t.rent = 1.5; t.wacht = 0; t.jacht = null; } }
         let doel = t.doel, snel = 0.7;
         if (t.jacht) { const k = t.jacht.kip.g.position; doel = { x: k.x, z: k.z }; snel = 3.2; t.jacht.t += dt;
           if (afstandXZ(k, p) < 0.35) {   // gepakt: de kip ontsnapt, maar laat een bos veren achter
