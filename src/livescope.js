@@ -26,7 +26,7 @@ export class Livescope {
    * bodem(v) = diepte op v meter voor de transducer (negatief = erachter); vissen = [{ v, d, lengte, hoek, soort }];
    * school = [{ v, d }]; planten = [{ v, bodem, top }]; aas = { v, d } of null; onder = diepte onder de boot; richting = stand van de transducer.
    */
-  teken({ bodem, vissen = [], aas = null, school = [], planten = [], takken = [], wolk: turb = null, temp = 14.8, snelheid = 0, volt = 12.5, tijd = "12:50", richting = null, onder = null }) {
+  teken({ bodem, vissen = [], aas = null, school = [], planten = [], takken = [], wolk: turb = null, temp = 14.8, snelheid = 0, volt = 12.5, tijd = "12:50", richting = null, boot = null, onder = null }) {
     this.t += 1; const t = this.t, c = this.c, W = c.width, H = c.height, F = Math.min(H, (W * 9) / 16);
     // het bereik (Auto): bodem + ruim 3,5 m op hele meters; vooruit even ver, achteruit 0,385 daarvan;
     // de diepte-as heeft dezelfde verhouding meters per pixel als op de opname
@@ -112,6 +112,7 @@ export class Livescope {
     if (richting !== null) { // waar kijkt de transducer heen: een bundel vanuit het midden (de boot), vooruit = omhoog
       const r = F * 0.09, cx = W - F * 0.2, cy = F * 0.2; x.save(); x.fillStyle = "rgba(10,14,30,0.55)"; x.beginPath(); x.arc(cx, cy, r * 1.2, 0, 6.3); x.fill();
       x.strokeStyle = "rgba(255,255,255,0.35)"; x.lineWidth = 1; x.beginPath(); x.arc(cx, cy, r * 1.2, 0, 6.3); x.stroke();
+      if (boot !== null) { x.strokeStyle = "rgba(90,200,90,0.85)"; x.lineWidth = r * 0.12; x.beginPath(); x.arc(cx, cy, r * 1.12, Math.PI * 0.3, Math.PI * 0.7); x.stroke(); x.save(); x.translate(cx, cy); x.rotate(-boot); x.fillStyle = "rgba(255,255,255,0.75)"; x.beginPath(); x.moveTo(0, -r * 0.42); x.quadraticCurveTo(r * 0.3, -r * 0.2, r * 0.26, r * 0.32); x.lineTo(-r * 0.26, r * 0.32); x.quadraticCurveTo(-r * 0.3, -r * 0.2, 0, -r * 0.42); x.fill(); x.restore(); }   /* (Bob 3-12) de boot zelf, gedraaid zoals hij in beeld ligt */
       const a = -Math.PI / 2 - richting; x.fillStyle = "rgba(255,226,70,0.7)"; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, r * 1.15, a - 0.38, a + 0.38); x.closePath(); x.fill();
       x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r * 0.1, 0, 6.3); x.fill(); x.restore(); }
     // de knoppen van het toestel, zoals op de opname

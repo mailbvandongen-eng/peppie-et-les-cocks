@@ -1,5 +1,5 @@
 // De groene boot (PLAN, Bob 28-11: "een groene boot met missies, zoals lijnen uitvaren"). De polyester roeiboot met
-// elektromotor aan de linker steiger. Opdracht: lijnen uitvaren. Op de steiger staan twee meervalhengels op steunen; jij
+// elektromotor aan de linker steiger. Opdracht: lijnen uitvaren. Naast de parasol boven de steiger staan twee meervalhengels; jij
 // vaart met de boot het aas uit naar de plek van de MADCAT-boei (model van Paul) en laat het daar zakken (Uitleggen). Elke
 // lijn loopt dan van de hengeltop naar de boei. Terug aan de steiger stap je uit; pakt er een meerval, dan gaat de
 // beetmelder en ren je naar die hengel om aan te slaan (dril vanaf de kant).
@@ -14,15 +14,21 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
   const boot = dom.boot, SL = dom.steigers.find((s) => s.naam === "links"), D = dom.groep, lok = (x, y, z) => D.localToWorld(V(x, y, z));
   scene.attach(boot); const rust = { p: boot.position.clone(), yaw: boot.rotation.y };
   const naarWater = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), opzij = V(-naarWater.z, 0, naarWater.x);
-  // twee hengels op steunen aan de waterkant van de linker steiger
-  const zw = new THREE.MeshStandardMaterial({ color: "#1a1b1d", metalness: 0.5, roughness: 0.4 });
-  // (Bob 1-12) niet meer midden op de steiger (daar stonden ook de stoeltjes; je kon er niet langs en de lijnen liepen over het pad), maar op de wal bij de grote boom naast de westkant
-  const hengels = [4.7, 5.5].map((lx) => {
-    const v0 = lok(SL.x + lx, 0, SL.z0 + 0.35), voet = lok(SL.x + lx, Math.max(SL.dek, W.vloer(v0.x, v0.z)) , SL.z0 + 0.35), stok = new THREE.Group(); stok.position.copy(voet); scene.add(stok);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 8), zw); s.position.y = 0.5; stok.add(s); const v = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), zw); v.rotation.set(0, Math.atan2(naarWater.x, naarWater.z), Math.PI); v.position.y = 1.02; stok.add(v);
+  // twee meervalhengels bijna rechtop in Sand Spikes (hetzelfde model als bij de middelste steiger, src/grashengels.js), boven op het gras naast de parasol
+  // (Bob 3-12: "de hengels staan naast de linker steiger tussen de struiken, niet handig; zet ze rechtop naast de parasol"). Eerst (Bob 1-12) lagen ze
+  // op steunen op de wal bij de grote boom aan de westkant, en daarvoor midden op de steiger.
+  const spikeG = await laad("hengels/sand-spike.glb"), KANTEL = 0.2, DIEP = 0.25;
+  const hengels = [-0.75, -0.15].map((lx) => {
+    const voet = lok(SL.x + lx, 0, SL.z0 - 3.0); voet.y = W.vloer(voet.x, voet.z);
+    const as = naarWater.clone().multiplyScalar(Math.sin(KANTEL)).add(V(0, Math.cos(KANTEL), 0)).normalize();
+    const terug = naarWater.clone().multiplyScalar(-Math.cos(KANTEL)).add(V(0, Math.sin(KANTEL), 0)).normalize(), zij = as.clone().cross(terug);
+    const steun = spikeG.scene.clone(true); steun.traverse((m) => { if (!m.isMesh) return; if ([m.material].flat().some((x) => x?.name === "onzichtbaar")) m.visible = false; else m.castShadow = true; });
+    steun.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(zij, as, terug)); steun.position.copy(voet).addScaledVector(as, -DIEP); scene.add(steun); steun.updateMatrixWorld(true);
+    const kolf = steun.getObjectByName("rust-achter").getWorldPosition(V()), richting = steun.getObjectByName("rust-voor").getWorldPosition(V()).sub(kolf).normalize();
     const h = maakHengel(); h.g.visible = true;
     // de melder laat pas na 14 s los (elders 8 s): de hengels staan op de wal en je moet er eerst met de boot of over de steiger naartoe; de bellen rinkelen mee
-    return { voet, h, lijn: maakLijn(scene), melder: maakMelder(geluid, { los: 14, bel: true }), uit: false, punt: null, aas: new Aasgedrag() };
+    // weg = je hebt hem in je handen; plek = { kolf, richting }: hij ligt ergens anders, waar je hem neerlegde (Bob 3-12, src/losehengels.js)
+    return { voet, steun, kolf, richting, h, lijn: maakLijn(scene), melder: maakMelder(geluid, { los: 14, bel: true }), uit: false, punt: null, aas: new Aasgedrag(), weg: false, plek: null };
   });
   // de boei: een diepe plek 35 tot 55 m van de steiger
   const boeiG = await laad("spullen/madcat-boei.glb"), boei = boeiG.scene; boei.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(boei);
@@ -60,8 +66,8 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
     stapUit(w) { B.aan = false; B.v = 0; w.zit = false; geluid.zet("motor", 0); boot.position.copy(rust.p); boot.rotation.y = rust.yaw;   // de boot ligt weer vast
       return lok(SL.x - 0.6, 0, SL.z0 + 0.6); },
     /** Wat kan er nu: { A, B } (teksten) */
-    knoppen() { if (!B.aan) return {}; const vrij = hengels.find((h) => !h.uit); return { A: bijBoei() && vrij ? "Uitleggen" : null, B: bijSteiger() ? "Uitstappen" : null }; },
-    leg() { const h = hengels.find((x) => !x.uit); if (!h || !bijBoei()) return; h.uit = true; h.punt = boeiPlek.clone().addScaledVector(opzij, tussen(-1.5, 1.5)); h.lijn.visible = true; geluid.speel("plons-meerval", { gain: 0.35, rate: 1.3 }); },
+    knoppen() { if (!B.aan) return {}; const vrij = hengels.find((h) => !h.uit && !h.weg && !h.plek); return { A: bijBoei() && vrij ? "Uitleggen" : null, B: bijSteiger() ? "Uitstappen" : null }; },
+    leg() { const h = hengels.find((x) => !x.uit && !x.weg && !x.plek); if (!h || !bijBoei()) return; h.uit = true; h.punt = boeiPlek.clone().addScaledVector(opzij, tussen(-1.5, 1.5)); h.lijn.visible = true; geluid.speel("plons-meerval", { gain: 0.35, rate: 1.3 }); },
     /** De hengel waar een meerval aan hangt en waar jij naast staat (binnen 3 m). */
     beetBij(p) { return hengels.find((h) => h.melder.aan && h.voet.distanceTo(V(p.x, h.voet.y, p.z)) < 3) ?? null; },
     dril(h) { const v = h.melder.stop(); h.uit = false; h.lijn.visible = false; return { vis: { soort: v?.soort ?? "Meerval", lengte: v?.lengte ?? tussen(1.2, 2.2) }, doel: h.punt.clone(), steiger: h.voet.clone().addScaledVector(naarWater, -0.4) }; },
@@ -85,8 +91,9 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
       }
       // de lijnen: van de hengeltop naar de boei; het aas ligt op de bodem; pakt er een meerval, dan gaat de beetmelder
       for (const h of hengels) {
-        const steun = h.voet.clone().add(V(0, 1.02, 0)), kolf = steun.clone().addScaledVector(naarWater, -1.3); kolf.y = h.voet.y + 0.04;
-        h.h.buig(h.melder.aan ? 0.32 + Math.sin(B.t * 11) * 0.08 : h.uit ? 0.08 : 0.02); const top = h.h.leg(kolf, steun.clone().sub(kolf).normalize()); zetBel(h, B.t);
+        if (h.weg) { h.h.g.visible = false; continue; }   // in je handen (src/losehengels.js)
+        h.h.g.visible = true; if (h.plek) { h.h.buig(0.02); h.h.leg(h.plek.kolf, h.plek.richting); zetBel(h, B.t); continue; }   // ligt waar je hem neerlegde
+        h.h.buig(h.melder.aan ? 0.32 + Math.sin(B.t * 11) * 0.08 : h.uit ? 0.08 : 0.02); const top = h.h.leg(h.kolf, h.richting); zetBel(h, B.t);
         if (!h.uit) continue;
         spanLijn(h.lijn, top, h.punt, h.melder.aan ? LIJN.beet : LIJN.rust, LIJN.diep);
         const bodem = W.diepte(h.punt.x, h.punt.z) || 5, res = h.aas.stap(dt, vb.lijst, { x: h.punt.x, z: h.punt.z }, bodem - 0.3, bodem);
