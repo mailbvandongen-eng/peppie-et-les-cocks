@@ -236,7 +236,7 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
   W.tafelOm = (p, doel) => { let door = false; for (let i = 1; i < 12; i++) { const f = i / 12; if (W.inTafel(p.x + (doel.x - p.x) * f, p.z + (doel.z - p.z) * f)) { door = true; break; } } if (!door) return null;
     const lp = (p.x - mid.x) * as.x + (p.z - mid.z) * as.z, ld = (doel.x - mid.x) * as.x + (doel.z - mid.z) * as.z, e = Math.sign(lp + ld) || 1, kp = Math.sign((p.x - mid.x) * dw.x + (p.z - mid.z) * dw.z) || 1;
     const hoek = (k) => V(mid.x + as.x * e * (HL + R + 0.4) + dw.x * k * (HB + R + 0.35), 0, mid.z + as.z * e * (HL + R + 0.4) + dw.z * k * (HB + R + 0.35));
-    const h1 = hoek(kp); return afstandXZ(h1, p) > 0.3 ? h1 : hoek(-kp); };
+    const h1 = hoek(kp); return afstandXZ(h1, p) > 0.5 ? h1 : hoek(-kp); };   /* 0,5: wie bij de eerste hoek is (aankomen binnen 0,4 m), gaat naar de tweede (3-12) */
   /** Het punt op de lengteas van de tafel recht tegenover p (waar de knieën en de drank naartoe gaan). */
   W.tafelVoor = (p) => mid.clone().addScaledVector(as, (p.x - mid.x) * as.x + (p.z - mid.z) * as.z);
   /** Een zitplek (knoop zit-1 … zit-8 in het model) in domeinmaat: { x, z } voor plekken. */
