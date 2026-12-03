@@ -84,7 +84,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   // Ondersteboven zoals je een roeibootje op het gras laat liggen (geen regen erin), de punt schuin naar het water. Hij volgt de helling van het gras.
   { const b = stalenG.scene; b.traverse((o) => { if (o.isMesh && ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker/.test(o.name))) o.visible = false; });
     // de elektromotor eraf en ernaast op het gras: met de motor erop leunde het omgekeerde bootje op de motorsteun en zweefde het (lokaal 1-12)
-    const motor = b.getObjectByName("motor"); if (motor) motor.removeFromParent();
+    const motor = b.getObjectByName("motor"), thuis = motor ? { p: motor.position.clone(), q: motor.quaternion.clone(), s: motor.scale.clone(), ouder: motor.parent } : null; if (motor) motor.removeFromParent();   // thuis: zo gaat hij er weer op als het bootje het water in gaat (src/blauweboot.js)
     const lx = -8.6, lz = 18.4, g = new THREE.Group(); g.add(b); b.rotation.set(0, 0, Math.PI); b.updateMatrixWorld(true);   // omgekeerd om de lengteas
     const bb = new THREE.Box3(); b.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); }); b.position.y = -bb.min.y;   // de rand op de grond
     const w = (x, z) => { const q = dom.wereld(x, 0, z); return W.vloer(q.x, q.z); }, r = 1.25, cr = Math.cos(r), sr = Math.sin(r);
@@ -94,7 +94,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     if (motor) { const m = new THREE.Group(); m.add(motor); motor.position.set(0, 0, 0); motor.rotation.set(0, 0, 0); motor.updateMatrixWorld(true);
       const mb = new THREE.Box3().setFromObject(motor), lang = mb.getSize(V()), plat = lang.y >= Math.max(lang.x, lang.z);   // de motor plat neerleggen: de lange steel langs het gras
       if (plat) motor.rotation.set(0, 0, Math.PI / 2); motor.updateMatrixWorld(true); const mb2 = new THREE.Box3().setFromObject(motor); motor.position.y = -mb2.min.y;
-      const mx = lx - Math.cos(r) * 1.0, mz = lz + Math.sin(r) * 1.0; zet(m, mx, mz, r + 0.3); schaduw(m); }   // naast het bootje, aan de landkant
+      const mx = lx - Math.cos(r) * 1.0, mz = lz + Math.sin(r) * 1.0; zet(m, mx, mz, r + 0.3); schaduw(m); W.stalenMotor = { motor, groep: m, thuis }; }   // naast het bootje, aan de landkant
   }
   blok?.(tentO);
   // de drank in de tent (S9, lokaal 1-12): de whiskyfles, het whiskyglaasje en een Kronenbourg (de gewone pils) rechtop op de grond, vóór de stretcher
