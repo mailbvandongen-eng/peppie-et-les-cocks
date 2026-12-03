@@ -84,7 +84,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
           S.onder = true; S.p.y = WATER - 0.6; S.v.setY(0).multiplyScalar(groot ? 0.3 : 0.8); zet(groot ? "zakt" : "glijdt"); }
       } else if (S.fase === "zakt" || S.fase === "glijdt") {   // na de plons: onder water, en dan weer boven
         const k = S.t / (S.fase === "zakt" ? 1.0 : 1.3); S.p.addScaledVector(S.v, dt); S.v.multiplyScalar(1 - dt * 1.5);
-        w.m.zet("staan", 1, 0.3); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x; w.g.position.z = S.p.z; hoofdOp(w, WATER - 0.7 + k * 0.85, 8, dt);
+        w.m.zet("staan"); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x; w.g.position.z = S.p.z; hoofdOp(w, WATER - 0.7 + k * 0.85, 8, dt);
         if (S.fase === "glijdt") { w.g.updateMatrixWorld(true); pijl(w); }
         if (k >= 1) { S.onder = false; zet("zwemt"); }
       } else if (S.fase === "zwemt" || S.fase === "klimt") {
@@ -100,7 +100,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         S.snel += ((kracht > 0.15 ? 1.3 * Math.min(1, kracht) : 0) - S.snel) * Math.min(1, dt * (kracht > 0.15 ? 1.5 : 0.8));
         const n = S.p.clone().addScaledVector(f, Math.max(0, S.snel) * dt); if (inBad(n, 0.35)) S.p.copy(n); else S.snel = 0;
         if (invoer.Atik) S.onder = !S.onder;
-        const zwemt = kracht > 0.15 || S.snel > 0.25; w.m.zet(zwemt ? "zwemmen" : "staan", zwemt ? 0.7 + 0.4 * Math.min(1, S.snel) : 1, 0.35); w.m.mixer.update(dt);
+        const zwemt = kracht > 0.15 || S.snel > 0.25; w.m.zet(zwemt ? "zwemmen" : "staan", zwemt ? 0.7 + 0.4 * Math.min(1, S.snel) : 1); w.m.mixer.update(dt);
         w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + (zwemt ? 0.04 : 0.14), 4, dt);   // stil: rechtop, de kin boven water
         if (zwemt) { if (!S.onder && Math.random() < dt * 2) spetter?.(w.m.plek("DEF-handR").setY(WATER), 3, 0.2); }
         S.p.y = w.m.plek("DEF-head").y;
