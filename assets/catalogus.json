@@ -433,6 +433,52 @@
   "voorbeeld": "assets/_voorbeeld/binnen_bankje.glb.jpg"
  },
  {
+  "bestand": "binnen/bed.glb",
+  "map": "binnen",
+  "naam": "Houten tweepersoonsbed",
+  "bron": "“Double Bed 3” — rhcreations, Sketchfab (uid 0e2d79b42d9b4147aa4414ddd1cd61f6); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 160,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "kader": [
+    17.658,
+    5.671,
+    12.775
+   ],
+   "midden": [
+    0,
+    2.835,
+    -0.032
+   ]
+  },
+  "driehoeken": 5594,
+  "texturen": 4,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_bed.glb.jpg"
+ },
+ {
+  "bestand": "binnen/commode.glb",
+  "map": "binnen",
+  "naam": "Bureautje / ladekast",
+  "bron": "“Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de ladekast",
+  "licentie": "CC BY 4.0",
+  "kb": 139,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, tegen de muur"
+  },
+  "driehoeken": 1894,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_commode.glb.jpg"
+ },
+ {
   "bestand": "binnen/fauteuil.glb",
   "map": "binnen",
   "naam": "Leren fauteuil (ook als koeienhuid in ruiten en als rode)",
@@ -449,6 +495,52 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_fauteuil.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kapstok.glb",
+  "map": "binnen",
+  "naam": "Kapstok met haken (zwart in de hal, hout in de hal achter)",
+  "bron": "“Wooden hook rack” — sousinho, Sketchfab (uid b7928bccdd1344b79c0b67e7a9878016); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 80,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  },
+  "driehoeken": 2520,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_kapstok.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kast.glb",
+  "map": "binnen",
+  "naam": "Antieke kledingkast (ook wit als buffetkast in de gang)",
+  "bron": "“Antique Wardrobe” — matejbiskup97, Sketchfab (uid 9e194868da754d55afc876127dc8f74b); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd",
+  "licentie": "CC BY 4.0",
+  "kb": 144,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "kader": [
+    0.545,
+    1.841,
+    0.908
+   ],
+   "midden": [
+    0,
+    0.921,
+    0
+   ]
+  },
+  "driehoeken": 4187,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_kast.glb.jpg"
  },
  {
   "bestand": "binnen/kastje.glb",
@@ -469,6 +561,34 @@
   "voorbeeld": "assets/_voorbeeld/binnen_kastje.glb.jpg"
  },
  {
+  "bestand": "binnen/keuken.glb",
+  "map": "binnen",
+  "naam": "Witte keuken in een L (grijze metrotegels in het spel)",
+  "bron": "“Modern kitchen” — alsoliman905, Sketchfab (uid 95163e53ab694ed6bcec1ae50158bc94); afbeeldingen webp 512 px (tools/binnen/maak.mjs), zonder vloer en lamp",
+  "licentie": "CC BY 4.0",
+  "kb": 379,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "kader": [
+    10.218,
+    7.549,
+    12.547
+   ],
+   "midden": [
+    0.094,
+    3.752,
+    -5.022
+   ]
+  },
+  "driehoeken": 7034,
+  "texturen": 18,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_keuken.glb.jpg"
+ },
+ {
   "bestand": "binnen/kleed.glb",
   "map": "binnen",
   "naam": "Rood Perzisch kleed",
@@ -487,6 +607,24 @@
   "voorbeeld": "assets/_voorbeeld/binnen_kleed.glb.jpg"
  },
  {
+  "bestand": "binnen/klok.glb",
+  "map": "binnen",
+  "naam": "Wandklok (met gouden zonnestralen in het spel)",
+  "bron": "“Wall Clock” — felipeprodev, Sketchfab (uid 2e964ac0242e4b1789adfd9549c653dc); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 38,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  },
+  "driehoeken": 798,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_klok.glb.jpg"
+ },
+ {
   "bestand": "binnen/kunst-jongkind.jpg",
   "map": "binnen",
   "naam": "Johan Barthold Jongkind, De Seine en de Notre-Dame",
@@ -496,6 +634,17 @@
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/binnen/kunst-jongkind.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-kandinsky.jpg",
+  "map": "binnen",
+  "naam": "Wassily Kandinsky, Compositie VIII (1923)",
+  "bron": "Wikimedia Commons, File:Vassily Kandinsky, 1923 - Composition 8, huile sur toile, 140 cm x 201 cm, Musée Guggenheim, New York.jpg",
+  "licentie": "publiek domein",
+  "kb": 28,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-kandinsky.jpg"
  },
  {
   "bestand": "binnen/kunst-kus.jpg",
@@ -560,6 +709,42 @@
   "voorbeeld": "assets/_voorbeeld/binnen_schemerlamp.glb.jpg"
  },
  {
+  "bestand": "binnen/spiegel.glb",
+  "map": "binnen",
+  "naam": "Wandspiegel",
+  "bron": "“Wall Mirror” — rickmaolly, Sketchfab (uid 6177cc5abd5746a4b5ff6986b8b81edc); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 59,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  },
+  "driehoeken": 1626,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_spiegel.glb.jpg"
+ },
+ {
+  "bestand": "binnen/stoel.glb",
+  "map": "binnen",
+  "naam": "Houten bureaustoel",
+  "bron": "“Wooden Desk Chair” — lena-wachs, Sketchfab (uid 3713a51bb44b4ae3bbc919a9e896e46f); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 204,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, bij het bureautje"
+  },
+  "driehoeken": 5580,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_stoel.glb.jpg"
+ },
+ {
   "bestand": "binnen/tegels-beige.jpg",
   "map": "binnen",
   "naam": "Beige vloertegels",
@@ -569,6 +754,34 @@
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/binnen/tegels-beige.jpg"
+ },
+ {
+  "bestand": "binnen/toilet.glb",
+  "map": "binnen",
+  "naam": "Toiletpot",
+  "bron": "“Toilet” — hippostance, Sketchfab (uid 132a8ee2af3a40d39d270fbed3d3666c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd",
+  "licentie": "CC BY 4.0",
+  "kb": 167,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "kader": [
+    0.478,
+    0.744,
+    0.607
+   ],
+   "midden": [
+    -0.028,
+    0.372,
+    0.301
+   ]
+  },
+  "driehoeken": 6436,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_toilet.glb.jpg"
  },
  {
   "bestand": "binnen/tv.glb",
@@ -605,6 +818,34 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_ventilator.glb.jpg"
+ },
+ {
+  "bestand": "binnen/wastafel.glb",
+  "map": "binnen",
+  "naam": "Wastafelkastje (zwarte wasbak op hout in het spel)",
+  "bron": "“Legion Single Sink Bathroom Vanity & Sink” — allenbranch, Sketchfab (uid 750dfa5fab444c28baf30e063d2b56d3); afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 73,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "kader": [
+    0.647,
+    1.008,
+    0.419
+   ],
+   "midden": [
+    0.324,
+    0.504,
+    -0.19
+   ]
+  },
+  "driehoeken": 2455,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_wastafel.glb.jpg"
  },
  {
   "bestand": "bodem.jpg",
