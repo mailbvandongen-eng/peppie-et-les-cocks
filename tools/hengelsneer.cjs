@@ -54,7 +54,31 @@ const UIT = uitmap("hengels"); let fout = 0; const moet = (ok, wat) => { console
     L.pak(e); const weg = !e.r.h.g.visible && !e.r.lijn.visible; s.start("kant", { hier: true }); s.loop.pos.addScaledVector(W.huis.t, -4); s.start("vrij", { hier: true });
     s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; for (let i = 0; i < 5; i++) s.lus("test"); s.spel.geenBeeld = false; s.spel.vasteDt = null; const k = e.r.h.g.position; return { weg, af: +Math.hypot(k.x - v.x, k.z - v.z).toFixed(2), zicht: e.r.h.g.visible }; });
   console.log("gras", JSON.stringify(r3d)); moet(r3d.weg && r3d.af > 2.5 && r3d.zicht, "ook de hengel achter de middelste steiger blijft liggen waar je hem neerlegt");
+  // (bouw 2) aan de waterkant neerleggen: de hengel komt in een Ragot-steun met de lijn uit; een beet; aanslaan
   await p.evaluate(() => window.__spel.W.hengelsLos.__terug());
+  const r7 = await p.evaluate(() => { const s = window.__spel, W = s.W, L = W.hengelsLos, e = L.lijst[0], SM = W.grasHengels.hengels[0].kolf, u = W.huis.u;
+    // op de middelste steiger staan, kijkend naar het water
+    let plek = null; for (let d = 0; d < 8 && !plek; d += 0.25) { const q = SM.clone().addScaledVector(u, d); if (W.opSteiger(q.x, q.z) !== null && W.opSteiger(q.x + u.x * 0.6, q.z + u.z * 0.6) !== null) plek = q; }
+    s.loop.pos.set(plek.x, 0, plek.z); s.loop.yaw = W.huis.yaw; L.pak(e); s.start("kant", { hier: true }); s.loop.pos.set(plek.x, 0, plek.z); s.loop.yaw = W.huis.yaw; s.start("vrij", { hier: true });
+    s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; for (let i = 0; i < 4; i++) s.lus("test");
+    const pl = e.r.plek, steun = !!pl?.steun && !!e.steun?.visible, lijn = e.r.lijn.visible, inWater = pl ? W.inWater(pl.punt.x, pl.punt.z) : false, schuin = pl ? pl.richting.y : 0;
+    L.__beet(e); s.lus("test"); const beet = L.beetBij(s.loop.pos) === e, knop = document.querySelector("#hud")?.innerText ?? "";
+    const d = L.dril(e); const inHand = L.inHand === e && !e.steun.visible;
+    s.start("kant", { hier: true, dril: d }); for (let i = 0; i < 3; i++) s.lus("test"); const kant = s.spel.modus;
+    s.start("vrij", { hier: true }); for (let i = 0; i < 3; i++) s.lus("test"); const weer = !!e.r.plek?.steun;
+    s.spel.geenBeeld = false; s.spel.vasteDt = null;
+    return { steun, lijn, inWater, schuin: +schuin.toFixed(2), beet, inHand, kant, weer, opgeslagen: JSON.parse(localStorage.getItem("peppie-hengels") ?? "{}").groen0?.length }; });
+  console.log("ragot", JSON.stringify(r7));
+  moet(r7.steun && r7.lijn && r7.inWater, "op de steiger neergelegd: in een Ragot-steun, met de lijn het water in");
+  moet(r7.schuin > 0.5 && r7.schuin < 0.97, "de hengel staat schuin omhoog naar het water");
+  moet(r7.beet, "een beet op die hengel: je kunt aanslaan als je ernaast staat");
+  moet(r7.inHand && r7.kant === "kant", "aanslaan: de hengel uit de steun in je handen, de dril vanaf de kant");
+  moet(r7.weer && r7.opgeslagen === 7, "na de dril weer in de steun gezet (en zo bewaard)");
+  if (process.env.BEELD) { await p.evaluate(() => { const s = window.__spel; s.cam.yaw = s.loop.yaw + Math.PI + 0.7; s.cam.afstand = 5; s.cam.pitch = 0.35; s.cam.sleep = 99; }); await stap(2); await foto("ragot"); }
+  await p.evaluate(() => window.__spel.W.hengelsLos.__terug());
+  // (punt 3) de groene kuipfauteuils staan alle drie op het gras, niet op de tegels of een steiger
+  const r8 = await p.evaluate(() => { const s = window.__spel, W = s.W; return W.fys.dingen.filter((d) => d.soort === "kuipfauteuil").map((d) => { const q = d.start ?? d.g.position; return { gras: Math.abs(W.vloer(q.x, q.z) - W.hoogte(q.x, q.z)) < 0.03 && W.opSteiger(q.x, q.z) === null && !W.inWater(q.x, q.z) }; }); });
+  console.log("kuip", JSON.stringify(r8)); moet(r8.length === 3 && r8.every((k) => k.gras), "de drie groene kuipfauteuils staan op het gras");
 
   // 1 en 4: de bellyboat
   await p.evaluate(async () => { await window.__spel.start("belly"); });

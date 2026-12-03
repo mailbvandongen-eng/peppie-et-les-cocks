@@ -92,7 +92,7 @@ export async function maakGroeneBoot({ scene, dom, W, geluid, vb, maakHengel, la
       // de lijnen: van de hengeltop naar de boei; het aas ligt op de bodem; pakt er een meerval, dan gaat de beetmelder
       for (const h of hengels) {
         if (h.weg) { h.h.g.visible = false; continue; }   // in je handen (src/losehengels.js)
-        h.h.g.visible = true; if (h.plek) { h.h.buig(0.02); h.h.leg(h.plek.kolf, h.plek.richting); zetBel(h, B.t); continue; }   // ligt waar je hem neerlegde
+        h.h.g.visible = true; if (h.plek) { if (!h.plek.steun) { h.h.buig(0.02); h.h.leg(h.plek.kolf, h.plek.richting); } zetBel(h, B.t); continue; }   // ligt waar je hem neerlegde; in een Ragot-steun doet src/losehengels.js de hengel
         h.h.buig(h.melder.aan ? 0.32 + Math.sin(B.t * 11) * 0.08 : h.uit ? 0.08 : 0.02); const top = h.h.leg(h.kolf, h.richting); zetBel(h, B.t);
         if (!h.uit) continue;
         spanLijn(h.lijn, top, h.punt, h.melder.aan ? LIJN.beet : LIJN.rust, LIJN.diep);
