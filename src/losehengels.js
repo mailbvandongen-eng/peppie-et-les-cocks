@@ -8,7 +8,7 @@ import { V, afstandXZ } from "./wiskunde.js";
 const BEWAAR = "peppie-hengels", PAK = 2.2, TERUG = 1.5;
 
 /** groen = W.groen, gras = W.grasHengels, W = de wereld (vloer, bundel). */
-export function maakLoseHengels({ groen, gras, W }) {
+export function maakLoseHengels({ groen, gras, W, meld = null }) {
   // elke hengel: id, r (het record uit de module), rek() = de plek van de steun, terug() = weer in de steun, weg(aan), leg(plek)
   const lijst = [];
   for (const [i, r] of (groen?.hengels ?? []).entries()) lijst.push({ id: "groen" + i, r, rek: () => r.voet,
@@ -34,15 +34,18 @@ export function maakLoseHengels({ groen, gras, W }) {
     /** De dichtstbijzijnde hengel die je kunt pakken (binnen 2,2 m), of null. */
     bij(p) { let beste = null, bd = PAK; for (const e of lijst) { if (e.r.weg) continue; const d = afstandXZ(waar(e), p); if (d < bd) { bd = d; beste = e; } } return beste; },
     /** Pak deze hengel: hij gaat van zijn steun (of van de grond) in je handen. */
-    pak(e) { los(e); e.weg(true); inHand = e; },
+    pak(e) { los(e); e.weg(true); inHand = e; meld?.(e.id, [-1]); },   // samen spelen: bij de anderen is hij ook weg
     /** Leg de hengel die je vasthoudt neer: p = waar je staat, yaw = waar je heen kijkt. Bij zijn eigen steun: terug erin. */
     legNeer(p, yaw) { const e = inHand; if (!e) return null; inHand = null;
-      if (afstandXZ(e.rek(), p) < TERUG) { e.terug(); bewaar(); return "steun"; }
+      if (afstandXZ(e.rek(), p) < TERUG) { e.terug(); bewaar(); meld?.(e.id, [0]); return "steun"; }
       // naast je (links), met de kolf iets achter je en de top van je af (in je kijkrichting); de molen hangt eronder en staat op de vloer
       const f = V(Math.sin(yaw), 0, Math.cos(yaw)), links = V(f.z, 0, -f.x), kolf = p.clone().addScaledVector(links, 0.45).addScaledVector(f, -0.8);
       const top = kolf.clone().addScaledVector(f, 3), y0 = W.vloer(kolf.x, kolf.z), y1 = W.vloer(top.x, top.z);
       kolf.y = y0 + 0.11; const richting = V(f.x * 3, Math.max(-0.4, Math.min(0.4, (Number.isFinite(y1) ? y1 : y0) - y0)), f.z * 3).normalize();
-      e.leg({ kolf, richting }); bewaar(); return "neer"; },
+      e.leg({ kolf, richting }); bewaar(); meld?.(e.id, [kolf.x, kolf.y, kolf.z, richting.x, richting.y, richting.z]); return "neer"; },
+    /** Samen spelen: een ander pakte deze hengel ([-1]; bij binnenkomen telt dat als: in de steun), zette hem terug in de steun ([0]) of legde hem neer ([kolf, richting]). */
+    vanAnder(id, w, live = true) { const e = lijst.find((x) => x.id === id); if (!e || e === inHand || !Array.isArray(w)) return false; los(e);
+      if (w.length === 6) e.leg({ kolf: V(w[0], w[1], w[2]), richting: V(w[3], w[4], w[5]) }); else if (w[0] === -1 && live) e.weg(true); else e.terug();   /* bij binnenkomen (welkom) telt "in iemands handen" niet: wie toen speelde, is misschien al weg */ bewaar(); return true; },
     /** (tests) alles terug op de steunen */
     __terug() { inHand = null; for (const e of lijst) { los(e); e.terug(); } try { localStorage.removeItem(BEWAAR); } catch {} },
   };

@@ -68,5 +68,12 @@ const UIT = uitmap("hengels"); let fout = 0; const moet = (ok, wat) => { console
   const d1 = await scope({ sonar: 0, yaw: y0, aas: 4 }); console.log("aas", JSON.stringify(d1));
   moet(!!d1?.aas, "aas op 4 m met de stang vooruit: zichtbaar op de livescope");
   const d2 = await scope({ sonar: 1.6, yaw: y0, aas: 4 }); moet(!d2?.aas, "stang opzij gedraaid: aas niet in beeld");
+  const r5 = await p.evaluate(() => { const s = window.__spel, a = s.scene.getObjectByName("bellyAas"); return { zicht: a?.visible, y: a ? +a.position.y.toFixed(2) : null, d: +s.belly.aas.toFixed(2) }; });
+  console.log("aas3d", JSON.stringify(r5)); moet(r5.zicht && Math.abs(r5.y + r5.d) < 0.05, "het aas hangt in 3D aan het eind van de lijn, op de diepte van het aas");
+  // samen spelen: een ander legt een hengel neer, pakt hem, of hij lag nog "in iemands handen" bij binnenkomen
+  const r6 = await p.evaluate(() => { const L = window.__spel.W.hengelsLos, e = L.lijst[1], k = e.rek();
+    L.vanAnder("groen1", [k.x + 3, k.y, k.z, 0, 0, 1], true); const neer = !!e.r.plek && Math.abs(e.r.plek.kolf.x - k.x - 3) < 0.01;
+    L.vanAnder("groen1", [-1], true); const weg = e.r.weg; L.vanAnder("groen1", [-1], false); const welkom = !e.r.weg && !e.r.plek; return { neer, weg, welkom }; });
+  console.log("samen", JSON.stringify(r6)); moet(r6.neer && r6.weg && r6.welkom, "samen spelen: neergelegd/gepakt door een ander klopt; bij binnenkomen telt 'in handen' als in de steun");
   if (process.env.BEELD) { await scope({ sonar: 0.1, yaw: y0 + 0.8, aas: 4 }); await foto("scope"); }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
