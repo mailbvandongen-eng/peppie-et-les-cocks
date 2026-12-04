@@ -584,7 +584,7 @@ function stapDril(dt, haalt) {
 function stopDril(uit) { dril.aan = false; hud.span.hidden = hud.meter.hidden = true;
   if (uit === "los" || uit === "breuk") setTimeout(() => geluid.speel("haak-zit-er-nog-in", { gain: 1 }), 900);   // (Bob 1-12) een echte opname uit Bobs video: de vis is weg, de haak zit er nog in
   return uit; }
-function vangst(vis) { if (!vis.rommel && vis.soort) W.zwem?.inEmmer({ soort: vis.soort, lengte: vis.lengte });   // kan straks in het zwembad (Bob 30-11)
+function vangst(vis) {   /* (Bob 4-12) niet meer ook in de oude 'emmer' (src/zwemmen.js): de vis in je handen (src/spullen.js zwembad) is de enige; anders hield je hem vast nadat je hem losliet */
  if (vis.rommel) { const g = vis.rommel.grappen ?? [], tekst = g.length ? kies(g) : `${vis.soort}…`; meld(tekst, 4.5); geluid.speel("plons-meerval", { gain: 0.25, rate: 1.5 }); return tekst; }   // rommel telt niet als vangst (S15, lokaal 1-12)
   const cm = Math.round(vis.lengte * 100), tekst = vis.lengte >= 1 ? `${vis.soort} · ${vis.lengte.toFixed(2).replace(".", ",")} m` : `${vis.soort} · ${cm} cm`; W.samen?.vangst(vis.soort, tekst.split(" · ")[1], vis.rommel ? null : vis.lengte); if (!vis.rommel) W.score?.eigen(spelerNaam, vis);   /* het scorebord (Bob 4-12) */ spel.vangsten.push(vis); meld(tekst, 4); geluid.goed(); geluid.speel("plons-meerval", { gain: 0.6 });
   if (spel.vrij) W.spullen.zwembad?.neem(vis);   // vrij spelen: je neemt hem mee, om in het zwembad los te laten (S16, lokaal 1-12)
@@ -1099,7 +1099,7 @@ function stapTrap(dt) {
   if (T.t > VLUCHT + LIG && !T.op) { T.op = true; peppie.m.zet("opstaan", 1, 0); }
   if (T.t > VLUCHT + LIG + OP) { loop.trap = null; peppie.m.zet("staan"); } }
 function stapVrij(dt) {
-  if (W.zwem?.inBad(loop.pos, 0.05)) { W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
+  if (W.zwem?.inBad(loop.pos, 0.05)) { W.spullen?.zwembad?.inHand && W.spullen.zwembad.laatLos(loop.pos); /* (Bob 4-12) val je met een vis in het bad, dan zwemt hij weg */ W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
   if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
@@ -1162,8 +1162,10 @@ function stapVrij(dt) {
   const vraag = stoel || inHand || sp.B || losH ? null : maat && !maat.extern ? { tekst: "Ga je mee?", doe: () => { maat.volgt = true; maat.zit = false; maat.eigen = null; W.leven.proost(maat); } }   /* een maat meevragen */
     : volger && !opSteiger && afstandXZ(volger.g.position, loop.pos) < 2.5 ? { tekst: "Blijf hier", doe: () => { volger.volgt = false; volger.m.zet("staan"); volger.terug?.(); } } : null;
   const B_ = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? { tekst: "Gooien", doe: () => { loop.gooiT ??= 0; } }   /* wat je met twee handen draagt, gooi je met twee handen: zie stapVrij (lokaal 30-11; eerst een bovenhandse worp met één arm) */ : sp.B ?? (losH ? { tekst: "Vissen", doe: () => { W.hengelsLos.pak(losH); start("kant", { hier: true }); } }   /* (Bob 3-12) déze hengel pak je van zijn steun of van de grond */ : opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
-  const A = rand ? { tekst: W.zwem.emmer ? "Loslaten" : "Bommetje", doe: () => { if (W.zwem.emmer) W.zwem.loslaten(loop.pos); else { W.zwem.spring("bommetje", peppie, loop.pos); start("zwem"); } } } : A_;
-  const B = rand ? { tekst: "Kopsprong", doe: () => { W.zwem.spring("kopsprong", peppie, loop.pos); start("zwem"); } } : B_;
+  // (Bob 4-12) met een vis in je handen aan de rand: geen bommetje of kopsprong (je sprong per ongeluk met de vis het water in), alleen loslaten (Pauls spullen: "Loslaten")
+  const visInHand = !!W.spullen?.zwembad?.inHand;
+  const A = rand && !visInHand ? { tekst: "Bommetje", doe: () => { W.zwem.spring("bommetje", peppie, loop.pos); start("zwem"); } } : A_;
+  const B = rand && !visInHand ? { tekst: "Kopsprong", doe: () => { W.zwem.spring("kopsprong", peppie, loop.pos); start("zwem"); } } : B_;
   if (rand) $("#vecht").hidden = true;
   knoppen.instap = instap?.soort ?? null; knoppen({ A: lijnBeet ? "Sla aan!" : pootA ? pootA.tekst : instap ? "Instappen" : A?.tekst ?? null, B: B?.tekst ?? null,
     doel: lijnBeet || pootA || rand || inHand ? null : instap ? instap.obj : A && sp.A ? null : A ? (maat?.g ?? ding?.g ?? null) : stoel ? stoel.g : losH ? losH.r.h.g : null });   /* een beet gaat voor alles; (Bob 3-12) de hengel die je pakt licht op */
