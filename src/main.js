@@ -535,16 +535,17 @@ function einde(gelukt, tekst) { if (spel.klaar) return; spel.klaar = true; (gelu
 const loop = { pos: W.tuin.clone(), yaw: huis.yaw, v: 0 };
 function stapLopen(dt, snelheid = 3.4) {
   const s = stuur(), kracht = Math.hypot(s.x, s.y), x0 = loop.pos.x, z0 = loop.pos.z;
+  if (W.waad?.(loop.pos.x, loop.pos.z) && W.oever(loop.pos.x, loop.pos.z) > 0) snelheid = Math.min(snelheid, 1.2);   /* door het water waden gaat langzaam (Bob 4-12) */
   if (kracht > 0.12) {
     // vooruit = van de camera af; rechts = rechts in beeld
     const dx = -Math.sin(cam.yaw) * s.y + Math.cos(cam.yaw) * s.x, dz = -Math.cos(cam.yaw) * s.y - Math.sin(cam.yaw) * s.x;
     const l = Math.hypot(dx, dz) || 1, vx = (dx / l) * snelheid * Math.min(1, kracht), vz = (dz / l) * snelheid * Math.min(1, kracht);
     const nx = loop.pos.x + vx * dt, nz = loop.pos.z + vz * dt;
-    const yNu = Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z, loop.pos.y)), mag = (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < 0.4) && !W.inHuis(x, z) && !W.botst?.(x, z, loop.pos) && W.magLoper(x, z, yNu, 0.3, Math.atan2(vx, vz));   // geen hoge rand in (lokaal 1-12)
+    const yNu = Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z, loop.pos.y)), mag = (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < 0.4 || W.waad?.(x, z)) /* (Bob 4-12) bij de instapplek mag je het water in */ && !W.inHuis(x, z) && !W.botst?.(x, z, loop.pos) && W.magLoper(x, z, yNu, 0.3, Math.atan2(vx, vz));   // geen hoge rand in (lokaal 1-12)
     if (mag(nx, nz)) { loop.pos.x = nx; loop.pos.z = nz; } else if (mag(nx, loop.pos.z)) loop.pos.x = nx; else if (mag(loop.pos.x, nz)) loop.pos.z = nz;
     let d = kortsteHoek(Math.atan2(vx, vz) - loop.yaw); loop.yaw += d * Math.min(1, dt * 10); loop.v = snelheid * Math.min(1, kracht);
   } else loop.v = 0;
-  loop.pos.y = Math.max(W.vloerLoper(loop.pos.x, loop.pos.z, Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z, loop.pos.y)), Math.min(0.5, 0.13 + Math.hypot(loop.pos.x - x0, loop.pos.z - z0) / Math.max(dt, 1e-3) * 0.08), loop.yaw), -0.2);   // stilstaand staan de voeten dicht bij elkaar, rennend reikt een pas verder (de echte vaart: wie vastloopt, staat)   // op de rand gestapt zodra een voet erboven is (lokaal 1-12)
+  loop.pos.y = Math.max(W.vloerLoper(loop.pos.x, loop.pos.z, Math.max(loop.pos.y, W.vloer(loop.pos.x, loop.pos.z, loop.pos.y)), Math.min(0.5, 0.13 + Math.hypot(loop.pos.x - x0, loop.pos.z - z0) / Math.max(dt, 1e-3) * 0.08), loop.yaw), W.waad?.(loop.pos.x, loop.pos.z) ? -1.0 : -0.2);   /* bij de instapplek sta je op de bodem, tot je heup in het water (Bob 4-12) */   // stilstaand staan de voeten dicht bij elkaar, rennend reikt een pas verder (de echte vaart: wie vastloopt, staat)   // op de rand gestapt zodra een voet erboven is (lokaal 1-12)
   peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0);
 }
 const voor = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
@@ -728,7 +729,7 @@ let bb = BB.paul, boot = bb.g;
 //  twee links en twee rechts van de groene boot, 1,75 m uit elkaar bij een boot van 1,47 m breed)
 // (lokaal 1-12: de binnenste twee lagen 13-27 cm in de groene boot, waarvan de romp met de motor 3,9 m lang is; nu 30-35 cm verder ervandaan, zodat er ook
 //  bij het dobberen ruimte blijft, en het dobberen duwt een boot vrij als hij toch iets raakt)
-const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob", 11.15, 2.7, 0.06], ["paul", 12.9, 2.7, -0.04]].map(([soort, lx, lz, r]) => { const bb_ = maakBellyboat(soort), b = bb_.g, p = dom.wereld(lx, 0, dom.oeverZ(lx) + lz); bb_.motor.rotation.x = -1.25; bb_.motor.position.y += 0.32; bb_.motor.position.z -= 0.12; /* aangemeerd: de motor omhoog geklapt */ b.position.set(p.x, 0.02, p.z); b.rotation.y = huis.yaw + r; scene.add(b); return { soort, b, f: Math.random() * 6, thuis: b.position.clone(), duw: V(0, 0, 0) }; });
+const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob", 11.4, 1.35, 0.06] /* (Bob 4-12) Bobs bellyboat ligt in de instapplek naast de steiger (ref/instapplek.mp4) */, ["paul", 12.9, 2.7, -0.04]].map(([soort, lx, lz, r]) => { const bb_ = maakBellyboat(soort), b = bb_.g, p = dom.wereld(lx, 0, dom.oeverZ(lx) + lz); bb_.motor.rotation.x = -1.25; bb_.motor.position.y += 0.32; bb_.motor.position.z -= 0.12; /* aangemeerd: de motor omhoog geklapt */ b.position.set(p.x, 0.02, p.z); b.rotation.y = huis.yaw + r; scene.add(b); return { soort, b, f: Math.random() * 6, thuis: b.position.clone(), duw: V(0, 0, 0) }; });
 // Boten botsen tegen elkaar en ketsen af, zoals rubber tegen rubber (lokaal 30-11; eerst voer je er dwars doorheen).
 // Elke boot is zijn romp van boven gezien: de bolle omtrek van de punten van het model zelf (met motor), ook je eigen boot; twee rompen die elkaar overlappen
 // worden uit elkaar gezet langs de kortste weg (lokaal 1-12; eerst waren de maten met de hand gezet en korter dan de romp, en was je eigen boot één cirkel van 0,7 m:
@@ -1169,6 +1170,7 @@ function stapVrij(dt) {
 /** Uitstappen uit de bellyboat: naar de dichtstbijzijnde plek op de kant of een steiger; de boot blijft liggen. */
 function uitstappen() { const b = belly, eb = eigenBoot(); if (eb) { const vrij = W.vrijeBootPlek(eb.b, b.pos.x, b.pos.z, b.yaw);   /* ligt daar al een boot, dan een vrije plek vlak ernaast (lokaal 1-12; eerst lag hij er soms 56-59 cm in) */ eb.b.position.set(vrij.x, 0.02, vrij.z); eb.b.rotation.y = b.yaw; eb.thuis.copy(eb.b.position); eb.yaw0 = b.yaw; eb.duw.set(0, 0, 0);   /* waar je uitstapt, blijft hij liggen (zijn nieuwe ligplaats voor het dobberen; lokaal 30-11) */ }
   let p = b.pos.clone(), beste = null; for (let a = 0; a < 6.28; a += 0.2) for (let r = 0.5; r < 9; r += 0.25) { const q = b.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (W.opSteiger(q.x, q.z) !== null || W.oever(q.x, q.z) < -0.6) { if (!beste || r < beste.r) beste = { q, r }; break; } }
+  { const wp = W.waadPlek?.(); if (wp && afstandXZ(wp, b.pos) < 3.5) { let q = null; for (let r = 0.7; r < 3 && !q; r += 0.2) for (let a = 0; a < 6.28; a += 0.3) { const t = b.pos.clone().add(V(Math.sin(a) * r, 0, Math.cos(a) * r)); if (W.waad(t.x, t.z) && W.oever(t.x, t.z) > 0 && !W.botst?.(t.x, t.z, null)) { q = t; break; } } if (q) beste = { q, r: 0 }; } }   /* (Bob 4-12) bij de instapplek stap je uit in het water, naast je boot */
   if (beste) p = beste.q; loop.pos.copy(p); loop.yaw = Math.atan2(p.x - b.pos.x, p.z - b.pos.z); spel.uitgestapt = true; start("vrij"); }
 
 // ---------- camera ----------
