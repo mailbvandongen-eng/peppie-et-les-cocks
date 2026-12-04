@@ -2261,5 +2261,105 @@
   "bron": "“Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/); stilte vooraf eraf en op -16 LUFS (ffmpeg)",
   "maker": "balloonhead",
   "licentie": "CC0"
+ },
+ "binnen/koelkast.glb": {
+  "naam": "Witte koel-vriescombinatie (keuken gîte B, met flessen erop)",
+  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de koelkast",
+  "maker": "nkilstrup",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "keuken gîte B: het blok staat in src/binnen.js (dom.blokken)"
+  }
+ },
+ "binnen/koffiezetter.glb": {
+  "naam": "Koffiezetapparaat (zwart in het spel)",
+  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen het koffiezetapparaat",
+  "maker": "nkilstrup",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  }
+ },
+ "binnen/spoelbak.glb": {
+  "naam": "Spoelbak met afdruip en kraan (in het aanrecht)",
+  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de spoelbak",
+  "maker": "nkilstrup",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in het aanrecht"
+  }
+ },
+ "binnen/stoel-wit.glb": {
+  "naam": "Stoel met ladderrug (wit met een biezen zitting in het spel)",
+  "bron": "“French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd",
+  "maker": "Average3DmodelEnjoyer",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "om de eettafel: het blok van tafel en stoelen staat in src/binnen.js"
+  }
+ },
+ "binnen/waterkoker.glb": {
+  "naam": "Waterkoker (wit in het spel)",
+  "bron": "“Electric kettle” — Annelida, Sketchfab (uid e1737b646f8947eda4786fab40d41f9a); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "Annelida",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  }
+ },
+ "binnen/broodrooster.glb": {
+  "naam": "Broodrooster",
+  "bron": "“Toaster” — temp0.crazy, Sketchfab (uid 0dd620043178479db6752ab103b1e04e); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "temp0.crazy",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  }
+ },
+ "binnen/koekenpan.glb": {
+  "naam": "Koekenpan (op de inductieplaat)",
+  "bron": "“CC0 - Pan 3” — plaggy, Sketchfab (uid cba4bcda468540c7a3ff843b08f22412); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "plaggy",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de kookplaat"
+  }
+ },
+ "binnen/zonklok.glb": {
+  "naam": "Zonneklok (goud in het spel, boven de koelkast)",
+  "bron": "“Clock sun” — TomiokaSan, Sketchfab (uid 1b5610232e7c4cea8e51a08ee9b98690); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "TomiokaSan",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  }
+ },
+ "binnen/broodmand.glb": {
+  "naam": "Broodmand (rieten mand)",
+  "bron": "“Wicker Basket 01” — Poly Haven (polyhaven.com/a/wicker_basket_01), 1k; afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "Poly Haven",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  }
+ },
+ "binnen/flessen.glb": {
+  "naam": "Vier wijnflessen (op de wandplank en groen op de koelkast)",
+  "bron": "“Wine Bottles 01” — Poly Haven (polyhaven.com/a/wine_bottles_01), 1k; afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "Poly Haven",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de plank"
+  }
  }
 }
