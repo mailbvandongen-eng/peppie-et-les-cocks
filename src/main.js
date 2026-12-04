@@ -367,7 +367,7 @@ W.houdVis = (m, item, soort, lengte, opt = {}) => { const k = visGreep(W.grepen,
   try { m.H ??= maakHanden(m); const hz = W.grepen.vissen?.houdingen?.[k.handeling], gr = zetVis(m, item, vw, k.handeling, opt.zit && hz?.zittend ? { ...hz, ...hz.zittend } : hz);   /* zittend (in de bellyboat): hoger en meer opzij */ return houd(m.H, item, vw, k.handeling, { modus: "wereld", trek: false, volg: false, grepen: gr }).grepen.length > 0; }   /* geen trek: dan trok houd de vis tegen de schouder (waakhond: tot 8 cm door het lijf) */
   catch (e) { if (!W.visFout) { W.visFout = true; console.warn("visgreep:", soort, e.message); } return false; } };
 W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
-W.maten = () => rest; W.mat = await (await import("./onthaakmat.js")).maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeeld: () => !!spel.geenBeeld }).catch((e) => { console.warn("onthaakmat:", e.message); return null; });   // de onthaakmat (Bob 4-12)
+W.maten = () => rest; W.mat = await (await import("./onthaakmat.js")).maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeeld: () => !!spel.geenBeeld, fx, spetter: (...a) => spetter(...a) }).catch((e) => { console.warn("onthaakmat:", e.message); return null; });   // de onthaakmat (Bob 4-12)
 W.fys.opVerplaatst = (id, w) => W.samen?.spul(id, w); if (W.spullen.voeren) W.spullen.voeren.opVerplaatst = (id, w) => W.samen?.spul(id, w);   // samen spelen: wat jij verplaatst, zien de anderen ook (Bob 1-12)
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
 { W.talk = await maakSteigertalk({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim], kippen /* meppen (Paul 2-12) */,
@@ -395,7 +395,7 @@ W.daveRaam = maakDaveRaam({ scene, dom, W, dave: C.dave, fles: W.drankModel.fles
 try { W.pad = await (await import("./pad.js")).maakPad({ dom, W, scene, geluid, speler: () => peppie?.g.position, spetter: (p, n, k) => spetter(p, n, k) }); } catch (e) { console.warn("pad niet geladen", e); }
 W.davePlas = maakDavePlas({ scene, W, dave: C.dave, camera, fles: W.drankModel.fles, geluid, speler: () => peppie, anderen: () => rest, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], boten: () => [...aangemeerd.map((a) => a.b), boot, dom.boot, W.vakantieboot], modus: () => spel.modus });   // af en toe van de steiger plassen (src/dave.js; lokaal 1-12)
 // de vaste knoppen: iconen in plaats van tekst en emoji (Bob 30-11)
-for (const [id, naam, draai] of [["#stop", "menu"], ["#chatKnop", "chat"], ["#nachtKnop", "maan"], ["#zoekKnop", "zoek"], ["#scoreKnop", "beker"], ["#sla", "vuist"], ["#schop", "trap"], ["#ren", "ren"], ["#talk", "bank"], ["#opstaan", "uit"], ["#knopWeg", "uit"], ["#knopOp", "pijl", 180], ["#knopNeer", "pijl", 0], ["#slipPlus", "pijl", 180], ["#slipMin", "pijl", 0]]) $(id).innerHTML = icoon(naam, draai);
+for (const [id, naam, draai] of [["#stop", "menu"], ["#chatKnop", "chat"], ["#nachtKnop", "maan"], ["#zoekKnop", "zoek"], ["#scoreKnop", "beker"], ["#fotoKnop", "boek"], ["#sla", "vuist"], ["#schop", "trap"], ["#ren", "ren"], ["#talk", "bank"], ["#opstaan", "uit"], ["#knopWeg", "uit"], ["#knopOp", "pijl", 180], ["#knopNeer", "pijl", 0], ["#slipPlus", "pijl", 180], ["#slipMin", "pijl", 0]]) $(id).innerHTML = icoon(naam, draai);
 $("#stop").setAttribute("aria-label", "Menu"); $("#opstaan").setAttribute("aria-label", "Opstaan");
 for (const [w, naam, label] of [["hoog", "camera", "Hoog"], ["zelf", "oog", "Zelf"], ["vol", "sonar", "Scope"]]) { const k = document.querySelector(`#weergave [data-w="${w}"]`); k.innerHTML = icoon(naam); k.setAttribute("aria-label", label); }
 // (Bob 1-12) spullen terugvinden: een tik op het vergrootglas, en 8 s lang hangt er een wit pijltje boven alles wat niet op zijn eigen plek ligt (ook door muren en bomen heen)
@@ -503,10 +503,12 @@ W.controller = maakController({ invoer, cam, klem, icoon,
     return [{ naam: "Dag of nacht", icoon: W.nacht?.aan ? "zon" : "maan", doe: tik("#nachtKnop") },
       { naam: "Spullen zoeken", icoon: "zoek", doe: tik("#zoekKnop"), kan: () => !!document.querySelector("#zoekKnop") },
       { naam: "Scorebord", icoon: "beker", doe: tik("#scoreKnop"), kan: () => !!document.querySelector("#scoreKnop") },
+      { naam: "Fotoboekje", icoon: "boek", doe: () => W.mat?.boek.open(), kan: () => !!W.mat?.fotos.length },   /* (Bob 4-12) de foto's van de onthaakmat */
       { naam: "Weergave", icoon: belly.weergave === "hoog" ? "oog" : belly.weergave === "zelf" ? "sonar" : "camera", doe: () => { const r = ["hoog", "zelf", "vol"]; zetWeergave(r[(r.indexOf(belly.weergave) + 1) % 3]); }, kan: () => spel.modus === "belly" },
       { naam: "Hoofdmenu", icoon: "menu", doe: () => { if (spel.modus !== "menu") naarMenu(); } }]; },
   acties: {
   opStart: () => spel.modus === "menu" && !$("#menu").hidden, start: () => $("#spelen")?.click(),
+  boek: () => (W.mat?.boek.isOpen ? W.mat.boek : null),   /* (Bob 4-12) het fotoboekje: bladeren met het kruis en A, B = dicht */
   sonar: () => spel.modus === "belly" && !strepen() && belly.weergave !== "zelf",
   slip: (d) => { if (spel.modus !== "belly") return; belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); },
   weergave: () => { if (spel.modus !== "belly") return; const r = ["hoog", "zelf", "vol"]; zetWeergave(r[(r.indexOf(belly.weergave) + 1) % 3]); },
@@ -1162,7 +1164,7 @@ function stapVrij(dt) {
   const losH = !inHand && !bijBoot && !sp.voeren && !sp.B && !stoel ? W.hengelsLos?.bij(loop.pos) ?? null : null;   // een hengel op een steun of op de grond naast je
   const vraag = stoel || inHand || sp.B || losH ? null : maat && !maat.extern ? { tekst: "Ga je mee?", doe: () => { maat.volgt = true; maat.zit = false; maat.eigen = null; W.leven.proost(maat); } }   /* een maat meevragen */
     : volger && !opSteiger && afstandXZ(volger.g.position, loop.pos) < 2.5 ? { tekst: "Blijf hier", doe: () => { volger.volgt = false; volger.m.zet("staan"); volger.terug?.(); } } : null;
-  const B_ = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? { tekst: "Gooien", doe: () => { loop.gooiT ??= 0; } }   /* wat je met twee handen draagt, gooi je met twee handen: zie stapVrij (lokaal 30-11; eerst een bovenhandse worp met één arm) */ : sp.B ?? (losH ? { tekst: "Vissen", doe: () => { W.hengelsLos.pak(losH); start("kant", { hier: true }); } }   /* (Bob 3-12) déze hengel pak je van zijn steun of van de grond */ : opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
+  const B_ = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? (W.mat?.natActie?.(loop.pos, inHand) /* (Bob 4-12) met een emmer bij de open onthaakmat: hem natgooien (src/onthaakmat.js) */ ?? { tekst: "Gooien", doe: () => { loop.gooiT ??= 0; } })   /* wat je met twee handen draagt, gooi je met twee handen: zie stapVrij (lokaal 30-11; eerst een bovenhandse worp met één arm) */ : sp.B ?? (losH ? { tekst: "Vissen", doe: () => { W.hengelsLos.pak(losH); start("kant", { hier: true }); } }   /* (Bob 3-12) déze hengel pak je van zijn steun of van de grond */ : opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
   // (Bob 4-12) met een vis in je handen aan de rand: geen bommetje of kopsprong (je sprong per ongeluk met de vis het water in), alleen loslaten (Pauls spullen: "Loslaten")
   const visInHand = !!W.spullen?.zwembad?.inHand;
   const A = rand && !visInHand ? { tekst: "Bommetje", doe: () => { W.zwem.spring("bommetje", peppie, loop.pos); start("zwem"); } } : A_;

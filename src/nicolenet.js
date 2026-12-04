@@ -203,7 +203,7 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
     inRand,
     stap(dt) {
       if (!w.g.visible) return; N.t += dt; N.praat -= dt;
-      if (N.fase === "rust") { N.wacht -= dt; if (N.wacht > 0) return;
+      if (N.fase === "rust") { N.wacht -= dt; if (N.wacht > 0 || w.helpt /* (Bob 4-12) ze maakt de foto bij de onthaakmat */) return;
         const p = dom.lokaal(w.g.position.clone()), ver = Math.hypot(Math.max(0, Math.abs(p.x - ZB.x) - ZB.b / 2), Math.max(0, Math.abs(p.z - ZB.z) - ZB.d / 2));
         if (vissen().length && ver < bereik(G().zicht_m, 35) && !w.vecht) { N.zie += dt; if (N.zie >= (N.zieNodig ??= bereik(G().ziet_s, 6))) { N.zieNodig = null; fase("schrik"); w.m.zet("schrikMolen"); zeg(ZIET); N.praat = 0; } } else N.zie = 0;
         return; }

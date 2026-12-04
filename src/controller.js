@@ -34,6 +34,9 @@ export function maakController({ invoer, cam, klem, acties, menuItems = () => []
         if (stap) { M.i = (M.i + stap + n) % n; tekenMenu(); }
         if (druk(0)) { const it = M.items[M.i]; sluitMenu(); it?.doe(); } else if (druk(1) || druk(9)) sluitMenu();
         actief = 1; document.body.classList.add("pad"); return; }
+      // (Bob 4-12) het fotoboekje van de onthaakmat: → of A = volgende foto, ← = vorige, B of ≡ = dicht
+      { const bk = acties.boek?.(); if (bk) { if (druk(15) || druk(0)) bk.blader(1); else if (druk(14)) bk.blader(-1); else if (druk(1) || druk(9)) bk.sluit();
+        invoer.padX = invoer.padY = 0; actief = 1; document.body.classList.add("pad"); return; } }
       if (acties.opStart?.() && (druk(0) || druk(9))) { acties.start?.(); actief = 1; document.body.classList.add("pad"); return; }   // op het startscherm: A of ≡ = Spelen
       // linkerstick: lopen / sturen (omhoog = vooruit)
       const lx = as(g.axes[0] ?? 0), ly = as(g.axes[1] ?? 0); invoer.padX = lx; invoer.padY = -ly;
