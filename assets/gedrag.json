@@ -419,7 +419,7 @@
   },
   "spullen/schepnet.glb": {
     "nicole": {
-      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
+      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). Een meerval vanaf te_groot_m meter krijgt ze er niet uit (Bob 4-12). Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
       "ziet_s": [3, 8],
       "zicht_m": 35,
       "probeert_s": [30, 50],
@@ -428,7 +428,8 @@
       "wild": 1.2,
       "praat_s": 7,
       "teveel": 6,
-      "vangt_kans": 0.35
+      "vangt_kans": 0.35,
+      "te_groot_m": 1.2
     }
   },
   "zwembad/badmeester": {
