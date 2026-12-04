@@ -405,7 +405,8 @@ export function bouwDomein(W, scene) {
       for (const [x, y] of [[x0 - 0.55, yZ], [x0 + 0.88, yZ - 0.78]]) cil(x, y + 0.004, zl, 0.04, 0.04, 0.008, Mrvs, 12); }   // de twee voetplaatjes (op de tegel en op de trede)
     blokken.push([ZB.trap ? ZB.trap.x1 + 0.3 : ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);   /* (Bob 3-12) behalve de trap: die loop je af; 30 cm voorbij de onderste trede lig je in het water en zwem je */
     if (ZB.trap) { const xa = ZB.x - ZB.b / 2, za = ZB.z - ZB.d / 2, zb = ZB.z + ZB.d / 2, t = ZB.trap;   // (Bob 3-12) de tegelrand rondom, maar niet over de trap: daar zijn de treden de vloer
-      vlakken.push([xa - rand, za - rand, t.x0, zb + rand, yZ], [t.x0, za - rand, t.x1, za + 0.1, yZ], [t.x0, zb - 0.1, t.x1, zb + rand, yZ], [t.x1, za - rand, ZB.x + ZB.b / 2 + rand, zb + rand, yZ]); }
+      vlakken.push([xa - rand, za - rand, t.x0, zb + rand, yZ], [t.x0, za - rand, t.x1, za + 0.1, yZ], [t.x0, zb - 0.1, t.x1, zb + rand, yZ], [t.x1, za - rand, ZB.x + ZB.b / 2 + rand, za, yZ], [t.x1, zb, ZB.x + ZB.b / 2 + rand, zb + rand, yZ], [ZB.x + ZB.b / 2, za, ZB.x + ZB.b / 2 + rand, zb, yZ],
+        [t.x1, za, ZB.x + ZB.b / 2, zb, yZ - 1.5]); }   /* binnen de rand de bodem van het bad: voorbij de onderste trede stap je het diepe in (eerst lag de tegelhoogte erover: een muur) */
     else vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom (zonder het oude terras, lokaal 1-12)
 
   // ---------- meubels ----------
