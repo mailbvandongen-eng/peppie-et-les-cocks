@@ -2315,5 +2315,23 @@
   "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
   "maker": "Bob en vrienden",
   "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/wim-wil-wat-zeggen-01.mp3": {
+  "naam": "Stem op de steiger: wim-wil-wat-zeggen-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2582.mov)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
+ },
+ "geluid/stemmen/kop-houden-01.mp3": {
+  "naam": "Stem op de steiger: kop-houden-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2583.mov)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
+ },
+ "geluid/stemmen/homo-ben-jij-dat-01.mp3": {
+  "naam": "Stem op de steiger: homo-ben-jij-dat-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2584.mov)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
  }
 }

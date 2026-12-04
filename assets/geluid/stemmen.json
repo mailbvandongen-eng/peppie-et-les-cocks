@@ -34,5 +34,17 @@
  {
   "bestand": "stemmen/even-lachen-01.mp3",
   "wanneer": "talk-zin"
+ },
+ {
+  "bestand": "stemmen/wim-wil-wat-zeggen-01.mp3",
+  "wanneer": "talk-zin"
+ },
+ {
+  "bestand": "stemmen/kop-houden-01.mp3",
+  "wanneer": "talk-zin"
+ },
+ {
+  "bestand": "stemmen/homo-ben-jij-dat-01.mp3",
+  "wanneer": "talk-zin"
  }
 ]
