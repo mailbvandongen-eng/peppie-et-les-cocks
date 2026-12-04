@@ -1099,7 +1099,7 @@ function stapTrap(dt) {
   if (T.t > VLUCHT + LIG && !T.op) { T.op = true; peppie.m.zet("opstaan", 1, 0); }
   if (T.t > VLUCHT + LIG + OP) { loop.trap = null; peppie.m.zet("staan"); } }
 function stapVrij(dt) {
-  if (W.zwem?.inBad(loop.pos, 0.05)) { W.spullen?.zwembad?.inHand && W.spullen.zwembad.laatLos(loop.pos); /* (Bob 4-12) val je met een vis in het bad, dan zwemt hij weg */ W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
+  if (W.zwem?.inBad(loop.pos, 0.05) && !W.zwem.opTrap?.(loop.pos) /* op de trap loop je gewoon (Bob 3-12) */) { W.spullen?.zwembad?.inHand && W.spullen.zwembad.laatLos(loop.pos); /* (Bob 4-12) val je met een vis in het bad, dan zwemt hij weg */ W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
   if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
