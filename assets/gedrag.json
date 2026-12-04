@@ -156,6 +156,14 @@
     }
   },
   "vis/meerval.glb": {
+    "nacht": {
+      "uitleg": "'s Nachts bijten de meervallen beter (Bob 4-12; zo vist hij echt op de Lot, met hoofdlamp). Factoren op het aasgedrag overdag (src/meerval.js), volledig bij volle nacht en geleidelijk in de schemering; elke meerval rolt één keer zijn eigen aard binnen elk bereik. ziet = van hoe ver hij je aas opmerkt (overdag 6 m); nieuwsgierig = kans dat hij op je aas afkomt (overdag 80 cm: 0,8, 150 cm: 0,5, groter: 0,35; nooit boven 0,97); zin = hoe snel hij zin krijgt om te pakken; sneller = hoe vlot hij zwemt (src/vissen.js); hoger_m = hoeveel meter hoger in het water hij zwemt (src/vissen.js, ook te zien op de livescope).",
+      "ziet": [1.2, 1.45],
+      "nieuwsgierig": [1.3, 1.6],
+      "zin": [1.4, 1.9],
+      "sneller": [1.1, 1.3],
+      "hoger_m": [0.5, 1.4]
+    },
     "kip": {
       "uitleg": "Een meerval en een spartelende kip (S8, 1-12). Alleen een grote meerval (groot_vanaf_m) doet mee, en alleen waar het water diep genoeg is (min_diepte_m, bij de kip). Elke meerval rolt één keer zijn eigen waarden: ziet_m = van hoe ver hij de kip opmerkt; hapt = kans dat hij gaat (hij beslist één keer per kip); komt_s = hoe lang hij erover doet om onder de kip boven te komen.",
       "groot_vanaf_m": 1.1,
