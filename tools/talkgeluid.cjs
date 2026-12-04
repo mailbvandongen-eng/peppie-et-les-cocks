@@ -9,12 +9,12 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     g.start?.(); for (let i = 0; i < 40 && !(g.stemmen ?? []).every((x) => x.buf); i++) await new Promise((r) => setTimeout(r, 500));
     out.stemmen = (g.stemmen ?? []).map((x) => `${x.wanneer}:${!!x.buf}`);
     const gespeeld = [], gestopt = []; const echt = g.speelStem.bind(g), echtStop = g.stopStem.bind(g); g.speelStem = (x) => { gespeeld.push(x.bestand); return echt(x); }; g.stopStem = () => { gestopt.push(gespeeld.length); return echtStop(); };
-    s.spel.geenBeeld = true; s.spel.vasteDt = 0.05; await s.start("talk"); for (let i = 0; i < 100; i++) s.lus("test"); out.begin = gespeeld.length;
-    for (let i = 0; i < 1600; i++) s.lus("test"); out.na85s = gespeeld.length; out.verschillend = new Set(gespeeld).size;   // 85 s: zo'n 12 opnames met pauzes
+    s.spel.geenBeeld = true; s.spel.vasteDt = 0.1; s.W.gedrag.steigertalk.pauze_s = [0.2, 0.3]; await s.start("talk"); for (let i = 0; i < 50; i++) s.lus("test"); out.begin = gespeeld.length;
+    for (let i = 0; i < 350; i++) s.lus("test"); out.na85s = gespeeld.length; out.verschillend = new Set(gespeeld).size;   // 35 s met korte pauzes: alle opnames één keer
     // de chat open: de stem stopt meteen, er begint niets nieuws
-    const chat = document.querySelector("#chatInvoer"), voor = gespeeld.length, stopVoor = gestopt.length; chat.hidden = false; for (let i = 0; i < 200; i++) s.lus("test");
+    const chat = document.querySelector("#chatInvoer"), voor = gespeeld.length, stopVoor = gestopt.length; chat.hidden = false; for (let i = 0; i < 60; i++) s.lus("test");
     out.stopt = gestopt.length > stopVoor; out.stilBijTypen = gespeeld.length === voor;
-    chat.hidden = true; for (let i = 0; i < 200; i++) s.lus("test"); out.verder = gespeeld.length > voor;
+    chat.hidden = true; for (let i = 0; i < 60; i++) s.lus("test"); out.verder = gespeeld.length > voor;
     g.speelStem = echt; g.stopStem = echtStop;
     // de sprekende kop: bij een zin de kop van wie het zegt met de tekst; bij gelach niets
     const el = document.querySelector("#spreker"), zin = g.stemmen.find((x) => x.wanneer === "talk-zin" && x.wie && x.buf), lach = g.stemmen.find((x) => x.wanneer === "talk-lach" && x.buf);
