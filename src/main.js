@@ -674,8 +674,8 @@ function stapKant(dt) {
   const k = kant; k.t += dt; let top;
   if (k.fase === "loop") {
     { const ren = invoer.ren || invoer.padRen || invoer.toets.ShiftLeft || invoer.toets.ShiftRight; stapLopen(dt, ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   /* lopen, rennen, sprinten zoals vrij rondlopen (lokaal 1-12) */
-    peppie.m.mixer.update(dt); top = houdHengel(loop.yaw, mengHouding(HOUDING.weg, HOUDING.naar, kantS(dt)));   /* van de kant af de punt omhoog, naar de kant toe naar het water, vloeiend (lokaal 1-12, S12) */ lijn.visible = false; dobber.visible = false;
-    const doel = loop.pos.clone().addScaledVector(voor(loop.yaw), 17), kan = W.inWater(doel.x, doel.z) && W.diepte(doel.x, doel.z) > 0.8;
+    peppie.m.mixer.update(dt); top = houdHengel(loop.yaw, mengHouding(HOUDING.weg, HOUDING.naar, kantS(dt)));   /* (Bob 5-12) jouw hengel door de draaiende ventilator: hij knapt, zoals die van Wim */ if (!k.gebroken) { hengel.g.updateMatrixWorld(true); const r = W.binnen?.raakFan?.(hengel.g.position.clone(), top.clone()); if (r) { hengel.g.scale.z = Math.max(0.15, r.t); k.gebroken = true; if (spelerNaam === "wim") geluid.speel("wim-niet-leuk", { gain: 0.9 }); } }   /* van de kant af de punt omhoog, naar de kant toe naar het water, vloeiend (lokaal 1-12, S12) */ lijn.visible = false; dobber.visible = false;
+    const doel = loop.pos.clone().addScaledVector(voor(loop.yaw), 17), kan = W.inWater(doel.x, doel.z) && W.diepte(doel.x, doel.z) > 0.8 && !k.gebroken;   /* met een geknapte hengel kun je niet werpen: stop en pak een nieuwe */
     knoppen({ A: kan ? "Werp" : null, B: spel.vrij ? "Stoppen" : null }); hud.tel.textContent = spel.vrij ? "" : `${k.n} / 3`; if (spel.vrij && invoer.Btik) { start("vrij", { hier: true }); return; }
     if (kan && invoer.Atik) { k.fase = "worp"; k.t = 0; k.doel.copy(doel).setY(0); geluid.ruis({ duur: 0.3, freq: 3000, gain: 0.15 }); }
   } else if (k.fase === "worp") {
