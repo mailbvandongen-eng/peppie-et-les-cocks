@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { V, tussen, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 import { onderWater } from "./water.js";
 import { laadGlb } from "./lader.js";
+import { nachtFactor, NACHT_STD } from "./meerval.js";
 
 // Bob (28-11): geen vissen zichtbaar in het water (ze zwommen stijf als blokken) en geen springende karper. Alleen op de livescope.
 const ZICHTBAAR = false, SPRONG = false;
@@ -101,13 +102,15 @@ export async function maakVisbestand(scene, W, { telefoon = false, fx = null, ge
     for (let i = lijst.length - 1; i >= 0; i--) { const v = lijst[i]; if (v.vast) continue; if (afstandXZ(v, midden) > R * 1.35) { const p = plek(R * 0.55, R * 1.2); if (p) nieuw(v, v.soort, p[0], p[1]); } }
     for (const s of scholen) { s.x += s.vx * dt; s.z += s.vz * dt; if (Math.random() < dt * 0.05) s.dDoel = tussen(0.8, Math.max(1, bodem(s.x, s.z) - 0.6)); if (s.dDoel != null) s.d += (s.dDoel - s.d) * Math.min(1, dt * 0.25); if (afstandXZ(s, midden) > R * 1.4 || bodem(s.x, s.z) < s.d + 0.5) nieuweSchool(s, R * 0.5, R * 1.1); }
     const alle = lijst.concat(reuzen);
-    for (const v of alle) { if (v.vast) continue;
+    // 's nachts (Bob 4-12): de meervallen zwemmen hoger in het water en wat vlotter (assets/gedrag.json "vis/meerval.glb".nacht, src/meerval.js)
+    const nm = W.nacht?.mate ?? 0, NG = W.gedrag?.["vis/meerval.glb"]?.nacht;
+    for (const v of alle) { if (v.vast) continue; const mvN = v.soort === "Meerval" && nm > 0;
       if (!v.leider && Math.hypot(v.tx - v.x, v.tz - v.z) < 0.8) { const a = Math.random() * 6.28, r = Math.random() * v.straal; v.tx = v.x0 + Math.cos(a) * r; v.tz = v.z0 + Math.sin(a) * r; }
       if (v.leider && !v.nieuws) { const L = v.leider; if (L.vast || !lijst.includes(L)) v.leider = null; else { const vh = L.h; v.tx = L.x - Math.sin(vh) * 0.9 + Math.cos(vh) * 0.6 * v.zij; v.tz = L.z - Math.cos(vh) * 0.9 - Math.sin(vh) * 0.6 * v.zij; v.boven = L.boven + 0.15; } }   // het maatje volgt
-      const dx = v.tx - v.x, dz = v.tz - v.z, l = Math.hypot(dx, dz) || 1, sn = (SOORTEN[v.soort].snel * (0.7 + v.lengte * 0.3) + (v.zin > 0 ? 0.3 : 0)) * (v.leider ? Math.min(2.2, 0.8 + l * 0.6) : 1);
+      const dx = v.tx - v.x, dz = v.tz - v.z, l = Math.hypot(dx, dz) || 1, sn = (SOORTEN[v.soort].snel * (0.7 + v.lengte * 0.3) + (v.zin > 0 ? 0.3 : 0)) * (v.leider ? Math.min(2.2, 0.8 + l * 0.6) : 1) * (mvN ? nachtFactor(v, NG?.sneller ?? NACHT_STD.sneller, nm) : 1);
       const nx = v.x + (dx / l) * sn * dt, nz = v.z + (dz / l) * sn * dt; if (bodem(nx, nz) > 0.8) { v.x = nx; v.z = nz; } else { v.tx = v.x0; v.tz = v.z0; }
       let dh = kortsteHoek(Math.atan2(dx, dz) - v.h); const dr = dh * Math.min(1, dt * 2); v.h += dr; v.draai = (v.draai ?? 0) * 0.9 + (dr / Math.max(dt, 0.001)) * 0.1;
-      const doelD = v.lok ?? Math.max(0.4, bodem(v.x, v.z) - v.boven); v.d += (doelD - v.d) * Math.min(1, dt * (v.lok != null ? 1.2 : 0.4)); v.staart += dt * (4 + sn * 8); }
+      const hoger = mvN ? nachtFactor(v, NG?.hoger_m ?? NACHT_STD.hoger_m, 1) * nm : 0 /* in meters */, doelD = v.lok ?? Math.max(0.4, bodem(v.x, v.z) - v.boven - hoger); v.d += (doelD - v.d) * Math.min(1, dt * (v.lok != null ? 1.2 : 0.4)); v.staart += dt * (4 + sn * 8); }
     if (!ZICHTBAAR) { for (const ms of Object.values(inst)) for (const m of ms) m.count = 0; for (const m of voorn) m.count = 0; }
     else {
     // tekenen (alleen wat in de buurt van de camera is; diep onder water zie je het toch niet)
