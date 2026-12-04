@@ -2,7 +2,7 @@
 // (Wim van zijn Fristi, de rest bier), en als je bij ze staat kun je proosten: dan heffen ze hun drank naar je en tikt het glas.
 // Alles met de bestaande bewegingen (bewegingen.glb) en armsturing (m.arm); de geluiden zijn echte opnames (Freesound, CC0).
 import * as THREE from "three";
-import { V, tussen, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
+import { V, tussen, bereik, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
 const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.Quaternion(), Y = V(0, 1, 0);
 
