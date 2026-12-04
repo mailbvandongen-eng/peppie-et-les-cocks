@@ -63,7 +63,16 @@ const mime = (f) => MIME[path.extname(f).toLowerCase()] ?? "application/octet-st
  *   bestand: (pad in de url) => eigen bestand of null (dan gewoon uit de map); bv. WAAKHOND_SRC
  *   geladen: (bestand, bytes) => ... bij elk geleverd bestand (zwaar.cjs telt zo de download)
  */
+// Zonder beeld (Bob 4-12): op deze server tekent de software-renderer (SwiftShader) tot 155 s over één beeld bij het zwembad; tests die alleen de
+// spelregels meten, hoeven niets te zien. Dan tekent het spel niet (window.__zonderBeeld; src/main.js) en is een test minuten in plaats van uren.
+// Tekenen blijft aan bij BEELD=1 of MOOI=1, bij scripts die altijd beelden maken (BEELDSCRIPTS), en met ZONDERBEELD=0. ZONDERBEELD=1 dwingt het af.
+// Een test die toch één beeld wil, roept window.__spel.spel.teken() aan (tekent precies één beeld).
+const BEELDSCRIPTS = new Set(["assets", "duiventil", "ezeltrap", "huis", "kant", "kwijt", "model", "portret", "rondje", "scope", "tafel", "telefoon", "verte", "zwembadtrap", "kijk", "omgeving"]);
+function zonderBeeld(omgeving = process.env, script = process.argv[1]) {
+  if (omgeving.ZONDERBEELD === "1") return true; if (omgeving.ZONDERBEELD === "0" || omgeving.BEELD || omgeving.MOOI) return false;
+  return !BEELDSCRIPTS.has(path.basename(script ?? "", ".cjs")); }
 function serveer(doel, { basis = "http://spel.test", map = ROOT, bestand = null, geladen = null } = {}) {
+  if (zonderBeeld()) doel.addInitScript(() => { window.__zonderBeeld = true; });
   return doel.route(basis.replace(/\/$/, "") + "/**", (r) => {
     let u = decodeURIComponent(new URL(r.request().url()).pathname); if (u.endsWith("/")) u += "index.html";
     const f = bestand?.(u) ?? path.join(map, u);
@@ -99,7 +108,7 @@ async function lanceer({ args = [], gpu, ...opties } = {}) {
   return require("./greepbank/rustig.cjs").lanceer(lanceerder, { executablePath: CHROME, args: chromeArgs(args, { gpu }), ...opties });
 }
 
-module.exports = { ROOT, LOT, MIME, mime, serveer, uitmap, lanceer, playwright, puppeteer, vind, moduleKandidaten, CHROME, zoekChrome, chromePaden, GL, SANDBOX, chromeArgs, PW, PUPPETEER };
+module.exports = { ROOT, LOT, MIME, mime, serveer, zonderBeeld, BEELDSCRIPTS, uitmap, lanceer, playwright, puppeteer, vind, moduleKandidaten, CHROME, zoekChrome, chromePaden, GL, SANDBOX, chromeArgs, PW, PUPPETEER };
 
 if (require.main === module) {   // node tools/omgeving.cjs: wat er gevonden is
   const rij = (naam, lijst, gevonden, env = []) => console.log(`${naam}:\n${env.filter((k) => !process.env[k]).map((k) => `    (${k} niet gezet)\n`).join("")}${lijst.map((p) => `  ${p === gevonden ? "→" : " "} ${p}`).join("\n")}`);
