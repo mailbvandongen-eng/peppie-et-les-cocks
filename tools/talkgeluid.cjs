@@ -15,11 +15,18 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     const chat = document.querySelector("#chatInvoer"), voor = gespeeld.length, stopVoor = gestopt.length; chat.hidden = false; for (let i = 0; i < 200; i++) s.lus("test");
     out.stopt = gestopt.length > stopVoor; out.stilBijTypen = gespeeld.length === voor;
     chat.hidden = true; for (let i = 0; i < 200; i++) s.lus("test"); out.verder = gespeeld.length > voor;
-    g.speelStem = echt; g.stopStem = echtStop; return out; });
+    g.speelStem = echt; g.stopStem = echtStop;
+    // de sprekende kop: bij een zin de kop van wie het zegt met de tekst; bij gelach niets
+    const el = document.querySelector("#spreker"), zin = g.stemmen.find((x) => x.wanneer === "talk-zin" && x.wie && x.buf), lach = g.stemmen.find((x) => x.wanneer === "talk-lach" && x.buf);
+    g.speelStem(zin); out.kop = { zicht: !el.hidden, img: el.querySelector("img").getAttribute("src"), tekst: el.querySelector("span").textContent, wie: zin.wie, verwacht: zin.tekst };
+    g.speelStem(lach); out.lachKop = !el.hidden; g.stopStem();
+    return out; });
   console.log(JSON.stringify(r));
-  moet(r.stemmen.length === 11 && r.stemmen.every((x) => x.endsWith(":true")), "de 11 opnames staan in stemmen.json en laden");
+  moet(r.stemmen.length === 12 && r.stemmen.every((x) => x.endsWith(":true")), "de 12 opnames staan in stemmen.json en laden");
   moet(r.begin >= 1, "bij het begin van steigertalk klinkt binnen 5 s iets");
   moet(r.na85s >= 8 && r.verschillend >= 8, "daarna continu, steeds een andere opname (geen herhaling voor alles één keer klonk)");
   moet(r.stopt && r.stilBijTypen, "de chat open om te typen: de stem stopt meteen en er begint niets nieuws");
   moet(r.verder, "de chat weer dicht: de stemmen gaan verder");
+  moet(r.kop.zicht && r.kop.img === `assets/portret/${r.kop.wie}.png` && r.kop.tekst === r.kop.verwacht, "bij een zin: de kop van wie het zegt, met de tekst");
+  moet(!r.lachKop, "bij gelach: geen kop en geen tekst");
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
