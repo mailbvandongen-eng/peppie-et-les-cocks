@@ -20,6 +20,11 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     const lg = s.scene.getObjectByName("zwembadleuning"), lp = new s.THREE.Box3().setFromObject(lg).getCenter(new s.THREE.Vector3()); out.leuningHard = !!lg.userData && W.blokken.some((k) => lp.x > k.x0 - 0.3 && lp.x < k.x1 + 0.3 && lp.z > k.z0 - 0.3 && lp.z < k.z1 + 0.3);
     return out; });
   console.log(JSON.stringify(r));
+  // een stoel in het bad: drijft op het water (er ligt geen onzichtbare tegelvloer meer over het bad)
+  const st = await p.evaluate(() => { const s = window.__spel, W = s.W, Z = W.zwem, ZB = Z.__ZB, d = W.fys.dingen.find((x) => x.drijft), q = Z.__wer(ZB.x + 1, 0, ZB.z);
+    d.body.position.set(q.x, Z.peil + 1, q.z); d.body.velocity.set(0, 0, 0); d.body.wakeUp(); s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; for (let i = 0; i < 120; i++) s.lus("test"); s.spel.geenBeeld = false; s.spel.vasteDt = null;
+    return { soort: d.soort, y: +(d.body.position.y - Z.peil).toFixed(2) }; });
+  console.log("stoel", JSON.stringify(st)); moet(st.y > -0.5 && st.y < 0.5, "een stoel in het bad drijft (zakt niet naar de bodem, ligt niet op tegelhoogte)");
   moet(r.diepsteTrede < r.ys[0] - 0.5, "je loopt de treden af (meer dan een halve meter omlaag)");
   moet(r.na === "zwem", "voorbij de onderste trede: zwemmen");
   moet(r.terug === "vrij" && r.opTrap && Math.abs(r.yTerug) < 0.05, "terug tegen de trap: je staat op een trede");

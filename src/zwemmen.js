@@ -55,7 +55,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   function hoofdOp(w, y, snel = 6, dt = 0.05) { w.g.updateMatrixWorld(true); const k = w.m.plek("DEF-head").y; w.g.position.y += (y - k) * Math.min(1, dt * snel); }
 
   return {
-    vissen, inBad, opTrap, __ZB: ZB, __lok: lok, __wer: wer,   /* (tests) */
+    vissen, inBad, opTrap, peil: WATER /* het waterpeil van het bad (src/fysica.js: drijven) */, __ZB: ZB, __lok: lok, __wer: wer,   /* (tests) */
     get fase() { return S.fase; },
     get emmer() { return S.emmer; },
     /** Voeg een gevangen vis toe aan de emmer (vangst). */
