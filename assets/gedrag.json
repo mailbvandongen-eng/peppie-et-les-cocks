@@ -443,7 +443,8 @@
     }
   },
   "steigertalk": {
-    "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s begint het, daarna continu alle goedgekeurde opnames (assets/geluid/stemmen.json: talk-lach, talk-zin) in een geschudde rij, met pauze_s seconden ertussen. Opent iemand de chat om te typen, dan stopt de stem.",
-    "pauze_s": [1, 4]
+    "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s begint het, daarna continu alle goedgekeurde opnames (assets/geluid/stemmen.json: talk-lach, talk-zin) in een geschudde rij, met pauze_s seconden ertussen. Opent iemand de chat om te typen, dan stopt de stem. stem_snelheid: hoeveel sneller (en dus hoger) de stemmen klinken; 1 = echt, 1,2 = een beetje Donald Duck (Bob 4-12).",
+    "pauze_s": [1, 4],
+    "stem_snelheid": 1.2
   }
 }
