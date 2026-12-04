@@ -120,6 +120,10 @@ const geluid = { ctx: null,
   zet(n, sterk, rate = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; let l = this.lus[n];
     if (!l && sterk > 0.02) { const s_ = c.createBufferSource(), g = c.createGain(); s_.buffer = b; s_.loop = true; g.gain.value = 0; s_.connect(g); g.connect(c.destination); s_.start(); l = this.lus[n] = { s: s_, g }; }
     if (l) { l.g.gain.setTargetAtTime(sterk, c.currentTime, 0.05); l.s.playbackRate.setTargetAtTime(rate, c.currentTime, 0.1); } },
+  /** (Bob 4-12) één bepaalde opname uit stemmen.json afspelen (steigertalk); geeft de duur (s), of 0 als hij er (nog) niet is. */
+  speelStem(s_) { if (!s_?.buf || !this.ctx) return 0; this.stopStem(); const b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.connect(this.ctx.destination); b.start(); this.stemBron = b; return s_.buf.duration; },
+  /** De opname van speelStem meteen stil (iemand gaat typen in de chat). */
+  stopStem() { try { this.stemBron?.stop(); } catch {} this.stemBron = null; },
   stem(wanneer) { const l = this.stemmen.filter((s_) => s_.wanneer === wanneer && s_.buf); if (!l.length || this.ctx.currentTime < (this.stilTot ?? 0)) return; const s_ = l[(Math.random() * l.length) | 0], b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.connect(this.ctx.destination); b.start(); this.stilTot = this.ctx.currentTime + s_.buf.duration + 4; },
   /** De portofoon (Alecto FR300OE) bij het indrukken van de spreektoets: korte ruis en de roger-piep (lokaal 2-12). Staat klaar: het spel heeft
    *  nog geen handeling met de portofoon; wie die bouwt, roept geluid.portofoon() aan. De twee opnames worden pas bij de eerste keer gehaald. */

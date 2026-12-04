@@ -443,8 +443,7 @@
     }
   },
   "steigertalk": {
-    "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s een lach, daarna elke geluid_s seconden gelach of (met kans zin_kans) een zin uit Bobs video's. De opnames staan in assets/geluid/stemmen.json (talk-lach, talk-zin).",
-    "geluid_s": [25, 60],
-    "zin_kans": 0.3
+    "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s begint het, daarna continu alle goedgekeurde opnames (assets/geluid/stemmen.json: talk-lach, talk-zin) in een geschudde rij, met pauze_s seconden ertussen. Opent iemand de chat om te typen, dan stopt de stem.",
+    "pauze_s": [1, 4]
   }
 }
