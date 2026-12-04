@@ -252,7 +252,8 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
     W.tafelBlokken.push({ x0: Math.min(...h.map((p) => p.x)), x1: Math.max(...h.map((p) => p.x)), z0: Math.min(...h.map((p) => p.z)), z1: Math.max(...h.map((p) => p.z)) }); } }
   // wie er aan tafel zit, heeft zijn eigen drank voor zich: Wim zijn Fristi, de anderen een Heineken
   W.drankModel = { fles: fles.clone(true), blik: blik.clone(true) };   // voor steigertalk
-  W.leven = maakLeven({ fles: fles.clone(true), fristi: blik, tafelDrank: () => (blik.visible ? blik : fles.visible ? fles : null), geluid, houd: (...a) => W.houd?.(...a) });
+  W.leven = maakLeven({ fles: fles.clone(true), fristi: blik, tafelDrank: () => (blik.visible ? blik : fles.visible ? fles : null), geluid, houd: (...a) => W.houd?.(...a),
+    gedrag: () => W.gedrag?.mensen?.gebaren, water: (x, z) => W.inWater?.(x, z) && W.opSteiger?.(x, z) == null, tafelBlad: () => W.tafelBlad ?? null });   /* gebaren met de vrije hand (Bob 4-12) */
   W.zetTafelDrank = (w, zit, tafel) => { blik.visible = w === C.wim; fles.visible = w !== C.wim;
     const d = V(tafel.x - zit.x, 0, tafel.z - zit.z).normalize(), plek = V(zit.x, 0, zit.z).addScaledVector(d, 0.5).add(V(-d.z, 0, d.x).multiplyScalar(0.18));
     for (const k of [blik, fles]) { k.position.set(plek.x, W.tafelBlad ?? W.hoogte(tafel.x, tafel.z) + 0.765, plek.z);   /* óp het blad (knoop 'blad' van het model; lokaal 1-12) */ k.lookAt(zit.x, k.position.y, zit.z); } }; }
