@@ -4,7 +4,7 @@ const { lanceer, serveer } = require("./omgeving.cjs");
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
 (async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 800, height: 450 } }); await serveer(p);
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
-  await p.goto("http://spel.test/?snel&kamer=test", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
+  await p.goto("http://spel.test/?snel&kamer=test-trap", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
   const r = await p.evaluate(() => { const s = window.__spel, W = s.W, Z = W.zwem, ZB = Z.__ZB, t = ZB.trap, out = { ys: [], modi: [] };
     const midZ = ZB.z + 0.8, start = Z.__wer(t.x0 - 0.6, 0, midZ), d = Z.__wer(1, 0, 0).sub(Z.__wer(0, 0, 0)).normalize();
