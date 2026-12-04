@@ -109,7 +109,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
       if (vast) { const q = f.draagPlek(p, speler.yaw); vast.body.position.set(q.x, q.y, q.z); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
-      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, bad = W.zwem?.inBad?.(bp, 0.1) ? W.zwem.peil : null, nat = bad != null ? bp.y < bad + 0.15 : W.inWater(bp.x, bp.z) && bp.y < 0.15; d.badPeil = bad;   /* het zwembad telt ook als water (Bob 3-12: er ligt geen onzichtbare tegelvloer meer over het bad) */
+      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, bad = W.zwem?.inBad?.(V(bp.x, bp.y, bp.z), 0.1) ? W.zwem.peil : null, nat = bad != null ? bp.y < bad + 0.15 : W.inWater(bp.x, bp.z) && bp.y < 0.15; d.badPeil = bad;   /* het zwembad telt ook als water (Bob 3-12: er ligt geen onzichtbare tegelvloer meer over het bad) */
         if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
         else if (!nat && d.nat && bp.y > 0.3) { d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
       wereld.step(1 / 60, dt, 3);
