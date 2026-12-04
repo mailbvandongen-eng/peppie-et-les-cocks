@@ -53,4 +53,5 @@ export const BIJ = {
   "Laat los": "los", "Schep": "schep", "Omscheppen": "schep", "Voeren": "voer", "Halibut": "voer", "Bak vullen": "bak", "Instappen": "vlot", "Slok": "fles", "Proost": "proost",
   "Zitten": "stoel", "Pak op": "pak", "Neerzetten": "neer", "Neerleggen": "neer", "Gooien": "gooi", "Ga je mee?": "volg", "Blijf hier": "stop",
   "Muziek": "muziek", "Stil": "stil", "Uitklappen": "zeil", "Opvouwen": "zeil", "Uitleggen": "lokaas", "Bommetje": "bommetje", "Kopsprong": "kopsprong", "Duiken": "duiken", "Boven": "boven", "Eruit": "uit", "Loslaten": "loslaten", "Hengel": "werp",
+  "Uitrollen": "zeil", "Oprollen": "zeil", "Meenemen": "pak", "Op de mat": "neer", "Meten": "oog", "Foto": "camera", "Verlaat": "pak",   // de onthaakmat (Bob 4-12)
 };

@@ -286,7 +286,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       m.arm("L", onder.clone().addScaledVector(r, -a), V(0, -1, 0).addScaledVector(r, -0.6)); m.arm("R", onder.clone().addScaledVector(r, a), V(0, -1, 0).addScaledVector(r, 0.6));
       m.object.updateMatrixWorld(true); H.position.y = (m.plek("DEF-handL").y + m.plek("DEF-handR").y) / 2 + H.userData.half * 0.75 + 0.03; }   // de vis ligt óp de handen, niet erdoorheen
   }
-  const zwembad = { BAD, bijBad, magIn,
+  const zwembad = { BAD, bijBad, magIn, maakVis /* ook voor de onthaakmat (src/onthaakmat.js) */,
     get vissen() { return BAD.vissen; }, get inHand() { return BAD.inHand; },
     /** Een vangst meenemen (src/main.js vangst). Had je er al een, dan zwemt die terug de rivier in. */
     async neem(vis) { const v = { soort: vis.soort, lengte: vis.lengte }; const oud = BAD.inHand; BAD.inHand = v; BAD.handG?.removeFromParent(); BAD.handG = null;
@@ -338,11 +338,13 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     acties(pos, hand) {
       const bijJbl = jbl && jbl.getWorldPosition(V()).distanceTo(pos) < 2.6;
       if (zeil.bezig) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };   // tijdens het uitklappen geen knoppen (Paul, lokaal 30-11)
+      const ma = W.mat?.acties(pos); if (ma?.alles) return ma;   // de onthaakmat: rollen, dragen, de vis erop (src/onthaakmat.js, Bob 4-12)
       if (BAD.inHand) { const vol = BAD.vissen.length >= BAD.max, rivier = W.oever(pos.x, pos.z) > -2.5 || W.opSteiger(pos.x, pos.z) !== null;   // een vis in je handen: loslaten in het bad of terug in de rivier, verder niets (S16, lokaal 1-12)
-        return { A: bijBad(pos) ? { tekst: vol ? "Bad vol" : "Loslaten", doe: () => { if (!vol) zwembad.laatLos(pos); } } : { tekst: "", doe() {} }, B: rivier ? { tekst: "Terug", doe: () => zwembad.terug() } : null, voeren: true }; }
+        return { A: ma?.A ?? (bijBad(pos) ? { tekst: vol ? "Bad vol" : "Loslaten", doe: () => { if (!vol) zwembad.laatLos(pos); } } : { tekst: "", doe() {} }), B: rivier ? { tekst: "Terug", doe: () => { if (!W.mat?.terug(pos)) zwembad.terug(); } } : null, voeren: true }; }   /* (Bob 4-12) op de onthaakmat leggen; terug: knielen aan de rand en hem laten wegzwemmen (src/onthaakmat.js) */
       let A = null, B = null;
       if (bijJbl) A = { tekst: muziek.aan ? "Stil" : "Muziek", doe: () => { muziek.aan = !muziek.aan; if (muziek.aan) muziek.nr = (muziek.nr + 1) % muziek.lijst.length; } };
       { const v = VR.acties(pos); if (v.voeren || v.A || v.B) { A = v.A ?? A; B = v.B ?? B; } if (VR.bezig) return v; }   // schep, bak vullen, voeren, halibut, omscheppen (src/voeren.js, lokaal 1-12)
+      if (!A && !VR.voer.inHand && ma?.A) A = ma.A; if (!B && !VR.voer.inHand && ma?.B) B = ma.B;   // de onthaakmat uitrollen, oprollen, meenemen (Bob 4-12)
       if (!A && !VR.voer.inHand && bijZeil(pos)) A = { tekst: zeil.open ? "Opvouwen" : "Uitklappen", doe: beginZeil };   // het afdekzeil (Paul, lokaal 30-11)
       if (!A && belP && afstandXZ(belP, pos) < 1.4) A = { tekst: "Bel", doe: () => (W.chez ? W.chez.bel(pos) : geluid.speel("bel", { gain: 0.7 })) };   // Chez Jan et Nicole: de kaart (src/chezjan.js)   // het restaurantbelletje (lokaal 1-12)
       return { A, B, voeren: VR.voer.inHand };
@@ -374,6 +376,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       stapRobot(dt);
       stapBad(dt, speler);   // vissen in het zwembad en de vis in je handen (S16, lokaal 1-12)
       stapZeil(dt, speler);   // het afdekzeil uitklappen / opvouwen (Paul, lokaal 30-11)
+      W.mat?.stap(dt, speler);   // de onthaakmat (Bob 4-12, src/onthaakmat.js)
       // de JBL: muziek uit de speaker, zachter op afstand
       if (geluid.ctx && jbl) { const d = jbl.getWorldPosition(V()).distanceTo(speler.pos), sterk = muziek.aan ? Math.max(0, 0.55 * (1 - d / 28)) : 0;
         for (const [i, n_] of muziek.lijst.entries()) geluid.muziek(n_, i === muziek.nr ? sterk : 0); }
