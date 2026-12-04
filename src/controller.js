@@ -5,18 +5,36 @@
 const DOOD = 0.18;   // speling van de sticks
 const as = (v) => (Math.abs(v) < DOOD ? 0 : (v - Math.sign(v) * DOOD) / (1 - DOOD));
 
-export function maakController({ invoer, cam, klem, acties }) {
+// (Bob 4-12) Met de controller verdwijnen ÁLLE knoppen uit beeld (index.html: body.pad). Wat anders alleen met een schermknop kan
+// (dag/nacht, spullen zoeken, scorebord, weergave, naar het hoofdmenu), staat in een klein controllermenu onder ≡ (Start):
+// kiezen met het kruis of de stick, A = kiezen, B of ≡ = dicht. Alleen iconen, geen tekst. Op het startscherm start A het spel.
+export function maakController({ invoer, cam, klem, acties, menuItems = () => [], icoon = null }) {
   const vorig = new Map(); let actief = 0;
+  const M = { open: false, i: 0, el: null, items: [] };
+  function tekenMenu() {
+    if (!M.el) { M.el = document.createElement("div"); M.el.id = "padMenu"; M.el.hidden = true; document.body.appendChild(M.el); }
+    M.el.innerHTML = M.items.map((it, i) => `<div class="tegel${i === M.i ? " focus" : ""}" aria-label="${it.naam}">${icoon ? icoon(it.icoon) : it.naam}</div>`).join(""); }
+  function openMenu() { M.items = menuItems().filter((it) => it.kan?.() ?? true); if (!M.items.length) return; M.open = true; M.i = 0; tekenMenu(); M.el.hidden = false;
+    invoer.padX = invoer.padY = 0; invoer.A = invoer.B = invoer.op = invoer.neer = false; }
+  function sluitMenu() { M.open = false; if (M.el) M.el.hidden = true; }
   addEventListener("gamepadconnected", () => { actief = 3; document.body.classList.add("pad"); });
   addEventListener("gamepaddisconnected", () => { if (![...(navigator.getGamepads?.() ?? [])].some(Boolean)) { document.body.classList.remove("pad"); invoer.padX = invoer.padY = 0; } });
-  addEventListener("pointerdown", () => { if (actief) { actief = 0; document.body.classList.remove("pad"); } }, true);   // tik je op het scherm, dan zijn de schermknoppen er weer
+  addEventListener("pointerdown", () => { if (M.open) sluitMenu(); if (actief) { actief = 0; document.body.classList.remove("pad"); } }, true);   // tik je op het scherm, dan zijn de schermknoppen er weer
   return {
     get aan() { return actief > 0; },
+    get menuOpen() { return M.open; },
     /** elk beeld: de controller uitlezen */
     stap(dt) {
       const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; if (!pads.length) return;
       const g = pads[0], knop = (i) => !!g.buttons[i]?.pressed, oud = vorig.get(g.index) ?? [], nu = g.buttons.map((b) => b.pressed); vorig.set(g.index, nu);
       const druk = (i) => nu[i] && !oud[i];   // net ingedrukt
+      // het controllermenu: zolang het open is, gaat de controller alleen naar het menu
+      if (M.open) { const n = M.items.length, sx = as(g.axes[0] ?? 0); M.stick = (M.stick ?? 0) - dt;
+        let stap = druk(15) || druk(13) ? 1 : druk(14) || druk(12) ? -1 : 0; if (!stap && Math.abs(sx) > 0.6 && M.stick <= 0) { stap = Math.sign(sx); M.stick = 0.3; }
+        if (stap) { M.i = (M.i + stap + n) % n; tekenMenu(); }
+        if (druk(0)) { const it = M.items[M.i]; sluitMenu(); it?.doe(); } else if (druk(1) || druk(9)) sluitMenu();
+        actief = 1; document.body.classList.add("pad"); return; }
+      if (acties.opStart?.() && (druk(0) || druk(9))) { acties.start?.(); actief = 1; document.body.classList.add("pad"); return; }   // op het startscherm: A of ≡ = Spelen
       // linkerstick: lopen / sturen (omhoog = vooruit)
       const lx = as(g.axes[0] ?? 0), ly = as(g.axes[1] ?? 0); invoer.padX = lx; invoer.padY = -ly;
       // rechterstick: rondkijken (of de sonar draaien in de bellyboat met de scope)
@@ -30,7 +48,7 @@ export function maakController({ invoer, cam, klem, acties }) {
       if (anders(5, 12)) invoer.op = knop(5) || knop(12); if (anders(4, 13)) invoer.neer = knop(4) || knop(13);          // R1 / ↑ = aas omhoog, L1 / ↓ = aas omlaag
       invoer.padRen = knop(6) || knop(10);                                         // L2 of L3 vasthouden = rennen
       if (druk(14)) acties.slip?.(-0.1); if (druk(15)) acties.slip?.(0.1);          // ← → = slip losser / vaster
-      if (druk(8)) acties.weergave?.(); if (druk(9)) acties.menu?.(); if (druk(16) || druk(17)) acties.talk?.();   // Share = weergave, Options = menu, PS/touchpad = steigertalk
+      if (druk(8)) acties.weergave?.(); if (druk(9)) openMenu(); if (druk(16) || druk(17)) acties.talk?.();   // Share = weergave, Options = menu, PS/touchpad = steigertalk
       if (druk(11)) cam.pitch = 0.28;                                              // R3 = camera recht
       if (lx || ly || rx || ry || nu.some(Boolean)) { actief = 1; document.body.classList.add("pad"); }
     },
