@@ -1,0 +1,38 @@
+[
+ {
+  "bestand": "stemmen/lach-instapplek-01.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-03.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-04.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-05.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-07.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/metertje-01.mp3",
+  "wanneer": "talk-zin"
+ },
+ {
+  "bestand": "stemmen/moeder-halen-01.mp3",
+  "wanneer": "talk-zin"
+ },
+ {
+  "bestand": "stemmen/ongelooflijk-01.mp3",
+  "wanneer": "talk-zin"
+ },
+ {
+  "bestand": "stemmen/even-lachen-01.mp3",
+  "wanneer": "talk-zin"
+ }
+]

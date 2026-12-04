@@ -441,5 +441,10 @@
       "blaft_na_s": [6, 11],
       "rent": 1
     }
+  },
+  "steigertalk": {
+    "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s een lach, daarna elke geluid_s seconden gelach of (met kans zin_kans) een zin uit Bobs video's. De opnames staan in assets/geluid/stemmen.json (talk-lach, talk-zin).",
+    "geluid_s": [25, 60],
+    "zin_kans": 0.3
   }
 }
