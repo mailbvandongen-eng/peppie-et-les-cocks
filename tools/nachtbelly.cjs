@@ -9,7 +9,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const p = await b.newPage({ viewport: { width: 640, height: 360 } });
   await serveer(p);
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
-  await p.goto("http://spel.test/?snel&kamer=test", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
+  await p.goto("http://spel.test/?snel&kamer=test-nacht", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; s.kiesSpeler("paul"); document.querySelector("#menu").hidden = true; await s.start("belly"); s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; });
   const stappen = (n, voor = "") => p.evaluate(([n, voor]) => { const s = window.__spel; s.spel.vasteDt = 0.05; s.spel.geenBeeld = true; if (voor) (0, eval)(voor); for (let i = 0; i < n; i++) s.lus("test"); }, [n, voor]);
   const meet = () => p.evaluate(() => { const s = window.__spel, N = s.W.nacht, h = N.hoofdlamp, sl = N.schermLicht, u = s.W.water?.mat?.uniforms ?? null, T = s.THREE;
@@ -58,12 +58,12 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     const proef = (nacht) => { let pakt = 0, tijd = 0, n = 0; for (let t = 0; t < 300; t++) { const ag = new A(); ag.aanT = 1e9; ag.nacht = nacht; ag.nachtG = NG;
         const vissen = Array.from({ length: 12 }, (_, i) => { const a = Math.random() * 6.28, r_ = 2 + Math.random() * 5.5; return { soort: "Meerval", lengte: [0.8, 1.3, 2.0][i % 3], x: Math.cos(a) * r_, z: Math.sin(a) * r_, d: 3 + (Math.random() - 0.5) * 2, h: 0 }; });
         for (let k = 0; k < 600; k++) { const r = ag.stap(0.1, vissen, { x: 0, z: 0 }, 3, 5); for (const f of vissen) if (f.tx !== undefined) { f.x += (f.tx - f.x) * 0.05; f.z += (f.tz - f.z) * 0.05; if (f.lok != null) f.d += (f.lok - f.d) * 0.1; }
-          if (r.pakt) { pakt++; if (!n || true) { tijd += k * 0.1; n++; } r.pakt.vast = true; ag.pakt = null; } } }
+          if (r.pakt) { if (!vissen.some((f) => f.vast)) { tijd += k * 0.1; n++; } pakt++; r.pakt.vast = true; ag.pakt = null; }   /* tijd tot de eerste beet */ } }
       return { pakt, perMinuut: +(pakt / 300).toFixed(2), gemTijd: +(tijd / Math.max(1, n)).toFixed(1) }; };
     return { dag: proef(0), nacht: proef(1) }; });
   console.log("aasgedrag 300 × 60 s, 12 meervallen:", JSON.stringify(bijt));
   moet(bijt.nacht.pakt > bijt.dag.pakt * 1.15, "'s nachts pakken de meervallen vaker");
-  moet(bijt.nacht.gemTijd < bijt.dag.gemTijd, "'s nachts pakken ze sneller");
+  moet(bijt.nacht.gemTijd < bijt.dag.gemTijd, "'s nachts komt de eerste beet sneller");
   moet(bijt.nacht.pakt < bijt.dag.pakt * 3, "klein maar merkbaar (niet alles bijt meteen)");
   // 6. weer dag: alles uit
   await p.evaluate(() => window.__spel.W.nacht.zet(false)); await stappen(90); r = await meet(); console.log("weer dag", JSON.stringify(r), "water", await waterLamp());
