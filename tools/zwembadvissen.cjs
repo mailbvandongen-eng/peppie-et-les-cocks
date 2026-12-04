@@ -23,13 +23,13 @@ const UIT = uitmap("zwembadvissen"); let fout = 0; const moet = (ok, wat) => { c
 
   // 2. Nicole: 9 vissen, vangkans 1 → ze vangt er tot er 6 zijn; daarna lukt het niet meer
   const vul = (n) => p.evaluate(async (n) => { const Z = window.__spel.W.spullen.zwembad; Z.leeg(); for (let i = 0; i < n; i++) { await Z.neem({ soort: ["Karper", "Brasem", "Snoekbaars"][i % 3], lengte: 0.5 + (i % 4) * 0.1 }); Z.laatLos(null); } await new Promise((r) => setTimeout(r, 1500)); return Z.vissen.length; }, n);
-  // in stukjes van 100 stappen (één lange evaluate liep vast); stopt zodra Nicole klaar is met vangen (6 over en ze is niet meer bezig met een vis)
+  // in stukjes van 300 stappen, zonder tussendoor te tekenen (de software-renderer deed ± 155 s over één beeld bij het bad); stopt zodra Nicole klaar is met vangen (6 over en ze is niet meer bezig met een vis)
   const loop = async (sec, kans, stopBij = null) => { const r = { hebbes: 0, weg: 0 }; let vorige = null;
     await p.evaluate((kans) => { const s = window.__spel, W = s.W, G = W.gedrag["spullen/schepnet.glb"].nicole; G.__oud = G.vangt_kans; G.vangt_kans = kans; W.__gemeld = []; W.__echt = W.samen.spul; W.samen.spul = (id, w) => W.__gemeld.push([id, w]); W.nicoleNet.nu(); }, kans);
-    for (let n = 0; n < sec / 0.1 / 100; n++) { const st = await p.evaluate((vorige) => { const s = window.__spel, nn = s.W.nicoleNet; let h = 0; s.spel.vasteDt = 0.1; s.spel.geenBeeld = true;
-        for (let i = 0; i < 100; i++) { s.lus("test"); if (nn.N.fase === "hebbes" && vorige !== "hebbes") h++; vorige = nn.N.fase; } s.spel.geenBeeld = false; s.spel.vasteDt = null; return { h, vorige, nu: s.W.spullen.zwembad.vissen.length, fase: nn.N.fase }; }, vorige);
-      r.hebbes += st.h; vorige = st.vorige; r.nu = st.nu; r.fase = st.fase; if (stopBij !== null && st.nu <= stopBij && !["hebbes", "gooien"].includes(st.fase)) break; }
-    r.weg = await p.evaluate(() => { const W = window.__spel.W, G = W.gedrag["spullen/schepnet.glb"].nicole; G.vangt_kans = G.__oud; W.samen.spul = W.__echt; return W.__gemeld.filter(([id, w]) => w[0] === -1).length; }); return r; };
+    const T0 = Date.now(); for (let n = 0; n < sec / 0.1 / 300; n++) { const st = await p.evaluate((vorige) => { const s = window.__spel, nn = s.W.nicoleNet; let h = 0; s.spel.vasteDt = 0.1; s.spel.geenBeeld = true;
+        for (let i = 0; i < 300; i++) { s.lus("test"); if (nn.N.fase === "hebbes" && vorige !== "hebbes") h++; vorige = nn.N.fase; } const q = s.W.bewonersLijst[1].g.position; return { h, vorige, nu: s.W.spullen.zwembad.vissen.length, fase: nn.N.fase, waar: q.x.toFixed(1) + "," + q.z.toFixed(1) }; }, vorige);
+      console.log(`  stuk ${n}: ${((Date.now() - T0) / 1000).toFixed(0)} s, fase ${st.fase}, ${st.nu} vissen, Nicole ${st.waar}`); r.hebbes += st.h; vorige = st.vorige; r.nu = st.nu; r.fase = st.fase; if (stopBij !== null && st.nu <= stopBij && !["hebbes", "gooien"].includes(st.fase)) break; }
+    r.weg = await p.evaluate(() => { window.__spel.spel.geenBeeld = false; window.__spel.spel.vasteDt = null; const W = window.__spel.W, G = W.gedrag["spullen/schepnet.glb"].nicole; G.vangt_kans = G.__oud; W.samen.spul = W.__echt; return W.__gemeld.filter(([id, w]) => w[0] === -1).length; }); return r; };
   console.log("gevuld", await vul(9));
   const r2 = await loop(150, 1, 6); console.log("nicole", JSON.stringify(r2));
   moet(r2.hebbes >= 1 && r2.nu === 6, "bij 9 vissen vist Nicole er een paar uit, tot er 6 over zijn");
