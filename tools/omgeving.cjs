@@ -72,7 +72,11 @@ function zonderBeeld(omgeving = process.env, script = process.argv[1]) {
   if (omgeving.ZONDERBEELD === "1") return true; if (omgeving.ZONDERBEELD === "0" || omgeving.BEELD || omgeving.MOOI) return false;
   return !BEELDSCRIPTS.has(path.basename(script ?? "", ".cjs")); }
 function serveer(doel, { basis = "http://spel.test", map = ROOT, bestand = null, geladen = null } = {}) {
-  if (zonderBeeld()) doel.addInitScript(() => { window.__zonderBeeld = true; });
+  if (zonderBeeld()) doel.addInitScript(() => { window.__zonderBeeld = true;
+    // ook de pagina zelf niet laten samenstellen: zonder videokaart kost het wazige glas achter de knoppen (backdrop-filter) en elke animatie
+    // bijna een hele kern per test. Het canvas onzichtbaar (er wordt toch niet getekend), effecten uit. Knoppen en hun maten blijven gewoon bestaan.
+    const st = document.createElement("style"); st.textContent = "*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition:none!important;filter:none!important;box-shadow:none!important}canvas{visibility:hidden!important}";
+    (document.head ?? document.documentElement).appendChild(st); });
   return doel.route(basis.replace(/\/$/, "") + "/**", (r) => {
     let u = decodeURIComponent(new URL(r.request().url()).pathname); if (u.endsWith("/")) u += "index.html";
     const f = bestand?.(u) ?? path.join(map, u);
