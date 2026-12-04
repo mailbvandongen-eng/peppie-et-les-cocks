@@ -127,7 +127,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   const R = { x: ZB.x - ZB.b / 2 + 2.0, baan: 0, rich: 1, fase: "rij", h: 0, t: 0 };
   const BANEN = Math.floor((ZB.d - 0.6) / 0.45), baanZ = (i) => ZB.z - ZB.d / 2 + 0.35 + i * 0.45;
   function stapRobot(dt) {
-    const trap = baanZ(R.baan) < ZB.z - ZB.d / 2 + 2.0 ? 1.55 : 0;   // de banen langs de zwembadtrap (domein.js) keren vóór de onderste trede (lokaal 30-11)
+    const trap = ZB.trap ? ZB.trap.x1 - ZB.trap.x0 + 0.15 : 1.55;   // de trap loopt over de hele korte kant (domein.js, Bob 3-12): elke baan keert 15 cm vóór de onderste trede
     const wand = R.rich > 0 ? ZB.x + ZB.b / 2 - 0.25 : ZB.x - ZB.b / 2 + 0.25 + trap;
     let y = bodem, pitch = 0, x = R.x, z = baanZ(R.baan);
     if (R.fase === "rij") { R.x += R.rich * SNEL * dt; x = R.x; if ((R.x - wand) * R.rich >= 0) { R.x = wand; R.fase = "op"; R.h = 0; } }
