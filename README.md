@@ -440,6 +440,7 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/duiventil.cjs`, `tools/binnen/` | de duiventil van binnen (Bob): naar binnen, de muren hard, de trap op en af, Wims hengeltop in de ventilator; `kamers.md` (de kamers uit Bobs video's), `maak.mjs`; beelden |
+| `tools/duiventilbeneden.cjs` | de duiventil beneden (Bob 4-12): de trap langs de achtermuur, de deur naast de trap, het portaal, het gangetje en de keuken; lopen, hard, drie beelden |
 | `tools/samen-spullen.cjs` | samen spelen met spullen (Bob): wat jij neerzet wordt gemeld, wat een ander neerlegde komt bij jou op die plek |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
 | `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
