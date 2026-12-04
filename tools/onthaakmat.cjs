@@ -41,7 +41,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const ligt = await kijk(`(() => { const l = W.mat.o.worldToLocal(M.vis.g.position.clone()); const k = s.peppie.g.position.distanceTo(M.plek.clone().setY(s.peppie.g.position.y)); return { x: +l.x.toFixed(2), y: +l.y.toFixed(2), z: +l.z.toFixed(2), knielt: s.peppie.m.huidig, k: +k.toFixed(2), helper: M.helper?.m.naam ?? null }; })()`);
   console.log("vis op de mat", JSON.stringify(ligt));
   moet(Math.abs(ligt.z - (-1.25 + 0.975)) < 0.05 && ligt.x > 0 && ligt.x < 0.45, "de bek bij de 0 van het lint, naast het lint");
-  moet(await kijk("M.vis.g.visible && M.vis.g.parent === s.scene"), "de vis is te zien");
+  moet(await kijk("M.vis.g.visible && M.vis.g.parent === s.scene && M.vis.g.children[0].getWorldPosition(new T.Vector3()).distanceTo(M.vis.g.position) < 0.01"), "de vis is te zien, echt op de mat (niet waar hij in je handen zat)");
   moet(/Crouch/.test(ligt.knielt) && ligt.k < 0.2, "de visser knielt achter de vis");
   moet(!!ligt.helper, "een reus (1,95 m): er komt een maat helpen");
   await kijk("(M.helper.g.position.copy(s.loop.pos).add(new T.Vector3(0.8, 0, 0.8)), 1)");   // (de test is traag: de maat staat er al bijna)

@@ -94,7 +94,10 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
     else { vis.g.position.copy(w); vis.g.quaternion.copy(q); } }
   const BAD = () => W.spullen?.zwembad?.BAD;
   /** De vis uit je handen nemen (het model van het zwembad, src/spullen.js). */
-  function neemUitHanden() { const bd = BAD(); if (!bd?.inHand || !bd.handG) return null; const vis = { v: bd.inHand, g: bd.handG }; bd.inHand = null; bd.handG = null; vis.g.visible = true; return vis; }
+  function neemUitHanden() { const bd = BAD(); if (!bd?.inHand || !bd.handG) return null; const vis = { v: bd.inHand, g: bd.handG }; bd.inHand = null; bd.handG = null; vis.g.visible = true;
+    // de greep (W.houdVis) zet het model zelf (het kind van de groep) in de wereld; dat zetten we in de groep, en het kind terug op zijn plek
+    const c = vis.g.children[0]; if (c) { c.updateWorldMatrix(true, false); vis.g.position.copy(c.getWorldPosition(V())); vis.g.quaternion.copy(c.getWorldQuaternion(new THREE.Quaternion())); c.position.set(0, 0, 0); c.quaternion.identity(); vis.g.updateMatrixWorld(true); }
+    return vis; }
   function terugInHanden(vis) { const bd = BAD(); if (!bd) return; if (bd.inHand) bd.handG?.removeFromParent(); bd.inHand = vis.v; bd.handG = vis.g; }
   const maten = () => (W.maten?.() ?? []).filter((w) => w && !w.extern && w.g.visible && !w.weg);
 
