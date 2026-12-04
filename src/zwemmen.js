@@ -33,7 +33,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   }
   function stapVissen(dt, zwemmer) {
     for (const f of vissen) { f.t += dt; f.mixer?.update(dt);
-      if (!f.doel || f.p.distanceTo(f.doel) < 0.3) { const l = V(ZB.x + tussen(-HB + 0.5, HB - 0.5), 0, ZB.z + tussen(-HD + 0.5, HD - 0.5)); f.doel = wer(l.x, tussen(BODEM + 0.25, WATER - 0.3), l.z); }
+      if (!f.doel || f.p.distanceTo(f.doel) < 0.3) { const l = V(ZB.x + tussen(-HB + 0.5 + (ZB.trap ? ZB.trap.x1 - ZB.trap.x0 : 0), HB - 0.5), 0,   /* niet in de treden (Bob 3-12) */ ZB.z + tussen(-HD + 0.5, HD - 0.5)); f.doel = wer(l.x, tussen(BODEM + 0.25, WATER - 0.3), l.z); }
       if (zwemmer && zwemmer.distanceTo(f.p) < 1.0) f.doel = f.p.clone().add(f.p.clone().sub(zwemmer).setY(0).normalize().multiplyScalar(1.5)).setY(f.p.y);   // ze wijken uit voor jou
       if (!inBad(f.doel, 0.4)) f.doel = null; else { const d = f.doel.clone().sub(f.p), l = d.length(); f.p.addScaledVector(d, Math.min(1, (f.snel * dt) / l)); f.g.position.copy(f.p); f.g.lookAt(f.p.clone().add(d)); f.g.rotateY(Math.sin(f.t * 7) * 0.12); } }
   }

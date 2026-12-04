@@ -390,12 +390,18 @@ export function bouwDomein(W, scene) {
       const rol = cil(xr, yZ + 0.45, ZB.z, 0.34, 0.34, ZB.d + 0.4, mat("afdek", { color: "#9cc9ee", roughness: 0.55 }), 18); rol.rotation.x = Math.PI / 2;
       for (const k of [-1, 1]) { doos(xr, yZ + 0.25, ZB.z + k * (ZB.d / 2 + 0.3), 0.08, 0.5, 0.08, wit); const w = cil(xr, yZ + 0.45, ZB.z + k * (ZB.d / 2 + 0.36), 0.42, 0.42, 0.04, mat("wiel", { color: "#d9dde0" }), 16); w.rotation.x = Math.PI / 2; } }
     // (de zwembadrobot is een echt model van Paul en rijdt door het bad: src/spullen.js)
-    // de trap in het bad (Pauls foto; lokaal 30-11, in plaats van het RVS-laddertje): vier brede treden in de hoek van de korte kant bij de picknicktafel,
-    // aan de huiskant, met één RVS-leuning aan de open zijde
-    { const x0 = ZB.x - ZB.b / 2 + 0.1, z0 = ZB.z - ZB.d / 2 + 0.1, br = 1.6, tm = mat("zwembadtrap", { color: "#dfeef6", roughness: 0.45 });
-      for (let i = 0; i < 4; i++) { const top = yZ - 0.22 - i * 0.28, onder = yZ - 1.5; doos(x0 + 0.16 + i * 0.32, (top + onder) / 2, z0 + br / 2, 0.32, top - onder, br, tm); }
-      const zl = z0 + br + 0.03; cil(x0 - 0.35, yZ + 0.45, zl, 0.022, 0.022, 0.9, Mrvs, 8); cil(x0 + 0.75, yZ - 0.25, zl, 0.022, 0.022, 1.2, Mrvs, 8);
-      const l = cil(x0 + 0.2, yZ + 0.72, zl, 0.022, 0.022, 1.25, Mrvs, 8); l.rotation.z = Math.PI / 2 - 0.5; }
+    // de trap in het bad (Pauls foto voorbeeld/zwembad.JPEG, wachtrij nr. 2; Bob 3-12): brede treden over de HELE korte kant aan de huiskant (de kant van de
+    // gîte en de picknicktafel, x klein), van wand tot wand, met één gebogen RVS-leuning aan de kant van het gebouw: hij staat met één poot in de tegelrand,
+    // buigt over de rand en loopt schuin mee naar beneden tot op de derde trede. Vier treden van 35 cm diep en 28 cm hoog; de bovenste ligt 10 cm onder water.
+    { const x0 = ZB.x - ZB.b / 2 + 0.1, z0 = ZB.z - ZB.d / 2 + 0.1, br = ZB.d - 0.2, diep = 0.35, n = 4, tm = mat("zwembadtrap", { color: "#dfeef6", roughness: 0.45 });
+      for (let i = 0; i < n; i++) { const top = yZ - 0.22 - i * 0.28, onder = yZ - 1.5; doos(x0 + (i + 0.5) * diep, (top + onder) / 2, z0 + br / 2, diep, top - onder, br, tm); }
+      ZB.trap = { x0, x1: x0 + n * diep, n, diep, hoog: 0.28 };   // voor de robot, de vissen en de pad
+      // de leuning: een buis van ⌀ 43 mm langs een vloeiende lijn (zoals een gebogen RVS-zwembadleuning), 45 cm uit de wand aan de gebouwkant
+      const zl = z0 + 0.45, pt = (x, y) => new THREE.Vector3(x, y, zl);
+      const lijn = new THREE.CatmullRomCurve3([pt(x0 - 0.55, yZ), pt(x0 - 0.55, yZ + 0.55), pt(x0 - 0.42, yZ + 0.85), pt(x0 - 0.1, yZ + 0.9), pt(x0 + 0.3, yZ + 0.62),
+        pt(x0 + 0.68, yZ + 0.2), pt(x0 + 0.85, yZ - 0.1), pt(x0 + 0.88, yZ - 0.4), pt(x0 + 0.88, yZ - 0.78)], false, "centripetal");
+      const leuning = new THREE.Mesh(new THREE.TubeGeometry(lijn, 48, 0.0215, 8, false), Mrvs); leuning.castShadow = true; D.add(leuning);
+      for (const [x, y] of [[x0 - 0.55, yZ], [x0 + 0.88, yZ - 0.78]]) cil(x, y + 0.004, zl, 0.04, 0.04, 0.008, Mrvs, 12); }   // de twee voetplaatjes (op de tegel en op de trede)
     blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);
     vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom (zonder het oude terras, lokaal 1-12)
 
