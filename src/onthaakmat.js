@@ -77,7 +77,7 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
   { const lx = 9.0, lz = dom.oeverZ(9.0) - 3.4, p = dom.wereld(lx + 1.3, 0, lz), q = dom.wereld(lx - 1.3, 0, lz); legNeer(p, Math.atan2(q.x - p.x, q.z - p.z)); }
 
   // ---------- samen spelen ----------
-  const meld = () => W.samen?.spul?.("onthaakmat", [rolPunt().x, rolPunt().z, mat.rotation.y, M.open ? 1 : 0, M.vis ? SOORTEN.indexOf(M.vis.v.soort) : -1, M.vis ? +M.vis.v.lengte.toFixed(2) : 0]);
+  const meld = () => { const k = lokaalNaar(0, Z0); W.samen?.spul?.("onthaakmat", [k.x, k.z, mat.rotation.y, M.open ? 1 : 0, M.vis ? SOORTEN.indexOf(M.vis.v.soort) : -1, M.vis ? +M.vis.v.lengte.toFixed(2) : 0]); };   // het kopeinde (waar de rol ligt als hij dicht is)
   async function vanAnder(w) { if (!Array.isArray(w) || w.length < 4 || M.fase || M.draagt) return;
     const [x, z, yaw, open, s = -1, lengte = 0] = w; legNeer(V(x, 0, z), yaw); M.open = !!open; M.u = M.open ? L : 0; M.rol = null; vorm();
     if (M.vis?.ander) { M.vis.g.removeFromParent(); M.vis = null; }

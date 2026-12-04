@@ -30,6 +30,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(vl[0] > 0.004 && vl[0] < 0.02, `de mat is vloer: ${(vl[0] * 100).toFixed(1)} cm boven het gras`); moet(vl[1] > 1.3 && vl[1] < 1.6, `open is hij 2,60 x 1,25 m (straal ${vl[1].toFixed(2)})`);
   moet(await kijk("W.mat.o.children[0].geometry.attributes.position.array.every(Number.isFinite)"), "geen NaN in de punten van de mat");
   moet((await kijk("window.__gestuurd.filter((g) => g[0] === 'onthaakmat').length")) >= 1, "de anderen horen dat hij open ligt (steigertalk)");
+  moet(await kijk("(() => { const g = window.__gestuurd.filter((g) => g[0] === 'onthaakmat').pop()[1], k = W.mat.o.localToWorld(new T.Vector3(0, 0, W.mat.__.Z0)); return Math.hypot(g[0] - k.x, g[1] - k.z) < 0.01 && g[3] === 1; })()"), "ze krijgen het kopeinde en 'open' (dan ligt hij bij hen op dezelfde plek)");
 
   // een meerval van 1,95 m in je handen, op de mat
   await p.evaluate(async () => { const s = window.__spel; await s.W.spullen.zwembad.neem({ soort: "Meerval", lengte: 1.95 }); });
