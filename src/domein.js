@@ -58,10 +58,21 @@ export function bouwDomein(W, scene) {
   const naarLokaal = (x, z) => { const dx = x - O.x, dz = z - O.z; return [-(dx * t.x + dz * t.z), dx * u.x + dz * u.z]; };
   const fijnH = (x, z) => { const [lx, lz] = naarLokaal(x, z), b = basisH(x, z);
     const rand = Math.min(lx - VK.x0, VK.x1 - lx, lz - VK.z0, VK.z1 - lz); if (rand <= 0) return b;
-    const s = W.oever(x, z); if (s > 0) return b; // in het water: de rivierbodem blijft zoals hij is
+    const s = W.oever(x, z); if (s > 0) { const w = waadBodem(lx, lz); return w == null ? b : Math.max(b, w); } // in het water: de rivierbodem blijft zoals hij is, behalve bij de instapplek (Bob 4-12)
     const gras = 0.05 + 0.95 * gladTussen(0, 2.2, -s) + 0.25 * gladTussen(4, 40, -s) + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = gladTussen(0, 8, rand);
     return b * (1 - w) + gras * w; };
   W.hoogte = (x, z) => fijnH(x, z);
+  // (Bob 4-12, ref/instapplek.mp4, instapplek-1.jpg) De instapplek: naast het uiteinde van de linker steiger aan de kant van de parasol (oost, x klein),
+  // tussen de steiger en de oever met struiken, is de enige plek waar je in het water kunt staan (± 80 cm, tot de heup in je waadpak). Daar stap je in
+  // je bellyboat en maak je alles klaar. De rivierbodem is een raster van 3 m; dit stuk komt er als eigen vorm overheen (bodem en diepte).
+  const WAAD = { x0: 16.5 - 3.8 - 1.9, x1: 16.5 - 3.8 + 0.25, bodem: -0.8, z0: null, z1: null };
+  const waadRand = () => { if (WAAD.z0 === null) { const z = oeverZ(WAAD.x0 + 1); WAAD.z0 = z - 0.4; WAAD.z1 = z + 1.8; } return WAAD; };
+  /** De bodem bij de instapplek (lokaal): -0,8 m binnen het stuk, daarbuiten binnen een meter glooiend naar het diepe; verder weg null. */
+  function waadBodem(lx, lz) { const R = waadRand(), dx = Math.max(R.x0 - lx, 0, lx - R.x1), dz = Math.max(R.z0 - lz, 0, lz - R.z1), d = Math.hypot(dx, dz); return d > 1.2 ? null : R.bodem - d * 2.2; }
+  { const dOud = W.diepte; W.diepte = (x, z) => { const [lx, lz] = naarLokaal(x, z), w = waadBodem(lx, lz), d = dOud(x, z); return w == null ? d : Math.min(d, Math.max(0, -w)); }; }
+  /** Sta je bij de instapplek in het water (wereld)? Dan mag je daar lopen (waden). */
+  W.waad = (x, z) => { const [lx, lz] = naarLokaal(x, z), R = waadRand(); return lx > R.x0 - 0.05 && lx < R.x1 + 0.05 && lz > R.z0 && lz < R.z1 + 0.05; };
+  W.waadPlek = () => wereld((WAAD.x0 + WAAD.x1) / 2, 0, (waadRand().z0 + WAAD.z1) / 2);
   const gy = (x, z) => { const p = wereld(x, 0, z); return W.hoogte(p.x, p.z); };
   // het grove raster binnen dit stuk niet tekenen
   if (W.grond) W.grond.material = grondMat({ O, t, u, rects: [[VK.x0 + 0.3, VK.z0 + 0.3, VK.x1 - 0.3, VK.z1 - 0.3]] });

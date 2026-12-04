@@ -227,7 +227,7 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
           if (H.t >= H.duur) { N.haal = null;
             // (Bob 3-12) "Nicole vist ze er af en toe uit als het er te veel worden": boven teveel vissen lukt een haal soms wél. Alleen bij de speler
             // die over de bots beslist (W.samen.baas), anders vangt elke speler een andere vis; de anderen zien de vis via steigertalk verdwijnen.
-            { const Z = W.spullen?.zwembad, l = vissen(); if (Z?.vangUit && l.length > bereik(G().teveel, 6) && (W.samen?.baas ?? true) && Math.random() < bereik(G().vangt_kans, 0.35)) {
+            { const Z = W.spullen?.zwembad, l = vissen().filter((v) => !(v.soort === "Meerval" && v.lengte >= bereik(G().te_groot_m, 1.2))) /* (Bob 4-12) een grote meerval krijgt ze er met haar netje niet uit */; if (Z?.vangUit && l.length && vissen().length > bereik(G().teveel, 6) && (W.samen?.baas ?? true) && Math.random() < bereik(G().vangt_kans, 0.35)) {
               const kop = dom.lokaal(netAs(net).kop.clone().applyMatrix4(net.matrixWorld)), v = l.reduce((a, x) => (afstandXZ(x.g.position, kop) < afstandXZ(a.g.position, kop) ? x : a), l[0]);
               Z.vangUit(v); N.vlucht.delete(v); N.buit = v; fase("hebbes"); w.m.zet("staan"); zeg(HEBBES); N.praat = 0; geluid?.plons?.(0.4); break; } }
             if (!vissen().length || N.probeer > (N.probeerNodig ??= bereik(G().probeert_s, 40))) { fase("opgeven"); break; }
