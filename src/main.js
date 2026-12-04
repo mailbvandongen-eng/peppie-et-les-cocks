@@ -300,7 +300,7 @@ W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse 
   W.steunHengels = W.grasHengels.hengels.map((r) => r.h.g); /* staan stil: mogen in de bundel (lokaal 2-12); melder en bellen blijven los */ }
 const kippen = new Kippen(scene, {
   grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, 0.1, yaw),   // met de randen: een kip met een poot op de tegelrand staat erop (lokaal 1-12)
-  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !dom.inToren(x, z) /* niet de duiventil in (Bob 1-12) */ && !W.inTafel(x, z) && !W.inBlok?.(x, z, 0.05) /* niet door stoelen, emmers en zo (Bob 30-11) */ && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && W.magLoper(x, z, null, 0.15),
+  mag: (x, z) => (W.opSteiger(x, z) !== null || W.oever(x, z) < -0.6) && !W.inHuis(x, z, 0.15) && !dom.inToren(x, z) /* niet de duiventil in (Bob 1-12) */ && !W.inTafel(x, z) && !W.inBlok?.(x, z, 0.05) /* niet door stoelen, emmers en zo (Bob 30-11) */ && (() => { const l = dom.lokaal(V(x, 0, z)); return l.x > -24 && l.x < 34 && l.z > -1; })() && !W.zwem?.inBad?.(V(x, 0, z), -0.1) /* (Bob 3-12) de trap in het bad is alleen voor wie zelf loopt: kippen en bewoners blijven eruit */ && W.magLoper(x, z, null, 0.15),
   plek: () => { for (let i = 0; i < 40; i++) { if (Math.random() < 0.12) { const s = kies(W.steigers), p = dom.wereld(s.x + tussen(-2.5, 2.5), 0, s.z0 + tussen(0, 1)); if (W.opSteiger(p.x, p.z) !== null) return { x: p.x, z: p.z }; }
     const lx = tussen(-18, 22), p = dom.wereld(lx, 0, tussen(1.5, dom.oeverZ(lx) - 1)); if (!W.inHuis(p.x, p.z, 0.3) && W.oever(p.x, p.z) < -0.8) return { x: p.x, z: p.z }; } const p = W.tuin; return { x: p.x, z: p.z }; },
   aantal: telefoon ? 13 : 18,
@@ -1079,7 +1079,7 @@ function stapTrap(dt) {
   if (T.t > VLUCHT + LIG && !T.op) { T.op = true; peppie.m.zet("opstaan", 1, 0); }
   if (T.t > VLUCHT + LIG + OP) { loop.trap = null; peppie.m.zet("staan"); } }
 function stapVrij(dt) {
-  if (W.zwem?.inBad(loop.pos, 0.05)) { W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
+  if (W.zwem?.inBad(loop.pos, 0.05) && !W.zwem.opTrap?.(loop.pos)) { W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   /* op de trap loop je gewoon (Bob 3-12) */   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
   if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();

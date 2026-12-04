@@ -396,14 +396,17 @@ export function bouwDomein(W, scene) {
     { const x0 = ZB.x - ZB.b / 2 + 0.1, z0 = ZB.z - ZB.d / 2 + 0.1, br = ZB.d - 0.2, diep = 0.35, n = 4, tm = mat("zwembadtrap", { color: "#dfeef6", roughness: 0.45 });
       for (let i = 0; i < n; i++) { const top = yZ - 0.22 - i * 0.28, onder = yZ - 1.5; doos(x0 + (i + 0.5) * diep, (top + onder) / 2, z0 + br / 2, diep, top - onder, br, tm); }
       ZB.trap = { x0, x1: x0 + n * diep, n, diep, hoog: 0.28 };   // voor de robot, de vissen en de pad
+      for (let i = 0; i < n; i++) vlakken.push([x0 + i * diep, z0, x0 + (i + 1) * diep, z0 + br, yZ - 0.22 - i * 0.28]);   /* (Bob 3-12) de treden zijn beloopbaar: je loopt het bad in */
       // de leuning: een buis van ⌀ 43 mm langs een vloeiende lijn (zoals een gebogen RVS-zwembadleuning), 45 cm uit de wand aan de gebouwkant
       const zl = z0 + 0.45, pt = (x, y) => new THREE.Vector3(x, y, zl);
       const lijn = new THREE.CatmullRomCurve3([pt(x0 - 0.55, yZ), pt(x0 - 0.55, yZ + 0.55), pt(x0 - 0.42, yZ + 0.85), pt(x0 - 0.1, yZ + 0.9), pt(x0 + 0.3, yZ + 0.62),
         pt(x0 + 0.68, yZ + 0.2), pt(x0 + 0.85, yZ - 0.1), pt(x0 + 0.88, yZ - 0.4), pt(x0 + 0.88, yZ - 0.78)], false, "centripetal");
-      const leuning = new THREE.Mesh(new THREE.TubeGeometry(lijn, 48, 0.0215, 8, false), Mrvs); leuning.castShadow = true; D.add(leuning);
+      const leuning = new THREE.Mesh(new THREE.TubeGeometry(lijn, 48, 0.0215, 8, false), Mrvs); leuning.castShadow = true; const lg = new THREE.Group(); lg.name = "zwembadleuning"; lg.add(leuning); D.add(lg);   /* in een eigen groep: dan wordt hij hard (src/main.js blokken), je loopt er niet meer doorheen */
       for (const [x, y] of [[x0 - 0.55, yZ], [x0 + 0.88, yZ - 0.78]]) cil(x, y + 0.004, zl, 0.04, 0.04, 0.008, Mrvs, 12); }   // de twee voetplaatjes (op de tegel en op de trede)
-    blokken.push([ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);
-    vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom (zonder het oude terras, lokaal 1-12)
+    blokken.push([ZB.trap ? ZB.trap.x1 + 0.3 : ZB.x - ZB.b / 2, ZB.z - ZB.d / 2, ZB.x + ZB.b / 2, ZB.z + ZB.d / 2]);   /* (Bob 3-12) behalve de trap: die loop je af; 30 cm voorbij de onderste trede lig je in het water en zwem je */
+    if (ZB.trap) { const xa = ZB.x - ZB.b / 2, za = ZB.z - ZB.d / 2, zb = ZB.z + ZB.d / 2, t = ZB.trap;   // (Bob 3-12) de tegelrand rondom, maar niet over de trap: daar zijn de treden de vloer
+      vlakken.push([xa - rand, za - rand, t.x0, zb + rand, yZ], [t.x0, za - rand, t.x1, za + 0.1, yZ], [t.x0, zb - 0.1, t.x1, zb + rand, yZ], [t.x1, za - rand, ZB.x + ZB.b / 2 + rand, zb + rand, yZ]); }
+    else vlakken.push([ZB.x - ZB.b / 2 - rand, ZB.z - ZB.d / 2 - rand, ZB.x + ZB.b / 2 + rand, ZB.z + ZB.d / 2 + rand, yZ]); }   // de tegelrand rondom (zonder het oude terras, lokaal 1-12)
 
   // ---------- meubels ----------
   /** Kuipstoel (grijs op de steiger, turquoise bij het bad): een dichte kunststof stoel met hoge rug en armleuningen. */

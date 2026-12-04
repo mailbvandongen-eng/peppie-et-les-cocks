@@ -16,6 +16,8 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   // (Bob 3-12) de schoolslag (mensen/schoolslag.glb) wordt niet meer geladen: hij werkte niet (het lijf vouwde dubbel)
   const ZB = dom.zwembad, WATER = ZB.y - 0.12, BODEM = ZB.y - 1.5, HB = ZB.b / 2, HD = ZB.d / 2;
   const lok = (p) => dom.lokaal(p.clone()), wer = (lx, y, lz) => { const p = dom.wereld(lx, 0, lz); p.y = y; return p; };
+  /** Sta je op de trap (de treden aan de huiskant, src/domein.js ZB.trap)? Daar loop je, je zwemt niet. */
+  const opTrap = (p) => { const t = ZB.trap; if (!t) return false; const l = lok(p); return l.x >= t.x0 - 0.2 && l.x <= t.x1 && Math.abs(l.z - ZB.z) < HD; };
   const inBad = (p, marge = 0) => { const l = lok(p); return Math.abs(l.x - ZB.x) < HB - marge && Math.abs(l.z - ZB.z) < HD - marge; };
   /** Het dichtste punt op de waterrand (wereld) en de richting het water in. */
   function rand(p) { const l = lok(p), x = klem(l.x, ZB.x - HB, ZB.x + HB), z = klem(l.z, ZB.z - HD, ZB.z + HD); const naar = wer(ZB.x, 0, ZB.z).sub(wer(x, 0, z)).setY(0).normalize(); return { p: wer(x, 0, z), naar }; }
@@ -53,7 +55,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   function hoofdOp(w, y, snel = 6, dt = 0.05) { w.g.updateMatrixWorld(true); const k = w.m.plek("DEF-head").y; w.g.position.y += (y - k) * Math.min(1, dt * snel); }
 
   return {
-    vissen, inBad,
+    vissen, inBad, opTrap, __ZB: ZB, __lok: lok, __wer: wer,   /* (tests) */
     get fase() { return S.fase; },
     get emmer() { return S.emmer; },
     /** Voeg een gevangen vis toe aan de emmer (vangst). */
@@ -99,6 +101,8 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         // skelet); stil: rechtop in het water, het hoofd erboven (geen Swim_Idle_Loop: die armen wijd, Bob 30-11). De vaart komt rustig op en zakt rustig uit.
         S.snel += ((kracht > 0.15 ? 1.3 * Math.min(1, kracht) : 0) - S.snel) * Math.min(1, dt * (kracht > 0.15 ? 1.5 : 0.8));
         const n = S.p.clone().addScaledVector(f, Math.max(0, S.snel) * dt); if (inBad(n, 0.35)) S.p.copy(n); else S.snel = 0;
+        // (Bob 3-12) zwem je tegen de trap aan, dan sta je op de onderste trede en loop je eruit (eerst kon je er alleen aan de rand uit klimmen)
+        if (!S.onder && ZB.trap && lok(S.p).x < ZB.trap.x1 + 0.1) { const l = lok(S.p), q = wer(Math.min(l.x, ZB.trap.x1 - 0.17), 0, l.z); q.y = W.vloer?.(q.x, q.z) ?? (ZB.y - 1.06); zet("uit"); return { klaar: q }; }
         if (invoer.Atik) S.onder = !S.onder;
         const zwemt = kracht > 0.15 || S.snel > 0.25; w.m.zet(zwemt ? "zwemmen" : "staan", zwemt ? 0.7 + 0.4 * Math.min(1, S.snel) : 1); w.m.mixer.update(dt);
         w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + (zwemt ? 0.04 : 0.14), 4, dt);   // stil: rechtop, de kin boven water
