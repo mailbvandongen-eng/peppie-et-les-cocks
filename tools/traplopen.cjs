@@ -14,7 +14,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     // terugzwemmen naar de trap
     s.invoer.y = 1; for (let i = 0; i < 40; i++) { s.cam.yaw = Math.atan2(d.x, d.z); s.lus("test"); }   // eerst omdraaien
     for (let i = 0; i < 300 && s.spel.modus === "zwem"; i++) { s.cam.yaw = Math.atan2(d.x, d.z); s.lus("test"); }
-    out.terug = s.spel.modus; out.opTrap = Z.opTrap(s.loop.pos); out.yTerug = +(s.loop.pos.y - W.vloer(s.loop.pos.x, s.loop.pos.z)).toFixed(2);
+    out.terug = s.spel.modus; out.opTrap = Z.opTrap(s.loop.pos); { const l = Z.__lok(s.loop.pos); out.waar = [+l.x.toFixed(2), +l.z.toFixed(2), +s.loop.pos.y.toFixed(2)]; out.trapMaat = [t.x0, t.x1, ZB.z, ZB.d]; } out.yTerug = +(s.loop.pos.y - W.vloer(s.loop.pos.x, s.loop.pos.z)).toFixed(2);
     for (let i = 0; i < 60; i++) { s.cam.yaw = Math.atan2(d.x, d.z); s.lus("test"); } out.eruit = Z.__lok(s.loop.pos).x < t.x0 - 0.1 && s.spel.modus === "vrij";
     s.invoer.y = 0;   /* geenBeeld blijft aan: tussen evaluates tekent de pagina anders bij het zwembad ± 155 s per beeld */
     const lg = s.scene.getObjectByName("zwembadleuning"), lp = new s.THREE.Box3().setFromObject(lg).getCenter(new s.THREE.Vector3()); out.leuningHard = !!lg.userData && W.blokken.some((k) => lp.x > k.x0 - 0.3 && lp.x < k.x1 + 0.3 && lp.z > k.z0 - 0.3 && lp.z < k.z1 + 0.3);
