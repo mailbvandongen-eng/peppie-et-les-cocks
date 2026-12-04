@@ -323,7 +323,7 @@ export function bouwDomein(W, scene) {
   { const n = 22, H_ = HV + 0.1 - TBIN.y0, rise = H_ / n, run = (TRAP.x1 - TRAP.x0) / n, br = TRAP.z1 - TRAP.z0, zm = (TRAP.z0 + TRAP.z1) / 2, y0 = TBIN.y0;
     const Mtrede = mat("trede", { map: binnenTex("planken-gewit", 0.5), color: "#e9d9bb", roughness: 0.75 });
     for (let i = 0; i < n; i++) { const top = y0 + (i + 1) * rise, xm = TRAP.x0 + (i + 0.5) * run; doos(xm, top - 0.02, zm, run + 0.035, 0.04, br, Mtrede, toren);
-      if (top < HV - 0.2) doos(xm, (y0 + top - 0.04) / 2, TRAP.z1 - 0.01, run + 0.002, top - 0.04 - y0, 0.02, Mplank, toren);   // de dichte onderkant aan de kamerkant, trapsgewijs
+      { const h_ = Math.min(top - 0.04, y0 + 2.2) - y0; doos(xm, y0 + h_ / 2, TRAP.z1 - 0.01, run + 0.002, h_, 0.02, Mplank, toren); }   // de dichte onderkant aan de kamerkant: trapsgewijs, tot 2,2 m; daarboven zie je de open treden
       vlakken.push([TX + xm - run / 2, TZ + TRAP.z0, TX + xm + run / 2, TZ + TRAP.z1, toren.position.y + top]); }
     const L = Math.hypot(TRAP.x1 - TRAP.x0, H_), hoek = Math.atan2(H_, TRAP.x1 - TRAP.x0);
     const schuin = (dy, hh, dz) => { const m_ = doos((TRAP.x0 + TRAP.x1) / 2, y0 + H_ / 2 + dy, TRAP.z1 + dz, L, hh, 0.045, Mtrap, toren); m_.rotation.z = hoek; return m_; };
