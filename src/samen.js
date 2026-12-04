@@ -3,7 +3,7 @@
 // (die doet dan wat hij echt doet) en kun je met hem chatten. Logt hij uit, dan is het weer een bot. De server bewaart elke sessie (logboek: talk.bobvindt.nl/logboek).
 const URL_STANDAARD = "wss://talk.bobvindt.nl/ws";
 
-export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, opBezet, opSpul, opWelkom }) {
+export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, opBezet, opSpul, opWelkom, opScore }) {
   const S = { ws: null, naam: null, online: new Map(), wacht: 1, standT: 0, dicht: false };
   function verbind() {
     if (!S.naam || S.dicht) return;
@@ -11,12 +11,13 @@ export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, o
     S.ws = ws;
     ws.onopen = () => { S.wacht = 1; };
     ws.onmessage = (e) => { let b; try { b = JSON.parse(e.data); } catch { return; }
-      if (b.soort === "welkom") { S.online.clear(); for (const n of b.wie) if (n !== S.naam) S.online.set(n, { naam: n }); for (const m of b.berichten ?? []) opChat?.(m, true); for (const [id, w] of Object.entries(b.spullen ?? {})) opSpul?.(id, w, null); opWelkom?.(b.spullen ?? {}); opWie?.(); }
+      if (b.soort === "welkom") { S.online.clear(); for (const n of b.wie) if (n !== S.naam) S.online.set(n, { naam: n }); for (const m of b.berichten ?? []) opChat?.(m, true); for (const [id, w] of Object.entries(b.spullen ?? {})) opSpul?.(id, w, null); opWelkom?.(b.spullen ?? {}); if (b.score) opScore?.(b.score, null); opWie?.(); }
       else if (b.soort === "binnen") { S.online.set(b.naam, { naam: b.naam }); opWie?.(); }
       else if (b.soort === "weg") { S.online.delete(b.naam); opWie?.(); }
       else if (b.soort === "stand") { const o = S.online.get(b.naam) ?? { naam: b.naam }; Object.assign(o, { p: b.p, yaw: b.yaw, houding: b.houding, talk: b.talk, t: performance.now() }); S.online.set(b.naam, o); }
       else if (b.soort === "spul") opSpul?.(b.id, b.w, b.naam);   // een ander legde iets ergens neer (Bob 1-12)
       else if (b.soort === "chat") opChat?.(b, false);
+      else if (b.soort === "score") opScore?.(b.score, b.naam);   // het scorebord van vandaag (Bob 4-12): naam = wie er net een grotere ving
       else if (b.soort === "vangst") opChat?.({ naam: b.naam, tekst: `🎣 ${b.vis} van ${b.lengte}`, t: b.t }, false); };
     ws.onclose = (e) => { if (S.ws !== ws) return; S.ws = null; S.online.clear(); opWie?.(); if (e.code === 4001) { const n = S.naam; S.naam = null; opBezet?.(n); return; } later(); };   // 4001: die naam speelt al
     ws.onerror = () => {};
@@ -37,7 +38,7 @@ export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, o
     /** Wie is er nu aangemeld (voor het menu). */
     async wie() { try { return await (await fetch(url.replace(/^ws/, "http").replace(/\/ws$/, "/wie") + `?kamer=${kamer}`, { cache: "no-store" })).json(); } catch { return []; } },
     chat(tekst) { zend({ soort: "chat", tekst }); },
-    vangst(vis, lengte) { zend({ soort: "vangst", vis, lengte }); },
+    vangst(vis, lengte, m = null) { zend({ soort: "vangst", vis, lengte, m }); },   // m = de lengte in meters (voor het scorebord)
     /** Een ding ligt ergens anders: iedereen in de kamer ziet het daar (Bob 1-12). */
     spul(id, w) { zend({ soort: "spul", id, w: w.map((v) => +(+v).toFixed(3)) }); },
     /** Elke frame: stuur ± 6 keer per seconde je plek en houding. */
