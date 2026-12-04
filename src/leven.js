@@ -75,6 +75,16 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       keys: [[0, null], [0.25, [0.42, 0.02, -0.34]], [0.42, [0.48, 0.58, -0.6]], [0.7, [0.46, 0.6, -0.64]], [1, null]] },
     schouders: { duur: [1.4, 2.0], vorm: "open", d: [0.75, 0.6, 0.05], n: [0, 0, 1], schouder: true,
       keys: [[0, null], [0.28, [0.32, 0.42, -0.6]], [0.65, [0.34, 0.45, -0.58]], [1, null]] },
+    // (Bob 4-12, ref/video-mening.mp4) uitbundig, vooral Dave: zwaaien boven zijn hoofd, juichen met de vuist, dirigeren bij het meezingen, en een dansje.
+    // lijf = het bovenlijf doet mee: "lach" (hoofd achterover, schudt), "zing" (wiegt), "dans" (heupen heen en weer, veren). Alleen wie ze in zijn profiel heeft.
+    zwaai: { duur: [1.8, 2.6], vorm: "open", d: [0.1, 0.2, 1], n: [1, 0, 0], lijf: "lach",
+      keys: [[0, null], [0.18, [0.2, 0.45, 0.5]], [0.32, [0.25, 0.12, 0.58]], [0.46, [0.2, 0.5, 0.5]], [0.6, [0.25, 0.14, 0.58]], [0.76, [0.2, 0.48, 0.48]], [1, null]] },
+    juich: { duur: [1.4, 2.0], vorm: "vuist", d: [0.1, 0, 1], n: [1, 0, 0], lijf: "lach",
+      keys: [[0, null], [0.2, [0.3, 0.3, 0.02]], [0.35, [0.22, 0.3, 0.6]], [0.5, [0.3, 0.3, 0.04]], [0.65, [0.22, 0.3, 0.62]], [1, null]] },
+    dirigeer: { duur: [2.2, 3.2], vorm: "open", d: [0.85, 0.3, 0.2], n: [0.1, -0.3, 0.9], lijf: "zing",
+      keys: [[0, null], [0.18, [0.42, 0.65, -0.05]], [0.36, [0.52, 0.1, 0.1]], [0.54, [0.42, 0.7, 0.0]], [0.72, [0.52, 0.12, 0.12]], [1, null]] },
+    dans: { duur: [4.5, 6.5], vorm: "vuist", d: [0.1, 0, 1], n: [1, 0, 0], lijf: "dans", staand: true,
+      keys: [[0, null], [0.1, [0.3, 0.35, 0.0]], [0.2, [0.25, 0.35, 0.45]], [0.3, [0.3, 0.35, 0.0]], [0.4, [0.25, 0.35, 0.45]], [0.5, [0.32, 0.5, 0.1]], [0.6, [0.25, 0.35, 0.5]], [0.7, [0.3, 0.35, 0.0]], [0.8, [0.25, 0.35, 0.45]], [1, null]] },
     tel: { duur: [1.3, 1.9], vorm: "wijs", d: [0.55, 0.15, 0.8], n: [0.75, -0.3, -0.1],
       keys: [[0, null], [0.25, [0.46, 0.1, -0.3]], [0.42, [0.49, 0.11, -0.25]], [0.58, [0.46, 0.12, -0.31]], [0.74, [0.49, 0.13, -0.26]], [1, null]] },
   };
@@ -106,16 +116,18 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     if (water) for (let a = -10; a <= 110 && best == null; a += 15) for (const r of [4, 7, 11, 16, 22]) { const ar = (a * Math.PI) / 180, q = p.clone().addScaledVector(f, Math.cos(ar) * r).addScaledVector(u, Math.sin(ar) * r); if (water(q.x, q.z)) { best = a; break; } }
     const ad = ((best ?? tussen(30, 60)) + tussen(-8, 8)) * Math.PI / 180, op = tussen(0.05, 0.18); return [Math.cos(ad) * Math.cos(op), Math.sin(ad) * Math.cos(op), Math.sin(op)]; }
   /** Kies het volgende gebaar (gewogen per persoon, niet twee keer hetzelfde achter elkaar). */
-  function nieuwGebaar(w, s) { const P = gp(w), wg = P.soorten ?? { uitleg: 3, wijs: 2, weg: 1, schouders: 1, tel: 1 }; let som = 0; const l = Object.entries(wg).filter(([k, v]) => GEBAAR[k] && v > 0 && k !== s.gVorig); for (const [, v] of l) som += v;
+  function nieuwGebaar(w, s) { const P = gp(w), wg = P.soorten ?? { uitleg: 3, wijs: 2, weg: 1, schouders: 1, tel: 1 }; let som = 0; const l = Object.entries(wg).filter(([k, v]) => GEBAAR[k] && v > 0 && k !== s.gVorig && !(GEBAAR[k].staand && w.zit)); for (const [, v] of l) som += v;
     let r = Math.random() * som, soort = l[0]?.[0] ?? "uitleg"; for (const [k, v] of l) { if ((r -= v) <= 0) { soort = k; break; } }
     const G = GEBAAR[soort], tempo = bereik(P.tempo, 1); s.gVorig = soort;
     return { soort, t: 0, duur: bereik(G.duur, 2) / tempo, groot: bereik(P.grootte, 1), wijs: soort === "wijs" ? kiesWijs(w) : null }; }
   /** Elke frame (na de houding, vóór de drankhand): de vrije arm. aan = praat hij nu (0/1). */
   function gebaar(w, s, dt, aan) { const m = w.m;
+    { const P = gp(w); if (P.dans_elke_s && !w.zit && !s.gebaar && !(s.slok >= 0)) { s.dansT = (s.dansT ?? bereik(P.dans_elke_s, 60)) - dt; if (s.dansT <= 0) { s.dansT = bereik(P.dans_elke_s, 60); const G = GEBAAR.dans; s.gebaar = { soort: "dans", t: 0, duur: bereik(G.duur, 5), groot: bereik(P.grootte, 1) }; s.gDans = true; } } }   // (Bob 4-12) Dave danst af en toe zomaar
+    if (s.gebaar?.soort === "dans") aan = true;   /* tijdens het dansje telt hij als bezig */
     s.gw = klem((s.gw ?? 0) + (aan ? dt / 0.6 : -dt / 0.5), 0, 1);
-    if (s.gw <= 0) { s.gebaar = null; s.gPauze = tussen(0, 1); return; }
+    if (s.gw <= 0) { if (s.gebaar) m.object.position.y = 0; s.gebaar = null; s.gPauze = tussen(0, 1); return; }
     if (!s.gebaar) { s.gPauze = (s.gPauze ?? 0) - dt; if (s.gPauze <= 0 && aan && !(s.slok >= 0)) s.gebaar = nieuwGebaar(w, s); if (!s.gebaar) return; }
-    const g = s.gebaar, G = GEBAAR[g.soort]; g.t += dt / g.duur; if (g.t >= 1) { s.gebaar = null; const P = gp(w); s.gPauze = bereik(P.pauze_s, 1.2); return; }
+    const g = s.gebaar, G = GEBAAR[g.soort]; g.t += dt / g.duur; if (g.t >= 1) { s.gebaar = null; m.object.position.y = 0; /* het veren van het dansje weer op nul */ const P = gp(w); s.gPauze = bereik(P.pauze_s, 1.2); return; }
     m.object.updateMatrixWorld(true);
     const f = voor(w), u = rechts(w).negate(), op = V(0, 1, 0), zit = !!w.zit, k = (zit ? gp(w).zit : 1) * g.groot, S = m.plek(`DEF-upper_arm${VRIJ}`);
     const L = (s.armL ??= m.plek(`DEF-upper_arm${VRIJ}`).distanceTo(m.plek(`DEF-forearm${VRIJ}`)) + m.plek(`DEF-forearm${VRIJ}`).distanceTo(m.plek(`DEF-hand${VRIJ}`)));
@@ -140,8 +152,16 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     const as = (c) => f.clone().multiplyScalar(c[0]).addScaledVector(u, c[1]).addScaledVector(op, c[2]);
     if (g.soort === "wijs") { const d = as(g.wijs); pols(m, d, op.clone().negate().addScaledVector(u, -0.4), ks); }
     else pols(m, as(G.d), as(G.n), ks);
-    vingers(m, G.vorm, ks);
+    if (G.vorm === "vuist") m.vuist(VRIJ); else vingers(m, G.vorm, ks);
+    if (G.lijf) lijf(w, G.lijf, g.t * g.duur, ks);
     s.gDoel = doel; }
+  /** (Bob 4-12) het bovenlijf doet mee met een uitbundig gebaar: lach = hoofd achterover en schudden, zing = wiegen, dans = heupen en veren. k = hoeveel (0..1). */
+  function lijf(w, soort, t, k) { const m = w.m, bot = (n) => m.object.getObjectByName(n); if (k <= 0.01) return;
+    const rug = bot("DEF-spine003"), kop = bot("DEF-head"), heup = bot("DEF-spine");
+    if (soort === "lach") { rug?.rotateX(-0.1 * k + Math.sin(t * 22) * 0.025 * k); kop?.rotateX(-0.28 * k); kop?.rotateZ(Math.sin(t * 9) * 0.05 * k); }
+    else if (soort === "zing") { rug?.rotateZ(Math.sin(t * 3.2) * 0.07 * k); kop?.rotateX(-0.15 * k); kop?.rotateZ(Math.sin(t * 3.2 + 0.6) * 0.1 * k); }
+    else if (soort === "dans" && !w.zit) { heup?.rotateZ(Math.sin(t * 6.3) * 0.12 * k); rug?.rotateZ(-Math.sin(t * 6.3) * 0.1 * k); kop?.rotateZ(Math.sin(t * 6.3 + 0.5) * 0.08 * k); w.m.object.position.y = Math.abs(Math.sin(t * 6.3)) * 0.035 * k; }
+    m.object.updateMatrixWorld(true); }
 
   return {
     inHand,
