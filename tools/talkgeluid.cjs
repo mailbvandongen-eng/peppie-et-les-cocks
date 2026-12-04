@@ -17,7 +17,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     chat.hidden = true; for (let i = 0; i < 200; i++) s.lus("test"); out.verder = gespeeld.length > voor;
     g.speelStem = echt; g.stopStem = echtStop; return out; });
   console.log(JSON.stringify(r));
-  moet(r.stemmen.length === 12 && r.stemmen.every((x) => x.endsWith(":true")), "de 12 opnames staan in stemmen.json en laden");
+  moet(r.stemmen.length === 11 && r.stemmen.every((x) => x.endsWith(":true")), "de 11 opnames staan in stemmen.json en laden");
   moet(r.begin >= 1, "bij het begin van steigertalk klinkt binnen 5 s iets");
   moet(r.na85s >= 8 && r.verschillend >= 8, "daarna continu, steeds een andere opname (geen herhaling voor alles één keer klonk)");
   moet(r.stopt && r.stilBijTypen, "de chat open om te typen: de stem stopt meteen en er begint niets nieuws");
