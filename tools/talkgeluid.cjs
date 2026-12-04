@@ -3,14 +3,14 @@
 const { lanceer, serveer } = require("./omgeving.cjs");
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
 (async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 800, height: 450 } }); await serveer(p);
-  p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
+  p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; }); p.on("console", (m) => { if (m.text().startsWith("[stap]")) console.log(m.text()); });
   await p.goto("http://spel.test/?snel&kamer=test-talkgeluid", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   const r = await p.evaluate(async () => { const s = window.__spel, g = s.geluid, out = {}; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij");
-    g.start?.(); for (let i = 0; i < 40 && !(g.stemmen ?? []).every((x) => x.buf); i++) await new Promise((r) => setTimeout(r, 500));
-    out.stemmen = (g.stemmen ?? []).map((x) => `${x.wanneer}:${!!x.buf}`);
+    console.log("[stap] vrij gestart"); g.start?.(); for (let i = 0; i < 40 && !(g.stemmen ?? []).every((x) => x.buf); i++) await new Promise((r) => setTimeout(r, 500));
+    console.log("[stap] stemmen geladen", (g.stemmen ?? []).filter((x) => x.buf).length); out.stemmen = (g.stemmen ?? []).map((x) => `${x.wanneer}:${!!x.buf}`);
     const gespeeld = [], gestopt = []; const echt = g.speelStem.bind(g), echtStop = g.stopStem.bind(g); g.speelStem = (x) => { gespeeld.push(x.bestand); return echt(x); }; g.stopStem = () => { gestopt.push(gespeeld.length); return echtStop(); };
-    s.spel.geenBeeld = true; s.spel.vasteDt = 0.1; s.W.gedrag.steigertalk.pauze_s = [0.2, 0.3]; await s.start("talk"); for (let i = 0; i < 50; i++) s.lus("test"); out.begin = gespeeld.length;
-    for (let i = 0; i < 350; i++) s.lus("test"); out.na85s = gespeeld.length; out.verschillend = new Set(gespeeld).size;   // 35 s met korte pauzes: alle opnames één keer
+    s.spel.geenBeeld = true; s.spel.vasteDt = 0.1; s.W.gedrag.steigertalk.pauze_s = [0.2, 0.3]; console.log("[stap] talk start"); await s.start("talk"); console.log("[stap] talk gestart"); for (let i = 0; i < 50; i++) s.lus("test"); console.log("[stap] 50 stappen"); out.begin = gespeeld.length;
+    for (let i = 0; i < 350; i++) { s.lus("test"); if (i % 50 === 0) console.log("[stap] continu", i); } out.na85s = gespeeld.length; out.verschillend = new Set(gespeeld).size;   // 35 s met korte pauzes: alle opnames één keer
     // de chat open: de stem stopt meteen, er begint niets nieuws
     const chat = document.querySelector("#chatInvoer"), voor = gespeeld.length, stopVoor = gestopt.length; chat.hidden = false; for (let i = 0; i < 60; i++) s.lus("test");
     out.stopt = gestopt.length > stopVoor; out.stilBijTypen = gespeeld.length === voor;
