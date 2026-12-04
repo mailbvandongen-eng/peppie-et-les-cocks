@@ -76,7 +76,7 @@ function serveer(doel, { basis = "http://spel.test", map = ROOT, bestand = null,
     // ook de pagina zelf niet laten samenstellen: zonder videokaart kost het wazige glas achter de knoppen (backdrop-filter) en elke animatie
     // bijna een hele kern per test. Het canvas onzichtbaar (er wordt toch niet getekend), effecten uit. Knoppen en hun maten blijven gewoon bestaan.
     const st = document.createElement("style"); st.textContent = "*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition:none!important;filter:none!important;box-shadow:none!important}canvas{visibility:hidden!important}";
-    (document.head ?? document.documentElement).appendChild(st); });
+    const zet = () => (document.head ?? document.documentElement)?.appendChild(st); if (document.documentElement) zet(); else document.addEventListener("DOMContentLoaded", zet, { once: true }); });   /* het script draait vóór er een pagina is */
   return doel.route(basis.replace(/\/$/, "") + "/**", (r) => {
     let u = decodeURIComponent(new URL(r.request().url()).pathname); if (u.endsWith("/")) u += "index.html";
     const f = bestand?.(u) ?? path.join(map, u);
