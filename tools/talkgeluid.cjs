@@ -6,7 +6,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; }); p.on("console", (m) => { if (m.text().startsWith("[stap]")) console.log(m.text()); });
   await p.goto("http://spel.test/?snel&kamer=test-talkgeluid", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   const r = await p.evaluate(async () => { const s = window.__spel, g = s.geluid, out = {}; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij");
-    console.log("[stap] vrij gestart"); g.start?.(); for (let i = 0; i < 40 && !(g.stemmen ?? []).every((x) => x.buf); i++) await new Promise((r) => setTimeout(r, 500));
+    console.log("[stap] vrij gestart"); g.start?.(); for (let i = 0; i < 360 && !((g.stemmen ?? []).length && (g.stemmen ?? []).every((x) => x.buf)); i++) await new Promise((r) => setTimeout(r, 500));   /* op deze server laden ± 50 geluiden eerst: tot 3 minuten */
     console.log("[stap] stemmen geladen", (g.stemmen ?? []).filter((x) => x.buf).length); out.stemmen = (g.stemmen ?? []).map((x) => `${x.wanneer}:${!!x.buf}`);
     const gespeeld = [], gestopt = []; const echt = g.speelStem.bind(g), echtStop = g.stopStem.bind(g); g.speelStem = (x) => { gespeeld.push(x.bestand); return echt(x); }; g.stopStem = () => { gestopt.push(gespeeld.length); return echtStop(); };
     s.spel.geenBeeld = true; s.spel.vasteDt = 0.1; s.W.gedrag.steigertalk.pauze_s = [0.2, 0.3]; console.log("[stap] talk start"); await s.start("talk"); console.log("[stap] talk gestart"); for (let i = 0; i < 50; i++) s.lus("test"); console.log("[stap] 50 stappen"); out.begin = gespeeld.length;
