@@ -53,9 +53,9 @@ export async function maakGrasHengels({ scene, dom, W, geluid, maakHengel, laad 
     /** Wat in de bundel los moet blijven (de melder om het lampje, de bellen die slingeren). */
     los: hengels.flatMap((r) => [r.melder, r.bel]),
     /** Een beet op hengel i (0 links, 1 rechts) gedurende sec seconden (standaard die van de melder). Nog door niets aangeroepen: er bijt hier nog geen vis. */
-    beet(i = 0, sec) { const r = hengels[i]; if (r) { r.piep.start({ soort: "Meerval" }, sec); r.vuil = true; } },
+    beet(i = 0, sec) { const r = hengels[i]; if (r && !r.weg && !r.plek) { r.piep.start({ soort: "Meerval" }, sec); r.vuil = true; } },
     stap(dt) { t += dt;
-      for (const r of hengels) { if (!r.piep.aan && !r.vuil) continue; r.vuil = false;
+      for (const r of hengels) { if (r.weg || r.plek) continue;   /* in je handen of ergens anders neergelegd (src/losehengels.js) */ if (!r.piep.aan && !r.vuil) continue; r.vuil = false;
         if (r.piep.aan) { r.piep.stap(dt); if (!r.piep.aan) r.vuil = true; }   // losgelaten: nog één keer, alles terug in rust
         const aan = r.piep.aan;
         r.h.buig(aan ? 0.28 + Math.sin(t * 11) * 0.07 : 0.02); r.top.copy(r.h.leg(r.kolf, r.richting)); zetBel(r, t); zetLijn(r);

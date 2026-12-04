@@ -58,10 +58,21 @@ export function bouwDomein(W, scene) {
   const naarLokaal = (x, z) => { const dx = x - O.x, dz = z - O.z; return [-(dx * t.x + dz * t.z), dx * u.x + dz * u.z]; };
   const fijnH = (x, z) => { const [lx, lz] = naarLokaal(x, z), b = basisH(x, z);
     const rand = Math.min(lx - VK.x0, VK.x1 - lx, lz - VK.z0, VK.z1 - lz); if (rand <= 0) return b;
-    const s = W.oever(x, z); if (s > 0) return b; // in het water: de rivierbodem blijft zoals hij is
+    const s = W.oever(x, z); if (s > 0) { const w = waadBodem(lx, lz); return w == null ? b : Math.max(b, w); } // in het water: de rivierbodem blijft zoals hij is, behalve bij de instapplek (Bob 4-12)
     const gras = 0.05 + 0.95 * gladTussen(0, 2.2, -s) + 0.25 * gladTussen(4, 40, -s) + (ruis(Math.round(lx / 4), Math.round(lz / 4)) - 0.5) * 0.04, w = gladTussen(0, 8, rand);
     return b * (1 - w) + gras * w; };
   W.hoogte = (x, z) => fijnH(x, z);
+  // (Bob 4-12, ref/instapplek.mp4, instapplek-1.jpg) De instapplek: naast het uiteinde van de linker steiger aan de kant van de parasol (oost, x klein),
+  // tussen de steiger en de oever met struiken, is de enige plek waar je in het water kunt staan (± 80 cm, tot de heup in je waadpak). Daar stap je in
+  // je bellyboat en maak je alles klaar. De rivierbodem is een raster van 3 m; dit stuk komt er als eigen vorm overheen (bodem en diepte).
+  const WAAD = { x0: 16.5 - 3.8 - 1.9, x1: 16.5 - 3.8 + 0.25, bodem: -0.8, z0: null, z1: null };
+  const waadRand = () => { if (WAAD.z0 === null) { const z = oeverZ(WAAD.x0 + 1); WAAD.z0 = z - 0.4; WAAD.z1 = z + 1.8; } return WAAD; };
+  /** De bodem bij de instapplek (lokaal): -0,8 m binnen het stuk, daarbuiten binnen een meter glooiend naar het diepe; verder weg null. */
+  function waadBodem(lx, lz) { const R = waadRand(), dx = Math.max(R.x0 - lx, 0, lx - R.x1), dz = Math.max(R.z0 - lz, 0, lz - R.z1), d = Math.hypot(dx, dz); return d > 1.2 ? null : R.bodem - d * 2.2; }
+  { const dOud = W.diepte; W.diepte = (x, z) => { const [lx, lz] = naarLokaal(x, z), w = waadBodem(lx, lz), d = dOud(x, z); return w == null ? d : Math.min(d, Math.max(0, -w)); }; }
+  /** Sta je bij de instapplek in het water (wereld)? Dan mag je daar lopen (waden). */
+  W.waad = (x, z) => { const [lx, lz] = naarLokaal(x, z), R = waadRand(); return lx > R.x0 - 0.05 && lx < R.x1 + 0.05 && lz > R.z0 && lz < R.z1 + 0.05; };
+  W.waadPlek = () => wereld((WAAD.x0 + WAAD.x1) / 2, 0, (waadRand().z0 + WAAD.z1) / 2);
   const gy = (x, z) => { const p = wereld(x, 0, z); return W.hoogte(p.x, p.z); };
   // het grove raster binnen dit stuk niet tekenen
   if (W.grond) W.grond.material = grondMat({ O, t, u, rects: [[VK.x0 + 0.3, VK.z0 + 0.3, VK.x1 - 0.3, VK.z1 - 0.3]] });
@@ -438,12 +449,12 @@ export function bouwDomein(W, scene) {
   // aan de trapkant; de hoek aan de huiskant van de trap is leeg (daar stonden eerst een palm en een kleine pot)
   const DXZ = ZB.x - 11;   /* alles rond het zwembad schuift mee met het bad (1-12) */
   for (const [x, z, palm] of [[4.6, 11.8, true], [17.4, 11.8, true], [5.0, 9.7, false]]) pot(x + DXZ, z, palm);
-  // de groene kuipfauteuils van de foto (assets/meubels/kuipfauteuil.glb, lokaal 1-12): één op de tegelrand aan de rivierkant bij de rol, één ernaast
+  // de groene kuipfauteuils van de foto (assets/meubels/kuipfauteuil.glb, lokaal 1-12; Bob 3-12: ze blijven, maar alle drie op het gras): één op het gras aan de rivierkant bij de rol, één ernaast
   // omgevallen in het gras (op zijn kop, op de schuine bovenrand), één op het gras voorbij de trapkant, met zijn rug naar het bad
   function kuipfauteuil(x, z, rot, om = false) { const g = new THREE.Group(); g.rotation.order = "YXZ"; g.rotation.y = rot;
     if (om) { g.rotation.x = Math.PI - 0.374; zet(g, x, vloerOnder(x, z) + 0.505, z); }   // de schuine bovenrand (70 → 39 cm) plat op de grond
     else zet(g, x, vloerOnder(x, z, 0.39, 0.4), z); return reg(g, "kuipfauteuil"); }
-  kuipfauteuil(13.8 + DXZ, 11.9, Math.PI - 0.5); kuipfauteuil(11.6 + DXZ, 13.0, 0.4, true); kuipfauteuil(0.7, 11.5, 0.2);
+  kuipfauteuil(14.6 + DXZ, 13.5, 0.35);   /* (Bob 3-12) niet meer op de tegelrand: op het gras naar de rivier toe */ kuipfauteuil(11.6 + DXZ, 13.0, 0.4, true); kuipfauteuil(0.7, 11.5, 0.2);
   // aan de huiskant van het bad: metalen stoelen (grijsgroen), witte ronde tafeltjes, donkergrijze ligbedden (zie ref/huis-zwembad-1.jpg)
   function metaalstoel(x, z, rot) { const g = new THREE.Group(), m = mat("metaalstoel", { color: "#93a9a8", roughness: 0.45, metalness: 0.4 }); zet(g, x, vloerOnder(x, z), z); g.rotation.y = rot;
     doos(0, 0.44, 0.02, 0.5, 0.03, 0.48, m, g); const r = doos(0, 0.78, -0.24, 0.5, 0.62, 0.03, m, g); r.rotation.x = -0.15; for (const a of [-1, 1]) { const p1 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p1.rotation.x = 0.5; const p2 = cil(a * 0.24, 0.42, 0, 0.012, 0.012, 0.9, Mrvs, 6, g); p2.rotation.x = -0.5; } return reg(g, "klapstoel", "#93a9a8"); }
@@ -491,7 +502,7 @@ export function bouwDomein(W, scene) {
   const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6), color: "#8d867e" })   /* donker, verweerd hout (foto) */;
   const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4] });
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
-    stapelstoel(SL.x - 3.4, SL.z0 + 0.7, 0.4, "#26282a", y); stapelstoel(SL.x - 0.9, SL.z0 + 0.7, -0.3, "#26282a", y); tafeltje(SL.x - 2.2, SL.z0 + 0.25, "#26282a", y, 0.5); parasol(SL.x - 1.6, SL.z0 - 3.2, "#e0573a", false);   /* (Bob 1-12) opgeruimd: de stoelen verder uit elkaar, de parasol niet op de steiger maar boven op het gras; de hengels van de groene boot staan bij de boom (src/groeneboot.js) */
+    stapelstoel(SL.x - 3.4, SL.z0 - 3.0, 0.2, "#26282a"); stapelstoel(SL.x - 0.9, SL.z0 + 0.7, -0.3, "#26282a", y); tafeltje(SL.x - 2.2, SL.z0 + 0.25, "#26282a", y, 0.5); parasol(SL.x - 2.4, SL.z0 - 3.3, "#e0573a", false);   /* (Bob 1-12) opgeruimd: de stoelen verder uit elkaar, de parasol niet op de steiger maar boven op het gras; (Bob 3-12) de parasol een stukje opzij, de hengels van de groene boot rechtop ernaast (src/groeneboot.js) en één stoel van de steiger erbij */
     // RVS-trapje aan het westeinde
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.4 + k * 0.22, y + 0.05, 1.3, g); cil(3.4 + k * 0.22, y - 0.6, 1.62, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
   // de middelste steiger: twee delen in een hoek, trapje links, drie grijze kuipstoelen, band met parasolvoet, emmers, prullenbak, hengels

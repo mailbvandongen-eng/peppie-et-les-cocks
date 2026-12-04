@@ -7,8 +7,9 @@ const UIT = uitmap("test");
   const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await serveer(p);
   const fout = []; p.on("pageerror", (e) => { fout.push(e.message); console.log("FOUT", e.message); }); p.on("console", (m) => { if (m.type() === "error") console.log("C", m.text().slice(0, 200)); });
-  await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
-  const beeld = async (n, wacht = 2500) => { await p.waitForTimeout(wacht); await p.screenshot({ path: `${UIT}/${n}.png`, timeout: 240000 }); };
+  await p.goto("http://spel.test/" + (process.env.MOOI ? "" : "?snel")); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
+  const { zonderBeeld } = require("./omgeving.cjs"), ZB = zonderBeeld();   // zonder beeld (Bob 4-12): geen schermafbeeldingen, alleen de spelregels
+  const beeld = async (n, wacht = 2500) => { if (ZB) return; await p.waitForTimeout(wacht); await p.screenshot({ path: `${UIT}/${n}.png`, timeout: 240000 }); };
   await beeld("0-menu");
   console.log("spelers:", await p.evaluate(() => { const s = window.__spel, uit = []; for (const n of ["dave", "wim", "bob", "paul"]) { s.kiesSpeler(n); uit.push(n + ":" + (s.peppie === s.C[n]) + "/" + s.cocks.m.naam); } return uit.join(" "); }));
   console.log("wereld:", await p.evaluate(() => { const s = window.__spel, W = s.W; return JSON.stringify({ huis: W.huis.pos.toArray().map((v) => +v.toFixed(1)), steiger: W.steiger.eind.toArray().map((v) => +v.toFixed(1)), diepSteiger: +W.diepte(W.steiger.eind.x, W.steiger.eind.z).toFixed(1), breed: (() => { let a = 0; while (a < 400 && W.inWater(W.oeverPunt.x + W.huis.u.x * (a + 2), W.oeverPunt.z + W.huis.u.z * (a + 2))) a += 1; return a; })(), bomen: W.bomen.length }); }));
