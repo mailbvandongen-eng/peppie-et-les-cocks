@@ -102,7 +102,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         S.snel += ((kracht > 0.15 ? 1.3 * Math.min(1, kracht) : 0) - S.snel) * Math.min(1, dt * (kracht > 0.15 ? 1.5 : 0.8));
         const n = S.p.clone().addScaledVector(f, Math.max(0, S.snel) * dt); if (inBad(n, 0.35)) S.p.copy(n); else S.snel = 0;
         // (Bob 3-12) zwem je tegen de trap aan, dan sta je op de onderste trede en loop je eruit (eerst kon je er alleen aan de rand uit klimmen)
-        if (!S.onder && ZB.trap && lok(S.p).x < ZB.trap.x1 + 0.1) { const l = lok(S.p), q = wer(Math.min(l.x, ZB.trap.x1 - 0.17), 0, l.z); q.y = W.vloer?.(q.x, q.z) ?? (ZB.y - 1.06); zet("uit"); return { klaar: q }; }
+        if (!S.onder && ZB.trap && S.t > 1 && lok(S.p).x < ZB.trap.x1 - 0.1) {   /* pas na een seconde in het water, en echt boven de onderste trede: anders stond je meteen na het instappen weer op de trap (pingpong) */ const l = lok(S.p), q = wer(Math.min(l.x, ZB.trap.x1 - 0.17), 0, l.z); q.y = W.vloer?.(q.x, q.z) ?? (ZB.y - 1.06); zet("uit"); return { klaar: q }; }
         if (invoer.Atik) S.onder = !S.onder;
         const zwemt = kracht > 0.15 || S.snel > 0.25; w.m.zet(zwemt ? "zwemmen" : "staan", zwemt ? 0.7 + 0.4 * Math.min(1, S.snel) : 1); w.m.mixer.update(dt);
         w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + (zwemt ? 0.04 : 0.14), 4, dt);   // stil: rechtop, de kin boven water
