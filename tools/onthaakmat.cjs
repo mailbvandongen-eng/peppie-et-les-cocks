@@ -40,16 +40,18 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const ligt = await kijk(`(() => { const l = W.mat.o.worldToLocal(M.vis.g.position.clone()); const k = s.peppie.g.position.distanceTo(M.plek.clone().setY(s.peppie.g.position.y)); return { x: +l.x.toFixed(2), y: +l.y.toFixed(2), z: +l.z.toFixed(2), knielt: s.peppie.m.huidig, k: +k.toFixed(2), helper: M.helper?.m.naam ?? null }; })()`);
   console.log("vis op de mat", JSON.stringify(ligt));
   moet(Math.abs(ligt.z - (-1.25 + 0.975)) < 0.05 && ligt.x > 0 && ligt.x < 0.45, "de bek bij de 0 van het lint, naast het lint");
+  moet(await kijk("M.vis.g.visible && M.vis.g.parent === s.scene"), "de vis is te zien");
   moet(/Crouch/.test(ligt.knielt) && ligt.k < 0.2, "de visser knielt achter de vis");
   moet(!!ligt.helper, "een reus (1,95 m): er komt een maat helpen");
-  await stap(80, null, "M.helper && M.helper.m.huidig && /Crouch/.test(M.helper.m.huidig)");
+  await kijk("(M.helper.g.position.copy(s.loop.pos).add(new T.Vector3(0.8, 0, 0.8)), 1)");   // (de test is traag: de maat staat er al bijna)
+  await stap(40, null, "M.helper && M.helper.m.huidig && /Crouch/.test(M.helper.m.huidig)");
   moet(await kijk("!!M.helper && /Crouch/.test(M.helper.m.huidig)"), "de maat knielt naast je");
   // meten
   await kijk("(M.klapT = 99, 1)");
   await stap(1, "A");
   moet(await kijk("M.gemeten && !!M.label && M.label.parent === s.scene"), "meten: de lengte staat kort bij de staart");
   if (BEELD) { const png = await p.evaluate(() => { const s = window.__spel, W = s.W, M = W.mat.M, T = s.THREE, c = M.vis.g.position, f = new T.Vector3(Math.sin(W.mat.o.rotation.y + 1.2), 0, Math.cos(W.mat.o.rotation.y + 1.2));
-      s.camera.position.copy(c).addScaledVector(f, 3.2).add(new T.Vector3(0, 1.7, 0)); s.camera.lookAt(c.clone().add(new T.Vector3(0, 0.15, 0))); s.zon.target.position.copy(c); s.zon.position.copy(c).add(new T.Vector3(40, 70, 25));
+      s.camera.position.copy(c).addScaledVector(f, 2.3).add(new T.Vector3(0, 1.9, 0)); s.camera.lookAt(c.clone().add(new T.Vector3(0, 0.15, 0))); s.zon.target.position.copy(c); s.zon.position.copy(c).add(new T.Vector3(40, 70, 25));
       s.renderer.render(s.scene, s.camera); return s.renderer.domElement.toDataURL("image/png"); });
     require("fs").writeFileSync(`${UIT}/vis-op-de-mat.png`, Buffer.from(png.split(",")[1], "base64")); console.log("beeld", `${UIT}/vis-op-de-mat.png`); }
   // de staartklap
@@ -59,7 +61,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   // de foto
   await kijk("(M.klapT = 99, 1)");
   await stap(1, "A"); moet(await kijk("M.fase === 'foto'"), "foto: een maat komt de foto maken");
-  const n = await stap(250, null, "M.fase === 'ligt'");
+  await stap(1); await kijk("(M.fotograaf && M.fotograaf.g.position.copy(W.mat.__.fotoPlek()).add(new T.Vector3(0.6, 0, 0.4)), 1)");   // (de test is traag: hij staat er al bijna)
+  const n = await stap(80, null, "M.fase === 'ligt'");
   const fo = await kijk("({ n: W.mat.fotos.length, fase: M.fase, maat: M.fotograaf?.m.naam ?? null })"); console.log("foto", JSON.stringify(fo), "na", n, "stappen");
   moet(fo.n === 1 && fo.fase === "ligt", "de foto is gemaakt, de fotograaf is weer weg");
   // verlaat

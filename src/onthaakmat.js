@@ -73,8 +73,8 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
   const opMat = (pos, rand = 0) => { const l = mat.worldToLocal(pos.clone().setY(mat.position.y)); return Math.abs(l.x) < B / 2 + rand && l.z > Z0 - rand && l.z < Z0 + Math.max(M.u, 0.2) + rand; };
   const rolPunt = () => lokaalNaar(0, Z0 + M.u);
 
-  // beginplek: op het gras tussen het zwembad en de linker steiger, evenwijdig aan de oever
-  { const lx = 13.2, lz = dom.oeverZ(13.2) - 3.4, p = dom.wereld(lx - 1.3, 0, lz), q = dom.wereld(lx + 1.3, 0, lz); legNeer(p, Math.atan2(q.x - p.x, q.z - p.z)); }
+  // beginplek: op het gras tussen het zwembad en de oever, evenwijdig aan de oever (niet bij de stoel en de parasol van de linker steiger)
+  { const lx = 9.0, lz = dom.oeverZ(9.0) - 3.4, p = dom.wereld(lx + 1.3, 0, lz), q = dom.wereld(lx - 1.3, 0, lz); legNeer(p, Math.atan2(q.x - p.x, q.z - p.z)); }
 
   // ---------- samen spelen ----------
   const meld = () => W.samen?.spul?.("onthaakmat", [rolPunt().x, rolPunt().z, mat.rotation.y, M.open ? 1 : 0, M.vis ? SOORTEN.indexOf(M.vis.v.soort) : -1, M.vis ? +M.vis.v.lengte.toFixed(2) : 0]);
@@ -227,5 +227,5 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
     return r; }
 
   return { o: mat, M, acties, stap, terug, vanAnder, opMat, legNeer, vorm, get open() { return M.open; }, get u() { return M.u; }, get fotos() { return M.fotos; }, get fase() { return M.fase; },
-    /** (voor de tests) */ __: { opDeMat, meten, foto, verlaat, visPlek, knielPlek, rolPunt, past, kaart: el, L, Z0 } };
+    /** (voor de tests) */ __: { opDeMat, meten, foto, verlaat, visPlek, knielPlek, rolPunt, past, fotoPlek, kaart: el, L, Z0 } };
 }
