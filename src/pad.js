@@ -20,8 +20,8 @@ export async function maakPad({ dom, W, scene, geluid, speler, spetter }) {
   const zitten = clip("zitten"), keel = clip("keel"), hup = clip("hup"), duik = clip("duik");
   for (const a of [hup, duik]) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   keel.setLoop(THREE.LoopRepeat, 2);
-  // de plek: op de tegelrand aan de korte kant van de trap (src/domein.js: trap in de hoek x0, z0, 1,6 m breed), 25 cm van de waterkant
-  const ZB = dom.zwembad, rand = ZB.x - ZB.b / 2, zMid = ZB.z - ZB.d / 2 + 0.1 + 0.8;
+  // de plek: op de tegelrand boven de trap (src/domein.js: treden over de hele korte kant), 25 cm van de waterkant, 1,3 m voorbij de leuning
+  const ZB = dom.zwembad, rand = ZB.x - ZB.b / 2, zMid = ZB.z - ZB.d / 2 + 0.1 + 1.75;
   const thuis = (afstand) => { const p = dom.wereld(rand - afstand, 0, zMid); p.y = W.vloer(p.x, p.z); return p; };
   const naar = dom.wereld(1, 0, 0).sub(dom.wereld(0, 0, 0)), yaw = Math.atan2(naar.x, naar.z);   // kop naar het water (+x van het domein)
   const waterY = ZB.y - 0.12, trap = dom.wereld(rand + 0.4, waterY, zMid);

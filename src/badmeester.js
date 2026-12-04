@@ -41,7 +41,7 @@ export async function maakBadmeester({ scene, dom, W, bob, speler, mensen, gelui
   const ZB = dom.zwembad, WATER = ZB.y - 0.12, BODEM = ZB.y - 1.5, HB = ZB.b / 2, HD = ZB.d / 2;
   const inBad = (p, marge = 0) => { const l = dom.lokaal(p.clone()); return Math.abs(l.x - ZB.x) < HB - marge && Math.abs(l.z - ZB.z) < HD - marge; };
   // waar de boei landt: in het bad, 0,75 m van de rand aan de kant van het torentje (zo pak je hem vanaf de rand), iets naar het midden
-  const doelPlek = () => { const t = dom.lokaal(H.raam.clone()), x = klem(t.x + 7.4, ZB.x - HB + 2.8, ZB.x + HB - 1) + tussen(-0.5, 0.5),   /* niet boven de trap in de hoek (± 2 m breed) */ z = t.z < ZB.z ? ZB.z - HD + 0.75 : ZB.z + HD - 0.75;
+  const doelPlek = () => { const t = dom.lokaal(H.raam.clone()), x = klem(t.x + 7.4, ZB.x - HB + 2.8, ZB.x + HB - 1) + tussen(-0.5, 0.5),   /* niet boven de trap (over de hele korte kant, 1,4 m diep) */ z = t.z < ZB.z ? ZB.z - HD + 0.75 : ZB.z + HD - 0.75;
     const p = dom.wereld(x, 0, z); p.y = WATER; return p; };
 
   // ---------- geluid: pas geladen bij de eerste keer (zoals de portofoon in main.js) ----------
