@@ -72,7 +72,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
   // zodat hij met ± een derde onder water drijft), plus de stroming die hem langzaam meeneemt
   const op = new CANNON.Vec3(), stroom = new CANNON.Vec3();
   wereld.addEventListener("preStep", () => { for (const d of dingen) { if (!d.nat || d === vast || !d.drijft) continue; const bp = d.body.position, h = d.half.y * 2 + 0.02;
-    const onder = Math.max(0, Math.min(1, (0.02 - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } });
+    const peil = d.badPeil ?? 0.02, onder = Math.max(0, Math.min(1, (peil - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); if (d.badPeil == null) { stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } } });   /* (Bob 3-12) in het zwembad: drijven op het waterpeil van het bad, zonder stroming */
   // jij: een onzichtbare zuil die de spullen opzij duwt
   const jij = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Cylinder(0.3, 0.3, 1.7, 10) }); wereld.addBody(jij);
   // (Bob 1-12) wat je ergens neerlegt, blijft daar liggen, ook na herladen: de plek van elk verplaatst ding in de browser bewaard
@@ -109,7 +109,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
       if (vast) { const q = f.draagPlek(p, speler.yaw); vast.body.position.set(q.x, q.y, q.z); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
-      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, nat = W.inWater(bp.x, bp.z) && bp.y < 0.15;
+      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, bad = W.zwem?.inBad?.(V(bp.x, bp.y, bp.z), 0.1) ? W.zwem.peil : null, nat = bad != null ? bp.y < bad + 0.15 : W.inWater(bp.x, bp.z) && bp.y < 0.15; d.badPeil = bad;   /* het zwembad telt ook als water (Bob 3-12: er ligt geen onzichtbare tegelvloer meer over het bad) */
         if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
         else if (!nat && d.nat && bp.y > 0.3) { d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
       wereld.step(1 / 60, dt, 3);

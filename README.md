@@ -206,6 +206,7 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - De madenbak op de linker steiger (de kippen eten eruit).
 - De karpertent met stretcher en de JBL-speaker, met whisky en een Kronenbourg ervoor: **Muziek** / **Stil** (A) bij de JBL, met echte muziek.
 - Het witte afdekzeil op het gras: **Uitklappen** / **Opvouwen** (A).
+- De onthaakmat (Bob 4-12): **Uitrollen** / **Oprollen** (A), **Meenemen** / **Neerleggen**. Met een vis in je handen: **Op de mat**, dan **Meten** (de lengte staat kort bij de staart), **Foto** (een maat maakt hem, met flits) en **Verlaat** (de vis weer in je handen). Een reus (vanaf 1,80 m): een maat knielt mee. Soms een klap van de staart: "auw!". **Terug** aan de waterkant of op de steiger: knielen, de vis in het water houden, loslaten.
 - De zwembadrobot maakt in banen het zwembad schoon, met zijn drijvende kabel naar de voeding.
 - Verder op het terrein: de vakantieboot aan de rechter steiger, een stalen bootje op het gras, een koelkast, meubels, parasols,
   potplanten en een picknicktafel.
@@ -342,6 +343,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/structuur.js` | structuur onder water: oude muren en takken van omgevallen bomen, waar de vis zich verzamelt |
 | `src/meubels.js` | de meubels van het domein als echte modellen (stoelen, tafeltjes, parasols, emmers, ligbedden, banden) |
 | `src/spullen.js` | Pauls spullen: madenbak, pellets en halibut, karpertent met JBL en muziek, afdekzeil, zwembadrobot, vakantieboot, stalen bootje, koelkast; vis loslaten in het zwembad; restaurantbelletje (A: "ding") en menukaart op de picknicktafel |
+| `src/onthaakmat.js` | de onthaakmat: uitrollen en oprollen (het spel legt het platte raster op een spiraal), meenemen, de vis erop, meten, staartklap, foto door een maat, snel terugzetten aan de rand; samen via steigertalk (spul "onthaakmat") |
 | `src/voeren.js` | voeren met de voerschep, de bak vullen, halibut gieten, omscheppen en uitglijden |
 | `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
 | `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet en GoPro |
@@ -440,6 +442,7 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/duiventil.cjs`, `tools/binnen/` | de duiventil van binnen (Bob): naar binnen, de muren hard, de trap op en af, Wims hengeltop in de ventilator; `kamers.md` (de kamers uit Bobs video's), `maak.mjs`; beelden |
+| `tools/duiventilbeneden.cjs` | de duiventil beneden (Bob 4-12): de trap langs de achtermuur, de deur naast de trap, het portaal, het gangetje en de keuken; lopen, hard, drie beelden |
 | `tools/samen-spullen.cjs` | samen spelen met spullen (Bob): wat jij neerzet wordt gemeld, wat een ander neerlegde komt bij jou op die plek |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
 | `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
@@ -502,6 +505,7 @@ Per asset een map:
 | `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel met `src/kleding.js`, staan/lopen/zitten, meten of het door het lijf steekt en hoe ver de stof rekt). Referentiefoto's lokaal in `ref/waadpakken/`. Twee losse pijpen vanaf het kruis: onder het kruis is elk bovenbeen een strakke dij (gemeten op huid en broek), en het spel verbergt bij het aantrekken wat eronder zit (`verbergOnder`, de bovenrand staat als `rand` in het pak). De benen buigen op de botten zelf (dij/scheen, 11 cm overgang om de knie), niet op de wijde broek. Het pak koppelt op botnaam aan het skelet van de eigenaar |
 | `tools/whisky-glas/` | het whiskyglaasje |
 | `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
+| `tools/mat/` | de onthaakmat (Blender, stofsimulatie voor de kreukels; textuur met het meetlint) |
 | `tools/zwembad/` | zwembadrobot, kabel en voeding |
 | `tools/krimp/` | verkleint texturen die je nooit groot ziet (`krimp.mjs`) |
 
@@ -583,7 +587,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (251 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (281 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -607,22 +611,51 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
 
-#### `assets/binnen/` (14)
+#### `assets/binnen/` (43)
 
+- `afzuigkap.glb` **Rvs afzuigkap**: “Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da). *CC BY 4.0* — <https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da>
+- `bank-zwart.glb` **Zwarte leren bank**: “Leather Black Sofa” — dimipe, Sketchfab (uid 312d1d36a2624d0594d282828f562d9e). *CC BY 4.0* — <https://sketchfab.com/3d-models/312d1d36a2624d0594d282828f562d9e>
 - `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
+- `bed.glb` **Houten tweepersoonsbed**: “Double Bed 3” — rhcreations, Sketchfab (uid 0e2d79b42d9b4147aa4414ddd1cd61f6). *CC BY 4.0* — <https://sketchfab.com/3d-models/0e2d79b42d9b4147aa4414ddd1cd61f6>
+- `broodmand.glb` **Broodmand**: “Wicker Basket 01” — Poly Haven (polyhaven.com/a/wicker_basket_01), 1k. *CC0* — <https://polyhaven.com/a/wicker_basket_01>
+- `broodrooster.glb` **Broodrooster**: “Toaster” — temp0.crazy, Sketchfab (uid 0dd620043178479db6752ab103b1e04e). *CC BY 4.0* — <https://sketchfab.com/3d-models/0dd620043178479db6752ab103b1e04e>
+- `commode.glb` **Bureautje / ladekast**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `eettafel.glb` **Eettafel van licht hout**: “Wood Table PBR Low-poly” — Rectan, Sketchfab (uid 3b7d4b3081b14517b1fb3a55f8522a31). *CC BY 4.0* — <https://sketchfab.com/3d-models/3b7d4b3081b14517b1fb3a55f8522a31>
 - `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `flessen.glb` **Vier wijnflessen**: “Wine Bottles 01” — Poly Haven (polyhaven.com/a/wine_bottles_01), 1k. *CC0* — <https://polyhaven.com/a/wine_bottles_01>
+- `kachel.glb` **Gietijzeren houtkachel**: “Vintage Cast Iron Wood Burning Stove” — mah.in, Sketchfab (uid c98a16111c7d4ff68aecf1eb4ed4ea57). *CC BY 4.0* — <https://sketchfab.com/3d-models/c98a16111c7d4ff68aecf1eb4ed4ea57>
+- `kapstok.glb` **Kapstok met haken**: “Wooden hook rack” — sousinho, Sketchfab (uid b7928bccdd1344b79c0b67e7a9878016). *CC BY 4.0* — <https://sketchfab.com/3d-models/b7928bccdd1344b79c0b67e7a9878016>
+- `kast.glb` **Antieke kledingkast**: “Antique Wardrobe” — matejbiskup97, Sketchfab (uid 9e194868da754d55afc876127dc8f74b). *CC BY 4.0* — <https://sketchfab.com/3d-models/9e194868da754d55afc876127dc8f74b>
 - `kastje.glb` **Laag houten kastje**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `keuken.glb` **Witte keuken in een L**: “Modern kitchen” — alsoliman905, Sketchfab (uid 95163e53ab694ed6bcec1ae50158bc94). *CC BY 4.0* — <https://sketchfab.com/3d-models/95163e53ab694ed6bcec1ae50158bc94>
 - `kleed.glb` **Rood Perzisch kleed**: “Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a). *CC BY 4.0* — <https://sketchfab.com/3d-models/6ef5b9ed72b445e0b6bcbabef2a6e43a>
+- `klok.glb` **Wandklok**: “Wall Clock” — felipeprodev, Sketchfab (uid 2e964ac0242e4b1789adfd9549c653dc). *CC BY 4.0* — <https://sketchfab.com/3d-models/2e964ac0242e4b1789adfd9549c653dc>
+- `koekenpan.glb` **Koekenpan**: “CC0 - Pan 3” — plaggy, Sketchfab (uid cba4bcda468540c7a3ff843b08f22412). *CC BY 4.0* — <https://sketchfab.com/3d-models/cba4bcda468540c7a3ff843b08f22412>
+- `koelkast.glb` **Witte koel-vriescombinatie**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `koffiezetter.glb` **Koffiezetapparaat**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `kuipstoel.glb` **Kuipstoel**: “Vitra Eames Plastic Chair” — furnny, Sketchfab (uid 0a45955e2328459d95f403cb00c08b3a). *CC BY 4.0* — <https://sketchfab.com/3d-models/0a45955e2328459d95f403cb00c08b3a>
+- `kunst-jongkind-zw.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
 - `kunst-jongkind.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
+- `kunst-kandinsky.jpg` **Wassily Kandinsky, Compositie VIII**: Wikimedia Commons, File:Vassily Kandinsky, 1923 - Composition 8, huile sur toile, 140 cm x 201 cm, Musée Guggenheim, New York.jpg. *publiek domein*
 - `kunst-kus.jpg` **Gustav Klimt, De kus**: Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg. *publiek domein*
 - `kunst-millet.jpg` **Jean-François Millet, De arenleesters**: Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg. *publiek domein*
 - `kunst-reiger.jpg` **John James Audubon, Grote blauwe reiger**: Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg. *CC0*
+- `pedaalemmer.glb` **Pedaalemmer**: “Pedal Bin” — sibghatbaloch, Sketchfab (uid 6c05eb39e2014f7a9da5f2b2ebd44ee1). *CC BY 4.0* — <https://sketchfab.com/3d-models/6c05eb39e2014f7a9da5f2b2ebd44ee1>
 - `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
+- `radiator.glb` **Radiator**: “Heating Radiator I Low-Poly + Game Ready” — pascal.garten, Sketchfab (uid 4565942629194e1da2965d3fe499d0e4). *CC BY 4.0* — <https://sketchfab.com/3d-models/4565942629194e1da2965d3fe499d0e4>
 - `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `spiegel.glb` **Wandspiegel**: “Wall Mirror” — rickmaolly, Sketchfab (uid 6177cc5abd5746a4b5ff6986b8b81edc). *CC BY 4.0* — <https://sketchfab.com/3d-models/6177cc5abd5746a4b5ff6986b8b81edc>
+- `spoelbak.glb` **Spoelbak met afdruip en kraan**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `stoel-wit.glb` **Stoel met ladderrug**: “French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12). *CC BY 4.0* — <https://sketchfab.com/3d-models/39a05a5dd79f4d34b42e89b59033dd12>
+- `stoel.glb` **Houten bureaustoel**: “Wooden Desk Chair” — lena-wachs, Sketchfab (uid 3713a51bb44b4ae3bbc919a9e896e46f). *CC BY 4.0* — <https://sketchfab.com/3d-models/3713a51bb44b4ae3bbc919a9e896e46f>
 - `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
+- `toilet.glb` **Toiletpot**: “Toilet” — hippostance, Sketchfab (uid 132a8ee2af3a40d39d270fbed3d3666c). *CC BY 4.0* — <https://sketchfab.com/3d-models/132a8ee2af3a40d39d270fbed3d3666c>
 - `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
 - `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
+- `wastafel.glb` **Wastafelkastje**: “Legion Single Sink Bathroom Vanity & Sink” — allenbranch, Sketchfab (uid 750dfa5fab444c28baf30e063d2b56d3). *CC BY 4.0* — <https://sketchfab.com/3d-models/750dfa5fab444c28baf30e063d2b56d3>
+- `waterkoker.glb` **Waterkoker**: “Electric kettle” — Annelida, Sketchfab (uid e1737b646f8947eda4786fab40d41f9a). *CC BY 4.0* — <https://sketchfab.com/3d-models/e1737b646f8947eda4786fab40d41f9a>
+- `zonklok.glb` **Zonneklok**: “Clock sun” — TomiokaSan, Sketchfab (uid 1b5610232e7c4cea8e51a08ee9b98690). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b5610232e7c4cea8e51a08ee9b98690>
 
 #### `assets/bomen/` (4)
 
@@ -693,9 +726,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (49)
+#### `assets/geluid/` (50)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
+- `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
 - `bel.mp3` **Ding van het restaurantbelletje**: “Service Bell Ding” van Qvantor — Freesound #879808 (ingekort tot 1,9 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/879808/>
 - `boef.mp3` **Doffe klap tegen een kip**: “Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort). *CC0* — <https://freesound.org/s/388031/>
@@ -824,6 +858,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 #### `assets/spullen/` (25)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
+- `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m** met meetlint: zelf gemaakt naar Bobs foto's (`tools/mat/onthaakmat.py`, `tools/mat/textuur.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
 - `afdekzeil.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil.py`); weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py). *Eigen werk; textuur ambientCG CC0*
 - `alecto-fr300oe-lader.glb` **Laadstation Alecto FR300OE met adapter en snoer 1,8 m**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*

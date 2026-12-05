@@ -70,8 +70,8 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
         randen.push({ s, E, n, dek: E.y }); } } }
 
   /** Kies een randplek: in het water voor hem (1,4-1,8 m), niets in de weg, rug naar de anderen, niet te ver lopen. Geeft null of de plek. */
-  function kiesPlek() {
-    if (!randen) maakRanden(); const L = obstakels(), a = A(), start = dave.g.position.clone(), tn = meetTeen();
+  function kiesPlek(start = dave.g.position.clone()) {
+    if (!randen) maakRanden(); const L = obstakels(), a = A(), tn = meetTeen();
     const groep = [speler(), ...anderen()].filter((w) => w && w !== dave && w.g.visible && !w.weg).map((w) => w.g.position);
     const mid = groep.length ? groep.reduce((s, p) => s.add(p), V()).multiplyScalar(1 / groep.length) : null;
     const bootDozen = boten().filter((o) => o?.visible).map((o) => new THREE.Box3().setFromObject(o));
@@ -106,12 +106,19 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
   // ---------- mag hij, en moet hij stoppen? ----------
   const geenBot = () => dave === speler() || dave.extern || !anderen().includes(dave) || !dave.g.visible;
   const bezet = () => dave.volgt || dave.vecht || dave.helpt || W.daveRaam?.bezig || ["talk", "menu", "kijk"].includes(modus()) || anderen().some((w) => w.vecht);
-  const magBeginnen = () => !geenBot() && !bezet() && !dave.zit && !dave.weg && !dave.terugLoop && !dave.eigen;
+  // (Bob 4-12) Ook als hij aan de picknicktafel zit: dan staat hij eerst op (Sitting_Exit) en gaat hij daarna weer zitten (dave.terug). Eerst mocht
+  // hij alleen als hij stond, en dat doet hij alleen als je Paul speelt: speelde je Wim, dan zat Dave aan tafel en plaste hij nooit.
+  const aanTafel = () => dave.zit && !dave.eigen && !!W.tafel && !!W.tafelInstap && afstandXZ(dave.g.position, W.tafel.getWorldPosition(V())) < 3.5;
+  const magBeginnen = () => !geenBot() && !bezet() && (!dave.zit || aanTafel()) && !dave.weg && !dave.terugLoop && !dave.eigen;
+  /** Waar hij begint te lopen: waar hij staat, of naast de bank als hij aan tafel zit. */
+  const vertrek = () => { if (!aanTafel()) return dave.g.position.clone(); const q = W.tafelInstap(dave.g.position.x, dave.g.position.z); q.y = W.vloer(q.x, q.z); return q; };
 
-  function begin(plek) { Object.assign(S, { fase: "neer", t: 0, plek, yaw0: dave.g.rotation.y, start: dave.g.position.clone(), duur: bereik(A().duur_s, 11), th: (bereik(A().hoek_graden, 27) * Math.PI) / 180, delta: 0, deltaDoel: 0, keerT: 0, min: null, bierOp: null, reden: null, landingen: [], straalAan: false });
-    S.laatst = dave.g.position.clone(); dave.weg = true; W.leven?.verberg(); bier.visible = true; inHand(); S.keer++; }
+  function begin(plek) { const tafel = aanTafel(); Object.assign(S, { fase: tafel ? "opstaan" : "neer", tafel, t: 0, plek, yaw0: dave.g.rotation.y, start: vertrek(), duur: bereik(A().duur_s, 11), th: (bereik(A().hoek_graden, 27) * Math.PI) / 180, delta: 0, deltaDoel: 0, keerT: 0, min: null, bierOp: null, reden: null, landingen: [], straalAan: false });
+    S.laatst = dave.g.position.clone(); dave.weg = true; W.leven?.verberg(); bier.visible = !tafel; if (!tafel) inHand(); S.keer++; }   // aan tafel: zijn biertje blijft op tafel staan
   function stop(reden) { S.reden = reden; S.fase = "wacht"; S.t = 0; S.tijd = 0; S.T = bereik(A().elke_s, 420); S.slokken = 0; bier.visible = false; druppels.visible = false; lijst.length = 0; druppels.count = 0; geluid?.zet?.("dave-plas", 0);
-    if (!W.daveRaam?.bezig) dave.weg = false; }
+    if (!W.daveRaam?.bezig) dave.weg = false;
+    if (S.tafel && reden === "bezet" && !geenBot() && !dave.vecht && !dave.volgt && !dave.helpt && !W.daveRaam?.bezig && modus() !== "talk") dave.terug?.();   // van tafel opgestaan en onderbroken: terug naar zijn plek aan tafel
+  }
 
   // ---------- lopen langs een rechte lijn ----------
   function loopNaar(dt, doel, v = 1.4) { const p = dave.g.position, dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz); if (l < 0.03) return true;
@@ -145,7 +152,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
   return {
     staat: S,
     /** Laat hem nu gaan (voor de tests). Geeft de plek, of de reden waarom niet. */
-    forceer() { if (S.fase !== "wacht") return { ok: false, reden: "bezig" }; if (!magBeginnen()) return { ok: false, reden: "mag niet" }; const p = kiesPlek(); if (!p) return { ok: false, reden: "geen plek" }; begin(p); return { ok: true, plek: p }; },
+    forceer() { if (S.fase !== "wacht") return { ok: false, reden: "bezig" }; if (!magBeginnen()) return { ok: false, reden: "mag niet" }; const p = kiesPlek(vertrek()); if (!p) return { ok: false, reden: "geen plek", wegens: S.wegens }; begin(p); return { ok: true, plek: p, tafel: S.tafel }; },
     stap(dt) {
       for (const q of ringen) if (q.t < 1) { q.t = Math.min(1, q.t + dt / 1.3); q.k.scale.setScalar(0.05 + 0.4 * q.t); q.k.material.opacity = 0.45 * (1 - q.t); if (q.t >= 1) q.k.visible = false; }
       if (S.fase === "wacht") {
@@ -153,7 +160,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
         // slokken tellen: zijn rechterhand bij zijn mond (leven.js geeft hem een slok)
         const mond = m.lippen?.(); if (mond) { const bij = m.plek("DEF-handR").distanceTo(mond) < 0.13; if (bij && !S.bijMond) S.slokken++; S.bijMond = bij; }
         const bieren = S.slokken / bereik(A().slokken_per_bier, 8); S.tijd += dt * Math.min(8, Math.pow(1 / bereik(A().per_bier, 0.5), bieren));
-        if (S.tijd >= S.T) { if (magBeginnen()) { const p = kiesPlek(); if (p) begin(p); else S.tijd = S.T - 20; } else S.tijd = S.T - 5; }
+        if (S.tijd >= S.T) { if (magBeginnen()) { const p = kiesPlek(vertrek()); if (p) begin(p); else S.tijd = S.T - 20; } else S.tijd = S.T - 5; }
         return; }
       // eruit gehaald (jij speelt hem nu, hij vecht, loopt mee, helpt, staat achter het raam, of is ergens anders neergezet)?
       if (geenBot()) return stop("geen bot meer");
@@ -164,6 +171,9 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
       const verder = (fase) => { S.fase = fase; S.t = 0; S.min = null; };
       const mixer = () => { m.mixer.update(dt); m.object.updateMatrixWorld(true); };
       switch (S.fase) {
+        case "opstaan": {   // van de bank af naar de plek naast de bank (W.tafelInstap), zoals iedereen die van de picknicktafel opstaat (main.js w.terug)
+          if (dave.zit) { dave.zit = false; dave.houding = null; m.zet("staan", 1, null, true); }
+          if (loopNaar(dt, S.start, 1.0) || S.t > 2.5) { dave.g.position.copy(S.start); S.laatst = dave.g.position.clone(); verder("heen"); } mixer(); break; }   // lukt de stap over de bank niet, dan staat hij er
         case "neer": case "op": {   // biertje neerzetten (of oppakken): op één knie, het flesje gaat op de vloer onder de rechterhand
           if (S.t < dt * 1.5) m.zet("knielPak", 1, 0); mixer();
           const h = m.plek("DEF-handR"); if (!S.min || h.y < S.min.y) S.min = h.clone();
@@ -202,7 +212,7 @@ export function maakDavePlas({ scene, W, dave, camera, speler, anderen, mensen, 
         case "om": {   // omdraaien op de plek: Turn180_L/R (de voeten stappen, het spel draait hem)
           if (S.t < dt * 1.5) m.zet(S.kant > 0 ? "omdraaienL" : "omdraaienR", 1, 0); mixer();
           dave.g.rotation.y = S.yawStart + S.kant * Math.PI * glad(S.t / 1.67); if (S.t >= 1.67) verder("terug"); break; }
-        case "terug": { if (loopNaar(dt, S.start)) verder("draaiTerug"); mixer(); break; }
+        case "terug": { if (loopNaar(dt, S.start)) { if (S.tafel) { S.laatst = null; dave.weg = false; S.fase = "wacht"; S.t = 0; S.tijd = 0; S.T = bereik(A().elke_s, 420); S.slokken = 0; dave.terug?.(); return; } verder("draaiTerug"); } mixer(); break; }   // aan tafel: weer gaan zitten (main.js w.terug)
         case "draaiTerug": { const klaar = draaiNaar(dt, S.yaw0, 1.6); mixer(); if (klaar) { verder("op"); S.bierOp = true; } break; }
       }
       hoofd(dt, kijkDoel);

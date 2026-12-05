@@ -1,5 +1,5 @@
 // node tools/giteb.cjs — gîte B van binnen (Bob 1-12): door de serre naar binnen, de hal achter, de keuken, de gang, de hal bij de toren
-// en door de deur de duiventil in; de binnenmuren hard; de camera blijft in de kamer. Beelden (BEELD=1): <tmp>/lot/giteb-*.png
+// en door het gangetje, het portaal en de deur naast de trap de duiventil in; de binnenmuren hard; de camera blijft in de kamer. Beelden (BEELD=1): <tmp>/lot/giteb-*.png
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitmap();
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
 (async () => { const b = await lanceer();
@@ -16,12 +16,12 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const bij = (r, x, z, w = 0.15) => Math.abs(r.x - x) < w && Math.abs(r.z - z) < w;
   let r = await loop([[-1.2, -18.2], [-1.2, -16.2], [-2.45, -16.0], [-2.45, -14], [-2.45, -11], [-2.45, -8.5]]); console.log("serre", JSON.stringify(r));
   moet(bij(r, -2.45, -8.5) && Math.abs(r.y - r.yv) < 0.1, "door de serre en de vleugel de hal achter in, op de tegelvloer");
-  r = await loop([[-2.45, -8.5], [-2.45, -6], [-3.6, -6], [-6, -6.2], [-6, -8]]); console.log("keuken", JSON.stringify(r)); moet(bij(r, -6, -8), "door de deur de keuken in");
-  r = await loop([[-7.2, -7.5], [-7.2, -3]]); console.log("muur", JSON.stringify(r)); moet(r.z < -5.3, "de keukenmuur naar de gang is hard");
+  r = await loop([[-2.45, -8.5], [-2.45, -6], [-3.6, -6], [-7.0, -6.0], [-7.0, -8.8]]); console.log("keuken", JSON.stringify(r)); moet(bij(r, -7.0, -8.8), "door de deur de keuken in (langs de eethoek, Bob 4-12)");
+  r = await loop([[-7.0, -7.5], [-7.0, -3]]); console.log("muur", JSON.stringify(r)); moet(r.z < -5.3, "de keukenmuur naar de gang is hard");
   r = await loop([[-6, -6.2], [-3.6, -6], [-2.45, -6], [-2.45, -4.7], [-7, -4.7]]); console.log("gang", JSON.stringify(r)); moet(bij(r, -7, -4.7), "de gang door");
   r = await loop([[-7, -4.7], [-2.2, -4.7], [-2.2, -2], [-6, -2]]); console.log("hal", JSON.stringify(r)); moet(r.x > -3.6 && bij(r, r.x, -2), "de hal in; de muur naar de slaapkamer is hard");
   r = await loop([[-4.85, -4.7], [-4.85, -3], [-6, -2]]); console.log("slaapkamer", JSON.stringify(r)); moet(bij(r, -6, -2, 0.4), "door de deur de slaapkamer in (of tot het bed)");
-  r = await loop([[-2.2, -2], [-1.5, -0.85], [0.6, -0.85]]); console.log("toren", JSON.stringify(r)); moet(r.x > 0.2, "door de oostdeur de duiventil in");
+  r = await loop([[-2.2, -4.9], [-0.2, -5.0], [0.25, -4.95], [0.25, -3.5]]); console.log("toren", JSON.stringify(r)); moet(r.z > -4.0, "door het gangetje en het portaal de duiventil in (Bob 4-12: de deur naast de trap)");
   // de camera in de keuken blijft binnen
   const c = await p.evaluate(() => { const s = window.__spel, d = s.W.domein, doel = d.wereld(-6, d.giteB.yv + 1.2, -7.5), oog = d.wereld(-6, d.giteB.yv + 3, -2); const k = d.klemBinnen(oog.clone(), doel); const l = k ? d.lokaal(k) : null; return l && { x: +l.x.toFixed(2), y: +l.y.toFixed(2), z: +l.z.toFixed(2) }; });
   console.log("camera", JSON.stringify(c)); moet(c && c.z < -5.4 && c.y < 0 + 99, "de camera blijft in de keuken");

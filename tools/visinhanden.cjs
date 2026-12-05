@@ -10,13 +10,13 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     // een plek op de rand: zoek rond het huis
     let rand = null; const c = W.huis.pos; for (let dx = -30; dx <= 30 && !rand; dx += 0.5) for (let dz = -30; dz <= 30; dz += 0.5) { const q = new s.THREE.Vector3(c.x + dx, 0, c.z + dz); if (W.zwem.bijRand(q) && !W.zwem.inBad(q, -0.3)) { rand = q; break; } }
     s.loop.pos.set(rand.x, W.vloer(rand.x, rand.z), rand.z);
-    await Z.neem({ soort: "Meerval", lengte: 1.1 }); s.lus("test"); s.lus("test");
+    await Z.neem({ soort: "Meerval", lengte: 1.1 }); s.lus("test"); s.lus("test"); const n0 = Z.vissen.length;   /* het bad is gedeeld (steigertalk): tel het verschil, niet het totaal */
     const A = document.querySelector("#knopA"); out.knopA = A?.getAttribute("aria-label"); out.knopB = document.querySelector("#knopB")?.getAttribute("aria-label");
     s.invoer.Atik = true; s.lus("test"); await new Promise((r) => setTimeout(r, 1500)); s.lus("test");
-    out.naLos = { inHand: !!Z.inHand, inBad: Z.vissen.length, modus: s.spel.modus };
+    out.naLos = { inHand: !!Z.inHand, inBad: Z.vissen.length - n0, modus: s.spel.modus };
     // met een vis in het bad vallen
     await Z.neem({ soort: "Karper", lengte: 0.6 }); const r0 = W.zwem.bijRand(rand); const inw = rand.clone().addScaledVector(r0.naar, 1.2); s.loop.pos.set(inw.x, 0, inw.z); s.lus("test"); await new Promise((r) => setTimeout(r, 1500));
-    out.naVal = { modus: s.spel.modus, inHand: !!Z.inHand, inBad: Z.vissen.length };
+    out.naVal = { modus: s.spel.modus, inHand: !!Z.inHand, inBad: Z.vissen.length - n0 };
     s.spel.geenBeeld = false; s.spel.vasteDt = null; return out; });
   console.log(JSON.stringify(r));
   moet(r.knopA === "Loslaten" && r.knopB !== "Kopsprong", "met een vis aan de rand: de knop is Loslaten, geen bommetje of kopsprong");
