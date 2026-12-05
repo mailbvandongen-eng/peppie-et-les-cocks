@@ -47,8 +47,15 @@ Deze server stuurt `Cache-Control: no-store` mee, zodat een gewone verversing (F
 
 ### Het menu
 
-Kies wie je bent (Paul, Dave, Bob of Wim) en tik op **Spelen**. Je keuze wordt onthouden. Een figuur die iemand anders op dat moment
-speelt, staat grijs (bezet). Met **Menu** linksboven ga je terug.
+Op het startscherm staat het karakter dat je speelt groot (een plaatje van zijn 3D-figuur, `assets/karakter/`). **Kies karakter** opent
+een paneel met alle karakters: Paul, Dave, Bob, Wim, Jan en Nicole (de lijst staat in `src/karakters.js`; er kunnen er meer bij). Tik op
+een karakter om hem te kiezen; het paneel gaat dicht (ook met ✕ of een tik ernaast). Dan **Spelen**. Je keuze wordt onthouden. Een figuur
+die iemand anders op dat moment speelt, staat grijs (bezet). Met een controller: het kruis kiest, A doet, B sluit het paneel. Met **Menu**
+linksboven ga je terug.
+
+- **Jan** loopt rond, zwemt en maait het gras op zijn zitmaaier (zie *De zitmaaier*). Hij vist niet.
+- **Nicole** ruimt de hoopjes van de teckels op (A bij een hoopje), zwemt, en slaat en schopt. Ze vist niet.
+- Speel je Jan of Nicole, dan loopt de bewoner Jan of Nicole niet ook nog rond; Bob slaapt in de toren en de andere drie Cocks zijn buiten.
 
 ### Adresparameters
 
@@ -238,6 +245,13 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
 
+### De zitmaaier
+
+Naast het grindpad staat Jans zitmaaier, een oude Sears-tuintrekker. Speel je Jan, dan stap je erop met **Instappen** (A), rij je met de
+stuurknop (opzij = sturen, vooruit/achteruit = gas en remmen) en stap je af met **Uitstappen**. Waar je rijdt, maai je: het gras wordt kort
+en lichter, met de strepen van je maairichting, en de grassnippers vliegen er rechts uit. Daarna groeit het langzaam weer aan (± 6 minuten).
+Het gazon is een raster van 25 cm met de lengte van het gras; rond jou staat het lange gras als sprieten (`src/maaier.js`).
+
 ### De bewoners
 
 - **Jan** loopt mank en blijft vaak staan, met een hand in zijn rug of voorovergebogen met zijn handen op zijn knieën.
@@ -379,7 +393,10 @@ schrijft het in `index.html` en `versie.json`).
 | `src/madentafel.js` | het tafeltje met het open madenbakje op de steiger van de steigertalk: kippen springen erop en pikken (vooral tijdens de steigertalk); ook krabbelen, stofbaden en wegjagen |
 | `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |
 | `src/pad.js` | de pad op de rand van het zwembad, 's avonds en 's nachts |
-| `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op) |
+| `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op); speel je hen zelf, dan staan ze stil als bewoner |
+| `src/karakters.js` | de karakters die je kunt spelen (Kies karakter): naam, titel, visser of bewoner |
+| `src/karakterkeuze.js` | het startscherm: het gekozen karakter groot, het paneel Kies karakter (tik, ✕, controller) |
+| `src/maaier.js` | Jans zitmaaier: rijden, maaien (het raster met de graslengte, de sprieten, het maaispoor op de grond), aangroeien |
 | `src/nicolenet.js` | Nicole probeert met haar oude schepnetje de vissen uit het zwembad te scheppen (en het lukt nooit) |
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
@@ -472,6 +489,11 @@ Per asset een map:
 | `tools/aas/` | dauwwormen, madendoos, maden |
 | `tools/bed/` | Fox Camolite-stretcher |
 | `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
+| `tools/karakter.cjs` | test Kies karakter, Jan (zitmaaier, maaien) en Nicole (opruimen, schoppen, zwemmen), herladen, controller (Bob 5-12) |
+| `tools/maaierbeeld.cjs` | schermafbeeldingen in het spel: Jan op de zitmaaier met maaispoor, Nicole die opruimt (iPhone liggend/staand) |
+| `tools/karakterbeeld.cjs` | schermafbeeldingen van het startscherm en het paneel Kies karakter (iPhone liggend/staand, licht/donker) |
+| `tools/karakterportret.cjs`, `tools/karakter.html` | maken de karakterplaatjes `assets/karakter/<naam>.png` uit de 3D-figuren |
+| `tools/maaier/` | `maak.mjs`: de zitmaaier uit het Sketchfab-model (wielen los, meshopt, WebP) |
 | `tools/boei/` | MADCAT-boei |
 | `tools/boten/` | de drie bellyboten |
 | `tools/curver/` | Curver Handy-box |
@@ -587,7 +609,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (281 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (304 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -605,11 +627,12 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `witvisvoer-sensas.glb` **Zak witvisvoer Sensas 3000 Gros Gardons 1 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 - `witvisvoer-vandeneynde.glb` **Zak witvisvoer Van den Eynde Turbo Black 2 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 
-#### `assets/autos/` (3)
+#### `assets/autos/` (4)
 
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
+- `zitmaaier.glb` **Jans zitmaaier**: “Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd). *CC BY 4.0* — <https://sketchfab.com/3d-models/bedf59489aa34256a34e4a332c07cccd>
 
 #### `assets/binnen/` (43)
 
@@ -726,7 +749,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (50)
+#### `assets/geluid/` (64)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
@@ -751,6 +774,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `klap.mp3` **Klap**: “PUNCH-BOXING-02” van newagesoup — Freesound #348243. *CC0* — <https://freesound.org/s/348243/>
 - `knap.mp3` **Knap**: “Stick Snap 1.wav” van worthahep88 — Freesound #319231. *CC0* — <https://freesound.org/s/319231/>
 - `krekels-avond.mp3` **Krekels 's avonds**: “Crickets, very distant barks summer night” — Daphne_in_Wonderland, Freesound. *CC0* — <https://freesound.org/people/Daphne_in_Wonderland/sounds/383479/>
+- `maaier-start.mp3` **Zitmaaier starten**: “Lawn tractor startup” van ursenfuns — Freesound #440592 (mono, uitfaden). *CC0* — <https://freesound.org/s/440592/>
+- `maaier.mp3` **Zitmaaier: motor**: “Lawn tractor loop” van ursenfuns — Freesound #440591 (mono, naad overvloeiend gemaakt). *CC0* — <https://freesound.org/s/440591/>
 - `motor.mp3` **Motor**: “car_idle_loop.wav” van AndrewAlexander — Freesound #369053. *CC0* — <https://freesound.org/s/369053/>
 - `motorstart.mp3` **Motor starten**: “Car Ignition Key - Engine Starting Running 3” van RutgerMuller — Freesound #50896. *CC0* — <https://freesound.org/s/50896/>
 - `muziek-reggae.mp3` **Muziek uit de JBL: reggae**: “Reggae Loop.wav” van BaDoink — Freesound #531863. *CC0* — <https://freesound.org/s/531863/>
@@ -771,6 +796,18 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `schapen.mp3` **Blatende schapen op een boerderij**: “Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps). *CC0* — <https://freesound.org/s/362283/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
+- `even-lachen-01.mp3` **Stem op de steiger: even-lachen-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `homo-ben-jij-dat-01.mp3` **Stem op de steiger: homo-ben-jij-dat-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `kop-houden-01.mp3` **Stem op de steiger: kop-houden-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `lach-instapplek-01.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-03.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-04.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-05.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-07.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `metertje-01.mp3` **Stem op de steiger: metertje-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `moeder-halen-01.mp3` **Stem op de steiger: moeder-halen-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `ongelooflijk-01.mp3` **Stem op de steiger: ongelooflijk-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `wim-wil-wat-zeggen-01.mp3` **Stem op de steiger: wim-wil-wat-zeggen-01**: zelf gemaakt. *toestemming Bob (4-12)*
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
 - `wim-heerlijk.mp3` **Wim: "Oh, heerlijk."**: zelf gemaakt. *eigen opname*
@@ -796,6 +833,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jbl-charge-6.glb` **JBL Charge 6 bluetooth-speaker**: zelf gemaakt (`tools/jbl/jbl-charge-6.py`); op Sketchfab geen Charge 6 gevonden. *Eigen werk; texturen uit productfoto's (© JBL/Harman), het JBL-logo is een merk van Harman*
 - `ridgemonkey-emmer.glb` **RidgeMonkey Perspective Collapsible Bucket 10 L**: zelf gemaakt (`tools/emmer/ridgemonkey-perspective.py`). *Eigen werk; RidgeMonkey-logo is merk van RidgeMonkey*
 - `trakker-tempest.glb` **Trakker Tempest RS Brolly, karpertent**: zelf gemaakt (`tools/tent/trakker-tempest.py`); doek: “Fabric082A” — ambientCG (CC0). *eigen werk + CC0*
+
+#### `assets/karakter/` (6)
+
+- `bob.png` **Karakterplaatje Bob**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `dave.png` **Karakterplaatje Dave**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `jan.png` **Karakterplaatje Jan**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `nicole.png` **Karakterplaatje Nicole**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `paul.png` **Karakterplaatje Paul**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `wim.png` **Karakterplaatje Wim**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
 
 #### `assets/karate/` (1)
 
@@ -855,10 +901,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (25)
+#### `assets/spullen/` (27)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
-- `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m** met meetlint: zelf gemaakt naar Bobs foto's (`tools/mat/onthaakmat.py`, `tools/mat/textuur.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
 - `afdekzeil.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil.py`); weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py). *Eigen werk; textuur ambientCG CC0*
 - `alecto-fr300oe-lader.glb` **Laadstation Alecto FR300OE met adapter en snoer 1,8 m**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
@@ -875,6 +920,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `madcat-boei.glb` **MADCAT Inflatable Tubeless meerval-boei**: zelf gemaakt (`tools/boei/boei.py`). *Eigen werk; merkopdruk MADCAT/DAM uit productfoto*
 - `menukaart.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0). *Eigen werk; texturen CC0*
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
+- `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m**: zelf gemaakt (`tools/mat/onthaakmat.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG); geen merklogo's*
+- `onthaaktang.glb` **Lange onthaaktang**: “Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db). *CC BY 4.0* — <https://sketchfab.com/3d-models/ee043caa829e40fd9e17767d624b57db>
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
 - `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*

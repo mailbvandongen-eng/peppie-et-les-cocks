@@ -10,7 +10,7 @@ import { WebSocketServer } from "ws";
 
 const PORT = +(process.env.PORT ?? 8796), MAP = process.env.MAP ?? "/root/data/steigertalk";
 fs.mkdirSync(MAP, { recursive: true });
-const NAMEN = new Set(["paul", "dave", "bob", "wim"]);
+const NAMEN = new Set(["paul", "dave", "bob", "wim", "jan", "nicole"]);   // (Bob 5-12) Jan en Nicole zijn ook speelbaar
 const kamers = new Map();   // naam -> { spelers: Map(ws -> { naam }), sessie, spullen }
 // (Bob 1-12) waar de spullen liggen, per kamer en blijvend (ook als iedereen weg is): wie inlogt, ziet ze waar een ander ze liet
 const wereldBestand = (kamer) => path.join(MAP, `wereld-${kamer.replace(/[^\w-]/g, "_")}.json`);
