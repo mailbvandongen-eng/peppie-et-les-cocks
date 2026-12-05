@@ -105,7 +105,7 @@ export async function maakMaaier({ scene, W, dom, geluid, fx, laad, plek }) {
       if (Math.abs(cx * lf[0] + cz * lf[1]) > DEK.l / 2 || Math.abs(cx * lr[0] + cz * lr[1]) > DEK.b / 2) continue;
       if (veld[k * 4] > 40) { af += veld[k * 4] / 255; veld[k * 4] = 0; vuil++; } else veld[k * 4] = 0; veld[k * 4 + 1] = streep; }
     return af; }
-  function groei(dt) { const d = Math.round(dt * GROEI * 255); if (d < 1) return false; let n = 0; for (let k = 0; k < NX * NZ; k++) { const i = k * 4; if (veld[i + 2] && veld[i] < 255) { veld[i] = Math.min(255, veld[i] + d); n++; } } return n > 0; }
+  function groei(d) { let n = 0; for (let k = 0; k < NX * NZ; k++) { const i = k * 4; if (veld[i + 2] && veld[i] < 255) { veld[i] = Math.min(255, veld[i] + d); n++; } } return n > 0; }
   /** hoe lang het gras is op deze plek (wereld): 0 = net gemaaid, 1 = lang; null = daar groeit geen gras */
   function lengte(x, z) { const [lx, lz] = lok(x, z), k = cel(lx, lz); return k < 0 || !veld[k * 4 + 2] ? null : veld[k * 4] / 255; }
 
@@ -171,7 +171,7 @@ export async function maakMaaier({ scene, W, dom, geluid, fx, laad, plek }) {
     camera(camera, dt) { const r = R.richting + (R.v < -0.4 ? Math.PI : 0) - R.stuur * 0.3, d = 4.4;
       const doel = g.position.clone().add(V(-Math.sin(r) * d, 2.3, -Math.cos(r) * d)); camera.position.lerp(doel, Math.min(1, dt * 3)); camera.lookAt(g.position.x, g.position.y + 0.9, g.position.z); },
     /** Elk beeld (ook als niemand rijdt): het gras groeit aan, de sprieten staan rond p (wereld), de textuur bijwerken. */
-    altijd(dt, p) { groeiT += dt; if (groeiT > 2) { if (groei(groeiT)) vuil++; groeiT = 0; }
+    altijd(dt, p) { groeiT += dt; if (groeiT > 2) { const d = Math.floor(groeiT * GROEI * 255); if (d >= 1) { if (groei(d)) vuil++; groeiT -= d / (GROEI * 255); } }   /* de rest telt mee voor de volgende keer */
       if (vuil) { tex.needsUpdate = true; vuil = 0; }
       U.uPatch.value.set(Math.floor(p.x / SST) * SST - (NS / 2) * SST, Math.floor(p.z / SST) * SST - (NS / 2) * SST); U.uMid.value.set(p.x, p.z); },
   };
