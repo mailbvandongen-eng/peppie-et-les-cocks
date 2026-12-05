@@ -2281,7 +2281,6 @@
   "maker": "balloonhead",
   "licentie": "CC0"
  },
-<<<<<<< HEAD
  "geluid/stemmen/lach-instapplek-01.mp3": {
   "naam": "Gelach op de steiger (lach-instapplek-01)",
   "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
@@ -2353,7 +2352,7 @@
   "bron": "Geknipt uit Bobs eigen video (ref/metertje.mp4)",
   "maker": "Bob en vrienden",
   "licentie": "toestemming Bob (4-12)"
-=======
+ },
  "binnen/koelkast.glb": {
   "naam": "Witte koel-vriescombinatie (keuken gîte B, met flessen erop)",
   "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de koelkast",
@@ -2453,6 +2452,5 @@
    "soort": "geen",
    "reden": "op de plank"
   }
->>>>>>> origin/bob/duiventil-beneden
  }
 }
