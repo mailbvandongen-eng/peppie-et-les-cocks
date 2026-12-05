@@ -57,12 +57,13 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
     // (diagnose) wat er in de slaapkamer zonder de nieuwe regel een Vissen-knop gaf: boven een steiger, of een losse hengel binnen 2,2 m (horizontaal)
     uit.oorzaak = []; for (let x = -1.6; x <= 1.6; x += 0.8) for (let z = -0.8; z <= 1.6; z += 0.8) { const q = h.toren(x, z); const st = W.opSteiger(q.x, q.z) !== null, lh = W.hengelsLos.bij(q), stoel = W.zit?.stoelBij?.(q); if (st || lh || stoel) uit.oorzaak.push([x, z, st, lh?.id ?? null, !!stoel]); }
     // een hengel beneden in de duiventil leggen (zoals Bob die er misschien ooit neerlegde)
-    const e = W.hengelsLos.bij(W.grasHengels.hengels[0].kolf); W.hengelsLos.pak(e); const beneden = h.toren(-0.6, 0.6, false); W.hengelsLos.legNeer(beneden, 0);
+    const pakEen = () => { W.hengelsLos.__terug(); for (const q of [...(W.grasHengels?.hengels ?? []), ...(W.groen?.hengels ?? [])]) { const p = q.kolf ?? q.voet; const e = p && W.hengelsLos.bij(p); if (e) return e; } return null; };
+    const e = pakEen(); uit.hengelGevonden = !!e; if (!e) return uit; W.hengelsLos.pak(e); const beneden = h.toren(-0.6, 0.6, false); W.hengelsLos.legNeer(beneden, 0);
     const bi = T.bi - 0.35; for (const [x, z, boven] of [[1.2, 0.5, 1], [1.2, 1.4, 1], [-1.0, 1.2, 1], [-1.2, -0.2, 1], [0.15, 1.6, 1], [-0.6, 0.6, 0], [0.5, 0.8, 0], [-1.0, -0.6, 0]]) {
       h.toren(Math.max(-bi, Math.min(bi, x)), Math.max(-bi, Math.min(bi, z)), !!boven); h.stap(3); const k = h.knoppen(); uit.plekken.push([x, z, boven, k.weg, k.A, k.B, k.modus]); }
     uit.fout = uit.plekken.filter((q) => q[3] || /Vissen|Stoppen/.test(`${q[4]} ${q[5]}`) || q[6] !== "vrij");
     // met een hengel in je hand naar binnen lopen: buiten vlak voor de deur beginnen en de deur door
-    W.hengelsLos.__terug(); const e2 = W.hengelsLos.bij(W.grasHengels.hengels[0].kolf); W.hengelsLos.pak(e2);
+    const e2 = pakEen(); W.hengelsLos.pak(e2);
     const D = T.DEUR, buiten = T.groep.localToWorld(new s.THREE.Vector3(D.x, 0, T.bi + 1.6)), deur = T.groep.localToWorld(new s.THREE.Vector3(D.x, 0, 0));
     s.loop.pos.set(buiten.x, W.vloer(buiten.x, buiten.z), buiten.z); s.start("kant", { hier: true }); s.spel.geenBeeld = true; h.kijkNaar(deur); h.stap(2); uit.kantBuiten = s.spel.modus === "kant" && !!W.hengelsLos.inHand;
     s.invoer.y = 1; for (let i = 0; i < 80 && s.spel.modus === "kant"; i++) h.stap(1); s.invoer.y = 0; h.stap(2);
@@ -70,6 +71,8 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
     const ligt = e2.r.plek ? (e2.r.plek.kolf ?? e2.r.plek.voet) : null; uit.hengelBuiten = !!ligt && !W.domein.binnen(ligt);
     W.hengelsLos.__terug(); return uit; });
   console.log("binnen", JSON.stringify(r));
+  moet(r.hengelGevonden, "een losse hengel om mee te testen");
+  if (!r.hengelGevonden) r = { fout: [], naBinnen: {} };
   moet(r.fout.length === 0, `in de duiventil (boven en beneden) geen Vissen en geen uitknop (${JSON.stringify(r.fout)})`);
   moet(r.kantBuiten && r.naBinnen.modus === "vrij" && !r.naBinnen.inHand && r.naBinnen.binnen && !r.naBinnen.weg, "met een hengel naar binnen: zonder hengel en zonder uitknop verder lopen");
   moet(r.hengelBuiten, "de hengel blijft buiten liggen");
