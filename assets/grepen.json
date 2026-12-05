@@ -2,6 +2,7 @@
   "versie": 2,
   "uitleg": "Grepen per voorwerp (tools/greepbank, testbank.html#greep/...). palm = handpalmassen in de assen van het voorwerp: +Y langs de vingers, +Z uit de handpalm, +X = Y×Z. vingers: krom 0..1 (g = per kootje), spreid, duim.tegen; modus vrij|beperkt|vast.",
   "voorwerpen": {
+    "spullen/strontschep.glb": {"versie": 2, "soort": "power-cylinder", "regel": "(Bob 5-12) Nicoles strontschep: model gedraaid naar de assen van de voerschep (steel langs +x, 1,5x), dezelfde greep: de steel als een hamer in de vuist", "spiegel": [0, 0, 1], "grepen": [{"hand": "R", "primair": true, "soort": "power-cylinder", "palm": {"pos": [0.1412, 0.0183, -0.0135], "quat": [0, 0, 0.9888, 0.1494]}, "schuif": {"as": [1, 0, 0], "min": -0.03, "max": 0.03}, "vingers": {"duim": {"krom": 1, "spreid": 0.7, "tegen": 0.8, "modus": "vrij", "g": [1, 1, 1]}, "wijs": {"krom": 0.7965, "spreid": 0, "modus": "vrij", "g": [0.8916, 0.7578, 0.74]}, "middel": {"krom": 0.7646, "spreid": 0, "modus": "vrij", "g": [0.8559, 0.7275, 0.7104]}, "ring": {"krom": 0.7554, "spreid": 0, "modus": "vrij", "g": [0.8456, 0.7188, 0.7019]}, "pink": {"krom": 0.7898, "spreid": 0, "modus": "vrij", "g": [0.8841, 0.7515, 0.7338]}}, "id": "greep"}], "handelingen": {"vasthouden": {"grepen": ["greep"]}}},
     "spullen/voerschep.glb": {
       "versie": 2,
       "soort": "power-cylinder",
