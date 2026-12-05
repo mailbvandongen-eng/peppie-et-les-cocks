@@ -26,7 +26,8 @@ import { icoon, BIJ } from "./iconen.js";
 import { maakController } from "./controller.js";
 import { maakWimKabel } from "./kabel.js";
 import { maakDaveRaam } from "./daveraam.js";
-import { maakWakker } from "./wakker.js";   /* de slaper wakker maken (Bob 5-12) */
+import { maakWakker } from "./wakker.js";
+import { balVuist } from "./vuist.js";   /* de slaper wakker maken (Bob 5-12) */
 import { maakDavePlas } from "./dave.js";   /* Dave aan de rand van de steiger (S19, lokaal 1-12) */
 import { maakVerte } from "./verte.js";
 import { laadMensen, maakMens, zetBril } from "./mensen.js";
@@ -1150,6 +1151,7 @@ function stapVrij(dt) {
     loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { const draagt = !!W.fys.vast; stapLopen(dt, (draagt ? (ren ? 4.2 : 3.0) : ren ? 6 : 3.4) * (W.breuk?.tempo(peppie) ?? 1) /* mank na een stoelbreuk */);peppie.m.zet(loop.v > 4.5 && !draagt ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   // wie iets draagt, sprint niet (lokaal 30-11)
   peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false;
+  if (W.vecht.soort === "sla" && !W.fys.vast) { balVuist(peppie.m, "L"); balVuist(peppie.m, "R"); }   // (Bob 5-12) slaan met gebalde vuisten (door je ogen zag je een open hand; src/vuist.js)
   if (cam.fp && !loop.trap) { const bezig = W.vecht.bezig;   // (Bob 5-12) door je ogen: stilstaand draait je lijf mee met waar je kijkt; slaan of schoppen: je kijkt mee naar wie je raakt
     if (bezig) cam.yaw += kortsteHoek(loop.yaw + Math.PI - cam.yaw) * Math.min(1, dt * 10); else if (loop.v < 0.05 && !(loop.wankel > 0)) loop.yaw += kortsteHoek(cam.yaw + Math.PI - loop.yaw) * Math.min(1, dt * 8);
     peppie.g.rotation.y = loop.yaw; }

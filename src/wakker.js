@@ -6,7 +6,8 @@
 // Bewegingen uit assets/mensen/bewegingen.glb (Hit_Chest, Punch_Jab, Punch_Cross, Hit_Knockback, Death01, LayToIdle, Idle_No_Loop,
 // Walk_Loop, Sitting_Enter). Geluiden: alleen echte opnames (klap, trap, auw, zwiep, boef, oef).
 import * as THREE from "three";
-import { V, tussen, afstandXZ, kortsteHoek } from "./wiskunde.js";
+import { V, tussen, afstandXZ, kortsteHoek, klem } from "./wiskunde.js";
+import { balVuist } from "./vuist.js";
 
 const X = V(1, 0, 0), Y = V(0, 1, 0);
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion();
@@ -47,15 +48,16 @@ export function maakWakker({ huis, slaper, terugInBed, speler, geluid, vrij = ()
       for (const t of [0, 0.4, 0.8, 1.2, 1.6]) { const q = O.clone().addScaledVector(f, -t); if (vrij(q.x, q.z, y) && !(p && afstandXZ(q, p) < 0.55)) vrijN++; }
       const score = vrijN * 10 - dz * 2 + (p ? afstandXZ(O, p) * 0.1 : 0); if (!best || score > best.score) best = { k, dz, score }; }
     return best; }
-  function wek(w, van, zwaar) { const kk = kiesKant(van); Object.assign(S, { fase: "schrik", t: 0, w, kant: kk.k, dz: kk.dz, slag: 0, n: 0, zwaar, yaw: huis.yaw });
-    w.wakker = true; w.g.rotation.order = "XYZ"; w.m.zet("schrik", 1.5, 0, true); zetLig(0, 0, 0);
+  function wek(w, van, zwaar) { const kk = kiesKant(van); Object.assign(S, { fase: "schrik", t: 0, w, kant: kk.k, dz: kk.dz, slag: 0, n: 0, zwaar, yaw: huis.yaw, corr: 0 });
+    w.wakker = true; w.g.rotation.order = "XYZ"; w.m.zet("schrik", 1.5, 0, true); w.m.mixer.update(0); zetLig(0, 0, 0);
+    { w.g.updateMatrixWorld(true); const f = f0(), kussen = midden().addScaledVector(f, -(bed.half.z - 0.3)); S.corr = klem(-w.m.plek("DEF-head").sub(kussen).dot(f), -0.8, 0.8); zetLig(0, 0, 0); }   // zijn kop op het kussen
     setTimeout(() => { if (S.w === w && S.fase) geluid.speel("auw", { gain: 1, rate: tussen(0.92, 1.05) }); }, 120); }
   /** Op zijn rug, met een bewegingsclip die eigenlijk staand is (de vuisten gaan dan omhoog): de figuur een kwart slag achterover.
    *  zij = hoe ver de oorsprong (zijn voeten) opzij van het midden staat (m, toren-x), hoog = hoe hoog boven het matras, rol = om zijn lengteas. */
   function zetLig(zij, hoog, rol, langs = 0) { const w = S.w, g = w.g, f = f0(), o = opzij();
-    g.position.copy(midden()).addScaledVector(f, bed.half.z - 0.12 + langs).addScaledVector(o, zij * S.kant).setY(matras() + 0.11 + hoog);
+    g.position.copy(midden()).addScaledVector(f, VOET() + S.corr + langs).addScaledVector(o, zij * S.kant).setY(matras() + 0.11 + hoog);
     qa.setFromAxisAngle(Y, S.yaw); qb.setFromAxisAngle(X, -Math.PI / 2); qc.setFromAxisAngle(Y, -rol * S.kant); g.quaternion.copy(qa).multiply(qb).multiply(qc); }
-  const ZIJ = () => bed.half.x + 0.42;   // waar hij op de vloer naast het bed ligt (oorsprong, m opzij van het midden)
+  const ZIJ = () => bed.half.x + 0.42, VOET = () => bed.half.z - 0.55;   // VOET: waar zijn voeten liggen (zo ligt zijn kop op het kussen)   // waar hij op de vloer naast het bed ligt (oorsprong, m opzij van het midden)
   function stap(dt) {
     if (!S.fase) return; const w = S.w;
     if (slaper() !== w || !w.wakker) { S.fase = null; return; }   // iemand anders legde hem terug (start, kiesSpeler): klaar
@@ -63,11 +65,12 @@ export function maakWakker({ huis, slaper, terugInBed, speler, geluid, vrij = ()
     if (S.fase === "schrik") { zetLig(0, Math.sin(Math.min(1, S.t / 0.35) * Math.PI) * 0.12, 0); if (S.t > 0.45) { S.fase = "slaan"; S.t = 0; } return; }
     if (S.fase === "slaan") {   // wild om zich heen slaan, op zijn rug, en een beetje heen en weer rollen
       zetLig(0, 0.02 + Math.abs(Math.sin(S.t * 9)) * 0.03, Math.sin(S.t * 6.5) * 0.28);
+      balVuist(w.m, "L"); balVuist(w.m, "R");   // vuisten, geen open handen
       if ((S.slag -= dt) <= 0) { S.slag = tussen(0.2, 0.32); S.n++; w.m.zet(S.n % 2 ? "jab" : "stomp", tussen(2.1, 2.6), 0); if (S.n % 2) geluid.speel("zwiep", { gain: 0.45, rate: tussen(0.9, 1.2) }); }
       if (S.t > (S.zwaar ? 2.2 : 1.8)) { S.fase = "val"; S.t = 0; w.m.zet("klap", 1.3, 0); } return; }
     if (S.fase === "val") {   // over de rand: opzij, een halve rol op zijn zij en weer terug, en omlaag
       const T = 0.7, f = Math.min(1, S.t / T), zij = ZIJ() * f, val = matras() - vloer(), hoog = 0.08 * Math.sin(f * Math.PI) - val * f * f;
-      zetLig(zij, hoog, Math.sin(f * Math.PI) * 1.2, (0.75 + S.dz - (bed.half.z - 0.12)) * f); if (S.t >= T) { S.fase = "ligt"; S.t = 0; legOpVloer(); w.m.zet("liggen", 1, "eind"); geluid.speel("boef", { gain: 1, rate: 0.7 }); setTimeout(() => { if (S.w === w && S.fase) geluid.speel("oef", { gain: 0.9, rate: 0.85 }); }, 250); } return; }
+      zetLig(zij, hoog, Math.sin(f * Math.PI) * 1.2, (0.75 + S.dz - VOET() - S.corr) * f); if (S.t >= T) { S.fase = "ligt"; S.t = 0; legOpVloer(); w.m.zet("liggen", 1, "eind"); geluid.speel("boef", { gain: 1, rate: 0.7 }); setTimeout(() => { if (S.w === w && S.fase) geluid.speel("oef", { gain: 0.9, rate: 0.85 }); }, 250); } return; }
     if (S.fase === "ligt") { if (S.t > 1.1) { S.fase = "op"; S.t = 0; w.m.zet("opstaan", 1.1, 0); } return; }
     if (S.fase === "op") { if (S.t > 2.0) { S.fase = "mopper"; S.t = 0; w.m.zet("boos"); moppert(w); } return; }
     if (S.fase === "mopper") {   // naar jou kijken en mopperen

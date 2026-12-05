@@ -1,0 +1,18 @@
+// (Bob 5-12) Een echte vuist: door je eigen ogen zag je bij een klap een halfopen hand (de vingers uit de bewegingsclip). Na mixer.update de
+// vingers (wijs-, middel-, ring- en pink, alle drie de kootjes) krommen. Welke kant op ze krommen, wordt per figuur één keer gemeten: de kant
+// waarbij het laatste kootje dichter bij de hand komt.
+import * as THREE from "three";
+
+const VINGERS = ["index", "middle", "ring", "pinky"], q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), a = new THREE.Vector3(), b = new THREE.Vector3();
+const KROM = [1.25, 1.45, 1.1];   // rad per kootje (01, 02, 03)
+
+function botten(m, kant) { const c = (m.__vuist ??= {}); if (c[kant]) return c[kant]; const o = m.object;
+  const l = VINGERS.map((v) => [1, 2, 3].map((i) => o.getObjectByName(`DEF-f_${v}0${i}${kant}`)).filter(Boolean)).filter((r) => r.length === 3);
+  const hand = o.getObjectByName(`DEF-hand${kant}`); return (c[kant] = { l, hand, teken: 0 }); }
+
+/** Bal de hand van mens m (kant "L" of "R") tot een vuist; mate 0..1. Aanroepen na mixer.update. */
+export function balVuist(m, kant, mate = 1) { const B = botten(m, kant); if (!B.hand || !B.l.length) return;
+  if (!B.teken) {   // meten: welke draairichting kromt de vinger naar de handpalm?
+    const r = B.l[0], oud = r.map((x) => x.quaternion.clone()), afst = (s) => { r.forEach((x, i) => x.quaternion.copy(oud[i]).multiply(q.setFromAxisAngle(X, s * KROM[i]))); m.object.updateMatrixWorld(true); r[2].getWorldPosition(a); B.hand.getWorldPosition(b); return a.distanceTo(b); };
+    const plus = afst(1), min = afst(-1); r.forEach((x, i) => x.quaternion.copy(oud[i])); B.teken = plus < min ? 1 : -1; }
+  for (const r of B.l) r.forEach((x, i) => x.quaternion.multiply(q.setFromAxisAngle(X, B.teken * KROM[i] * mate))); }

@@ -28,11 +28,11 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
       inBeeld: (q) => { s.camera.updateMatrixWorld(true); const v = q.clone().project(s.camera); return Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98 && v.z < 1 && v.z > -1; },
     }; });
   // Beelden: één beeld tekenen en het canvas zelf opslaan (een gewone schermafbeelding wacht op het samenstellen van de pagina en duurde hier >10 min
-  // per beeld); daarnaast de knoppen (de pagina zonder 3D) als <naam>-knoppen.png.
+  // per beeld); met KNOPPEN=1 ook de pagina met de knoppen als <naam>-knoppen.png.
   const fs = require("fs");
   const beeld = async (naam, klaar) => { if (!FOTO) return;
     const url = await p.evaluate(() => { const s = window.__spel, r = s.renderer, pr = r.getPixelRatio(); s.spel.modus = "kijk"; s.spel.geenBeeld = false; r.setPixelRatio(Math.max(1, pr)); s.spel.teken(); const u = r.domElement.toDataURL("image/png"); r.setPixelRatio(pr); s.spel.geenBeeld = true; return u; });
-    fs.writeFileSync(`${UIT}/${naam}.png`, Buffer.from(url.split(",")[1], "base64")); await p.screenshot({ path: `${UIT}/${naam}-knoppen.png`, timeout: 600000 });
+    fs.writeFileSync(`${UIT}/${naam}.png`, Buffer.from(url.split(",")[1], "base64")); if (process.env.KNOPPEN) await p.screenshot({ path: `${UIT}/${naam}-knoppen.png`, timeout: 600000 });   /* de pagina met knoppen: hier vaak >10 min */
     await p.evaluate((m) => { window.__spel.spel.modus = m; }, klaar ?? "vrij"); };
 
   // DEEL=ogen: alleen het stuk door je ogen (2 + 3) en de beelden; DEEL=foto: alleen de beelden (met FOTO=1)
