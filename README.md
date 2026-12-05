@@ -490,6 +490,7 @@ Per asset een map:
 | `tools/bed/` | Fox Camolite-stretcher |
 | `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
 | `tools/karakter.cjs` | test Kies karakter, Jan (zitmaaier, maaien) en Nicole (opruimen, schoppen, zwemmen), herladen, controller (Bob 5-12) |
+| `tools/maaierbeeld.cjs` | schermafbeeldingen in het spel: Jan op de zitmaaier met maaispoor, Nicole die opruimt (iPhone liggend/staand) |
 | `tools/karakterbeeld.cjs` | schermafbeeldingen van het startscherm en het paneel Kies karakter (iPhone liggend/staand, licht/donker) |
 | `tools/karakterportret.cjs`, `tools/karakter.html` | maken de karakterplaatjes `assets/karakter/<naam>.png` uit de 3D-figuren |
 | `tools/maaier/` | `maak.mjs`: de zitmaaier uit het Sketchfab-model (wielen los, meshopt, WebP) |
