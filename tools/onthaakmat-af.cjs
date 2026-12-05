@@ -86,12 +86,12 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await stap(17);
   const tg = await kijk(`(() => { const T_ = M.terug, v = T_.vis, bek = v.g.position.clone().addScaledVector(new T.Vector3(0, 0, 1).applyQuaternion(v.g.quaternion), v.v.lengte * 0.47), punt = W.mat.tang.localToWorld(new T.Vector3(0, 0, 0.29)),
     hs = s.peppie.m.handschoen?.L ?? [], hand = s.peppie.m.plek("DEF-handL"), vp = new T.Vector3(); let n = 0, som = 0; for (const d of hs) { if (!d.hs.visible) continue; const c = d.hs.geometry.attributes.position.count; n += c; for (let i = 0; i < c; i += 37) { d.hs.getVertexPosition(i, vp).applyMatrix4(d.hs.matrixWorld); som = Math.max(som, vp.distanceTo(hand)); } }
-    return { t: +T_.t.toFixed(1), tang: W.mat.tang.visible, tip: +punt.distanceTo(bek).toFixed(3), greep: +W.mat.tang.position.distanceTo(s.peppie.m.plek("DEF-handR")).toFixed(3), handschoen: hs.some((d) => d.hs.visible), punten: n, verst: +som.toFixed(3) }; })()`);
+    return { t: +T_.t.toFixed(1), tang: W.mat.tang.visible, tip: +punt.distanceTo(bek).toFixed(3), greep: +W.mat.tang.position.distanceTo(s.peppie.m.plek("DEF-handR")).toFixed(3), handschoen: hs.some((d) => d.hs.visible), punten: n, verst: +som.toFixed(3), handL: +hand.distanceTo(bek).toFixed(3), schouderR: +s.peppie.m.plek("DEF-upper_armR").distanceTo(bek).toFixed(3), handR: +s.peppie.m.plek("DEF-handR").distanceTo(bek).toFixed(3), visser: +s.loop.pos.distanceTo(bek).toFixed(2), bekY: +bek.y.toFixed(2), vis: +T_.vis.g.position.distanceTo(s.loop.pos).toFixed(2) }; })()`);
   console.log("terug", JSON.stringify(tg));
   moet(tg.tang && tg.tip < 0.12, "de onthaaktang in de andere hand, met de punt bij de bek");
   moet(tg.greep < 0.13, "de tang zit in de hand");
-  moet(tg.handschoen && tg.punten > 150 && tg.verst < 0.3, "de handschoen zit om de hand in de bek");
-  await beeld("handschoen-tang", `const v = M.terug.vis, c = v.g.position.clone().addScaledVector(new T.Vector3(0, 0, 1).applyQuaternion(v.g.quaternion), v.v.lengte * 0.4); const y = s.loop.yaw; s.camera.position.copy(c).add(new T.Vector3(Math.sin(y + 1.9) * 1.3, 1.1, Math.cos(y + 1.9) * 1.3)); s.camera.lookAt(c.clone().add(new T.Vector3(0, 0.2, 0))); s.zon.target.position.copy(c); s.zon.position.copy(c).add(new T.Vector3(40, 70, 25))`);
+  moet(tg.handschoen && tg.punten > 150 && tg.verst < 0.3, "de handschoen zit om de hand"); moet(tg.handL < 0.2, "de hand met de handschoen bij de bek");
+  await beeld("handschoen-tang", `const v = M.terug.vis, c = s.peppie.m.plek("DEF-handL").lerp(s.peppie.m.plek("DEF-handR"), 0.5); const y = s.loop.yaw; s.camera.position.copy(c).add(new T.Vector3(Math.sin(y + 1.3) * 1.5, 1.0, Math.cos(y + 1.3) * 1.5)); s.camera.lookAt(c.clone().add(new T.Vector3(0, 0.2, 0))); s.zon.target.position.copy(c); s.zon.position.copy(c).add(new T.Vector3(40, 70, 25))`);
   await stap(40, null, "!M.fase");
   moet(await kijk("!M.fase && !W.mat.tang.visible && !(s.peppie.m.handschoen?.L ?? []).some((d) => d.hs.visible)"), "losgelaten: tang weg, handschoen uit");
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();

@@ -202,7 +202,7 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
     const vis = neemUitHanden(); if (!vis) return false;
     const f = V(Math.sin(yaw), 0, Math.cos(yaw)), d = afstandXZ(pos, water);
     // knielen op de rand: tot 45 cm van het water
-    const plek = d > 0.75 ? pos.clone().addScaledVector(f, d - 0.6) : pos.clone();
+    const plek = d > 0.55 ? pos.clone().addScaledVector(f, d - 0.38) : pos.clone();
     M.terug = { vis, yaw, f, water: water.clone().addScaledVector(f, 0.1), plek, t: 0, van: { p: vis.g.position.clone(), q: vis.g.quaternion.clone() } }; M.fase = "terug"; return true; }
 
   // ---------- de mat natmaken met een emmer (Bob 4-12) ----------
@@ -261,6 +261,12 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
   function stapHelper(w, doel, yaw, dt, houding) { if (!w) return true; const p = w.g.position, l = afstandXZ(doel, p);
     if (l > 0.25) { const s = Math.min(l, (w.bewoner ? 1.5 : 4.5) * dt);   /* Jan en Nicole rennen niet */ W.stapNaar(p, p.x + ((doel.x - p.x) / l) * s, p.z + ((doel.z - p.z) / l) * s); w.g.rotation.y = Math.atan2(doel.x - p.x, doel.z - p.z); w.m.zet(l > 2.5 && !w.bewoner ? "rennen" : "lopen"); return false; }
     w.g.rotation.y += kortsteHoek(yaw - w.g.rotation.y) * Math.min(1, dt * 6); w.m.zet(houding); return true; }
+  /** Het bovenlijf voorover buigen (hoek in radialen, over drie rugwervels verdeeld), na de beweging van dit beeld. */
+  const _lq = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+  function leun(sp, hoek) { if (!sp.m || hoek <= 0) return; sp.g.updateMatrixWorld(true);
+    for (const [n, a] of [["DEF-spine001", 0.4], ["DEF-spine002", 0.35], ["DEF-spine003", 0.25]]) { const b = sp.m.object.getObjectByName(n); if (!b) continue;
+      b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(_pq); const as = V(1, 0, 0).applyQuaternion(sp.g.quaternion).applyQuaternion(_pq.invert()).normalize();
+      b.quaternion.premultiply(_lq.setFromAxisAngle(as, a * hoek)); b.updateWorldMatrix(false, true); } }
   const laatGaan = (w) => { if (!w) return; w.helpt = false; w.bewoner = false; w.m.zet("staan"); w.terug?.(); };
 
   function stap(dt, sp) {
@@ -280,13 +286,18 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
       sp.m.arm("L", heup.clone().addScaledVector(r, -0.28).add(V(0, -0.02, 0)), V(0, -1, 0).addScaledVector(r, -0.5)); sp.m.arm("R", heup.clone().addScaledVector(r, 0.28).add(V(0, -0.02, 0)), V(0, -1, 0).addScaledVector(r, 0.5)); return; }
     // snel terugzetten
     if (M.fase === "terug") { const T = M.terug, v = T.vis, h = v.g.userData.half ?? 0.08; T.t += dt;
-      if (sp.m && sp.loop) { sp.loop.wankel = 0.1; sp.loop.pos.lerp(T.plek, Math.min(1, dt * 6)); sp.loop.yaw += kortsteHoek(T.yaw - sp.loop.yaw) * Math.min(1, dt * 8); sp.g.position.copy(sp.loop.pos); sp.g.rotation.set(0, sp.loop.yaw, 0); sp.m.zet("hurken"); }
+      if (sp.m && sp.loop) { sp.loop.wankel = 0.1; sp.loop.pos.lerp(T.plek, Math.min(1, dt * 6)); sp.loop.yaw += kortsteHoek(T.yaw - sp.loop.yaw) * Math.min(1, dt * 8); sp.g.position.copy(sp.loop.pos); sp.g.rotation.set(0, sp.loop.yaw, 0); sp.m.zet("hurken");
+        leun(sp, 1.15 * glad(T.t / 0.8) * (1 - glad((T.t - 3.3) / 0.8))); }   // voorover over de rand, naar het water (de video: ver voorover geknield)
       // de vis in het water, de kop tegen de kant (naar de visser toe), een hand aan de onderkaak
       const inWater = T.water.clone().setY(-h * 0.45), q = _q.setFromEuler(new THREE.Euler(0, T.yaw + Math.PI, 0));
       if (T.t < 1.0) { const k = glad(T.t / 1.0); v.g.position.lerpVectors(T.van.p, inWater, k); v.g.quaternion.slerpQuaternions(T.van.q, q, k); }
       else if (T.t < 3.2) { v.g.position.copy(inWater); v.g.position.y += Math.sin(T.t * 3) * 0.01; v.g.quaternion.copy(q); v.g.rotateY(Math.sin(T.t * 2.2) * 0.08); if (T.t - dt < 1.0) geluid.plons?.(0.25); }
       else { if (!T.los) { T.los = true; geluid.speel("plons-meerval", { gain: 0.6, rate: 1.1 }); spetter?.(T.water.clone().setY(0), 22, 0.7); }   // hand open: hij zwemt weg met een plons
         const s = (T.t - 3.2); v.g.position.copy(inWater).addScaledVector(T.f, s * s * 0.6 + s * 0.8); v.g.position.y = -h * 0.45 - s * 0.5; v.g.quaternion.copy(q); v.g.rotateY(Math.PI + Math.sin(T.t * 9) * 0.15); }
+      // de steiger staat hoog boven het water: kan de hand er niet bij, dan tilt hij de kop aan de bek omhoog (de staart blijft in het water, zoals in de video op 32 s)
+      if (sp.m && T.t < 3.2) { const sch = sp.m.plek("DEF-upper_armL"), arm = sch.distanceTo(sp.m.plek("DEF-forearmL")) + sp.m.plek("DEF-forearmL").distanceTo(sp.m.plek("DEF-handL")), voor = V(0, 0, 1).applyQuaternion(v.g.quaternion);
+        let doel = 0; for (let a = 0; a <= 0.9; a += 0.05) { doel = a; const kop = V(voor.x, 0, voor.z).normalize().multiplyScalar(Math.cos(a)).setY(Math.sin(a)); if (v.g.position.clone().addScaledVector(kop, v.v.lengte * 0.47).distanceTo(sch) < arm * 0.82) break; }
+        T.kop = (T.kop ?? 0) + (doel - (T.kop ?? 0)) * Math.min(1, dt * 3); v.g.rotateX(-T.kop); }
       handschoen(sp.m, "L", T.t < 4.4);   // de handschoen (zwart, oranje boord) aan de hand in de bek
       let tangAan = false;
       if (sp.m && T.t < 3.2) { const bek = v.g.position.clone().addScaledVector(V(0, 0, 1).applyQuaternion(v.g.quaternion), v.v.lengte * 0.47); sp.m.arm("L", bek, V(0, -1, 0)); sp.m.vuist("L");

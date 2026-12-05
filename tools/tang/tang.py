@@ -1,6 +1,6 @@
 # blender -b -P tools/tang/tang.py -- <bron.glb> <uit.glb>
 # De onthaaktang (Bob 4-12, ref/meerval-landen.mp4): "Long Nose Pliers" van lemanitek (Sketchfab, CC BY 4.0).
-# Geschaald naar 30 cm (een lange onthaaktang), de punt langs +z, de scharnieras langs +y, en de oorsprong in de handgreep
+# Geschaald naar 30 cm (een lange onthaaktang), in het spel de punt langs +z en de scharnieras langs +y, en de oorsprong in de handgreep
 # (waar de hand hem vasthoudt). Het metaal iets donkerder, zoals op de video (zwart staal; de handgrepen blijven rood).
 import bpy, sys, mathutils
 src, uit = sys.argv[sys.argv.index("--") + 1:][:2]
@@ -20,7 +20,9 @@ xmin = min(w.x for w in ws); xmax = max(w.x for w in ws)
 gem = lambda l: sum(l, mathutils.Vector()) / len(l)
 tip = gem([w for w in ws if w.x < xmin + 0.03]); greep = gem([w for w in ws if w.x > xmax - 0.1])
 z = (tip - greep).normalized(); y = mathutils.Vector((0, 0, 1)); y = (y - z * y.dot(z)).normalized(); x = y.cross(z)
-R = mathutils.Matrix((x, y, z))   # rijen: wereld -> nieuwe assen
+# in het spel (glTF, y omhoog): de punt langs +z, het scharnier langs +y. Blender schrijft glTF (x, y, z) als Blender (x, -z, y),
+# dus hier: Blender x = x, Blender y = -(punt), Blender z = scharnier.
+R = mathutils.Matrix((x, -z, y))
 k = 0.30 / (xmax - xmin)
 for v in o.data.vertices: v.co = (R @ (v.co - greep)) * k
 o.data.update()
