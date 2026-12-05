@@ -287,7 +287,7 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
     // snel terugzetten
     if (M.fase === "terug") { const T = M.terug, v = T.vis, h = v.g.userData.half ?? 0.08; T.t += dt;
       if (sp.m && sp.loop) { sp.loop.wankel = 0.1; sp.loop.pos.lerp(T.plek, Math.min(1, dt * 6)); sp.loop.yaw += kortsteHoek(T.yaw - sp.loop.yaw) * Math.min(1, dt * 8); sp.g.position.copy(sp.loop.pos); sp.g.rotation.set(0, sp.loop.yaw, 0); sp.m.zet("hurken");
-        leun(sp, 1.15 * glad(T.t / 0.8) * (1 - glad((T.t - 3.3) / 0.8))); }   // voorover over de rand, naar het water (de video: ver voorover geknield)
+        leun(sp, 1.4 * glad(T.t / 0.8) * (1 - glad((T.t - 3.3) / 0.8))); }   // voorover over de rand, naar het water (de video: ver voorover geknield)
       // de vis in het water, de kop tegen de kant (naar de visser toe), een hand aan de onderkaak
       const inWater = T.water.clone().setY(-h * 0.45), q = _q.setFromEuler(new THREE.Euler(0, T.yaw + Math.PI, 0));
       if (T.t < 1.0) { const k = glad(T.t / 1.0); v.g.position.lerpVectors(T.van.p, inWater, k); v.g.quaternion.slerpQuaternions(T.van.q, q, k); }
@@ -296,8 +296,11 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
         const s = (T.t - 3.2); v.g.position.copy(inWater).addScaledVector(T.f, s * s * 0.6 + s * 0.8); v.g.position.y = -h * 0.45 - s * 0.5; v.g.quaternion.copy(q); v.g.rotateY(Math.PI + Math.sin(T.t * 9) * 0.15); }
       // de steiger staat hoog boven het water: kan de hand er niet bij, dan tilt hij de kop aan de bek omhoog (de staart blijft in het water, zoals in de video op 32 s)
       if (sp.m && T.t < 3.2) { const sch = sp.m.plek("DEF-upper_armL"), arm = sch.distanceTo(sp.m.plek("DEF-forearmL")) + sp.m.plek("DEF-forearmL").distanceTo(sp.m.plek("DEF-handL")), voor = V(0, 0, 1).applyQuaternion(v.g.quaternion);
-        let doel = 0; for (let a = 0; a <= 0.9; a += 0.05) { doel = a; const kop = V(voor.x, 0, voor.z).normalize().multiplyScalar(Math.cos(a)).setY(Math.sin(a)); if (v.g.position.clone().addScaledVector(kop, v.v.lengte * 0.47).distanceTo(sch) < arm * 0.82) break; }
-        T.kop = (T.kop ?? 0) + (doel - (T.kop ?? 0)) * Math.min(1, dt * 3); v.g.rotateX(-T.kop); }
+        let doel = 0; for (let a = 0; a <= 1.2; a += 0.05) { doel = a; const kop = V(voor.x, 0, voor.z).normalize().multiplyScalar(Math.cos(a)).setY(Math.sin(a)); if (v.g.position.clone().addScaledVector(kop, v.v.lengte * 0.47).distanceTo(sch) < arm * 0.82) break; }
+        T.kop = (T.kop ?? 0) + (doel - (T.kop ?? 0)) * Math.min(1, dt * 3); v.g.rotateX(-T.kop);
+        // nog te ver: de vis schuift met de kop naar de hand toe (hij hangt aan de bek, de staart in het water)
+        const bek = v.g.position.clone().addScaledVector(V(0, 0, 1).applyQuaternion(v.g.quaternion), v.v.lengte * 0.47), l = bek.distanceTo(sch), nodig = l > arm * 0.9 ? sch.clone().addScaledVector(bek.clone().sub(sch).normalize(), arm * 0.9).sub(bek) : V();
+        T.schuif = (T.schuif ?? V()).lerp(nodig, Math.min(1, dt * 3)); v.g.position.add(T.schuif); }
       handschoen(sp.m, "L", T.t < 4.4);   // de handschoen (zwart, oranje boord) aan de hand in de bek
       let tangAan = false;
       if (sp.m && T.t < 3.2) { const bek = v.g.position.clone().addScaledVector(V(0, 0, 1).applyQuaternion(v.g.quaternion), v.v.lengte * 0.47); sp.m.arm("L", bek, V(0, -1, 0)); sp.m.vuist("L");
