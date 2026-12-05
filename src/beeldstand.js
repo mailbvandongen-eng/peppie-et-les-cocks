@@ -20,7 +20,10 @@ export function maakBeeldstand({ renderer, scene, telefoon, snel = false }) {
     if (snel) { renderer.setPixelRatio(0.5); renderer.shadowMap.enabled = false; for (const f of subs) f(nu()); return; }
     const s = STANDEN[nu()];
     renderer.setPixelRatio(Math.min(devicePixelRatio, s.pixels));
-    if (renderer.shadowMap.enabled !== s.schaduw) { renderer.shadowMap.enabled = s.schaduw; renderer.shadowMap.needsUpdate = true;
+    // (Bob 5-12 "loopt vast na enkele minuten") Vanzelf zet de schaduw nooit uit: dat bouwt alle shaders tegelijk opnieuw en
+    // laat een iPhone lang hangen, juist midden in het spel. Vanzelf zakt alleen in pixels; schaduw uit alleen als je zelf Laag kiest.
+    const schaduw = keuze === "auto" ? true : s.schaduw;
+    if (renderer.shadowMap.enabled !== schaduw) { renderer.shadowMap.enabled = schaduw; renderer.shadowMap.needsUpdate = true;
       scene.traverse((o) => { const m = o.material; if (m) for (const x of Array.isArray(m) ? m : [m]) x.needsUpdate = true; }); }   // schaduw aan/uit: shaders opnieuw
     for (const f of subs) f(nu());
   }
