@@ -176,7 +176,7 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
     return { x: Math.min(ZB.x + ZB.b / 2 - 0.9, Math.max(ZB.x - ZB.b / 2 + 2.0, v.g.position.x + tussen(-0.3, 0.3))), z: ZB.z - ZB.d / 2 - 0.36, vis: v }; };   // 36 cm van de rand: staand komt haar voorste voet niet over de rand
   const houd = (handeling, buig) => W.houd(w.m, net, NET, handeling, { modus: "wereld", trek: false, volg: false, buig });
   const terug = () => { net.position.copy(rustPos); net.quaternion.copy(rustQ); net.updateMatrixWorld(true); };
-  const klaar = () => { N.buit?.g?.removeFromParent(); N.buit = null; if (N.vlieg?.fase === "gras") { N.vlieg.v.g?.removeFromParent(); N.vlieg = null; } N.worp = null; N.route = null; terug(); N.vlucht.clear(); fase("rust"); N.wacht = bereik(G().opnieuw_s, 180); N.zie = 0; };
+  const klaar = () => { N.buit?.g?.removeFromParent(); N.buit = null; if (N.vlieg && N.vlieg.D?.soort === "gras") { N.vlieg.v.g?.removeFromParent(); N.vlieg = null; }   /* wat nog op het gras zou belanden, ruimt niemand op: weg */ N.worp = null; N.route = null; terug(); N.vlucht.clear(); fase("rust"); N.wacht = bereik(G().opnieuw_s, 180); N.zie = 0; };
   /** Overgang tussen de rustplek en de draagstand (k 0 = tegen de muur, 1 = in de hand). */
   const tussenStand = (k) => { const b = netStand(w.g, w.m, net, "dragen"), p = net.position.clone(), q = net.quaternion.clone(); net.position.copy(rustPos).lerp(p, glad(k)); net.quaternion.copy(rustQ).slerp(q, glad(k)); net.updateMatrixWorld(true); return b; };
 
@@ -258,12 +258,18 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
     const x0 = ZB.x - ZB.b / 2 - 0.5, x1 = ZB.x + ZB.b / 2 + 0.5, z0 = ZB.z - ZB.d / 2 - 0.5, z1 = ZB.z + ZB.d / 2 + 0.5;
     let snijdt = false; for (let i = 1; i < 20; i++) { const x = van.x + (naar.x - van.x) * i / 20, z = van.z + (naar.z - van.z) * i / 20; if (x > x0 && x < x1 && z > z0 && z < z1) snijdt = true; }
     if (!snijdt) return [naar];
-    const opties = [x0 - 0.5, x1 + 0.5].map((xs) => { const l = [{ x: xs, z: Math.min(van.z, z0 - 0.4) }, { x: xs, z: Math.max(naar.z, z1 + 0.4) }, naar], ok = l.every((q) => { const w_ = L(q.x, q.z); return mag(w_.x, w_.z); });
-      let d = 0, a = van; for (const q of l) { d += Math.hypot(q.x - a.x, q.z - a.z); a = q; } return { l, d: d + (ok ? 0 : 100) }; });
+    // de kant met de minste obstakels (de trap met de leuning, de rol, stoelen): de hele weg om de 30 cm nagelopen
+    const opties = [x0 - 0.5, x1 + 0.5].map((xs) => { const l = [{ x: xs, z: Math.min(van.z, z0 - 0.4) }, { x: xs, z: Math.max(naar.z, z1 + 0.4) }, naar];
+      let d = 0, dicht = 0, a = van; for (const q of l) { const s_ = Math.hypot(q.x - a.x, q.z - a.z); for (let k = 0.3; k < s_; k += 0.3) { const w_ = L(a.x + (q.x - a.x) * k / s_, a.z + (q.z - a.z) * k / s_); if (!mag(w_.x, w_.z)) dicht++; } d += s_; a = q; } return { l, d: d + dicht * 3 }; });
     return opties.sort((a, b) => a.d - b.d)[0].l;
   }
   /** Loop de route (N.route, lokale punten) af; true = aangekomen. */
-  const volgRoute = (snel, dt) => { const q = N.route?.[0]; if (!q) return true; if (loopNaar(L(q.x, q.z), snel, dt)) N.route.shift(); return !N.route.length; };
+  // Staat er iets in de weg (een stoel, het zeil; loopNaar stopt dan), dan eerst een stapje opzij: een omweg van 1,2 m naar de kant waar het vrij is (hooguit 4 keer per route).
+  const volgRoute = (snel, dt) => { const q = N.route?.[0]; if (!q) return true;
+    if (loopNaar(L(q.x, q.z), snel, dt)) { const p = dom.lokaal(w.g.position.clone()), dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz);
+      if (l > 0.3 && (N.omweg = (N.omweg ?? 0) + 1) <= 4) { for (const k of [1, -1]) { const o = { x: p.x - (dz / l) * 1.2 * k + (dx / l) * 0.5, z: p.z + (dx / l) * 1.2 * k + (dz / l) * 0.5 }, ow = L(o.x, o.z); if (mag(ow.x, ow.z)) { N.route.unshift(o); return false; } } }
+      N.route.shift(); if (!N.route.length) N.omweg = 0; }
+    return !N.route.length; };
   /** De waterkant achter de vis (lokaal): de laatste plek waar je mag staan, vlak boven het talud. */
   function kantPlek(p) { let best = null; for (const dx of [0, 1, -1, 2, -2, 3, -3]) { const x = p.x + dx; for (let z = p.z; z < p.z + 25; z += 0.2) { const q = L(x, z); if (W.oever(q.x, q.z) > -0.8) break; if (mag(q.x, q.z)) { if (!best || z - Math.abs(dx) * 0.3 > best.z - Math.abs(best.x - p.x) * 0.3) best = { x, z }; } } if (best && dx === 0) break; } return best; }
 
@@ -324,8 +330,12 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
           const vp = dom.lokaal(F.v.g.position.clone()), p = dom.lokaal(w.g.position.clone());
           if (F.fase === "lucht") { const d = L(vp.x, vp.z); draai(Math.atan2(d.x - w.g.position.x, d.z - w.g.position.z), dt); w.m.zet("staan"); break; }
           if (!N.route) { const l = route(p, vp), a = l[l.length - 2] ?? p, r = Math.hypot(vp.x - a.x, vp.z - a.z) || 1; l[l.length - 1] = { x: vp.x - ((vp.x - a.x) / r) * 0.95, z: vp.z - ((vp.z - a.z) / r) * 0.95 }; N.route = l; }   // om het bad heen, en van de laatste bocht recht op de vis af (tot 95 cm ervoor)
-          w.m.zet("rennen", 1.1); if (volgRoute(2.4, dt)) { N.route = null; fase("oprapen"); } break; }
-        case "oprapen": { const F = N.vlieg; if (!F?.v?.g) { fase("terug"); break; } const d = F.v.g.position; draai(Math.atan2(d.x - w.g.position.x, d.z - w.g.position.z), dt); w.m.zet("hurken");
+          w.m.zet("rennen", 1.1); if (volgRoute(2.4, dt)) { N.route = null; const nu = dom.lokaal(w.g.position.clone());
+            if (Math.hypot(vp.x - nu.x, vp.z - nu.z) > 1.5 && (N.opnieuw = (N.opnieuw ?? 0) + 1) <= 3) break;   // ergens blijven steken: nog eens (een nieuwe route vanaf hier)
+            N.opnieuw = 0; fase("oprapen"); } break; }
+        case "oprapen": { const F = N.vlieg; if (!F?.v?.g) { fase("terug"); break; } const d = F.v.g.position;
+          if (F.fase === "gras" && afstandXZ(w.g.position, d) > 1.15 && (N.bij = (N.bij ?? 0) + dt) < 6) { const r = afstandXZ(w.g.position, d), q = d.clone().lerp(w.g.position, 0.95 / r); w.m.zet("lopen"); houd("vasthouden", netStand(w.g, w.m, net, "dragen")); loopNaar(q, 1.2, dt); N.t = 0; break; }   // nog niet vlak bij de vis: de laatste stappen
+          N.bij = 0; draai(Math.atan2(d.x - w.g.position.x, d.z - w.g.position.z), dt); w.m.zet("hurken");
           const H = N.raap ??= { duur: 1.3, gier0: 0, gier1: 0, diep: 0.75, voor: 0.04 }; houd("scheppen", netStand(w.g, w.m, net, "scheppen", Math.min(N.t, H.duur), H));
           if (N.t > 0.55 && F.fase === "gras") { F.fase = "schep"; F.van = d.clone(); F.t = 0; }   // het net schuift onder de vis
           if (F.fase === "schep") { net.updateMatrixWorld(true); const kop = netAs(net).kop.clone().applyMatrix4(net.matrixWorld).add(V(0, -(F.v.half ?? 0.08) * 0.6, 0)); const k = glad(Math.min(1, F.t / 0.3)); F.t += dt; d.lerpVectors(F.van, kop, k); F.v.g.rotation.z *= 1 - k * 0.2; }
