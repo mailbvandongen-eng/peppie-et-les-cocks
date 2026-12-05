@@ -17,7 +17,7 @@ export function maakBeeldstand({ renderer, scene, telefoon, snel = false }) {
   const subs = [];
   const nu = () => (keuze === "auto" ? vanzelf : keuze);
   function pas() {
-    if (snel) { renderer.setPixelRatio(0.5); renderer.shadowMap.enabled = false; return; }
+    if (snel) { renderer.setPixelRatio(0.5); renderer.shadowMap.enabled = false; for (const f of subs) f(nu()); return; }
     const s = STANDEN[nu()];
     renderer.setPixelRatio(Math.min(devicePixelRatio, s.pixels));
     if (renderer.shadowMap.enabled !== s.schaduw) { renderer.shadowMap.enabled = s.schaduw; renderer.shadowMap.needsUpdate = true;
