@@ -37,6 +37,14 @@ export function maakController({ invoer, cam, klem, acties, menuItems = () => []
       // (Bob 4-12) het fotoboekje van de onthaakmat: → of A = volgende foto, ← = vorige, B of ≡ = dicht
       { const bk = acties.boek?.(); if (bk) { if (druk(15) || druk(0)) bk.blader(1); else if (druk(14)) bk.blader(-1); else if (druk(1) || druk(9)) bk.sluit();
         invoer.padX = invoer.padY = 0; actief = 1; document.body.classList.add("pad"); return; } }
+      // (Bob 5-12) het startscherm: het kruis (of de stick) kiest tussen Kies karakter en Spelen, en in de lijst met karakters;
+      // A = doen (kiezen, de lijst openen of spelen), B = de lijst dicht, ≡ = spelen (of de lijst dicht)
+      { const sm = acties.startscherm?.(); if (sm) { const sx = as(g.axes[0] ?? 0), sy = as(g.axes[1] ?? 0); M.stick = (M.stick ?? 0) - dt;
+        let dx = druk(15) ? 1 : druk(14) ? -1 : 0, dy = druk(13) ? 1 : druk(12) ? -1 : 0;
+        if (!dx && !dy && M.stick <= 0 && Math.max(Math.abs(sx), Math.abs(sy)) > 0.6) { if (Math.abs(sx) > Math.abs(sy)) dx = Math.sign(sx); else dy = Math.sign(sy); M.stick = 0.3; }
+        if (Math.max(Math.abs(sx), Math.abs(sy)) < 0.3) M.stick = 0;
+        actief = 1; document.body.classList.add("pad");
+        if (dx || dy) sm.beweeg(dx, dy); if (druk(0)) sm.doe(); else if (druk(9)) sm.start(); else if (druk(1)) sm.terug(); sm.teken(); return; } }
       if (acties.opStart?.() && (druk(0) || druk(9))) { acties.start?.(); actief = 1; document.body.classList.add("pad"); return; }   // op het startscherm: A of ≡ = Spelen
       // linkerstick: lopen / sturen (omhoog = vooruit)
       const lx = as(g.axes[0] ?? 0), ly = as(g.axes[1] ?? 0); invoer.padX = lx; invoer.padY = -ly;

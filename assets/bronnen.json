@@ -2452,5 +2452,54 @@
    "soort": "geen",
    "reden": "op de plank"
   }
+ },
+ "autos/zitmaaier.glb": {
+  "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
+  "bron": "“Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd); stukken per materiaal samengevoegd, wielen los (wiel_vl/vr/al/ar), meshopt en WebP-texturen met tools/maaier/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "?",
+   "waarom": "voertuig: botst als draaiende rechthoek in src/maaier.js (zoals de auto's), past in geen van de vier soorten"
+  }
+ },
+ "geluid/maaier.mp3": {
+  "naam": "Zitmaaier: motor (loopt rond; hoger bij gas, zakt in lang gras)",
+  "bron": "“Lawn tractor loop” van ursenfuns — Freesound #440591 (mono, naad overvloeiend gemaakt)",
+  "licentie": "CC0"
+ },
+ "geluid/maaier-start.mp3": {
+  "naam": "Zitmaaier starten",
+  "bron": "“Lawn tractor startup” van ursenfuns — Freesound #440592 (mono, uitfaden)",
+  "licentie": "CC0"
+ },
+ "karakter/paul.png": {
+  "naam": "Karakterplaatje Paul (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/paul.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk"
+ },
+ "karakter/dave.png": {
+  "naam": "Karakterplaatje Dave (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/dave.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk"
+ },
+ "karakter/bob.png": {
+  "naam": "Karakterplaatje Bob (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/bob.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk"
+ },
+ "karakter/wim.png": {
+  "naam": "Karakterplaatje Wim (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/wim.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk"
+ },
+ "karakter/jan.png": {
+  "naam": "Karakterplaatje Jan (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/jan.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk"
+ },
+ "karakter/nicole.png": {
+  "naam": "Karakterplaatje Nicole (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/nicole.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk"
  }
 }
