@@ -140,7 +140,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
           if (!T.rij?.length) { T.rij = alle.slice(); for (let i = T.rij.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [T.rij[i], T.rij[j]] = [T.rij[j], T.rij[i]]; } if (T.rij[0] === T.vorige && T.rij.length > 1) T.rij.push(T.rij.shift()); }
           const s_ = T.rij.shift(), duur = s_ ? geluid.speelStem?.(s_) ?? 0 : 0; T.vorige = s_; T.speelt = duur > 0;
           T.geluidT = duur > 0 ? duur + bereik(G.pauze_s, tussen(1, 4)) : 1; } }
-      const vh = T.verhaal; if (vh && vh.i < vh.v.regels.length && (vh.wacht -= dt) <= 0) { W.zeg?.(vh.v.wie, vh.v.regels[vh.i++]); vh.wacht = tussen(5, 7); }
+      /* (Bob 5-12: "haal die tekst van Jan daar weg, dat slaat nergens op") geen verhalen meer in de chat; de echte stemmen klinken wel (geluid.speelStem) */
       for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
         if (!w.mep && w !== speler && w.zit && Math.random() < dt * MEP.bot) mep(w, opBlad);   // een bot mept af en toe een kip van het tafeltje (lokaal 2-12: eerst moest de dichtstbijzijnde kip op het blad staan; meestal stond er een wachtende kip dichterbij, dus mepte nooit een bot)
         if (w.mep) stapMep(w, dt); }

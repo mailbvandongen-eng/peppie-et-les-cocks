@@ -128,8 +128,8 @@ const geluid = { ctx: null,
   get stemTempo() { return W.gedrag?.steigertalk?.stem_snelheid ?? 1.2; },
   speelStem(s_) { if (!s_?.buf || !this.ctx) return 0; this.stopStem(); const b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.playbackRate.value = this.stemTempo; b.connect(this.ctx.destination); b.start(); this.stemBron = b; this.spreker(s_); return s_.buf.duration / this.stemTempo; },
   /** (Bob 4-12) wie praat: zijn kop met de tekst er kort onder in de hoek (ook te lezen met het geluid uit). Gelach heeft geen wie of tekst: dan niets. */
-  spreker(s_) { const el = document.querySelector("#spreker"); if (!el) return; clearTimeout(this.sprekerT); if (!s_?.tekst) { el.hidden = true; return; }
-    el.querySelector("img").hidden = !s_.wie; if (s_.wie) el.querySelector("img").src = plaatje(s_.wie);   /* (Bob 5-12) het plaatje van het 3D-karakter */ el.querySelector("span").textContent = s_.tekst; el.hidden = false;
+  spreker(s_) { const el = document.querySelector("#spreker"); if (!el) return; clearTimeout(this.sprekerT); if (!s_?.tekst || spel.modus !== "talk") { el.hidden = true; return; }   /* (Bob 5-12) alleen bij steigertalk */
+    el.querySelector("img").hidden = !s_.wie; if (s_.wie) el.querySelector("img").src = plaatje(s_.wie); el.querySelector("span").textContent = s_.tekst; el.hidden = false;
     this.sprekerT = setTimeout(() => { el.hidden = true; }, ((s_.buf?.duration ?? 2) / this.stemTempo + 0.9) * 1000); },
   /** De opname van speelStem meteen stil (iemand gaat typen in de chat). */
   stopStem() { try { this.stemBron?.stop(); } catch {} this.stemBron = null; this.spreker(null); },
@@ -153,6 +153,7 @@ const geluid = { ctx: null,
 // ---------- laden ----------
 const data = await (await fetch(`data/lot.json?v=${window.VERSIE ?? ""}`)).json();
 const W = bouwWereld(data, scene);
+const kipRust = { kip: 0, haan: 0 };   // wanneer een kip / de haan uit zichzelf weer geluid mag maken (Bob 5-12)
 // de lucht: een echte foto-lucht (Poly Haven, CC0), ook als licht en weerkaatsing voor alles in de wereld
 // (lokaal 1-12, plan-snelheid stap 7) telefoon: dezelfde foto als KTX2 (assets/lucht.ktx2, zelfde maat, gecomprimeerd: 3 in plaats van 24 MB geheugen)
 { const lucht = telefoon && !new URLSearchParams(location.search).has("ktx2oud") ? await (await import("../lib/three-addons.js")).ktx2Loader().loadAsync(`assets/lucht.ktx2?v=${window.VERSIE ?? ""}`) : await new THREE.TextureLoader().loadAsync(`assets/lucht.jpg?v=${window.VERSIE ?? ""}`); lucht.mapping = THREE.EquirectangularReflectionMapping; lucht.colorSpace = THREE.SRGBColorSpace;
@@ -319,7 +320,11 @@ const kippen = new Kippen(scene, {
   plek: () => { for (let i = 0; i < 40; i++) { if (Math.random() < 0.12) { const s = kies(W.steigers), p = dom.wereld(s.x + tussen(-2.5, 2.5), 0, s.z0 + tussen(0, 1)); if (W.opSteiger(p.x, p.z) !== null) return { x: p.x, z: p.z }; }
     const lx = tussen(-18, 22), p = dom.wereld(lx, 0, tussen(1.5, dom.oeverZ(lx) - 1)); if (!W.inHuis(p.x, p.z, 0.3) && W.oever(p.x, p.z) < -0.8) return { x: p.x, z: p.z }; } const p = W.tuin; return { x: p.x, z: p.z }; },
   aantal: telefoon ? 13 : 18,
-  geluid: (n) => { if (W.nacht?.aan && n === "kraai") return; /* 's nachts kraait de haan niet */ const c = camera.position, k = afstandXZ(c, W.tuin); if (k < 45) geluid[n]?.(Math.max(0.15, 1 - k / 45)); },
+  geluid: (n, soort) => { if (W.nacht?.aan && n === "kraai") return; /* 's nachts kraait de haan niet */
+    // (Bob 5-12) "minder gillende kippen": geluid uit zichzelf (soort "rust") alleen af en toe; schoppen, slaan en een kip in het water klinken altijd
+    if (soort === "rust") { const g = W.gedrag?.geluid ?? {}, nu = performance.now() / 1000, haan = n === "kraai", r = haan ? (g.haan_rust_s ?? [120, 240]) : (g.kip_rust_s ?? [25, 60]);
+      if (nu < (haan ? kipRust.haan : kipRust.kip)) return; kipRust[haan ? "haan" : "kip"] = nu + r[0] + Math.random() * (r[1] - r[0]); }
+    const c = camera.position, k = afstandXZ(c, W.tuin); if (k < 45) geluid[n]?.(Math.max(0.15, 1 - k / 45)); },
 });
 
 // ---------- botsen en vechten ----------
@@ -1294,7 +1299,7 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
   } else if (spel.modus === "kijk") { /* camera van buitenaf (tools/kijk.cjs) */ } else if (!spel.klaar || spel.modus === "drone") MISSIES[spel.modus][1](dt);
   if (meldT > 0 && (meldT -= dt) <= 0) hud.melding.hidden = true;
   // achtergrondgeluid: de rivier met vogels, wind in de bomen, en het kabbelen van het water als je bij de oever bent
-  if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); const nm = W.nacht.mate; geluid.zet("rivier-vogels", 0.32 * (1 - nm)); geluid.zet("krekels-avond", 0.3 * nm); geluid.zet("wind-bomen", 0.16); geluid.zet("kabbelen", Math.max(0, 0.4 - oever / 30)); }
+  if (geluid.ctx) { const cp = camera.position, oever = Math.abs(W.oever(cp.x, cp.z)); const nm = W.nacht.mate; const ag = W.gedrag?.geluid?.achtergrond ?? 0.65; /* (Bob 5-12) achtergrond iets stiller */ geluid.zet("rivier-vogels", 0.32 * ag * (1 - nm)); geluid.zet("krekels-avond", 0.3 * ag * nm); geluid.zet("wind-bomen", 0.16 * ag); geluid.zet("kabbelen", ag * Math.max(0, 0.4 - oever / 30)); }
   for (const a of aangemeerd) { a.f += dt; a.b.position.y = 0.02 + Math.sin(a.f * 1.5) * 0.015;
     // de stroming: ze trekken samen aan hun lijn heen en weer langs de oever en draaien een beetje mee (allemaal ongeveer tegelijk, dus niet door elkaar),
     // en wie door een botsing is weggeduwd, dobbert terug (lokaal 30-11)
