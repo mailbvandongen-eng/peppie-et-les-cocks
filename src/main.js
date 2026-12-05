@@ -125,7 +125,7 @@ const geluid = { ctx: null,
   get stemTempo() { return W.gedrag?.steigertalk?.stem_snelheid ?? 1.2; },
   speelStem(s_) { if (!s_?.buf || !this.ctx) return 0; this.stopStem(); const b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.playbackRate.value = this.stemTempo; b.connect(this.ctx.destination); b.start(); this.stemBron = b; this.spreker(s_); return s_.buf.duration / this.stemTempo; },
   /** (Bob 4-12) wie praat: zijn kop met de tekst er kort onder in de hoek (ook te lezen met het geluid uit). Gelach heeft geen wie of tekst: dan niets. */
-  spreker(s_) { const el = document.querySelector("#spreker"); if (!el) return; clearTimeout(this.sprekerT); if (!s_?.tekst) { el.hidden = true; return; }
+  spreker(s_) { const el = document.querySelector("#spreker"); if (!el) return; clearTimeout(this.sprekerT); if (!s_?.tekst || spel.modus !== "talk") { el.hidden = true; return; }   /* (Bob 5-12) alleen bij steigertalk */
     el.querySelector("img").hidden = !s_.wie; if (s_.wie) el.querySelector("img").src = `assets/portret/${s_.wie}.png`; el.querySelector("span").textContent = s_.tekst; el.hidden = false;
     this.sprekerT = setTimeout(() => { el.hidden = true; }, ((s_.buf?.duration ?? 2) / this.stemTempo + 0.9) * 1000); },
   /** De opname van speelStem meteen stil (iemand gaat typen in de chat). */
