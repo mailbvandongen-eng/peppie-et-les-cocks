@@ -289,7 +289,7 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
         const s = (T.t - 3.2); v.g.position.copy(inWater).addScaledVector(T.f, s * s * 0.6 + s * 0.8); v.g.position.y = -h * 0.45 - s * 0.5; v.g.quaternion.copy(q); v.g.rotateY(Math.PI + Math.sin(T.t * 9) * 0.15); }
       handschoen(sp.m, "L", T.t < 4.4);   // de handschoen (zwart, oranje boord) aan de hand in de bek
       let tangAan = false;
-      if (sp.m && T.t < 3.2) { const bek = v.g.position.clone().addScaledVector(V(0, 0, 1).applyQuaternion(v.g.quaternion), v.lengte * 0.47); sp.m.arm("L", bek, V(0, -1, 0)); sp.m.vuist("L");
+      if (sp.m && T.t < 3.2) { const bek = v.g.position.clone().addScaledVector(V(0, 0, 1).applyQuaternion(v.g.quaternion), v.v.lengte * 0.47); sp.m.arm("L", bek, V(0, -1, 0)); sp.m.vuist("L");
         // de lange onthaaktang in de andere hand: naar de bek, de haak los wrikken, eruit trekken en weer terug (1,0 .. 3,0 s)
         if (tang && T.t > 1.0 && T.t < 3.0) { tangAan = true; const k = glad(klem((T.t - 1.0) / 0.35)) * (1 - glad(klem((T.t - 2.6) / 0.35))), rechts = V(-Math.cos(sp.loop?.yaw ?? T.yaw), 0, Math.sin(sp.loop?.yaw ?? T.yaw));
           const punt = bek.clone().add(V(0, 0.02, 0)), sch = sp.m.plek("DEF-upper_armR"), dir = punt.clone().sub(sch).normalize();

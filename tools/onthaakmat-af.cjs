@@ -24,6 +24,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     require("fs").writeFileSync(`${UIT}/${naam}.png`, Buffer.from(png.split(",")[1], "base64")); console.log("beeld", `${UIT}/${naam}.png`); };
 
   moet(await kijk("!!W.mat && !!W.mat.tang"), "de mat en de onthaaktang zijn geladen");
+  const ALLEEN4 = process.env.DEEL === "4";   // DEEL=4: alleen het snel terugzetten (handschoen en tang)
+  if (!ALLEEN4) {
   // ---------- 1. natmaken ----------
   await kijk("(M.u = W.mat.__.L, M.open = true, W.mat.vorm(), 1)");
   const em = await kijk(`(() => { const d = W.fys.dingen.find((d) => d.soort === "emmer"); if (!d) return false; const c = W.mat.o.localToWorld(new T.Vector3(0, 0, -1.5)); s.loop.pos.set(c.x, W.vloer(c.x, c.z), c.z); s.loop.yaw = W.mat.o.rotation.y; W.fys.pak(d); return d.id; })()`);
@@ -77,6 +79,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   // ---------- 4. snel terugzetten: handschoen en onthaaktang ----------
   await kijk("(W.maten().forEach((w) => { w.weg = w.__weg; }), 1)");
   await kijk("(M.klapT = 99, 1)"); await stap(20, "B", "!M.vis && !M.fase");
+  } else await p.evaluate(async () => { await window.__spel.W.spullen.zwembad.neem({ soort: "Meerval", lengte: 1.35 }); });
   moet(await kijk("!M.vis && W.spullen.zwembad.inHand?.lengte === 1.35"), "verlaat: de vis weer in je handen");
   await kijk(`(() => { s.loop.pos.copy(W.steiger.midden); s.loop.pos.y = W.vloer(s.loop.pos.x, s.loop.pos.z); return 1; })()`);
   await stap(2); await stap(1, "B"); moet(await kijk("M.fase === 'terug'"), "terug: knielen aan de rand");
