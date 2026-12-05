@@ -472,11 +472,12 @@ Per asset een map:
 | `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
 | `tools/boei/` | MADCAT-boei |
 | `tools/boten/` | de drie bellyboten |
-| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm |
+| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur), `gereedschap.py` (tuingereedschap: houten steel met T-, D- of bolhandvat en een ijzeren kop: vork, hark, schep, spade, schoffel); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm |
 | `tools/curver/` | Curver Handy-box |
 | `tools/dieren/` | de pad (op maat en bewegingen); de beverrat (`beverrat.py`, Blender: van een rat-rig naar beverrat, vacht, tanden, knopen, bewegingen) |
 | `tools/drank/` | Kronenbourg-flesjes en mandje |
 | `tools/eierdoos/` | eierdoos met 6 eieren (`eierdoos.py`, Blender; `textuur.py` pulp; `bouw.sh`) |
+| `tools/gereedschap/` | tuingereedschap riek, schop, schep, hark, schoffel (specs voor de bouwsteen gereedschap, `hout.py` houtnerf uit ambientCG Wood049, `bouw.sh`) |
 | `tools/emmer/` | RidgeMonkey-emmer |
 | `tools/halibut/` | Marine Halibut-fles |
 | `tools/hengelsteun/` | hengelsteunen, bel, beetmelder |
@@ -589,7 +590,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (257 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (262 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -833,7 +834,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (28)
+#### `assets/spullen/` (33)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -845,6 +846,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `bel.glb` **Restaurantbelletje**: “Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116). *CC BY 4.0* — <https://sketchfab.com/3d-models/cc21b304c4bb4750bdde7a8fb538b116>
 - `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
+- `hark.glb` **Hark: 12 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `kip-cashew.glb` **Bord kip met witte rijst , 24 cm**: “Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d). *CC BY 4.0* — <https://sketchfab.com/3d-models/17178469a639453491ad907195cd443d>
 - `koelvries-wormen.glb` **Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
 - `koelvries.glb` **Koel-vriescombinatie Bosch Serie 4 KGV33VWEA**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
@@ -854,7 +856,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `marlboro-slof.glb` **Slof Marlboro**: zelf gemaakt (`tools/bouwstenen/doos.py`). *Eigen werk (Marlboro is een merk van Philip Morris)*
 - `menukaart.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0). *Eigen werk; texturen CC0*
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
+- `riek.glb` **Riek of spitvork: 4 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
+- `schep.glb` **Schep**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
+- `schoffel.glb` **Schoffel**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
+- `schop.glb` **Schop of spade: plat blad 18 x 28 cm**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
 - `tennisbal.glb` **Tennisbal , ⌀ 6,7 cm**: zelf gemaakt (`tools/bouwstenen/bal.py`). *Eigen werk*
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*

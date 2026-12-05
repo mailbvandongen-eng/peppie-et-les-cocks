@@ -2974,7 +2974,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 93,
+  "kb": 109,
   "nieuw": true,
   "oud": false
  },
@@ -4462,6 +4462,36 @@
   "voorbeeld": "assets/_voorbeeld/spullen_curver-handy-50l.glb.jpg"
  },
  {
+  "bestand": "spullen/hark.glb",
+  "map": "spullen",
+  "naam": "Hark: 12 rood gelakte tanden, kop 35 cm, essen steel, 166 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/hark.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet tuinhark 35 cm 12 tanden + steel 160 cm (hubo.be 197352: kop 35 x 14,5 cm, 1,22 kg)",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "kb": 23,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.22,
+   "drijft": false,
+   "doos": [
+    0.829,
+    0.043,
+    0.175
+   ],
+   "midden": [
+    0,
+    0.043,
+    0
+   ]
+  },
+  "driehoeken": 688,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_hark.glb.jpg"
+ },
+ {
   "bestand": "spullen/kip-cashew.glb",
   "map": "spullen",
   "naam": "Bord kip met witte rijst (Chez Jan et Nicole), 24 cm",
@@ -4668,6 +4698,66 @@
   "voorbeeld": "assets/_voorbeeld/spullen_menukaart.tel.glb.jpg"
  },
  {
+  "bestand": "spullen/riek.glb",
+  "map": "spullen",
+  "naam": "Riek of spitvork: 4 rood gelakte tanden, essen steel met T-handvat, 126 x 18 cm; ligt plat, de kop naar +x; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/riek.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet spitvork 18 cm 4 tanden + T-steel 95 cm (hubo.be 197329 en 911311: kop 41 x 20 cm, vork 18 x 30 cm, 1,66 kg); totaal 125 cm zoals de Polet-spade met dezelfde steel (gamma.be B161663)",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "kb": 21,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.66,
+   "drijft": false,
+   "doos": [
+    0.63,
+    0.021,
+    0.089
+   ],
+   "midden": [
+    0,
+    0.02,
+    0
+   ]
+  },
+  "driehoeken": 608,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_riek.glb.jpg"
+ },
+ {
+  "bestand": "spullen/schep.glb",
+  "map": "spullen",
+  "naam": "Schep, bol en puntig om te scheppen: blad 22 x 26,5 cm, zwart, essen bolsteel, 155 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schep.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet schop met bolsteel 110216S (dexis.be: blad 22 x 26,5 cm, steel 130 cm); gewicht als de Polet frankfurterschop met bolsteel 130 cm (hubo.be 911413: 2,115 kg)",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "kb": 24,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.1,
+   "drijft": false,
+   "doos": [
+    0.774,
+    0.049,
+    0.111
+   ],
+   "midden": [
+    0,
+    0.049,
+    0
+   ]
+  },
+  "driehoeken": 992,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_schep.glb.jpg"
+ },
+ {
   "bestand": "spullen/schepnet.glb",
   "map": "spullen",
   "naam": "Heel oud schepnetje (vangnet) van Nicole: verbleekt net met gaten, roestige beugel, verweerd houten handvat; 115 cm lang, beugel 36 cm; knopen 'greep' en 'beugel-midden'",
@@ -4684,6 +4774,66 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/spullen_schepnet.glb.jpg"
+ },
+ {
+  "bestand": "spullen/schoffel.glb",
+  "map": "spullen",
+  "naam": "Schoffel, Hollandse duwschoffel: blad 16 x 5,2 cm, zwart gepoedercoat, twee armen naar de dop, houten steel met bolletje, 173 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schoffel.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: schoffel van plukkers.com (blad 16 x 5,2 cm, gehard staal, gepoedercoat, houten steel 150 cm met bolletje); gewicht als de Sneeboer duwschoffel 16 cm (sneeboer.com: 0,90 kg)",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "kb": 21,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.9,
+   "drijft": true,
+   "doos": [
+    0.863,
+    0.042,
+    0.08
+   ],
+   "midden": [
+    0,
+    0.042,
+    0
+   ]
+  },
+  "driehoeken": 580,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_schoffel.glb.jpg"
+ },
+ {
+  "bestand": "spullen/schop.glb",
+  "map": "spullen",
+  "naam": "Schop of spade: plat blad 18 x 28 cm, gepolijst staal, essen steel met T-handvat, 125 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schop.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet tuinspade 28 x 18 cm + T-steel 95 cm (hubo.be 197366: 1,98 kg; gamma.be B161663: 1250 mm lang, blad 180 mm)",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "kb": 21,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.98,
+   "drijft": false,
+   "doos": [
+    0.625,
+    0.021,
+    0.09
+   ],
+   "midden": [
+    0,
+    0.02,
+    0
+   ]
+  },
+  "driehoeken": 756,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_schop.glb.jpg"
  },
  {
   "bestand": "spullen/slabak.glb",

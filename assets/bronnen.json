@@ -2149,5 +2149,65 @@
    "massa": 0.65,
    "drijft": false
   }
+ },
+ "spullen/riek.glb": {
+  "naam": "Riek of spitvork: 4 rood gelakte tanden, essen steel met T-handvat, 126 x 18 cm; ligt plat, de kop naar +x; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/riek.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet spitvork 18 cm 4 tanden + T-steel 95 cm (hubo.be 197329 en 911311: kop 41 x 20 cm, vork 18 x 30 cm, 1,66 kg); totaal 125 cm zoals de Polet-spade met dezelfde steel (gamma.be B161663)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.66,
+   "drijft": false
+  }
+ },
+ "spullen/schop.glb": {
+  "naam": "Schop of spade: plat blad 18 x 28 cm, gepolijst staal, essen steel met T-handvat, 125 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schop.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet tuinspade 28 x 18 cm + T-steel 95 cm (hubo.be 197366: 1,98 kg; gamma.be B161663: 1250 mm lang, blad 180 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.98,
+   "drijft": false
+  }
+ },
+ "spullen/schep.glb": {
+  "naam": "Schep, bol en puntig om te scheppen: blad 22 x 26,5 cm, zwart, essen bolsteel, 155 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schep.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet schop met bolsteel 110216S (dexis.be: blad 22 x 26,5 cm, steel 130 cm); gewicht als de Polet frankfurterschop met bolsteel 130 cm (hubo.be 911413: 2,115 kg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.1,
+   "drijft": false
+  }
+ },
+ "spullen/hark.glb": {
+  "naam": "Hark: 12 rood gelakte tanden, kop 35 cm, essen steel, 166 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/hark.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet tuinhark 35 cm 12 tanden + steel 160 cm (hubo.be 197352: kop 35 x 14,5 cm, 1,22 kg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.22,
+   "drijft": false
+  }
+ },
+ "spullen/schoffel.glb": {
+  "naam": "Schoffel, Hollandse duwschoffel: blad 16 x 5,2 cm, zwart gepoedercoat, twee armen naar de dop, houten steel met bolletje, 173 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schoffel.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: schoffel van plukkers.com (blad 16 x 5,2 cm, gehard staal, gepoedercoat, houten steel 150 cm met bolletje); gewicht als de Sneeboer duwschoffel 16 cm (sneeboer.com: 0,90 kg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.9,
+   "drijft": true
+  }
  }
 }

@@ -148,6 +148,18 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten({ rond: true }) } },
   { pad: "eten/jampot-vol.glb", naam: "Jampot, vol (\"Jean et Nicole\")", uitleg: "⌀ 76 × 102 mm, ± 0,65 kg (337 ml jam), cilindergreep om het lijf. Nog niet in src/",
     handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten({ rond: true }) } },
+  // ---- tuingereedschap van 5-12 (wachtrij nr. 18-22), bouwsteen tools/bouwstenen/gereedschap.py, de grepen uit gereedschap-grepen.js; nog niet in src/ ----
+  // Twee handen om de steel (knopen greep-achter en greep-voor), dwars voor het lijf. Een werkhouding (spitten, harken, scheppen, schoffelen) is er nog niet.
+  { pad: "spullen/riek.glb", naam: "Riek (spitvork, 4 tanden)", uitleg: "126 cm, vork 18 × 28 cm, essen steel met T-handvat, 1,66 kg (Polet). Twee handen om de steel; neerzetten met twee handen (R18). Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/schop.glb", naam: "Schop (spade, plat blad)", uitleg: "125 cm, blad 18 × 28 cm, essen steel met T-handvat, 1,98 kg (Polet). Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/schep.glb", naam: "Schep (bol en puntig)", uitleg: "155 cm, blad 22 × 26,5 cm, bolsteel, 2,1 kg (Polet). Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/hark.glb", naam: "Hark (12 tanden)", uitleg: "166 cm, kop 35 cm, essen steel, 1,22 kg (Polet). Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/schoffel.glb", naam: "Schoffel (Hollandse duwschoffel)", uitleg: "173 cm, blad 16 × 5,2 cm, steel met bolletje, ± 0,9 kg. Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
 // voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en

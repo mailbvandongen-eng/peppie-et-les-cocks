@@ -3429,6 +3429,566 @@
           "grepen": ["greep"]
         }
       }
+    },
+    "spullen/riek.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: riek (spitvork, 126 cm, T-handvat); dragen met twee handen om de steel (rechts naar het eind, links naar de kop, 45 cm uit elkaar rond het zwaartepunt: knopen greep-achter en greep-voor), dwars voor het lijf; neerzetten met dezelfde twee handen",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.2952, 0.0389, 0.0061],
+            "quat": [0.8661, 0, 0, 0.4998]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5757,
+              "spreid": 0.7,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.1008, 0.8228, 0.8034]
+            },
+            "wijs": {
+              "krom": 0.7207,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8067, 0.6857, 0.6696]
+            },
+            "middel": {
+              "krom": 0.7085,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7931, 0.6742, 0.6583]
+            },
+            "ring": {
+              "krom": 0.6951,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7781, 0.6614, 0.6458]
+            },
+            "pink": {
+              "krom": 0.6918,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7744, 0.6582, 0.6427]
+            }
+          },
+          "id": "achter"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.1548, 0.0345, 0.0162],
+            "quat": [0.9659, 0, 0, 0.2589]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5716,
+              "spreid": 0.7,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.0459, 0.8443, 0.8244]
+            },
+            "wijs": {
+              "krom": 0.7069,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7913, 0.6726, 0.6567]
+            },
+            "middel": {
+              "krom": 0.6947,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7777, 0.661, 0.6455]
+            },
+            "ring": {
+              "krom": 0.6788,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7598, 0.6459, 0.6307]
+            },
+            "pink": {
+              "krom": 0.6696,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7495, 0.6371, 0.6221]
+            }
+          },
+          "id": "voor"
+        }
+      ],
+      "handelingen": {
+        "dragen": {
+          "grepen": ["achter", "voor"]
+        },
+        "neerzetten": {
+          "grepen": ["achter", "voor"]
+        }
+      }
+    },
+    "spullen/schop.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: schop (spade, 125 cm, T-handvat); dragen met twee handen om de steel (rechts naar het eind, links naar de kop, 45 cm uit elkaar rond het zwaartepunt: knopen greep-achter en greep-voor), dwars voor het lijf; neerzetten met dezelfde twee handen",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.2902, 0.0389, 0.0061],
+            "quat": [0.8661, 0, 0, 0.4998]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5757,
+              "spreid": 0.7,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.1008, 0.8228, 0.8034]
+            },
+            "wijs": {
+              "krom": 0.7207,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8067, 0.6857, 0.6696]
+            },
+            "middel": {
+              "krom": 0.7085,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7931, 0.6742, 0.6583]
+            },
+            "ring": {
+              "krom": 0.6951,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7781, 0.6614, 0.6458]
+            },
+            "pink": {
+              "krom": 0.6918,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7744, 0.6582, 0.6427]
+            }
+          },
+          "id": "achter"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.1598, 0.0345, 0.0162],
+            "quat": [0.9659, 0, 0, 0.2589]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5716,
+              "spreid": 0.7,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.0459, 0.8443, 0.8244]
+            },
+            "wijs": {
+              "krom": 0.7069,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7913, 0.6726, 0.6567]
+            },
+            "middel": {
+              "krom": 0.6947,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7777, 0.661, 0.6455]
+            },
+            "ring": {
+              "krom": 0.6788,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7598, 0.6459, 0.6307]
+            },
+            "pink": {
+              "krom": 0.6696,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7495, 0.6371, 0.6221]
+            }
+          },
+          "id": "voor"
+        }
+      ],
+      "handelingen": {
+        "dragen": {
+          "grepen": ["achter", "voor"]
+        },
+        "neerzetten": {
+          "grepen": ["achter", "voor"]
+        }
+      }
+    },
+    "spullen/schep.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: schep (bolle puntschep, 155 cm, bolsteel); dragen met twee handen om de steel (rechts naar het eind, links naar de kop, 45 cm uit elkaar rond het zwaartepunt: knopen greep-achter en greep-voor), dwars voor het lijf; neerzetten met dezelfde twee handen",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.1522, 0.0402, 0.0067],
+            "quat": [0.8618, 0.0865, -0.0499, 0.4973]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5641,
+              "spreid": 0.7,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.6314, 0.5367, 0.5241]
+            },
+            "wijs": {
+              "krom": 0.7039,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.788, 0.6698, 0.654]
+            },
+            "middel": {
+              "krom": 0.6997,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7833, 0.6658, 0.6501]
+            },
+            "ring": {
+              "krom": 0.6909,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7734, 0.6574, 0.642]
+            },
+            "pink": {
+              "krom": 0.709,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7936, 0.6746, 0.6587]
+            }
+          },
+          "id": "achter"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.2994, 0.0402, 0.0067],
+            "quat": [0.8618, -0.0865, 0.0499, 0.4973]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5624,
+              "spreid": 0.7,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.6295, 0.5351, 0.5225]
+            },
+            "wijs": {
+              "krom": 0.7014,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7852, 0.6674, 0.6517]
+            },
+            "middel": {
+              "krom": 0.6976,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7809, 0.6638, 0.6482]
+            },
+            "ring": {
+              "krom": 0.6888,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7711, 0.6554, 0.64]
+            },
+            "pink": {
+              "krom": 0.7056,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7898, 0.6714, 0.6556]
+            }
+          },
+          "id": "voor"
+        }
+      ],
+      "handelingen": {
+        "dragen": {
+          "grepen": ["achter", "voor"]
+        },
+        "neerzetten": {
+          "grepen": ["achter", "voor"]
+        }
+      }
+    },
+    "spullen/hark.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: hark (166 cm, 12 tanden); dragen met twee handen om de steel (rechts naar het eind, links naar de kop, 45 cm uit elkaar rond het zwaartepunt: knopen greep-achter en greep-voor), dwars voor het lijf; neerzetten met dezelfde twee handen",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.0278, 0.0297, 0.0041],
+            "quat": [0.8618, 0.0865, -0.0499, 0.4973]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.9891,
+              "spreid": 0.7,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [1, 0.9953, 0.9719]
+            },
+            "wijs": {
+              "krom": 0.7755,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8681, 0.7379, 0.7205]
+            },
+            "middel": {
+              "krom": 0.7517,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8414, 0.7152, 0.6984]
+            },
+            "ring": {
+              "krom": 0.7433,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.832, 0.7072, 0.6906]
+            },
+            "pink": {
+              "krom": 0.7626,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8536, 0.7256, 0.7085]
+            }
+          },
+          "id": "achter"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.423, 0.0298, 0.004],
+            "quat": [0.8661, 0, 0, 0.4998]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.987,
+              "spreid": 0.7,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [1, 0.9921, 0.9688]
+            },
+            "wijs": {
+              "krom": 0.7688,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8606, 0.7315, 0.7143]
+            },
+            "middel": {
+              "krom": 0.75,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8395, 0.7136, 0.6968]
+            },
+            "ring": {
+              "krom": 0.737,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.825, 0.7013, 0.6848]
+            },
+            "pink": {
+              "krom": 0.7437,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8325, 0.7076, 0.691]
+            }
+          },
+          "id": "voor"
+        }
+      ],
+      "handelingen": {
+        "dragen": {
+          "grepen": ["achter", "voor"]
+        },
+        "neerzetten": {
+          "grepen": ["achter", "voor"]
+        }
+      }
+    },
+    "spullen/schoffel.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: schoffel (Hollandse duwschoffel, 173 cm); dragen met twee handen om de steel (rechts naar het eind, links naar de kop, 45 cm uit elkaar rond het zwaartepunt: knopen greep-achter en greep-voor), dwars voor het lijf; neerzetten met dezelfde twee handen",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.2028, 0.0816, 0.0051],
+            "quat": [0.8618, 0.0865, -0.0499, 0.4973]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.9266,
+              "spreid": 0.4,
+              "tegen": 0.95,
+              "modus": "vrij",
+              "g": [1, 0.9005, 0.8793]
+            },
+            "wijs": {
+              "krom": 0.7517,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8414, 0.7152, 0.6984]
+            },
+            "middel": {
+              "krom": 0.7307,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.818, 0.6953, 0.6789]
+            },
+            "ring": {
+              "krom": 0.7253,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8119, 0.6901, 0.6739]
+            },
+            "pink": {
+              "krom": 0.7433,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.832, 0.7072, 0.6906]
+            }
+          },
+          "id": "achter"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.248, 0.0769, 0.0127],
+            "quat": [0.9659, 0, 0, 0.2589]
+          },
+          "schuif": {
+            "as": [0.9999999999999999, 0, 0],
+            "min": -0.06,
+            "max": 0.06
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.4557,
+              "spreid": 0.4,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.2512, 0.5646, 0.5513]
+            },
+            "wijs": {
+              "krom": 0.7496,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8391, 0.7132, 0.6964]
+            },
+            "middel": {
+              "krom": 0.7345,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8222, 0.6989, 0.6824]
+            },
+            "ring": {
+              "krom": 0.7223,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8086, 0.6873, 0.6711]
+            },
+            "pink": {
+              "krom": 0.724,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8105, 0.6889, 0.6727]
+            }
+          },
+          "id": "voor"
+        }
+      ],
+      "handelingen": {
+        "dragen": {
+          "grepen": ["achter", "voor"]
+        },
+        "neerzetten": {
+          "grepen": ["achter", "voor"]
+        }
+      }
     }
   },
   "vissen": {
