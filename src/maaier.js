@@ -64,7 +64,7 @@ export async function maakMaaier({ scene, W, dom, geluid, fx, laad, plek }) {
 
   // ---------- de grassprieten rond de speler ----------
   const NS = 84, SST = 0.27, SPR = 5;   // 84 × 84 plukjes van 5 sprieten, 27 cm uit elkaar (± 23 m in het vierkant)
-  const geo = new THREE.InstancedBufferGeometry(); { const pos = [], buig = [], kl = [], c0 = new THREE.Color("#4a6b2c"), c1 = new THREE.Color("#9ab45e");
+  const geo = new THREE.InstancedBufferGeometry(); { const pos = [], buig = [], kl = [], c0 = new THREE.Color("#5f8a3a"), c1 = new THREE.Color("#a8c46a");
     for (let s = 0; s < SPR; s++) { const a = (s / SPR) * Math.PI * 2 + s * 1.7, r = 0.035 * ((s * 37) % 5) / 4, ox = Math.cos(a) * r, oz = Math.sin(a) * r, w = 0.007 + 0.003 * (s % 2);
       const bx = -Math.sin(a) * w, bz = Math.cos(a) * w, lean = 0.25 + 0.2 * ((s * 13) % 3) / 2, h = 0.75 + 0.25 * ((s * 7) % 4) / 3;
       pos.push(ox - bx, 0, oz - bz, ox + bx, 0, oz + bz, ox, h, oz); buig.push(0, 0, 0, 0, Math.cos(a) * lean, Math.sin(a) * lean);
@@ -91,7 +91,9 @@ export async function maakMaaier({ scene, W, dom, geluid, fx, laad, plek }) {
       float lengte = binnen * step(0.5, mm.b) * rand * mix(0.018, uLang, mm.r) * (0.65 + 0.7 * h2);
       float an = h1 * 6.2832, ca = cos(an), sa = sin(an); vec2 xz = position.xz + aBuig * position.y * lengte * 2.2; xz = vec2(ca * xz.x - sa * xz.y, sa * xz.x + ca * xz.y);
       vec3 transformed = vec3(wp.x + xz.x, hoogteH(lc) - 0.008 + position.y * lengte, wp.y + xz.y);`)
-      .replace("#include <color_vertex>", "#include <color_vertex>\n { vec2 hk = floor((uPatch + aIdx * uStap) / uStap + 0.5); vColor.rgb *= 0.82 + 0.3 * fract(sin(dot(hk, vec2(39.3468, 11.135))) * 24634.6345); }"); };
+      .replace("#include <color_vertex>", "#include <color_vertex>\n { vec2 hk = floor((uPatch + aIdx * uStap) / uStap + 0.5); vColor.rgb *= 0.82 + 0.3 * fract(sin(dot(hk, vec2(39.3468, 11.135))) * 24634.6345); }");
+    /* de achterkant van een spriet niet donker maken (dubbelzijdig): altijd de normaal omhoog, zoals de grond eronder */
+    sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n normal = normalize(vNormal);"); };
   const gras = new THREE.Mesh(geo, mat); gras.frustumCulled = false; gras.receiveShadow = true; gras.castShadow = false; gras.userData.bundelEigen = true; gras.name = "maaigras"; scene.add(gras);
 
   // ---------- maaien ----------

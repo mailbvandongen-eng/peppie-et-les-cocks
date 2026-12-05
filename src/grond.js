@@ -31,7 +31,7 @@ export function grondMat(knip = null) {
         vec3 gras = diffuseColor.rgb * (0.3 + d1 * 1.15) * (0.7 + d2 * 0.6);
         if (uMRect.z > 0.0) { vec2 dm = w - uMO, um = (vec2(dot(dm, uMEx), dot(dm, uMEz)) - uMRect.xy) / uMRect.zw;   /* het maaispoor (src/maaier.js) */
           if (um.x > 0.0 && um.y > 0.0 && um.x < 1.0 && um.y < 1.0) { vec4 mm = texture2D(tMaai, um); float kort = (1.0 - mm.r) * mm.b;
-            gras = mix(gras, diffuseColor.rgb * (0.55 + d1 * 0.6) * vec3(1.08, 1.12, 0.9) * (0.9 + 0.22 * mm.g), kort); } }
+            gras = mix(gras * mix(1.0, 0.9, mm.b), diffuseColor.rgb * (0.72 + d1 * 0.4) * vec3(1.13, 1.2, 0.86) * (0.86 + 0.3 * mm.g), kort); } }   /* lang gras iets donkerder, gemaaid lichter met strepen */
         vec3 oever = texture2D(tOever, w * 0.33).rgb * 0.85, bodem = texture2D(tBodem, w * 0.22).rgb * vec3(0.78, 0.8, 0.68);
         diffuseColor.rgb = vNat < 1.0 ? mix(gras, oever, smoothstep(0.35, 1.0, vNat)) : mix(oever, bodem, vNat - 1.0); }`);
   };
