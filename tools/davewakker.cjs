@@ -30,8 +30,11 @@ const MOOI = !!process.env.MOOI;
   const beeld = async (naam, klaar) => { if (!MOOI) return; await p.evaluate(() => { window.__spel.spel.modus = "kijk"; window.__spel.spel.geenBeeld = false; });
     await p.waitForTimeout(2500); await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 600000 }); await p.evaluate((m) => { window.__spel.spel.geenBeeld = true; window.__spel.spel.modus = m; }, klaar ?? "vrij"); };
 
+  // DEEL=ogen: alleen het stuk door je ogen (2 + 3) en de beelden
+  let r; const DEEL = process.env.DEEL ?? "";
+  if (!DEEL || DEEL === "dave") {
   // ---------- 5 (eerst): nooit in het bed ----------
-  let r = await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos, uit = {};
+  r = await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos, uit = {};
     h.toren(d.c.x, d.c.z); h.stap(2); uit.inBedNa = !!W.inMeubel(s.loop.pos.x, s.loop.pos.z, s.loop.pos.y, 0.2); uit.totBed = +W.wakker.totBed(s.loop.pos).toFixed(2);
     // vanaf de zijkant recht op het bed af lopen
     h.toren(d.c.x + d.half.x + 0.8, d.c.z + 0.3); const doel = W.huis.uit(d.c.x, d.c.y, d.c.z + 0.3); h.kijkNaar(doel); s.invoer.y = 1; let erin = false, min = 9;
@@ -46,6 +49,8 @@ const MOOI = !!process.env.MOOI;
 
   // ---------- 4: geen Vissen / uitknop binnen ----------
   r = await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, T = W.domein.torenBinnen, uit = { plekken: [] };
+    // (diagnose) wat er in de slaapkamer zonder de nieuwe regel een Vissen-knop gaf: boven een steiger, of een losse hengel binnen 2,2 m (horizontaal)
+    uit.oorzaak = []; for (let x = -1.6; x <= 1.6; x += 0.8) for (let z = -0.8; z <= 1.6; z += 0.8) { const q = h.toren(x, z); const st = W.opSteiger(q.x, q.z) !== null, lh = W.hengelsLos.bij(q), stoel = W.zit?.stoelBij?.(q); if (st || lh || stoel) uit.oorzaak.push([x, z, st, lh?.id ?? null, !!stoel]); }
     // een hengel beneden in de duiventil leggen (zoals Bob die er misschien ooit neerlegde)
     const e = W.hengelsLos.bij(W.grasHengels.hengels[0].kolf); W.hengelsLos.pak(e); const beneden = h.toren(-0.6, 0.6, false); W.hengelsLos.legNeer(beneden, 0);
     const bi = T.bi - 0.35; for (const [x, z, boven] of [[1.2, 0.5, 1], [1.2, 1.4, 1], [-1.0, 1.2, 1], [-1.2, -0.2, 1], [0.15, 1.6, 1], [-0.6, 0.6, 0], [0.5, 0.8, 0], [-1.0, -0.6, 0]]) {
@@ -88,6 +93,7 @@ const MOOI = !!process.env.MOOI;
   r = await wek("schop", "bed"); console.log("schop", JSON.stringify(r));
   moet(r.fases.includes("schrik") && r.fases.includes("val") && r.terug, "een trap tegen het bed maakt hem ook wakker");
 
+  }
   // ---------- 2 + 3: door je ogen, overal ----------
   r = await p.evaluate(async () => { const s = window.__spel, h = window.__h, W = s.W, uit = {};
     s.start("vrij"); s.spel.geenBeeld = true; h.stap(3);
