@@ -2970,6 +2970,465 @@
           "grepen": ["achter"]
         }
       }
+    },
+    "spullen/marlboro-pakje.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: pakje sigaretten in één hand, de handpalm tegen een kant, de vingers eromheen (de kant en de stand op de pols gekozen)",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.029, 0.0352, -0.004],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.7362,
+              "spreid": 0.4,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.7673, 0.6522, 0.789]
+            },
+            "wijs": {
+              "krom": 0.6286,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7036, 0.5981, 0.584]
+            },
+            "middel": {
+              "krom": 0.6244,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6989, 0.5941, 0.5801]
+            },
+            "ring": {
+              "krom": 0.6298,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6638, 0.6197, 0.6058]
+            },
+            "pink": {
+              "krom": 0.6248,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6994, 0.5945, 0.5805]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "voor je borst": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "spullen/marlboro-slof.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: slof in één hand om het midden, de handpalm tegen een kant, de vingers om de dunne kant (4,6 cm)",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.1462, 0.0218, -0.0038],
+            "quat": [0.4197, 0.5691, 0.4197, 0.5691]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.697,
+              "spreid": 1,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.0909, 1, 1]
+            },
+            "wijs": {
+              "krom": 0.931,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [1, 0.9072, 0.8859]
+            },
+            "middel": {
+              "krom": 0.4702,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5264, 0.4474, 0.4369]
+            },
+            "ring": {
+              "krom": 0.4778,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5348, 0.4546, 0.4439]
+            },
+            "pink": {
+              "krom": 0.5064,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5269, 0.502, 0.4902]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "voor je borst": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "spullen/tennisbal.glb": {
+      "versie": 2,
+      "soort": "power-sphere",
+      "regel": "recept: tennisbal in één hand (bolgreep, vingers gespreid eromheen); gooien met dezelfde hand, bovenhands",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-sphere",
+          "palm": {
+            "pos": [0, 0.0335, -0.035],
+            "quat": [0, 0, 0.7071, 0.7071]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.595,
+              "spreid": 0.4,
+              "tegen": 0.65,
+              "modus": "vrij",
+              "g": [0.4256, 0.6877, 0.6715]
+            },
+            "wijs": {
+              "krom": 0.6842,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7659, 0.651, 0.6357]
+            },
+            "middel": {
+              "krom": 0.5971,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6684, 0.5682, 0.5548]
+            },
+            "ring": {
+              "krom": 0.5804,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6497, 0.5522, 0.5392]
+            },
+            "pink": {
+              "krom": 0.6583,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7369, 0.6263, 0.6116]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "gooien": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "eten/eierdoos.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: eierdoos plat; één hand om de korte kant (de handpalm ertegen, de vingers over boven- en onderkant) of twee handen aan de korte kanten",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.0782, 0.0448, -0.004],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5149,
+              "spreid": 0.7,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.0736, 0.7443, 0.7268]
+            },
+            "wijs": {
+              "krom": 0.931,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [1, 0.9072, 0.8859]
+            },
+            "middel": {
+              "krom": 0.4807,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5381, 0.4574, 0.4466]
+            },
+            "ring": {
+              "krom": 0.4546,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.4856, 0.4443, 0.4338]
+            },
+            "pink": {
+              "krom": 0.5478,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6038, 0.5132, 0.5264]
+            }
+          },
+          "id": "greep"
+        },
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.075, 0.0454, 0],
+            "quat": [0.7071, 0, 0.7071, 0]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.1516,
+              "spreid": 0.4,
+              "tegen": 0.95,
+              "modus": "vrij",
+              "g": [0.1697, 0.1442, 0.1408]
+            },
+            "wijs": {
+              "krom": 0.6598,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5855, 0.7031, 0.6908]
+            },
+            "middel": {
+              "krom": 0.6629,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6113, 0.6951, 0.6822]
+            },
+            "ring": {
+              "krom": 0.6448,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6394, 0.6545, 0.6405]
+            },
+            "pink": {
+              "krom": 0.6218,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6098, 0.5739, 0.6817]
+            }
+          },
+          "id": "rechts"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.075, 0.0454, 0],
+            "quat": [-0.7071, 0, 0.7071, 0]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.1516,
+              "spreid": 0.4,
+              "tegen": 0.95,
+              "modus": "vrij",
+              "g": [0.1697, 0.1442, 0.1408]
+            },
+            "wijs": {
+              "krom": 0.6586,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5841, 0.702, 0.6897]
+            },
+            "middel": {
+              "krom": 0.6648,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5911, 0.7079, 0.6955]
+            },
+            "ring": {
+              "krom": 0.6448,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6394, 0.6545, 0.6405]
+            },
+            "pink": {
+              "krom": 0.6205,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6103, 0.5743, 0.677]
+            }
+          },
+          "id": "links"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "dragen": {
+          "grepen": ["rechts", "links"]
+        }
+      }
+    },
+    "eten/jampot-leeg.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: jampot van 7,6 cm, cilindergreep om het lijf",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.038, 0.06, -0.006],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.02,
+            "max": 0.02
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.7142,
+              "spreid": 1,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.1425, 1, 1]
+            },
+            "wijs": {
+              "krom": 0.5444,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6094, 0.518, 0.5058]
+            },
+            "middel": {
+              "krom": 0.5402,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6047, 0.514, 0.5019]
+            },
+            "ring": {
+              "krom": 0.5276,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5906, 0.502, 0.4902]
+            },
+            "pink": {
+              "krom": 0.4899,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5484, 0.4662, 0.4552]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "voor je borst": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "eten/jampot-vol.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: jampot van 7,6 cm, cilindergreep om het lijf (over het etiket)",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.0384, 0.06, -0.0058],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.02,
+            "max": 0.02
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.7104,
+              "spreid": 1,
+              "tegen": 0.8,
+              "modus": "vrij",
+              "g": [0.1313, 1, 1]
+            },
+            "wijs": {
+              "krom": 0.544,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6089, 0.5176, 0.5054]
+            },
+            "middel": {
+              "krom": 0.5398,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6042, 0.5136, 0.5015]
+            },
+            "ring": {
+              "krom": 0.5255,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5883, 0.5, 0.4883]
+            },
+            "pink": {
+              "krom": 0.4879,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5461, 0.4642, 0.4533]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "voor je borst": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
     }
   },
   "vissen": {

@@ -2075,5 +2075,79 @@
   "bron": "Bobs video van Jan in het blauwe bootje (1-12), 5,12 tot 9,17 s; mono 96 kbps, plek gevonden en nagekeken met faster-whisper",
   "maker": "Bob en de maten",
   "licentie": "eigen opname"
+ },
+ "spullen/marlboro-pakje.glb": {
+  "naam": "Pakje Marlboro (20 sigaretten, King Size Box, klassiek rood pakje zoals in Frankrijk tot 2017, met \"Fumer tue\"), 55 x 88 x 22 mm; knoop 'deksel' (klapdeksel) en het kraagje met de filters",
+  "bron": "Zelf gebouwd met de bouwsteen doos (tools/bouwstenen/doos.py, spec tools/marlboro/pakje.json); textuur met code getekend (tools/marlboro/textuur.py), woordmerk nagetekend met Georgia Bold; maat: standaard King Size-pakje 88 x 55 x 22 mm",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Marlboro is een merk van Philip Morris)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.022,
+   "drijft": true
+  }
+ },
+ "spullen/marlboro-slof.glb": {
+  "naam": "Slof Marlboro (10 pakjes), 280 x 46 x 90 mm, zelfde uiterlijk als het pakje",
+  "bron": "Zelf gebouwd met de bouwsteen doos (tools/bouwstenen/doos.py, spec tools/marlboro/slof.json); textuur met code (tools/marlboro/textuur.py); maat: 5 x 2 pakjes van 55 x 22 mm, 88 mm diep, plus karton (verpakkingssites noemen 11 x 3,5 x 1,8 inch = 279 x 89 x 46 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Marlboro is een merk van Philip Morris)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.24,
+   "drijft": true
+  }
+ },
+ "spullen/tennisbal.glb": {
+  "naam": "Tennisbal (fluogeel vilt, witte naad), ⌀ 6,7 cm",
+  "bron": "Zelf gebouwd met de bouwsteen bal (tools/bouwstenen/bal.py, spec tools/tennisbal/tennisbal.json); vilt en naad met code (tools/tennisbal/textuur.py); maat en gewicht volgens de ITF-regels (6,54-6,86 cm, 56-59,4 g)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "bol",
+   "straal": 0.0335,
+   "massa": 0.058,
+   "drijft": true,
+   "let_op": "src/fysica.js kent nog alleen dozen: een bal moet een CANNON.Sphere krijgen, anders rolt hij niet"
+  }
+ },
+ "eten/eierdoos.glb": {
+  "naam": "Eierdoos van grijs geperst karton met 6 bruine eieren (2 x 3), 157 x 106 x 69 mm; knopen 'deksel', 'plek-1..6' en 'ei-1..6'",
+  "bron": "Zelf gebouwd in Blender (tools/eierdoos/eierdoos.py, hoogteveld + Solidify); pulptextuur met code (tools/eierdoos/textuur.py); maat naar de Franse dozen van Hartmann (breedte 104, hoogte 69 mm), ei maat M (57 x 44 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.39,
+   "drijft": true
+  }
+ },
+ "eten/jampot-leeg.glb": {
+  "naam": "Lege glazen jampot (370 ml) met goudkleurig schroefdeksel, ⌀ 76 x 102 mm; knopen 'deksel' en 'rand'",
+  "bron": "Zelf gebouwd met de bouwsteen pot (tools/bouwstenen/pot.py, spec tools/jampot/jampot-leeg.json); gewone Franse jampot van 370 ml (inhoud tot de rand 369 ml gemeten in het script); glas zuinig (doorzichtig, geen transmission)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.2,
+   "drijft": true
+  }
+ },
+ "eten/jampot-vol.glb": {
+  "naam": "Volle jampot met zelfgeschreven etiket \"Jean et Nicole\" (rode jam, 337 ml), ⌀ 76 x 102 mm; knopen 'deksel', 'vulling', 'etiket', 'rand'",
+  "bron": "Zelfde pot als eten/jampot-leeg.glb (tools/bouwstenen/pot.py, spec tools/jampot/jampot-vol.json); etiket met code getekend in Segoe Script (tools/jampot/etiket.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.65,
+   "drijft": false
+  }
  }
 }

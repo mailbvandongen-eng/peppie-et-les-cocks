@@ -135,6 +135,19 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: { ...B.fluiten(), sleutel: [0], stap: (c) => B.fluiten().stap(c, 0) } /* in rust vóór het lijf, zoals bij fluiten t = 0 (2-12) */, fluiten: B.fluiten() } },
   { pad: "zwembad/reddingsboei.glb", naam: "Reddingsboei (van de vakantieboot, 60 cm)", uitleg: "60 cm buiten, 40 cm binnen, buis 10 cm, ± 2,5 kg, drijft: twee handen aan de buitenkant (knopen greep-rechts en greep-links). Gooien met twee handen (R18). In het spel: src/badmeester.js",
     handelingen: { dragen: B.dragen() } },
+  // ---- spullen van 5-12 (wachtrij nr. 12-17), de grepen uit spullen-grepen.js; nog niet in src/ ----
+  { pad: "spullen/marlboro-pakje.glb", naam: "Marlboro-pakje (20)", uitleg: "55 × 88 × 22 mm, ± 22 g, één hand; deksel = knoop \"deksel\" (scharnier achter, rotation.x negatief = open). Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten() } },
+  { pad: "spullen/marlboro-slof.glb", naam: "Marlboro-slof (10 pakjes)", uitleg: "280 × 46 × 90 mm, ± 0,24 kg, één hand om het midden. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), "voor je borst": B.voorBorst() } },
+  { pad: "spullen/tennisbal.glb", naam: "Tennisbal", uitleg: "⌀ 6,7 cm, 58 g: bolgreep in één hand; gooien met één hand (R18), bovenhands (de clip \"gooien\"; loslaten doet het spel). Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), gooien: { ...B.inHand("gooien"), snelheid: 1.3, eenmalig: true } } },
+  { pad: "eten/eierdoos.glb", naam: "Eierdoos met 6 eieren", uitleg: "157 × 69 × 106 mm dicht, ± 0,4 kg; plat houden: één hand naast de heup (draait om zijn as tot de pols recht staat) of twee handen voor het lijf; deksel = knoop \"deksel\", eieren = \"ei-1..6\" op \"plek-1..6\". Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), dragen: B.dragen() } },
+  { pad: "eten/jampot-leeg.glb", naam: "Jampot, leeg (370 ml)", uitleg: "⌀ 76 × 102 mm, ± 0,2 kg, cilindergreep om het lijf; deksel = knoop \"deksel\". Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten({ rond: true }) } },
+  { pad: "eten/jampot-vol.glb", naam: "Jampot, vol (\"Jean et Nicole\")", uitleg: "⌀ 76 × 102 mm, ± 0,65 kg (337 ml jam), cilindergreep om het lijf. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten({ rond: true }) } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
 // voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en

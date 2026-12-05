@@ -38,7 +38,7 @@ export function profiel(item, P = null) {
  * de kant van de hand zelf: rechts tegen −x, links tegen +x; een vierkante fles heeft maar een paar kanten);
  * schuin = hoe schuin het voorwerp in de hand ligt.
  */
-const omLijf = (hand, { y, rol = [0], schuin = [0], dy = 0.006, schuif = 0.02, soort = "power-cylinder" }) => ({ item }) => {
+export const omLijf = (hand, { y, rol = [0], schuin = [0], dy = 0.006, schuif = 0.02, soort = "power-cylinder" }) => ({ item }) => {
   const v = profiel(item), R = hand === "R";
   return lijst(y, rol, schuin).map(([yy, ro, sch]) => { const uit = [(R ? -1 : 1) * Math.cos(ro), 0, -Math.sin(ro)], yl = v.onder + yy / v.s;
     return { hand, primair: R, soort, groep: `${ro}/${sch}`, palm: omAs(hand, { c: [v.c.x, yl, v.c.z], wijs: [0, 1, 0], uit, r: v.ver(yl, uit) + 0.001 / v.s, schuin: sch, dy: dy / v.s }),

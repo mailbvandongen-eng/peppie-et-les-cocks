@@ -30,3 +30,4 @@ Elke keer dat Paul iets moet corrigeren, komt hier een regel bij. Zo zien we of 
 |-------|-------|-----------------------|-------------------|-----------|
 | 0 | 2026-11-29 | 3 (schep, hengel, blik) + boot | 19 | Eerste opzet, nog voor de straat bestond |
 | 1 | 2026-12-01 | 8 (vier waadpakken, gedragen en hangend; `kleding/`) | 0 (nog niet bekeken door Paul) | Zware route, zelf gebouwd op het lijf van elke eigenaar; getest in het spel met `tools/waadpak/proef.js` (waakhond `--eval`) |
+| 2 | 2026-12-05 | 6 (Marlboro-pakje en -slof, tennisbal, eierdoos, lege en volle jampot; `spullen/`, `eten/`) | 0 (nog niet bekeken door Paul) | Lichte route met nieuwe bouwstenen (`tools/bouwstenen/`: doos, pot, bal) en gedeelde controlebeelden (`kijk.cjs`); de eierdoos is een eigen script. Eén agent, geen tweede controle-agent (Paul: geen subagents) |

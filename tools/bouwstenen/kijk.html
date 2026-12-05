@@ -1,0 +1,20 @@
+<!doctype html><html><body style="margin:0;background:#b9cfe0"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// Gedeelde controlebeelden van een klein voorwerp (bouwstenen, 5-12): zie kijk.cjs. ?m=<pad vanaf de spelmap>&zet=<knoop:rx=..;knoop:zicht=0>
+import * as THREE from "three"; import { glbLader } from "../../src/lader.js";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#c9d6e0"); s.add(new THREE.HemisphereLight("#e6f2ff", "#8a8270", 1.3)); const z = new THREE.DirectionalLight("#fff", 2.4); z.position.set(0.6, 1.4, 0.9); z.castShadow = true; z.shadow.mapSize.set(2048, 2048); z.shadow.bias = -0.0004; z.shadow.normalBias = 0.0004; s.add(z); s.add(z.target);
+{ const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.7; }
+const q = new URLSearchParams(location.search), g = await glbLader.loadAsync("../../" + q.get("m")); s.add(g.scene);
+for (const z of (q.get("zet") || "").split(";").filter(Boolean)) { const [n, kv] = z.split(":"), o = g.scene.getObjectByName(n), [k, v] = kv.split("="); if (!o) continue; if (k === "zicht") o.visible = v !== "0"; else if (k === "rx") o.rotation.x = +v; else if (k === "ry") o.rotation.y = +v; else if (k === "rz") o.rotation.z = +v; else if (k === "y") o.position.y = +v; }
+g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+g.scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g.scene), m = b.getSize(new THREE.Vector3()), mid = b.getCenter(new THREE.Vector3());
+// vloer met een raster van 1 cm (dikke lijn per 10 cm): zo zie je de maat
+const n = Math.ceil(Math.max(m.x, m.z) * 100 + 10), raster = new THREE.GridHelper(n / 100, n, "#555", "#999"); raster.position.y = 0.0002; s.add(raster);
+const vloer = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ color: "#d8d4ca", roughness: 0.9 })); vloer.rotation.x = -Math.PI / 2; vloer.receiveShadow = true; s.add(vloer);
+{ const k = z.shadow.camera, e = Math.max(m.x, m.y, m.z) * 1.5; k.left = k.bottom = -e; k.right = k.top = e; k.near = 0.01; k.far = 5; z.position.copy(mid).add(new THREE.Vector3(0.6, 1.4, 0.9)); z.target.position.copy(mid); k.updateProjectionMatrix(); }
+const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.001, 50), D = Math.max(m.x, m.y, m.z) * 2.6;
+const ST = { schuin: [0.72, 0.5, 0.85], voor: [0, 0.12, 1], opzij: [1, 0.12, 0], boven: [0.01, 1, 0.25], achter: [-0.6, 0.45, -0.8], onder: [0.3, -0.6, 0.8] };
+window.beeld = (naam, zoom = 1) => { const v = new THREE.Vector3(...ST[naam]).normalize().multiplyScalar(D / zoom); c.position.copy(mid).add(v); c.lookAt(mid); vloer.visible = raster.visible = naam !== "onder"; r.render(s, c); };
+window.KLAAR = JSON.stringify({ maat_mm: m.toArray().map((v) => +(v * 1000).toFixed(1)), onder_mm: +(b.min.y * 1000).toFixed(2) });
+</script></body></html>
