@@ -22,7 +22,7 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x"); let p = decodeURIComponent(u.pathname).replace(/^\/+/, ""); if (p === "" || p.endsWith("/")) p += "index.html";
   const f = path.join(MAP, p); let body;
-  try { if (!fs.statSync(f).isFile()) throw 0; body = fs.readFileSync(f); } catch { res.writeHead(404); return res.end(); }
+  try { if (!fs.statSync(f).isFile()) throw 0; body = fs.readFileSync(f); } catch { log.push({ p, a: s(), e: s(), b: 0, st: 404 }); res.writeHead(404); return res.end(); }
   if (p === "index.html" && indexAanpassen) body = Buffer.from(indexAanpassen(body.toString()));
   const etag = '"' + crypto.createHash("sha1").update(body).digest("hex").slice(0, 16) + '"';
   const rij = { p, v: u.searchParams.get("v"), a: s(), b: 0, st: 200 }; log.push(rij);
@@ -36,15 +36,19 @@ const server = http.createServer(async (req, res) => {
   res.end(); rij.e = s();
 });
 
+// al bekend van vóór dit werk (ook op main): een NaN in een model (three.js-melding) en de 404 van favicon.ico (staat apart in "404:")
+const BEKEND = /computeBoundingBox\(\): Computed min\/max have NaN|status of 404/;
 async function start(ctx, naam, poort) {
   log = []; t0 = Date.now(); const p = await ctx.newPage(), fouten = [];
-  p.on("pageerror", (e) => fouten.push(e.message)); p.on("console", (m) => { if (m.type() === "error") fouten.push(m.text().slice(0, 200)); });
+  p.on("pageerror", (e) => fouten.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && !BEKEND.test(m.text())) fouten.push(m.text().slice(0, 200)); });
   await p.goto(`http://127.0.0.1:${poort}/?snel&kamer=test-laden${LIJST ? "&geenvooraf&geensw" : ""}`, { timeout: 1800000 });
   await p.waitForSelector("#menu:not([hidden])", { timeout: 1800000 }); const tMenu = s(), voorMenu = log.filter((r) => r.a <= tMenu);
-  // rustig na het menu (de service worker bergt op): 4 s geen verzoek meer
-  for (let n = log.length, stil = 0; stil < 4; ) { await wacht(1000); if (log.length === n && log.every((r) => r.e || r.st === 304)) stil++; else { stil = 0; n = log.length; } }
+  // rustig na het menu (de service worker bergt op): 4 s geen verzoek meer, en minstens 20 s (src/opstart.js laat na 5 s bewaren)
+  for (let n = log.length, stil = 0, t = 0; stil < 4 || t < 20; t++) { await wacht(1000); if (log.length === n && log.every((r) => r.e || r.st === 304)) stil++; else { stil = 0; n = log.length; } }
   const r = { naam, tMenu, n: voorMenu.length, MB: voorMenu.reduce((a, x) => a + x.b, 0) / 1e6, netKlaar: Math.max(0, ...voorMenu.map((x) => x.e ?? x.a)),
     na: log.length - voorMenu.length, MBna: log.filter((x) => x.a > tMenu).reduce((a, x) => a + x.b, 0) / 1e6, log: [...log], fouten, p };
+  if (naam[0] !== "1") for (const x of log.filter((x) => x.b > 100000)) console.log(`  ${(x.b / 1e6).toFixed(2)} MB ${x.p}`);
+  const niet = log.filter((x) => x.st === 404).map((x) => x.p); if (niet.length) console.log(`  404: ${[...new Set(niet)].join(", ")}`);
   console.log(`${naam}: startscherm na ${tMenu.toFixed(1)} s · ${r.n} verzoeken, ${r.MB.toFixed(2)} MB over de lijn · netwerk klaar na ${r.netKlaar.toFixed(1)} s · daarna nog ${r.na} (${r.MBna.toFixed(2)} MB)${fouten.length ? " · FOUTEN: " + fouten.join(" | ") : ""}`);
   return r;
 }
@@ -77,7 +81,7 @@ async function start(ctx, naam, poort) {
   if (H) { const kies = "assets/bomen/populier.glb"; indexAanpassen = (html) => html.replace(`"${kies}":"${H[kies]}"`, `"${kies}":"0000beef"`);
     await cdp.send("Network.clearBrowserCache");
     const drie = await start(ctx, "3. na een update van populier.glb", poort);
-    const groot = drie.log.filter((x) => x.b > 20000).map((x) => x.p);
+    const groot = drie.log.filter((x) => x.b > 20000 && x.p !== "index.html").map((x) => x.p);
     eis(drie.log.some((x) => x.p === kies && x.v === "0000beef" && x.b > 0), "na de update komt populier.glb opnieuw");
     eis(groot.every((p) => p === kies), `en verder niets groots (${groot.join(", ")})`);
     // Spelen werkt

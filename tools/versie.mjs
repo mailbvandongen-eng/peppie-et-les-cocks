@@ -18,7 +18,8 @@ const hash = Object.fromEntries(bestanden.map((f) => [f, kenmerk(f)]));
 // eerst de opstartbestanden (in volgorde van gebruik), dan de rest
 const opstart = (existsSync("data/opstart.json") ? JSON.parse(readFileSync("data/opstart.json", "utf8")) : []).filter((f, i, l) => hash[f] && l.indexOf(f) === i);
 const HASH = Object.fromEntries([...opstart, ...bestanden.filter((f) => !opstart.includes(f))].map((f) => [f, hash[f]]));
-const html = readFileSync("index.html", "utf8");
+// de plaatjes in index.html zelf (de portretten in het menu) ook met hun kenmerk
+const html = readFileSync("index.html", "utf8").replace(/(src|href)="((?:assets|data|lib|src)\/[^"?]+)(\?v=[^"]*)?"/g, (m, a, f, oud) => (hash[f] ? `${a}="${f}?v=${hash[f]}"` : m));
 const h = createHash("sha1").update(JSON.stringify(HASH)).update(html.replace(/<!-- versie -->[\s\S]*?<!-- \/versie -->/, ""));
 const v = h.digest("hex").slice(0, 10), nu = new Date().toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 if (html.match(/window\.VERSIE = "([^"]+)"/)?.[1] === v) { console.log(`versie ongewijzigd: ${v}`); process.exit(0); }
