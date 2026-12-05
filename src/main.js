@@ -26,6 +26,7 @@ import { icoon, BIJ } from "./iconen.js";
 import { maakController } from "./controller.js";
 import { maakWimKabel } from "./kabel.js";
 import { maakDaveRaam } from "./daveraam.js";
+import { maakWakker } from "./wakker.js";   /* de slaper wakker maken (Bob 5-12) */
 import { maakDavePlas } from "./dave.js";   /* Dave aan de rand van de steiger (S19, lokaal 1-12) */
 import { maakVerte } from "./verte.js";
 import { laadMensen, maakMens, zetBril } from "./mensen.js";
@@ -350,7 +351,13 @@ const kippen = new Kippen(scene, {
   const autoMaat = new Map(), inAuto = (x, z, r) => { for (const g of Object.values(W.autos ?? {})) { if (!g?.visible) continue; let m = autoMaat.get(g);
       if (!m) { const rot = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); g.rotation.copy(rot); g.updateMatrixWorld(true); m = { hx: (bb.max.x - bb.min.x) / 2, hz: (bb.max.z - bb.min.z) / 2, cx: (bb.max.x + bb.min.x) / 2 - g.position.x, cz: (bb.max.z + bb.min.z) / 2 - g.position.z }; autoMaat.set(g, m); }
       const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), lx = dx * c - dz * s - m.cx, lz = dx * s + dz * c - m.cz; if (Math.abs(lx) < m.hx + r && Math.abs(lz) < m.hz + r) return true; } return false; };
+  // (Bob 5-12) meubels op een verdieping (het bed en het nachtkastje boven in de duiventil, src/domein.js hardBinnen): een doos met hoogte. y = waar je
+  // voeten zijn; je botst als je lijf (tot 1,7 m) de doos raakt en hij hoger is dan een stap. Zo loop je beneden gewoon onder het bed door.
+  const hardBinnen = (dom.hardBinnen ?? []).map((k) => ({ ...k, inv: null })), pl = new THREE.Vector3();
+  W.inMeubel = (x, z, y, r = R) => { for (const k of hardBinnen) { if (!k.inv) { k.groep.updateWorldMatrix(true, false); k.inv = new THREE.Matrix4().copy(k.groep.matrixWorld).invert(); }
+      pl.set(x, y, z).applyMatrix4(k.inv).sub(k.c); if (Math.abs(pl.x) < k.half.x + r && Math.abs(pl.z) < k.half.z + r && pl.y < k.half.y - W.STAP && pl.y + 1.7 > -k.half.y) return k; } return null; };
   W.botst = (x, z, van, zelf = null) => { if (inAuto(x, z, 0.2) && !(van && inAuto(van.x, van.z, 0.2))) return true;
+    if (van?.y != null && W.inMeubel(x, z, van.y) && !W.inMeubel(van.x, van.z, van.y)) return true;   /* het bed in de toren (Bob 5-12) */
     for (const k of blokken) if (binnen(k, x, z, R) && !(van && binnen(k, van.x, van.z, R))) return true;
     if (W.weide?.raak(x, z, van)) return true;   /* de schapen, de bok en de ezel (Bob 1-12) */
     for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) { if (w === zelf || (w === peppie && !zelf) || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && afstandXZ(van, p) < 0.55)) return true; }
@@ -359,7 +366,7 @@ const kippen = new Kippen(scene, {
   W.inBlok = (x, z, r = 0.1) => blokken.some((k) => binnen(k, x, z, r));
   W.iemandBij = (x, z, r = 0.45, zelf = null) => [...Object.values(C), ...(W.bewonersLijst ?? [])].some((w) => w !== zelf && w.g.visible && Math.hypot(x - w.g.position.x, z - w.g.position.z) < r); }
 for (const w of Object.values(C)) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };   // met de randen (lokaal 1-12)
-W.vecht = maakVechten({ kippen, geluid, duw: (p, r, k) => W.fys.duw(p, r, k), wapen: () => (W.fys?.vast?.knuppel ? W.breuk?.hand(peppie) ?? "R" : false) /* de stoelpoot (src/stoelbreuk.js), in welke hand: "L" = linkshandig (lokaal 2-12) */, speler: () => ({ w: peppie, loop }), anderen: () => [...rest, ...(W.bewonersLijst ?? [])], terug: (w) => w.terug?.(),
+W.vecht = maakVechten({ kippen, geluid, slaper: () => (spel.modus === "vrij" ? W.wakker : null) /* de slaper in de toren wakker slaan (Bob 5-12, src/wakker.js) */, duw: (p, r, k) => W.fys.duw(p, r, k), wapen: () => (W.fys?.vast?.knuppel ? W.breuk?.hand(peppie) ?? "R" : false) /* de stoelpoot (src/stoelbreuk.js), in welke hand: "L" = linkshandig (lokaal 2-12) */, speler: () => ({ w: peppie, loop }), anderen: () => [...rest, ...(W.bewonersLijst ?? [])], terug: (w) => w.terug?.(),
   // een maat die geraakt wordt of op je afkomt, gaat niet door de tafel, een auto, een muur of een ander heen (Bob 30-11)
   mag: (w, x, z) => !W.inTafel?.(x, z) && !W.inHuis(x, z) && !W.botst?.(x, z, w.g.position, w) && Math.hypot(x - loop.pos.x, z - loop.pos.z) > 0.5,
   // jij krijgt een klap: even wankelen, een stukje achteruit
@@ -454,6 +461,9 @@ function legCocks(wakker = false) {
   cocks.m.mixer.update(wakker ? 0.02 : 5); cocks.wakker = wakker;
 }
 legCocks();
+// (Bob 5-12) de slaper wakker slaan of schoppen: schrikken, wild om zich heen slaan, uit bed vallen, opstaan, mopperen, terug in bed (src/wakker.js)
+W.wakker = maakWakker({ huis, bed: huis.bedDoos, slaper: () => (cocks !== peppie && !cocks.extern ? cocks : null), terugInBed: () => legCocks(false), speler: () => ({ w: peppie, loop }), geluid,
+  vrij: (x, z, y) => !W.inMeubel(x, z, y, 0.15) && !W.inHuis(x, z, 0.12) && Math.abs(W.vloer(x, z, y + 0.1) - y) < 0.15 });
 // spullen in de tuin: stoel, kratten en blikjes bij de oever
 { const zet = (o, r, b, draai = 0) => { const p = W.oeverPunt.clone().addScaledVector(u, -r).addScaledVector(t, b); o.position.set(p.x, W.hoogte(p.x, p.z), p.z); o.rotation.y = huis.yaw + draai; scene.add(o); };
   // stoel, krat en blikje hebben hun maat in het bestand zelf (meubels/campingstoel.glb, drank/krat.glb, drank/blik.glb; issue #16, lokaal 1-12)
@@ -520,14 +530,14 @@ W.controller = maakController({ invoer, cam, klem, icoon,
       { naam: "Spullen zoeken", icoon: "zoek", doe: tik("#zoekKnop"), kan: () => !!document.querySelector("#zoekKnop") },
       { naam: "Scorebord", icoon: "beker", doe: tik("#scoreKnop"), kan: () => !!document.querySelector("#scoreKnop") },
       { naam: "Fotoboekje", icoon: "boek", doe: () => W.mat?.boek.open(), kan: () => !!W.mat?.fotos.length },   /* (Bob 4-12) de foto's van de onthaakmat */
-      { naam: "Weergave", icoon: belly.weergave === "hoog" ? "oog" : belly.weergave === "zelf" ? "sonar" : "camera", doe: () => { const r = ["hoog", "zelf", "vol"]; zetWeergave(r[(r.indexOf(belly.weergave) + 1) % 3]); }, kan: () => spel.modus === "belly" },
+      { naam: "Weergave", icoon: spel.modus === "vrij" ? (cam.fp ? "camera" : "oog") : belly.weergave === "hoog" ? "oog" : belly.weergave === "zelf" ? "sonar" : "camera", doe: () => wisselWeergave(), kan: () => spel.modus === "belly" || spel.modus === "vrij" },   /* (Bob 5-12) ook lopend */
       { naam: "Hoofdmenu", icoon: "menu", doe: () => { if (spel.modus !== "menu") naarMenu(); } }]; },
   acties: {
   opStart: () => spel.modus === "menu" && !$("#menu").hidden, start: () => $("#spelen")?.click(),
   boek: () => (W.mat?.boek.isOpen ? W.mat.boek : null),   /* (Bob 4-12) het fotoboekje: bladeren met het kruis en A, B = dicht */
   sonar: () => spel.modus === "belly" && !strepen() && belly.weergave !== "zelf",
   slip: (d) => { if (spel.modus !== "belly") return; belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); },
-  weergave: () => { if (spel.modus !== "belly") return; const r = ["hoog", "zelf", "vol"]; zetWeergave(r[(r.indexOf(belly.weergave) + 1) % 3]); },
+  weergave: () => wisselWeergave(),
   menu: () => { if (spel.modus !== "menu") naarMenu(); },
   talk: () => { if (spel.modus === "vrij") start("talk"); } } });
 /** De stick (of WASD) als richting. */
@@ -687,12 +697,14 @@ const spetter = (p, n = 24, k = 1) => { for (let i = 0; i < n; i++) fx.deeltje(p
 
 // ---------- missie 1: vissen vanaf de kant ----------
 const kant = { fase: "loop", t: 0, wacht: 0, doel: V(0, 0, 0), vis: null, n: 0, s: 0 };   /* s: zie kantS (lokaal 1-12) */
-function beginKant() { Object.assign(kant, { fase: "loop", n: 0 });
+function beginKant() { Object.assign(kant, { fase: "loop", n: 0, buiten: null });
   const d = spel.opties?.dril; if (d) { loop.pos.copy(d.steiger); loop.yaw = Math.atan2(d.doel.x - loop.pos.x, d.doel.z - loop.pos.z); cam.yaw = loop.yaw + Math.PI; cam.afstand = 5; kant.vis = d.vis; kant.doel.copy(d.doel).setY(0); kant.fase = "dril"; beginDril(d.vis, loop.pos.distanceTo(kant.doel)); return; } /* vanaf steigertalk: je hebt aangeslagen */ if (!spel.opties?.hier) loop.pos.copy(W.steiger.midden); loop.yaw = huis.yaw; cam.yaw = huis.yaw + Math.PI; cam.afstand = 5; hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; }
 function stapKant(dt) {
   const k = kant; k.t += dt; let top;
   if (k.fase === "loop") {
-    { const ren = invoer.ren || invoer.padRen || invoer.toets.ShiftLeft || invoer.toets.ShiftRight; stapLopen(dt, ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   /* lopen, rennen, sprinten zoals vrij rondlopen (lokaal 1-12) */
+    { const ren = invoer.ren || invoer.padRen || invoer.toets.ShiftLeft || invoer.toets.ShiftRight; stapLopen(dt, ren ? 6 : 3.4); peppie.m.zet(loop.v > 4.5 ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }
+    /* (Bob 5-12) met een hengel naar binnen: hij blijft buiten liggen (waar je het laatst buiten stond) en je loopt gewoon verder, zonder hengel en zonder uitknop */
+    if (spel.vrij && dom.binnen?.(loop.pos)) { if (W.hengelsLos?.inHand && k.buiten) { const weg = loop.yaw + Math.PI, q = k.buiten.clone().addScaledVector(voor(weg), 1.0); q.y = W.vloer(q.x, q.z); W.hengelsLos.legNeer(q, weg); }   /* de kolf bij de deur, de top van het huis af */ start("vrij", { hier: true }); return; } (k.buiten ??= V()).copy(loop.pos);   /* lopen, rennen, sprinten zoals vrij rondlopen (lokaal 1-12) */
     peppie.m.mixer.update(dt); top = houdHengel(loop.yaw, mengHouding(HOUDING.weg, HOUDING.naar, kantS(dt))); k.top = top;   /* (Bob 5-12) jouw hengel door de draaiende ventilator: hij knapt, zoals die van Wim */ if (!k.gebroken) { hengel.g.updateMatrixWorld(true); const r = W.binnen?.raakFan?.(hengel.g.position.clone(), top.clone()); if (r) { hengel.g.scale.z = Math.max(0.15, r.t); k.gebroken = true; if (spelerNaam === "wim") geluid.speel("wim-niet-leuk", { gain: 0.9 }); } }   /* van de kant af de punt omhoog, naar de kant toe naar het water, vloeiend (lokaal 1-12, S12) */ lijn.visible = false; dobber.visible = false;
     const doel = loop.pos.clone().addScaledVector(voor(loop.yaw), 17), kan = W.inWater(doel.x, doel.z) && W.diepte(doel.x, doel.z) > 0.8 && !k.gebroken;   /* met een geknapte hengel kun je niet werpen: stop en pak een nieuwe */
     knoppen({ A: kan ? "Werp" : null, B: spel.vrij ? "Stoppen" : null }); hud.tel.textContent = spel.vrij ? "" : `${k.n} / 3`; if (spel.vrij && invoer.Btik) { start("vrij", { hier: true }); return; }
@@ -808,7 +820,7 @@ function externBoot(w, inBoot) { const b = BB[w.m.naam], a = aangemeerd.find((x)
   if (!w.inBoot) return; w.inBoot = false; b.g.visible = false;
   if (a) { const v = W.vrijeBootPlek(a.b, b.g.position.x, b.g.position.z, b.g.rotation.y); a.b.position.set(v.x, 0.02, v.z); a.b.rotation.y = b.g.rotation.y; a.thuis.copy(a.b.position); a.yaw0 = b.g.rotation.y; a.duw.set(0, 0, 0); a.b.visible = true; } }
 /** Kies wie je speelt. */
-function kiesSpeler(naam) { hengel.links?.(naam === "wim");   /* Wim is linkshandig: de slinger van de molen aan de andere kant (lokaal 30-11) */
+function kiesSpeler(naam) { if (cam.fp) { eigenHoofd(false); cam.fp = false; }   /* (Bob 5-12) door je ogen: het hoofd van wie je wás, terug */ hengel.links?.(naam === "wim");   /* Wim is linkshandig: de slinger van de molen aan de andere kant (lokaal 30-11) */
   spelerNaam = naam;
   peppie = C[naam]; cocks = C[["bob", "dave", "wim", "paul"].find((n) => n !== naam)]; rest = Object.values(C).filter((w) => w !== peppie && w !== cocks);
   W.leven?.verberg(); rest.forEach((w, i) => plekken[i](w)); legCocks(false); for (const w of Object.values(C)) w.g.visible = true;
@@ -943,6 +955,8 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
   volg(b.pos.clone().add(V(0, 1.0, 0)).addScaledVector(f, 2.2));
 }
 /** Hoog (achter de boot, klein scherm linksboven), Zelf (door je eigen ogen, groter scherm) of Vol (alleen de livescope). */
+/** De weergave wisselen (controller: Share, of het controllermenu): in de bellyboat hoog → zelf → scope, lopend van achter ⇄ door je ogen (Bob 5-12). */
+function wisselWeergave() { if (spel.modus === "vrij") { zetOgen(cam.fp ? "achter" : "ogen"); return; } if (spel.modus !== "belly") return; const r = ["hoog", "zelf", "vol"]; zetWeergave(r[(r.indexOf(belly.weergave) + 1) % 3]); }
 function zetWeergave(w) { belly.weergave = w; for (const k of document.querySelectorAll("#weergave button")) k.classList.toggle("aan", k.dataset.w === w); hud.scope.hidden = false; eigenHoofd(w === "zelf" || bodycam.aan); cam.zYaw = 0; cam.zPitch = -0.32; plaatsScope(); }
 function plaatsScope() { const sc = hud.scope, W_ = innerWidth, H_ = innerHeight, staand = H_ > W_, w = belly.weergave; let b, h, l = 8, tp = 52;
   if (w === "vol") { b = W_; h = H_; l = 0; tp = 0; }
@@ -1117,7 +1131,13 @@ function stapTrap(dt) {
   g.position.copy(loop.pos); g.rotation.set(0, loop.yaw, 0);
   if (T.t > VLUCHT + LIG && !T.op) { T.op = true; peppie.m.zet("opstaan", 1, 0); }
   if (T.t > VLUCHT + LIG + OP) { loop.trap = null; peppie.m.zet("staan"); } }
+/** (Bob 5-12) Sta je in een meubel met hoogte (het bed in de toren: Bob stond dwars door het bed bovenop de slaper), dan naar de dichtste vrije plek
+ *  op dezelfde vloer ernaast. */
+function uitMeubel() { if (!W.inMeubel?.(loop.pos.x, loop.pos.z, loop.pos.y, 0.2)) return; const y = loop.pos.y;
+  for (let r = 0.2; r < 2.5; r += 0.1) for (let a = 0; a < 6.28; a += 0.26) { const x = loop.pos.x + Math.sin(a) * r, z = loop.pos.z + Math.cos(a) * r;
+    if (!W.inMeubel(x, z, y, 0.27) && !W.inHuis(x, z, 0.25) && Math.abs(W.vloer(x, z, y + 0.1) - y) < 0.2 && !W.botst?.(x, z, null)) { loop.pos.x = x; loop.pos.z = z; peppie.g.position.copy(loop.pos); return; } } }
 function stapVrij(dt) {
+  uitMeubel();   // (Bob 5-12) nooit in een bed of kast staan
   if (W.zwem?.inBad(loop.pos, 0.05) && !W.zwem.opTrap?.(loop.pos) /* op de trap loop je gewoon (Bob 3-12) */) { W.spullen?.zwembad?.inHand && W.spullen.zwembad.laatLos(loop.pos); /* (Bob 4-12) val je met een vis in het bad, dan zwemt hij weg */ W.zwem.val(peppie, loop.pos.clone()); start("zwem"); return; }   // ergens in het bad terechtgekomen: dan zwem je (Bob 1-12: alles zat vast)
   if (strepen() && W.kabel?.kwijt) W.kabel.stap(dt, loop.pos);   // Wim zoekt zijn kabeltje: loopt hij erover, dan pakt hij het op
   // vechten: slaan en schoppen; na een klap wankel je even
@@ -1130,6 +1150,9 @@ function stapVrij(dt) {
     loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { const draagt = !!W.fys.vast; stapLopen(dt, (draagt ? (ren ? 4.2 : 3.0) : ren ? 6 : 3.4) * (W.breuk?.tempo(peppie) ?? 1) /* mank na een stoelbreuk */);peppie.m.zet(loop.v > 4.5 && !draagt ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   // wie iets draagt, sprint niet (lokaal 30-11)
   peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false;
+  if (cam.fp && !loop.trap) { const bezig = W.vecht.bezig;   // (Bob 5-12) door je ogen: stilstaand draait je lijf mee met waar je kijkt; slaan of schoppen: je kijkt mee naar wie je raakt
+    if (bezig) cam.yaw += kortsteHoek(loop.yaw + Math.PI - cam.yaw) * Math.min(1, dt * 10); else if (loop.v < 0.05 && !(loop.wankel > 0)) loop.yaw += kortsteHoek(cam.yaw + Math.PI - loop.yaw) * Math.min(1, dt * 8);
+    peppie.g.rotation.y = loop.yaw; }
   if (peppie.proostT > 0 && !peppie.eigen?.visible) { peppie.proostT = 0; peppie.proostMaat = null; }   // de proost is onderbroken (W.leven.ruimOp nam je fles weg): niet met een lege hand verder (lokaal 1-12)
   if (peppie.proostT > 0) { peppie.proostT -= dt; W.leven.stap(peppie, dt, peppie.proostMaat?.g.position ?? null); if (peppie.proostT <= 0 && peppie.eigen) { peppie.eigen.visible = false; peppie.proostMaat = null; } }
   // gooien met twee handen (lokaal 30-11): uithalen (het ding naar de borst), wegduwen en loslaten, en de armen strekken na
@@ -1177,10 +1200,11 @@ function stapVrij(dt) {
   const rand = !inHand && !bijBoot && !lijnBeet ? W.zwem?.bijRand(loop.pos) : null;   // bij het zwembad: bommetje, kopsprong of vissen loslaten; geen slaan en schoppen (Bob 30-11)
   const pootA = W.breuk?.knop(peppie) /* een stoelpoot in je kont: eruit trekken (src/stoelbreuk.js) */, A_ = pootA ? pootA : lijnBeet ? { tekst: "Sla aan!", doe: () => { const d = steunBeet ? W.hengelsLos.dril(steunBeet) : W.groen.dril(lijnBeet); start("kant", { hier: true, dril: d }); } } : instap ? { tekst: "Instappen", doe: instap.doe } : inHand ? { tekst: "Neerzetten", doe: () => W.fys.laatLos(false, loop.yaw) } : sp.A ?? (maat ? { tekst: "Proost", doe: () => proostMet(maat) } : ding ? { tekst: "Pak op", doe: () => W.fys.pak(ding) } : null);
   const stoel = !inHand && !bijBoot && !sp.voeren && !sp.B ? W.zit.stoelBij(loop.pos) : null;
-  const losH = !inHand && !bijBoot && !sp.voeren && !sp.B && !stoel ? W.hengelsLos?.bij(loop.pos) ?? null : null;   // een hengel op een steun of op de grond naast je
+  const binnenNu = !!dom.binnen?.(loop.pos);   /* (Bob 5-12) binnen geen Vissen: in de slaapkamer verscheen de knop, en dan stond je met een hengel en de uitknop naast de slaper */
+  const losH = !inHand && !bijBoot && !sp.voeren && !sp.B && !stoel && !binnenNu ? W.hengelsLos?.bij(loop.pos) ?? null : null;   // een hengel op een steun of op de grond naast je
   const vraag = stoel || inHand || sp.B || losH ? null : maat && !maat.extern ? { tekst: "Ga je mee?", doe: () => { maat.volgt = true; maat.zit = false; maat.eigen = null; W.leven.proost(maat); } }   /* een maat meevragen */
     : volger && !opSteiger && afstandXZ(volger.g.position, loop.pos) < 2.5 ? { tekst: "Blijf hier", doe: () => { volger.volgt = false; volger.m.zet("staan"); volger.terug?.(); } } : null;
-  const B_ = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? (W.mat?.natActie?.(loop.pos, inHand) /* (Bob 4-12) met een emmer bij de open onthaakmat: hem natgooien (src/onthaakmat.js) */ ?? { tekst: "Gooien", doe: () => { loop.gooiT ??= 0; } })   /* wat je met twee handen draagt, gooi je met twee handen: zie stapVrij (lokaal 30-11; eerst een bovenhandse worp met één arm) */ : sp.B ?? (losH ? { tekst: "Vissen", doe: () => { W.hengelsLos.pak(losH); start("kant", { hier: true }); } }   /* (Bob 3-12) déze hengel pak je van zijn steun of van de grond */ : opSteiger && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
+  const B_ = vraag ?? (stoel ? { tekst: "Zitten", doe: () => start("zit", { stoel }) } : inHand ? (W.mat?.natActie?.(loop.pos, inHand) /* (Bob 4-12) met een emmer bij de open onthaakmat: hem natgooien (src/onthaakmat.js) */ ?? { tekst: "Gooien", doe: () => { loop.gooiT ??= 0; } })   /* wat je met twee handen draagt, gooi je met twee handen: zie stapVrij (lokaal 30-11; eerst een bovenhandse worp met één arm) */ : sp.B ?? (losH ? { tekst: "Vissen", doe: () => { W.hengelsLos.pak(losH); start("kant", { hier: true }); } }   /* (Bob 3-12) déze hengel pak je van zijn steun of van de grond */ : opSteiger && !binnenNu && !bijBoot && !sp.voeren ? { tekst: "Vissen" } : null));
   // (Bob 4-12) met een vis in je handen aan de rand: geen bommetje of kopsprong (je sprong per ongeluk met de vis het water in), alleen loslaten (Pauls spullen: "Loslaten")
   const visInHand = !!W.spullen?.zwembad?.inHand;
   const A = rand && !visInHand ? { tekst: "Bommetje", doe: () => { W.zwem.spring("bommetje", peppie, loop.pos); start("zwem"); } } : A_;
@@ -1206,8 +1230,20 @@ function uitstappen() { const b = belly, eb = eigenBoot(); if (eb) { const vrij 
 // ---------- camera ----------
 // binnen (in de duiventil, in gîte B) kijk je door je eigen ogen (Bob 2-12: "om het zicht en lopen in kleine ruimtes beter te maken"). Je eigen lijf is dan
 // onzichtbaar; rondkijken en lopen gaan zoals buiten (cam.yaw: vooruit = waar je kijkt; cam.pitch - 0,32 = omhoog of omlaag kijken).
-function doorOgen() { const fp = spel.modus === "vrij" && !!dom.binnen?.(loop.pos); if (fp !== !!cam.fp) { cam.fp = fp; peppie.g.visible = !fp; } if (!fp) return false;
-  peppie.g.updateMatrixWorld(true); const f = V(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)), k = cam.pitch - 0.32, oog = peppie.m.plek("DEF-head").add(V(0, 0.07, 0)).addScaledVector(f, 0.12);
+// (Bob 5-12) "first person wil ik overal": met de knoppen rechtsboven (#weergave: camera = van achter, oog = door je ogen) kies je het zelf, lopend,
+// binnen en buiten; de keuze blijft bewaard (localStorage "peppie-ogen"). Nooit gekozen: binnen door je ogen, buiten van achter (zoals sinds 2-12).
+// Door je ogen zie je je eigen lijf (alleen je hoofd, pet, bril en GoPro zijn weg), dus ook je vuisten als je slaat en je been als je schopt: bij een
+// klap of trap kijkt de camera even mee omlaag, zodat je ze ziet. Sta je stil, dan draait je lijf mee met waar je kijkt.
+cam.keuze = (() => { try { const k = localStorage.getItem("peppie-ogen"); return k === "ogen" || k === "achter" ? k : null; } catch { return null; } })();
+cam.duik = 0;
+function wilOgen() { return spel.modus === "vrij" && (cam.keuze ? cam.keuze === "ogen" : !!dom.binnen?.(loop.pos)); }
+function zetOgen(k) { cam.keuze = k; try { localStorage.setItem("peppie-ogen", k); } catch {} toonWeergave(); }
+function toonWeergave() { const el = $("#weergave"); if (!el) return; const lopen = spel.modus === "vrij"; el.classList.toggle("lopen", lopen);
+  if (lopen) { const ogen = wilOgen(); for (const k of el.querySelectorAll("button")) { k.hidden = k.dataset.w === "vol"; k.classList.toggle("aan", (k.dataset.w === "zelf") === ogen); } }
+  else for (const k of el.querySelectorAll("button")) k.hidden = false; }
+function doorOgen() { const fp = wilOgen(); if (fp !== !!cam.fp) { cam.fp = fp; eigenHoofd(fp); peppie.g.visible = true; toonWeergave(); } if (!fp) return false;
+  const actie = W.vecht?.soort, doel = actie === "schop" ? 0.55 : actie === "sla" ? 0.22 : 0; cam.duik += (doel - cam.duik) * Math.min(1, (spel.vasteDt ?? 1 / 60) * (doel > cam.duik ? 9 : 3));   // even omlaag kijken naar je vuist of je voet
+  peppie.g.updateMatrixWorld(true); const f = V(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)), k = Math.min(1.2, cam.pitch - 0.32 + cam.duik), oog = peppie.m.plek("DEF-head").add(V(0, 0.07, 0)).addScaledVector(f, 0.12);
   camera.position.copy(oog); camera.lookAt(oog.clone().add(V(f.x * Math.cos(k), -Math.sin(k), f.z * Math.cos(k)))); zon.target.position.copy(oog); zon.position.copy(oog).add(V(40, 70, 25)); return true; }
 function volg(doel) { if (doorOgen()) return; let p = doel.clone().add(V(Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.afstand, Math.sin(cam.pitch) * cam.afstand + 0.3, Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.afstand)); p.y = Math.max(p.y, Math.max(0, W.hoogte(p.x, p.z)) + 0.35); p = dom.klemBinnen?.(p, doel) ?? p;   /* binnen in de duiventil: binnen de muren en onder het plafond (Bob 1-12) */ camera.position.copy(p); camera.lookAt(doel); zon.target.position.copy(doel); zon.position.copy(doel).add(V(40, 70, 25)); }
 
@@ -1254,15 +1290,15 @@ function stapZwem(dt) {
   cam.sleep = Math.max(0, cam.sleep - dt * 0.5); cam.afstand += (4.2 - cam.afstand) * Math.min(1, dt * 2); volg((r.hoofd ?? peppie.g.position).clone().add(V(0, 0.2, 0)));
   const ow = $("#onderwater"); if (ow) ow.hidden = !(camera.position.y < W.domein.zwembad.y - 0.12 && W.zwem.inBad(camera.position)); }
 const MISSIES = { blauw: [beginBlauw, stapBlauw], zwem: [beginZwem, stapZwem], vrij: [beginVrij, stapVrij], kant: [beginKant, stapKant], belly: [beginBelly, stapBelly], drone: [beginDrone, stapDrone], rat: [beginRat, stapRat], talk: [beginTalk, stapTalk], zit: [beginZit, stapZit], rij: [beginRij, stapRij], groen: [beginGroen, stapGroen] };
-function start(modus, opties = {}) { if (W.hengelsLos?.inHand && modus !== "kant") W.hengelsLos.legNeer(loop.pos, loop.yaw);   /* (Bob 3-12) stoppen met vissen: de hengel ligt waar jij staat */ markeer(null); if (cam.fp) { cam.fp = false; peppie.g.visible = true; }   /* de camera door je ogen hoort bij lopen binnen */ geluid.start(); hengel.g.scale.z = 1; kant.gebroken = false; W.samen?.als(spelerNaam);   /* aanmelden: vanaf nu speel jij deze figuur, ook bij de anderen */ $("#vecht").hidden = true; $("#schop").hidden = false; $("#sla").setAttribute("aria-label", "Slaan"); /* na de steigertalk (Mep) */ const vanVrij = spel.vrij && (opties.boot || opties.hier || modus === "vrij" || modus === "talk" || modus === "zit" || modus === "rij" || modus === "groen" || modus === "blauw"); spel.vrij = vanVrij || modus === "vrij"; spel.opties = opties; Object.assign(spel, { modus, klaar: false, t: 0 }); $("#menu").hidden = $("#uitslag").hidden = true; $("#hud").hidden = false;
+function start(modus, opties = {}) { if (W.hengelsLos?.inHand && modus !== "kant") W.hengelsLos.legNeer(loop.pos, loop.yaw);   /* (Bob 3-12) stoppen met vissen: de hengel ligt waar jij staat */ markeer(null); if (cam.fp) { cam.fp = false; peppie.g.visible = true; eigenHoofd(false); }   /* de camera door je ogen hoort bij lopen binnen */ geluid.start(); hengel.g.scale.z = 1; kant.gebroken = false; W.samen?.als(spelerNaam);   /* aanmelden: vanaf nu speel jij deze figuur, ook bij de anderen */ $("#vecht").hidden = true; $("#schop").hidden = false; $("#sla").setAttribute("aria-label", "Slaan"); /* na de steigertalk (Mep) */ const vanVrij = spel.vrij && (opties.boot || opties.hier || modus === "vrij" || modus === "talk" || modus === "zit" || modus === "rij" || modus === "groen" || modus === "blauw"); spel.vrij = vanVrij || modus === "vrij"; spel.opties = opties; Object.assign(spel, { modus, klaar: false, t: 0 }); $("#menu").hidden = $("#uitslag").hidden = true; $("#hud").hidden = false;
   boot.visible = bbAas.visible = drone.visible = glas.visible = net.visible = kooi.visible = dobber.visible = lijn.visible = hengel.g.visible = mhR.g.visible = mhL.g.visible = false; for (const h of wimHengels) h.g.visible = false; if (bodycam.aan) zetBodycam(false); drilB = null; geluid.zet("slip", 0); geluid.zet("reel", 0); hud.scope.hidden = true; hud.span.hidden = hud.meter.hidden = true; dril.aan = false; ab.visible = false; $("#pip").hidden = modus !== "drone"; for (const w of Object.values(C)) { w.g.rotation.x = w.g.rotation.z = 0; if (w.blik) w.blik.visible = false; } if (modus !== "drone" && !opties.boot && !opties.hier) { kiesSpeler(spelerNaam); legCocks(false); } for (const r of rat.lijst) r.m.visible = false;
   hud.melding.hidden = true; meldT = 0; hud.missie.style.opacity = 1; clearTimeout(start.vervaag); start.vervaag = setTimeout(() => { hud.missie.style.opacity = 0; }, 6000);
   // met de livescope in beeld schuift het beeld naar rechtsonder, zodat de belly boat naast het scherm te zien is
-  camera.clearViewOffset(); $("#stick").hidden = false; $("#weergave").hidden = modus !== "belly";
+  camera.clearViewOffset(); $("#stick").hidden = false; $("#weergave").hidden = modus !== "belly" && modus !== "vrij"; toonWeergave();   /* (Bob 5-12) lopend: van achter of door je ogen */
   MISSIES[modus][0](); if (spel.vrij && modus !== "vrij") hud.missie.style.opacity = 0; }
 function naarMenu() { if (W.hengelsLos?.inHand) W.hengelsLos.legNeer(loop.pos, loop.yaw); spel.vrij = false; W.samen?.af(); $("#vecht").hidden = true; camera.clearViewOffset(); if (bodycam.aan) zetBodycam(false); drilB = null; geluid.zet("slip", 0); geluid.zet("reel", 0); mhR.g.visible = mhL.g.visible = false; for (const h of wimHengels) h.g.visible = false; ab.visible = false; $("#pip").hidden = true; for (const w of Object.values(C)) { w.g.rotation.x = w.g.rotation.z = 0; if (w.blik) w.blik.visible = false; } kiesSpeler(spelerNaam); spel.modus = "menu"; $("#menu").hidden = false; $("#uitslag").hidden = true; $("#hud").hidden = true; }
 for (const k of document.querySelectorAll("#menu [data-missie]")) k.addEventListener("click", () => start(k.dataset.missie));
-$("#opnieuw").addEventListener("click", () => start(spel.modus)); for (const k of document.querySelectorAll("#weergave button")) k.addEventListener("click", () => zetWeergave(k.dataset.w));
+$("#opnieuw").addEventListener("click", () => start(spel.modus)); for (const k of document.querySelectorAll("#weergave button")) k.addEventListener("click", () => { if (spel.modus === "vrij") zetOgen(k.dataset.w === "zelf" ? "ogen" : "achter"); else zetWeergave(k.dataset.w); });
 for (const [id, d] of [["#slipMin", -0.1], ["#slipPlus", 0.1]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); }); $("#terug").addEventListener("click", naarMenu); $("#stop").addEventListener("click", naarMenu);
 const klok = new THREE.Clock(); let menuT = 0;
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
@@ -1309,7 +1345,7 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
   W.badmeester?.stap(dt);   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
-  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
+  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); W.wakker.stap(dt); /* (Bob 5-12) */ /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); water.stap(dt); vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) { spel.tekenNu = false; schaduwVoorBeeld(); renderer.render(scene, camera); }   /* tests zonder beeld (tools/omgeving.cjs, Bob 4-12): niet tekenen, tenzij spel.teken() */ if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
