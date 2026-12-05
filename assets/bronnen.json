@@ -2261,5 +2261,77 @@
   "bron": "“Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/); stilte vooraf eraf en op -16 LUFS (ffmpeg)",
   "maker": "balloonhead",
   "licentie": "CC0"
+ },
+ "geluid/stemmen/lach-instapplek-01.mp3": {
+  "naam": "Gelach op de steiger (lach-instapplek-01)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/lach-instapplek-03.mp3": {
+  "naam": "Gelach op de steiger (lach-instapplek-03)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/lach-instapplek-04.mp3": {
+  "naam": "Gelach op de steiger (lach-instapplek-04)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/lach-instapplek-05.mp3": {
+  "naam": "Gelach op de steiger (lach-instapplek-05)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/lach-instapplek-07.mp3": {
+  "naam": "Gelach op de steiger (lach-instapplek-07)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/metertje-01.mp3": {
+  "naam": "Stem op de steiger: metertje-01",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/moeder-halen-01.mp3": {
+  "naam": "Stem op de steiger: moeder-halen-01",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/ongelooflijk-01.mp3": {
+  "naam": "Stem op de steiger: ongelooflijk-01",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')"
+ },
+ "geluid/stemmen/wim-wil-wat-zeggen-01.mp3": {
+  "naam": "Stem op de steiger: wim-wil-wat-zeggen-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2582.mov)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
+ },
+ "geluid/stemmen/kop-houden-01.mp3": {
+  "naam": "Stem op de steiger: kop-houden-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2583.mov)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
+ },
+ "geluid/stemmen/homo-ben-jij-dat-01.mp3": {
+  "naam": "Stem op de steiger: homo-ben-jij-dat-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2584.mov)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
+ },
+ "geluid/stemmen/even-lachen-01.mp3": {
+  "naam": "Stem op de steiger: even-lachen-01",
+  "bron": "Geknipt uit Bobs eigen video (ref/metertje.mp4)",
+  "maker": "Bob en vrienden",
+  "licentie": "toestemming Bob (4-12)"
  }
 }

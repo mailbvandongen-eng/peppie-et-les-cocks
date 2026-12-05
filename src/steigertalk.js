@@ -4,7 +4,7 @@
 // het visje wordt onrustig); pakt hij, dan gaat de beetmelder af en sla je aan: je staat op en drilt hem vanaf de steiger.
 // Starten kan vanaf elke plek (de knop 🍺). Samen spelen met een chatbox volgt (PLAN §14, server nodig).
 import * as THREE from "three";
-import { V, tussen, afstandXZ } from "./wiskunde.js";
+import { V, bereik, tussen, afstandXZ } from "./wiskunde.js";
 import { Chirp } from "./chirp.js";
 import { Aasgedrag } from "./meerval.js";
 import { HOUDING, legInHand, elleboogHengel, maakLijn, spanLijn, LIJN, maakMelder } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18); de lijn en de beetmelder zijn die van elke visplek (opruimen 2-12)
@@ -98,7 +98,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     get ipad() { return ipadG; },
     /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
     begin(speler) {
-      T.aan = true; T.t = 0; melder.stop(); T.wie = mensen(); T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
+      T.aan = true; T.t = 0; melder.stop(); T.geluidT = tussen(2, 4); /* (Bob 4-12) meteen een lach bij het begin */ T.wie = mensen(); T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
       const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, 4);
       if (fys.vast) fys.laatLos(false, 0);
@@ -114,7 +114,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     kipBij: (w) => (T.aan ? kipBij(w) : null),
     /** w geeft de dichtstbijzijnde kip een mep (als er een binnen bereik is). */
     mep: (w) => T.aan && mep(w),
-    stop() { T.aan = false; for (const w of T.wie) w.mep = null; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
+    stop() { geluid.stopStem?.(); T.rij = null; T.aan = false; for (const w of T.wie) w.mep = null; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; melder.stop(); },
     /** Een slok of een rondje proosten (jij en de rest). */
     slok: (w) => leven.slok(w),
@@ -130,6 +130,16 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       if (!T.aan) return;
       T.t += dt;
       // een verhaal: na een tijdje de eerste regel, daarna elke 5 à 7 s de volgende
+      // (Bob 4-12) echte geluiden op de steiger, continu: alle goedgekeurde opnames uit Bobs video's (assets/geluid/stemmen.json: talk-lach, talk-zin)
+      // in een geschudde rij achter elkaar, met een korte pauze ertussen; pas als alles één keer klonk, opnieuw geschud. Opent iemand de chat om te
+      // typen, dan stopt de stem meteen; is de chat weer dicht, dan gaat het verder.
+      { const chat = document.querySelector("#chatInvoer"), typt = !!chat && !chat.hidden, G = W.gedrag?.steigertalk ?? {};
+        if (typt) { if (T.speelt) { geluid.stopStem?.(); T.speelt = false; } T.geluidT = Math.max(T.geluidT ?? 0, 0.8); }
+        else if ((T.geluidT -= dt) <= 0) {
+          const alle = (geluid.stemmen ?? []).filter((x) => (x.wanneer === "talk-lach" || x.wanneer === "talk-zin") && x.buf);
+          if (!T.rij?.length) { T.rij = alle.slice(); for (let i = T.rij.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [T.rij[i], T.rij[j]] = [T.rij[j], T.rij[i]]; } if (T.rij[0] === T.vorige && T.rij.length > 1) T.rij.push(T.rij.shift()); }
+          const s_ = T.rij.shift(), duur = s_ ? geluid.speelStem?.(s_) ?? 0 : 0; T.vorige = s_; T.speelt = duur > 0;
+          T.geluidT = duur > 0 ? duur + bereik(G.pauze_s, tussen(1, 4)) : 1; } }
       const vh = T.verhaal; if (vh && vh.i < vh.v.regels.length && (vh.wacht -= dt) <= 0) { W.zeg?.(vh.v.wie, vh.v.regels[vh.i++]); vh.wacht = tussen(5, 7); }
       for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
         if (!w.mep && w !== speler && w.zit && Math.random() < dt * MEP.bot) mep(w, opBlad);   // een bot mept af en toe een kip van het tafeltje (lokaal 2-12: eerst moest de dichtstbijzijnde kip op het blad staan; meestal stond er een wachtende kip dichterbij, dus mepte nooit een bot)

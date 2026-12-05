@@ -1,0 +1,64 @@
+[
+ {
+  "bestand": "stemmen/lach-instapplek-01.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-03.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-04.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-05.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/lach-instapplek-07.mp3",
+  "wanneer": "talk-lach"
+ },
+ {
+  "bestand": "stemmen/metertje-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Het is een metertje, denk ik.",
+  "wie": "bob"
+ },
+ {
+  "bestand": "stemmen/moeder-halen-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Ga je moeder halen!",
+  "wie": "dave"
+ },
+ {
+  "bestand": "stemmen/ongelooflijk-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Ongelooflijk, hè? En dat je dan hierbij blij bent, hè?",
+  "wie": "bob"
+ },
+ {
+  "bestand": "stemmen/wim-wil-wat-zeggen-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Wacht even jongens, Wim wil wat zeggen.",
+  "wie": "bob"
+ },
+ {
+  "bestand": "stemmen/kop-houden-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Kun je even je kop houden?",
+  "wie": "bob"
+ },
+ {
+  "bestand": "stemmen/homo-ben-jij-dat-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Hey homo, ben jij dat?",
+  "wie": "bob"
+ },
+ {
+  "bestand": "stemmen/even-lachen-01.mp3",
+  "wanneer": "talk-zin",
+  "tekst": "Even lachen.",
+  "wie": "bob"
+ }
+]

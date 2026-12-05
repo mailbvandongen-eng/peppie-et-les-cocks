@@ -120,7 +120,17 @@ const geluid = { ctx: null,
   zet(n, sterk, rate = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; let l = this.lus[n];
     if (!l && sterk > 0.02) { const s_ = c.createBufferSource(), g = c.createGain(); s_.buffer = b; s_.loop = true; g.gain.value = 0; s_.connect(g); g.connect(c.destination); s_.start(); l = this.lus[n] = { s: s_, g }; }
     if (l) { l.g.gain.setTargetAtTime(sterk, c.currentTime, 0.05); l.s.playbackRate.setTargetAtTime(rate, c.currentTime, 0.1); } },
-  stem(wanneer) { const l = this.stemmen.filter((s_) => s_.wanneer === wanneer && s_.buf); if (!l.length || this.ctx.currentTime < (this.stilTot ?? 0)) return; const s_ = l[(Math.random() * l.length) | 0], b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.connect(this.ctx.destination); b.start(); this.stilTot = this.ctx.currentTime + s_.buf.duration + 4; },
+  /** (Bob 4-12) één bepaalde opname uit stemmen.json afspelen (steigertalk); geeft de duur (s), of 0 als hij er (nog) niet is. */
+  /** (Bob 4-12) stemmen iets sneller en dus hoger ("een beetje Donald Duck"): assets/gedrag.json steigertalk.stem_snelheid */
+  get stemTempo() { return W.gedrag?.steigertalk?.stem_snelheid ?? 1.2; },
+  speelStem(s_) { if (!s_?.buf || !this.ctx) return 0; this.stopStem(); const b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.playbackRate.value = this.stemTempo; b.connect(this.ctx.destination); b.start(); this.stemBron = b; this.spreker(s_); return s_.buf.duration / this.stemTempo; },
+  /** (Bob 4-12) wie praat: zijn kop met de tekst er kort onder in de hoek (ook te lezen met het geluid uit). Gelach heeft geen wie of tekst: dan niets. */
+  spreker(s_) { const el = document.querySelector("#spreker"); if (!el) return; clearTimeout(this.sprekerT); if (!s_?.tekst) { el.hidden = true; return; }
+    el.querySelector("img").hidden = !s_.wie; if (s_.wie) el.querySelector("img").src = `assets/portret/${s_.wie}.png`; el.querySelector("span").textContent = s_.tekst; el.hidden = false;
+    this.sprekerT = setTimeout(() => { el.hidden = true; }, ((s_.buf?.duration ?? 2) / this.stemTempo + 0.9) * 1000); },
+  /** De opname van speelStem meteen stil (iemand gaat typen in de chat). */
+  stopStem() { try { this.stemBron?.stop(); } catch {} this.stemBron = null; this.spreker(null); },
+  stem(wanneer) { const l = this.stemmen.filter((s_) => s_.wanneer === wanneer && s_.buf); if (!l.length || this.ctx.currentTime < (this.stilTot ?? 0)) return; const s_ = l[(Math.random() * l.length) | 0], b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.playbackRate.value = this.stemTempo; b.connect(this.ctx.destination); b.start(); this.spreker(s_); this.stilTot = this.ctx.currentTime + s_.buf.duration + 4; },
   /** De portofoon (Alecto FR300OE) bij het indrukken van de spreektoets: korte ruis en de roger-piep (lokaal 2-12). Staat klaar: het spel heeft
    *  nog geen handeling met de portofoon; wie die bouwt, roept geluid.portofoon() aan. De twee opnames worden pas bij de eerste keer gehaald. */
   portofoon(gain = 0.8) { const c = this.ctx; if (!c) return;
@@ -1332,5 +1342,5 @@ water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water z
     const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
     W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
-window.__spel = { scene, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
+window.__spel = { scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);
