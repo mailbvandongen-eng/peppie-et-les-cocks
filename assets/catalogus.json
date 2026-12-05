@@ -571,6 +571,54 @@
   "voorbeeld": "assets/binnen/tegels-beige.jpg"
  },
  {
+  "bestand": "binnen/telefoon-hoorn.glb",
+  "map": "binnen",
+  "naam": "Hoorn van de vaste telefoon Socotel S63, 216 x 44 x 50 mm; zelfde vorm en assen als de knoop 'hoorn' in binnen/telefoon.glb; knopen 'oor', 'mond', 'greep', 'snoer-hoorn'",
+  "bron": "Uit hetzelfde bouwscript als binnen/telefoon.glb (tools/telefoon/telefoon.py), los weggeschreven voor de greepbank",
+  "licentie": "Eigen werk",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "hoort bij binnen/telefoon.glb (knoop hoorn) en zit in de hand of op de haak; los alleen voor de greepbank"
+  },
+  "driehoeken": 1452,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_telefoon-hoorn.glb.jpg"
+ },
+ {
+  "bestand": "binnen/telefoon.glb",
+  "map": "binnen",
+  "naam": "Vaste telefoon Socotel S63 (grijs, draaischijf, de klassieke Franse PTT-telefoon), 214 x 136 x 164 mm met de hoorn erop; krulsnoer in een lus naast het toestel; knopen 'hoorn' (los op te pakken, rustplek 'haak'), 'kiesschijf' (draait om zijn as), 'snoer', 'snoer-toestel', in de hoorn 'oor', 'mond', 'greep', 'snoer-hoorn'",
+  "bron": "Zelf gebouwd in Blender met de gedeelde vormen (tools/telefoon/telefoon.py, tools/bouwstenen/vormen.py); nummerring met code getekend (tools/telefoon/kiesschijf.py, Arial Bold); maat naar foto's en advertenties van de S63 (± 22 x 16 x 12-13 cm, geen officiële maattekening gevonden)",
+  "licentie": "Eigen werk",
+  "kb": 82,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.5,
+   "drijft": true,
+   "doos": [
+    0.12,
+    0.068,
+    0.082
+   ],
+   "midden": [
+    -0.014,
+    0.068,
+    0
+   ]
+  },
+  "driehoeken": 7684,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_telefoon.glb.jpg"
+ },
+ {
   "bestand": "binnen/tv.glb",
   "map": "binnen",
   "naam": "Platte tv",
@@ -2974,7 +3022,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 109,
+  "kb": 114,
   "nieuw": true,
   "oud": false
  },
@@ -4382,6 +4430,36 @@
   "voorbeeld": "assets/_voorbeeld/spullen_alecto-fr300oe.glb.jpg"
  },
  {
+  "bestand": "spullen/asbak.glb",
+  "map": "spullen",
+  "naam": "Asbak van geel geglazuurd aardewerk (zoals de pastis-asbakken op een Frans terras, zonder merk), Ø 110 x 34 mm, drie rustplekjes; knopen 'rust-1..3' (de sigaret: eigen x-as naar buiten), 'rand', 'bodem'",
+  "bron": "Zelf gebouwd met de bouwsteen draaivorm (tools/bouwstenen/draai.py, spec tools/asbak/asbak.json); maat van een gewone ronde café-asbak (Ø 10-12 cm, 3-4 cm hoog)",
+  "licentie": "Eigen werk",
+  "kb": 22,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.48,
+   "drijft": false,
+   "doos": [
+    0.055,
+    0.017,
+    0.055
+   ],
+   "midden": [
+    0,
+    0.017,
+    0
+   ]
+  },
+  "driehoeken": 3024,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_asbak.glb.jpg"
+ },
+ {
   "bestand": "spullen/bel.glb",
   "map": "spullen",
   "naam": "Restaurantbelletje (verchroomde tafelbel met drukknopje op een houten voet), 8,5 cm breed, 5,4 cm hoog; knopen 'bel' en 'knop'",
@@ -4398,6 +4476,36 @@
   "texturen": 4,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/spullen_bel.glb.jpg"
+ },
+ {
+  "bestand": "spullen/bloempot.glb",
+  "map": "spullen",
+  "naam": "Leeg bloempotje van bruin (terracottakleurig) plastic, Ø 90 x 68 mm, stapelbaar; knopen 'stapel' (daar staat het volgende potje: 15,8 mm hoger), 'rand', 'bodem'. Eén model voor alle potjes (instancing)",
+  "bron": "Zelf gebouwd met de bouwsteen draaivorm (tools/bouwstenen/draai.py, spec tools/bloempot/bloempot.json); maat van de gewone kweekpot van 9 cm (Teku VCG 9 van Pöppelmann: Ø 9 cm, 6,8 cm hoog)",
+  "licentie": "Eigen werk",
+  "kb": 8,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.008,
+   "drijft": true,
+   "doos": [
+    0.045,
+    0.034,
+    0.045
+   ],
+   "midden": [
+    0,
+    0.034,
+    0
+   ]
+  },
+  "driehoeken": 832,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_bloempot.glb.jpg"
  },
  {
   "bestand": "spullen/curver-handy-50l-open.glb",

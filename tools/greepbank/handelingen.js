@@ -737,3 +737,32 @@ export const fluiten = (o = {}) => ({ duur: 3, clip: "staan", modus: "wereld", t
     zetNaarJe(c, anker, doel, Q.kantel * k + Q.rust[0] * j, Q.gier * k + Q.rust[1] * j, Q.rol * k + Q.rust[2] * j);
     return { R: V(0, -1, 0).addScaledVector(rechts(c), 0.3 + (Q.ez - 0.3) * k).addScaledVector(f, -0.3 * j) };
   } });
+
+// ---------- de vaste telefoon (5-12, wachtrij nr. 23: binnen/telefoon.glb, de hoorn los als binnen/telefoon-hoorn.glb) ----------
+/**
+ * Bellen: de hoorn van de vaste telefoon aan het oor. Het oorstuk (knoop "oor", de onderkant van de kap) ligt plat tegen het oor:
+ * de plek van het oor wordt op de huid van het hoofd gemeten (een straal van opzij, `op` boven het hoofdbot = ooghoogte, `terug` achter
+ * het midden), `kier` ervan af. (5-12: met `op` 3,5 cm lag de hoorn horizontaal van het oor naar de mond: het oor zit hoger, op neushoogte.) Het spreekstuk (knoop "mond") wijst naar een punt vóór de mond, iets opzij (`mondZij`, `mondVoor`).
+ * In rust (begin en eind) ligt de hoorn horizontaal in de hand vóór het lijf, zoals bij vasthouden; ertussen gaat hij naar het oor.
+ * De elleboog gaat omlaag en naar buiten, zoals bij iedereen die belt.
+ */
+const BEL = { op: 0.075, terug: 0.008, kier: 0.010, mondZij: 0.035, mondVoor: 0.03 };   // het oor: 7,5 cm boven het hoofdbot (kaakhoogte), ± 4,5 cm boven de mond
+export const hoornAanOor = (o = {}) => ({ duur: 4, clip: "staan", modus: "wereld", trek: false, volg: false, sleutel: [2.0],
+  stap(c, tijd) {
+    const Q = { ...BEL, ...o }, g = c.grepen?.[0], k = g?.hand ?? "R", zij = k === "R" ? rechts(c) : rechts(c).negate(), f = voor(c), s = c.item.getWorldScale(V()).x;
+    const t = Math.min(1, tijd / 4), u = glad(klem((t - 0.1) / 0.3, 0, 1)) * (1 - glad(klem((t - 0.75) / 0.2, 0, 1)));   // 0 = in rust, 1 = aan het oor
+    // aan het oor
+    const hoofd = c.m.plek("DEF-head").add(V(0, Q.op, 0)).addScaledVector(f, Q.terug);
+    const r = rompVan(c).straal(hoofd.clone().addScaledVector(zij, 0.3), hoofd)[0], oor = hoofd.clone().addScaledVector(zij, (r ? 0.3 - r.t : 0.075) + Q.kier);
+    const mond = lip(c).addScaledVector(zij, Q.mondZij).addScaledVector(f, Q.mondVoor);
+    const oorL = knoopIn(c, "oor") ?? V(0.08, 0, 0), mondL = knoopIn(c, "mond") ?? V(-0.08, 0, 0), Y = zij.clone(), X = oor.clone().sub(mond).normalize();
+    X.addScaledVector(Y, -X.dot(Y)).normalize(); const Z = V().crossVectors(X, Y);
+    // langs de as van de hoorn (oor - mond in eigen assen) moet X liggen: de eigen as kan iets scheef staan (de handgreep is gebogen)
+    const as = oorL.clone().sub(mondL).normalize(), q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)), corr = new THREE.Quaternion().setFromUnitVectors(as, V(1, 0, 0));
+    q1.multiply(corr); const p1 = oor.clone().sub(oorL.clone().multiplyScalar(s).applyQuaternion(q1));
+    // in rust: horizontaal, de lengte dwars voor het lijf, de handpalm waar je iets vóór je lijf houdt
+    const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, c.g.rotation.y, 0)), palm = g ? V().fromArray(g.palm.pos) : V();
+    const p0 = heupPalm(c, k).sub(palm.clone().multiplyScalar(s).applyQuaternion(q0));
+    c.item.quaternion.copy(q0).slerp(q1, u); c.item.position.copy(p0).lerp(p1, u); c.item.updateMatrixWorld(true);
+    return { [k]: V(0, -1, 0).addScaledVector(zij, 0.5 + 0.3 * u).addScaledVector(f, -0.3 * (1 - u)) };
+  } });

@@ -7,7 +7,10 @@ const s = new THREE.Scene(); s.background = new THREE.Color("#c9d6e0"); s.add(ne
 { const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.7; }
 // (5-12) m=a.glb,b.glb: meerdere voorwerpen naast elkaar (langs z, 6 cm ertussen), om ze te vergelijken (bv. schep en schop)
 const q = new URLSearchParams(location.search), g = { scene: new THREE.Group() }; s.add(g.scene);
-{ let z0 = 0; for (const pad of q.get("m").split(",")) { const e = (await glbLader.loadAsync("../../" + pad)).scene, bb = new THREE.Box3().setFromObject(e); e.position.z = z0 - bb.min.z; z0 += bb.max.z - bb.min.z + 0.06; g.scene.add(e); } }
+// (5-12) pad*n: n exemplaren in elkaar gestapeld, elk op de knoop "stapel" van de vorige (bloempotjes; instancing: alleen y verschilt)
+{ let z0 = 0; for (const item of q.get("m").split(",")) { const [pad, n = 1] = item.split("*"), e = new THREE.Group(), bron = (await glbLader.loadAsync("../../" + pad)).scene;
+    const st = bron.getObjectByName("stapel")?.position.y ?? 0; for (let i = 0; i < +n; i++) { const k = i ? bron.clone(true) : bron; k.position.y = i * st; e.add(k); }
+    const bb = new THREE.Box3().setFromObject(e); e.position.z = z0 - bb.min.z; z0 += bb.max.z - bb.min.z + 0.06; g.scene.add(e); } }
 for (const z of (q.get("zet") || "").split(";").filter(Boolean)) { const [n, kv] = z.split(":"), o = g.scene.getObjectByName(n), [k, v] = kv.split("="); if (!o) continue; if (k === "zicht") o.visible = v !== "0"; else if (k === "rx") o.rotation.x = +v; else if (k === "ry") o.rotation.y = +v; else if (k === "rz") o.rotation.z = +v; else if (k === "y") o.position.y = +v; }
 g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 g.scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g.scene), m = b.getSize(new THREE.Vector3()), mid = b.getCenter(new THREE.Vector3());

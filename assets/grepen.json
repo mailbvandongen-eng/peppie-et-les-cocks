@@ -3989,6 +3989,193 @@
           "grepen": ["achter", "voor"]
         }
       }
+    },
+    "binnen/telefoon-hoorn.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: de hoorn in één hand om de handgreep (knoop greep), de vingers eromheen; bellen = het oorstuk tegen het oor",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.0007, 0.0444, -0.0029],
+            "quat": [0.7016, 0.0882, -0.0882, 0.7016]
+          },
+          "schuif": {
+            "as": [1, 0, 0],
+            "min": -0.03,
+            "max": 0.03
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.8383,
+              "spreid": 1,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.9384, 0.7977, 0.7789]
+            },
+            "wijs": {
+              "krom": 0.8312,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.9305, 0.7909, 0.7723]
+            },
+            "middel": {
+              "krom": 0.8216,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.9197, 0.7817, 0.7633]
+            },
+            "ring": {
+              "krom": 0.8027,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8986, 0.7638, 0.7458]
+            },
+            "pink": {
+              "krom": 0.8095,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.9061, 0.7702, 0.7521]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "bellen": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "spullen/asbak.glb": {
+      "versie": 2,
+      "soort": "power-sphere",
+      "regel": "recept: asbak (Ø 11 cm, 3,4 cm hoog) van boven: de handpalm op de rand, de vingers over de rand langs de buitenkant omlaag (om het lijf met de vingers dwars raakten er maar 2: te laag)",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-sphere",
+          "palm": {
+            "pos": [-0.0141, 0.0398, -0.0141],
+            "quat": [0.6533, 0.2706, -0.2706, 0.6533]
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.7865,
+              "spreid": 1,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.3595, 1, 1]
+            },
+            "wijs": {
+              "krom": 0.6015,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.4134, 0.5985, 0.7925]
+            },
+            "middel": {
+              "krom": 0.5979,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.3778, 0.416, 1]
+            },
+            "ring": {
+              "krom": 0.5588,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.3656, 0.3108, 1]
+            },
+            "pink": {
+              "krom": 0.5383,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.2723, 0.3425, 1]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "spullen/bloempot.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: bloempotje (Ø 9 cm) in één hand, cilindergreep om de pot",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.043, 0.04, -0.006],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.02,
+            "max": 0.02
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.6856,
+              "spreid": 1,
+              "tegen": 0.95,
+              "modus": "vrij",
+              "g": [0.2977, 0.8901, 0.8692]
+            },
+            "wijs": {
+              "krom": 0.7447,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.637, 0.597, 1]
+            },
+            "middel": {
+              "krom": 0.5071,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5677, 0.4825, 0.4712]
+            },
+            "ring": {
+              "krom": 0.5033,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5634, 0.4789, 0.4677]
+            },
+            "pink": {
+              "krom": 0.4749,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5316, 0.4518, 0.4412]
+            }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
     }
   },
   "vissen": {

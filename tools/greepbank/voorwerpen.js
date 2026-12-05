@@ -160,6 +160,13 @@ export const VOORWERPEN = [
     handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
   { pad: "spullen/schoffel.glb", naam: "Schoffel (Hollandse duwschoffel)", uitleg: "173 cm, blad 16 × 5,2 cm, steel met bolletje, ± 0,9 kg. Twee handen om de steel. Nog niet in src/",
     handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  // ---- groep D van 5-12 (wachtrij nr. 23, 25, 26), de grepen uit huis-grepen.js; nog niet in src/ ----
+  { pad: "binnen/telefoon-hoorn.glb", naam: "Hoorn van de vaste telefoon (Socotel S63)", uitleg: "216 mm, ± 0,3 kg: één hand om de handgreep (knoop greep). Bellen: het oorstuk (knoop oor) plat tegen het oor, het spreekstuk (knoop mond) vóór de mond. Dezelfde hoorn zit als knoop \"hoorn\" in binnen/telefoon.glb (rustplek: knoop \"haak\"). Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), bellen: B.hoornAanOor() } },
+  { pad: "spullen/asbak.glb", naam: "Asbak (geel aardewerk, Ø 11 cm)", uitleg: "Ø 110 × 34 mm, ± 0,48 kg, drie rustplekjes (knopen rust-1..3). Eén hand om de rand. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
+  { pad: "spullen/bloempot.glb", naam: "Bloempotje (bruin plastic, Ø 9 cm)", uitleg: "Ø 90 × 68 mm, ± 8 g, leeg; stapelbaar (knoop stapel: 15,8 mm hoger in het vorige). Eén hand om de pot. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
 // voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en

@@ -468,11 +468,13 @@ Per asset een map:
 | Map | Asset |
 |---|---|
 | `tools/aas/` | dauwwormen, madendoos, maden |
+| `tools/asbak/` | asbak van geel aardewerk met drie rustplekjes (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/bed/` | Fox Camolite-stretcher |
 | `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
 | `tools/boei/` | MADCAT-boei |
+| `tools/bloempot/` | leeg bruin bloempotje van 9 cm, stapelbaar (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/boten/` | de drie bellyboten |
-| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur), `gereedschap.py` (tuingereedschap: houten steel met T-, D- of bolhandvat en een ijzeren kop: vork, hark, schep, spade, schoffel); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm |
+| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur), `gereedschap.py` (tuingereedschap: houten steel met T-, D- of bolhandvat en een ijzeren kop: vork, hark, schep, spade, schoffel); `draai.py` (alles wat rond is uit één stuk: profiel rondom gedraaid, met inkepingen in de rand en een stapelknoop: bloempot, asbak); `vormen.py` (gedeelde vormen voor eigen Blender-scripts: draaivorm, buis langs een pad, materiaal, knopen); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm (`pad*4`: een stapel) |
 | `tools/curver/` | Curver Handy-box |
 | `tools/dieren/` | de pad (op maat en bewegingen); de beverrat (`beverrat.py`, Blender: van een rat-rig naar beverrat, vacht, tanden, knopen, bewegingen) |
 | `tools/drank/` | Kronenbourg-flesjes en mandje |
@@ -493,6 +495,7 @@ Per asset een map:
 | `tools/overkant/` | de IGN-luchtfoto en hoogtes van de omgeving ophalen (`haal.py`) |
 | `tools/portofoon/` | Alecto-portofoons en lader |
 | `tools/restaurant/` | restaurantbelletje (`bel.py`) en menukaart "Chez Jan et Nicole" (`menukaart.py`, tekst: `menukaart-tekst.py`); alles achter elkaar: `bouw.sh` |
+| `tools/telefoon/` | vaste telefoon Socotel S63 met losse hoorn en krulsnoer (`telefoon.py` met de gedeelde vormen, `kiesschijf.py` nummerring, `bouw.sh`) |
 | `tools/schepnet/` | het oude schepnetje van Nicole: `schepnet.py` (Blender), `schepnet-textuur.py` (verbleekt net met gaten, roest, verweerd hout), `masker.mjs` (net met gaten als alfamasker), `bouw.sh` |
 | `tools/schermen/` | de Garmin-schermen van Paul, Bob en Dave (`schermen.py`) en Wims Lowrance Eagle 5 met SplitShot HD-transducer (`lowrance.py`) |
 | `tools/stalenbootje/` | het stalen bootje |
@@ -590,7 +593,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (262 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (266 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -614,7 +617,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
 
-#### `assets/binnen/` (14)
+#### `assets/binnen/` (16)
 
 - `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
@@ -628,6 +631,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
 - `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
+- `telefoon-hoorn.glb` **Hoorn van de vaste telefoon Socotel S63**: zelf gemaakt (`tools/telefoon/telefoon.py`). *Eigen werk*
+- `telefoon.glb` **Vaste telefoon Socotel S63**: zelf gemaakt (`tools/telefoon/telefoon.py`). *Eigen werk*
 - `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
 - `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
 
@@ -834,7 +839,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (33)
+#### `assets/spullen/` (35)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -843,7 +848,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `alecto-fr300oe-set.glb` **Alecto FR300OE: vier portofoons in twee laadstations**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
 - `alecto-fr300oe-set.tel.glb` **Alecto FR300OE-set**: zelf gemaakt (`tools/livescope/telefoon.mjs`). *Eigen werk (Alecto is een merk van Commaxx)*
 - `alecto-fr300oe.glb` **Portofoon Alecto FR300OE**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
+- `asbak.glb` **Asbak van geel geglazuurd aardewerk**: zelf gemaakt (`tools/bouwstenen/draai.py`). *Eigen werk*
 - `bel.glb` **Restaurantbelletje**: “Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116). *CC BY 4.0* — <https://sketchfab.com/3d-models/cc21b304c4bb4750bdde7a8fb538b116>
+- `bloempot.glb` **Leeg bloempotje van bruin plastic**: zelf gemaakt (`tools/bouwstenen/draai.py`). *Eigen werk*
 - `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `hark.glb` **Hark: 12 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*

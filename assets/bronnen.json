@@ -2209,5 +2209,51 @@
    "massa": 0.9,
    "drijft": true
   }
+ },
+ "binnen/telefoon.glb": {
+  "naam": "Vaste telefoon Socotel S63 (grijs, draaischijf, de klassieke Franse PTT-telefoon), 214 x 136 x 164 mm met de hoorn erop; krulsnoer in een lus naast het toestel; knopen 'hoorn' (los op te pakken, rustplek 'haak'), 'kiesschijf' (draait om zijn as), 'snoer', 'snoer-toestel', in de hoorn 'oor', 'mond', 'greep', 'snoer-hoorn'",
+  "bron": "Zelf gebouwd in Blender met de gedeelde vormen (tools/telefoon/telefoon.py, tools/bouwstenen/vormen.py); nummerring met code getekend (tools/telefoon/kiesschijf.py, Arial Bold); maat naar foto's en advertenties van de S63 (± 22 x 16 x 12-13 cm, geen officiële maattekening gevonden)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.5,
+   "drijft": true
+  }
+ },
+ "binnen/telefoon-hoorn.glb": {
+  "naam": "Hoorn van de vaste telefoon Socotel S63, 216 x 44 x 50 mm; zelfde vorm en assen als de knoop 'hoorn' in binnen/telefoon.glb; knopen 'oor', 'mond', 'greep', 'snoer-hoorn'",
+  "bron": "Uit hetzelfde bouwscript als binnen/telefoon.glb (tools/telefoon/telefoon.py), los weggeschreven voor de greepbank",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hoort bij binnen/telefoon.glb (knoop hoorn) en zit in de hand of op de haak; los alleen voor de greepbank"
+  }
+ },
+ "spullen/asbak.glb": {
+  "naam": "Asbak van geel geglazuurd aardewerk (zoals de pastis-asbakken op een Frans terras, zonder merk), Ø 110 x 34 mm, drie rustplekjes; knopen 'rust-1..3' (de sigaret: eigen x-as naar buiten), 'rand', 'bodem'",
+  "bron": "Zelf gebouwd met de bouwsteen draaivorm (tools/bouwstenen/draai.py, spec tools/asbak/asbak.json); maat van een gewone ronde café-asbak (Ø 10-12 cm, 3-4 cm hoog)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.48,
+   "drijft": false
+  }
+ },
+ "spullen/bloempot.glb": {
+  "naam": "Leeg bloempotje van bruin (terracottakleurig) plastic, Ø 90 x 68 mm, stapelbaar; knopen 'stapel' (daar staat het volgende potje: 15,8 mm hoger), 'rand', 'bodem'. Eén model voor alle potjes (instancing)",
+  "bron": "Zelf gebouwd met de bouwsteen draaivorm (tools/bouwstenen/draai.py, spec tools/bloempot/bloempot.json); maat van de gewone kweekpot van 9 cm (Teku VCG 9 van Pöppelmann: Ø 9 cm, 6,8 cm hoog)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.008,
+   "drijft": true
+  }
  }
 }
