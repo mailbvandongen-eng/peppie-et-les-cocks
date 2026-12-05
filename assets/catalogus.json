@@ -507,6 +507,42 @@
   "voorbeeld": "assets/_voorbeeld/binnen_bed.glb.jpg"
  },
  {
+  "bestand": "binnen/broodmand.glb",
+  "map": "binnen",
+  "naam": "Broodmand (rieten mand)",
+  "bron": "“Wicker Basket 01” — Poly Haven (polyhaven.com/a/wicker_basket_01), 1k; afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC0",
+  "kb": 246,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  },
+  "driehoeken": 19338,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_broodmand.glb.jpg"
+ },
+ {
+  "bestand": "binnen/broodrooster.glb",
+  "map": "binnen",
+  "naam": "Broodrooster",
+  "bron": "“Toaster” — temp0.crazy, Sketchfab (uid 0dd620043178479db6752ab103b1e04e); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 142,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  },
+  "driehoeken": 4331,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_broodrooster.glb.jpg"
+ },
+ {
   "bestand": "binnen/commode.glb",
   "map": "binnen",
   "naam": "Bureautje / ladekast",
@@ -569,6 +605,24 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_fauteuil.glb.jpg"
+ },
+ {
+  "bestand": "binnen/flessen.glb",
+  "map": "binnen",
+  "naam": "Vier wijnflessen (op de wandplank en groen op de koelkast)",
+  "bron": "“Wine Bottles 01” — Poly Haven (polyhaven.com/a/wine_bottles_01), 1k; afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC0",
+  "kb": 214,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de plank"
+  },
+  "driehoeken": 16968,
+  "texturen": 7,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_flessen.glb.jpg"
  },
  {
   "bestand": "binnen/kachel.glb",
@@ -725,6 +779,60 @@
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_klok.glb.jpg"
+ },
+ {
+  "bestand": "binnen/koekenpan.glb",
+  "map": "binnen",
+  "naam": "Koekenpan (op de inductieplaat)",
+  "bron": "“CC0 - Pan 3” — plaggy, Sketchfab (uid cba4bcda468540c7a3ff843b08f22412); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 34,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de kookplaat"
+  },
+  "driehoeken": 1675,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_koekenpan.glb.jpg"
+ },
+ {
+  "bestand": "binnen/koelkast.glb",
+  "map": "binnen",
+  "naam": "Witte koel-vriescombinatie (keuken gîte B, met flessen erop)",
+  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de koelkast",
+  "licentie": "CC BY 4.0",
+  "kb": 106,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "keuken gîte B: het blok staat in src/binnen.js (dom.blokken)"
+  },
+  "driehoeken": 1830,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_koelkast.glb.jpg"
+ },
+ {
+  "bestand": "binnen/koffiezetter.glb",
+  "map": "binnen",
+  "naam": "Koffiezetapparaat (zwart in het spel)",
+  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen het koffiezetapparaat",
+  "licentie": "CC BY 4.0",
+  "kb": 118,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  },
+  "driehoeken": 1008,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_koffiezetter.glb.jpg"
  },
  {
   "bestand": "binnen/kuipstoel.glb",
@@ -894,6 +1002,42 @@
   "voorbeeld": "assets/_voorbeeld/binnen_spiegel.glb.jpg"
  },
  {
+  "bestand": "binnen/spoelbak.glb",
+  "map": "binnen",
+  "naam": "Spoelbak met afdruip en kraan (in het aanrecht)",
+  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de spoelbak",
+  "licentie": "CC BY 4.0",
+  "kb": 73,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in het aanrecht"
+  },
+  "driehoeken": 1802,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_spoelbak.glb.jpg"
+ },
+ {
+  "bestand": "binnen/stoel-wit.glb",
+  "map": "binnen",
+  "naam": "Stoel met ladderrug (wit met een biezen zitting in het spel)",
+  "bron": "“French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd",
+  "licentie": "CC BY 4.0",
+  "kb": 267,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "om de eettafel: het blok van tafel en stoelen staat in src/binnen.js"
+  },
+  "driehoeken": 6350,
+  "texturen": 4,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_stoel-wit.glb.jpg"
+ },
+ {
   "bestand": "binnen/stoel.glb",
   "map": "binnen",
   "naam": "Houten bureaustoel",
@@ -1013,6 +1157,42 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/binnen_wastafel.glb.jpg"
+ },
+ {
+  "bestand": "binnen/waterkoker.glb",
+  "map": "binnen",
+  "naam": "Waterkoker (wit in het spel)",
+  "bron": "“Electric kettle” — Annelida, Sketchfab (uid e1737b646f8947eda4786fab40d41f9a); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 239,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  },
+  "driehoeken": 14343,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_waterkoker.glb.jpg"
+ },
+ {
+  "bestand": "binnen/zonklok.glb",
+  "map": "binnen",
+  "naam": "Zonneklok (goud in het spel, boven de koelkast)",
+  "bron": "“Clock sun” — TomiokaSan, Sketchfab (uid 1b5610232e7c4cea8e51a08ee9b98690); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0",
+  "kb": 112,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de muur"
+  },
+  "driehoeken": 6424,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_zonklok.glb.jpg"
  },
  {
   "bestand": "bodem.jpg",
@@ -2706,7 +2886,7 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk",
-  "kb": 17,
+  "kb": 19,
   "nieuw": true,
   "oud": false
  },
@@ -2720,6 +2900,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/autodeur.mp3"
+ },
+ {
+  "bestand": "geluid/auw.mp3",
+  "map": "geluid",
+  "naam": "Auw! (een man die gebeten wordt in zijn kuit)",
+  "bron": "“Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/); stilte vooraf eraf en op -16 LUFS (ffmpeg)",
+  "licentie": "CC0",
+  "kb": 8,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/auw.mp3"
  },
  {
   "bestand": "geluid/beetmelder.mp3",
@@ -3187,6 +3378,148 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/slok.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen.json",
+  "map": "geluid",
+  "naam": "geluid/stemmen.json",
+  "bron": "?",
+  "licentie": "?",
+  "kb": 1,
+  "nieuw": true,
+  "oud": false
+ },
+ {
+  "bestand": "geluid/stemmen/even-lachen-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: even-lachen-01",
+  "bron": "Geknipt uit Bobs eigen video (ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12)",
+  "kb": 12,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/even-lachen-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/homo-ben-jij-dat-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: homo-ben-jij-dat-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2584.mov)",
+  "licentie": "toestemming Bob (4-12)",
+  "kb": 45,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/homo-ben-jij-dat-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/kop-houden-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: kop-houden-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2583.mov)",
+  "licentie": "toestemming Bob (4-12)",
+  "kb": 23,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/kop-houden-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/lach-instapplek-01.mp3",
+  "map": "geluid",
+  "naam": "Gelach op de steiger (lach-instapplek-01)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 19,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/lach-instapplek-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/lach-instapplek-03.mp3",
+  "map": "geluid",
+  "naam": "Gelach op de steiger (lach-instapplek-03)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/lach-instapplek-03.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/lach-instapplek-04.mp3",
+  "map": "geluid",
+  "naam": "Gelach op de steiger (lach-instapplek-04)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 35,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/lach-instapplek-04.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/lach-instapplek-05.mp3",
+  "map": "geluid",
+  "naam": "Gelach op de steiger (lach-instapplek-05)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/lach-instapplek-05.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/lach-instapplek-07.mp3",
+  "map": "geluid",
+  "naam": "Gelach op de steiger (lach-instapplek-07)",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 34,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/lach-instapplek-07.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/metertje-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: metertje-01",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 18,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/metertje-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/moeder-halen-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: moeder-halen-01",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/moeder-halen-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/ongelooflijk-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: ongelooflijk-01",
+  "bron": "Geknipt uit Bobs eigen video's (ref/instapplek.mp4, ref/metertje.mp4)",
+  "licentie": "toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')",
+  "kb": 24,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/ongelooflijk-01.mp3"
+ },
+ {
+  "bestand": "geluid/stemmen/wim-wil-wat-zeggen-01.mp3",
+  "map": "geluid",
+  "naam": "Stem op de steiger: wim-wil-wat-zeggen-01",
+  "bron": "Geknipt uit Bobs eigen video (IMG_2582.mov)",
+  "licentie": "toestemming Bob (4-12)",
+  "kb": 32,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/stemmen/wim-wil-wat-zeggen-01.mp3"
  },
  {
   "bestand": "geluid/teckel-blaf.mp3",
@@ -4924,6 +5257,42 @@
   "texturen": 4,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/spullen_menukaart.tel.glb.jpg"
+ },
+ {
+  "bestand": "spullen/onthaakmat.glb",
+  "map": "spullen",
+  "naam": "Onthaakmat 2,60 x 1,25 m, donker en glanzend, met meetlint langs de lange rand (rolt op en uit in het spel)",
+  "bron": "Zelf gebouwd in Blender naar Bobs foto's (ref/onthaakmat-1..4.jpg): tools/mat/onthaakmat.py (stofsimulatie voor de kreukels) en tools/mat/textuur.py (opdruk van het lint, kreukels); weefseltextuur uit ambientCG Fabric014",
+  "licentie": "eigen werk; textuur CC0 (ambientCG); geen merklogo's",
+  "kb": 434,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "platte mat op het gras, je staat en knielt erop (src/onthaakmat.js)"
+  },
+  "driehoeken": 9620,
+  "texturen": 3,
+  "maxpx": 4096,
+  "voorbeeld": "assets/_voorbeeld/spullen_onthaakmat.glb.jpg"
+ },
+ {
+  "bestand": "spullen/onthaaktang.glb",
+  "map": "spullen",
+  "naam": "Lange onthaaktang (bektang), 30 cm, zwart staal met rode handgrepen, zoals in Bobs video ref/meerval-landen.mp4; oorsprong in de handgreep, punt naar +z, scharnier langs +y",
+  "bron": "“Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db); geschaald naar 30 cm, metaal donkerder gemaakt, texturen 512 webp (tools/tang/bouw.sh)",
+  "licentie": "CC BY 4.0",
+  "kb": 306,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, alleen in de hand bij het snel terugzetten (src/onthaakmat.js)"
+  },
+  "driehoeken": 1308,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_onthaaktang.glb.jpg"
  },
  {
   "bestand": "spullen/schepnet.glb",
