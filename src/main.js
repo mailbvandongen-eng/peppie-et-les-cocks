@@ -1,6 +1,7 @@
 // Peppie et les Cocks — vissen op de Lot bij Le Temple-sur-Lot. Eerste, grove versie.
 // Het spel is een sandbox (Bob 30-11: geen minigames op de startpagina, alleen kiezen wie je bent en Spelen). De oude missies staan nog in de code: vissen vanaf de kant, met de belly boat en de livescope op meerval, met de drone een glas water
 // op de slapende Cocks laten vallen, en beverratten scheppen vanaf de steiger.
+import { maakBeeldstand, STANDEN } from "./beeldstand.js";
 import * as THREE from "three";
 import { V, tussen, kies, klem, kortsteHoek, afstandXZ } from "./wiskunde.js";
 import { maakLeven } from "./leven.js";
@@ -58,7 +59,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: !telefoon, powerPreference
 const SNEL = new URLSearchParams(location.search).has("snel");
 renderer.setPixelRatio(SNEL ? 0.5 : Math.min(devicePixelRatio, telefoon ? 1.5 : 2)); renderer.shadowMap.enabled = !SNEL; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; document.body.prepend(renderer.domElement);
-const scene = new THREE.Scene(); scene.background = new THREE.Color("#a9cfe8"); scene.fog = new THREE.Fog("#c4d6e2", 350, 3600);   /* ver zicht: de heuvels van het Lotdal (src/verte.js) */
+const scene = new THREE.Scene(); const beeld = maakBeeldstand({ renderer, scene, telefoon, snel: SNEL });   /* Beeld: Vanzelf/Laag/Gewoon/Hoog (src/beeldstand.js) */ scene.background = new THREE.Color("#a9cfe8"); scene.fog = new THREE.Fog("#c4d6e2", 350, 3600);   /* ver zicht: de heuvels van het Lotdal (src/verte.js) */
 const camera = new THREE.PerspectiveCamera(58, 1, 0.08, 4200), pipCam = new THREE.PerspectiveCamera(40, 1.3, 0.1, 300);
 const hemel = new THREE.HemisphereLight("#dcefff", "#6f7a4e", 0.9); scene.add(hemel);
 const zon = new THREE.DirectionalLight("#fff2d8", 2.6); zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 260 }); zon.shadow.bias = -0.0006; scene.add(zon, zon.target);
@@ -417,6 +418,15 @@ W.davePlas = maakDavePlas({ scene, W, dave: C.dave, camera, fles: W.drankModel.f
 // de vaste knoppen: iconen in plaats van tekst en emoji (Bob 30-11)
 for (const [id, naam, draai] of [["#stop", "menu"], ["#chatKnop", "chat"], ["#nachtKnop", "maan"], ["#zoekKnop", "zoek"], ["#scoreKnop", "beker"], ["#fotoKnop", "boek"], ["#sla", "vuist"], ["#schop", "trap"], ["#ren", "ren"], ["#talk", "bank"], ["#opstaan", "uit"], ["#knopWeg", "uit"], ["#knopOp", "pijl", 180], ["#knopNeer", "pijl", 0], ["#slipPlus", "pijl", 180], ["#slipMin", "pijl", 0]]) $(id).innerHTML = icoon(naam, draai);
 $("#stop").setAttribute("aria-label", "Menu"); $("#opstaan").setAttribute("aria-label", "Opstaan");
+{ // (Bob 5-12) instellingen op het startscherm: Beeld Vanzelf/Laag/Gewoon/Hoog (src/beeldstand.js), zoals in Homo game
+  const knop = $("#instelKnop"), paneel = $("#instellingen"), keus = $("#beeldKeus"), uitleg = $("#beeldUitleg"); knop.innerHTML = icoon("tandwiel");
+  const toon = () => { for (const b of keus.children) b.classList.toggle("aan", b.dataset.k === beeld.keuze);
+    uitleg.textContent = beeld.keuze === "auto" ? `Het spel kiest zelf. Nu: ${STANDEN[beeld.nu].naam.toLowerCase()}.` : "Hapert het spel? Kies dan een lagere stand."; };
+  for (const [k, n] of [["auto", "Vanzelf"], ...Object.entries(STANDEN).map(([k, v]) => [k, v.naam])]) { const b = document.createElement("button"); b.dataset.k = k; b.textContent = n;
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); beeld.zet(k); }); keus.append(b); }
+  beeld.opVerandering(toon); toon();
+  knop.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); paneel.hidden = false; toon(); });
+  paneel.addEventListener("pointerdown", (e) => { if (e.target === paneel) { e.preventDefault(); paneel.hidden = true; } }); }
 for (const [w, naam, label] of [["hoog", "camera", "Hoog"], ["zelf", "oog", "Zelf"], ["vol", "sonar", "Scope"]]) { const k = document.querySelector(`#weergave [data-w="${w}"]`); k.innerHTML = icoon(naam); k.setAttribute("aria-label", label); }
 // (Bob 1-12) spullen terugvinden: een tik op het vergrootglas, en 8 s lang hangt er een wit pijltje boven alles wat niet op zijn eigen plek ligt (ook door muren en bomen heen)
 { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.beginPath(); x.moveTo(32, 60); x.lineTo(8, 30); x.lineTo(22, 30); x.lineTo(22, 4); x.lineTo(42, 4); x.lineTo(42, 30); x.lineTo(56, 30); x.closePath(); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 4; x.strokeStyle = "#1c2a24"; x.stroke();
@@ -1292,7 +1302,7 @@ $("#opnieuw").addEventListener("click", () => start(spel.modus)); for (const k o
 for (const [id, d] of [["#slipMin", -0.1], ["#slipPlus", 0.1]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); }); $("#terug").addEventListener("click", naarMenu); $("#stop").addEventListener("click", naarMenu);
 const klok = new THREE.Clock(); let menuT = 0;
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
-  const dt = spel.vasteDt ?? Math.min(klok.getDelta(), 0.05); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
+  const echt = spel.vasteDt == null ? klok.getDelta() : 0, dt = spel.vasteDt ?? Math.min(echt, 0.05); beeld.stap(echt, spel.modus !== "menu"); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
   if (spel.modus === "menu") { // een rustig rondje boven de rivier
     menuT += dt * 0.06; const c = W.oeverPunt.clone().addScaledVector(u, 25); camera.position.set(c.x + Math.sin(menuT) * 70, 26, c.z + Math.cos(menuT) * 70); camera.lookAt(c.x, 2, c.z); zon.target.position.copy(c); zon.position.copy(c).add(V(40, 70, 25));
     peppie.g.position.copy(W.steiger.eind).addScaledVector(u, -1).setY(W.steiger.dek); peppie.g.rotation.set(0, huis.yaw, 0); peppie.m.zet("staan"); peppie.m.mixer.update(dt);
@@ -1378,5 +1388,5 @@ water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water z
     const robot = telefoon && lod ? dom.groep.children.find((c) => c.getObjectByName?.("bodemplaat")) : null; if (robot) { registreer(robot, { soort: "ver", af: 30 }); robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
     W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
-window.__spel = { hengelTop: () => { hengel.g.updateMatrixWorld(true); return hengel.g.visible && kant.top ? [hengel.g.position.clone(), kant.top.clone()] : null; }, scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, get rest() { return rest; }, get spelerNaam() { return spelerNaam; }, scope, camera, stapDril, MISSIES };
+window.__spel = { beeld, hengelTop: () => { hengel.g.updateMatrixWorld(true); return hengel.g.visible && kant.top ? [hengel.g.position.clone(), kant.top.clone()] : null; }, scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, get rest() { return rest; }, get spelerNaam() { return spelerNaam; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);
