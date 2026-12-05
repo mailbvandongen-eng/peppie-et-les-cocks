@@ -56,7 +56,7 @@ export async function maakLoseHengels({ groen, gras, W, vb, scene, laad, meld = 
   const uitPakket = (e, a) => { if (a.length === 7) inSteun(e, V(a[0], a[1], a[2]), a[3], V(a[4], 0, a[5])); else plat(e, V(a[0], a[1], a[2]), V(a[3], a[4], a[5])); };
   function bewaar() { const b = {}; for (const e of lijst) { const w = pakket(e); if (w) b[e.id] = w.map((v) => +(+v).toFixed(3)); }
     try { localStorage.setItem(BEWAAR, JSON.stringify(b)); } catch {} }
-  try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); for (const e of lijst) { const a = b[e.id]; if (Array.isArray(a) && (a.length === 6 || a.length === 7)) { los(e); uitPakket(e, a); } } } catch {}
+  try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); for (const e of lijst) { const a = b[e.id]; if (Array.isArray(a) && (a.length === 6 || a.length === 7)) { if (W.domein?.binnen?.(V(a[0], a[1], a[2]))) continue; /* (Bob 5-12) een hengel die binnen lag (in de duiventil): terug op zijn eigen steun */ los(e); uitPakket(e, a); } } } catch {}
 
   /** Kun je hier een lijn uitzetten? Op een steiger of vlak aan het water (hooguit 3 m van de rand), met 12-22 m vóór je diep genoeg water. */
   function lijnPlek(p, yaw) { const f = V(Math.sin(yaw), 0, Math.cos(yaw));
