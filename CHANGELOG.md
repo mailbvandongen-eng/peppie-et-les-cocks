@@ -1,5 +1,12 @@
 # Wijzigingen
 
+## 5-12-2026 · Beeld, rustiger geluid, kleine sprekende kop
+
+- **Beeld: Vanzelf** (zoals in Homo game): tandwiel rechtsboven op het startscherm, keuze Vanzelf/Laag/Gewoon/Hoog, standaard Vanzelf.
+  Telefoon = Gewoon (zoals altijd), computer = Hoog; loopt het spel 5 tellen te traag, dan een stand lager. Keuze blijft bewaard.
+- **Rustiger geluid:** achtergrond zachter; kippen en haan vanzelf alleen af en toe; schoppen en slaan klinken altijd.
+- **Sprekende kop:** klein fotootje rechtsboven, alleen tijdens steigertalk; geen verhalen van Jan meer in de chat.
+
 ## 5-12-2026 · Kies karakter, Jan en Nicole speelbaar
 
 - **Startscherm:** het karakter dat je speelt staat groot in beeld, met een plaatje van zijn eigen 3D-figuur. Met **Kies karakter**
