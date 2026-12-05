@@ -332,31 +332,47 @@ const kippen = new Kippen(scene, {
 // je loopt niet door meubels en mensen heen. Elk meubel van het domein (een losse groep, niet hoger dan 3,2 m en kleiner dan
 // 3,2 m) is een blok; iets hoogs en dunnes (een parasol) alleen zijn paal. Mensen zijn een cirkel.
 { const blokken = [], b = new THREE.Box3(), maat = new THREE.Vector3(), c = new THREE.Vector3();
-  const neem = (o) => { b.setFromObject(o); b.getSize(maat); if (maat.y < 0.25 || maat.x > 3.2 || maat.z > 3.2 || maat.y > 3.2) return;
+  // (Bob 6-12 "zoveel zachte dingen, maak alles hard") iets groters dan 3,2 m (het stalen bootje op het gras, 3,6 m) werd overgeslagen. Een los voorwerp
+  // (groot: true) krijgt nu een gedraaide doos die precies om het voorwerp past, in zijn eigen draaiing; het domein zelf houdt de grens van 3,2 m (muren en vloeren regelt het domein).
+  const draaiDoos = (o) => { o.updateMatrixWorld(true); const q = new THREE.Quaternion(); o.getWorldQuaternion(q); const e = new THREE.Euler().setFromQuaternion(q, "YXZ"), yaw = e.y, c = Math.cos(yaw), s_ = Math.sin(yaw);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, y0 = Infinity, y1 = -Infinity; const v = new THREE.Vector3();
+    o.traverse((m) => { if (!m.isMesh || !m.visible) return; m.geometry.computeBoundingBox?.(); const bb = m.geometry.boundingBox; if (!bb) return;
+      for (const X of [bb.min.x, bb.max.x]) for (const Y of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) { v.set(X, Y, Z).applyMatrix4(m.matrixWorld); const lx = v.x * c - v.z * s_, lz = v.x * s_ + v.z * c; x0 = Math.min(x0, lx); x1 = Math.max(x1, lx); z0 = Math.min(z0, lz); z1 = Math.max(z1, lz); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
+    if (!(x1 > x0) || y1 - y0 < 0.25) return null; const cl = [(x0 + x1) / 2, (z0 + z1) / 2]; return { cx: cl[0] * c + cl[1] * s_, cz: -cl[0] * s_ + cl[1] * c, c, s: s_, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 }; };
+  const neem = (o, groot = false) => { b.setFromObject(o); b.getSize(maat);
+    if (groot && maat.y >= 0.25 && maat.y < 6 && (maat.x > 3.2 || maat.z > 3.2) && maat.x < 14 && maat.z < 14) { const d = draaiDoos(o); if (d) { blokken.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, o, obb: d }); return; } }
+    if (maat.y < 0.25 || maat.x > 3.2 || maat.z > 3.2 || maat.y > 3.2) return;
     if (maat.y > 1.9 && maat.x > 1 && maat.z > 1) { b.getCenter(c); blokken.push({ x0: c.x - 0.1, x1: c.x + 0.1, z0: c.z - 0.1, z1: c.z + 0.1, o }); } else blokken.push({ x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z, o }); };
   dom.groep.updateMatrixWorld(true); for (const o of dom.groep.children) if (o.isGroup && o.visible) neem(o);
   if (W.tafel) { if (W.tafelBlokken) blokken.push(...W.tafelBlokken); else neem(W.tafel); }   // de lange tafel in zes stukken (lokaal 1-12)
-  W.blokNeem = (o) => { o.userData.blok = true; neem(o); };
+  W.blokNeem = (o) => { o.userData.blok = true; neem(o, true); };
   W.blokWeg = (o) => { o.userData.blok = false; for (let i = blokken.length - 1; i >= 0; i--) if (blokken[i].o === o) blokken.splice(i, 1); };   // (Bob 5-12) iets hards dat je oppakt (het madentafeltje)
   // (issue #44, Bob 2-12: "nieuwe dingen worden vanzelf hard") alles wat geladen is met laadGlb heeft userData.pad; staat er in assets/catalogus.json
   // botsing.soort "blok" bij, dan wordt het hard, waar het ook staat. Eén keer na het laden, en daarna elke 5 s voor wat er later bij komt.
   // Niet: wat al hard is (userData.blok), wat onzichtbaar is, wat aan een mens hangt (in de hand) of op een boot staat (die varen).
   W.hardUitCatalogus = async () => { let cat; try { cat = await (await fetch(`assets/catalogus.json?v=${window.VERSIE ?? ""}`)).json(); } catch { return 0; }
-    const hard = new Set(cat.filter((a) => a.botsing?.soort === "blok").map((a) => a.bestand)); let n = 0;
+    // (Bob 6-12 "maak alles hard") ook wat nog geen keuze had ("?"): stoelen, kratten, tassen, emmers. Niet: dieren, mensen, bomen en auto's (die botsen op hun eigen manier) en de dunne hengelpinnen.
+    const hard = new Set(cat.filter((a) => a.botsing?.soort === "blok" || (a.botsing?.soort === "?" && !/^(dieren|mensen|weide|bomen|autos)\//.test(a.bestand) && !/sand-spike|ragot-steun/.test(a.bestand))).map((a) => a.bestand)); let n = 0;
     const loopt = () => { scene.updateMatrixWorld(true); scene.traverse((o) => { const pad = o.userData?.pad; if (!pad || !hard.has(pad) || o.userData.blok) return;
       let zicht = true, vast = true; for (let q = o; q; q = q.parent) { if (!q.visible) zicht = false; if (q.userData?.blok) vast = false; if (q.isBone || q === W.groen?.boot || q === W.stalenBootje) vast = false; }
       let binnen = false; o.traverse((c) => { if (c !== o && c.userData?.blok) binnen = true; }); if (!zicht || !vast || binnen) return;
-      o.userData.blok = true; o.userData.blokUitCatalogus = true; neem(o); n++; }); };
+      o.userData.blok = true; o.userData.blokUitCatalogus = true; neem(o, true); n++; }); };
     loopt(); setInterval(loopt, 5000); return n; };
   W.blokNeem.neem = neem;
   W.blokken = blokken;
-  const R = 0.25, binnen = (k, x, z, r) => x > k.x0 - r && x < k.x1 + r && z > k.z0 - r && z < k.z1 + r;
+  const R = 0.25, binnen = (k, x, z, r) => { if (!(x > k.x0 - r && x < k.x1 + r && z > k.z0 - r && z < k.z1 + r)) return false; const d = k.obb; if (!d) return true;
+    const dx = x - d.cx, dz = z - d.cz; return Math.abs(dx * d.c - dz * d.s) < d.hx + r && Math.abs(dx * d.s + dz * d.c) < d.hz + r; };
   /** Botst (x, z) met een meubel of een mens? van = waar je nu staat: sta je al ergens in, dan mag je eruit. */
   // de auto's zijn massief (lokaal 30-11; ze zijn langer dan 3,2 m en vielen daardoor buiten de blokken, en ze staan schuin en kunnen rijden): een doos in de assen van de auto
   const autoMaat = new Map(), inAuto = (x, z, r) => { for (const g of Object.values(W.autos ?? {})) { if (!g?.visible) continue; let m = autoMaat.get(g);
       if (!m) { const rot = g.rotation.clone(); g.rotation.set(0, 0, 0); g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); g.rotation.copy(rot); g.updateMatrixWorld(true); m = { hx: (bb.max.x - bb.min.x) / 2, hz: (bb.max.z - bb.min.z) / 2, cx: (bb.max.x + bb.min.x) / 2 - g.position.x, cz: (bb.max.z + bb.min.z) / 2 - g.position.z }; autoMaat.set(g, m); }
       const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y), lx = dx * c - dz * s - m.cx, lz = dx * s + dz * c - m.cz; if (Math.abs(lx) < m.hx + r && Math.abs(lz) < m.hz + r) return true; } return false; };
+  // (Bob 6-12) boomstammen zijn hard: een rooster van 4 m met de stammen (geen struiken), één keer gemaakt
+  let stamRooster = null; const opStam = (x, z, r = 0.2) => { if (!stamRooster) { stamRooster = new Map(); for (const t of W.bomenLijst ?? []) { if (t.soort === "struik") continue; const k = `${Math.floor(t.x / 4)},${Math.floor(t.z / 4)}`; if (!stamRooster.has(k)) stamRooster.set(k, []); stamRooster.get(k).push({ x: t.x, z: t.z, r: Math.min(0.55, 0.22 + (t.h ?? 8) * 0.018) }); } }
+    const gx = Math.floor(x / 4), gz = Math.floor(z / 4); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of stamRooster.get(`${gx + i},${gz + j}`) ?? []) if (Math.hypot(x - t.x, z - t.z) < t.r + r) return true; return false; };
+  W.opStam = opStam;
   W.botst = (x, z, van, zelf = null) => { if (inAuto(x, z, 0.2) && !(van && inAuto(van.x, van.z, 0.2))) return true;
+    if (opStam(x, z) && !(van && opStam(van.x, van.z))) return true;
     for (const k of blokken) if (binnen(k, x, z, R) && !(van && binnen(k, van.x, van.z, R))) return true;
     if (W.weide?.raak(x, z, van)) return true;   /* de schapen, de bok en de ezel (Bob 1-12) */
     for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) { if (w === zelf || (w === peppie && !zelf) || !w.g.visible || (w === cocks && !cocks.wakker)) continue; const p = w.g.position, d = Math.hypot(x - p.x, z - p.z); if (d < 0.55 && !(van && afstandXZ(van, p) < 0.55)) return true; }
