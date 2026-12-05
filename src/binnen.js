@@ -249,6 +249,15 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
   return {
     fan: draai, F, G, stukken,
     /** (voor de test) de grap nu */ __grap() { G.rust = 0; G.binnenT = 99; },
+    /** (Bob 5-12: "waarom breekt Wims hengel, maar kan de mijne door de ventilator?") Gaat een hengel van p0 (kolf) naar p1 (top) door de draaiende
+     *  bladen? Dan knapt hij daar: knap, het topje vliegt weg en valt op de vloer (zoals bij Wim). Geeft { t } (0..1, waar langs de hengel) of null. */
+    raakFan(p0, p1) { if (!F.aan) return null; const c = draai.getWorldPosition(V(0, 0, 0)), dy = p1.y - p0.y; if (Math.abs(dy) < 1e-3) return null;
+      const t = (c.y - p0.y) / dy; if (t <= 0.05 || t >= 1) return null; const P = p0.clone().lerp(p1, t); if (afstandXZ(P, c) >= 0.67) return null;
+      geluid.speel("knap", { gain: 1 }); geluid.speel("klap", { gain: 0.7, rate: 1.7 });
+      const dir = p1.clone().sub(p0).normalize(), L = p0.distanceTo(p1) * (1 - t), st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.007, L, 6), topMat);
+      st.position.copy(P).addScaledVector(dir, L / 2); st.quaternion.setFromUnitVectors(V(0, 1, 0), dir); scene.add(st);
+      const raak = V(P.z - c.z, 0, -(P.x - c.x)).normalize(); stukken.push({ m: st, v: raak.multiplyScalar(4.5).add(V(0, 1.2, 0)), w: V(Math.random() * 9, Math.random() * 4, Math.random() * 9), ligt: false, t: 0 });
+      return { t }; },
     /** Waar de bladen draaien (wereld) en hoe groot: voor de grap met Wims hengel. */
     fanPlek() { return draai.getWorldPosition(V(0, 0, 0)); }, fanStraal: 0.67,
     stap(dt) { if (F.aan) draai.rotation.y += dt * F.toeren; stapGrap(dt); stapStukken(dt); },
