@@ -206,6 +206,7 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - De madenbak op de linker steiger (de kippen eten eruit).
 - De karpertent met stretcher en de JBL-speaker, met whisky en een Kronenbourg ervoor: **Muziek** / **Stil** (A) bij de JBL, met echte muziek.
 - Het witte afdekzeil op het gras: **Uitklappen** / **Opvouwen** (A).
+- De onthaakmat (Bob 4-12): **Uitrollen** / **Oprollen** (A), **Meenemen** / **Neerleggen**. Met een vis in je handen: **Op de mat**, dan **Meten** (de lengte staat kort bij de staart), **Foto** (een maat maakt hem, met flits) en **Verlaat** (de vis weer in je handen). Een reus (vanaf 1,80 m): een maat knielt mee. Soms een klap van de staart: "auw!". **Terug** aan de waterkant of op de steiger: knielen, de vis in het water houden, loslaten.
 - De zwembadrobot maakt in banen het zwembad schoon, met zijn drijvende kabel naar de voeding.
 - Verder op het terrein: de vakantieboot aan de rechter steiger, een stalen bootje op het gras, een koelkast, meubels, parasols,
   potplanten en een picknicktafel.
@@ -342,6 +343,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/structuur.js` | structuur onder water: oude muren en takken van omgevallen bomen, waar de vis zich verzamelt |
 | `src/meubels.js` | de meubels van het domein als echte modellen (stoelen, tafeltjes, parasols, emmers, ligbedden, banden) |
 | `src/spullen.js` | Pauls spullen: madenbak, pellets en halibut, karpertent met JBL en muziek, afdekzeil, zwembadrobot, vakantieboot, stalen bootje, koelkast; vis loslaten in het zwembad; restaurantbelletje (A: "ding") en menukaart op de picknicktafel |
+| `src/onthaakmat.js` | de onthaakmat: uitrollen en oprollen (het spel legt het platte raster op een spiraal), meenemen, de vis erop, meten, staartklap, foto door een maat, snel terugzetten aan de rand; samen via steigertalk (spul "onthaakmat") |
 | `src/voeren.js` | voeren met de voerschep, de bak vullen, halibut gieten, omscheppen en uitglijden |
 | `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
 | `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet en GoPro |
@@ -502,6 +504,7 @@ Per asset een map:
 | `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel met `src/kleding.js`, staan/lopen/zitten, meten of het door het lijf steekt en hoe ver de stof rekt). Referentiefoto's lokaal in `ref/waadpakken/`. Twee losse pijpen vanaf het kruis: onder het kruis is elk bovenbeen een strakke dij (gemeten op huid en broek), en het spel verbergt bij het aantrekken wat eronder zit (`verbergOnder`, de bovenrand staat als `rand` in het pak). De benen buigen op de botten zelf (dij/scheen, 11 cm overgang om de knie), niet op de wijde broek. Het pak koppelt op botnaam aan het skelet van de eigenaar |
 | `tools/whisky-glas/` | het whiskyglaasje |
 | `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
+| `tools/mat/` | de onthaakmat (Blender, stofsimulatie voor de kreukels; textuur met het meetlint) |
 | `tools/zwembad/` | zwembadrobot, kabel en voeding |
 | `tools/krimp/` | verkleint texturen die je nooit groot ziet (`krimp.mjs`) |
 
@@ -824,6 +827,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 #### `assets/spullen/` (25)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
+- `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m** met meetlint: zelf gemaakt naar Bobs foto's (`tools/mat/onthaakmat.py`, `tools/mat/textuur.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
 - `afdekzeil.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil.py`); weefseltextuur uit ambientCG Fabric014 (tools/zeil/textuur.py). *Eigen werk; textuur ambientCG CC0*
 - `alecto-fr300oe-lader.glb` **Laadstation Alecto FR300OE met adapter en snoer 1,8 m**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*

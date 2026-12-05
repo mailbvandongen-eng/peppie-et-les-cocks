@@ -1005,6 +1005,25 @@
    "reden": "plat zeil op het gras, je loopt eroverheen (src/spullen.js, deel 5)"
   }
  },
+ "spullen/onthaakmat.glb": {
+  "naam": "Onthaakmat 2,60 x 1,25 m, donker en glanzend, met meetlint langs de lange rand (rolt op en uit in het spel)",
+  "bron": "Zelf gebouwd in Blender naar Bobs foto's (ref/onthaakmat-1..4.jpg): tools/mat/onthaakmat.py (stofsimulatie voor de kreukels) en tools/mat/textuur.py (opdruk van het lint, kreukels); weefseltextuur uit ambientCG Fabric014",
+  "licentie": "eigen werk; textuur CC0 (ambientCG); geen merklogo's",
+  "botsing": {
+   "soort": "geen",
+   "reden": "platte mat op het gras, je staat en knielt erop (src/onthaakmat.js)"
+  }
+ },
+ "spullen/onthaaktang.glb": {
+  "naam": "Lange onthaaktang (bektang), 30 cm, zwart staal met rode handgrepen, zoals in Bobs video ref/meerval-landen.mp4; oorsprong in de handgreep, punt naar +z, scharnier langs +y",
+  "bron": "“Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db); geschaald naar 30 cm, metaal donkerder gemaakt, texturen 512 webp (tools/tang/bouw.sh)",
+  "maker": "lemanitek",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, alleen in de hand bij het snel terugzetten (src/onthaakmat.js)"
+  }
+ },
  "hengels/penn-spinfisher.glb": {
   "naam": "Penn Spinfisher VII 6500 (werpmolen, zwart met goud), op ware grootte met vaste assen: voet boven, spoel naar +z, slinger +x",
   "bron": "Zelf gebouwd in Blender naar de productfoto's van Penn (via tackledirect.com); maten geschat uit die foto's, de spoeldoorsnee gesteund door Penn's opgave van 107 cm lijn per slag bij 5,6:1 (tools/molen/penn-spinfisher.py); opdruk nagetekend (tools/molen/maak_opdruk.py)",
