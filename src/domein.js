@@ -575,7 +575,7 @@ export function bouwDomein(W, scene) {
   // links bruingrijs ("Weathered Planks", ref/linker-steiger-overzicht.jpg), midden licht zilvergrijs met de nagelrijen ("Plank Flooring 03",
   // ref/wim-middelste-steiger.png), rechts donker ("Dark Wooden Planks", ref/rechter-steiger.png)
   const hout = (n, kleur) => mat("hout" + n, { map: laadT(`steigerhout-${n}.jpg`, true, [0.5, 0.5]), color: kleur, roughness: 0.92 });
-  const houtL = hout("links", "#f2ede6"), houtM = hout("midden", "#d9d6d0"), houtR = hout("rechts", "#cfc9c2");
+  const houtL = hout("links", "#f2ede6"), houtM = hout("midden", "#e2e0dc"), houtR = hout("rechts", "#cfc9c2");
   const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4], trapMat: mat("steentrap", { map: T("steen"), color: "#b3ada3", roughness: 0.95 }) });   // (Bob 5-12) de trap het talud op is van grijze steen, niet van hout (ref/linker-steiger-overzicht.jpg, ref/middelste-steiger-vanaf-water.jpg)
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
     stapelstoel(SL.x - 3.4, SL.z0 - 3.0, 0.2, "#26282a"); stapelstoel(SL.x - 0.9, SL.z0 + 0.7, -0.3, "#26282a", y); tafeltje(SL.x - 2.2, SL.z0 + 0.25, "#26282a", y, 0.5); parasol(SL.x - 2.4, SL.z0 - 3.3, "#e0573a", false);   /* (Bob 1-12) opgeruimd: de stoelen verder uit elkaar, de parasol niet op de steiger maar boven op het gras; (Bob 3-12) de parasol een stukje opzij, de hengels van de groene boot rechtop ernaast (src/groeneboot.js) en één stoel van de steiger erbij */
