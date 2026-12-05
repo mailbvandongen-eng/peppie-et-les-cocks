@@ -456,5 +456,11 @@
     "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s begint het, daarna continu alle goedgekeurde opnames (assets/geluid/stemmen.json: talk-lach, talk-zin) in een geschudde rij, met pauze_s seconden ertussen. Opent iemand de chat om te typen, dan stopt de stem. stem_snelheid: hoeveel sneller (en dus hoger) de stemmen klinken; 1 = echt, 1,2 = een beetje Donald Duck (Bob 4-12).",
     "pauze_s": [1, 4],
     "stem_snelheid": 1.2
+  },
+  "geluid": {
+    "uitleg": "Rust in het geluid (Bob 5-12: achtergrond iets stiller, minder gillende kippen). achtergrond = hoe hard rivier, vogels, krekels, wind en kabbelen klinken (1 = zoals eerst); kip_rust_s = hoeveel seconden er minstens zit tussen twee kippengeluiden die vanzelf komen (scharrelen, wegrennen); haan_rust_s = idem voor de haan. Schoppen, slaan en een kip in het water klinken altijd.",
+    "achtergrond": 0.65,
+    "kip_rust_s": [25, 60],
+    "haan_rust_s": [120, 240]
   }
 }
