@@ -1528,6 +1528,36 @@
   "bron": "“Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map)",
   "licentie": "CC0"
  },
+ "steigerhout-links.jpg": {
+  "naam": "Steigerhout links (bruingrijs, 90° gedraaid zodat de planken langs de steiger lopen; ref/ foto's van de steigers, Bob 5-12)",
+  "bron": "“Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva), 1k diffuse",
+  "licentie": "CC0"
+ },
+ "steigerhout-links.ktx2": {
+  "naam": "Steigerhout links (bruingrijs, 90° gedraaid zodat de planken langs de steiger lopen; ref/ foto's van de steigers, Bob 5-12), KTX2 voor het spel (ETC1S, mipmaps, zoals tools/ktx2/omzetten.mjs)",
+  "bron": "“Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva)",
+  "licentie": "CC0"
+ },
+ "steigerhout-midden.jpg": {
+  "naam": "Steigerhout midden (licht zilvergrijs met nagelrijen; ref/ foto's van de steigers, Bob 5-12)",
+  "bron": "“Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield), 1k diffuse",
+  "licentie": "CC0"
+ },
+ "steigerhout-midden.ktx2": {
+  "naam": "Steigerhout midden (licht zilvergrijs met nagelrijen; ref/ foto's van de steigers, Bob 5-12), KTX2 voor het spel (ETC1S, mipmaps, zoals tools/ktx2/omzetten.mjs)",
+  "bron": "“Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield)",
+  "licentie": "CC0"
+ },
+ "steigerhout-rechts.jpg": {
+  "naam": "Steigerhout rechts (donker verweerd; ref/ foto's van de steigers, Bob 5-12)",
+  "bron": "“Dark Wooden Planks” — Poly Haven (Amal Kumar), 1k diffuse",
+  "licentie": "CC0"
+ },
+ "steigerhout-rechts.ktx2": {
+  "naam": "Steigerhout rechts (donker verweerd; ref/ foto's van de steigers, Bob 5-12), KTX2 voor het spel (ETC1S, mipmaps, zoals tools/ktx2/omzetten.mjs)",
+  "bron": "“Dark Wooden Planks” — Poly Haven (Amal Kumar)",
+  "licentie": "CC0"
+ },
  "bomen/eztree-boom.glb": {
   "naam": "Eiken en essen (zes bomen)",
   "bron": "Gemaakt met EZ-Tree van Daniel Greenheck (MIT, github.com/dgreenheck/ez-tree), presets Oak/Ash; schors “Bark Brown 02” van Poly Haven (CC0); bladeren uit EZ-Tree",
