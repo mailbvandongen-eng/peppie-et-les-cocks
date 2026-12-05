@@ -50,9 +50,12 @@ self.addEventListener("fetch", (e) => {
   else if (/\/versie\.json$/.test(u.pathname) || /\/(assets|data|lib|src)\//.test(u.pathname)) e.respondWith(netwerkEerst(req, e));
 });
 
-// opruimen: { soort: "opruimen", hash: { pad: kenmerk } } — bestanden met een kenmerk dat niet meer in de lijst staat gaan weg
+// { soort: "opruimen", hash: { pad: kenmerk }, bewaar: [adres] } (src/opstart.js, na de start): bestanden met een kenmerk dat niet meer in de
+// lijst staat gaan weg; de opstartbestanden die nog niet bewaard zijn (de eerste start, vóór clients.claim) worden bewaard. Die komen uit de
+// gewone cache van de browser (nog geen 10 minuten oud), niet opnieuw over de lijn.
 self.addEventListener("message", (e) => {
-  if (e.data?.soort !== "opruimen" || !e.data.hash) return; const H = e.data.hash, basis = new URL("./", location.href).pathname;
+  if (e.data?.soort !== "opruimen" || !e.data.hash) return; const H = e.data.hash;
   e.waitUntil(caches.open(CACHE).then(async (c) => { for (const r of await c.keys()) { const u = new URL(r.url); if (!metKenmerk(u)) continue;
-    const pad = decodeURIComponent(u.pathname.slice(basis.length)); if (H[pad] !== u.searchParams.get("v")) await c.delete(r); } }));
+      const pad = decodeURIComponent(u.pathname.slice(BASIS.length)); if (H[pad] !== u.searchParams.get("v")) await c.delete(r); }
+    for (const a of e.data.bewaar ?? []) { const u = new URL(a); if (metKenmerk(u) && !(await c.match(a))) await uitCache(new Request(a)).catch(() => {}); } }));
 });
