@@ -16,10 +16,11 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const D = await p.evaluate(() => { const T = window.__spel.W.domein.torenBinnen; return { x: T.DEUR.x, bi: T.bi, tr: T.TRAP }; });
   let r = await loop([[D.x, D.bi + 1.5], [D.x, D.bi + 0.2], [D.x, 0], [-0.4, -0.5]]); console.log("binnen", JSON.stringify(r));
   moet(Math.abs(r.x + 0.4) < 0.1 && Math.abs(r.z + 0.5) < 0.1 && Math.abs(r.y - r.y0) < 0.1, "door de deur naar binnen, op de tegelvloer");
-  r = await loop([[0, 0, 0.3], [-3.5, 0]]); console.log("muur", JSON.stringify(r)); moet(r.x > -D.bi - 0.05, "de oostmuur is hard");
-  const xm = (D.tr.x0 + D.tr.x1) / 2; r = await loop([[0.6, 1.8, 0.3], [xm, 1.8], [xm, -1.68], [0.4, -1.5]]); console.log("trap op", JSON.stringify(r));
-  moet(r.y > r.HV - 0.05 && Math.abs(r.x - 0.4) < 0.15, "de trap op, de slaapkamer in");
-  r = await loop([[0.4, -1.5, 9], [xm, -1.68], [xm, 1.8], [0.4, 1.5]]); console.log("trap af", JSON.stringify(r)); moet(r.y < r.y0 + 0.15, "de trap af, weer beneden");
+  r = await loop([[0, 0, 0.3], [-3.5, 0]]); console.log("muur", JSON.stringify(r)); moet(r.x > -D.bi - 0.05, "de oostmuur is hard (de deur naar het woonhuis zit nu in de achtermuur)");
+  // (Bob 4-12) de trap staat langs de achtermuur (TRAP.langs "x"): van de voet bij de deur naar het portaal omhoog naar het westen
+  const zm = (D.tr.z0 + D.tr.z1) / 2; r = await loop([[-1.0, -0.6, 0.3], [-1.0, zm], [1.65, zm], [1.65, -0.6]]); console.log("trap op", JSON.stringify(r));
+  moet(r.y > r.HV - 0.05 && Math.abs(r.x - 1.65) < 0.15, "de trap op, de slaapkamer in");
+  r = await loop([[1.65, -0.6, 9], [1.65, zm], [-1.0, zm], [-1.0, -0.6]]); console.log("trap af", JSON.stringify(r)); moet(r.y < r.y0 + 0.15, "de trap af, weer beneden");
   // de grap
   const kijk = (oog, doel) => p.evaluate(([oog, doel]) => { const s = window.__spel, k = s.W.domein.torenBinnen.groep, o = k.localToWorld(new s.THREE.Vector3(...oog)), t = k.localToWorld(new s.THREE.Vector3(...doel)); s.spel.modus = "kijk"; s.camera.position.copy(o); s.camera.lookAt(t); }, [oog, doel]);
   await kijk([1.0, 1.6, 1.7], [-1.0, 1.0, -1.2]); await p.waitForTimeout(800); await p.screenshot({ path: UIT + "/duif-kamer.png", timeout: 300000 });

@@ -196,8 +196,9 @@ export function bouwDomein(W, scene) {
   // de maten van de achterkant uit IGN BD TOPO (29-11): het middenstuk is 6 m diep, links en rechts lopen de aanbouwen verder door
   // maten uit IGN BD TOPO en Bobs foto's (ref/huis-zwembad-*.jpg, 29-11): het witte huis is 10,8 m breed en 10,3 m diep, met aan de
   // voorkant een raam, de boogdeur met groene luiken en weer een raam; erachter een vleugel tot 15,1 m
-  // (Bob 1-12, gîte B) hol: de boogdeur van Wims slaapkamer (voor), de doorgang naar de vleugel (achter) en de deur naar de duiventil (west)
-  const yWit = wolfhuis(-12.7, -0.5, -10.3, 0, 2.9, 3.6, 0.62, Mp, Mdonker, { gaten: [["v", -7.85, -6.55, 2.2], ["a", -4.2, -0.8, 2.5], ["w", -1.25, -0.45, 2.15]], binnen: mat("binnenwit", { color: "#f3efe7", roughness: 0.95 }) });   // 12,2 m breed (verhouding op Bobs foto), afgewolfd dak
+  // (Bob 1-12, gîte B) hol: de boogdeur van Wims slaapkamer (voor), de doorgang naar de vleugel (achter) en het raam van de keuken (achter);
+  // (Bob 4-12) in de westmuur het gangetje van het portaal achter de duiventil naar de gang (eerst zat daar een deur de duiventil in)
+  const yWit = wolfhuis(-12.7, -0.5, -10.3, 0, 2.9, 3.6, 0.62, Mp, Mdonker, { gaten: [["v", -7.85, -6.55, 2.2], ["a", -4.2, -0.8, 2.5], ["a", -7.45, -6.05, 2.42], ["w", -5.4, -4.6, 2.15]], binnen: mat("binnenwit", { color: "#f3efe7", roughness: 0.95 }) });   // 12,2 m breed (verhouding op Bobs foto), afgewolfd dak
   gebouw(-15.2, -12.7, -10.3, -1.5, 2.3, Mp, Mdonker, 0.9, true);   // het lage aanbouwtje links (de rest van de IGN-voetafdruk)   // zadeldak met de nok van voor naar achter: een puntgevel naar het zwembad (foto)
   gebouw(-4.5, -0.5, -15.1, -10.3, 3.0, Mp, Mdonker, 1.6, true, true, { gaten: [["v", -4.2, -0.8, 2.5], ["a", -2.9, -2.0, 2.1]], binnen: mat("binnenwit", { color: "#f3efe7", roughness: 0.95 }) });   // de vleugel achter (IGN); hol: naar het huis en naar de serre (Bob 1-12)
   doos(-4.4, yWit + 4.9, -4.0, 0.7, 2.0, 0.6, Mwit); doos(-4.4, yWit + 5.95, -4.0, 0.85, 0.12, 0.75, Mwit); doos(-4.4, yWit + 6.07, -4.0, 0.5, 0.14, 0.4, Mzwart);   // de witte schoorsteen, achter op het dak
@@ -227,10 +228,12 @@ export function bouwDomein(W, scene) {
     wand("z", -8.4, -4.0, -0.3); wand("z", -3.6, -4.0, -0.3);   // de dichte kamer | de slaapkamer | de hal bij de duiventil
     wand("x", -5.4, -12.4, -4.2, [[-6.6, -5.7, 2.1]], Mroze);   // de gang | de keuken
     wand("z", -4.2, -10.0, -5.4, [[-6.4, -5.55, 2.1]], Mroze);   // de keuken | de hal achter (de deur bij de gang: langs de muur staat de keuken)
-    wand("z", -8.2, -10.0, -5.4, [[-8.8, -8.0, 2.1]], Mroze);   // de keuken | het toilet
-    wand("x", -7.0, -9.6, -8.2); wand("z", -9.6, -10.0, -7.0);   // het toilet
+    wand("z", -8.2, -10.0, -5.4, [[-7.0, -6.3, 2.1]], Mroze);   // de keuken | het toilet (Bob 4-12: de deur naast de pedaalemmer)
+    wand("x", -6.2, -9.6, -8.2); wand("z", -9.6, -10.0, -6.2);   // het toilet
     // de keuken: lichtroze muren (de achtermuur); de slaapkamer: houten balken; de hallen: hoeken van rode baksteen
-    doos(-6.2, yv + H / 2, -9.98, 4.0, H, 0.01, Mroze);
+    { const r0 = -7.45, r1 = -6.05, o = 1.05, b_ = 2.2; doos((-8.2 + r0) / 2, yv + H / 2, -9.98, r0 + 8.2, H, 0.01, Mroze); doos((r1 - 4.2) / 2, yv + H / 2, -9.98, -4.2 - r1, H, 0.01, Mroze);   // met het raam boven het aanrecht (Bob 4-12)
+      doos((r0 + r1) / 2, yv + o / 2, -9.98, r1 - r0, o, 0.01, Mroze); doos((r0 + r1) / 2, yv + (b_ + H) / 2, -9.98, r1 - r0, H - b_, 0.01, Mroze);
+      doos((r0 + r1) / 2, yv + (o - 0.5) / 2, -10.15, r1 - r0, o + 0.5, 0.3, Mp); blokken.push([r0, -10.3, r1, -10.0, 0.12]); }   // de borstwering onder het raam
     const Mbalk = mat("balk", { color: "#5a3f2b", roughness: 0.85 }); for (const x of [-7.8, -6.6, -5.4, -4.2]) doos(x, yv + H - 0.08, -2.15, 0.14, 0.16, 3.7, Mbalk);
     for (const [x, z] of [[-3.6, -4.0], [-4.2, -5.4]]) doos(x, yv + H / 2, z, 0.34, H, 0.34, Mb);
     // de serre: een lage bakstenen borstwering, donker houten stijlen met kleine ruitjes, een rode tegelrand en een schuin glazen dak
@@ -251,7 +254,7 @@ export function bouwDomein(W, scene) {
     // de vloeren om op te lopen
     vlakken.push([-12.7, -10.3, -0.5, 0.15, yv], [-4.5, -15.1, -0.5, -10.3, yv], [sx0, sz0 - 0.15, sx1, sz1, yv]);
     const kamers = [   // voor de camera binnen: [x0, x1, z0, z1]
-      ["slaapkamer", -8.4, -3.6, -4.0, -0.3], ["hal", -3.6, -0.8, -4.0, -0.3], ["gang", -12.4, -0.8, -5.4, -4.0], ["keuken", -8.2, -4.2, -10.0, -5.4], ["toilet", -9.6, -8.2, -10.0, -7.0],
+      ["slaapkamer", -8.4, -3.6, -4.0, -0.3], ["hal", -3.6, -0.8, -4.0, -0.3], ["gang", -12.4, -0.8, -5.4, -4.0], ["keuken", -8.2, -4.2, -10.0, -5.4], ["toilet", -9.6, -8.2, -10.0, -6.2],
       ["achterhal", -4.2, -0.8, -14.8, -5.4], ["serre", sx0 + 0.1, sx1 - 0.1, sz0 + 0.1, sz1]].map(([n, x0, x1, z0, z1]) => ({ n, x0, x1, z0, z1, y0: yv, y1: yv + H }));
     return { yv, H, kamers, serre: { x0: sx0, x1: sx1, z0: sz0, z1: sz1, deur: deurS } };
   })();
@@ -261,12 +264,14 @@ export function bouwDomein(W, scene) {
   const toren = new THREE.Group(); toren.position.set(1.8, Math.min(gy(-0.5, 0), gy(4.1, 0), gy(-0.5, -4.6), gy(4.1, -4.6)) - 0.1, -2.3); D.add(toren);   // direct naast het witte huis (Bobs foto's)
   // (Bob 1-12) de duiventil is van binnen te bereiken: alleen de muren zijn hard, met de deur aan de rivierkant open (DEUR, in de assen van de toren)
   const DEUR = { x: -0.1, b: 0.9, h: 2.15 }, TX = 1.8, TZ = -2.3;
-  blokken.push(...[[-0.5, -4.6, 4.1, -4.3, 0.3], [-0.5, -4.6, -0.2, TZ + 1.05, 0.12], [-0.5, TZ + 1.85, -0.2, 0, 0.12], [3.8, -4.6, 4.1, 0, 0.3], [-0.5, -0.3, TX + DEUR.x - DEUR.b / 2, 0, 0.12], [TX + DEUR.x + DEUR.b / 2, -0.3, 4.1, 0, 0.12]]);   // achter en west 30 cm: daar staat de wand van planken verder naar voren (de daken van de buren steken door de muur)   // [.., 0.12]: binnen loop je tot 12 cm langs de muur (anders bleef je 40 cm weg en was de deur dicht)
+  // (Bob 4-12, video duiventil-beneden) de deur naar het gangetje zit in de achtermuur, aan de oostkant, naast de voet van de trap; daarachter het portaal
+  // met de bruine voordeur, en het gangetje naar de keuken van het woonhuis. Eerst zat deze deur in de oostmuur (de rondgang van 2023).
+  const ACHTERDEUR = { x0: -1.95, x1: -1.15, h: 2.4 };   // in de assen van de toren (+x west, +z rivier)
+  blokken.push(...[[-0.5, -4.6, TX + ACHTERDEUR.x0, -4.3, 0.12], [TX + ACHTERDEUR.x1, -4.6, TX + ACHTERDEUR.x1 + 0.5, -4.3, 0.12], [TX + ACHTERDEUR.x1 + 0.5, -4.6, 4.1, -4.3, 0.3], [-0.5, -4.6, -0.2, 0, 0.12], [3.8, -4.6, 4.1, 0, 0.3], [-0.5, -0.3, TX + DEUR.x - DEUR.b / 2, 0, 0.12], [TX + DEUR.x + DEUR.b / 2, -0.3, 4.1, 0, 0.12]]);   // achter en west 30 cm: daar staat de wand van planken verder naar voren (de daken van de buren steken door de muur)   // [.., 0.12]: binnen loop je tot 12 cm langs de muur (anders bleef je 40 cm weg en was de deur dicht)
   const dozen = []; const tdoos = (x, y, z, bx, by, bz, m, bots = true) => { doos(x, y, z, bx, by, bz, m, toren); if (bots) dozen.push([x - bx / 2, y - by / 2, z - bz / 2, x + bx / 2, y + by / 2, z + bz / 2]); };
   const RAAM = { x: -0.2, y: 5.2, b: 0.95, h: 1.15 };   // het raam halverwege (Bobs foto 29-11)
-  const OOSTDEUR = { z0: 1.05, z1: 1.85, h: 2.4 };   // (Bob 1-12, gîte B) de deur van de hal van het woonhuis de duiventil in, in de oostmuur (assen van de toren)
-  tdoos(0, TH / 2, -TB / 2 + MD / 2, TB, TH, MD, Mb); tdoos(TB / 2 - MD / 2, TH / 2, 0, MD, TH, TB, Mb);
-  { const x = -TB / 2 + MD / 2, { z0: a_, z1: b_, h: hd } = OOSTDEUR; tdoos(x, TH / 2, (-TB / 2 + a_) / 2, MD, TH, a_ + TB / 2, Mb); tdoos(x, TH / 2, (TB / 2 + b_) / 2, MD, TH, TB / 2 - b_, Mb); tdoos(x, (hd + TH) / 2, (a_ + b_) / 2, MD, TH - hd, b_ - a_, Mb); }
+  { const z = -TB / 2 + MD / 2, { x0: a_, x1: b_, h: hd } = ACHTERDEUR; tdoos((-TB / 2 + a_) / 2, TH / 2, z, a_ + TB / 2, TH, MD, Mb); tdoos((TB / 2 + b_) / 2, TH / 2, z, TB / 2 - b_, TH, MD, Mb); tdoos((a_ + b_) / 2, (hd + TH) / 2, z, b_ - a_, TH - hd, MD, Mb); }   // de achtermuur met de deur naar het portaal
+  tdoos(TB / 2 - MD / 2, TH / 2, 0, MD, TH, TB, Mb); tdoos(-TB / 2 + MD / 2, TH / 2, 0, MD, TH, TB, Mb);   // west en oost dicht
   { const zf = TB / 2 - MD / 2, r0 = RAAM.y - RAAM.h / 2, r1 = RAAM.y + RAAM.h / 2, l0 = RAAM.x - RAAM.b / 2, l1 = RAAM.x + RAAM.b / 2;
     { const d0 = DEUR.x - DEUR.b / 2, d1 = DEUR.x + DEUR.b / 2; tdoos((-TB / 2 + d0) / 2, r0 / 2, zf, d0 + TB / 2, r0, MD, Mb); tdoos((TB / 2 + d1) / 2, r0 / 2, zf, TB / 2 - d1, r0, MD, Mb); tdoos(DEUR.x, (DEUR.h + r0) / 2, zf, DEUR.b, r0 - DEUR.h, MD, Mb); }   // met de deur (Bob 1-12)
     tdoos(0, (r1 + TH) / 2, zf, TB, TH - r1, MD, Mb); tdoos((-TB / 2 + l0) / 2, RAAM.y, zf, l0 + TB / 2, RAAM.h, MD, Mb); tdoos((TB / 2 + l1) / 2, RAAM.y, zf, TB / 2 - l1, RAAM.h, MD, Mb);
@@ -275,8 +280,11 @@ export function bouwDomein(W, scene) {
     for (const k of [-1, 1]) { tdoos(k * (RAAM.b / 2 + 0.12), RAAM.y, zf + 0.17, 0.24, RAAM.h, 0.06, Mlicht, false); tdoos(k * (RAAM.b / 2 - 0.02), RAAM.y, zf - 0.25, 0.06, RAAM.h, 0.5, Mwit, false); } }
   // binnen gepleisterd, zodat je door het raam een kamer ziet
   { const bi = TB - 2 * MD - 0.02, y = (HV + TH) / 2, h = TH - HV; doos(0, y, -TB / 2 + MD + 0.01, bi, h, 0.02, Mp, toren); for (const k of [-1, 1]) doos(k * (TB / 2 - MD - 0.01), y, 0, 0.02, h, bi, Mp, toren); }
-  const TRAP = { x0: 1.1, x1: 1.82, z0: -1.82, z1: 1.75, gatZ: 0.0 };   // de trap van witte planken langs de westmuur, van voor (beneden) naar achter (boven)
-  { const bi = TB / 2 - MD, vl = mat("vloer", { color: "#9a6b44" }); tdoos((-bi + TRAP.x0) / 2, HV, 0, TRAP.x0 + bi, 0.2, 2 * bi, vl); tdoos((TRAP.x0 + bi) / 2, HV, (TRAP.gatZ + bi) / 2, bi - TRAP.x0, 0.2, bi - TRAP.gatZ, vl); }
+  // (Bob 4-12: "de trap staat een kwartslag gedraaid") de trap loopt langs de achtermuur: de voet bij de deur naar het portaal (oost), boven bij de westmuur.
+  // Open treden van licht hout, een witte trapboom met een paal met een bol, de onderkant dicht met gewitte planken (Bobs video duiventil-beneden).
+  // langs: "x" (de trap stijgt naar +x); gatX: vanaf hier is de slaapkamervloer open boven de trap (anders stoot je je hoofd).
+  const TRAP = { x0: -0.85, x1: 1.83, z0: -1.83, z1: -1.08, langs: "x", gatX: 0.3 };
+  { const bi = TB / 2 - MD, vl = mat("vloer", { color: "#9a6b44" }); tdoos((-bi + TRAP.gatX) / 2, HV, 0, TRAP.gatX + bi, 0.2, 2 * bi, vl); tdoos((TRAP.gatX + bi) / 2, HV, (TRAP.z1 + 0.03 + bi) / 2, bi - TRAP.gatX, 0.2, bi - TRAP.z1 - 0.03, vl); }   // met het trapgat langs de achtermuur
   tdoos(0, TH - 0.1, 0, TB, 0.2, TB, Mhout);
   // beneden een gewone deur met een stenen omlijsting; in de gevel alleen kleine nissen: vier aan de voorkant rond het raam en een
   // paar aan de zijkant (Bobs foto 29-11). Geen hoekstenen.
@@ -300,22 +308,86 @@ export function bouwDomein(W, scene) {
   const binnenTex = (n, r = 1) => { const t = new THREE.TextureLoader().load(`assets/binnen/${n}.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(r, r); return t; };
   const Mtegel = mat("binnentegel", { map: binnenTex("tegels-beige", 0.5), roughness: 0.6 }), Mplank = mat("binnenplank", { map: binnenTex("planken-gewit", 0.5), roughness: 0.9 }), Mplafond = mat("plafond", { color: "#f3f1ec", roughness: 0.95 }), Mtrap = mat("trapwit", { color: "#efece4", roughness: 0.7 });
   let gMax = -Infinity; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) gMax = Math.max(gMax, gy(-0.5 + i * 1.15, -4.6 + j * 1.15));
-  const TBIN = { bi: TB / 2 - MD, y0: Math.max(0.12, gMax - toren.position.y + 0.04), HV, TH, TRAP, DEUR, groep: toren };   // de tegelvloer boven het hoogste gras binnen (het terrein loopt schuin)
+  const TBIN = { bi: TB / 2 - MD, y0: Math.max(0.12, gMax - toren.position.y + 0.04), HV, TH, TRAP, DEUR, ACHTERDEUR, groep: toren };   // de tegelvloer boven het hoogste gras binnen (het terrein loopt schuin)
   { const bi = TBIN.bi, h = HV - 0.1 - TBIN.y0, y = TBIN.y0 + h / 2, d0 = DEUR.x - DEUR.b / 2, d1 = DEUR.x + DEUR.b / 2;
     doos(0, TBIN.y0 - 0.01, 0, 2 * bi, 0.02, 2 * bi, Mtegel, toren); doos(DEUR.x, TBIN.y0 - 0.01, bi + MD / 2, DEUR.b, 0.02, MD + 0.02, Mtegel, toren);   // de vloer en de drempel
-    doos(0, HV - 0.105, 0, 2 * bi, 0.01, 2 * bi, Mplafond, toren);   // het plafond (de onderkant van de slaapkamervloer)
-    const V_ = 0.17; doos(0, y, -bi + V_, 2 * bi, h, 0.02, Mplank, toren); { const { z0: a_, z1: b_, h: hd } = OOSTDEUR; doos(-(bi - 0.01), y, (-bi + a_) / 2, 0.02, h, a_ + bi, Mplank, toren); doos(-(bi - 0.01), y, (bi + b_) / 2, 0.02, h, bi - b_, Mplank, toren); doos(-(bi - 0.01), (hd + TBIN.y0 + HV - 0.1) / 2, (a_ + b_) / 2, 0.02, HV - 0.1 - hd - TBIN.y0, b_ - a_, Mplank, toren); } doos(bi - V_, y, 0, 0.02, h, 2 * bi, Mplank, toren);   // achter, oost, west; achter en west 17 cm naar voren: de dakranden van de buren (45 cm overstek) staken door de muur de kamer in (Bob 1-12)
+    { const g = TRAP.gatX, zg = TRAP.z1 + 0.03; doos((-bi + g) / 2, HV - 0.105, 0, g + bi, 0.01, 2 * bi, Mplafond, toren); doos((g + bi) / 2, HV - 0.105, (zg + bi) / 2, bi - g, 0.01, bi - zg, Mplafond, toren); }   // het plafond (de onderkant van de slaapkamervloer), open boven de trap
+    const V_ = 0.17; { const { x0: a_, x1: b_ } = ACHTERDEUR, hd = 2.15, zp = -bi + V_; doos((-bi + a_) / 2, y, zp, a_ + bi, h, 0.02, Mplank, toren); doos((bi + b_) / 2, y, zp, bi - b_, h, 0.02, Mplank, toren); doos((a_ + b_) / 2, (TBIN.y0 + hd + HV - 0.1) / 2, zp, b_ - a_, HV - 0.1 - hd - TBIN.y0, 0.02, Mplank, toren);
+      for (const x of [a_, b_]) doos(x, TBIN.y0 + hd / 2, (zp - TB / 2) / 2, 0.02, hd, TB / 2 + zp, Mplank, toren); doos((a_ + b_) / 2, TBIN.y0 + hd, (zp - TB / 2) / 2, b_ - a_, 0.02, TB / 2 + zp, Mplank, toren);   // de dagkanten van de deur, ook gewitte planken
+      doos((a_ + b_) / 2, TBIN.y0 - 0.01, (zp - TB / 2) / 2, b_ - a_, 0.02, TB / 2 + zp + 0.02, Mtegel, toren); }   // de drempel
+    doos(-(bi - 0.01), y, 0, 0.02, h, 2 * bi, Mplank, toren); doos(bi - V_, y, 0, 0.02, h, 2 * bi, Mplank, toren);   // achter, oost, west; achter en west 17 cm naar voren: de dakranden van de buren (45 cm overstek) staken door de muur de kamer in (Bob 1-12)
     doos((-bi + d0) / 2, y, bi - 0.01, d0 + bi, h, 0.02, Mplank, toren); doos((bi + d1) / 2, y, bi - 0.01, bi - d1, h, 0.02, Mplank, toren); doos(DEUR.x, (DEUR.h + TBIN.y0 + HV - 0.1) / 2, bi - 0.01, DEUR.b, HV - 0.1 - DEUR.h - TBIN.y0, 0.02, Mplank, toren); }
-  { const n = 22, rise = (HV + 0.1 - TBIN.y0) / n, run = (TRAP.z1 - TRAP.z0) / n, br = TRAP.x1 - TRAP.x0 - 0.06, xm = (TRAP.x0 + TRAP.x1) / 2 - 0.02;
-    for (let i = 0; i < n; i++) { const top = TBIN.y0 + (i + 1) * rise, zm = TRAP.z1 - (i + 0.5) * run; doos(xm, top - 0.02, zm, br, 0.04, run + 0.03, Mtrap, toren); doos(xm, top - rise / 2, zm + run / 2, br, rise, 0.02, Mtrap, toren);
-      vlakken.push([TX + TRAP.x0, TZ + zm - run / 2, TX + TRAP.x1, TZ + zm + run / 2, toren.position.y + top]); }
-    const L = Math.hypot(TRAP.z1 - TRAP.z0, HV + 0.1 - TBIN.y0), boom = doos(TRAP.x0 + 0.02, (TBIN.y0 + HV) / 2, (TRAP.z0 + TRAP.z1) / 2, 0.05, 0.28, L, Mtrap, toren); boom.rotation.x = Math.atan2(HV + 0.1 - TBIN.y0, TRAP.z1 - TRAP.z0); }   // de trapboom aan de open kant
+  // de trap (Bob 4-12): 22 open treden van licht hout langs de achtermuur, stijgend naar het westen. Onder de treden een dichte wand van
+  // gewitte planken die met de treden mee trapt (op de video hangt daar De kus aan), aan de open kant een witte trapboom, een leuning en
+  // onderaan een witte paal met een bol.
+  { const n = 22, H_ = HV + 0.1 - TBIN.y0, rise = H_ / n, run = (TRAP.x1 - TRAP.x0) / n, br = TRAP.z1 - TRAP.z0, zm = (TRAP.z0 + TRAP.z1) / 2, y0 = TBIN.y0;
+    const Mtrede = mat("trede", { map: binnenTex("planken-gewit", 0.5), color: "#e9d9bb", roughness: 0.75 });
+    for (let i = 0; i < n; i++) { const top = y0 + (i + 1) * rise, xm = TRAP.x0 + (i + 0.5) * run; doos(xm, top - 0.02, zm, run + 0.035, 0.04, br, Mtrede, toren);
+      { const h_ = Math.min(top - 0.04, y0 + 2.2) - y0; doos(xm, y0 + h_ / 2, TRAP.z1 - 0.01, run + 0.002, h_, 0.02, Mplank, toren); }   // de dichte onderkant aan de kamerkant: trapsgewijs, tot 2,2 m; daarboven zie je de open treden
+      vlakken.push([TX + xm - run / 2, TZ + TRAP.z0, TX + xm + run / 2, TZ + TRAP.z1, toren.position.y + top]); }
+    const L = Math.hypot(TRAP.x1 - TRAP.x0, H_), hoek = Math.atan2(H_, TRAP.x1 - TRAP.x0);
+    const schuin = (dy, hh, dz) => { const m_ = doos((TRAP.x0 + TRAP.x1) / 2, y0 + H_ / 2 + dy, TRAP.z1 + dz, L, hh, 0.045, Mtrap, toren); m_.rotation.z = hoek; return m_; };
+    schuin(0.02, 0.26, 0.03); schuin(0.92, 0.07, 0.03);   // de trapboom en de leuning
+    for (let i = 2; i < n - 1; i += 3) { const x = TRAP.x0 + (i + 0.5) * run, top = y0 + (i + 1) * rise; doos(x, top + 0.47, TRAP.z1 + 0.03, 0.035, 0.9, 0.035, Mtrap, toren); }   // spijlen
+    doos(TRAP.x0 - 0.02, y0 + 0.62, TRAP.z1 + 0.03, 0.08, 1.24, 0.08, Mtrap, toren); const bol = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), Mtrap); bol.position.set(TRAP.x0 - 0.02, y0 + 1.3, TRAP.z1 + 0.03); toren.add(bol);   // de paal met de bol
+    // de trapwand is hard (je loopt niet onder de trap door de planken, en boven is hij de rand van het trapgat); de onderste treden neem je wel van opzij
+    blokken.push([TX + TRAP.x0 + 3 * run, TZ + TRAP.z1 - 0.03, TX + TRAP.x1 - 0.45, TZ + TRAP.z1 + 0.02, 0.05]); }   // bovenaan (de laatste 45 cm) open: daar stap je opzij de slaapkamer in
   // de vloeren om op te lopen: beneden de tegels (ook de drempel), boven de slaapkamer (zonder het trapgat; je stapt bovenaan opzij de kamer in)
   { const bi = TBIN.bi, y = toren.position.y; vlakken.push([TX - bi, TZ - bi, TX + bi, TZ + bi, y + TBIN.y0], [TX + DEUR.x - DEUR.b / 2, TZ + bi, TX + DEUR.x + DEUR.b / 2, TZ + bi + MD + 0.05, y + TBIN.y0]);
-    vlakken.push([TX - bi, TZ - bi, TX + TRAP.x0, TZ + bi, y + HV + 0.1], [TX + TRAP.x0, TZ + TRAP.gatZ, TX + bi, TZ + bi, y + HV + 0.1]); }
-  vlakken.push([TX - TB / 2, TZ + OOSTDEUR.z0, TX - TBIN.bi, TZ + OOSTDEUR.z1, toren.position.y + TBIN.y0]);   // de drempel naar de hal van het woonhuis
+    vlakken.push([TX - bi, TZ - bi, TX + TRAP.gatX, TZ + bi, y + HV + 0.1], [TX + TRAP.gatX, TZ + TRAP.z1 + 0.03, TX + bi, TZ + bi, y + HV + 0.1]); }
+  vlakken.push([TX + ACHTERDEUR.x0, TZ - TB / 2 - 0.02, TX + ACHTERDEUR.x1, TZ - TBIN.bi, toren.position.y + TBIN.y0]);   // de drempel naar het portaal
+  // ---------- (Bob 4-12, video duiventil-beneden) het portaal achter de duiventil ----------
+  // Door de deur naast de trap kom je in een smal portaal: tegelvloer, witte muren, aan de kant van het erf een lage witte borstwering met
+  // een rode tegelrand en daarboven bruine houten ramen met kleine ruitjes, en de bruine voordeur met ruitjes (dicht) met de rood-gele boei
+  // ernaast. Naar het oosten het gangetje met een rand van gewitte rode baksteen, de gang van het woonhuis in, en zo naar de keuken.
+  // (Op de video gaat het gangetje rechtsaf; het spel is de hele duiventil in spiegelbeeld gebouwd, de bank staat er tegen de oostmuur.)
+  const PORTAAL = (() => {
+    const x0 = -0.5, x1 = 1.9, z0 = -6.0, z1 = -4.6, y = toren.position.y + TBIN.y0, H = 2.45, dW = 0.12, dx0 = TX + ACHTERDEUR.x0, dx1 = TX + ACHTERDEUR.x1;
+    const Mbr = mat("portaalhout", { color: "#a3602e", roughness: 0.5 }), Mru = mat("portaalglas", { color: "#e4f0ee", roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false });
+    const Mwit = mat("binnenwit", { color: "#f3efe7", roughness: 0.95 }), Mrand = mat("tegelrand", { color: "#9b3f2b" });
+    const steenT = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#efe9de"; x.fillRect(0, 0, 256, 256);
+      x.fillStyle = "#c0643f"; for (let j = 0; j < 9; j++) for (let i = 0; i < 2; i++) { const xx = i * 128 + (j % 2) * 60 + ((i * 7 + j * 13) % 19); x.beginPath(); x.ellipse(xx + 40, j * 28 + 16, 34 + ((i + j) % 3) * 8, 5, 0, 0, 6.3); x.fill(); }
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1.2, 1.2); return t; })();   // gewitte baksteen: rode stenen die door de witkalk steken (video 8-10 s)
+    const Mgewit = mat("gewittesteen", { map: steenT, roughness: 0.95 });
+    // de vloer, het plafond en een lessenaarsdak van rode pannen
+    doos((x0 + x1) / 2, y - 0.02, (z0 + z1) / 2, x1 - x0, 0.04, z1 - z0, Mtegel); vlakken.push([x0, z0 + dW, x1 - dW, z1, y]);
+    doos((x0 + x1) / 2, y + H, (z0 + z1) / 2, x1 - x0, 0.03, z1 - z0, Mwit);
+    { const dak = doos((x0 + x1) / 2, y + H + 0.16, (z0 + z1) / 2 - 0.1, x1 - x0 + 0.25, 0.07, z1 - z0 + 0.4, Mrood); dak.rotation.x = -0.16; }
+    // de westmuur: buiten baksteen, binnen wit; de muur van de toren aan de binnenkant wit gepleisterd (met het gat van de deur)
+    doos(x1 - dW / 2, y + H / 2 - 0.15, (z0 + z1) / 2, dW, H + 0.3, z1 - z0, Mb); doos(x1 - dW - 0.005, y + H / 2, (z0 + z1) / 2, 0.01, H, z1 - z0 - dW, Mwit);
+    doos((x0 + dx0) / 2, y + H / 2, z1 - 0.005, dx0 - x0, H, 0.01, Mwit); doos((dx1 + x1 - dW) / 2, y + H / 2, z1 - 0.005, x1 - dW - dx1, H, 0.01, Mwit); doos((dx0 + dx1) / 2, y + (2.15 + H) / 2, z1 - 0.005, dx1 - dx0, H - 2.15, 0.01, Mwit);
+    blokken.push([x1 - dW, z0, x1, z1, 0.12], [x0, z0, x1, z0 + dW, 0.12]);
+    // de kant van het erf: een lage witte borstwering met een rode tegelrand, bruine houten ramen met ruitjes en de voordeur
+    const vd = [-0.02, 0.78], zb = z0 + dW / 2, ob = 0.85;
+    for (const [a_, b_] of [[x0, vd[0]], [vd[1], x1 - dW]]) { doos((a_ + b_) / 2, y + ob / 2 - 0.15, zb, b_ - a_, ob + 0.3, dW, Mp); doos((a_ + b_) / 2, y + ob / 2, zb + dW / 2 + 0.004, b_ - a_, ob, 0.008, Mwit); doos((a_ + b_) / 2, y + ob + 0.02, zb, b_ - a_ + 0.02, 0.04, dW + 0.08, Mrand); }
+    const raamvak = (a_, b_, ya, yb, cols, rows, ouder = D, zz = zb) => { const w = b_ - a_, h = yb - ya, xm = (a_ + b_) / 2, ym = (ya + yb) / 2, k = 0.06;
+      doos(xm, ya + k / 2, zz, w, k, 0.07, Mbr, ouder); doos(xm, yb - k / 2, zz, w, k, 0.07, Mbr, ouder); doos(a_ + k / 2, ym, zz, k, h, 0.07, Mbr, ouder); doos(b_ - k / 2, ym, zz, k, h, 0.07, Mbr, ouder);
+      doos(xm, ym, zz, w - 2 * k, h - 2 * k, 0.01, Mru, ouder);
+      for (let i = 1; i < cols; i++) doos(a_ + k + ((w - 2 * k) * i) / cols, ym, zz, 0.025, h - 2 * k, 0.03, Mbr, ouder);
+      for (let j = 1; j < rows; j++) doos(xm, ya + k + ((h - 2 * k) * j) / rows, zz, w - 2 * k, 0.025, 0.03, Mbr, ouder); };
+    raamvak(x0, vd[0], y + ob + 0.04, y + 2.2, 2, 3); raamvak(vd[1], x1 - dW, y + ob + 0.04, y + 2.2, 3, 3);
+    doos((x0 + x1 - dW) / 2, y + (2.2 + H) / 2, zb, x1 - dW - x0, H - 2.2, dW, Mbr);   // de houten balk boven de ramen en de deur
+    { const g = new THREE.Group(); g.position.set(vd[0], y, zb); D.add(g); const w = vd[1] - vd[0];   // de voordeur (dicht): onder een paneel, boven ruitjes, een klink
+      doos(w / 2, 0.38, 0, w, 0.76, 0.05, Mbr, g); doos(w / 2, 0.38, 0.03, w - 0.16, 0.6, 0.01, mat("portaalpaneel", { color: "#8f5124", roughness: 0.6 }), g); raamvak(0, w, 0.76, 2.2, 3, 3, g, 0);
+      doos(0.08, 1.05, 0.05, 0.02, 0.16, 0.03, mat("klink", { color: "#c9c9c4", metalness: 0.8, roughness: 0.3 }), g); doos(0.12, 1.12, 0.065, 0.1, 0.02, 0.02, M.klink, g); }
+    // de rood-gele boei aan een touwtje naast de deur (video 3-6 s): wit boven, geel, rood onder
+    { const g = new THREE.Group(); g.position.set(-0.25, y + 1.05, zb + 0.13); D.add(g); const r = 0.085;
+      for (const [k, h0, h1] of [["#f4f1ea", 0.32, 0.46], ["#e8b923", 0.16, 0.32], ["#c8221d", 0, 0.16]]) { const m_ = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h1 - h0, 20), mat("boei" + k, { color: k, roughness: 0.55 })); m_.position.y = (h0 + h1) / 2; g.add(m_); }
+      for (const [yy, k] of [[0.46, "#f4f1ea"], [0, "#c8221d"]]) { const kap = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 8, 0, 6.3, yy ? 0 : Math.PI / 2, Math.PI / 2), M["boei" + k]); kap.scale.y = 0.5; kap.position.y = yy; g.add(kap); }
+      const touw = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.55, 6), mat("touw", { color: "#d8cfb8" })); touw.position.y = 0.78; g.add(touw); g.rotation.z = 0.08; }
+    // het gangetje naar het woonhuis: de muurdam met gewitte rode baksteen, en een tree met tegeltjes als de vloer van het huis hoger ligt
+    doos(x0 + 0.006, y + H / 2, (z0 + dW - 5.4) / 2, 0.012, H, -5.4 - z0 - dW, Mgewit); doos(-0.65, y + H / 2, -5.4 + 0.006, 0.3, H, 0.012, Mgewit);
+    const yv = GB.yv, verschil = yv - y;
+    if (Math.abs(verschil) > 0.02) { const lo = Math.min(y, yv), hi = Math.max(y, yv), tegel = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d");
+        for (let i = 0; i < 4; i++) { x.fillStyle = "#f2efe6"; x.fillRect(i * 64, 0, 64, 64); x.strokeStyle = "#2f5f93"; x.lineWidth = 3; x.beginPath(); x.arc(i * 64 + 32, 32, 18, 0, 6.3); x.stroke(); x.fillStyle = "#2f5f93"; for (const [a_, b_] of [[0, 0], [64, 0], [0, 64], [64, 64]]) { x.beginPath(); x.arc(i * 64 + a_, b_, 14, 0, 6.3); x.fill(); } }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();   // de tree met Portugese tegeltjes (video 8 s)
+      doos(verschil > 0 ? x0 + 0.005 : -0.81, (lo + hi) / 2, -5.0, 0.01, hi - lo, 0.8, mat("treetegel", { map: tegel, roughness: 0.4 }));
+      if (Math.abs(verschil) > 0.3) { vlakken.push([x0, -5.4, x0 + 0.35, -4.6, (y + yv) / 2]); doos(x0 + 0.175, (y + yv) / 2 - 0.05, -5.0, 0.35, 0.1, 0.8, Mtegel); } }
+    GB.kamers.push({ n: "portaal", x0, x1: x1 - dW, z0: z0 + dW, z1, y0: y, y1: y + H });
+    return { x0, x1, z0, z1, y, H, deur: { x0: dx0, x1: dx1 }, voordeur: vd };
+  })();
   // achter de toren het lage bakstenen deel tot de achtergevel
-  gebouw(-0.5, 6.9, -6.0, -4.6, 2.6, Mb, Mrood, 1.0, true);   // achter de toren (IGN: 6 m diep)
+  gebouw(1.9, 6.9, -6.0, -4.6, 2.6, Mb, Mrood, 1.0, true);   // achter de toren (IGN: 6 m diep); het stuk achter de oosthelft is het portaal (Bob 4-12)
   // het bakstenen gebouw met het rode dak, rechts naast de toren (IGN: 6 m diep, het laatste stuk 9,1 m), met de grijsblauwe deur en het bordje
   const Moranje = mat("oranjepan", { map: T("pannen", [15, 72, 52]) });   /* felle oranje pannen (dronefoto's, Bob 30-11) */
   const yBak = gebouw(4.1, 15.2, -6.0, 0, 2.6, Mb, Moranje, 1.7, false, true);   /* schilddak (dronefoto's) */   // lager dan het witte huis, met een laag dak (foto)
@@ -594,7 +666,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { erf: ERF, torenBinnen: TBIN, giteB: GB, giteA: GA, klemBinnen, inToren, binnen, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { erf: ERF, torenBinnen: TBIN, giteB: GB, giteA: GA, portaal: PORTAAL, blokken, klemBinnen, inToren, binnen, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 
