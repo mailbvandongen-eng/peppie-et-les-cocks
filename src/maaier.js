@@ -91,7 +91,7 @@ export async function maakMaaier({ scene, W, dom, geluid, fx, laad, plek }) {
       float lengte = binnen * step(0.5, mm.b) * rand * mix(0.018, uLang, mm.r) * (0.65 + 0.7 * h2);
       float an = h1 * 6.2832, ca = cos(an), sa = sin(an); vec2 xz = position.xz + aBuig * position.y * lengte * 2.2; xz = vec2(ca * xz.x - sa * xz.y, sa * xz.x + ca * xz.y);
       vec3 transformed = vec3(wp.x + xz.x, hoogteH(lc) - 0.008 + position.y * lengte, wp.y + xz.y);`)
-      .replace("#include <color_vertex>", "#include <color_vertex>\n vColor.rgb *= 0.82 + 0.3 * h2;"); };
+      .replace("#include <color_vertex>", "#include <color_vertex>\n { vec2 hk = floor((uPatch + aIdx * uStap) / uStap + 0.5); vColor.rgb *= 0.82 + 0.3 * fract(sin(dot(hk, vec2(39.3468, 11.135))) * 24634.6345); }"); };
   const gras = new THREE.Mesh(geo, mat); gras.frustumCulled = false; gras.receiveShadow = true; gras.castShadow = false; gras.userData.bundelEigen = true; gras.name = "maaigras"; scene.add(gras);
 
   // ---------- maaien ----------

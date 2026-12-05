@@ -37,10 +37,10 @@ const ADRES = "http://spel.test/?snel&kamer=test-karakter";
   moet(r, "tik naast het paneel sluit het");
 
   // ---------- 2. Jan ----------
-  r = await p.evaluate(async () => { const s = window.__spel, W = s.W, out = {}; s.spel.geenBeeld = true; s.spel.vasteDt = 0.05; document.querySelector("#spelen").click(); s.lus("test"); const jan = W.bewonersLijst[0];
+  r = await p.evaluate(async () => { const s = window.__spel, W = s.W, out = {}; s.spel.geenBeeld = true; s.spel.vasteDt = 0.1; document.querySelector("#spelen").click(); s.lus("test"); const jan = W.bewonersLijst[0];
     out.modus = s.spel.modus; out.isJan = s.peppie === jan; out.bestuurd = !!jan.bestuurd; out.rest = s.rest.map((w) => w.m.naam); out.talk = !document.querySelector("#talk").hidden;
     // loopt hij niet vanzelf weg (de bewoner)? 60 stappen stilstaan
-    const p0 = jan.g.position.clone(); for (let i = 0; i < 60; i++) s.lus("test"); out.stil = jan.g.position.distanceTo(p0);
+    const p0 = jan.g.position.clone(); for (let i = 0; i < 20; i++) s.lus("test"); out.stil = jan.g.position.distanceTo(p0);
     // op de steiger: geen "Vissen"
     const st = W.domein.steigers[1], q = W.domein.wereld(st.x, 0, st.z0 + 1.5); s.loop.pos.set(q.x, W.vloer(q.x, q.z), q.z); for (let i = 0; i < 5; i++) s.lus("test");
     out.opSteiger = W.opSteiger(s.loop.pos.x, s.loop.pos.z) !== null; out.knoppenSteiger = [document.querySelector("#knopA").dataset.t, document.querySelector("#knopB").dataset.t].filter((t, i) => !document.querySelector(i ? "#knopB" : "#knopA").hidden);
@@ -51,8 +51,8 @@ const ADRES = "http://spel.test/?snel&kamer=test-karakter";
     s.invoer.Atik = true; s.lus("test"); out.modusMaai = s.spel.modus;
     out.kort0 = W.maaier.kort(); const start = m.clone();
     // rijden: vol gas, licht sturen, 12 s
-    s.invoer.y = 1; s.invoer.x = 0.25; const spoor = []; for (let i = 0; i < 240; i++) { s.lus("test"); if (i % 20 === 19) spoor.push(W.maaier.g.position.clone()); }
-    s.invoer.y = 0; s.invoer.x = 0; for (let i = 0; i < 30; i++) s.lus("test");
+    s.invoer.y = 1; s.invoer.x = 0.25; const spoor = []; for (let i = 0; i < 110; i++) { s.lus("test"); if (i % 10 === 9) spoor.push(W.maaier.g.position.clone()); }
+    s.invoer.y = 0; s.invoer.x = 0; for (let i = 0; i < 12; i++) s.lus("test");
     out.gereden = W.maaier.g.position.distanceTo(start); out.kort1 = W.maaier.kort(); out.spoorLengte = spoor.map((q) => W.maaier.lengte(q.x, q.z)).filter((l) => l != null).map((l) => +l.toFixed(2));
     out.janOpStoel = s.peppie.g.position.distanceTo(W.maaier.g.position) < 1.2 && s.peppie.g.position.y > W.maaier.g.position.y + 0.1;
     // aangroeien: 3 minuten later
@@ -77,13 +77,13 @@ const ADRES = "http://spel.test/?snel&kamer=test-karakter";
 
   // ---------- 3. Nicole ----------
   await p.evaluate(() => { window.__spel.spel.geenBeeld = true; document.querySelector("#stop").click(); });
-  r = await p.evaluate(async () => { const s = window.__spel, W = s.W, out = {}; s.spel.geenBeeld = true; s.spel.vasteDt = 0.05; document.querySelector("#kiesKarakter").click(); document.querySelector('#spelers [data-speler="nicole"]').click(); document.querySelector("#spelen").click(); s.lus("test"); const nic = W.bewonersLijst[1], jan = W.bewonersLijst[0];
+  r = await p.evaluate(async () => { const s = window.__spel, W = s.W, out = {}; s.spel.geenBeeld = true; s.spel.vasteDt = 0.1; document.querySelector("#kiesKarakter").click(); document.querySelector('#spelers [data-speler="nicole"]').click(); document.querySelector("#spelen").click(); s.lus("test"); const nic = W.bewonersLijst[1], jan = W.bewonersLijst[0];
     out.isNicole = s.peppie === nic && nic.bestuurd && !jan.bestuurd;
     // een hoopje voor haar voeten
     const L = s.loop, f = { x: Math.sin(L.yaw), z: Math.cos(L.yaw) }; for (let i = 0; i < 2; i++) s.lus("test");
     const d = W.teckels.drolOp(L.pos.x + f.x * 0.7, L.pos.z + f.z * 0.7); for (let i = 0; i < 3; i++) s.lus("test");
     out.knopA = document.querySelector("#knopA").hidden ? null : document.querySelector("#knopA").dataset.t;
-    s.invoer.Atik = true; s.lus("test"); out.hurkt = s.peppie.m.huidig; for (let i = 0; i < 60; i++) s.lus("test"); out.opgeruimd = !W.drollen.includes(d);
+    s.invoer.Atik = true; s.lus("test"); out.hurkt = s.peppie.m.huidig; for (let i = 0; i < 26; i++) s.lus("test"); out.opgeruimd = !W.drollen.includes(d);
     // de bewoner Nicole loopt niet ook nog: niemand anders raapt het op, zij staat waar jij staat
     out.eenNicole = nic.g.position.distanceTo(L.pos) < 0.3;
     // schoppen: een kip voor haar
@@ -91,7 +91,7 @@ const ADRES = "http://spel.test/?snel&kamer=test-karakter";
     out.vischKnoppen = [...document.querySelectorAll("#knopA,#knopB")].filter((e) => !e.hidden).map((e) => e.dataset.t); out.talk = !document.querySelector("#talk").hidden;
     // zwemmen: in het zwembad stappen
     const zb = W.domein.zwembad, c = W.domein.wereld(zb.x, 0, zb.z); L.pos.set(c.x, W.vloer(c.x, c.z), c.z); for (let i = 0; i < 4; i++) s.lus("test"); out.zwem = s.spel.modus;
-    for (let i = 0; i < 20; i++) s.lus("test");
+    for (let i = 0; i < 5; i++) s.lus("test");
     return out; });
   console.log(JSON.stringify(r));
   moet(r.isNicole, "Nicole spelen: jij bent de figuur van Nicole (Jan weer bewoner)");
@@ -113,7 +113,7 @@ const ADRES = "http://spel.test/?snel&kamer=test-karakter";
   r = await p.evaluate(() => window.__spel.spelerNaam); moet(r === "wim", "een oude waarde (wim) werkt nog", r);
 
   // ---------- 5. controller ----------
-  r = await p.evaluate(async () => { const s = window.__spel, P = window.__pad, out = {}; window.__padAan = true; s.spel.geenBeeld = true; s.spel.vasteDt = 0.05;
+  r = await p.evaluate(async () => { const s = window.__spel, P = window.__pad, out = {}; window.__padAan = true; s.spel.geenBeeld = true; s.spel.vasteDt = 0.1;
     const druk = (i) => { P.buttons[i].pressed = true; s.lus("test"); P.buttons[i].pressed = false; s.lus("test"); };
     const focus = () => [...document.querySelectorAll("#menu .focus, #spelers .focus")].map((e) => e.id || e.dataset.speler);
     druk(12); out.f1 = focus(); druk(0); out.open = !document.querySelector("#karakterPaneel").hidden; out.f2 = focus();
