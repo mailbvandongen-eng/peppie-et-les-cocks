@@ -181,7 +181,7 @@ export class Kippen {
       else if (!k.lok && !k.ren && afstandXZ(p, speler) < 14 && Math.random() < dt / 2.5) { const d = rondJe(); if (this.mag(d.x, d.z)) { k.lok = true; k.doel = d; k.wacht = 0; } }
       let dx = k.doel.x - p.x, dz = k.doel.z - p.z, l = Math.hypot(dx, dz);
       // wegrennen voor de speler als die snel dichtbij komt
-      if (speler && speler.v > 0.2) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3.2 : 1.1) && sl > 0.01) { k.doel = { x: p.x + (sx / sl) * 3, z: p.z + (sz / sl) * 3 }; k.ren = 1; k.fladder = speler.v > 2.5 ? 0.6 : 0; k.wacht = 0; dx = k.doel.x - p.x; dz = k.doel.z - p.z; l = Math.hypot(dx, dz); if (k.fladder && Math.random() < 0.3) this.geluid?.("kakel"); } }
+      if (speler && speler.v > 0.2) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3.2 : 1.1) && sl > 0.01) { k.doel = { x: p.x + (sx / sl) * 3, z: p.z + (sz / sl) * 3 }; k.ren = 1; k.fladder = speler.v > 2.5 ? 0.6 : 0; k.wacht = 0; dx = k.doel.x - p.x; dz = k.doel.z - p.z; l = Math.hypot(dx, dz); if (k.fladder && Math.random() < 0.3) this.geluid?.("kakel", "rust"); } }
       const bijVerrassing = vr.aan && afstandXZ(p, vr.g.position) < 0.9;
       if (l < 0.15 || k.wacht > 0) {
         // staan en pikken
@@ -200,6 +200,6 @@ export class Kippen {
       k.pik = Math.max(0, k.pik - dt * 0.3); k.mixer.update(dt);
     }
     // af en toe kraait de haan, en tokt er een kip
-    if (Math.random() < dt / 40) this.geluid?.("kraai"); else if (Math.random() < dt / 6) this.geluid?.("tok");
+    if (Math.random() < dt / 40) this.geluid?.("kraai", "rust"); else if (Math.random() < dt / 6) this.geluid?.("tok", "rust");   // "rust": main.js laat dit maar af en toe door (Bob 5-12)
   }
 }
