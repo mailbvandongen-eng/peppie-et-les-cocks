@@ -4,7 +4,7 @@
 import { laadGlb } from "./lader.js";
 
 const BESTAND = { curver: "spullen/curver-handy-50l.glb", krat: "drank/heineken-krat.glb" };
-const KLEURBAAR = new Set(["kunststofstoel", "klapstoel", "adirondack", "tafeltje", "emmer"]);
+const KLEURBAAR = new Set(["kunststofstoel", "klapstoel", "adirondack", "tafeltje", "emmer", "kuipfauteuil" /* de grijze op de middelste steiger (Bob 5-12); de groene bij het zwembad hebben geen kleur en blijven groen */]);
 
 export async function plaatsMeubels(meubels) {
   const model = {};

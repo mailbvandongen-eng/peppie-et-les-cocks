@@ -549,14 +549,14 @@ export function bouwDomein(W, scene) {
   const DIK = 0.07;   // dikte van de planken
   const steigers = [];
   /** Een steiger: dekstukken [cx, cz, bx, bz, draai] (lokaal), banden aan de waterkant, palen, en een stenen trap het talud op. */
-  function steiger(naam, x, delen, { hout, trap = null }) { const z0 = oeverZ(x), g = new THREE.Group(); zet(g, x, 0, z0); const stukken = [];
+  function steiger(naam, x, delen, { hout, trap = null, trapMat = hout }) { const z0 = oeverZ(x), g = new THREE.Group(); zet(g, x, 0, z0); const stukken = [];
     for (const [cx, cz, bx, bz, r = 0, hoger = 0] of delen) { const s = new THREE.Group(); s.position.set(cx, hoger, cz); s.rotation.y = r; s.userData.dek = DEK + hoger; g.add(s);
       doos(0, DEK - DIK / 2, 0, bx, DIK, bz, hout, s).receiveShadow = true; doos(0, DEK - 0.12, bz / 2 - 0.04, bx, 0.18, 0.08, hout, s); doos(-bx / 2 + 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s); doos(bx / 2 - 0.04, DEK - 0.12, 0, 0.08, 0.18, bz, hout, s);
       for (let i = 0; i <= Math.ceil(bx / 2); i++) for (const k of [-1, 1]) cil(-bx / 2 + 0.1 + i * ((bx - 0.2) / Math.ceil(bx / 2)), DEK - 1.3, k * (bz / 2 - 0.1), 0.08, 0.08, 2.6, mat("paal", { color: "#3e3226" }), 8, s);
       stukken.push(s); }
     // trap = [x, aantal treden, hoger]: hoger = de hoogte van het stuk aan de landkant boven DEK (lokaal 1-12: de rechter steiger begint aan de landkant met een
     // verhoogd deel van 30 cm, 47-67 cm boven het gras ernaast; daar komt een trapje van twee treden het talud op, anders kon je er niet op)
-    if (trap) { const [tx_, n, hoog = 0] = trap, st = hout, achter = Math.min(...delen.map((d) => d[1] - d[3] / 2)), yTop = gy(x + tx_, z0 + achter - n * 0.42) + 0.04, y0 = DEK + hoog;
+    if (trap) { const [tx_, n, hoog = 0] = trap, st = trapMat, achter = Math.min(...delen.map((d) => d[1] - d[3] / 2)), yTop = gy(x + tx_, z0 + achter - n * 0.42) + 0.04, y0 = DEK + hoog;
       for (let i = 0; i < n; i++) { const top = y0 + ((yTop - y0) * (i + 1)) / n, zc = achter - 0.21 - i * 0.42; doos(tx_, (top - 0.4) / 2, zc, 1.3, top + 0.4, 0.44, st, g);
         vlakken.push([x + tx_ - 0.65, z0 + zc - 0.22, x + tx_ + 0.65, z0 + zc + 0.22, top]); } }   // elke trede is vloer: je loopt de trap op in plaats van door de treden (lokaal 1-12)
     g.updateMatrixWorld(true); const inv = stukken.map((s) => ({ s, b: s.children[0].geometry.parameters }));
@@ -571,8 +571,12 @@ export function bouwDomein(W, scene) {
     steigers.push(st_); return st_; }
 
   // de linker steiger, bij de toren: laag en lang langs de oever, stenen trap omhoog, zwarte stoeltjes, rode parasol, de groene boot ligt ervoor
-  const houtL = mat("houtL", { map: T("planken", 70, 0.5) }), houtM = mat("houtM", { map: T("planken", 72, 0.55) }), houtR = mat("houtR", { map: T("planken", 34, 0.6), color: "#8d867e" })   /* donker, verweerd hout (foto) */;
-  const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4] });
+  // (Bob 5-12) echte verweerde planken (Poly Haven, CC0; assets/steigerhout-*.jpg, 2 × 2 m per tegel, de planken langs de steiger) in plaats van getekende:
+  // links bruingrijs ("Weathered Planks", ref/linker-steiger-overzicht.jpg), midden licht zilvergrijs met de nagelrijen ("Plank Flooring 03",
+  // ref/wim-middelste-steiger.png), rechts donker ("Dark Wooden Planks", ref/rechter-steiger.png)
+  const hout = (n, kleur) => mat("hout" + n, { map: laadT(`steigerhout-${n}.jpg`, true, [0.5, 0.5]), color: kleur, roughness: 0.92 });
+  const houtL = hout("links", "#f2ede6"), houtM = hout("midden", "#e2e0dc"), houtR = hout("rechts", "#cfc9c2");
+  const SL = steiger("links", 16.5, [[0, 0.5, 7.6, 1.9]], { hout: houtL, trap: [0.4, 4], trapMat: mat("steentrap", { map: T("steen"), color: "#b3ada3", roughness: 0.95 }) });   // (Bob 5-12) de trap het talud op is van grijze steen, niet van hout (ref/linker-steiger-overzicht.jpg, ref/middelste-steiger-vanaf-water.jpg)
   { const y = DEK, g = SL.groep; band(-3.2, y - 0.25, 1.48, 0, g); band(2.6, y - 0.25, 1.48, 0, g);
     stapelstoel(SL.x - 3.4, SL.z0 - 3.0, 0.2, "#26282a"); stapelstoel(SL.x - 0.9, SL.z0 + 0.7, -0.3, "#26282a", y); tafeltje(SL.x - 2.2, SL.z0 + 0.25, "#26282a", y, 0.5); parasol(SL.x - 2.4, SL.z0 - 3.3, "#e0573a", false);   /* (Bob 1-12) opgeruimd: de stoelen verder uit elkaar, de parasol niet op de steiger maar boven op het gras; (Bob 3-12) de parasol een stukje opzij, de hengels van de groene boot rechtop ernaast (src/groeneboot.js) en één stoel van de steiger erbij */
     // RVS-trapje aan het westeinde
@@ -581,7 +585,9 @@ export function bouwDomein(W, scene) {
   const SM = steiger("midden", -1.7, [[2.5, 0.95, 3.6, 2.9], [-1.8, 0.95, 5.0, 2.9, 0, 0.22]], { hout: houtM });   // laag deel met het trapje, en een verhoogd deel van 22 cm; geen trap (Bobs foto 29-11)
   { const y = DEK, g = SM.groep, P = (lx, lz) => [SM.x + lx, SM.z0 + lz], yh = (lx) => (lx < 0.7 ? DEK + 0.22 : DEK);   // links van 0,7 m het verhoogde deel
     band(-3.4, yh(-3.4) - 0.25, 2.4, 0, g); band(1.6, y - 0.25, 2.4, 0, g);
-    for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) kuipstoel(...P(lx, lz), r, "#8e9a9b", yh(lx));
+    // (Bob 5-12) de drie grijze stoelen op Wims foto (ref/wim-middelste-steiger.png) zijn dezelfde dikke kunststof kuipfauteuils als de groene bij het
+    // zwembad (vier platte poten, brede armleuningen), in grijs: het model van de groene (assets/meubels/kuipfauteuil.glb), niet de witte monobloc
+    for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) { const [x_, z_] = P(lx, lz), k = new THREE.Group(); k.rotation.order = "YXZ"; k.rotation.y = r; zet(k, x_, yh(lx), z_); reg(k, "kuipfauteuil", "#9aa3a3"); }
     band(-0.6, yh(-0.6) + 0.11, 0.3, 0, g).rotation.x = Math.PI / 2; parasol(...[SM.x - 0.6, SM.z0 + 0.3], "#c8c2b4", false, yh(-0.6));
     emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, yh(-1.6), SM.z0 + 1.1, "#5a5f63"); { const k = new THREE.Group(); zet(k, -1.7, yh(-1.7), 1.15, g); doos(0, 0.15, 0, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), k); reg(k, "krukje"); const a = new THREE.Group(); zet(a, -2.6, yh(-2.6), 1.3, g); a.rotation.y = 0.2; doos(0, 0.12, 0, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), a); reg(a, "curver"); }
     prullenbak(SM.x - 4.0, yh(-4.0), SM.z0 + 0.2);
