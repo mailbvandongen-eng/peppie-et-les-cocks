@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 6-12-2026 · Dave wakker slaan, overal door je eigen ogen, geen uitknop in de slaapkamer
+
+- **De slaper wakker maken:** sla Dave (of wie er in de toren slaapt) op zijn kop of lijf, of schop tegen zijn bed: hij schrikt, slaat
+  wild om zich heen met gebalde vuisten, valt uit bed op de vloer, krabbelt op, moppert (echte stem) en kruipt terug in bed.
+  Alleen echte geluiden (klap, trap, auw, zwiep, boef, oef) en bestaande bewegingen.
+- **Door je eigen ogen, overal:** twee knoppen rechtsboven (camera = van achter, oog = door je ogen), lopend binnen en buiten.
+  Je ziet je vuisten bij een klap en je voet bij een trap. De keuze blijft bewaard. Met de controller: Share of het controllermenu (Weergave).
+- **Uitknop in de slaapkamer gerepareerd:** een hengel die buiten in het gras lag, telde mee als "dichtbij" zonder naar de hoogte te kijken.
+  Boven in de duiventil kreeg je zo de knop Vissen; tikken gaf een hengel in je hand en de uitknop, midden in het bed. Nu telt de hoogte mee,
+  binnen is er geen Vissen, en loop je met een hengel naar binnen, dan blijft hij buiten liggen.
+- **Het bed en het nachtkastje zijn hard:** je loopt er niet meer doorheen; wie erin staat, staat meteen ernaast.
+- Getest met `node tools/davewakker.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`.
+
 ## 6-12-2026 · Duiventil beneden opnieuw (stap 1)
 
 - **Voordeur verhuisd:** de deur zit niet meer in de toren maar ernaast, in het lage deel onder het pannendak: groene deur met
