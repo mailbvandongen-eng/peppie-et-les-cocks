@@ -78,7 +78,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
   // (Bob 1-12) wat je ergens neerlegt, blijft daar liggen, ook na herladen: de plek van elk verplaatst ding in de browser bewaard
   const BEWAAR = "peppie-spullen-v1", leg = (d, w) => { d.body.position.set(w[0], w[1], w[2]); d.body.quaternion.set(w[3], w[4], w[5], w[6]); d.g.position.set(w[0], w[1], w[2]); d.g.quaternion.set(w[3], w[4], w[5], w[6]); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); };
   try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); for (const d of dingen) if (b[d.id]) leg(d, b[d.id]); } catch {}
-  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast) continue; const p = d.body.position, q = d.body.quaternion; if (afstandXZ(p, d.start) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
+  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast || !d.start || d.id == null) continue;   /* (Bob 6-12, fouten.log) de reddingsboei van de badmeester (en wat later bij de dingen komt) heeft geen beginplek: niet bewaren; eerst brak dit de beeldlus (het beeld bevroor) */ const p = d.body.position, q = d.body.quaternion; if (afstandXZ(p, d.start) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
     try { localStorage.setItem(BEWAAR, JSON.stringify(b)); } catch {} };
   let vast = null; const vorige = V();
 
@@ -124,8 +124,8 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** (Bob 6-12) meld nu waar dit ding staat (samen spelen), ook als het niet wakker was (de steigertalk zet de stoelen in een rij). */
     meld(d) { const p = d.body.position, q = d.body.quaternion; d.gemeld = true; f.opVerplaatst?.(d.id, [p.x, p.y, p.z, q.x, q.y, q.z, q.w]); },
     /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
-    verplaatst() { return dingen.filter((d) => d !== vast && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
-    /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
+    verplaatst() { return dingen.filter((d) => d !== vast && d.start && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
+    /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { if (!d.start) continue; d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
   };
   return f;
 }
