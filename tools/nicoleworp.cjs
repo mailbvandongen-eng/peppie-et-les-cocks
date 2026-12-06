@@ -28,7 +28,7 @@ const UIT = uitmap("nicoleworp"); let fout = 0; const moet = (ok, wat) => { cons
         const t0 = performance.now(); for (let i = 0; i < 250 && performance.now() - t0 < 90000; i++) { const vf = nn.N.vlieg?.fase ?? null, f0 = nn.N.fase; if (W.__spoor && i % 50 === 0) console.log("spoor", i, f0, vf, nn.N.t.toFixed(2), JSON.stringify(nn.N.route ?? null)); s.lus("test");
           if (nn.N.fase !== f0) { L.fasen.push(nn.N.fase); if (nn.N.fase === "gooien" && nn.N.kant) { const q = w.g.position; L.kantOever = +W.oever(q.x, q.z).toFixed(2); } } const F = nn.N.vlieg, vf1 = F?.fase ?? null;
           if (vf1 !== vf) { L.vlieg.push(vf1); if (vf1 === "water") { const q = F.v.g.position; L.landing = { inWater: W.inWater(q.x, q.z), steiger: W.opSteiger(q.x, q.z), oever: +W.oever(q.x, q.z).toFixed(2), d: +W.domein.lokaal(q.clone()).z.toFixed(1) }; } if (vf1 === "schep") L.schepAf = +F.v.g.position.distanceTo(w.g.position).toFixed(2); if (vf1 === "gras") { const q = F.v.g.position; L.gras = { lok: W.domein.lokaal(q.clone()), y: +(q.y - W.vloer(q.x, q.z)).toFixed(2) }; } if (vf === "water" && vf1 === null) L.weg = true; }
-          if (W.zwem?.inBad?.(w.g.position, 0.05)) L.inBad++; }
+          if (W.zwem?.inBad?.(w.g.position, 0.05)) { L.inBad++; (L.inBadFase ??= {})[nn.N.fase] = (L.inBadFase[nn.N.fase] ?? 0) + 1; } }
         const q = w.g.position; return { fase: nn.N.fase, vlieg: nn.N.vlieg?.fase ?? null, n: W.spullen.zwembad.vissen.length, waar: q.x.toFixed(1) + "," + q.z.toFixed(1), ms: Math.round(performance.now() - t0), fasen: L.fasen.slice(-6).join(">") }; });
       console.log(`  stuk ${n}: ${((Date.now() - T0) / 1000).toFixed(0)} s, ${JSON.stringify(st)}`);
       if (stop(st, await p.evaluate(() => window.__spel.W.__log))) break; }

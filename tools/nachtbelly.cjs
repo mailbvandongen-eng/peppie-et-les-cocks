@@ -31,7 +31,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   // 2. de nacht aan, stil in de boot (Hoog): rode lamp, schermlicht, lichtvlek op het water, de bundel in de nevel
   await p.evaluate(() => window.__spel.W.nacht.zet(true)); await stappen(90); r = await meet(); const wl = await waterLamp(), sp = await schermPlek();
   console.log("nacht hoog", JSON.stringify(r), "water", wl, "scherm-licht van beeld", sp);
-  moet(r.mate === 1 && r.lamp > 3 && r.lampKop < 0.4 && r.dirY < -0.2, "nacht: de hoofdlamp brandt, vanaf je hoofd, naar het water voor je");
+  moet(r.mate === 1 && r.lamp > 3 && r.lampKop < 0.4 && r.dirY < -0.15 /* (6-12) 3,5 m voor de boot vanaf ± 0,7 m hoogte = -0,19..-0,2: -0,2 was precies de grens */, "nacht: de hoofdlamp brandt, vanaf je hoofd, naar het water voor je");
   moet(r.kleur[0] > 0.9 && r.kleur[1] < 0.4, "stil zitten: de lamp is rood");
   moet(r.scherm > 0.5 && sp !== null && sp < 0.25, "het scherm geeft licht, vlak voor het beeld");
   moet(wl > 0.1, "een lichtvlek op het water");
