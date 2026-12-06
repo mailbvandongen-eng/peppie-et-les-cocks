@@ -4,6 +4,7 @@ const UIT = uitmap("kijk");
 // [naam, oog (x, y, z), doel (x, y, z)] — y boven de grond/water
 const STANDPUNTEN = [
   ["water-huis", [8, 1.2, 48], [8, 3, 0]],
+  ["steiger-midden-open", [-5.5, 4.2, -9], [-0.5, 0.3, 3]],   // (Bob 5-12) zoals ref/middelste-steiger-open.jpg
   ["boven", [2, 70, 14], [2, 0, 13.9]],
   ["luchtfoto", [4, 95, 22], [4, 0, -8]],
   ["duiventil-voor", [1.8, 1.6, -0.6], [1.6, 1.0, -4.0]],
