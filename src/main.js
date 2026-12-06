@@ -175,7 +175,7 @@ const kipRust = { kip: 0, haan: 0 };   // wanneer een kip / de haan uit zichzelf
   pm.dispose(); }
 W.water.visible = false;
 await maakVerte({ scene, W });   // de echte overkant en heuvels (IGN-luchtfoto en hoogtes)
-const water = maakWater(renderer, scene, camera, W, { telefoon });
+const water = maakWater(renderer, scene, camera, W, { telefoon }); water.zonderBeeld = () => spel.geenBeeld || (window.__zonderBeeld && !spel.tekenNu);   /* geen spiegelpas als dit keer niet getekend wordt */
 for (const b of W.bomenLijst) b.y = W.hoogte(b.x, b.z);
 const bomen = await laadBomen(renderer, scene, W.bomenLijst, { telefoon });
 const planten = maakWaterplanten(scene, W, { telefoon });
