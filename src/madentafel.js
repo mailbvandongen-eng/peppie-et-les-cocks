@@ -40,7 +40,7 @@ export async function maakMadentafel({ scene, dom, W, kippen, fx, laad, lx, lz, 
   const bak = mad.scene; bak.traverse((o) => { if (o.isMesh) o.castShadow = true; }); bak.position.set(w.x, top, w.z); bak.rotation.y = yaw + 0.7; scene.add(bak);
   const mixer = new THREE.AnimationMixer(bak), kruip = mad.animations.find((a) => a.name === "kruipen"); if (kruip) mixer.clipAction(kruip).play();
   // hard (R28: blok): niemand loopt erdoor; en het blad is vloer: wie (of wat) erop staat, staat óp het blad (W.vloer, ook voor de waakhond)
-  W.blokNeem?.(t); W.extraVloer.push((x, z) => (opBlad(x, z) ? top : null));
+  W.blokNeem?.(t); const vloerF = (x, z) => (opBlad(x, z) ? top : null); W.extraVloer.push(vloerF);
   // plekken: max_op op het blad (gelijk verdeeld; bij 2 recht tegenover elkaar), 6 wachtplekken op het gras (om de 60°)
   const rond = [0, 1, 2, 3, 4, 5].map((i) => { const a = yaw + 0.5 + (i * Math.PI) / 3, p = V(w.x + Math.sin(a) * R_WACHT, 0, w.z + Math.cos(a) * R_WACHT); return { a, p, kip: null, ok: kippen.mag(p.x, p.z) }; });
   const midden = V(w.x, top, w.z), viaP = via ? dom.wereld(via.lx, 0, via.lz) : null;
@@ -139,6 +139,10 @@ export async function maakMadentafel({ scene, dom, W, kippen, fx, laad, lx, lz, 
     p.y = kippen.grond(p.x, p.z, k.g.rotation.y) + (S.stuk === "bad" ? 0.01 : 0); }
 
   return {
+    /** (Bob 5-12) het tafeltje wordt opgepakt: elke kip laat het los (wie erop staat, springt eraf: valt gewoon), het tafeltje en het bakje weg,
+     *  niet meer hard en geen vloer meer. Neerzetten = een nieuw tafeltje op de nieuwe plek (main.js). */
+    weg() { for (const k of kippen.lijst) if (k.actie && bezig.has(k)) { los(k); k.g.position.y = kippen.grond(k.g.position.x, k.g.position.z, k.g.rotation.y); }
+      scene.remove(t, bak); W.blokWeg?.(t); const i = W.extraVloer.indexOf(vloerF); if (i >= 0) W.extraVloer.splice(i, 1); },
     tafeltje: t, bakje: bak, midden, top, blad: { HA, HD }, op, rond, tel, opBlad, opstap: { dekP, grasP },
     /** Elk beeld, na kippen.stap. speler = { x, z, v } of null (zoals bij de kippen). */
     stap(dt, speler) { mixer.update(dt); tel.op = op.filter((o) => o.kip).length;

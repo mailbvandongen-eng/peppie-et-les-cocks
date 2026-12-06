@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { V, tussen, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
 const KLEUREN = ["1-zwart", "2-donkerbruin", "3-bruin", "4-roodbruin", "5-lichtbruin"];
-const LENGTE = [0.62, 0.55, 0.6, 0.5, 0.58];   // van neus tot staart; elk beest een eigen maat
+const LENGTE = [0.88, 0.8, 0.85, 0.76, 0.83];   // van neus tot staart; elk beest een eigen maat (Bob 5-12: waren zo groot als een kip; een echte teckel is ± 85 cm met staart)
 
 export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, vloer = grond }) {   // vloer: de vloer op één punt (voor hoopjes); grond telt de randen onder de pootjes mee (lokaal 1-12)
   const modellen = await Promise.all(KLEUREN.map((k) => laad(`dieren/teckel-${k}.glb`)));
@@ -29,11 +29,11 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
     const pluk = new THREE.Group(); for (let v = 0; v < 6; v++) { const veer = (v % 2 ? veerL : veerB).scene.clone(true); veer.rotation.set(tussen(-1.2, 1.2), tussen(0, 6.3), Math.PI / 2 + tussen(-0.6, 0.6)); veer.position.set(tussen(-0.02, 0.02), tussen(-0.01, 0.02), tussen(-0.01, 0.02)); pluk.add(veer); }
     pluk.visible = false; scene.add(pluk);
     const p = plek(); groep.position.set(p.x, grond(p.x, p.z), p.z); groep.rotation.y = Math.random() * 6.28;
-    lijst.push({ naam: "Pleurisbeest", groep, o, mixer, acties, nu: "staan", kop, pluk, doel: plek(), wacht: tussen(0, 4), poep: tussen(25, 70), jacht: null, veren: 0, v: 0, rent: 0 });
+    lijst.push({ naam: "Pleurisbeest", groep, o, mixer, acties, nu: "staan", kop, pluk, doel: plek(), wacht: tussen(0, 4), poep: tussen(15, 45), jacht: null, veren: 0, v: 0, rent: 0 });
   });
   const zet = (t, n, snel = 1) => { const a = t.acties[n]; if (!a) return; a.timeScale = snel; if (t.nu === n) return; a.reset().play(); t.acties[t.nu]?.crossFadeTo(a, 0.2, false); t.nu = n; };
   function poep(t) { const d = drolM.scene.clone(true); d.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-    const q = t.groep.position, ach = V(-Math.sin(t.groep.rotation.y), 0, -Math.cos(t.groep.rotation.y)).multiplyScalar(0.3); d.position.set(q.x + ach.x, vloer(q.x + ach.x, q.z + ach.z), q.z + ach.z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); }
+    const q = t.groep.position, ach = V(-Math.sin(t.groep.rotation.y), 0, -Math.cos(t.groep.rotation.y)).multiplyScalar(0.42); d.position.set(q.x + ach.x, vloer(q.x + ach.x, q.z + ach.z), q.z + ach.z); d.rotation.y = Math.random() * 6.3; scene.add(d); drollen.push(d); }
 
   return {
     lijst, drollen,
@@ -66,7 +66,7 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
         if (!t.jacht && t.rent <= 0 && (l < 0.25 || t.wacht > 0)) {
           // stilstaan: snuffelen, rondkijken, of een hoopje doen
           t.v = 0; if (t.wacht > 0) t.wacht -= dt; else { t.wacht = tussen(2, 7); t.snuf = t.eet ? 0 : Math.random(); }   // bij zijn pellet: eten (t.eet uit src/spullen.js, nr. 77)
-          if ((t.poep -= dt) <= 0 && t.wacht > 1.5) { t.poep = tussen(45, 120); t.poepT = 1.8; }
+          if ((t.poep -= dt) <= 0 && t.wacht > 1.5) { t.poep = tussen(30, 75);   /* (Bob 5-12) vaker: Nicole moet wat te doen hebben */ t.poepT = 1.8; }
           if (t.poepT > 0) { t.poepT -= dt; zet(t, "staan", 0.5); if (t.poepT <= 0) poep(t); }
           else zet(t, t.snuf < 0.45 ? "eten" : t.snuf < 0.75 ? "staan-rondkijken" : "staan");
           if (t.wacht <= 0) t.doel = Math.random() < 0.6 ? { x: p.x + tussen(-4, 4), z: p.z + tussen(-4, 4) } : plek();

@@ -2453,6 +2453,18 @@
    "reden": "op de plank"
   }
  },
+ "spullen/strontschep.glb": {
+  "naam": "Nicoles strontschep",
+  "bron": "“Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9); gedraaid naar de assen van de voerschep en 1,5× (± 36 cm), meshopt",
+  "licentie": "CC BY 4.0",
+  "botsing": { "soort": "geen", "waarom": "zit in de hand" }
+ },
+ "spullen/poepzak.glb": {
+  "naam": "Nicoles poepzakje",
+  "bron": "“plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836); ± 28 cm, knoop in de oorsprong, WebP 512 px, meshopt",
+  "licentie": "CC BY 4.0",
+  "botsing": { "soort": "geen", "waarom": "hangt aan de hand" }
+ },
  "autos/zitmaaier.glb": {
   "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
   "bron": "“Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd); stukken per materiaal samengevoegd, wielen los (wiel_vl/vr/al/ar), meshopt en WebP-texturen met tools/maaier/maak.mjs",
