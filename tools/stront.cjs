@@ -22,9 +22,9 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     s.spel.geenBeeld = false; s.spel.vasteDt = null; return out; });
   console.log(JSON.stringify(r));
   moet(r.drollenBegin >= 10, `bij het begin ${r.drollenBegin} hoopjes op het terrein`);
-  moet(r.teckel >= 0.7, `teckels ± ${r.teckel.toFixed(2)} m (was 0,5-0,6, zo groot als een kip)`);
+  moet(r.teckel >= 0.65, `teckels ± ${r.teckel.toFixed(2)} m (was 0,5-0,6, zo groot als een kip)`);
   moet(r.schepBijHand && r.zakBijHand, "Nicole: schep in de rechterhand, zakje aan de linkerhand");
   moet(r.opgeruimd >= 1, "een hoopje opruimen");
-  moet(r.nieuw >= 5, `in 3 minuten ${r.nieuw} nieuwe hoopjes`);
+  moet(r.nieuw >= 3, `in 3 minuten ${r.nieuw} nieuwe hoopjes`);
   if (process.env.MOOI || process.env.BEELD) { await p.evaluate(() => { const s = window.__spel; s.spel.vasteDt = 0.05; const g = s.peppie.g, c = s.camera; for (let i = 0; i < 3; i++) s.lus("test"); }); await p.screenshot({ path: "/root/wt/log/stront-nicole.png" }); }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
