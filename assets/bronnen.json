@@ -616,6 +616,16 @@
    "reden": "rijdt onder water over de bodem van het zwembad"
   }
  },
+ "zwembad/thermometer.glb": {
+  "naam": "Drijvende zwembadthermometer met een wit zeehondje (drijver ⌀ 13 cm, samen ± 17 cm hoog, met de staaf eronder)",
+  "bron": "Zeehondje: “Cute Baby Seal 3D Model” van ahmed.tandt — Sketchfab 2c00578bba9c46749f9c712f408c7700, opnieuw gekleurd als wit geglazuurd aardewerk; drijver en staaf zelf gemaakt in Blender (tools/zwembad/thermometer.py) naar Bobs foto ref/zwembad-tegels-pad-zeehond.jpg",
+  "maker": "ahmed.tandt (zeehondje)",
+  "licentie": "CC BY 4.0 (zeehondje); drijver en staaf eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "drijft op het water van het zwembad"
+  }
+ },
  "zwembad/kabel.glb": {
   "naam": "Drijvende kabel van de Dolphin S300i (12 m, skinned, 25 botten)",
   "bron": "Zelf gebouwd in Blender (tools/zwembad/kabel.py) naar de productfoto's",
@@ -975,6 +985,36 @@
  "pleister-normaal.jpg": {
   "naam": "Stucwerk (reliëf)",
   "bron": "“Beige Wall 002” — Poly Haven",
+  "licentie": "CC0"
+ },
+ "zwembad-tegels.jpg": {
+  "naam": "Mozaïektegeltjes van het zwembad (5 cm, 12 × 12 per beeld = 60 cm)",
+  "bron": "“Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0"
+ },
+ "zwembad-tegels.ktx2": {
+  "naam": "Mozaïektegeltjes van het zwembad (5 cm, 12 × 12 per beeld = 60 cm), KTX2 voor het spel (gemaakt van zwembad-tegels.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0"
+ },
+ "zwembad-tegels-normaal.jpg": {
+  "naam": "Mozaïektegeltjes van het zwembad (reliëf)",
+  "bron": "“Tiles132A” — ambientCG (normal map)",
+  "licentie": "CC0"
+ },
+ "zwembad-tegels-normaal.ktx2": {
+  "naam": "Mozaïektegeltjes van het zwembad (reliëf), KTX2 voor het spel (gemaakt van zwembad-tegels-normaal.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Tiles132A” — ambientCG (normal map)",
+  "licentie": "CC0"
+ },
+ "zwembad-rand.jpg": {
+  "naam": "Rand van het zwembad: grijs-beige korrelige steen, randstenen van 50 cm (1 m per beeld)",
+  "bron": "“Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0"
+ },
+ "zwembad-rand.ktx2": {
+  "naam": "Rand van het zwembad: grijs-beige korrelige steen, randstenen van 50 cm (1 m per beeld), KTX2 voor het spel (gemaakt van zwembad-rand.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py)",
   "licentie": "CC0"
  },
  "baksteen.jpg": {
@@ -1403,8 +1443,8 @@
   }
  },
  "dieren/pad.glb": {
-  "naam": "Pad (gewone pad, Bufo spinosus), 12 cm, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik",
-  "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs",
+  "naam": "De dikke pad (gewone pad, Bufo spinosus, een flinke vrouw), 15 cm, lijf dikker gemaakt naar Bobs foto, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik, kruip, zwem",
+  "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht, dikker gemaakt en bewogen met tools/dieren/pad.mjs",
   "maker": "denis_cliofas",
   "licentie": "CC BY 4.0",
   "botsing": {
