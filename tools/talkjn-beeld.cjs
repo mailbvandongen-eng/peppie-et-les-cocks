@@ -1,10 +1,10 @@
 // node tools/talkjn-beeld.cjs — (Bob 5-12) schermafbeeldingen op iPhone-formaat (liggend 844 × 390) van Jan en Nicole bij de steigertalk:
 // de rij, Jan met rode wijn en een sigaret (dichtbij, ook bij een trek), Jan die van zijn stoel valt, het pakje bij het bietsen, en Jan en
-// Nicole samen (Nicole met een glas witte wijn). Uit: <tmp>/lot/talkjn/*.png. Het spel stapt zonder te tekenen (ZONDERBEELD) en tekent alleen
+// Nicole samen (Nicole met een glas witte wijn). Uit: <tmp>/lot/talkjn/*.png. FOTOS=5,6 maakt alleen die foto's; DPR=2 voor scherpere beelden. Het spel stapt zonder te tekenen (ZONDERBEELD) en tekent alleen
 // voor elke foto één beeld: op deze server kost één beeld met SwiftShader tot een paar minuten.
 process.env.ZONDERBEELD = "1";
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitmap("talkjn");
-(async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); await serveer(p);
+(async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: Number(process.env.DPR ?? 1) });   // DPR=2 is scherper, maar met SwiftShader 4× zo traag await serveer(p);
   p.on("pageerror", (e) => console.log("PAGINAFOUT", e.message)); p.on("console", (m) => { if (m.text().startsWith("[stap]")) console.log(m.text()); });
   await p.goto("http://spel.test/", { timeout: 1800000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1800000 });
   await p.evaluate(async () => { const s = window.__spel, W = s.W, V = (x, y, z) => new s.THREE.Vector3(x, y, z); s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.spel.vasteDt = 0.2;
@@ -16,7 +16,8 @@ const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitm
         W.talk.camera = () => {}; /* de camera blijft staan, maar de steigertalk loopt door (in de stand "kijk" stapt niemand en legt leven.ruimOp alle drank weg) */ document.querySelector("#hud").hidden = true; s.camera.position.copy(q).addScaledVector(f, afst).addScaledVector(l, zij).add(V(0, hoog, 0)); s.camera.lookAt(q); },
       terug: () => { W.talk.camera = W.talk.__echt; document.querySelector("#hud").hidden = false; } };
     W.talk.__echt = W.talk.camera; });
-  const foto = async (naam) => { const t0 = Date.now(); await p.evaluate(() => { window.__spel.spel.teken(); window.__spel.spel.teken(); }); await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 900000 }); console.log("foto", naam, Math.round((Date.now() - t0) / 1000), "s"); };
+  const KIES = process.env.FOTOS ? process.env.FOTOS.split(",").map(Number) : null;   // FOTOS=5,6,7: alleen die foto's (de rest wordt wel afgespeeld)
+  const foto = async (naam) => { if (KIES && !KIES.includes(parseInt(naam))) return; const t0 = Date.now(); await p.evaluate(() => { window.__spel.spel.teken(); window.__spel.spel.teken(); }); await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 2400000 }); console.log("foto", naam, Math.round((Date.now() - t0) / 1000), "s"); };
   const st = (code) => p.evaluate(code);
   // ---------- Jan alleen ----------
   await st(async () => { const s = window.__spel; s.W.talk.erbijTest = { jan: true, nicole: false }; await s.start("talk"); __h.stap(8); });
