@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 6-12-2026 · Zwembad: mozaïektegels, thermometer met zeehondje, de dikke pad
+
+- **Zwembad naar Bobs foto:** kleine blauwe mozaïektegeltjes van 5 cm (licht-, middel- en donkerblauw, hier en daar een lila of grijs
+  tegeltje, lichte voegen), ook op de treden; de rand van grijs-beige korrelige steen. Echte texturen van ambientCG (CC0), bijgekleurd.
+- **Thermometer met een wit zeehondje** dobbert op het water: deint mee, tikt zacht tegen de wand, gaat opzij als je ertegenaan zwemt.
+- **De dikke pad** is groter en dikker (15 cm). Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het water in;
+  Nicole vist hem eruit met haar netje en zet hem op het gras.
+- Het badwater is iets helderder, zodat je de tegeltjes onder water beter ziet.
+- Tests zonder beeld zijn veel sneller: het water tekende bij elke teststap toch de spiegeling van de hele omgeving. Nu niet meer als er
+  geen beeld komt (in het spel verandert niets).
+- Getest met `node tools/zwembad2.cjs` (nieuw, 15 controles; `BEELD=1 MOOI=1 ALLEEN_BEELD=1` voor close-ups), `tools/zwembadvissen.cjs`,
+  `tools/traplopen.cjs`, `tools/lusfout.cjs` en `tools/laadcheck.cjs`.
+
 ## 6-12-2026 · Steigertalk met Jan en Nicole
 
 - **Jan en Nicole doen mee aan de steigertalk.** Speel je een van hen, dan kun je met de knop 🍺 bij de rest gaan zitten (zonder hengel).
