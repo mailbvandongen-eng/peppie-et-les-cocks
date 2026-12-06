@@ -11,6 +11,10 @@ export const WIJZIGINGEN = [
     "Is er een nieuwe versie, dan zie je een oranje bolletje op de menuknop. Op het startscherm staat dan bovenaan de knop om bij te werken.",
     "Bijwerken gebeurt alleen als jij erop tikt. Je karakter, je spullen en je score blijven bewaard.",
   ] },
+  { wanneer: "6-12, 23:41", titel: "De steigers zoals op de foto's", punten: [
+    "De middelste steiger heeft nu zilvergrijs, verweerd hout met grijze kuipstoelen, zoals op Wims foto.",
+    "De linker steiger heeft een stenen trap naar boven.",
+  ] },
   { wanneer: "6-12, 22:07", titel: "Met stoel en al het water in", punten: [
     "Schop tegen een stoel met iemand erop aan de waterkant: stoel en persoon vliegen samen de Lot in. Hij zwemt naar een trapje en klimt eruit.",
     "Zijn stoel drijft weg. Je kunt hem uit het water vissen en terugzetten.",
