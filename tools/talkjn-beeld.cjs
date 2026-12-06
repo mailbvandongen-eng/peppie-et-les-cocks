@@ -13,8 +13,9 @@ const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitm
     window.__h = { naam: (w) => w?.m?.naam, wie: (n) => W.talk.wie.find((w) => w.m.naam === n),
       stap: (n) => { for (let i = 0; i < n; i++) s.lus("test"); },
       dichtbij: (w, afst = 1.4, zij = 0.5, hoog = 0.1, bot = "DEF-spine003") => { const y = w.g.rotation.y, f = V(Math.sin(y), 0, Math.cos(y)), l = V(Math.cos(y), 0, -Math.sin(y)), q = w.m.plek(bot);
-        s.spel.modus = "kijk"; document.querySelector("#hud").hidden = true; s.camera.position.copy(q).addScaledVector(f, afst).addScaledVector(l, zij).add(V(0, hoog, 0)); s.camera.lookAt(q); },
-      terug: () => { s.spel.modus = "talk"; document.querySelector("#hud").hidden = false; } }; });
+        W.talk.camera = () => {}; /* de camera blijft staan, maar de steigertalk loopt door (in de stand "kijk" stapt niemand en legt leven.ruimOp alle drank weg) */ document.querySelector("#hud").hidden = true; s.camera.position.copy(q).addScaledVector(f, afst).addScaledVector(l, zij).add(V(0, hoog, 0)); s.camera.lookAt(q); },
+      terug: () => { W.talk.camera = W.talk.__echt; document.querySelector("#hud").hidden = false; } };
+    W.talk.__echt = W.talk.camera; });
   const foto = async (naam) => { const t0 = Date.now(); await p.evaluate(() => { window.__spel.spel.teken(); window.__spel.spel.teken(); }); await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 900000 }); console.log("foto", naam, Math.round((Date.now() - t0) / 1000), "s"); };
   const st = (code) => p.evaluate(code);
   // ---------- Jan alleen ----------
