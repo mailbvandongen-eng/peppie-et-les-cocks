@@ -12,7 +12,7 @@ const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.
  */
 export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null, gedrag = () => null, water = null, tafelBlad = () => null }) {
   const L = new Map();
-  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
+  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: w.slokElke ? bereik(w.slokElke, 5) : tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
   const voor = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
   const rechts = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
   /** De lippen (wereld): m.lippen() (src/mensen.js, op het gezicht gemeten); zonder model-meting 11 cm vóór en 0,5 cm boven het hoofdbot (rechtop gemeten). */
