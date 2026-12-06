@@ -1,5 +1,23 @@
 # Wijzigingen
 
+## 6-12-2026 · Met stoel en al het water in
+
+- **Opstaan uit de steigertalk:** de rest blijft zitten en kletsen terwijl jij rondloopt. Loop je verder dan 25 m weg of ga je iets anders
+  doen, dan houdt de steigertalk op en gaat iedereen terug naar zijn plek. Met 🍺 ga je weer zitten.
+- **Een trap tegen een stoel waar iemand op zit, aan de waterkant:** stoel en persoon vliegen samen in een boog de Lot in, met een plons,
+  spetters en een kreet. Hij zwemt naar het dichtstbijzijnde RVS-trapje (of de instapplek), klimt eruit, staat even uit te hijgen en te
+  druipen en loopt terug naar zijn plek. Zijn stoel drijft weg met de stroming; je kunt hem uit het water vissen en terugzetten.
+  Een klap (slaan) of een stoel die niet bij het water staat: hij valt op de steiger, zoals eerst.
+- **De kreet:** nu nog `auw.mp3`. Bobs eigen opname ("Hee, doe normaal man!") komt in `assets/geluid/stemmen.json` met
+  `"wanneer": "stoel-water"` (en eventueel `"wie"`, `"tekst"`); dan klinkt die vanzelf.
+- **Jij erin:** schopt een andere speler (samen spelen) jouw stoel, dan lig jij in het water: zwem zelf naar het trapje en tik op Eruit,
+  of zwem naar de instapplek en loop de kant op.
+- **Samen spelen:** een andere speler die bij hem op een stoel zit, maar op jouw scherm staat daar geen stoel: dan staat hij (geen
+  zweven meer). De stoelen van de steigertalk worden nu ook bij de anderen in de rij gezet. Een trap tegen de stoel van een andere
+  speler gaat als bericht naar zijn spel: daar vliegt hij erin.
+- Getallen in `assets/gedrag.json` (`stoel_water`). Getest met `node tools/stoelwater.cjs` (BEELD=1 voor schermafbeeldingen),
+  `tools/stoelweg.cjs`, `tools/talkjn.cjs`, `tools/laadcheck.cjs`, `tools/lusfout.cjs`.
+
 ## 6-12-2026 · Zwembad: mozaïektegels, thermometer met zeehondje, de dikke pad
 
 - **Zwembad naar Bobs foto:** kleine blauwe mozaïektegeltjes van 5 cm (licht-, middel- en donkerblauw, hier en daar een lila of grijs

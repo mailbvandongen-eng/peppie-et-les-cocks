@@ -47,7 +47,7 @@ const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { consol
   // 3. de pad overdag: kruipen in de tuin, het bad in, Nicole vist hem eruit
   const r3 = await p.evaluate(() => { const s = window.__spel, W = s.W, P = W.pad, ZB = W.zwembadInfo ?? null; if (!P) return null; s.spel.vasteDt = 0.1; s.spel.geenBeeld = true;
     // de speler ver weg (anders blijft de pad stil zitten en kijkt Nicole naar jou)
-    s.loop.pos.set(s.loop.pos.x, s.loop.pos.y, s.loop.pos.z); P.zetTuin(); const t0 = P.lokaal.clone(); let fasen = new Set(), inBad = 0, minW = 9, kroop = 0;
+    if (s.spel.modus !== "vrij") s.start("vrij"); { const ver = W.domein.wereld(-30, 0, -40); s.loop.pos.set(ver.x, W.vloer(ver.x, ver.z), ver.z); } for (let i = 0; i < 3; i++) s.lus("test"); P.zetTuin();   /* echt ver weg: de pad schrikt van wie dichtbij is */ const t0 = P.lokaal.clone(); let fasen = new Set(), inBad = 0, minW = 9, kroop = 0;
     for (let i = 0; i < 600; i++) { s.lus("test"); fasen.add(P.fase); if (P.inBad) inBad++; const l = P.lokaal; kroop = Math.max(kroop, Math.hypot(l.x - t0.x, l.z - t0.z)); }
     const tuinOk = !fasen.has("zwemt"), grond = Math.abs(P.pad.position.y - W.vloer(P.pad.position.x, P.pad.position.z)) < 0.02;
     // naar het bad

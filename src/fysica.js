@@ -103,10 +103,10 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       else d.body.velocity.set(0, -0.3, 0); },
     /** Een zet (een schop of een klap) vanaf p in richting r. */
     duw(p, r, kracht = 1, bereik = 1.3) { for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); if (l > bereik || (dx * r.x + dz * r.z) / (l || 1) < 0.2) continue;
-        d.body.wakeUp(); const k = (6 * kracht) / Math.sqrt(d.body.mass); d.body.velocity.set(r.x * k, 2 * kracht, r.z * k); d.body.angularVelocity.set((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 5); } },
+        if (d.body.type === CANNON.Body.KINEMATIC) d.body.type = CANNON.Body.DYNAMIC;   /* (Bob 6-12) een stoel van de steigertalk staat kinematisch: met een zet zou hij eeuwig doorschuiven */ d.body.wakeUp(); const k = (6 * kracht) / Math.sqrt(d.body.mass); d.body.velocity.set(r.x * k, 2 * kracht, r.z * k); d.body.angularVelocity.set((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 5); } },
     /** dt; speler = { pos (voeten), yaw }. hand: waar je iets vasthoudt (vóór je borst). */
     stap(dt, speler) {
-      const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
+      const p = speler.pos; jij.collisionResponse = !speler.geen; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
       if (vast) { const q = f.draagPlek(p, speler.yaw); vast.body.position.set(q.x, q.y, q.z); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
       for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, bad = W.zwem?.inBad?.(V(bp.x, bp.y, bp.z), 0.1) ? W.zwem.peil : null, nat = bad != null ? bp.y < bad + 0.15 : W.inWater(bp.x, bp.z) && bp.y < 0.15; d.badPeil = bad;   /* het zwembad telt ook als water (Bob 3-12: er ligt geen onzichtbare tegelvloer meer over het bad) */
@@ -121,6 +121,8 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** Samen spelen: een ander legde dit ding hier (w = [x, y, z, qx, qy, qz, qw]). */
     zetVanAnder(id, w) { const d = dingen.find((x) => x.id === id); if (!d || d === vast || !Array.isArray(w) || w.length < 7) return false; leg(d, w); d.vanAnder = true; d.gemeld = true; return true; },
     opVerplaatst: null,
+    /** (Bob 6-12) meld nu waar dit ding staat (samen spelen), ook als het niet wakker was (de steigertalk zet de stoelen in een rij). */
+    meld(d) { const p = d.body.position, q = d.body.quaternion; d.gemeld = true; f.opVerplaatst?.(d.id, [p.x, p.y, p.z, q.x, q.y, q.z, q.w]); },
     /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
     verplaatst() { return dingen.filter((d) => d !== vast && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
     /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
