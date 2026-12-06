@@ -9,6 +9,50 @@
   Nicole vist hem eruit met haar netje en zet hem op het gras.
 - Getest met `node tools/zwembad2.cjs` (nieuw), `tools/zwembadvissen.cjs`, `tools/traplopen.cjs` en `tools/laadcheck.cjs`.
 
+## 6-12-2026 · Steigertalk met Jan en Nicole
+
+- **Jan en Nicole doen mee aan de steigertalk.** Speel je een van hen, dan kun je met de knop 🍺 bij de rest gaan zitten (zonder hengel).
+  Als bewoner komen ze soms ook vanzelf. Met Jan of Nicole erbij staan er vijf stoelen, met allebei zes.
+- **Sigaretten bietsen:** zit Jan of Nicole er zonder de ander, dan vraagt die steeds een sigaret aan Paul of Dave. Die gooit het pakje
+  Marlboro, er gaat met de lippen een sigaret uit, het pakje gaat terug, opsteken (echte aansteker), roken met af en toe een trek en
+  wat rook, en is hij op, dan schiet hij hem weg en vraagt een nieuwe. Zitten ze er allebei, dan vragen ze niets.
+- **Wijn:** Jan drinkt rode wijn uit de fles, en veel: elke paar seconden een slok. Is de fles leeg, dan valt hij van zijn stoel: hij
+  wankelt, glijdt op zijn kont op de steiger, krabbelt op, pakt geknield een nieuwe fles van naast zijn stoel en gaat weer zitten. De lege
+  flessen blijven liggen. Nicole drinkt witte wijn uit een glas; haar fles staat naast haar stoel.
+- **Boeren en scheten:** met enige regelmaat, bij wie het doet (Jan het vaakst), met een klein gebaar van het lijf. Stil zodra iemand
+  in de chat gaat typen, net als de stemmen.
+- Echte modellen (Sketchfab, CC BY) en echte opnames (Freesound, CC0); bronnen in `assets/bronnen.json`. Alle getallen in
+  `assets/gedrag.json` (steigertalk).
+- Getest met `node tools/talkjn.cjs` (20 controles), `tools/talkgeluid.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`;
+  schermafbeeldingen op iPhone-formaat met `tools/talkjn-beeld.cjs`.
+
+## 6-12-2026 · Dave wakker slaan, overal door je eigen ogen, geen uitknop in de slaapkamer
+
+- **De slaper wakker maken:** sla Dave (of wie er in de toren slaapt) op zijn kop of lijf, of schop tegen zijn bed: hij schrikt, slaat
+  wild om zich heen met gebalde vuisten, valt uit bed op de vloer, krabbelt op, moppert (echte stem) en kruipt terug in bed.
+  Alleen echte geluiden (klap, trap, auw, zwiep, boef, oef) en bestaande bewegingen.
+- **Door je eigen ogen, overal:** twee knoppen rechtsboven (camera = van achter, oog = door je ogen), lopend binnen en buiten.
+  Je ziet je vuisten bij een klap en je voet bij een trap. De keuze blijft bewaard. Met de controller: Share of het controllermenu (Weergave).
+- **Uitknop in de slaapkamer gerepareerd:** een hengel die buiten in het gras lag, telde mee als "dichtbij" zonder naar de hoogte te kijken.
+  Boven in de duiventil kreeg je zo de knop Vissen; tikken gaf een hengel in je hand en de uitknop, midden in het bed. Nu telt de hoogte mee,
+  binnen is er geen Vissen, en loop je met een hengel naar binnen, dan blijft hij buiten liggen.
+- **Het bed en het nachtkastje zijn hard:** je loopt er niet meer doorheen; wie erin staat, staat meteen ernaast.
+- Getest met `node tools/davewakker.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`.
+
+## 6-12-2026 · Duiventil beneden opnieuw (stap 1)
+
+- **Voordeur verhuisd:** de deur zit niet meer in de toren maar ernaast, in het lage deel onder het pannendak: groene deur met
+  een lichte stenen omlijsting. Waar eerst de deur zat, zit nu een raam met groene luiken.
+- **Binnenkomen:** direct rechts de schemerlamp, links de tv, rechts het houten bankje. Recht voor je de trap, die links omhoog
+  gaat naar de slaapkamer. Rechts naast de trap de glazen deur (met het kippengordijntje) naar het gangetje.
+- **Gangetje:** links een inham achter de trap, rechts de gang naar de keuken (de keuken komt later), rechtdoor de bruine deur
+  naar buiten, achter de duiventil.
+- **Eén woonkamer:** de muur tussen het deel bij de voordeur en de toren is beneden breed open (met een donkere houten balk
+  erboven), zoals op de video's: vanaf de deur zie je meteen de trap en de glazen deur ernaast.
+- De kamers die in het witte huis gebouwd waren (keuken, slaapkamer, gang, serre) zijn weg: die klopten niet.
+- Meubels zijn hard: je loopt niet meer door de bank, de stoelen, de tv of het bankje.
+- Getest met `node tools/duiventil2.cjs` (nieuw), `tools/duiventilbeneden.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`.
+
 ## 6-12-2026 · Nicole, teckels, madentafeltje, middelste steiger, alles hard
 
 - **Nicole:** hogere korte broek (geen blote reet meer), strontschep in de rechterhand en poepzakje aan de linker; bij het begin liggen er 10 hoopjes.

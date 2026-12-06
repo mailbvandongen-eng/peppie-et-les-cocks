@@ -214,7 +214,7 @@ export async function maakNicoleNet({ scene, dom, W, nicole, kippen, geluid }) {
     /** hoe diep het netje nu in de rand of de bodem zit (m) */
     inRand,
     stap(dt) {
-      if (!w.g.visible) return; if (w.bestuurd || w.extern) { if (N.fase !== "rust") klaar(); return; }   /* (Bob 5-12) je speelt Nicole zelf: zij schept niet uit zichzelf */ N.t += dt; N.praat -= dt;
+      if (!w.g.visible) return; if (w.bestuurd || w.extern || w.opTalk /* bij de steigertalk */) { if (N.fase !== "rust") klaar(); return; }   /* (Bob 5-12) je speelt Nicole zelf: zij schept niet uit zichzelf */ N.t += dt; N.praat -= dt;
       if (N.fase === "rust") { N.wacht -= dt; if ((N.wacht > 0 && !padIn()) || w.helpt /* (Bob 4-12) ze maakt de foto bij de onthaakmat */) return;
         const p = dom.lokaal(w.g.position.clone()), ver = Math.hypot(Math.max(0, Math.abs(p.x - ZB.x) - ZB.b / 2), Math.max(0, Math.abs(p.z - ZB.z) - ZB.d / 2));
         if (padIn() && ver < bereik(G().zicht_m, 35) && !w.vecht) { N.padZie = (N.padZie ?? 0) + dt; if (N.padZie >= bereik(G().pad_ziet_s, 4)) { N.padZie = 0; N.prooi = "pad"; N.pogingen = 0; fase("schrik"); w.m.zet("schrikMolen"); } return; }   // (Bob 6-12) de pad in het bad

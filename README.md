@@ -156,6 +156,13 @@ Achter de stoelen staat het tafeltje met het madenbakje (zie De kippen): de kipp
 de knop **Mep** (de vuist, of J): je slaat vanuit je stoel met je vrije linkerhand (de drank zit rechts) en de kip vliegt kakelend weg; later
 komt hij terug. De anderen meppen er ook af en toe een van het tafeltje.
 
+**Jan en Nicole** (Bob 5-12) doen ook mee: speel je een van hen, dan zit je erbij (zonder hengel), en als bewoner komen ze soms vanzelf.
+Jan drinkt rode wijn uit de fles en zuipt als een ketter; is de fles leeg, dan valt hij van zijn stoel, krabbelt op, pakt een nieuwe fles
+van naast zijn stoel en gaat weer zitten. Nicole drinkt witte wijn uit een glas. Zit een van hen er zonder de ander, dan vraagt die steeds
+een sigaret aan Paul of Dave: die gooit het pakje Marlboro, er gaat een sigaret uit, opsteken, roken en wegschieten, en dan een nieuwe.
+Met z'n tweeën vragen ze niets. Ondertussen boert en scheet iemand af en toe (echte opnames); dat stopt als iemand typt in de chat.
+Alles in `src/rookwijn.js`, de getallen in `assets/gedrag.json` (steigertalk).
+
 ### Vissen vanaf de kant
 
 Op een steiger: **Vissen** (B). **Werp** (A): je werpt over de kop in, de dobber ligt op het water. Gaat de dobber onder: **Sla aan!** (A),
@@ -241,12 +248,7 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
   Het torentje is van binnen nog niet begaanbaar (issue #39): Bob staat direct in de raamopening, met zijn bovenlijf boven de vensterbank.
   Het fluiten en het dragen van de boei gaan met de grepen uit de greepbank (`tools/greepbank/badmeester-grepen.js`); de waakhond speelt
   het na met het scenario `badmeester`.
-- **De dikke pad** (een flinke gewone pad van 15 cm) zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan
-  springt hij het water in. Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het bad in; Nicole vist hem er dan uit
-  met haar schepnetje en zet hem op het gras (`src/pad.js`, `src/nicolenet.js`; getallen in `assets/gedrag.json` "dieren/pad.glb").
-- **Het zwembad** heeft kleine blauwe mozaïektegeltjes van 5 cm in gemengde tinten en een rand van grijs-beige korrelige steen
-  (`tools/zwembad/tegels.py`, naar Bobs foto `ref/zwembad-tegels-pad-zeehond.jpg`). Op het water dobbert een **thermometer met een wit
-  zeehondje**: hij deint mee, tikt zacht tegen de wand en gaat opzij als je ertegenaan zwemt (`src/thermometer.js`). Test: `node tools/zwembad2.cjs`.
+- **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
 
@@ -383,6 +385,7 @@ Opstarten (5-12, sneller laden):
 | `src/kleding.js` | kleding over het lijf (lokaal, nog niet in het spel): `verbergOnder(mens, pak)` verbergt bij het aantrekken wat onder een pak zit (korte broek, huid, shirt, sneakers onder de bovenrand die het pak zelf meegeeft) en zet het bij het uittrekken terug; nu alleen gebruikt door `tools/waadpak/proef.js` |
 | `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
 | `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas; kippen meppen van het madentafeltje |
+| `src/rookwijn.js` | Jan en Nicole bij de steigertalk: sigaretten bietsen bij Paul en Dave en roken, rode en witte wijn, Jan valt van zijn stoel als zijn fles leeg is, boeren en scheten |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
 | `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |
@@ -468,6 +471,7 @@ Opstarten (5-12, sneller laden):
 | `tools/model.cjs`, `tools/model.html` | één model los in beeld |
 | `tools/besturing.cjs`, `tools/besturing.md` | de knoppen met iconen en een nagebootste controller (Bob); het schema van de besturing |
 | `tools/blackbass.cjs`, `tools/ultralight.cjs` | Wim met de ultralight: uitgooien, beet, dril, landen; hengel wisselen en overboord tikken (Bob) |
+| `tools/talkjn.cjs`, `tools/talkjn-beeld.cjs` | Jan en Nicole bij de steigertalk (sigaret bietsen en roken, wijn, van de stoel vallen, boeren en scheten, stil bij typen); de tweede maakt schermafbeeldingen op iPhone-formaat |
 | `tools/bomen/` | de bomen en struiken uit EZ-Tree (Bob): generator en lijst, zie `LEESMIJ.md` |
 | `tools/hard.cjs` | alles heeft een harde kant: boten niet door de steiger, auto, kippen en maten niet door meubels (Bob) |
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
@@ -508,6 +512,7 @@ Per asset een map:
 | `tools/karakterbeeld.cjs` | schermafbeeldingen van het startscherm en het paneel Kies karakter (iPhone liggend/staand, licht/donker) |
 | `tools/karakterportret.cjs`, `tools/karakter.html` | maken de karakterplaatjes `assets/karakter/<naam>.png` uit de 3D-figuren |
 | `tools/maaier/` | `maak.mjs`: de zitmaaier uit het Sketchfab-model (wielen los, meshopt, WebP) |
+| `tools/rook-wijn/` | `maak.mjs`: sigaret, pakje Marlboro, rode en witte wijnfles en wijnglas uit de Sketchfab-modellen (echte maat, meshopt, WebP); `geluid.sh`: boeren, scheten en de aansteker uit Freesound (stilte eraf, ruis eruit, -16 LUFS); `bekijk.mjs`, `texturen.mjs`, `metaal.mjs`: hulpjes om een model te bekijken |
 | `tools/boei/` | MADCAT-boei |
 | `tools/boten/` | de drie bellyboten |
 | `tools/curver/` | Curver Handy-box |
@@ -623,7 +628,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (313 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (331 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -723,7 +728,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `teckel-4-roodbruin.glb` **Teckel 4: roodbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-5-lichtbruin.glb` **Teckel 5: lichtbruin met beige en grijze vlekken**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 
-#### `assets/drank/` (11)
+#### `assets/drank/` (16)
 
 - `blik.glb` **Bierblikje**: “Beer can” — Arte Hexe, Sketchfab. *CC BY 4.0*
 - `fristi.glb` **Fristi Rood Fruit, blikje 250 ml**: “Soda Can 250ml” — sebastian204, Sketchfab. *CC BY 4.0*
@@ -734,8 +739,13 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `kronenbourg-1664-fles.glb` **Kronenbourg 1664-flesje 25 cl**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)*
 - `kronenbourg-fles.glb` **Kronenbourg-flesje 33 cl , 60,5 x 215 mm**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)*
 - `kronenbourg-panier.glb` **Kronenbourg-mandje 6 x 33 cl**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)*
+- `marlboro-pakje.glb` **Pakje Marlboro**: “Marlboro Pack of 20 Cigarettes” — vmek3d, Sketchfab (4eb251a5b2874b3ea329da82db428a5d). *CC BY 4.0* — <https://sketchfab.com/3d-models/4eb251a5b2874b3ea329da82db428a5d>
+- `sigaret.glb` **Sigaret van 84 mm**: “Cigarette - daily3D” — RomanMaksy, Sketchfab (eff40b1550e0466a9c3273a519139143). *CC BY 4.0* — <https://sketchfab.com/3d-models/eff40b1550e0466a9c3273a519139143>
 - `whisky-glas.glb` **Klein whiskyglaasje , met een vinger whisky**: zelf gemaakt (`tools/whisky-glas/whisky-glas.py`). *Eigen werk*
 - `whisky.glb` **Jack Daniel's Old No.7**: “Jack Daniels Whiskey No.7 Bottle” — 3DDave247, Sketchfab. *CC BY 4.0*
+- `wijnfles-rood.glb` **Fles rode wijn van Jan, 75 cl, 30 cm**: de fles uit “Wine Bottle and Glass” — JoeDev, Sketchfab (13027525814d4c4ea07d4e12549cb9ef). *CC BY 4.0* — <https://sketchfab.com/3d-models/13027525814d4c4ea07d4e12549cb9ef>
+- `wijnfles-wit.glb` **Fles witte wijn van Nicole**: “Classic wine bottle with label” — ilya.terekhin, Sketchfab (7ce93c8c3db74d3eb6421b5579717938). *CC BY 4.0* — <https://sketchfab.com/3d-models/7ce93c8c3db74d3eb6421b5579717938>
+- `wijnglas-wit.glb` **Wijnglas met witte wijn van Nicole, 21 cm**: “VINUM EXTREME CHARDONNAY” — 3DDomino, Sketchfab (3883d1fa36dc4030a9754366e6d35774). *CC BY 4.0* — <https://sketchfab.com/3d-models/3883d1fa36dc4030a9754366e6d35774>
 
 #### `assets/drone/` (1)
 
@@ -763,7 +773,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (64)
+#### `assets/geluid/` (77)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
@@ -822,6 +832,19 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `moeder-halen-01.mp3` **Stem op de steiger: moeder-halen-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
 - `ongelooflijk-01.mp3` **Stem op de steiger: ongelooflijk-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
 - `wim-wil-wat-zeggen-01.mp3` **Stem op de steiger: wim-wil-wat-zeggen-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `aansteker.mp3` **Aansteker: sigaret opsteken bij de steigertalk**: “lighter flick” van SamsterBirdies — Freesound #398977. *CC0* — <https://freesound.org/s/398977/>
+- `boer-1.mp3` **Boer bij de steigertalk**: “Burp.wav” van Pingel — Freesound #12730. *CC0* — <https://freesound.org/s/12730/>
+- `boer-2.mp3` **Boer bij de steigertalk**: “belch” van AlaskaRobotics — Freesound #221516. *CC0* — <https://freesound.org/s/221516/>
+- `boer-3.mp3` **Boer bij de steigertalk**: “The Best Burp Sample On The Internet” van scooterfort — Freesound #570266. *CC0* — <https://freesound.org/s/570266/>
+- `boer-4.mp3` **Boer bij de steigertalk**: “Long burp / Langer Rülps.wav” van 1000kcirtap — Freesound #323650. *CC0* — <https://freesound.org/s/323650/>
+- `boer-5.mp3` **Boer bij de steigertalk**: “burp.wav” van gmajorrr — Freesound #132717. *CC0* — <https://freesound.org/s/132717/>
+- `boer-6.mp3` **Boer bij de steigertalk**: “burp1.wav” van dleigh — Freesound #346147. *CC0* — <https://freesound.org/s/346147/>
+- `scheet-1.mp3` **Scheet bij de steigertalk**: “grim fart.wav” van Walter_Odington — Freesound #26216. *CC0* — <https://freesound.org/s/26216/>
+- `scheet-2.mp3` **Scheet bij de steigertalk**: “Short Fart_01” van DSISStudios — Freesound #241000. *CC0* — <https://freesound.org/s/241000/>
+- `scheet-3.mp3` **Scheet bij de steigertalk**: “Fart 01” van Ezcah — Freesound #242004. *CC0* — <https://freesound.org/s/242004/>
+- `scheet-4.mp3` **Scheet bij de steigertalk**: “Fart.wav” van smokevhstapes — Freesound #177050. *CC0* — <https://freesound.org/s/177050/>
+- `scheet-5.mp3` **Scheet bij de steigertalk**: “wet fart.mp3” van kuchtaa — Freesound #555418. *CC0* — <https://freesound.org/s/555418/>
+- `scheet-6.mp3` **Scheet bij de steigertalk**: “Fart 1” van Breviceps — Freesound #445998. *CC0* — <https://freesound.org/s/445998/>
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
 - `wim-heerlijk.mp3` **Wim: "Oh, heerlijk."**: zelf gemaakt. *eigen opname*
