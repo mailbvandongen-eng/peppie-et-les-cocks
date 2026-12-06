@@ -4,12 +4,15 @@
 // Model: "Toad" van denis_cliofas (Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, CC BY 4.0; ophalen met
 // `node tools/haal.mjs e9bae0fdbd614c7e94098a7c20e8706a <bron.glb>`): een echte bruine wrattige pad (retopo van een scan van een
 // reuzenpad), zonder skelet. Alleen de pad gaat mee (blad en regendruppels eruit).
-// Ware grootte: van snuit tot achterpoten 12 cm (lijf ± 9 cm, een flink exemplaar); onderkant op y = 0, snuit naar +Z.
+// Ware grootte (Bob 6-12, ref/zwembad-tegels-pad-zeehond.jpg: "de dikke pad", een flinke vrouw): van snuit tot achterpoten 15 cm, het lijf
+// dikker gemaakt (25 % breder, 16 % hoger rond rug en flanken; de poten blijven); onderkant op y = 0, snuit naar +Z.
 // Bewegingen (zonder skelet: twee vormsleutels en de knoop 'lijf'):
 //   vormsleutel 'keel'     de keel zakt 3 mm (padden pompen lucht met de mondbodem; Bufo heeft geen kwaakblaas)
 //   vormsleutel 'gestrekt' de achterpoten gestrekt naar achter (afzet bij springen)
 //   clips: 'zitten' (ademen, lus 2,4 s), 'keel' (keel pompen, lus 1 s), 'hup' (één sprongetje van 11 cm vooruit, 0,5 s),
-//          'duik' (het water in: 15 cm omhoog-vooruit, dan neus omlaag 30 cm diep en 40 cm ver, 0,8 s; door de waterlijn op ± 0,45 s)
+//          'duik' (het water in: 15 cm omhoog-vooruit, dan neus omlaag 30 cm diep en 40 cm ver, 0,8 s; door de waterlijn op ± 0,45 s),
+//          'kruip' (één kruipstap: lijf wiegt, poten half gestrekt, lus 0,7 s; de code schuift hem vooruit),
+//          'zwem' (schoolslag met de achterpoten, neus iets omhoog, lus 0,9 s)
 // Modules: gltf-transform, meshoptimizer en sharp uit GLTF_MODULES (standaard de map node_modules van de kladmap 'blik').
 import { createRequire } from "node:module";
 const M = process.env.GLTF_MODULES ?? "node_modules"   /* zet GLTF_MODULES op de map node_modules met @gltf-transform */;
@@ -19,7 +22,7 @@ const { transformPrimitive, textureCompress, meshopt, prune, dedup } = req("@glt
 const MO = req("meshoptimizer"), sharp = req("sharp");
 const [BRON, UIT] = process.argv.slice(2);
 if (!BRON || !UIT) { console.log("gebruik: node tools/dieren/pad.mjs <bron.glb> <uit.glb>"); process.exit(1); }
-const LENGTE = 0.12;
+const LENGTE = 0.15, DIK = { breed: 1.25, hoog: 1.16 };
 
 await MO.MeshoptEncoder.ready; await MO.MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MO.MeshoptDecoder, "meshopt.encoder": MO.MeshoptEncoder });
@@ -36,7 +39,13 @@ const s = LENGTE / (mx[2] - mn[2]), c = [(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx
 const pos = new Float32Array(n * 3);
 for (let i = 0; i < n; i++) { P.getElement(i, e); for (let k = 0; k < 3; k++) pos[i * 3 + k] = (e[k] - c[k]) * s; }
 P.setArray(pos);
-const H = (mx[1] - mn[1]) * s, B = (mx[0] - mn[0]) * s, L = LENGTE;
+let H = (mx[1] - mn[1]) * s, B = (mx[0] - mn[0]) * s; const L = LENGTE;
+// dikker: rug en flanken naar buiten en omhoog, de poten (laag en ver naar opzij of achter) niet
+{ const glad_ = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    const w = glad_(H * 0.12, H * 0.4, y) * (1 - glad_(L * 0.28, L * 0.46, Math.abs(z + L * 0.03))) * (1 - glad_(B * 0.36, B * 0.56, Math.abs(x)));
+    pos[i * 3] = x * (1 + (DIK.breed - 1) * w); pos[i * 3 + 1] = H * 0.12 + (y - H * 0.12) * (1 + (DIK.hoog - 1) * w); }
+  P.setArray(pos); let hy = 0, bx = 0; for (let i = 0; i < n; i++) { hy = Math.max(hy, pos[i * 3 + 1]); bx = Math.max(bx, Math.abs(pos[i * 3])); } H = hy; B = bx * 2; }
 console.log(`pad: ${(B * 100).toFixed(1)} breed, ${(H * 100).toFixed(1)} hoog, ${(L * 100).toFixed(1)} cm lang (schaal ${s.toFixed(3)})`);
 
 // vormsleutels
@@ -73,6 +82,14 @@ clip("duik", (a) => { const t = [0, 0.1, 0.25, 0.45, 0.6, 0.8];
   kanaal(a, "translation", t, [[0, 0, 0], [0, 0.01, 0.02], [0, 0.07, 0.15], [0, -0.1, 0.28], [0, -0.2, 0.34], [0, -0.3, 0.4]], "VEC3");
   kanaal(a, "rotation", t, [qx(0), qx(-25), qx(0), qx(45), qx(55), qx(60)], "VEC4");
   kanaal(a, "weights", t, [[0, 0], [0, 0.7], [0, 1], [0, 1], [0, 1], [0, 1]], "SCALAR"); });
+
+clip("kruip", (a) => { const t = [0, 0.18, 0.35, 0.53, 0.7], qz = (g) => { const h = (g * Math.PI) / 360; return [0, 0, Math.sin(h), Math.cos(h)]; };
+  kanaal(a, "translation", t, [[0, 0, 0], [0, 0.006, 0], [0, 0.002, 0], [0, 0.006, 0], [0, 0, 0]], "VEC3");
+  kanaal(a, "rotation", t, [qz(0), qz(6), qz(0), qz(-6), qz(0)], "VEC4");
+  kanaal(a, "weights", t, [[0, 0], [0, 0.35], [0, 0], [0, 0.35], [0, 0]], "SCALAR"); });
+clip("zwem", (a) => { const t = [0, 0.25, 0.45, 0.9];
+  kanaal(a, "rotation", t, [qx(-10), qx(-6), qx(-10), qx(-10)], "VEC4");
+  kanaal(a, "weights", t, [[0, 0], [0, 1], [0, 0.4], [0, 0]], "SCALAR"); });
 
 await doc.transform(dedup(), prune({ keepLeaves: true }), textureCompress({ encoder: sharp, targetFormat: "webp", resize: [512, 512] }), meshopt({ encoder: MO.MeshoptEncoder, level: "medium" }));
 await io.write(UIT, doc);

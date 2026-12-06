@@ -113,6 +113,7 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
    *  (texMat hoort bij het beeld waarmee hij gemaakt is), dus hij schuift niet mee. */
   function stap(dt, verberg = []) {
     mat.uniforms.uT.value += dt; if (wortelS) bijhouden(dt);
+    if (api.zonderBeeld?.()) return;   /* geen beeld dit keer (tests zonder beeld, src/main.js): dan ook geen spiegelpas; die tekende de hele scène bij elke teststap */
     const y = mesh.position.y; camera.updateMatrixWorld(); const cp = v1.setFromMatrixPosition(camera.matrixWorld);
     rot.extractRotation(camera.matrixWorld); kijk.set(0, 0, -1).applyMatrix4(rot);
     if (telefoon) { beurt++; if (beurt < KEUS.elke - 1 || (beurt < KEUS.elke && kijk.angleTo(vorigeKijk) < KEUS.draai)) return; beurt = 0; vorigeKijk.copy(kijk); }

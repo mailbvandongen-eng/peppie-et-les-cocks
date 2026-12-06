@@ -248,7 +248,13 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
   Het torentje is van binnen nog niet begaanbaar (issue #39): Bob staat direct in de raamopening, met zijn bovenlijf boven de vensterbank.
   Het fluiten en het dragen van de boei gaan met de grepen uit de greepbank (`tools/greepbank/badmeester-grepen.js`); de waakhond speelt
   het na met het scenario `badmeester`.
-- **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
+- **De dikke pad** (een flinke gewone pad van 15 cm) zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan
+  springt hij het water in. Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het bad in; Nicole vist hem er dan uit
+  met haar schepnetje en zet hem op het gras (`src/pad.js`, `src/nicolenet.js`; getallen in `assets/gedrag.json` "dieren/pad.glb").
+- **Het zwembad** heeft kleine blauwe mozaïektegeltjes van 5 cm in gemengde tinten en een rand van grijs-beige korrelige steen
+  (`tools/zwembad/tegels.py`, naar Bobs foto `ref/zwembad-tegels-pad-zeehond.jpg`). Op het water dobbert een **thermometer met een wit
+  zeehondje**: hij deint mee, tikt zacht tegen de wand en gaat opzij als je ertegenaan zwemt (`src/thermometer.js`). Test: `node tools/zwembad2.cjs`
+  (close-ups: `BEELD=1 MOOI=1 ALLEEN_BEELD=1 node tools/zwembad2.cjs`).
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
 
@@ -628,7 +634,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (322 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (331 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -721,7 +727,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `beverrat.glb` **Beverrat**: “Rat” van rhcreations — Sketchfab 847629266c0f442da74fb132f46f3baf (witte labrat met skelet en loopbeweging), omgebouwd tot beverrat met tools/dieren/beverrat.py: dikker lijf, grotere stompe kop, kleine oren, langere dikke staart, grote achtervoeten; vacht herkleurd naar foto's van beverratten (Wikimedia Commons), witte snuit en snorharen, nieuwe oranje snijtanden en mondholte, knopen bek en waterlijn, bewegingen zwemmen, staan, eten en bijten erbij; Er bestaat geen vrij 3D-model van een hele beverrat (1-12 gezocht op Sketchfab: alleen schedels). *CC BY 4.0* — <https://sketchfab.com/3d-models/847629266c0f442da74fb132f46f3baf>
 - `beverrat.tel.glb` **Beverrat, lichte uitvoering voor de telefoon**: Zelfde als dieren/beverrat.glb, minder driehoeken (tools/livescope/telefoon.mjs, 35 %) en een kleinere vachttextuur. *CC BY 4.0*
 - `kip.glb` **Kip**: “ANIMAL & FOOD | Chicken Model (CS2)” — kill6lucius, Sketchfab. *CC BY 4.0*
-- `pad.glb` **Pad**: “Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/e9bae0fdbd614c7e94098a7c20e8706a>
+- `pad.glb` **De dikke pad**: “Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht, dikker gemaakt en bewogen met tools/dieren/pad.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/e9bae0fdbd614c7e94098a7c20e8706a>
 - `teckel-1-zwart.glb` **Teckel 1: zwart met bruine aftekening**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-2-donkerbruin.glb` **Teckel 2: donkerbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-3-bruin.glb` **Teckel 3: bruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
@@ -938,7 +944,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (27)
+#### `assets/spullen/` (29)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -959,8 +965,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
 - `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m**: zelf gemaakt (`tools/mat/onthaakmat.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG); geen merklogo's*
 - `onthaaktang.glb` **Lange onthaaktang**: “Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db). *CC BY 4.0* — <https://sketchfab.com/3d-models/ee043caa829e40fd9e17767d624b57db>
+- `poepzak.glb` **Nicoles poepzakje**: “plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836). *CC BY 4.0* — <https://sketchfab.com/3d-models/b91fdb59320d48189c9d6047a1411836>
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
 - `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
+- `strontschep.glb` **Nicoles strontschep**: “Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9). *CC BY 4.0* — <https://sketchfab.com/3d-models/1cb11820b7964b2186bb37b62ca7f9f9>
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-koeltas.glb` **Vistas: Trakker NXG Chilla Bag Standard**: zelf gemaakt (`tools/tassen/vistas-koeltas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
@@ -987,15 +995,16 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `schaap.glb` **Schaap met bewegingen: rust**: “Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); lopen, draven, grazen en kop schudden overgezet van de ezel (“Realistic Animated Donkey 3D Model”, WildMesh_3D, CC BY) met tools/weide/ezel2schaap.py. *CC BY 4.0* — <https://sketchfab.com/3d-models/08b05ae799d947f1a68c49b2d661eb53>
 - `schuurtje.glb` **Houten schuurtje van de ezel**: “Wooden Garden Shed” — Poligonik, Sketchfab (uid 9211065317ae4705b4b42bcb336585a4). *CC BY 4.0* — <https://sketchfab.com/3d-models/9211065317ae4705b4b42bcb336585a4>
 
-#### `assets/zwembad/` (5)
+#### `assets/zwembad/` (6)
 
 - `fluitje.glb` **Badmeesterfluitje: rood plastic fluitje aan een oranje koordje**: “Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94). *CC BY 4.0* — <https://sketchfab.com/3d-models/2260d671e4694af59b02827213bb0d94>
 - `kabel.glb` **Drijvende kabel van de Dolphin S300i**: zelf gemaakt (`tools/zwembad/kabel.py`). *Eigen werk*
 - `reddingsboei.glb` **Reddingsboei: oranje ringboei met vier witte banden**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`). *Eigen werk*
 - `robot.glb` **Zwembadrobot Maytronics Dolphin S300i**: zelf gemaakt (`tools/zwembad/robot.py`). *Eigen werk; logo's Maytronics/Dolphin*
+- `thermometer.glb` **Drijvende zwembadthermometer met een wit zeehondje**: Zeehondje: “Cute Baby Seal 3D Model” van ahmed.tandt — Sketchfab 2c00578bba9c46749f9c712f408c7700, opnieuw gekleurd als wit geglazuurd aardewerk. *CC BY 4.0 (zeehondje); drijver en staaf eigen werk* — <https://sketchfab.com/3d-models/2c00578bba9c46749f9c712f408c7700>
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 
-#### (los in assets/) (23)
+#### (los in assets/) (29)
 
 - `asfalt.jpg` **Asfalt van de parkeerplaats en het weggetje**: “Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px). *CC0*
 - `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
@@ -1020,6 +1029,12 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `pleister-normaal.ktx2` **Stucwerk , KTX2 voor het spel**: “Beige Wall 002” — Poly Haven. *CC0*
 - `pleister.jpg` **Stucwerk van het witte huis**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
 - `pleister.ktx2` **Stucwerk van het witte huis, KTX2 voor het spel**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
+- `zwembad-rand.jpg` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
+- `zwembad-rand.ktx2` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
+- `zwembad-tegels-normaal.jpg` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG (normal map). *CC0*
+- `zwembad-tegels-normaal.ktx2` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG (normal map). *CC0*
+- `zwembad-tegels.jpg` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py). *CC0*
+- `zwembad-tegels.ktx2` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py). *CC0*
 <!-- bronnen:eind -->
 
 ---
