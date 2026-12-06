@@ -4176,6 +4176,118 @@
           "grepen": ["greep"]
         }
       }
+    },
+    "kleding/kledingrek.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: rijdend kledingrek duwen; twee handen om de twee staanders aan jouw kant (knopen greep-rechts en greep-links, ± 1,15 m hoog), het rek op de grond voor je uit",
+      "spiegel": [0, 0, 1],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.764, 1.15, 0.2325],
+            "quat": [0.7071, 0.7071, 0.0001, 0.0001]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.12,
+            "max": 0.12
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.7324,
+              "spreid": 0.4,
+              "tegen": 0.2,
+              "modus": "vrij",
+              "g": [0.7936, 0.6746, 0.7291]
+            },
+            "wijs": {
+              "krom": 0.797,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6942, 0.8556, 0.8411]
+            },
+            "middel": {
+              "krom": 0.0427,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.0478, 0.0406, 0.0397]
+            },
+            "ring": {
+              "krom": 0.7602,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.7238, 0.7862, 0.7705]
+            },
+            "pink": {
+              "krom": 0.7776,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8705, 0.7399, 0.7225]
+            }
+          },
+          "id": "rechts"
+        },
+        {
+          "hand": "L",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.764, 1.15, -0.2325],
+            "quat": [-0.00009999999999999999, 0.00009999999999999999, -0.7071, 0.7071]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.12,
+            "max": 0.12
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.9317,
+              "spreid": 0.1,
+              "tegen": 0.35,
+              "modus": "vrij",
+              "g": [0.9703, 0.8248, 1]
+            },
+            "wijs": {
+              "krom": 0.005,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.0056, 0.0048, 0.0047]
+            },
+            "middel": {
+              "krom": 0.0235,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.0263, 0.0223, 0.0218]
+            },
+            "ring": {
+              "krom": 0.0385,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.0431, 0.0367, 0.0358]
+            },
+            "pink": {
+              "krom": 0.7776,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.8705, 0.7399, 0.7225]
+            }
+          },
+          "id": "links"
+        }
+      ],
+      "handelingen": {
+        "duwen": {
+          "grepen": ["rechts", "links"]
+        },
+        "duwen (lopen)": {
+          "grepen": ["rechts", "links"]
+        }
+      }
     }
   },
   "vissen": {

@@ -167,6 +167,9 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: B.voorHeup({ rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
   { pad: "spullen/bloempot.glb", naam: "Bloempotje (bruin plastic, Ø 9 cm)", uitleg: "Ø 90 × 68 mm, ± 8 g, leeg; stapelbaar (knoop stapel: 15,8 mm hoger in het vorige). Eén hand om de pot. Nog niet in src/",
     handelingen: { vasthouden: B.voorHeup({ rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
+  // ---- groep E van 5-12 (wachtrij nr. 24), de grepen uit kledingrek-grepen.js; nog niet in src/ ----
+  { pad: "kleding/kledingrek.glb", naam: "Rijdend kledingrek met spijkerbroeken", uitleg: "156 × 162 × 54 cm, stang 1,52 m op 1,61 m, 14 spijkerbroeken, 4 zwenkwielen Ø 75 mm, ± 21 kg. Niet tillen: duwen met twee handen om de staanders aan jouw kant (knopen greep-rechts en greep-links, ± 1,15 m hoog). Nog niet in src/",
+    handelingen: { duwen: B.duwen(), "duwen (lopen)": B.duwen("lopen") } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
 // voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en

@@ -2255,5 +2255,25 @@
    "massa": 0.008,
    "drijft": true
   }
+ },
+ "kleding/kledingrek.glb": {
+  "naam": "Rijdend kledingrek (verchroomd, stang 1,52 m op 1,61 m, 4 zwenkwielen Ø 75 mm) met 14 verschillende spijkerbroeken op broekhangers met klemmen; 156 x 162 x 54 cm, ± 21 kg. Eén broekvorm met varianten: 8 kleuren/wassingen in één textuur, 5 modellen (skinny, slim, regular, wijd, bootcut) en 3 lengtes in de vorm. Knopen 'rek', 'broeken', 'wiel-1..4' (zwenkas, draaien om y), 'greep-rechts'/'greep-links' (duwgreep op de staanders aan de -x-kant, 1,15 m), 'stang', 'botsing'",
+  "bron": "Zelf gebouwd in Blender met de gedeelde vormen (tools/kledingrek/kledingrek.py, spec tools/kledingrek/kledingrek.json, bouwen sh tools/kledingrek/bouw.sh); denim met code getekend (tools/kledingrek/denim.py); maten van gangbare verrijdbare winkelkledingrekken (stang ± 150 cm, 150-170 cm hoog, 45-55 cm diep, wielen 50-75 mm) en van een spijkerbroek W32 (taille plat ± 40 cm, binnenbeen L30/L32/L34)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "staat stil tot iemand het duwt (rijden hoort bij de spelcode); botsvorm = knoop 'botsing' (doos om het geheel)"
+  }
+ },
+ "kleding/spijkerbroek.glb": {
+  "naam": "Losse spijkerbroek (stonewash middenblauw, regular, W32 L32) op een broekhanger met klemmen; 50 x 123 cm, ± 0,7 kg; knopen 'broek', 'hanger', 'haak' (waar de haak op een stang rust). Zelfde vorm en textuur als de broeken in kleding/kledingrek.glb",
+  "bron": "Uit hetzelfde bouwscript als kleding/kledingrek.glb (tools/kledingrek/kledingrek.py, textuur tools/kledingrek/denim.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding aan een hanger: hangt aan een stang of in de hand, je loopt er niet tegenaan"
+  }
  }
 }

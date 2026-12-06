@@ -485,6 +485,7 @@ Per asset een map:
 | `tools/hengelsteun/` | hengelsteunen, bel, beetmelder |
 | `tools/jampot/` | lege en volle jampot (specs voor de bouwsteen pot, `etiket.py` "Jean et Nicole", `bouw.sh`) |
 | `tools/jbl/` | JBL Charge 6 |
+| `tools/kledingrek/` | rijdend kledingrek met 14 verschillende spijkerbroeken en een losse spijkerbroek op een hanger (`kledingrek.py` met de gedeelde vormen, `denim.py` denimatlas met code, spec `kledingrek.json`, `bouw.sh`); duwgrepen in `tools/greepbank/kledingrek-grepen.js` |
 | `tools/koelbox/` | Bosch-koelkast (ook gevuld met dauwwormen) |
 | `tools/livescope/` | Garmin LiveScope-onderdelen en lichte telefoonversies |
 | `tools/marlboro/` | Marlboro-pakje en -slof (specs voor de bouwsteen doos, `textuur.py`, `bouw.sh`) |
@@ -593,7 +594,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (266 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (268 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -785,9 +786,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
 
-#### `assets/kleding/` (9)
+#### `assets/kleding/` (11)
 
+- `kledingrek.glb` **Rijdend kledingrek met 14 verschillende spijkerbroeken op broekhangers met klemmen; 156 x 162 x 54 cm**: zelf gemaakt (`tools/kledingrek/kledingrek.py`). *Eigen werk*
 - `klomp-husta-500.glb` **Klomp Husta 500, zwart, maat 44**: zelf gemaakt (`tools/ubc/klomp.py`). *Eigen werk (Husta is een merknaam)*
+- `spijkerbroek.glb` **Losse spijkerbroek op een broekhanger met klemmen; 50 x 123 cm**: zelf gemaakt (`tools/kledingrek/kledingrek.py`). *Eigen werk*
 - `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*

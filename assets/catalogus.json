@@ -3022,7 +3022,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 114,
+  "kb": 117,
   "nieuw": true,
   "oud": false
  },
@@ -3294,6 +3294,34 @@
   "oud": false
  },
  {
+  "bestand": "kleding/kledingrek.glb",
+  "map": "kleding",
+  "naam": "Rijdend kledingrek (verchroomd, stang 1,52 m op 1,61 m, 4 zwenkwielen Ø 75 mm) met 14 verschillende spijkerbroeken op broekhangers met klemmen; 156 x 162 x 54 cm, ± 21 kg. Eén broekvorm met varianten: 8 kleuren/wassingen in één textuur, 5 modellen (skinny, slim, regular, wijd, bootcut) en 3 lengtes in de vorm. Knopen 'rek', 'broeken', 'wiel-1..4' (zwenkas, draaien om y), 'greep-rechts'/'greep-links' (duwgreep op de staanders aan de -x-kant, 1,15 m), 'stang', 'botsing'",
+  "bron": "Zelf gebouwd in Blender met de gedeelde vormen (tools/kledingrek/kledingrek.py, spec tools/kledingrek/kledingrek.json, bouwen sh tools/kledingrek/bouw.sh); denim met code getekend (tools/kledingrek/denim.py); maten van gangbare verrijdbare winkelkledingrekken (stang ± 150 cm, 150-170 cm hoog, 45-55 cm diep, wielen 50-75 mm) en van een spijkerbroek W32 (taille plat ± 40 cm, binnenbeen L30/L32/L34)",
+  "licentie": "Eigen werk",
+  "kb": 138,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "staat stil tot iemand het duwt (rijden hoort bij de spelcode); botsvorm = knoop 'botsing' (doos om het geheel)",
+   "kader": [
+    1.564,
+    1.616,
+    0.544
+   ],
+   "midden": [
+    0,
+    0.808,
+    0
+   ]
+  },
+  "driehoeken": 8300,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kleding_kledingrek.glb.jpg"
+ },
+ {
   "bestand": "kleding/klomp-husta-500.glb",
   "map": "kleding",
   "naam": "Klomp Husta 500, zwart, maat 44 (één linkerklomp; Wim draagt er twee, tools/ubc/omkleden.py)",
@@ -3310,6 +3338,24 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/kleding_klomp-husta-500.glb.jpg"
+ },
+ {
+  "bestand": "kleding/spijkerbroek.glb",
+  "map": "kleding",
+  "naam": "Losse spijkerbroek (stonewash middenblauw, regular, W32 L32) op een broekhanger met klemmen; 50 x 123 cm, ± 0,7 kg; knopen 'broek', 'hanger', 'haak' (waar de haak op een stang rust). Zelfde vorm en textuur als de broeken in kleding/kledingrek.glb",
+  "bron": "Uit hetzelfde bouwscript als kleding/kledingrek.glb (tools/kledingrek/kledingrek.py, textuur tools/kledingrek/denim.py)",
+  "licentie": "Eigen werk",
+  "kb": 18,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding aan een hanger: hangt aan een stang of in de hand, je loopt er niet tegenaan"
+  },
+  "driehoeken": 530,
+  "texturen": 1,
+  "maxpx": 128,
+  "voorbeeld": "assets/_voorbeeld/kleding_spijkerbroek.glb.jpg"
  },
  {
   "bestand": "kleding/waadpak-bob-hangend.glb",

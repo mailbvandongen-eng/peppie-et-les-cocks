@@ -207,6 +207,36 @@ const tweeHanden = (c, hoog = 0, dz = 0) => {
   return buig;
 };
 export const dragen = () => ({ duur: 2.5, clip: "staan", modus: "wereld", stap: (c) => tweeHanden(c, 0) });
+/** Duwen (6-12, wachtrij nr. 24: het rijdende kledingrek): het voorwerp staat op de grond en rijdt voor je uit; beide handen om
+ *  de twee staanders aan jouw kant (knopen greep-rechts en greep-links, in het bestand aan de -x-kant: het rek rijdt naar +x, dus
+ *  de eigen x-as van het voorwerp komt langs je kijkrichting). Het voorwerp komt zo ver voor je dat de handen op de hoogte van de
+ *  knopen liggen met de ellebogen gebogen (de handpalm ± 0,38 m vóór de schouders), de onderarmen naar voren, de
+ *  ellebogen omlaag langs het lijf. clip "lopen": hetzelfde terwijl je loopt (het rek rijdt mee). */
+export const duwen = (clip = "staan") => ({ duur: clip === "staan" ? 2.5 : (lusDuur[clip] ?? 1.3333), clip, modus: "wereld", trek: false, volg: false,
+  stap(c) {
+    const f = voor(c), r = rechts(c), it = c.item, gs = (c.grepen ?? []).filter((g) => g.hand === "R" || g.hand === "L");
+    it.position.copy(c.g.position); it.rotation.set(0, c.g.rotation.y - Math.PI / 2, 0); it.updateMatrixWorld(true);
+    const s = it.getWorldScale(V()).x, inv = it.matrixWorld.clone().invert();
+    // het midden van de handen in de assen van het voorwerp: de handpalmen van de grepen, anders de twee knopen
+    const knoop = (n) => it.getObjectByName(n)?.getWorldPosition(V()).applyMatrix4(inv);
+    const mid = gs.length >= 2 ? gs.reduce((a, g) => a.add(V().fromArray(g.palm.pos)), V()).multiplyScalar(1 / gs.length)
+      : (knoop("greep-rechts") && knoop("greep-links") ? knoop("greep-rechts").add(knoop("greep-links")).multiplyScalar(0.5) : V(-0.5, 1, 0));
+    const sR = c.m.plek("DEF-upper_armR"), sL = c.m.plek("DEF-upper_armL"), sch = sR.clone().add(sL).multiplyScalar(0.5);
+    const arm = sR.distanceTo(c.m.plek("DEF-forearmR")) + c.m.plek("DEF-forearmR").distanceTo(c.m.plek("DEF-handR")) + 0.06;
+    // de handen ± 0,38 m vóór de schouders (de ellebogen ± 90-110° gebogen, de onderarmen naar voren); lopend 0,5 m (de armen verder
+    // gestrekt: anders stapt de voorste voet op de voet van het rek); nooit verder dan 0,9 armlengte
+    const dv = sch.y - (c.g.position.y + mid.y * s), d = Math.min(clip === "staan" ? 0.38 : 0.5, Math.sqrt(Math.max(0.04, (arm * 0.9) ** 2 - dv * dv)));
+    // de handen recht vóór het midden tussen de schouders, op afstand d; de onderkant van het voorwerp op de grond
+    const nu = mid.clone().multiplyScalar(s).applyQuaternion(it.quaternion).setY(0);
+    const zet = (d) => { it.position.copy(sch.clone().setY(c.g.position.y).addScaledVector(f, d).sub(nu)).setY(c.g.position.y); it.updateMatrixWorld(true); };
+    // en zo ver dat het rek (de voet onderaan, de wieltjes) 1,5 cm vrij blijft van de voeten en benen van dit personage; lopend onthoudt
+    // het de grootste afstand van de beweging tot nu toe (het rek springt niet heen en weer)
+    const L = rompVan(c), pt = itemVlak(c), sl = `duw|${c.m.huidig}|${clip}`, st = (c.extra.duwStand ??= {});
+    let dd = Math.max(d, st[sl] ?? 0); zet(dd);
+    while (dd < 0.7 && tekortRuimte(c, L, pt, 0.015) > 0) { dd += 0.01; zet(dd); }
+    st[sl] = dd;
+    return { R: V(0, -1, 0).addScaledVector(r, 0.35).addScaledVector(f, -0.35), L: V(0, -1, 0).addScaledVector(r, -0.35).addScaledVector(f, -0.35) };
+  } });
 /** Met twee handen vóór je borst (een krat hoog tegen je aan, de ellebogen gebogen).
  *  Zo draag je een krat dat je niet aan gestrekte armen wilt laten hangen: ertegenaan, de handen eronder (handpalmen omhoog,
  *  de onderarmen ± horizontaal naar voren, de polsen recht, de ellebogen ± 90° gebogen langs het lijf), de achterkant tegen de
