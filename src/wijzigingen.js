@@ -6,7 +6,7 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
-  { wanneer: "6-12", titel: "Versie en wijzigingen", punten: [
+  { wanneer: "7-12", titel: "Versie en wijzigingen", punten: [
     "Tik op het versienummer rechtsonder op het startscherm: dan zie je wat er nieuw is.",
     "Is er een nieuwe versie, dan zie je een oranje bolletje op de menuknop. Op het startscherm staat dan bovenaan de knop om bij te werken.",
     "Bijwerken gebeurt alleen als jij erop tikt. Je karakter, je spullen en je score blijven bewaard.",

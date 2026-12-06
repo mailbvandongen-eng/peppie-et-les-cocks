@@ -1,6 +1,6 @@
 # Wijzigingen
 
-## 6-12-2026 · Versie en wijzigingen, bijwerken met een tik
+## 7-12-2026 · Versie en wijzigingen, bijwerken met een tik
 
 - **Wat is er nieuw:** tik op het versienummer rechtsonder op het startscherm. Per versie een korte uitleg in gewone taal
   (`src/wijzigingen.js`; bij elke live-zetting bovenaan een blok erbij, zie CLAUDE.md). Na een update verschijnt het scherm één keer
