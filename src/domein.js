@@ -268,6 +268,9 @@ export function bouwDomein(W, scene) {
     const dak = doos(0, TH + 0.3, 0, TB - 2 * MD, 0.08, TB, Mrood, toren); dak.rotation.x = -Math.atan2(0.9, TB); }
   // de slaapkamer: bed onder het raam, nachtkastje, lampje
   const BED = { x: 0.15, z: 0.45, y: HV + 0.1 };   /* (Bob 1-12) opzij voor het trapgat */
+  // (Bob 5-12) het bed en het nachtkastje zijn hard, maar alleen op deze verdieping (een doos met hoogte, in de assen van de toren): eerst liep je er
+  // dwars doorheen en stond je bovenop de slaper. W.inMeubel (src/main.js) gebruikt ze; src/wakker.js het bed.
+  const BEDDOOS = { c: V(BED.x, BED.y + 0.33, BED.z), half: V(0.725, 0.33, 1.025) }, hardBinnen = [{ groep: toren, ...BEDDOOS, naam: "bed" }, { groep: toren, c: V(BED.x + 1.15, BED.y + 0.3, BED.z - 0.75), half: V(0.225, 0.3, 0.225), naam: "nachtkastje" }];
   { const bm = (k) => mat("bed" + k, { color: k }); doos(BED.x, BED.y + 0.2, BED.z, 1.45, 0.4, 2.05, bm("#6b4a30"), toren); doos(BED.x, BED.y + 0.48, BED.z, 1.4, 0.18, 2.0, bm("#e8e4da"), toren); doos(BED.x, BED.y + 0.62, BED.z - 0.78, 0.7, 0.14, 0.38, bm("#f4f1ea"), toren); doos(BED.x + 1.15, BED.y + 0.3, BED.z - 0.75, 0.45, 0.6, 0.45, Mhout, toren);   /* het nachtkastje aan de westkant: in het oosten kom je nu boven */
     const lamp = new THREE.PointLight("#ffd9a0", 5, 6); lamp.position.set(0, TH - 0.8, 0); toren.add(lamp); }
   // ---------- de duiventil van binnen (Bob 1-12, video's): beige tegels, wanden van brede gewitte planken, wit plafond, een steile trap van witte planken ----------
@@ -661,7 +664,7 @@ export function bouwDomein(W, scene) {
     return [...DT.kamers, ...GA.kamers].some((k) => l.x > k.x0 - 0.1 && l.x < k.x1 + 0.1 && l.z > k.z0 - 0.1 && l.z < k.z1 + 0.1 && l.y > k.y0 - 0.5 && l.y < k.y1); };
   const klemBinnen = (p, doel) => { const ld = toren.worldToLocal(doel.clone()), bi = TBIN.bi; if (Math.abs(ld.x) > bi || Math.abs(ld.z) > bi || ld.y < 0 || ld.y > TH) return klemKamer(p, doel);
     const boven = ld.y > HV - 0.4, lp = toren.worldToLocal(p.clone()), m = bi - 0.25; lp.x = Math.max(-m, Math.min(m, lp.x)); lp.z = Math.max(-m, Math.min(m, lp.z)); lp.y = boven ? Math.max(HV + 0.6, Math.min(TH - 0.5, lp.y)) : Math.max(0.7, Math.min(HV - 0.35, lp.y)); return toren.localToWorld(lp); };
-  const huis = { groep: toren, pos: toren.getWorldPosition(V(0, 0, 0)), yaw, u, t, naarBinnen: (p) => toren.worldToLocal(p.clone()), uit: (x, y, z) => tw(V(x, y, z)), raam: tw(V(RAAM.x, RAAM.y, TB / 2)), bed: tw(V(BED.x, BED.y + 0.58, BED.z)), vloerY: tw(V(0, HV + 0.1, 0)).y, RAAM, BX: TB, BZ: TB, HT: TH };
+  const huis = { groep: toren, pos: toren.getWorldPosition(V(0, 0, 0)), yaw, u, t, naarBinnen: (p) => toren.worldToLocal(p.clone()), uit: (x, y, z) => tw(V(x, y, z)), raam: tw(V(RAAM.x, RAAM.y, TB / 2)), bed: tw(V(BED.x, BED.y + 0.58, BED.z)), bedDoos: BEDDOOS, vloerY: tw(V(0, HV + 0.1, 0)).y, RAAM, BX: TB, BZ: TB, HT: TH };
   const opSteiger = (x, z) => { const l = lokaal(V(x, 0, z)); for (const s of steigers) { if (Math.abs(l.x - s.x) >= 7) continue; const h = s.op(l.x, l.z); if (h !== null) return h; } return null; };
   const inGebouw = (x, z, marge = 0.4) => { const l = lokaal(V(x, 0, z)); for (const [x0, z0, x1, z1, mm] of blokken) { const mg = mm == null ? marge : Math.min(marge, mm); if (l.x > x0 - mg && l.x < x1 + mg && l.z > z0 - mg && l.z < z1 + mg) return true; }
     for (const [ax, az, bx, bz, r] of ERF.lijnen) { const R = r + marge, dx = bx - ax, dz = bz - az; if (l.x < Math.min(ax, bx) - R || l.x > Math.max(ax, bx) + R || l.z < Math.min(az, bz) - R || l.z > Math.max(az, bz) + R) continue;
@@ -670,7 +673,7 @@ export function bouwDomein(W, scene) {
   const wSt = (s, lx, lz) => wereld(s.x + lx, DEK, s.z0 + lz);
   // voor de missies: de middelste steiger is "de" steiger (van de kant naar het water)
   const steigerInfo = { groep: SM.groep, begin: wSt(SM, 0, -0.4), eind: wSt(SM, 0, 1.6), midden: wSt(SM, 0, 0.6), dek: DEK, breed: 2.2, lengte: 2.0 };
-  return { erf: ERF, torenBinnen: TBIN, duiventil: DT, giteA: GA, blokken, klemBinnen, inToren: inDuiventil, binnen, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
+  return { hardBinnen, erf: ERF, torenBinnen: TBIN, duiventil: DT, giteA: GA, blokken, klemBinnen, inToren: inDuiventil, binnen, groep: D, meubels, picknick, wereld, lokaal, gy, oeverZ, huis, dozen, steigers, steiger: steigerInfo, opSteiger, opVlak, vlakken, inGebouw, bomen, boot, zwembad: { ...ZB, y: yZ },
     oeverPunt: wereld(-1.7, 0, SM.z0), tuin: wereld(-3, gy(-3, 6), 6.5), lawn: { x0: -16, x1: 20, z0: 1.5 }, t, u, yaw };
 }
 
