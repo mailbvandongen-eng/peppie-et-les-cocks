@@ -230,5 +230,8 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
     /** Nu een boer of scheet (van wie, of willekeurig). */
     nu: (soort, wie = null) => speelGeluid(soort, wie),
     sigaret: (w) => S(w).rook?.sig ?? null,
+    /** (voor de schermafbeeldingen) w rookt nu, met een trek op k (0..1 van de trek: 0,3-0,65 = aan de mond), of null = de hand op de knie. */
+    zetRook(w, k = null, op = 0.25) { const s = S(w); s.rook ??= { fase: "wacht", wacht: 1, t: 0, op: 0, rookte: 0 }; const r = s.rook; if (!r.sig) r.sig = maakSigaret();
+      Object.assign(r, { fase: "rook", t: 0, op, duur: 1e4, trek: k == null ? null : { t: k * 2.2 }, trekT: 1e4 }); w.linksBezig = true; },
   };
 }
