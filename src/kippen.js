@@ -190,7 +190,11 @@ export class Kippen {
         else if (k.wacht <= 0) { k.ren = 0; const vp = this.voer?.length && Math.random() < 0.22 ? this.voer[(Math.random() * this.voer.length) | 0] : null; k.doel = vp ? { x: vp.x + tussen(-0.35, 0.35), z: vp.z + tussen(-0.35, 0.35) } : vr.aan && Math.random() < 0.6 ? { x: vr.g.position.x + tussen(-0.6, 0.6), z: vr.g.position.z + tussen(-0.6, 0.6) } : Math.random() < 0.7 ? { x: p.x + tussen(-2.5, 2.5), z: p.z + tussen(-2.5, 2.5) } : this.plek(); }
       } else {
         const snel = (k.ren ? 2.6 : 0.55) * (k.tempo ?? 1), nx = p.x + (dx / l) * snel * dt, nz = p.z + (dz / l) * snel * dt;
-        if (this.mag(nx, nz)) { p.x = nx; p.z = nz; k.v = snel; } else { k.doel = this.plek(); k.v = 0; }
+        if (this.mag(nx, nz)) { p.x = nx; p.z = nz; k.v = snel; }
+        else if (k.ren && k.fladder > 0 && this.water?.nat(p.x + (dx / l) * 1.2, p.z + (dz / l) * 1.2) && Math.random() < (k.valt ??= this.aard("dieren/kip.glb", "water", { valt_erin: 0.15 }).valt_erin)) {
+          // in paniek over de rand: fladderend van de kant of de steiger het water in (Paul, issue #18; lokaal 4-12). Kans valt_erin per keer dat hij op de rand stuit (daarna kiest hij een ander doel).
+          k.vlucht = { v: V((dx / l) * tussen(2.2, 2.8), tussen(2.6, 3.4), (dz / l) * tussen(2.2, 2.8)), spin: tussen(-3, 3), t: 0 }; k.fladder = 0; this.geluid?.("kakel"); }
+        else { k.doel = this.plek(); k.v = 0; }
         let d = kortsteHoek(Math.atan2(dx, dz) - k.g.rotation.y); k.g.rotation.y += d * Math.min(1, dt * 8);
       }
       p.y = this.grond(p.x, p.z, k.g.rotation.y);   // met de looprichting: de pootjes voor en achter (lokaal 1-12)

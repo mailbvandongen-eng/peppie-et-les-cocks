@@ -54,7 +54,7 @@
       ]
     },
     "water": {
-      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is.",
+      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is. valt_erin = kans dat een kip die in paniek wegrent (voor jou) en op de rand van de kant of een steiger stuit, fladderend het water in valt (lokaal 4-12, issue #18).",
       "afdrijven_ms": [
         0.12,
         0.3
@@ -78,7 +78,8 @@
       "nieuwe_kip_s": [
         8,
         25
-      ]
+      ],
+      "valt_erin": [0.08, 0.3]
     },
     "tafel": {
       "uitleg": "De madentafel (src/madentafel.js, Paul 2-12): een tafeltje met het open madenbakje, altijd op de middelste steiger (de steigertalk). Tijdens de steigertalk komen de kippen erop af; buiten = hun trek daarbuiten (deel van trek, 0-1: hooguit af en toe een). kijkt_s = om de hoeveel seconden een kip overweegt erheen te gaan; trek = kans dat hij dan gaat (0-1); ruikt_m = van hoe ver; eet_s = hoe lang hij op het blad blijft pikken; wacht_s = hoe lang hij hooguit om het tafeltje wacht tot er plek is; jaagt = hoe graag hij een andere wachter wegjaagt (0-1); max_op = hoeveel kippen tegelijk op het blad (1-3, elk een eigen vaste plek); max_rond = hoeveel er daarnaast hooguit naartoe lopen of wachten.",
