@@ -15,6 +15,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     const kop = s.peppie.m.plek("DEF-head"); return { fp: !!s.cam.fp, zicht: s.peppie.g.visible, kop: +s.peppie.m.object.getObjectByName("DEF-head").scale.x.toFixed(3), afstand: +s.camera.position.distanceTo(kop).toFixed(2) }; }, [x, z, toren]);
   const beeld = async (n) => { if (process.env.BEELD) { await p.waitForTimeout(600); await p.screenshot({ path: `${UIT}/ogen-${n}.png`, timeout: 300000 }); } };
   let r = await zet(5.5, -5.2); console.log("gangetje", JSON.stringify(r)); moet(r.fp && r.zicht && r.kop < 0.01 && r.afstand < 0.3, "in het gangetje: door je eigen ogen, je hoofd weg, je lijf zichtbaar"); await beeld("gang");
+  r = await zet(9.0, -6.2); console.log("keuken", JSON.stringify(r)); moet(r.fp && r.afstand < 0.3, "in de keuken ook (Bob 6-12)"); await beeld("keuken");
+  r = await zet(12.6, -6.0); console.log("slaapkamer", JSON.stringify(r)); moet(r.fp && r.afstand < 0.3, "in de slaapkamer achter de keuken ook"); await beeld("slaapkamer");
   r = await zet(5.0, -2.8); console.log("entree", JSON.stringify(r)); moet(r.fp && r.afstand < 0.3, "in de entree ook"); await beeld("entree");
   r = await zet(-0.6, -0.6, true); console.log("duiventil", JSON.stringify(r)); moet(r.fp && r.afstand < 0.3, "in de duiventil ook"); await beeld("duif");
   r = await zet(-6, 4); console.log("buiten", JSON.stringify(r)); moet(!r.fp && r.zicht && r.kop > 0.99 && r.afstand > 1.5, "buiten: weer van achter, je hoofd terug"); await beeld("buiten");

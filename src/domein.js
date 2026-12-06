@@ -214,7 +214,7 @@ export function bouwDomein(W, scene) {
   // Waar eerst de deur in de toren zat, zit een raam met groene luiken. Door de voordeur kom je in de woonkamer: de begane grond van de toren met
   // de entree ernaast (in het lage deel), door een brede doorgang in de westmuur van de toren één kamer. Binnenkomen: direct rechts de schemerlamp,
   // links de tv, rechts het houten bankje; recht voor je de trap, die links (naar het oosten) omhoog gaat; rechts naast de trap de glazen deur naar het
-  // gangetje. In het gangetje links een inham achter de trap, rechts de gang naar de keuken (nog dicht: stap 2), en recht voor je de deur naar buiten.
+  // gangetje. In het gangetje links een inham achter de trap, rechts de gang naar de keuken (Bob 6-12: open, src/keuken.js), en recht voor je de deur naar buiten.
   // Alles hieronder in de assen van de toren (+x west, +z rivier), tenzij er "domein" staat.
   const ENTREE = { x0: TB / 2, x1: TB / 2 + 2.0, z0: -TB / 2 + MD, z1: TB / 2 - MD };   // de entree in het lage deel: 2 m breed, net zo diep als de kamer
   const DEUR = { x: TB / 2 + 0.6, b: 0.9, h: 2.15 };   // de voordeur: in de gevel van het lage deel (z = TB / 2), meteen naast de toren (Bobs foto)
@@ -312,7 +312,7 @@ export function bouwDomein(W, scene) {
   // achter de oosthelft van de toren een dicht laag bakstenen deel tot de achtergevel (IGN: 6 m diep; Bob 5-12: daar is geen kamer)
   gebouw(-0.5, 1.9, -6.0, -4.6, 2.6, Mb, Mrood, 1.0, true);
   // het bakstenen gebouw met het rode dak, rechts naast de toren (IGN: 6 m diep, het laatste stuk 9,1 m). Hol (Bob 5-12): de voordeur, de entree en de
-  // gang erachter; de rest (de keuken, stap 2) is nog dicht. De oostmuur is de toren; achter de entree loopt het gangetje met zijn eigen ramen.
+  // gang erachter; (Bob 6-12) daarachter de keuken met het toilet en de slaapkamer. De oostmuur is de toren; achter de entree loopt het gangetje met zijn eigen ramen.
   const Moranje = mat("oranjepan", { map: T("pannen", [15, 72, 52]) });   /* felle oranje pannen (dronefoto's, Bob 30-11) */
   const Mbinwit = mat("binnenwit", { color: "#f3efe7", roughness: 0.95 });
   const dX0 = TX + DEUR.x - DEUR.b / 2, dX1 = TX + DEUR.x + DEUR.b / 2;   // de voordeur (domein)

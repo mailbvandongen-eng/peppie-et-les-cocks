@@ -1,7 +1,7 @@
 // node tools/duiventil2.cjs — (Bob 5-12) de duiventil beneden opnieuw, naar Bobs uitleg en ref/duiventil-voorkant*.jpg: de voordeur zit niet in de
 // toren maar ernaast, in het lage deel onder het pannendak; waar eerst de deur in de toren zat, zit een raam (geen doorgang). Kom je binnen: direct
 // rechts de schemerlamp, links de tv, rechts het houten bankje, recht voor je de trap die links omhoog gaat, rechts naast de trap de glazen deur naar
-// het gangetje. In het gangetje links de inham achter de trap, rechts de gang naar de keuken (nog dicht), recht voor je de deur naar buiten.
+// het gangetje. In het gangetje links de inham achter de trap, rechts de gang naar de keuken (stap 2, tools/keuken.cjs), recht voor je de deur naar buiten.
 // Loopt zoals de speler (W.stapNaar en W.inHuis). Beelden (BEELD=1, of BEELD=binnenkomen,toren) in <tmp>/lot/duiventil2: buiten, de entree in, het gangetje.
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitmap("duiventil2");
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
@@ -53,10 +53,10 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   r = await loop([[info.TX - 0.72, info.TZ - 0.6], [info.TX - 0.72, info.TZ - 1.45], [info.TX + 1.55, info.TZ - 1.45], [info.TX + 1.55, info.TZ - 0.6]], "boven"); console.log("trap af", JSON.stringify(r));
   moet(Math.abs(r.y - r.vloer) < 0.08 && bij(r, info.TX + 1.55, info.TZ - 0.6), "de trap af, weer beneden");
   r = await loop([[info.TX + 0.3, info.TZ + 0.0], [info.TX + 0.3, info.TZ - 1.7]]); console.log("onder de trap", JSON.stringify(r)); moet(r.z > info.TZ - 1.2, "de planken onder de trap zijn hard");
-  // 7. door de glazen deur het gangetje in; links de inham, rechts de gang (dicht bij de keuken), rechtdoor naar buiten
+  // 7. door de glazen deur het gangetje in; links de inham, rechts de gang (de keuken in), rechtdoor naar buiten
   r = await loop([[dx, -1.0], [gdx, -3.9], [gdx, -5.2]]); console.log("gangetje", JSON.stringify(r)); moet(bij(r, gdx, -5.2) && Math.abs(r.y - r.vloer) < 0.05, "door de glazen deur het gangetje in");
   r = await loop([[gdx, -5.2], [2.4, -5.3], [0.5, -5.3]]); console.log("inham", JSON.stringify(r)); moet(r.x < 2.6 && r.x > 2.0, "links de inham achter de trap (en daar houdt hij op)");
-  r = await loop([[gdx, -5.2], [6.5, -5.2], [8.5, -5.2]]); console.log("gang", JSON.stringify(r)); moet(r.x > 6.2 && r.x < 6.8, "rechts de gang, tot de deur naar de keuken (nog dicht)");
+  r = await loop([[gdx, -5.2], [6.4, -5.05], [8.5, -5.05]]); console.log("gang", JSON.stringify(r)); moet(r.x > 8.3, "rechts de gang, door de doorgang de keuken in (Bob 6-12, stap 2; de keuken zelf: tools/keuken.cjs)");
   r = await loop([[gdx, -5.2], [gdx, -7.2]]); console.log("achterdeur", JSON.stringify(r)); moet(r.z < -6.6 && Math.abs(r.y - r.gras) < 0.35, "rechtdoor door de deur naar buiten, achter de duiventil");
   r = await loop([[gdx, -7.2], [gdx, -5.2], [gdx, -3.9], [dx, -1.0], [dx, 2.0]], "grond"); console.log("terug", JSON.stringify(r)); moet(r.z > 1.5, "en weer terug, door de woonkamer de voordeur uit");
   r = await loop([[3.0, -5.3], [3.0, -3.9]]); console.log("achtermuur toren", JSON.stringify(r)); moet(r.z < -4.6, "vanuit de inham niet door de achtermuur van de toren");
