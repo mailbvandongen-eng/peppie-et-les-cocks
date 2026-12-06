@@ -102,13 +102,13 @@ const zichtbaar = (p, sel) => p.evaluate((s) => { const e = document.querySelect
   await naarMenu(); await wacht(1500);
   const r4 = await p.evaluate(async () => { const sw = navigator.serviceWorker; const antw = await new Promise((r) => { const t = setTimeout(() => r(null), 3000);
       sw.addEventListener("message", (e) => { clearTimeout(t); r(e.data); }, { once: true }); sw.controller?.postMessage("welke"); });
-    return { antw, url: location.href, ls: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])), knop: !!document.querySelector("#bijwerkKnop"), wz: !document.querySelector("#wijzigingen")?.hidden }; });
+    return { antw, url: location.href, ls: Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])), knop: !!document.querySelector("#bijwerkKnop"), wz: !!document.querySelector("#wijzigingen") && !document.querySelector("#wijzigingen").hidden }; });
   console.log(JSON.stringify({ antw: r4.antw, url: r4.url, swGehaald: swGehaald - swVoor }));
   moet(r4.antw === "v2", "de nieuwe service worker is actief (geen wachten tot de app dicht is geweest)");
   moet(!/bijgewerkt/.test(r4.url) && /kamer=test-update/.test(r4.url), "het adres is weer netjes (zonder ?bijgewerkt, de rest blijft)");
   const kwijt = Object.keys(voor).filter((k) => !(k in r4.ls)), anders = ["peppie-speler", "peppie-ogen", "peppie-test", "peppie-wijzigingen-gezien"].filter((k) => voor[k] !== r4.ls[k]);
   moet(!kwijt.length && !anders.length, `bijwerken wist niets van de speler (${Object.keys(voor).length} bewaarde gegevens${kwijt.length ? ", kwijt: " + kwijt : ""}${anders.length ? ", anders: " + anders : ""})`);
-  moet(!r4.knop && !r4.wz, "na het bijwerken: geen bijwerkknop en geen wijzigingen-scherm meer");
+  moet(!r4.knop && !r4.wz, `na het bijwerken: geen bijwerkknop en geen wijzigingen-scherm meer (knop ${r4.knop}, scherm ${r4.wz})`);
 
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); server.close(); process.exit(fout ? 1 : 0);
 })().catch(async (e) => { console.log("FOUT", e.message); process.exit(1); });
