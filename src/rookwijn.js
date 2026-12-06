@@ -63,7 +63,7 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
   /** Een voorwerp in de linkervuist (het pakje), rechtop met de voorkant naar het lijf. */
   function inVuistL(w, o) { const h = w.m.plek("DEF-handL").lerp(w.m.plek("DEF-f_middle01L"), 0.6); o.position.copy(h).add(V(0, -0.05, 0)); o.rotation.set(0, w.g.rotation.y + Math.PI, 0); o.updateMatrixWorld(true); w.m.vuist("L"); }
   /** De sigaret neerzetten: "hand" (tussen duim en wijsvinger, naar voren) of "lip" (in de mondhoek, schuin omlaag), of ertussen (k: 0 = hand, 1 = lip). */
-  function zetSigaret(w, g, k) { const f = voor(w), l = links(w), P = knijp(w), d1 = P.clone().sub(w.m.plek("DEF-handL")).normalize().addScaledVector(UP, 0.35).normalize();
+  function zetSigaret(w, g, k) { const f = voor(w), l = links(w), P = knijp(w), d1 = f.clone().multiplyScalar(0.75).addScaledVector(l, 0.45).addScaledVector(UP, 0.25).normalize();   // in de hand: naar voren en een beetje naar buiten, het puntje iets omhoog
     const d2 = f.clone().multiplyScalar(0.9).addScaledVector(l, 0.25).addScaledVector(UP, -0.3).normalize(), d = d1.lerp(d2, k).normalize();
     const a = P.addScaledVector(d1, -0.012), b = lip(w).addScaledVector(f, 0.004).addScaledVector(l, 0.012);
     g.position.copy(a.lerp(b, k)); g.quaternion.setFromUnitVectors(Z, d); g.updateMatrixWorld(true); }
