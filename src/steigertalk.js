@@ -102,7 +102,8 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   function zitter(w) { const i = T.zitIndex?.get(w), d = T.stoelen[i];
     return { w, d, speler: w === T.speler && !T.wie.includes(w) ? true : false,
       route: () => { const p = plekken[i], achter = (q) => { const r = q.clone().addScaledVector(waterKant, -0.75); r.y = W.vloer(r.x, r.z); return r; }; return [achter(w.g.position), achter(p), p.clone()]; },
-      klaar: (x) => { if (!T.aan || !T.wie.includes(x)) { x.staat = false; return; } const p = plekken[i]; x.g.position.set(p.x, W.vloer(p.x, p.z), p.z); x.g.rotation.set(0, yawWater, 0); x.zit = false; x.staat = true; x.m.zet("staan");
+      klaar: (x) => { if (!T.aan || !T.wie.includes(x)) { x.staat = false; if (["jan", "nicole"].includes(x.m.naam)) bewoner?.terug?.(x); else W.naTalk?.(x); return; }   /* de steigertalk is intussen afgelopen: terug naar zijn eigen plek */
+        const p = plekken[i]; x.g.position.set(p.x, W.vloer(p.x, p.z), p.z); x.g.rotation.set(0, yawWater, 0); x.zit = false; x.staat = true; x.m.zet("staan");
         let dr = RW.drank(x); if (!dr) { dr = (x.m.naam === "wim" ? drank.blik : drank.fles).clone(true); dr.traverse((o) => { if (o.isMesh) o.castShadow = true; }); dr.visible = true; scene.add(dr); } T.dranken.push(dr); x.eigen = dr; x.klets = x !== T.speler; } }; }
   /** (Bob 6-12) staat zijn stoel nog onder hem? Niet als hij weg is, opgepakt, omgevallen of meer dan 35 cm verschoven (een schop). */
   const stoelGoed = (d, p) => !!d && fys.dingen.includes(d) && fys.vast !== d && Math.hypot(d.body.position.x - p.x, d.body.position.z - p.z) < 0.35 && (() => { const q = d.body.quaternion; return 1 - 2 * (q.x * q.x + q.z * q.z) > 0.8; })();

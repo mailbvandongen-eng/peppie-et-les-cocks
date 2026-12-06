@@ -147,7 +147,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
       if (nw) { if (best.extern) { best.opSchop?.(nw.r); const b = best.d.body; b.type = 1; b.wakeUp(); const vh = bereik(g.vaart_ms, 3.2) + Math.max(0, nw.d - 0.6) * 1.2; b.velocity.set(nw.r.x * vh, bereik(g.omhoog_ms, 2.8), nw.r.z * vh); geluid.speel("trap", { gain: 0.9 }); return { w: best.w, soort: "water" }; }
         lanceer(best, nw.r, nw.d); return { w: best.w, soort: "water", kreet: best.kreet }; }
       // een zachte schop: de stoel schuift onder hem vandaan, hij valt op de steiger (src/steigertalk.js ziet dat zijn stoel weg is)
-      const b = best.d.body; b.type = 1; b.wakeUp(); const k = 2.2 * kracht / Math.sqrt(b.mass); b.velocity.set(f.x * k, 0.8, f.z * k); geluid.speel("trap", { gain: 0.7 }); return { w: best.w, soort: "steiger" };
+      const b = best.d.body; b.type = 1; b.wakeUp(); const k = 4.5 * kracht / Math.sqrt(b.mass); b.velocity.set(f.x * k, 1.0, f.z * k);   /* ver genoeg (± een halve meter) dat hij er echt af valt */ geluid.speel("trap", { gain: 0.7 }); return { w: best.w, soort: "steiger" };
     },
     /** Iemand anders schopte jouw stoel (samen spelen): z = { w, d, route, klaar, speler: true }, r = de richting. Geeft true als je erin gaat. */
     jijErin(z, r) { if (!z.d || P.has(z.w)) return false; const c = z.d.body.position, nw = naarWater(c, r, 2.5) ?? (() => { for (let a = 0; a < 6.28; a += 0.4) { const q = V(Math.sin(a), 0, Math.cos(a)), d = waterIn(c, q, 2.5); if (d != null) return { r: q, d }; } return null; })();
