@@ -1417,7 +1417,7 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
 await W.hardUitCatalogus?.();   // (issue #44) wat in de catalogus "blok" is, wordt hard; vóór het bundelen, dan staat alles nog los
-water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
+water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuze === "laag" ? STANDEN.laag.spiegelElke : 0; };   /* alleen als je zelf Laag kiest, niet bij Vanzelf */ beeld.opVerandering(zetSpiegel); zetSpiegel(beeld.nu); }   // (Bob 6-12) Beeld "Laag": de spiegeling maar af en toe   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
 // (lokaal 2-12, plan-snelheid stap 4-6) Bundelen: wat stilstaat in het domein (huis, steigers, terras, meubels die je niet kunt oppakken, de vakantieboot,
 // de hengels op de steunen) wordt per vak van 12 m en per materiaal één mesh (src/bundel.js); herhalingen worden een InstancedMesh; op de telefoon
 // worden vakken met kleine dingen verder dan 60 m niet getekend en het interieur van de vakantieboot pas binnen 15 m. Wat je kunt oppakken of wat

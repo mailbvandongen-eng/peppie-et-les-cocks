@@ -105,7 +105,7 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
       const memo = new Map(), r = besluit(v.o, memo); reden.set(v.o, r); if (r === "ver" || r === "onder") { v.x = e[12]; v.y = e[13]; v.z = e[14]; verI++; } else { if (!r) { v.o.layers.enable(SPIEGEL); dichtZet(v.o, memo); } ver.splice(verI, 1); } } }
   mesh.userData.spiegel = { cam: spiegelCam, reden, KEUS, dicht };   // voor de meetscripts
 
-  let beurt = 0;
+  let beurt = 0, dunTel = 0;
   const kijk = new THREE.Vector3(), vorigeKijk = new THREE.Vector3();
   /** Elk beeld (op de telefoon om de drie beelden) de spiegeling opnieuw renderen. verberg = dingen die niet gespiegeld hoeven.
    *  (lokaal 1-12) Telefoon: om de drie beelden, en om de twee zolang de camera draait (meer dan ± 4° sinds de vorige spiegeling),
@@ -116,6 +116,7 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
     const y = mesh.position.y; camera.updateMatrixWorld(); const cp = v1.setFromMatrixPosition(camera.matrixWorld);
     rot.extractRotation(camera.matrixWorld); kijk.set(0, 0, -1).applyMatrix4(rot);
     if (telefoon) { beurt++; if (beurt < KEUS.elke - 1 || (beurt < KEUS.elke && kijk.angleTo(vorigeKijk) < KEUS.draai)) return; beurt = 0; vorigeKijk.copy(kijk); }
+    if (api.dunner > 1) { dunTel = (dunTel + 1) % api.dunner; if (dunTel && kijk.angleTo(vorigeKijk) < 0.35) return; vorigeKijk.copy(kijk); }   // (Bob 6-12) Beeld "Laag": de spiegeling maar af en toe vernieuwen (bij flink draaien meteen)
     if (cp.y < y) return; // onder water: geen spiegeling
     doel.copy(kijk).add(cp);
     spiegelCam.position.set(cp.x, 2 * y - cp.y, cp.z); spiegelCam.up.set(0, 1, 0).applyMatrix4(rot); spiegelCam.up.y *= -1; spiegelCam.lookAt(doel.x, 2 * y - doel.y, doel.z);
@@ -133,7 +134,8 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, spiegelCam); renderer.setRenderTarget(oud); sm.autoUpdate = schaduw; sm.needsUpdate = nodig;
     mesh.visible = true; for (const o of verberg) o.visible = o.userData.wasZichtbaar; for (const d of verstopt) d.visible = true; verstopt.length = 0;
   }
-  return { mesh, mat, stap, spiegelLaag };
+  const api = { mesh, mat, stap, spiegelLaag, dunner: 0 };   // dunner: om de hoeveel beelden de spiegeling vernieuwd wordt (0 = elk beeld; Beeld "Laag")
+  return api;
 }
 
 /** Maak een materiaal "onder water": hoe dieper onder het oppervlak, hoe meer het opgaat in het groene water.
