@@ -32,8 +32,8 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const lok = (x, y, z) => D.localToWorld(V(x, y, z));
   const waterKant = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), yawWater = Math.atan2(waterKant.x, waterKant.z);
   // vier plekken op een rij aan de waterkant van de middelste steiger; (Bob 5-12) met Jan of Nicole erbij vijf (Paul schuift een plek op, Jan of Nicole
-  // zit tussen Paul en Dave in: die geven de sigaretten), met allebei zes, iets dichter op elkaar (de emmer bij de hengelsteun staat rechts)
-  const RIJ = { 4: [-2.1, -0.85, 0.4, 1.65], 5: [-3.35, -2.1, -0.85, 0.4, 1.65], 6: [-3.4, -2.3, -1.2, -0.1, 1.0, 2.1] };
+  // zit tussen Paul en Dave in: die geven de sigaretten), met allebei zes; dan iets dichter op elkaar (de emmer bij de hengelsteun staat rechts)
+  const RIJ = { 4: [-2.1, -0.85, 0.4, 1.65], 5: [-2.95, -1.85, -0.75, 0.35, 1.45], 6: [-3.4, -2.3, -1.2, -0.1, 1.0, 2.1] };   // (Bob 5-12) bij vijf 1,1 m uit elkaar: Paul zit dan niet onder de boom achter de camera
   const rij = (n) => RIJ[n].map((lx) => { const p = lok(SM.x + lx, DEK, SM.z0 + 1.55); p.y = W.opSteiger(p.x, p.z) ?? DEK; return p; });   // het verhoogde deel is hoger
   let plekken = rij(4);
   const midden = plekken[1].clone().lerp(plekken[2], 0.5), M0 = midden;   // de stoelen: de dichtstbijzijnde bij dit midden; de camera kijkt naar het midden van de rij (T.midden)
@@ -115,7 +115,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.wie = [...cocks, ...bw]; T.speler = speler; for (const w of bw) w.opTalk = true;
       const volg = bw.length ? [cocks[0], ...bw, ...cocks.slice(1)] : cocks;   // Paul, dan Jan en/of Nicole, dan Dave, Bob en Wim
       plekken = rij(volg.length); T.zitIndex = new Map(volg.map((w, i) => [w, i]));
-      T.midden = plekken.reduce((m, p) => m.add(p), V(0, 0, 0)).multiplyScalar(1 / plekken.length).setY(midden.y); T.afstand = 3.6 + (plekken.length - 4) * 0.5;   // de camera kijkt naar het midden van de rij, en staat bij vijf of zes stoelen iets verder terug
+      T.midden = plekken.reduce((m, p) => m.add(p), V(0, 0, 0)).multiplyScalar(1 / plekken.length).setY(midden.y); T.afstand = 3.6 + (plekken.length - 4) * 0.25;   // de camera kijkt naar het midden van de rij, en staat bij vijf of zes stoelen iets verder terug
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
       const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, plekken.length);
       if (fys.vast) fys.laatLos(false, 0);
