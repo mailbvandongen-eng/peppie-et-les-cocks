@@ -69,7 +69,7 @@ export async function maakLoseHengels({ groen, gras, W, vb, scene, laad, meld = 
     /** De hengel die je nu vasthoudt (of null). */
     get inHand() { return inHand; },
     /** De dichtstbijzijnde hengel die je kunt pakken (binnen 2,2 m), of null. */
-    bij(p) { let beste = null, bd = PAK; for (const e of lijst) { if (e.r.weg) continue; const d = afstandXZ(waar(e), p); if (d < bd) { bd = d; beste = e; } } return beste; },
+    bij(p) { let beste = null, bd = PAK; for (const e of lijst) { if (e.r.weg) continue; const q = waar(e), d = afstandXZ(q, p); if (d < bd && !(Math.abs((q.y ?? p.y) - p.y) > 1.5)) { bd = d; beste = e; } } return beste; },   /* (Bob 5-12) ook in de hoogte dichtbij: boven in de duiventil gaf een hengel in het gras eronder de knop Vissen */
     /** Pak deze hengel: hij gaat van zijn steun (of van de grond) in je handen. */
     pak(e) { los(e); vrij(e); e.weg(true); inHand = e; bewaar(); meld?.(e.id, [-1]); },   // samen spelen: bij de anderen is hij ook weg
     /** Leg de hengel die je vasthoudt neer: p = waar je staat, yaw = waar je heen kijkt. Bij zijn eigen steun: terug erin; aan het water: in een
@@ -85,7 +85,7 @@ export async function maakLoseHengels({ groen, gras, W, vb, scene, laad, meld = 
       kolf.y = y0 + 0.11; const richting = V(f.x * 3, Math.max(-0.4, Math.min(0.4, (Number.isFinite(y1) ? y1 : y0) - y0)), f.z * 3).normalize();
       plat(e, kolf, richting); bewaar(); meld?.(e.id, pakket(e)); return "neer"; },
     /** Een hengel in een steun met een beet, binnen 3 m van p (om aan te slaan), of null. */
-    beetBij(p) { return lijst.find((e) => e.r.plek?.steun && !e.r.weg && melderVan(e.r).aan && afstandXZ(e.r.plek.voet, p) < 3) ?? null; },
+    beetBij(p) { return lijst.find((e) => e.r.plek?.steun && !e.r.weg && melderVan(e.r).aan && afstandXZ(e.r.plek.voet, p) < 3 && !(Math.abs(e.r.plek.voet.y - p.y) > 1.5)) ?? null; },
     /** Aanslaan: de vis, waar hij zit, en waar je staat; de hengel komt in je handen (stop je daarna, dan leg je hem weer neer). */
     dril(e) { const pl = e.r.plek, v = melderVan(e.r).stop(); const uit = { vis: { soort: v?.soort ?? "Meerval", lengte: v?.lengte ?? tussen(1.2, 2.2) }, doel: pl.punt.clone(), steiger: pl.voet.clone().addScaledVector(V(Math.sin(pl.yaw), 0, Math.cos(pl.yaw)), -0.4) };
       L.pak(e); return uit; },
