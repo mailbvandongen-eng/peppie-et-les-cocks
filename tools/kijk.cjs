@@ -10,6 +10,11 @@ const STANDPUNTEN = [
   ["duiventil-voor", [1.8, 1.6, -0.6], [1.6, 1.0, -4.0]],
   ["duiventil-achter", [1.0, 2.2, -4.0], [2.2, 1.2, -0.5]],
   ["duiventil-deur", [1.7, 1.7, 4.5], [1.7, 1.2, -2.3]],
+  ["duiventil-buiten", [3.4, 5.0, 12.5], [3.2, 2.2, -1.0]],     // (Bob 5-12) zoals ref/duiventil-voorkant.jpg: de voordeur naast de toren, het raam met luiken
+  ["duiventil-binnenkomen", [4.7, 1.6, -0.45], [4.0, 1.0, -4.3]],   // net binnen: rechts de lamp en het bankje, links de tv, voor je de trap en de glazen deur
+  ["duiventil-kamer", [5.6, 1.6, -3.9], [0.5, 1.1, -1.0]],          // vanaf de glazen deur de kamer in (zoals de video duiventil-kamer)
+  ["duiventil-trap", [0.6, 1.55, -0.7], [4.4, 1.2, -4.2]],          // vanuit de toren: de trap, de doorgang, de glazen deur
+  ["duiventil-gang", [6.4, 1.6, -4.85], [2.4, 1.0, -5.7]],          // het gangetje: de ramen, de deur naar buiten met de boei, de inham
   ["perceel", [0, 150, -22], [0, 0, -22.1]],
   ["drone4", [3, 48, 58], [3, 0, -4]],
   ["parkeer", [18, 9, 14], [22, 0, -12]],
