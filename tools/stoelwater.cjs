@@ -47,12 +47,12 @@ const BEELD = !!process.env.BEELD, UIT = uitmap("stoelwater");
   const fasen = []; let vluchtBeeld = 0;
   for (let ronde = 0; ronde < 40; ronde++) {
     const r = await ev(() => { const s = window.__spel, W = s.W, wim = s.wim; let f = W.stoelWater.fase(wim); const fl = [];
-      for (let k = 0; k < (f === "vlucht" ? 4 : 40) && W.stoelWater.heeft(wim); k++) { s.lus("test"); const n = W.stoelWater.fase(wim); if (n !== f) { fl.push(n); f = n; if (["zwemt", "klimt", "druipt"].includes(n)) break; } }
+      for (let k = 0; k < (f === "vlucht" ? 4 : 40) && W.stoelWater.heeft(wim); k++) { s.lus("test"); const n = W.stoelWater.fase(wim); if (n !== f) { fl.push(n); f = n; if (["onder", "zwemt", "klimt", "druipt"].includes(n)) break; } }
       const g = wim.g.position, d = window.__wimStoel.body.position;
       return { fase: W.stoelWater.fase(wim), fl, y: +g.y.toFixed(2), inWater: W.inWater(g.x, g.z) && W.opSteiger(g.x, g.z) == null, stoelY: +d.y.toFixed(2), stoelNat: !!window.__wimStoel.nat, opSteiger: W.opSteiger(g.x, g.z), plons: window.__geluid.includes("plons-meerval") }; });
     fasen.push(...r.fl);
     if (r.fase === "vlucht" && vluchtBeeld < 2) { vluchtBeeld++; await foto("vlucht-" + vluchtBeeld, vluchtBeeld > 1); }
-    if (r.fl.includes("onder")) { console.log("plons", JSON.stringify(r)); moet(r.plons, "plons bij het neerkomen"); await foto("plons", true); }
+    if (r.fl.includes("onder")) { console.log("plons", JSON.stringify(r)); moet(r.plons, "plons bij het neerkomen"); await foto("plons", true); await ev(() => { for (let k = 0; k < 4; k++) window.__spel.lus("test"); }); await foto("plons-spetters", true); }
     if (r.fl.includes("zwemt")) { moet(r.inWater, "Wim zwemt in de Lot"); await foto("zwemt", true); }
     if (r.fl.includes("klimt")) { await foto("klimt-trapje", true); for (const n of [16, 22]) { await ev((n) => { for (let k = 0; k < n; k++) window.__spel.lus("test"); }, n); await foto("klimt-" + n, true); } }
     if (r.fl.includes("druipt")) { console.log("eruit", JSON.stringify(r)); moet(r.opSteiger != null && Math.abs(r.y - r.opSteiger) < 0.1, `Wim staat op de steiger na het trapje (y ${r.y}, dek ${r.opSteiger})`); await foto("druipt", true); }
