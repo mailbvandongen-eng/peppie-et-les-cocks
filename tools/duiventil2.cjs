@@ -44,6 +44,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   r = await loop([[dx, -0.7], [6.5, -0.7]]); console.log("lamp", JSON.stringify(r)); moet(r.x < 5.5, "niet door de lamp");
   // 5. door de doorgang de kamer in de toren in, tot bij de bank; niet door de bank, niet door de voorgevel
   r = await loop([[dx, -2.65], [3.0, -2.65], [2.0, -2.0]]); console.log("doorgang", JSON.stringify(r)); moet(bij(r, 2.0, -2.0) && Math.abs(r.y - r.vloer) < 0.05, "door de doorgang de kamer in de toren in");
+  r = await loop([[dx, -3.3], [2.6, -3.3]]); console.log("brede opening", JSON.stringify(r)); moet(r.x < 2.75, "de entree en de toren zijn één kamer: vlak voor de trap loop je zo de toren in");
   r = await loop([[2.0, -2.0], [-1.0, -2.0]]); console.log("bank", JSON.stringify(r)); moet(r.x > 0.7, "niet door de bank");
   r = await loop([[1.7, -1.0], [1.7, 1.5]]); console.log("voorgevel", JSON.stringify(r)); moet(r.z < -0.3, "de voorgevel met het raam is van binnen ook dicht");
   // 6. de trap op (voet in het westen, boven in het oosten) en weer af

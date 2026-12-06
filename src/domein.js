@@ -218,7 +218,9 @@ export function bouwDomein(W, scene) {
   // Alles hieronder in de assen van de toren (+x west, +z rivier), tenzij er "domein" staat.
   const ENTREE = { x0: TB / 2, x1: TB / 2 + 2.0, z0: -TB / 2 + MD, z1: TB / 2 - MD };   // de entree in het lage deel: 2 m breed, net zo diep als de kamer
   const DEUR = { x: TB / 2 + 0.6, b: 0.9, h: 2.15 };   // de voordeur: in de gevel van het lage deel (z = TB / 2), meteen naast de toren (Bobs foto)
-  const DOORGANG = { z0: -1.0, z1: 0.3, h: 2.3 };   // de doorgang in de westmuur van de toren, van de entree de kamer in
+  // de westmuur van de toren is beneden bijna helemaal open, van de achtermuur (de voet van de trap) tot het kastje met de tv: de entree en de
+  // toren zijn één woonkamer (video's duiventil-beneden 0 s en rondgang 110-115 s: de trap en de glazen deur staan vlak naast elkaar, je ziet ze meteen)
+  const DOORGANG = { z0: -1.83, z1: 0.3, h: 2.3 };
   const GLASDEUR = { x0: TB / 2 + 0.25, x1: TB / 2 + 1.05, h: 2.1 };   // de glazen deur naar het gangetje, in de achtermuur van de entree
   // de tegelvloer boven het hoogste gras binnen (het terrein loopt schuin): onder de toren, de entree en het gangetje
   let gMax = -Infinity; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 6; j++) gMax = Math.max(gMax, gy(-0.5 + i * 0.9125, -6.0 + j * 1.0));
@@ -279,7 +281,8 @@ export function bouwDomein(W, scene) {
     plank(0, y, -bi + V_, 2 * bi, h, 0.02); plank(-(bi - 0.01), y, 0, 0.02, h, 2 * bi);   // achter en oost; achter en west 17 cm naar voren: de dakranden van de buren (45 cm overstek) staken door de muur de kamer in (Bob 1-12)
     gatenMuur("z", bi - V_, -bi, bi, y0, HV - 0.1, 0.02, [[DOORGANG.z0, DOORGANG.z1, y0 - 1, y0 + DOORGANG.h]], plank);   // west, met de doorgang naar de entree
     { const d = TB / 2 - (bi - V_), xm = (bi - V_ + TB / 2) / 2, zm = (DOORGANG.z0 + DOORGANG.z1) / 2, b_ = DOORGANG.z1 - DOORGANG.z0;   // de dagkanten van de doorgang (planken) en de tegels erin
-      for (const z of [DOORGANG.z0, DOORGANG.z1]) plank(xm, y0 + DOORGANG.h / 2, z, d, DOORGANG.h, 0.02); plank(xm, y0 + DOORGANG.h, zm, d, 0.02, b_); doos(xm, y0 - 0.01, zm, d + 0.02, 0.02, b_, Mtegel, toren); }
+      for (const z of [DOORGANG.z0, DOORGANG.z1]) plank(xm, y0 + DOORGANG.h / 2, z, d, DOORGANG.h, 0.02); plank(xm, y0 + DOORGANG.h, zm, d, 0.02, b_); doos(xm, y0 - 0.01, zm, d + 0.02, 0.02, b_, Mtegel, toren);
+      const Mbalk = mat("balk", { color: "#5a3f2b", roughness: 0.85 }); doos(xm, y0 + DOORGANG.h + 0.1, zm, d + 0.06, 0.2, b_ + 0.3, Mbalk, toren); }   // een donkere houten balk over de brede opening
     gatenMuur("x", bi - 0.01, -bi, bi, y0, HV - 0.1, 0.02, [[rb0, rb1, yb0, yb1]], plank);   // voor, met het raam
     for (const x of [rb0, rb1]) plank(x, (yb0 + yb1) / 2, (bi + TB / 2) / 2, 0.02, yb1 - yb0, TB / 2 - bi); plank(RAAMB.x, yb1, (bi + TB / 2) / 2, RAAMB.b, 0.02, TB / 2 - bi);   // de nis
     doos(RAAMB.x, yb0 + 0.015, (bi + TB / 2) / 2 - 0.03, RAAMB.b + 0.12, 0.03, TB / 2 - bi + 0.06, Mwit, toren);   // de witte vensterbank
