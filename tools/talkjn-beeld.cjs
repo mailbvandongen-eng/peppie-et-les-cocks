@@ -4,7 +4,7 @@
 // voor elke foto één beeld: op deze server kost één beeld met SwiftShader tot een paar minuten.
 process.env.ZONDERBEELD = "1";
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitmap("talkjn");
-(async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: Number(process.env.DPR ?? 1) });   // DPR=2 is scherper, maar met SwiftShader 4× zo traag await serveer(p);
+(async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: Number(process.env.DPR ?? 1) }); /* DPR=2 is scherper, maar met SwiftShader 4× zo traag */ await serveer(p);
   p.on("pageerror", (e) => console.log("PAGINAFOUT", e.message)); p.on("console", (m) => { if (m.text().startsWith("[stap]")) console.log(m.text()); });
   await p.goto("http://spel.test/", { timeout: 1800000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1800000 });
   await p.evaluate(async () => { const s = window.__spel, W = s.W, V = (x, y, z) => new s.THREE.Vector3(x, y, z); s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.spel.vasteDt = 0.2;
