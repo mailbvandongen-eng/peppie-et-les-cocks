@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 6-12-2026 · Zwembad: mozaïektegels, thermometer met zeehondje, de dikke pad
+
+- **Zwembad naar Bobs foto:** kleine blauwe mozaïektegeltjes van 5 cm (licht-, middel- en donkerblauw, hier en daar een lila of grijs
+  tegeltje, lichte voegen), ook op de treden; de rand van grijs-beige korrelige steen. Echte texturen van ambientCG (CC0), bijgekleurd.
+- **Thermometer met een wit zeehondje** dobbert op het water: deint mee, tikt zacht tegen de wand, gaat opzij als je ertegenaan zwemt.
+- **De dikke pad** is groter en dikker (15 cm). Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het water in;
+  Nicole vist hem eruit met haar netje en zet hem op het gras.
+- Getest met `node tools/zwembad2.cjs` (nieuw), `tools/zwembadvissen.cjs`, `tools/traplopen.cjs` en `tools/laadcheck.cjs`.
+
 ## 6-12-2026 · Nicole, teckels, madentafeltje, middelste steiger, alles hard
 
 - **Nicole:** hogere korte broek (geen blote reet meer), strontschep in de rechterhand en poepzakje aan de linker; bij het begin liggen er 10 hoopjes.
