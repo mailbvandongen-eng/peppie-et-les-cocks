@@ -24,7 +24,7 @@ const zichtbaar = (p, sel) => p.evaluate((s) => { const e = document.querySelect
 
 (async () => {
   await new Promise((r) => server.listen(0, "127.0.0.1", r)); const poort = server.address().port, ADRES = `http://127.0.0.1:${poort}/?snel&kamer=test-update`;
-  const b = await lanceer(); const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: BEELD ? 2 : 1 });
+  const b = await lanceer(); const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: BEELD ? 1.5 : 1 });
   // een speler die al eerder speelde (een vorige versie): de eerste keer in dit tabblad zijn bewaarde gegevens neerzetten
   await ctx.addInitScript((zonder) => { if (zonder) window.__zonderBeeld = true;
     if (!sessionStorage.getItem("__opgezet")) { sessionStorage.setItem("__opgezet", "1"); localStorage.setItem("peppie-speler", "bob"); localStorage.setItem("peppie-ogen", "achter");
@@ -35,7 +35,7 @@ const zichtbaar = (p, sel) => p.evaluate((s) => { const e = document.querySelect
   const t0 = Date.now(); await p.goto(ADRES, { timeout: 1800000, waitUntil: "domcontentloaded" }); await naarMenu(); console.log(`startscherm na ${Math.round((Date.now() - t0) / 1000)} s`);
 
   if (BEELD) {   // ---------- schermafbeeldingen ----------
-    const UIT = uitmap("update"), foto = async (naam) => { await p.evaluate(() => window.__spel?.spel.teken?.()).catch(() => {}); await wacht(400); await p.screenshot({ path: path.join(UIT, naam + ".png") }); console.log(path.join(UIT, naam + ".png")); };
+    const UIT = uitmap("update"), foto = async (naam) => { await p.evaluate(() => { const s = window.__spel?.spel; if (!s) return; s.geenBeeld = false; s.teken?.(); s.geenBeeld = true; }).catch(() => {}); await wacht(400); await p.screenshot({ path: path.join(UIT, naam + ".png"), timeout: 900000 });   /* één beeld tekenen, dan stil: SwiftShader is traag */ console.log(path.join(UIT, naam + ".png")); };
     versieJson = { versie: "nieuw-test", datum: "7-12, 09:00" };
     await p.evaluate(() => window.__bijwerken.kijk());
     for (const [naam, vp] of [["liggend", { width: 844, height: 390 }], ["staand", { width: 390, height: 844 }]]) {

@@ -42,7 +42,7 @@ st.textContent = `
 @media (prefers-color-scheme:light){#wijzigingen section:first-child h3 span{color:#8a6200}}
 #wijzigingen ul{margin:4px 0 0;padding-left:20px;line-height:1.4;font-size:15px}#wijzigingen li{margin:3px 0}
 #wijzigingen .voet{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid var(--tegelRand,#ffffff2e)}
-#wijzigingen .voet small{flex:1;opacity:.6;font-size:12px}
+#wijzigingen .voet small{flex:1;opacity:.6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:440px){#wijzigingen .voet small{visibility:hidden}}
 #wijzigingen .voet button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #wzNooit{background:transparent;color:inherit;border:1.5px solid var(--knop2Rand,#ffffff66)}
 #wzOk{background:var(--geel,#f2c230);color:#14201e;border:0}
