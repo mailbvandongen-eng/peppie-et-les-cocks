@@ -8,7 +8,8 @@
 //    netwerk: de bewaarde versie (die past bij de bewaarde bestanden). Ook die wordt bijgewerkt.
 //  - Geluid dat als <audio> streamt (Range-verzoeken) en andere sites (steigertalk) gaan er gewoon langs.
 //  - Opruimen: na het opstarten stuurt src/opstart.js de lijst met kenmerken; wat daar niet (meer) in staat, gaat weg.
-//  - Nooit zelf herladen: een nieuwe sw.js wacht (geen skipWaiting) tot het spel helemaal dicht is geweest. Alleen de allereerste keer neemt
+//  - Nooit zelf herladen: een nieuwe sw.js wacht (geen skipWaiting) tot het spel helemaal dicht is geweest, of tot de speler op
+//    "Nieuwe versie · bijwerken" tikt (src/bijwerken.js stuurt dan { soort: "nuBijwerken" }; daarna laadt de pagina zelf opnieuw). Alleen de allereerste keer neemt
 //    hij de open pagina over (clients.claim), zodat die eerste start al wordt bewaard. Gebruikersgegevens (localStorage) raakt hij niet aan.
 const CACHE = "peppie-bestanden";
 const BASIS = new URL("./", location.href).pathname;   // /peppie-et-les-cocks/
@@ -59,3 +60,5 @@ self.addEventListener("message", (e) => {
       const pad = decodeURIComponent(u.pathname.slice(BASIS.length)); if (H[pad] !== u.searchParams.get("v")) await c.delete(r); }
     for (const a of e.data.bewaar ?? []) { const u = new URL(a); if (metKenmerk(u) && !(await c.match(a))) await uitCache(new Request(a)).catch(() => {}); } }));
 });
+// (Bob §6) de speler tikte op "Nieuwe versie · bijwerken": deze wachtende versie nu actief maken (src/bijwerken.js herlaadt daarna)
+self.addEventListener("message", (e) => { if (e.data?.soort === "nuBijwerken") self.skipWaiting(); });

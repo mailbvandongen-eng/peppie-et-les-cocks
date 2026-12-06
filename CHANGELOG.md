@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 7-12-2026 · Versie en wijzigingen, bijwerken met een tik
+
+- **Wat is er nieuw:** tik op het versienummer rechtsonder op het startscherm. Per versie een korte uitleg in gewone taal
+  (`src/wijzigingen.js`; bij elke live-zetting bovenaan een blok erbij, zie CLAUDE.md). Na een update verschijnt het scherm één keer
+  vanzelf, met "Niet meer tonen". Nieuwe spelers krijgen het niet. Met de controller: ← → kiezen, A = doen, B of ≡ = dicht.
+- **Nieuwe versie online:** het spel kijkt in `versie.json` bij het openen, bij terugkomen in de app en elk halfuur. Is er een nieuwe,
+  dan een oranje bolletje op de menuknop, bovenaan het startscherm "Nieuwe versie · bijwerken" en een eerste tegel in het
+  controllermenu. Niet terwijl je in de chat typt.
+- **Nooit vanzelf herladen.** Pas na een tik: een nieuwe service worker die nog wacht wordt meteen actief, dan laadt het spel opnieuw.
+  Karakter, instellingen, spullen en score blijven bewaard.
+- Getest met `node tools/update.cjs` (nieuw), `tools/laadcheck.cjs`, `tools/controllermenu.cjs`, `tools/lusfout.cjs`, `tools/laden.cjs`;
+  schermafbeeldingen met `BEELD=1 node tools/update.cjs`.
+
 ## 6-12-2026 · Met stoel en al het water in
 
 - **Opstaan uit de steigertalk:** de rest blijft zitten en kletsen terwijl jij rondloopt. Loop je verder dan 25 m weg of ga je iets anders
