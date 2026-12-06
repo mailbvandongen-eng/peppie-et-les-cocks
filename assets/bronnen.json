@@ -2321,5 +2321,35 @@
   "bron": "“Sound_Take off Rescue Helicopter EC 145.wav” van ice91prinzeugen — Freesound #201844 (https://freesound.org/s/201844/), stuk 112,0–124,5 s (gelijkmatig na het opstijgen), mono, laagste 30 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps",
   "maker": "ice91prinzeugen",
   "licentie": "CC0"
+ },
+ "boten/reddingsboot.glb": {
+  "naam": "Rivier-reddingsboot van de sapeurs-pompiers: semi-rigide Sillinger 470 PRORAID (harde grijze polyester romp, rode opblaasbare buis Ø 0,49 m met zwarte schuurrand en zitbanen), opschrift \"SAPEURS-POMPIERS / DU LOT\", stuurconsole met kist en kussen, rvs mast met blauw zwaailicht, zoeklicht en antenne, Suzuki DF50A (50 pk, lange staart). Ware grootte: 4,48 x 1,96 m over alles (model 4,48 x 1,92), binnen 3,33 x 0,92 m; waterlijn in rust op y = 0 (± 520 kg), boeg naar +z. Knopen 'romp', 'motor' (lege knoop op de klem: sturen = rotation.y, kantelen = rotation.x; vorm 'motor-vorm'), 'schroef' (kind van motor, draait om z), 'stuurwiel' (draait om z), 'staan-stuur', 'zit-bank', 'zit-buis-links-1/-2', 'zit-buis-rechts-1/-2', 'instap-links/-rechts', 'zwaailicht', 'zoeklicht', 'waterlijn', 'botsing', 'water-masker'. Lichte uitvoering: reddingsboot.tel.glb",
+  "bron": "Zelf gebouwd in Blender (tools/reddingsboot/reddingsboot.py, maten tools/reddingsboot/maten.py, beschildering met code tools/reddingsboot/beschildering.py, bouwen sh tools/reddingsboot/bouw.sh) naar de technische fiche van de Sillinger 470 PRORAID (sillinger.fr: 4,48 x 1,96 m, buis Ø 0,49 m, binnen 3,33 x 0,92 m, romp grijs RAL 7012, 50 pk aanbevolen) en de foto daarop van de boot van de sapeurs-pompiers de l'Aisne (alleen bekeken); motor naar de maten van Suzuki (DF50A L: 1387 x 699 x 377 mm, spiegel 508 mm). Geen bruikbaar vrij RIB-model op Sketchfab (6-12: te zwaar, ander type of zonder losse motor)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk. Ontwerp van de boot: Sillinger (Marck & Balsan); Suzuki is een merk van Suzuki Motor; opschrift naar de sapeurs-pompiers",
+  "botsing": {
+   "soort": "romp",
+   "waar": "een boot (W.botsBoot en W.rompVrij): de bolle omtrek van het model tussen 0,6 m onder en 0,3 m boven de waterlijn (buis en motor, 4,54 x 1,92 m); ook de knoop 'botsing' volgt die omtrek. Nog niet in het spel"
+  }
+ },
+ "boten/reddingsboot.tel.glb": {
+  "naam": "Rivier-reddingsboot van de sapeurs-pompiers (Sillinger 470 PRORAID), lichte uitvoering voor de telefoon en voor ver weg (zelfde knopen en maten; grover net, atlas 512 px)",
+  "bron": "Zelfde bouwscript als boten/reddingsboot.glb (tools/reddingsboot/bouw.sh, uitvoering 'tel')",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "romp",
+   "waar": "telefoonversie van boten/reddingsboot.glb"
+  }
+ },
+ "geluid/reddingsboot.mp3": {
+  "naam": "Buitenboordmotor op volle snelheid, aan boord opgenomen (de reddingsboot die plant; loopt rond, 12 s). Langzaam varen: geluid/buitenboord.mp3",
+  "bron": "“outboard motor boat onboard high speed.flac” van kyles — Freesound #637744 (https://freesound.org/s/637744/), stuk 60,0–72,5 s (gelijkmatig), mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps",
+  "maker": "kyles",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  }
  }
 }

@@ -395,7 +395,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/aas/` | aas en voer: dauwwormen, madendoos en maden, zakken witvisvoer, pellets, halibut |
 | `assets/autos/` | de RAV4 en de Vito |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
-| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
+| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel), de rivier-reddingsboot van de sapeurs-pompiers (Sillinger 470 PRORAID met Suzuki DF50A: `reddingsboot.glb` en de lichte `reddingsboot.tel.glb`; motor, schroef en stuurwiel als knopen, zit- en instapplekken; nog niet in het spel) |
 | `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (pakt een kip in het water, `src/beverrat.js`; knopen `bek` en `waterlijn`) |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
@@ -485,6 +485,7 @@ Per asset een map:
 | `tools/halibut/` | Marine Halibut-fles |
 | `tools/hengelsteun/` | hengelsteunen, bel, beetmelder |
 | `tools/helikopter/` | reddingshelikopter EC145 "Dragon" van de Sécurité Civile, pc- en telefoonuitvoering (`helikopter.py` met de gedeelde vormen, maten en vlakken `maten.py`, beschildering met code `beschildering.py`, `bouw.sh`) |
+| `tools/reddingsboot/` | rivier-reddingsboot van de sapeurs-pompiers (semi-rigide Sillinger 470 PRORAID, Suzuki DF50A), pc- en telefoonuitvoering (`reddingsboot.py` met de gedeelde vormen, maten en vlakken `maten.py`, beschildering met code `beschildering.py`, `bouw.sh`) |
 | `tools/jampot/` | lege en volle jampot (specs voor de bouwsteen pot, `etiket.py` "Jean et Nicole", `bouw.sh`) |
 | `tools/jbl/` | JBL Charge 6 |
 | `tools/kledingrek/` | rijdend kledingrek met 14 verschillende spijkerbroeken en een losse spijkerbroek op een hanger (`kledingrek.py` met de gedeelde vormen, `denim.py` denimatlas met code, spec `kledingrek.json`, `bouw.sh`); duwgrepen in `tools/greepbank/kledingrek-grepen.js` |
@@ -596,7 +597,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (271 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (274 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -646,13 +647,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `populier.glb` **Italiaanse populier**: “Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab. *CC BY 4.0*
 - `wilg.glb` **Treurwilg**: “Willow” — evolveduk, Sketchfab. *CC BY 4.0*
 
-#### `assets/boten/` (7)
+#### `assets/boten/` (9)
 
 - `blackcat.glb` **Black Cat Battle Boat**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `karperboot.glb` **Karperboot Alu Shark van Lot Experience**: zelf gemaakt (`tools/karperboot/karperboot.py`); Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py. *Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor*
 - `karperboot.tel.glb` **Karperboot Alu Shark van Lot Experience**: zelf gemaakt (`tools/karperboot/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG)*
 - `madcat.glb` **MADCAT**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `raptor.glb` **Raptor 180**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
+- `reddingsboot.glb` **Rivier-reddingsboot van de sapeurs-pompiers: semi-rigide Sillinger 470 PRORAID**: zelf gemaakt (`tools/reddingsboot/reddingsboot.py`); Geen bruikbaar vrij RIB-model op Sketchfab (6-12: te zwaar, ander type of zonder losse motor). *Eigen werk. Ontwerp van de boot: Sillinger (Marck & Balsan); Suzuki is een merk van Suzuki Motor; opschrift naar de sapeurs-pompiers*
+- `reddingsboot.tel.glb` **Rivier-reddingsboot van de sapeurs-pompiers**: zelf gemaakt (`tools/reddingsboot/bouw.sh`). *Eigen werk*
 - `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
 - `vakantieboot.glb` **Vakantieboot AM 780**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`); texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010). *eigen werk; texturen CC0 (ambientCG)*
 
@@ -714,7 +717,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jampot-leeg.glb` **Lege glazen jampot met goudkleurig schroefdeksel**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 - `jampot-vol.glb` **Volle jampot met zelfgeschreven etiket "Jean et Nicole"**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 
-#### `assets/geluid/` (50)
+#### `assets/geluid/` (51)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -752,6 +755,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `portofoon-piep.mp3` **Portofoon: roger-piep**: “Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon). *CC0* — <https://freesound.org/s/701326/>
 - `portofoon-ruis.mp3` **Portofoon: korte ruis**: “Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop). *CC0* — <https://freesound.org/s/760245/>
 - `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
+- `reddingsboot.mp3` **Buitenboordmotor op volle snelheid**: “outboard motor boat onboard high speed.flac” van kyles — Freesound #637744 (https://freesound.org/s/637744/), stuk 60,0–72,5 s (gelijkmatig), mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/637744/>
 - `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
 - `rekening-120.mp3` **"120 euro, alsjeblieft"**: zelf gemaakt. *eigen opname*
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
