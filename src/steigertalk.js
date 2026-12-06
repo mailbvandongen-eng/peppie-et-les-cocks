@@ -156,6 +156,8 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       if (w.eigen) { T.dranken = T.dranken.filter((d) => d !== w.eigen); w.eigen.removeFromParent(); w.eigen = null; } leven.los?.(w);
       const d = i == null ? null : T.stoelen[i]; if (d && d.body.type === 4) { d.body.type = 1; d.body.sleep(); }   // je stoel is weer een gewone losse stoel
       const p = (plekken[i] ?? w.g.position).clone().addScaledVector(waterKant, -0.75); p.y = W.vloer(p.x, p.z); return p; },
+    /** De richting naar het water (genormaliseerd), haaks op de rij. */
+    get waterKant() { return waterKant; },
     /** Wie er (nog) mee doet. */
     doetMee: (w) => T.aan && T.wie.includes(w),
     /** Het midden van de rij (voor: loop je ver weg, dan houdt de steigertalk op). */

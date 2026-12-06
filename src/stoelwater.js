@@ -55,7 +55,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
     const g = G(), d = z.d, b = d.body, w = z.w;
     b.type = 1; b.collisionResponse = true; b.allowSleep = false; b.wakeUp();   // 1 = dynamisch (de stoelen van de steigertalk staan kinematisch, src/steigertalk.js)
     const vh = (bereik(g.vaart_ms, 3.2) + Math.max(0, afst - 0.6) * 1.2), vy = bereik(g.omhoog_ms, 2.8);
-    b.velocity.set(r.x * vh, vy, r.z * vh); const k = bereik(g.kantel_rads, 1.2); b.angularVelocity.set(r.z * k, 0, -r.x * k);   // hij kantelt met de bovenkant naar het water
+    b.velocity.set(r.x * vh, vy, r.z * vh); b.angularVelocity.set(0, 0, 0);   // het kantelen pas als hij los is van het dek (stapEen): anders slaat de voorrand in de planken en blijft hij op de steiger
     d.g.updateMatrixWorld(true); w.g.updateMatrixWorld(true); const rel = d.g.matrixWorld.clone().invert().multiply(w.g.matrixWorld);
     if (w.eigen) { w.eigen.visible = false; w.eigen = null; } leven?.los?.(w);   // de drank is weg (in de Lot)
     Object.assign(w, { zit: false, staat: false, valt: false, klets: false, houding: null, mep: null, zitVoet: null, inDeLot: true });
@@ -72,7 +72,9 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
   function stapEen(w, S, dt) {
     const g = G(); S.t += dt;
     if (S.fase === "vlucht") {   // mee met de stoel, nog zittend
-      const b = S.d.body; S.d.g.updateMatrixWorld(true); const m = S.d.g.matrixWorld.clone().multiply(S.rel); m.decompose(w.g.position, w.g.quaternion, V()); w.m.mixer.update(dt);
+      const b = S.d.body; if (!S.gedraaid && S.t > 0.12) { S.gedraaid = true; const k = bereik(g.kantel_rads, 1.2); b.angularVelocity.set(S.r.z * k, 0, -S.r.x * k); }   // hij kantelt met de bovenkant naar het water
+      if (S.t > 2.5 && !vrijWater(b.position.x, b.position.z)) { w.g.quaternion.identity(); w.g.rotation.set(0, S.yaw, 0); w.g.position.y = W.vloer(w.g.position.x, w.g.position.z); w.m.zet("staan"); w.staat = true; return "klaar"; }   // toch niet in het water (iets stond in de weg): hij staat waar hij neerkwam
+      S.d.g.updateMatrixWorld(true); const m = S.d.g.matrixWorld.clone().multiply(S.rel); m.decompose(w.g.position, w.g.quaternion, V()); w.m.mixer.update(dt);
       if ((b.position.y < PEIL + 0.2 && vrijWater(b.position.x, b.position.z) && b.velocity.y < 0.3) || S.t > 3) {
         const p = V(b.position.x, PEIL, b.position.z); spetter?.(p, bereik(g.spetters, 90), 1.5); geluid.speel("plons-meerval", { gain: 1, rate: 0.8 });
         S.p.copy(w.g.position); S.v.set(b.velocity.x, 0, b.velocity.z).multiplyScalar(0.35); w.g.quaternion.identity(); w.g.rotation.set(0, S.yaw, 0); zet(S, "onder"); b.allowSleep = true; }
