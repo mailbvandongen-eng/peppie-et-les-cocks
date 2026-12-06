@@ -2,6 +2,7 @@
 // Gamepad-API van de browser, ook in Safari op de iPhone. Alle merken gebruiken dezelfde "standaard"-indeling; het schema
 // staat in tools/besturing.md. Zodra je de controller gebruikt, verdwijnen de joystick en de vechtknoppen van het scherm
 // (de knoppen voor de actie van het moment blijven staan: die laten zien wat ✕ en ○ nu doen).
+import { wijzigingenPad, updateTegel } from "./bijwerken.js";   /* (Bob §6) het wijzigingen-scherm en de tegel "Nieuwe versie" */
 const DOOD = 0.18;   // speling van de sticks
 const as = (v) => (Math.abs(v) < DOOD ? 0 : (v - Math.sign(v) * DOOD) / (1 - DOOD));
 
@@ -13,8 +14,8 @@ export function maakController({ invoer, cam, klem, acties, menuItems = () => []
   const M = { open: false, i: 0, el: null, items: [] };
   function tekenMenu() {
     if (!M.el) { M.el = document.createElement("div"); M.el.id = "padMenu"; M.el.hidden = true; document.body.appendChild(M.el); }
-    M.el.innerHTML = M.items.map((it, i) => `<div class="tegel${i === M.i ? " focus" : ""}" aria-label="${it.naam}">${icoon ? icoon(it.icoon) : it.naam}</div>`).join(""); }
-  function openMenu() { M.items = menuItems().filter((it) => it.kan?.() ?? true); if (!M.items.length) return; M.open = true; M.i = 0; tekenMenu(); M.el.hidden = false;
+    M.el.innerHTML = M.items.map((it, i) => `<div class="tegel${i === M.i ? " focus" : ""}${it.nieuw ? " nieuw" : ""}" aria-label="${it.naam}">${icoon ? icoon(it.icoon) : it.naam}</div>`).join(""); }
+  function openMenu() { M.items = [updateTegel(), ...menuItems()].filter((it) => it && (it.kan?.() ?? true)); if (!M.items.length) return; M.open = true; M.i = 0; tekenMenu(); M.el.hidden = false;
     invoer.padX = invoer.padY = 0; invoer.A = invoer.B = invoer.op = invoer.neer = false; }
   function sluitMenu() { M.open = false; if (M.el) M.el.hidden = true; }
   addEventListener("gamepadconnected", () => { actief = 3; document.body.classList.add("pad"); });
@@ -28,6 +29,10 @@ export function maakController({ invoer, cam, klem, acties, menuItems = () => []
       const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; if (!pads.length) return;
       const g = pads[0], knop = (i) => !!g.buttons[i]?.pressed, oud = vorig.get(g.index) ?? [], nu = g.buttons.map((b) => b.pressed); vorig.set(g.index, nu);
       const druk = (i) => nu[i] && !oud[i];   // net ingedrukt
+      // (Bob §6) "Wat is er nieuw": zolang het open is, gaat de controller alleen daarheen (← → kiezen, A = doen, B of ≡ = dicht, ↑ ↓ = schuiven)
+      { const wz = wijzigingenPad(); if (wz) { if (druk(14)) wz.beweeg(-1); if (druk(15)) wz.beweeg(1); if (druk(12)) wz.schuif(-80); if (druk(13)) wz.schuif(80);
+        const sy = as(g.axes[1] ?? 0); if (sy) wz.schuif(sy * dt * 600);
+        if (druk(0)) wz.doe(); else if (druk(1) || druk(9)) wz.sluit(); invoer.padX = invoer.padY = 0; actief = 1; document.body.classList.add("pad"); return; } }
       // het controllermenu: zolang het open is, gaat de controller alleen naar het menu
       if (M.open) { const n = M.items.length, sx = as(g.axes[0] ?? 0); M.stick = (M.stick ?? 0) - dt;
         let stap = druk(15) || druk(13) ? 1 : druk(14) || druk(12) ? -1 : 0; if (!stap && Math.abs(sx) > 0.6 && M.stick <= 0) { stap = Math.sign(sx); M.stick = 0.3; }
