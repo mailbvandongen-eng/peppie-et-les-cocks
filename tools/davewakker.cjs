@@ -12,7 +12,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
 const FOTO = !!(process.env.FOTO || process.env.MOOI);
 (async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 844, height: 390 } }); await serveer(p);
-  p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
+  p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; }); p.on("crash", () => console.log("FOUT de pagina is gecrasht (vaak: geheugen op)"));
   await p.addInitScript(() => { const knoppen = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })); window.__pad = { id: "nep (STANDARD GAMEPAD)", index: 0, connected: true, mapping: "standard", axes: [0, 0, 0, 0], buttons: knoppen, timestamp: 0 };
     navigator.getGamepads = () => [window.__pad, null, null, null]; try { localStorage.removeItem("peppie-ogen"); localStorage.removeItem("peppie-hengels"); } catch {} });
   await p.goto("http://spel.test/?snel&kamer=test-davewakker", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
@@ -106,6 +106,7 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
   // ---------- 2 + 3: door je ogen, overal ----------
   r = await p.evaluate(async () => { const s = window.__spel, h = window.__h, W = s.W, uit = {};
     s.start("vrij"); s.spel.geenBeeld = true; h.stap(3);
+    window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); h.stap(1);   // op het scherm tikken: de schermknoppen terug (de nep-controller zette op het startscherm de controllerstand aan)
     const wg = document.querySelector("#weergave"), knop = (w) => wg.querySelector(`[data-w="${w}"]`), zicht = (e) => !!e && !e.hidden && getComputedStyle(e).display !== "none";
     uit.knoppenBuiten = zicht(wg) && zicht(knop("hoog")) && zicht(knop("zelf")) && !zicht(knop("vol")); uit.fpBuitenVoor = !!s.cam.fp;
     const r_ = (sel) => { const b = sel.getBoundingClientRect(); return [b.width, b.height]; }; uit.maat = r_(knop("zelf"));
