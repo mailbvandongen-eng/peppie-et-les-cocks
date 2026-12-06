@@ -92,15 +92,15 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
     while (s.lege.length > Math.max(1, G().jan_lege_max ?? 4)) { const o = s.lege.shift(); o.removeFromParent(); } }
 
   // ---------- van de stoel vallen (Jan) ----------
-  function begintVal(w) { const s = S(w), m = w.m; if (s.val) return;
-    const r = s.rook; if (r && !["rook", "wacht"].includes(r.fase)) return;   // niet midden in het bietsen
+  function begintVal(w, stoelWeg = false) { const s = S(w), m = w.m; if (s.val) return;
+    const r = s.rook; if (!stoelWeg && r && !["rook", "wacht"].includes(r.fase)) return;   // niet midden in het bietsen (een weggeschopte stoel wacht niet)
     w.valt = true; w.zit = false; w.houding = null; w.klets = false; w.linksBezig = !!r?.sig && r.fase === "rook";
     const d = w.eigen; w.eigen = null; laatVallen(w, d); leven.los(w);
     const yaw = w.g.rotation.y; w.g.updateMatrixWorld(true); const heup0 = m.heup.getWorldPosition(V());
     w.g.rotation.order = "YXZ"; w.g.rotation.set(-KANTEL, yaw, 0); w.g.updateMatrixWorld(true); const zv = m.zitvlak(), hp = m.heup.getWorldPosition(V()); const dz = zv ? hp.y - zv.y : 0.12;
     w.g.rotation.set(0, yaw, 0); w.g.updateMatrixWorld(true);
     const naar = heup0.clone().addScaledVector(voor(w), 0.34), dek = opDek(naar.clone()).y;
-    s.val = { fase: "wankel", t: 0, yaw, heup0, eind: naar.setY(dek + dz), dek }; geluid.speel("fles-neer", { gain: 0.7, rate: 0.85 }); }
+    s.val = { fase: stoelWeg ? "glijd" : "wankel", t: 0, yaw, heup0, eind: naar.setY(dek + dz), dek, stoelWeg }; if (!stoelWeg) geluid.speel("fles-neer", { gain: 0.7, rate: 0.85 }); }
   function plaats(w, kantel, doel) { w.g.rotation.order = "YXZ"; w.g.rotation.set(-kantel, S(w).val.yaw, 0); w.g.updateMatrixWorld(true); w.g.position.add(doel.clone().sub(w.m.heup.getWorldPosition(V()))); }
   /** Een stap van het vallen (in plaats van leven.stap). Geeft true zolang hij bezig is. */
   function stapVal(w, dt) { const s = S(w), B = s.val, m = w.m, g = G(); if (!B) return false; B.t += dt; leven.los(w);   // los: zijn hand is leeg; leven.ruimOp laat niets verdwijnen
@@ -111,6 +111,7 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
     else if (B.fase === "grond") { plaats(w, KANTEL, B.eind.clone()); if (B.t > B.grond) { B.pin = m.heup.getWorldPosition(V()); m.zet("opstaan", 1, 0); B.fase = "op"; B.t = 0; } }
     else if (B.fase === "op") { const k = Math.min(1, B.t / 0.3); w.g.rotation.set(-KANTEL * (1 - k), B.yaw, 0); w.g.position.y = B.dek;
       if (B.t < 0.35) { w.g.updateMatrixWorld(true); const hp = m.heup.getWorldPosition(V()); w.g.position.x += B.pin.x - hp.x; w.g.position.z += B.pin.z - hp.z; }
+      if (B.t > 1.45 && B.stoelWeg) { m.zet("staan"); w.g.rotation.order = "XYZ"; w.g.rotation.set(0, B.yaw, 0); s.val = null; w.valt = false; w.staat = true; return false; }   // (Bob 6-12) zijn stoel is weg: hij blijft staan (gaat weer zitten als er een stoel staat)
       if (B.t > 1.45) { m.zet("staan"); w.g.rotation.order = "XYZ"; w.g.rotation.set(0, B.yaw, 0); B.fase = "draai"; B.t = 0; B.doelFles = s.voorraad?.[0] ?? null;
         B.naar = B.doelFles ? Math.atan2(B.doelFles.position.x - w.g.position.x, B.doelFles.position.z - w.g.position.z) : B.yaw; } }
     else if (B.fase === "draai" || B.fase === "terug") { const doel = B.fase === "draai" ? B.naar : B.yaw, k = Math.min(1, B.t / 0.5); w.g.rotation.y = (B.van ??= w.g.rotation.y) + kortsteHoek(doel - B.van) * glad(k); m.zet("staan");
@@ -219,6 +220,8 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
       for (const d of dingen) d.removeFromParent(); dingen.length = 0; R.S.clear(); R.wie = []; R.roker = null; R.aan = false; },
     /** Valt w nu (dan stapt de steigertalk hem niet zelf)? */
     valt: (w) => !!S(w).val,
+    /** (Bob 6-12) zijn stoel wordt onder hem weggeschopt of weggehaald: hij valt op de steiger en blijft daarna staan (niet meer zweven). Ook als Jan/Nicole-dingen uit staan. */
+    valVanStoel(w) { if (S(w).val || w.extern) return false; begintVal(w, true); return true; },
     // ---------- voor de tests (tools/talkjn.cjs) ----------
     toestand(w) { const s = S(w); return { rook: s.rook ? { fase: s.rook.fase, op: +(s.rook.op ?? 0).toFixed(2), rookte: s.rook.rookte ?? 0, sigaret: !!s.rook.sig, gever: naam(s.rook.gever) } : null, fles: s.fles ?? null, leeg: !!w.geenSlok, val: s.val?.fase ?? null, lege: s.lege?.length ?? 0, voorraad: s.voorraad?.length ?? 0 }; },
     get roker() { return R.roker; },

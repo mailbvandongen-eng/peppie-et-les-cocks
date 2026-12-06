@@ -94,8 +94,11 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = null;
     // op de stoel: de billen op de zitting zoals gemeten op stoel en lijf (lokaal 2-12, R30). Eerst ging de heup naar het midden van de plek op 54 cm:
     // Wim zat dan vóór de zitting van de klapstoel, met de rugleuning door zijn lijf. Zonder stoel (te weinig stoelen) de terugval van zetOpStoel zelf (een plek zonder zitting).
-    if (stoel) zetOpStoel(w, stoel, yawWater, W.vloer); else { const g = new THREE.Object3D(); g.position.copy(p); zetOpStoel(w, { g }, yawWater); }
+    // (Bob 6-12 "ik heb alle stoelen weggehaald, ze zweven nu alle drie") zonder stoel geen zitten in de lucht: dan staat hij op zijn plek op de steiger.
+    if (stoel) { zetOpStoel(w, stoel, yawWater, W.vloer); w.staat = false; } else { w.zit = false; w.staat = true; w.m.zet("staan", 1, 0, true); w.g.position.set(p.x, W.vloer(p.x, p.z), p.z); }
   }
+  /** (Bob 6-12) staat zijn stoel nog onder hem? Niet als hij weg is, opgepakt, omgevallen of meer dan 35 cm verschoven (een schop). */
+  const stoelGoed = (d, p) => !!d && fys.dingen.includes(d) && fys.vast !== d && Math.hypot(d.body.position.x - p.x, d.body.position.z - p.z) < 0.35 && (() => { const q = d.body.quaternion; return 1 - 2 * (q.x * q.x + q.z * q.z) > 0.8; })();
   return {
     get aan() { return T.aan; },
     get beet() { return melder.aan; },
@@ -164,6 +167,9 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
           T.geluidT = duur > 0 ? duur + bereik(G.pauze_s, tussen(1, 4)) : 1; } }
       /* (Bob 5-12: "haal die tekst van Jan daar weg, dat slaat nergens op") geen verhalen meer in de chat; de echte stemmen klinken wel (geluid.speelStem) */
       for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt);
+        { const i = T.zitIndex?.get(w), p = plekken[i], d = T.stoelen[i];   // (Bob 6-12) stoel weggeschopt of weggehaald: hij valt eraf en blijft staan; staat er weer een stoel, dan gaat hij zitten
+          if (p && w.zit && !w.valt && !stoelGoed(d, p)) RW.valVanStoel(w);
+          else if (p && w.staat && !w.valt) { const vrij = stoelGoed(d, p) ? d : null; if (vrij) zetZitten(w, p, vrij); } }
         if (RW.voorLeven(w, dt)) continue;   // (Bob 5-12) Jan valt van zijn stoel: dat stuurt src/rookwijn.js helemaal zelf
         voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
         if (!w.mep && w !== speler && w.zit && Math.random() < dt * MEP.bot) mep(w, opBlad);   // een bot mept af en toe een kip van het tafeltje (lokaal 2-12: eerst moest de dichtstbijzijnde kip op het blad staan; meestal stond er een wachtende kip dichterbij, dus mepte nooit een bot)
