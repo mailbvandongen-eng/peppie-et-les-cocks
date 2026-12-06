@@ -18,7 +18,7 @@ import { maakTeckels } from "./teckels.js";
 import { maakRijden } from "./rijden.js";
 import { maakBewoners } from "./bewoners.js";
 import { maakNicoleNet } from "./nicolenet.js";
-import { KARAKTERS, karakter, geldig, plaatje } from "./karakters.js";   // wie je kunt spelen (Bob 5-12: Kies karakter)
+import { KARAKTERS, karakter, geldig, plaatje, magTalk } from "./karakters.js";   // wie je kunt spelen (Bob 5-12: Kies karakter)
 import { maakKarakterKeuze } from "./karakterkeuze.js";
 import { maakMaaier } from "./maaier.js";   // Jans zitmaaier (Bob 5-12)   // Nicole en het oude schepnetje bij het zwembad (lokaal 2-12)
 import { maakNacht } from "./nacht.js";
@@ -112,7 +112,7 @@ const geluid = { ctx: null,
   // echte opnames (assets/geluid/*.mp3); wat er (nog) niet is, blijft stil. stemmen.json: [{ "bestand": "...", "wanneer": "beet|groot|duik|binnen" }]
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
-    for (const n of ["auw", "plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "wim-heerlijk", "rekening-120", "jan-niet-om", "jan-stabiel", "wim-niet-leuk", "haak-zit-er-nog-in", "schapen", "schaap-bang", "ezel", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel", "fles-neer", "pellets-bak", "pellets-roeren", "maaier", "maaier-start" /* de zitmaaier (Bob 5-12) */ /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
+    for (const n of ["auw", "plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "wim-heerlijk", "rekening-120", "jan-niet-om", "jan-stabiel", "wim-niet-leuk", "haak-zit-er-nog-in", "schapen", "schaap-bang", "ezel", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel", "fles-neer", "pellets-bak", "pellets-roeren", "maaier", "maaier-start", ...["boer-1", "boer-2", "boer-3", "boer-4", "boer-5", "boer-6", "scheet-1", "scheet-2", "scheet-3", "scheet-4", "scheet-5", "scheet-6", "aansteker"].map((x) => "talk/" + x) /* (Bob 5-12) boeren, scheten en de aansteker bij de steigertalk (src/rookwijn.js) */ /* de zitmaaier (Bob 5-12) */ /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
     fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
@@ -122,6 +122,11 @@ const geluid = { ctx: null,
   stuk(n, duur, gain = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s_ = c.createBufferSource(), g = c.createGain(), van = Math.random() * Math.max(0, b.duration - duur), t = c.currentTime;
     s_.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.08); g.gain.setValueAtTime(gain, t + duur - 0.25); g.gain.linearRampToValueAtTime(0, t + duur); s_.connect(g); g.connect(c.destination); s_.start(t, van, duur); },
   speel(n, { gain = 1, rate = 1 } = {}) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s_ = c.createBufferSource(), g = c.createGain(); s_.buffer = b; s_.playbackRate.value = rate; g.gain.value = gain; s_.connect(g); g.connect(c.destination); s_.start(); },
+  /** (Bob 5-12) een opname bij iemand: links of rechts en zachter naarmate hij verder van de camera is (boeren en scheten bij de steigertalk).
+   *  p = de plek (wereld). Geeft de bron terug (om meteen stil te zetten als iemand gaat typen), of null. */
+  speelBij(n, p, { gain = 1, rate = 1 } = {}) { const c = this.ctx, b = this.buf[n]; if (!c || !b || !p) return null; const s_ = c.createBufferSource(), g = c.createGain(); s_.buffer = b; s_.playbackRate.value = rate;
+    const cp = camera.position, d = V(p.x - cp.x, p.y - cp.y, p.z - cp.z), l = Math.max(0.5, d.length()), r = V(1, 0, 0).applyQuaternion(camera.quaternion); g.gain.value = gain / (1 + Math.max(0, l - 2) * 0.12);
+    let uit = g; if (c.createStereoPanner) { const pan = c.createStereoPanner(); pan.pan.value = klem(d.dot(r) / l, -1, 1) * 0.75; g.connect(pan); uit = pan; } s_.connect(g); uit.connect(c.destination); s_.start(); return s_; },
   /** Een opname die doorloopt zolang hij nodig is (de slip, de reel): sterkte 0 = uit. */
   zet(n, sterk, rate = 1) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; let l = this.lus[n];
     if (!l && sterk > 0.02) { const s_ = c.createBufferSource(), g = c.createGain(); s_.buffer = b; s_.loop = true; g.gain.value = 0; s_.connect(g); g.connect(c.destination); s_.start(); l = this.lus[n] = { s: s_, g }; }
@@ -416,7 +421,8 @@ W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem,
 W.maten = () => rest; W.mat = await (await import("./onthaakmat.js")).maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeeld: () => !!spel.geenBeeld, fx, spetter: (...a) => spetter(...a) }).catch((e) => { console.warn("onthaakmat:", e.message); return null; });   // de onthaakmat (Bob 4-12)
 W.fys.opVerplaatst = (id, w) => W.samen?.spul(id, w); if (W.spullen.voeren) W.spullen.voeren.opVerplaatst = (id, w) => W.samen?.spul(id, w);   // samen spelen: wat jij verplaatst, zien de anderen ook (Bob 1-12)
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
-{ W.talk = await maakSteigertalk({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim], kippen /* meppen (Paul 2-12) */,
+{ W.talk = await maakSteigertalk({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim, ...(W.bewonersLijst ?? [])], kippen /* meppen (Paul 2-12) */, fx /* rook van de sigaret (Bob 5-12) */,
+    bewoner: { mag: (w) => w.g.visible && !w.helpt && !w.vecht && !W.nicoleNet?.heeft?.(w) && !(w === W.bewoners?.jan && W.bewoners?.bezig), terug: (w) => W.bewoners?.terug(w) },   /* (Bob 5-12) Jan en Nicole komen soms als bewoner bij de steigertalk zitten */
     laadModel: async (p) => (await laadGlb(p)).scene }); }
 // de Pleurisbeesten: vijf teckels die het terrein onderschijten en kippen pakken (src/teckels.js)
 { W.teckels = await maakTeckels({ scene, kippen, grond: (x, z) => W.vloerLoper(x, z, null, 0.28), mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.28), vloer: W.vloer, plek: kippen.plek, fx, laad: laadGlb }); W.drollen = W.teckels.drollen;
@@ -556,7 +562,7 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) k.addEventListener(ev, () => { invoer.A = invoer.B = false; k.classList.remove("in"); }); }
   // vechten: J = slaan, K = schoppen; Shift (vasthouden) of de knop = rennen
   for (const [id, naam] of [["#sla", "slaTik"], ["#schop", "schopTik"]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); invoer[naam] = true; });
-  $("#talk").addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); if (spel.modus === "vrij" && karakter(spelerNaam)?.visser) start("talk"); });
+  $("#talk").addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); if (spel.modus === "vrij" && magTalk(spelerNaam)) start("talk"); });
   $("#opstaan").addEventListener("pointerdown", (e) => { e.preventDefault(); invoer.opstaanTik = true; });
   $("#ren").addEventListener("pointerdown", (e) => { e.preventDefault(); invoer.ren = !invoer.ren; $("#ren").classList.toggle("aan", invoer.ren); });
   addEventListener("keydown", (e) => { if (e.target?.tagName === "INPUT") return; if (e.repeat) return; if (e.code === "KeyJ") invoer.slaTik = true; if (e.code === "KeyK") invoer.schopTik = true; });
@@ -593,7 +599,7 @@ W.controller = maakController({ invoer, cam, klem, icoon,
   slip: (d) => { if (spel.modus !== "belly") return; belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); },
   weergave: () => wisselWeergave(),
   menu: () => { if (spel.modus !== "menu") naarMenu(); },
-  talk: () => { if (spel.modus === "vrij" && karakter(spelerNaam)?.visser) start("talk"); } } });
+  talk: () => { if (spel.modus === "vrij" && magTalk(spelerNaam)) start("talk"); } } });
 /** De stick (of WASD) als richting. */
 function stuur() { const k = invoer.toets, x = invoer.x + (invoer.padX ?? 0) + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = invoer.y + (invoer.padY ?? 0) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); return { x: klem(x, -1, 1), y: klem(y, -1, 1) }; }
 
@@ -1212,7 +1218,7 @@ function stapVrij(dt) {
     if (v > 0) { const nx = loop.pos.x + Math.sin(loop.yaw) * v * dt, nz = loop.pos.z + Math.cos(loop.yaw) * v * dt; if ((W.opSteiger(nx, nz) !== null || W.oever(nx, nz) < 0.4) && !W.inHuis(nx, nz) && !W.botst?.(nx, nz, loop.pos)) { W.stapNaar(loop.pos, nx, nz); loop.pos.y = Math.max(loop.pos.y, -0.2); } }
     loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { const draagt = !!W.fys.vast; stapLopen(dt, (draagt ? (ren ? 4.2 : 3.0) : ren ? 6 : 3.4) * (W.breuk?.tempo(peppie) ?? 1) /* mank na een stoelbreuk */);peppie.m.zet(loop.v > 4.5 && !draagt ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   // wie iets draagt, sprint niet (lokaal 30-11)
-  peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false; $("#talk").hidden = !visser;
+  peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false; $("#talk").hidden = !magTalk(spelerNaam);   /* (Bob 5-12) Jan en Nicole doen mee aan de steigertalk, zonder te vissen */
   if (W.vecht.soort === "sla" && !W.fys.vast) { balVuist(peppie.m, "L"); balVuist(peppie.m, "R"); }   // (Bob 5-12) slaan met gebalde vuisten (door je ogen zag je een open hand; src/vuist.js)
   if (cam.fp && !loop.trap) { const bezig = W.vecht.bezig;   // (Bob 5-12) door je ogen: stilstaand draait je lijf mee met waar je kijkt; slaan of schoppen: je kijkt mee naar wie je raakt
     if (bezig) cam.yaw += kortsteHoek(loop.yaw + Math.PI - cam.yaw) * Math.min(1, dt * 10); else if (loop.v < 0.05 && !(loop.wankel > 0)) loop.yaw += kortsteHoek(cam.yaw + Math.PI - loop.yaw) * Math.min(1, dt * 8);

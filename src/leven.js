@@ -12,7 +12,7 @@ const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.
  */
 export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null, gedrag = () => null, water = null, tafelBlad = () => null }) {
   const L = new Map();
-  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
+  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: w.slokElke ? bereik(w.slokElke, 5) : tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
   const voor = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
   const rechts = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
   /** De lippen (wereld): m.lippen() (src/mensen.js, op het gezicht gemeten); zonder model-meting 11 cm vóór en 0,5 cm boven het hoofdbot (rechtop gemeten). */
@@ -192,10 +192,12 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       const dichtbij = afst < 2.6; if (!w.klets) s.praat = dichtbij ? Math.min(4, s.praat + dt) : Math.max(0, s.praat - dt);
       const houding = w.zit ? (s.praat > 1 ? "zittenPraten" : "zitten") : (s.praat > 1 ? "praten" : "staan");
       if (w.houding !== houding) { w.houding = houding; m.zet(houding, 1, houding.startsWith("zitten") ? 0 : null); }
-      if (!w.extern) gebaar(w, s, dt, houding === "praten" || houding === "zittenPraten");   // de vrije (linker)arm vertelt mee (Bob 4-12)
+      if (w.linksBezig) { if (s.gebaar) m.object.position.y = 0; s.gebaar = null; s.gw = 0; }   // (Bob 5-12) de linkerhand heeft een sigaret (src/rookwijn.js): geen gebaren
+      else if (!w.extern) gebaar(w, s, dt, houding === "praten" || houding === "zittenPraten");   // de vrije (linker)arm vertelt mee (Bob 4-12)
       // een slok: hand naar de drank, naar de mond, even houden, en terug (proosten: eerst naar jou toe heffen)
       if (s.wacht > 0 && (s.wacht -= dt) <= 0) s.slok = 0;   // proosten: eerst omgedraaid, dan pas heffen
-      if (s.slok < 0 && !(s.wacht > 0) && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = tussen(14, 35); }
+      // (Bob 5-12) w.slokElke = [min, max] s tussen twee slokken (Jan zuipt: src/rookwijn.js); w.geenSlok: nu niet vanzelf (zijn fles is leeg)
+      if (s.slok < 0 && !(s.wacht > 0) && !w.geenSlok && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = bereik(w.slokElke, tussen(14, 35)); }
       if (!drank) { if (s.inHand) legWeg(w, s); return; }
       if (tafel && (s.slok <= 0 || !s.rustTafel)) { (s.rustTafel ??= V(0, 0, 0)).copy(drank.position); (s.rustTafelQ ??= new THREE.Quaternion()).copy(drank.quaternion); }   // de plek op tafel zoals hij er nu staat (vóór de slok; eerst één keer bij de eerste slok, ook als de drank daarna verplaatst werd)
       // de drank in rust (S5, lokaal 30-11): wie zit, houdt hem rechtop voor zijn buik, boven de dij (eerst op de dij, 14 cm boven de heup: de fles stak
@@ -216,7 +218,7 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
         hand = pad(t, l); s.vast = !tafel || (t > (s.proost ? 0.12 : 0.15) && t < (s.proost ? 0.95 : 0.9));
         const aanMond = s.proost ? [0.62, 0.8] : [0.4, 0.7]; kantel = t > aanMond[0] - 0.05 && t < aanMond[1] + 0.05 ? Math.sin(Math.PI * klem((t - aanMond[0] + 0.05) / (aanMond[1] - aanMond[0] + 0.1), 0, 1)) : 0;
         if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15 && !w.geenTik) geluid.speel("proost", { gain: 0.8 }); }
-        if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); }
+        if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); w.opSlok?.(); }   // opSlok: de fles van Jan raakt leeg (src/rookwijn.js)
         if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !tafel; if (tafel) { drank.position.copy(rust); drank.quaternion.copy(s.rustTafelQ); } }
       } else if (!tafel) { hand = rust; s.vast = true; }
       s.inHand = hand && s.vast ? drank : null; s.inHandTafel = tafel;   // wat hij nu vasthoudt (zie legWeg en ruimOp)

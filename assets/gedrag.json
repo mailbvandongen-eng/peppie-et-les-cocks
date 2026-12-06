@@ -455,7 +455,27 @@
   "steigertalk": {
     "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s begint het, daarna continu alle goedgekeurde opnames (assets/geluid/stemmen.json: talk-lach, talk-zin) in een geschudde rij, met pauze_s seconden ertussen. Opent iemand de chat om te typen, dan stopt de stem. stem_snelheid: hoeveel sneller (en dus hoger) de stemmen klinken; 1 = echt, 1,2 = een beetje Donald Duck (Bob 4-12).",
     "pauze_s": [1, 4],
-    "stem_snelheid": 1.2
+    "stem_snelheid": 1.2,
+    "uitleg_jan_nicole": "Jan en Nicole bij de steigertalk (Bob 5-12, src/rookwijn.js). bewoner_kans: de kans dat Jan of Nicole als bewoner bij de steigertalk komt zitten (wie je zelf speelt, zit er altijd bij). Zit één van hen er zonder de ander, dan vraagt die steeds een sigaret aan Paul of Dave: de eerste na sigaret_eerste_s, roken duurt sigaret_s, een trek elke trek_s, en na sigaret_pauze_s de volgende; met z'n tweeën vragen ze niets. Jan drinkt rode wijn uit de fles: een slok elke jan_slok_s, de fles is leeg na jan_fles_slokken slokken; dan valt hij na jan_val_na_leeg_s van zijn stoel, zit jan_grond_s op de steiger, krabbelt op en pakt een nieuwe fles (jan_voorraad flessen staan naast zijn stoel; hooguit jan_lege_max lege flessen blijven liggen). Na een slok boert hij soms (kans jan_boer_na_slok). Nicole drinkt witte wijn uit een glas, een slok elke nicole_slok_s. Boeren en scheten: een boer elke boer_s, een scheet elke scheet_s, van iemand die zit (Jan jan_boer_gewicht en jan_scheet_gewicht keer zo vaak als een ander); boer_gain en scheet_gain = hoe hard. Opent iemand de chat om te typen, dan stoppen ze meteen en komt er niets nieuws.",
+    "bewoner_kans": { "jan": 0.45, "nicole": 0.35 },
+    "sigaret_eerste_s": [5, 12],
+    "sigaret_s": [70, 110],
+    "trek_s": [6, 12],
+    "sigaret_pauze_s": [8, 20],
+    "jan_slok_s": [3, 7],
+    "jan_fles_slokken": [8, 12],
+    "jan_val_na_leeg_s": [2, 6],
+    "jan_grond_s": [1.5, 3],
+    "jan_voorraad": 2,
+    "jan_lege_max": 4,
+    "jan_boer_na_slok": 0.2,
+    "nicole_slok_s": [18, 40],
+    "boer_s": [20, 45],
+    "scheet_s": [35, 70],
+    "jan_boer_gewicht": 3,
+    "jan_scheet_gewicht": 2,
+    "boer_gain": 0.85,
+    "scheet_gain": 0.9
   },
   "geluid": {
     "uitleg": "Rust in het geluid (Bob 5-12: achtergrond iets stiller, minder gillende kippen). achtergrond = hoe hard rivier, vogels, krekels, wind en kabbelen klinken (1 = zoals eerst); kip_rust_s = hoeveel seconden er minstens zit tussen twee kippengeluiden die vanzelf komen (scharrelen, wegrennen); haan_rust_s = idem voor de haan. Schoppen, slaan en een kip in het water klinken altijd.",

@@ -9,6 +9,7 @@ import { Chirp } from "./chirp.js";
 import { Aasgedrag } from "./meerval.js";
 import { HOUDING, legInHand, elleboogHengel, maakLijn, spanLijn, LIJN, maakMelder } from "./hengel.js";   // Wim houdt de hengel vast (lokaal 1-12, S18); de lijn en de beetmelder zijn die van elke visplek (opruimen 2-12)
 import { zetOpStoel, voetenStap } from "./zitten.js";   // de billen óp de zitting van de stoel (lokaal 2-12, R30)
+import { maakRookWijn } from "./rookwijn.js";   // (Bob 5-12) Jan en Nicole: sigaretten bietsen, wijn, van de stoel vallen, boeren en scheten
 
 // Verhalen op de steiger (lokaal 30-11, Paul): af en toe vertelt iemand iets, regel voor regel in de chatbox (W.zeg, zoals een bericht van een
 // andere speler). Eén verhaal per steigertalk, na een halve tot een hele minuut. Alleen tekst: er verandert niets aan het spel.
@@ -23,15 +24,19 @@ const VERHALEN = [
 
 /**
  * opties: dom, W, scene, fys (losse spullen), leven, geluid, vb (de vissen), maakHengel (lange hengel met molen),
- * drank: { fles, blik } (modellen), mensen() -> [paul, dave, bob, wim] ({ m, g, naam }), laadModel(pad) -> scene
+ * drank: { fles, blik } (modellen), mensen() -> [paul, dave, bob, wim, jan, nicole] ({ m, g, naam }), laadModel(pad) -> scene,
+ * fx (src/effecten.js: rook), bewoner: { mag(w): mag Jan of Nicole nu bij de steigertalk komen zitten, terug(w): na afloop weer zijn eigen gang }
  */
-export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel, kippen = null }) {
+export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel, kippen = null, fx = null, bewoner = null }) {
   const SM = dom.steigers.find((s) => s.naam === "midden"), D = dom.groep, DEK = SM.dek;
   const lok = (x, y, z) => D.localToWorld(V(x, y, z));
   const waterKant = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), yawWater = Math.atan2(waterKant.x, waterKant.z);
-  // vier plekken op een rij aan de waterkant van de middelste steiger
-  const plekken = [-2.1, -0.85, 0.4, 1.65].map((lx) => { const p = lok(SM.x + lx, DEK, SM.z0 + 1.55); p.y = W.opSteiger(p.x, p.z) ?? DEK; return p; });   // het verhoogde deel is hoger
-  const midden = plekken[1].clone().lerp(plekken[2], 0.5);
+  // vier plekken op een rij aan de waterkant van de middelste steiger; (Bob 5-12) met Jan of Nicole erbij vijf (Paul schuift een plek op, Jan of Nicole
+  // zit tussen Paul en Dave in: die geven de sigaretten), met allebei zes; dan iets dichter op elkaar (de emmer bij de hengelsteun staat rechts)
+  const RIJ = { 4: [-2.1, -0.85, 0.4, 1.65], 5: [-2.95, -1.85, -0.75, 0.35, 1.45], 6: [-3.4, -2.3, -1.2, -0.1, 1.0, 2.1] };   // (Bob 5-12) bij vijf 1,1 m uit elkaar: Paul zit dan niet onder de boom achter de camera
+  const rij = (n) => RIJ[n].map((lx) => { const p = lok(SM.x + lx, DEK, SM.z0 + 1.55); p.y = W.opSteiger(p.x, p.z) ?? DEK; return p; });   // het verhoogde deel is hoger
+  let plekken = rij(4);
+  const midden = plekken[1].clone().lerp(plekken[2], 0.5), M0 = midden;   // de stoelen: de dichtstbijzijnde bij dit midden; de camera kijkt naar het midden van de rij (T.midden)
 
   // ---------- de hengel met levend aas en de Deeper ----------
   const steun = lok(SM.x + 2.9, DEK, SM.z0 + 2.15), deeperPlek = steun.clone().addScaledVector(waterKant, 22).add(lok(1, 0, 0).sub(lok(0, 0, 0)).multiplyScalar(4)).setY(0);
@@ -66,7 +71,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const kantVan = (w, p) => { const h = w.g.position, lw = links(w); return (p.x - h.x) * lw.x + (p.z - h.z) * lw.z >= 0 ? "L" : "R"; };
   /** Is de drankhand bezig (een slok of proost: de drank zit hoger dan in rust, voor de buik)? */
   const drinkt = (w) => !!w.eigen && w.eigen.position.y - w.m.plek("DEF-hips").y > 0.4;
-  const kipBij = (w, welke = null) => { if (!kippen || !w?.zit || !w.m.plek) return null; const sch = { L: w.m.plek("DEF-upper_armL"), R: drinkt(w) ? null : w.m.plek("DEF-upper_armR") }; let b = null, bd = MEP.reik;
+  const kipBij = (w, welke = null) => { if (!kippen || !w?.zit || !w.m.plek) return null; const sch = { L: w.linksBezig ? null : w.m.plek("DEF-upper_armL"), R: drinkt(w) ? null : w.m.plek("DEF-upper_armR") };   /* linksBezig: een sigaret of het pakje (src/rookwijn.js) */ let b = null, bd = MEP.reik;
     for (const k of kippen.lijst) { if (k.vlucht || k.nat || !k.g.visible || (welke && !welke(k))) continue; const s = sch[kantVan(w, k.g.position)]; if (!s) continue;
       const d = afstandXZ(k.g.position, s); if (d < bd) { bd = d; b = k; } } return b; };   // vanaf de schouder aan de kant van de kip
   const opBlad = (k) => k.actie?.fase === "op";
@@ -83,30 +88,51 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     if (!M.raak && f >= 0.55) { M.raak = true; const n = kippen.trap(V(s.x, 0, s.z), naar, MEP.reik + 0.3, MEP.kracht); if (n) { geluid.speel("boef", { gain: 0.6, rate: tussen(0.9, 1.05) }); kippen.geluid?.("kakel"); } } }
 
   const T = { aan: false, wie: [], stoelen: [], dranken: [], aasD: 3, onrust: 0, t: 0 };
+  const RW = await maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zitWeer: (w) => { const i = T.wie.indexOf(w); if (i >= 0) zetZitten(w, plekken[T.zitIndex.get(w)], T.stoelen[T.zitIndex.get(w)]); } });
 
   function zetZitten(w, p, stoel) {
     w.g.visible = true; w.g.position.copy(p); w.g.rotation.set(0, yawWater, 0); w.m.zet("zitten", 1, 0, true); w.m.mixer.update(0.01);   /* direct: de heup wordt hierna gemeten (lokaal 30-11) */ w.zit = true; w.houding = null;
     // op de stoel: de billen op de zitting zoals gemeten op stoel en lijf (lokaal 2-12, R30). Eerst ging de heup naar het midden van de plek op 54 cm:
     // Wim zat dan vóór de zitting van de klapstoel, met de rugleuning door zijn lijf. Zonder stoel (te weinig stoelen) de terugval van zetOpStoel zelf (een plek zonder zitting).
-    if (stoel) zetOpStoel(w, stoel, yawWater, W.vloer); else { const g = new THREE.Object3D(); g.position.copy(p); zetOpStoel(w, { g }, yawWater); }
+    // (Bob 6-12 "ik heb alle stoelen weggehaald, ze zweven nu alle drie") zonder stoel geen zitten in de lucht: dan staat hij op zijn plek op de steiger.
+    if (stoel) { zetOpStoel(w, stoel, yawWater, W.vloer); w.staat = false; } else { w.zit = false; w.staat = true; w.m.zet("staan", 1, 0, true); w.g.position.set(p.x, W.vloer(p.x, p.z), p.z); }
   }
+  /** (Bob 6-12) staat zijn stoel nog onder hem? Niet als hij weg is, opgepakt, omgevallen of meer dan 35 cm verschoven (een schop). */
+  const stoelGoed = (d, p) => !!d && fys.dingen.includes(d) && fys.vast !== d && Math.hypot(d.body.position.x - p.x, d.body.position.z - p.z) < 0.35 && (() => { const q = d.body.quaternion; return 1 - 2 * (q.x * q.x + q.z * q.z) > 0.8; })();
   return {
     get aan() { return T.aan; },
     get beet() { return melder.aan; },
     /** (voor de test) een meerval pakt het aasvisje */
     testBeet() { melder.start({ soort: "Meerval", lengte: 1.7 }); },
     get ipad() { return ipadG; },
+    /** (Bob 5-12) Jan en Nicole: sigaretten, wijn, vallen, boeren en scheten (src/rookwijn.js), voor de tests */
+    get rw() { return RW; },
+    get wie() { return T.wie; },
+    /** (voor de test) de stoelen van de steigertalk, in de volgorde van de plekken */
+    get stoelen() { return T.stoelen; },
     /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
     begin(speler) {
-      T.aan = true; T.t = 0; melder.stop(); T.geluidT = tussen(2, 4); /* (Bob 4-12) meteen een lach bij het begin */ T.wie = mensen(); T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
+      RW.stop(); T.aan = true; T.t = 0; melder.stop(); T.geluidT = tussen(2, 4); /* (Bob 4-12) meteen een lach bij het begin */ T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
+      // wie er zitten: de vier Cocks, en Jan of Nicole als je die speelt; als bewoner komt Jan of Nicole soms ook (Bob 5-12; kans in gedrag.json steigertalk.bewoner_kans)
+      const G = W.gedrag?.steigertalk ?? {}, alle = mensen(), cocks = alle.filter((w) => ["paul", "dave", "bob", "wim"].includes(w.m.naam));
+      const erbij = (opt) => alle.filter((w) => ["jan", "nicole"].includes(w.m.naam) && (w === speler || (!w.extern && (opt?.[w.m.naam] ?? Math.random() < (G.bewoner_kans?.[w.m.naam] ?? 0.4)) && (bewoner?.mag?.(w) ?? true))));
+      const bw = erbij(this.erbijTest); this.erbijTest = null;
+      T.wie = [...cocks, ...bw]; T.speler = speler; for (const w of bw) w.opTalk = true;
+      const volg = bw.length ? [cocks[0], ...bw, ...cocks.slice(1)] : cocks;   // Paul, dan Jan en/of Nicole, dan Dave, Bob en Wim
+      plekken = rij(volg.length); T.zitIndex = new Map(volg.map((w, i) => [w, i]));
+      T.midden = plekken.reduce((m, p) => m.add(p), V(0, 0, 0)).multiplyScalar(1 / plekken.length).setY(midden.y); T.afstand = 3.6 + (plekken.length - 4) * 0.25;   // de camera kijkt naar het midden van de rij, en staat bij vijf of zes stoelen iets verder terug
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
-      const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, 4);
+      const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, plekken.length);
       if (fys.vast) fys.laatLos(false, 0);
       stoelen.forEach((d, i) => { const p = plekken[i]; d.body.position.set(p.x, p.y + 0.001, p.z);   /* op het dek (eerst 2 cm erboven: de waakhond zag de stoelen zweven; lokaal 2-12) */ const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yawWater); d.body.quaternion.set(q.x, q.y, q.z, q.w); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.type = 4; d.body.sleep(); /* 4 = kinematisch, zoals src/zitten.js: de stoel blijft onder je staan (lokaal 2-12) */ });
       T.stoelen = stoelen;
       // iedereen zit, met zijn eigen drank (Wim een Fristi)
       T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
-      T.wie.forEach((w) => { if (w.extern) return; const i = Math.max(0, ["paul", "dave", "bob", "wim"].indexOf(w.m.naam)); zetZitten(w, plekken[i], stoelen[i]); /* ieder zijn vaste stoel */ const d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); d.visible = true; /* het voorbeeld (W.drankModel) is een kopie van de verborgen tafeldrank: zonder dit hield iedereen een onzichtbare fles vast (lokaal 30-11) */ scene.add(d); T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
+      T.wie.forEach((w) => { if (w.extern) return; const i = T.zitIndex.get(w); zetZitten(w, plekken[i], stoelen[i]); /* ieder zijn vaste stoel */
+        let d = RW.drank(w);   // Jan rode wijn uit de fles, Nicole een glas witte wijn (src/rookwijn.js)
+        if (!d) { d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); d.visible = true; /* het voorbeeld (W.drankModel) is een kopie van de verborgen tafeldrank: zonder dit hield iedereen een onzichtbare fles vast (lokaal 30-11) */ scene.add(d); }
+        T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });
+      RW.begin(T.wie.filter((w) => !w.extern));
       // de hengel ligt uit
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = true; hengel.g.visible = true;
     },
@@ -114,14 +140,15 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     kipBij: (w) => (T.aan ? kipBij(w) : null),
     /** w geeft de dichtstbijzijnde kip een mep (als er een binnen bereik is). */
     mep: (w) => T.aan && mep(w),
-    stop() { geluid.stopStem?.(); T.rij = null; T.aan = false; for (const w of T.wie) w.mep = null; for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
+    stop() { geluid.stopStem?.(); RW.stop(); T.rij = null; T.aan = false; for (const w of T.wie) w.mep = null;
+      for (const w of T.wie) if (w.opTalk) { w.opTalk = false; w.eigen = null; w.zit = false; w.zitVoet = null; if (w !== T.speler) bewoner?.terug?.(w); }   /* (Bob 5-12) Jan en Nicole gaan weer hun eigen gang */ for (const d of T.stoelen) { d.body.type = 1; d.body.wakeUp(); } for (const w of T.wie) { w.eigen = null; w.klets = false; w.zit = false; w.zitVoet = null; } T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
       for (const o of [stok, deeper, lijn, paal, ipadG]) o.visible = false; hengel.g.visible = false; melder.stop(); },
     /** Een slok of een rondje proosten (jij en de rest). */
     slok: (w) => leven.slok(w),
     proost() { for (const w of T.wie) leven.proost(w); },
     /** De camera: achter de rij, iets hoog, met het water ervoor. 360° rondkijken (lokaal 2-12, Paul): draai = hoeveel de camera om de rij
      *  heen draait (cam.yaw, zelfde draairichting als volg() in main.js), kanteld = hoeveel de blik omlaag (+) of omhoog (-) kantelt. */
-    camera(camera, dt, draai = 0, kanteld = 0) { const Y = V(0, 1, 0), k = midden.clone().addScaledVector(waterKant, -3.6).add(V(0, 2.1, 0)).sub(midden).applyAxisAngle(Y, draai).add(midden),
+    camera(camera, dt, draai = 0, kanteld = 0) { const Y = V(0, 1, 0), midden = T.midden ?? M0, k = midden.clone().addScaledVector(waterKant, -(T.afstand ?? 3.6)).add(V(0, 2.1, 0)).sub(midden).applyAxisAngle(Y, draai).add(midden),
         f = waterKant.clone().multiplyScalar(8.6).add(V(0, -1.7, 0)).applyAxisAngle(Y, draai), h = Math.hypot(f.x, f.z), e = Math.atan2(f.y, h) - kanteld;
       camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(camera.position.clone().add(V(f.x / h * Math.cos(e), Math.sin(e), f.z / h * Math.cos(e)))); },
     /** Hoe ver weg en waarheen is de vis als je aanslaat (voor de dril). */
@@ -141,9 +168,17 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
           const s_ = T.rij.shift(), duur = s_ ? geluid.speelStem?.(s_) ?? 0 : 0; T.vorige = s_; T.speelt = duur > 0;
           T.geluidT = duur > 0 ? duur + bereik(G.pauze_s, tussen(1, 4)) : 1; } }
       /* (Bob 5-12: "haal die tekst van Jan daar weg, dat slaat nergens op") geen verhalen meer in de chat; de echte stemmen klinken wel (geluid.speelStem) */
-      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt); voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
+      for (const w of T.wie) { if (w.extern) continue; w.m.mixer.update(dt);
+        { const i = T.zitIndex?.get(w), p = plekken[i], d = T.stoelen[i];   // (Bob 6-12) stoel weggeschopt of weggehaald: hij valt eraf en blijft staan; staat er weer een stoel, dan gaat hij zitten
+          if (p && w.zit && !w.valt && !stoelGoed(d, p)) RW.valVanStoel(w);
+          else if (p && w.staat && !w.valt) { const vrij = stoelGoed(d, p) ? d : null; if (vrij) zetZitten(w, p, vrij); } }
+        if (RW.voorLeven(w, dt)) continue;   // (Bob 5-12) Jan valt van zijn stoel: dat stuurt src/rookwijn.js helemaal zelf
+        voetenStap(w); /* de voeten op de vloer (lokaal 2-12, R30) */ leven.stap(w, dt, speler?.g?.position ?? null);
         if (!w.mep && w !== speler && w.zit && Math.random() < dt * MEP.bot) mep(w, opBlad);   // een bot mept af en toe een kip van het tafeltje (lokaal 2-12: eerst moest de dichtstbijzijnde kip op het blad staan; meestal stond er een wachtende kip dichterbij, dus mepte nooit een bot)
         if (w.mep) stapMep(w, dt); }
+      // (Bob 5-12) daarna pas de linkerhanden met het pakje en de sigaret: wie het pakje gooit, is dan al door zijn eigen mixer gegaan
+      for (const w of T.wie) if (!w.extern) RW.naLeven(w, dt, speler);
+      RW.stap(dt, !!document.querySelector("#chatInvoer") && !document.querySelector("#chatInvoer").hidden);   // boeren en scheten; stil zolang iemand typt
       // de hengel op de steun, de lijn naar de Deeper (licht doorhangend, strak bij een beet), de Deeper deint.
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
       // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),
