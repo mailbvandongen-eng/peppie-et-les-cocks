@@ -406,6 +406,7 @@ schrijft het in `index.html` en `versie.json`).
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
 | `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks en de hoogte van de bovenrand; verberg eronder met `src/kleding.js`; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
+| `assets/luchtvaart/` | de reddingshelikopter van de Sécurité Civile (EC145 "Dragon"): `helikopter.glb` en de lichte `helikopter.tel.glb`; draaiende rotoren, deuren, zit- en instapplekken als knopen; nog niet in het spel |
 | `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole, en Wouter, de schipper van de karperboot) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
@@ -474,7 +475,7 @@ Per asset een map:
 | `tools/boei/` | MADCAT-boei |
 | `tools/bloempot/` | leeg bruin bloempotje van 9 cm, stapelbaar (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/boten/` | de drie bellyboten |
-| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur), `gereedschap.py` (tuingereedschap: houten steel met T-, D- of bolhandvat en een ijzeren kop: vork, hark, schep, spade, schoffel); `draai.py` (alles wat rond is uit één stuk: profiel rondom gedraaid, met inkepingen in de rand en een stapelknoop: bloempot, asbak); `vormen.py` (gedeelde vormen voor eigen Blender-scripts: draaivorm, buis langs een pad, materiaal, knopen); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm (`pad*4`: een stapel) |
+| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur), `gereedschap.py` (tuingereedschap: houten steel met T-, D- of bolhandvat en een ijzeren kop: vork, hark, schep, spade, schoffel); `draai.py` (alles wat rond is uit één stuk: profiel rondom gedraaid, met inkepingen in de rand en een stapelknoop: bloempot, asbak); `vormen.py` (gedeelde vormen voor eigen Blender-scripts: draaivorm, buis langs een pad, materiaal, knopen); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm (`pad*4`: een stapel; boven 3 m, een voertuig: raster van 1 m; hulpvormen blijven onzichtbaar; `knoop:x=`/`z=` verschuift een knoop, bv. een schuifdeur) |
 | `tools/curver/` | Curver Handy-box |
 | `tools/dieren/` | de pad (op maat en bewegingen); de beverrat (`beverrat.py`, Blender: van een rat-rig naar beverrat, vacht, tanden, knopen, bewegingen) |
 | `tools/drank/` | Kronenbourg-flesjes en mandje |
@@ -483,6 +484,7 @@ Per asset een map:
 | `tools/emmer/` | RidgeMonkey-emmer |
 | `tools/halibut/` | Marine Halibut-fles |
 | `tools/hengelsteun/` | hengelsteunen, bel, beetmelder |
+| `tools/helikopter/` | reddingshelikopter EC145 "Dragon" van de Sécurité Civile, pc- en telefoonuitvoering (`helikopter.py` met de gedeelde vormen, maten en vlakken `maten.py`, beschildering met code `beschildering.py`, `bouw.sh`) |
 | `tools/jampot/` | lege en volle jampot (specs voor de bouwsteen pot, `etiket.py` "Jean et Nicole", `bouw.sh`) |
 | `tools/jbl/` | JBL Charge 6 |
 | `tools/kledingrek/` | rijdend kledingrek met 14 verschillende spijkerbroeken en een losse spijkerbroek op een hanger (`kledingrek.py` met de gedeelde vormen, `denim.py` denimatlas met code, spec `kledingrek.json`, `bouw.sh`); duwgrepen in `tools/greepbank/kledingrek-grepen.js` |
@@ -594,7 +596,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (268 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (271 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -712,7 +714,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jampot-leeg.glb` **Lege glazen jampot met goudkleurig schroefdeksel**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 - `jampot-vol.glb` **Volle jampot met zelfgeschreven etiket "Jean et Nicole"**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 
-#### `assets/geluid/` (49)
+#### `assets/geluid/` (50)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
@@ -726,6 +728,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
 - `haak-zit-er-nog-in.mp3` **"De haak zit er nog in, hè?"**: zelf gemaakt. *eigen opname*
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
+- `helikopter.mp3` **Helikopterrotor**: “Sound_Take off Rescue Helicopter EC 145.wav” van ice91prinzeugen — Freesound #201844 (https://freesound.org/s/201844/), stuk 112,0–124,5 s (gelijkmatig na het opstijgen), mono, laagste 30 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/201844/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
 - `jan-niet-om.mp3` **Jan: "Dat gaat niet om, hoor."**: zelf gemaakt. *eigen opname*
 - `jan-stabiel.mp3` **Jan: "Nee**: zelf gemaakt. *eigen opname*
@@ -799,6 +802,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `waadpak-paul.glb` **Waadpak van Paul: Fox Rage Neoprene Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-wim-hangend.glb` **Waadpak van Wim, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-wim.glb` **Waadpak van Wim: Fox Khaki HD Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+
+#### `assets/luchtvaart/` (2)
+
+- `helikopter.glb` **Reddingshelikopter van de Sécurité Civile**: zelf gemaakt (`tools/helikopter/helikopter.py`); Geen vrij model van een EC145 gevonden op Sketchfab (6-12). *Eigen werk. Ontwerp van de heli: Airbus Helicopters (EC145 is een typeaanduiding van Airbus); beschildering naar de Sécurité Civile*
+- `helikopter.tel.glb` **Reddingshelikopter EC145 "Dragon"**: zelf gemaakt (`tools/helikopter/bouw.sh`). *Eigen werk*
 
 #### `assets/mensen/` (9)
 

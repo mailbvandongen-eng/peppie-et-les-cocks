@@ -2275,5 +2275,51 @@
    "soort": "geen",
    "reden": "kleding aan een hanger: hangt aan een stang of in de hand, je loopt er niet tegenaan"
   }
+ },
+ "luchtvaart/helikopter.glb": {
+  "naam": "Reddingshelikopter van de Sécurité Civile, \"Dragon\": Airbus (Eurocopter) EC145 = BK117 C-2, geel met rood, registratie F-ZBPA. Ware grootte: 13,03 m over alles met draaiende rotoren, hoofdrotor Ø 11,00 m (4 bladen), open staartrotor Ø 1,96 m rechts naast de vin, naafkap 3,45 m, sleden 2,40 m breed. Knopen 'romp', 'rotor' (draait om y), 'staartrotor' (draait om x), 'deur-piloot', 'deur-voor-links', 'schuifdeur-rechts/-links' (schuiven 1,30 m naar achteren), 'achterdeur-rechts/-links' (clamshell), 'zit-piloot', 'zit-naast', 'zit-achter-1..5', 'instap-piloot/-naast/-zij-rechts/-zij-links/-achter', 'lier', 'botsing'. Interieur met stoelen; ramen doorzichtig. Lichte uitvoering: helikopter.tel.glb",
+  "bron": "Zelf gebouwd in Blender (tools/helikopter/helikopter.py, maten tools/helikopter/maten.py, beschildering met code tools/helikopter/beschildering.py, bouwen sh tools/helikopter/bouw.sh) naar de maten van Airbus Helicopters (Ground Rescue Booklet BK117 C-2(e)) en EASA (EC145 (BK117) Family OEB report 2014), en naar foto's van F-ZBPH, F-ZBPO en F-ZBQG (Wikimedia Commons, alleen bekeken). Geen vrij model van een EC145 gevonden op Sketchfab (6-12)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk. Ontwerp van de heli: Airbus Helicopters (EC145 is een typeaanduiding van Airbus); beschildering naar de Sécurité Civile",
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    2.4,
+    2.95,
+    6.61
+   ],
+   "midden": [
+    0,
+    1.475,
+    0.505
+   ],
+   "waar": "staat stil als hij geland is: doos om cabine, kap en sleden (knoop 'botsing'); de rotor (3,2 m hoog) en de staartboom (onderkant 1,8-2,0 m) vallen erbuiten. Vliegen en landen hoort bij de spelcode."
+  }
+ },
+ "luchtvaart/helikopter.tel.glb": {
+  "naam": "Reddingshelikopter EC145 \"Dragon\", lichte uitvoering voor de telefoon en voor ver weg (zelfde knopen en maten; grover net, ramen dicht, geen doorzichtig materiaal, atlas 512 px)",
+  "bron": "Zelfde bouwscript als luchtvaart/helikopter.glb (tools/helikopter/bouw.sh, uitvoering 'tel')",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    2.4,
+    2.95,
+    6.61
+   ],
+   "midden": [
+    0,
+    1.475,
+    0.505
+   ],
+   "waar": "telefoonversie van luchtvaart/helikopter.glb"
+  }
+ },
+ "geluid/helikopter.mp3": {
+  "naam": "Helikopterrotor (een echte EC145 die vlak bij hangt; loopt rond, 12 s)",
+  "bron": "“Sound_Take off Rescue Helicopter EC 145.wav” van ice91prinzeugen — Freesound #201844 (https://freesound.org/s/201844/), stuk 112,0–124,5 s (gelijkmatig na het opstijgen), mono, laagste 30 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps",
+  "maker": "ice91prinzeugen",
+  "licentie": "CC0"
  }
 }
