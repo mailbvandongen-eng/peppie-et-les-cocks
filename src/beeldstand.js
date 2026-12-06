@@ -3,7 +3,7 @@
 // (minder dan 24 beelden per seconde), dan gaat het een trap lager. Wordt bewaard in de browser (peppie-beeld); bijwerken wist het niet.
 export const STANDEN = {
   // pixels: hoeveel schermpixels er hooguit getekend worden; schaduw: schaduwen aan of uit
-  laag: { naam: "Laag", pixels: 1, schaduw: false },
+  laag: { naam: "Laag", pixels: 0.75, schaduw: false, spiegelElke: 20 },   // (Bob 6-12 "op laag nog steeds traag") ook onder de schermresolutie, en de waterspiegeling maar af en toe
   gewoon: { naam: "Gewoon", pixels: 1.5, schaduw: true },
   hoog: { naam: "Hoog", pixels: 2, schaduw: true },
 };
@@ -19,7 +19,7 @@ export function maakBeeldstand({ renderer, scene, telefoon, snel = false }) {
   function pas() {
     if (snel) { renderer.setPixelRatio(0.5); renderer.shadowMap.enabled = false; for (const f of subs) f(nu()); return; }
     const s = STANDEN[nu()];
-    renderer.setPixelRatio(Math.min(devicePixelRatio, s.pixels));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, keuze === "auto" ? Math.max(1, s.pixels) : s.pixels));   // Vanzelf gaat nooit onder de schermresolutie; alleen wie zelf Laag kiest
     // (Bob 5-12 "loopt vast na enkele minuten") Vanzelf zet de schaduw nooit uit: dat bouwt alle shaders tegelijk opnieuw en
     // laat een iPhone lang hangen, juist midden in het spel. Vanzelf zakt alleen in pixels; schaduw uit alleen als je zelf Laag kiest.
     const schaduw = keuze === "auto" ? true : s.schaduw;
