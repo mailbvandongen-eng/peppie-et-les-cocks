@@ -93,6 +93,11 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
     const k = P(GBM.kapstok.scene, { b: 0.9, x: G.x0 + 0.04, y: y + 1.7, z: (G.z0 + G.z1) / 2, yaw: Math.PI / 2, kloon: true }); kleur(k, "#1f1d1b");
     const lat = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.95), new THREE.MeshStandardMaterial({ color: "#1f1d1b", roughness: 0.6 })); lat.position.set(G.x0 + 0.02, y + 1.72, (G.z0 + G.z1) / 2); D.add(lat); }
 
+  // ---------- (Bob 6-12, stap 2) de keuken, de keukentafel en de slaapkamer erachter: src/keuken.js ----------
+  const keuken = await (await import("./keuken.js")).maakKeuken({ dom, laad, plaats, schilderij });
+  // de afstandsbediening van de tv op het kastje (Bob 5-12)
+  { const ab = await laad("binnen/afstandsbediening.glb"); keuken.meubels.afstandsbediening = plaats(ab.scene, { b: 0.213, x: E.x0 + 0.3, y: new THREE.Box3().setFromObject(kast).max.y - kamer.position.y, z: 1.0, yaw: 0.35 }); }
+
   // ---------- gîte A: het gastenhuis (Bob 2-12, de rondgang van april 2023, 1-20; de muren in src/domein.js, GA) ----------
   { const D = dom.groep, G = dom.giteA, yv = G.yv, H = G.H, P = (bron, o) => plaats(bron, { ...o, y: o.y ?? yv, ouder: D });
     const M = (k, o = {}) => new THREE.MeshStandardMaterial({ color: k, roughness: 0.6, ...o });
@@ -170,7 +175,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
     for (let i = stukken.length - 1; i >= 0; i--) if (stukken[i].weg) stukken.splice(i, 1); }
 
   return {
-    fan: draai, F, G, stukken, meubels: { lamp, kast, tv, bankje },   /* (voor de test, Bob 5-12) */
+    fan: draai, F, G, stukken, meubels: { lamp, kast, tv, bankje }, keuken,   /* (voor de test, Bob 5-12; de keuken Bob 6-12) */
     /** (voor de test) de grap nu */ __grap() { G.rust = 0; G.binnenT = 99; },
     /** (Bob 5-12: "waarom breekt Wims hengel, maar kan de mijne door de ventilator?") Gaat een hengel van p0 (kolf) naar p1 (top) door de draaiende
      *  bladen? Dan knapt hij daar: knap, het topje vliegt weg en valt op de vloer (zoals bij Wim). Geeft { t } (0..1, waar langs de hengel) of null. */
