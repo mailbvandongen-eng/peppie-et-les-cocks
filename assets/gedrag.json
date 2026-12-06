@@ -482,5 +482,19 @@
     "achtergrond": 0.65,
     "kip_rust_s": [25, 60],
     "haan_rust_s": [120, 240]
+  },
+  "stoel_water": {
+    "uitleg": "Met stoel en al het water in (Bob 6-12, src/stoelwater.js). Een trap (src/vechten.js: kracht 1,1; een zware trap 1,5) van hooguit bereik_m meter tegen een stoel waar iemand op zit: is de kracht minstens min_kracht en ligt er binnen rand_m meter vrij water in de richting van je schop (tot 50 graden ernaast), dan vliegt de stoel met hem erop in een boog de Lot in: vaart_ms meter per seconde vooruit (plus wat extra als het water verder weg is), omhoog_ms omhoog, en hij kantelt met kantel_rads naar het water; bij de plons spetters druppels. Een klap (slaan, kracht 0,6) of een stoel zonder water ervoor: de stoel schuift weg en hij valt op de steiger (src/rookwijn.js). In het water zwemt hij met zwem_ms naar het dichtstbijzijnde RVS-trapje (middelste of linker steiger) of de instapplek, klimt in klim_s seconden het trapje op, staat druipen_s seconden uit te hijgen en loopt terug naar zijn plek; de stoel drijft en spoelt met de stroming mee. talk_door_m: sta jij op uit de steigertalk, dan blijft de rest zitten tot je verder dan dit van de rij bent. De kreet: een opname uit assets/geluid/stemmen.json met wanneer 'stoel-water' (met wie = paul, dave, bob, wim, jan of nicole: alleen bij die persoon), anders auw.mp3.",
+    "bereik_m": 1.6,
+    "min_kracht": 1.0,
+    "rand_m": 1.8,
+    "vaart_ms": 3.2,
+    "omhoog_ms": 2.8,
+    "kantel_rads": 1.2,
+    "spetters": 90,
+    "zwem_ms": 0.9,
+    "klim_s": 1.6,
+    "druipen_s": 2.5,
+    "talk_door_m": 25
   }
 }

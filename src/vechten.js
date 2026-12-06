@@ -15,7 +15,9 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
-export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false, slaper = () => null }) {
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false, slaper = () => null, schopStoel = null }) {
+  // schopStoel(p, r, kracht): (Bob 6-12) zit er iemand op een stoel voor je, dan gaat de stoel (bij het water: met hem erop de Lot in, src/stoelwater.js);
+  // geeft { w } als dat zo was: dan krijgt hij geen klap (hij vecht niet terug).
   // slaper() = wie in bed ligt te slapen (src/wakker.js): raak je hem, dan schrikt hij wakker (Bob 5-12)
   // wapen() = je hebt iets in je hand om mee te slaan (de stoelpoot, src/stoelbreuk.js): dan een zwaai met de arm, verder en zwaarder (lokaal 2-12).
   // Geeft wapen() "L" (de poot in je linkerhand: Wim is linkshandig), dan de gespiegelde zwaai (zwaaiL, src/mensen.js spiegelClip).
@@ -55,6 +57,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop", stok = !trap && wapen() ? 0.45 : 0;   // met de stoelpoot reik je 45 cm verder (lokaal 2-12)
     const n = kippen.trap(loop.pos, f, (trap ? 1.4 : 1.0) + stok, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
     duw?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1));   // stoelen, emmers en zo krijgen een zet
+    const stoel = schopStoel?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1)); if (stoel) return;   // (Bob 6-12) de stoel onder iemand vandaan
     if (n) geluid.speel("boef", { gain: trap ? 0.9 : 0.6, rate: 0.9 + Math.random() * 0.15 });   // een doffe klap tegen de veren (Bob 30-11)
     for (const w of anderen()) {
       if (!w.g.visible) continue; const d = w.g.position.clone().sub(loop.pos).setY(0), l = d.length();

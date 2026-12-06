@@ -220,6 +220,10 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
     stop() { for (const b of R.bronnen) try { b.stop(); } catch {} R.bronnen = [];
       for (const w of R.wie) { const s = S(w); if (s.val) { w.g.rotation.order = "XYZ"; w.g.rotation.set(0, s.val.yaw, 0); w.valt = false; } w.linksBezig = false; w.slokElke = null; w.geenSlok = false; w.opSlok = null; }
       for (const d of dingen) d.removeFromParent(); dingen.length = 0; R.S.clear(); R.wie = []; R.roker = null; R.aan = false; },
+    /** (Bob 6-12) w doet niet meer mee (jij staat op, de rest blijft zitten): zijn sigaret en val weg. */
+    laat(w) { const s = R.S.get(w); if (s?.rook?.sig) s.rook.sig.removeFromParent?.(); if (s?.val) { w.g.rotation.order = "XYZ"; w.g.rotation.set(0, s.val.yaw, 0); w.valt = false; }
+      w.linksBezig = false; w.slokElke = null; w.geenSlok = false; w.opSlok = null; R.S.delete(w); R.wie = R.wie.filter((x) => x !== w); if (R.roker === w) R.roker = null;
+      for (const x of R.wie) { const r = R.S.get(x)?.rook; if (r?.gever === w) Object.assign(r, { fase: "wacht", wacht: 3, t: 0, gever: null }); } },
     /** Valt w nu (dan stapt de steigertalk hem niet zelf)? */
     valt: (w) => !!S(w).val,
     /** (Bob 6-12) zijn stoel wordt onder hem weggeschopt of weggehaald: hij valt op de steiger en blijft daarna staan (niet meer zweven). Ook als Jan/Nicole-dingen uit staan. */
