@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 6-12-2026 · Nicole, teckels, madentafeltje, middelste steiger, alles hard
+
+- **Nicole:** hogere korte broek (geen blote reet meer), strontschep in de rechterhand en poepzakje aan de linker; bij het begin liggen er 10 hoopjes.
+- **Teckels:** ± 1,4× groter (geen kipmaat meer) en ze poepen vaker.
+- **Madentafeltje:** oppakken, meedragen en ergens anders neerzetten; de plek blijft bewaard.
+- **Middelste steiger naar Bobs foto:** band van het vlonder weg, buitentafel dichter bij het water met de dichte parasol, open gras tot het water.
+- **Alles hard:** het stalen bootje over zijn hele lengte, campingstoelen, kratten, tassen en boomstammen. De ezel loopt niet meer door bomen of door jou heen.
+
 ## 5-12-2026 · Beeld, rustiger geluid, kleine sprekende kop
 
 - **Beeld: Vanzelf** (zoals in Homo game): tandwiel rechtsboven op het startscherm, keuze Vanzelf/Laag/Gewoon/Hoog, standaard Vanzelf.
