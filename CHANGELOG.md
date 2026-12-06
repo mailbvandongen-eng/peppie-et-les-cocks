@@ -8,6 +8,8 @@
   gaat naar de slaapkamer. Rechts naast de trap de glazen deur (met het kippengordijntje) naar het gangetje.
 - **Gangetje:** links een inham achter de trap, rechts de gang naar de keuken (de keuken komt later), rechtdoor de bruine deur
   naar buiten, achter de duiventil.
+- **Eén woonkamer:** de muur tussen het deel bij de voordeur en de toren is beneden breed open (met een donkere houten balk
+  erboven), zoals op de video's: vanaf de deur zie je meteen de trap en de glazen deur ernaast.
 - De kamers die in het witte huis gebouwd waren (keuken, slaapkamer, gang, serre) zijn weg: die klopten niet.
 - Meubels zijn hard: je loopt niet meer door de bank, de stoelen, de tv of het bankje.
 - Getest met `node tools/duiventil2.cjs` (nieuw), `tools/duiventilbeneden.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`.

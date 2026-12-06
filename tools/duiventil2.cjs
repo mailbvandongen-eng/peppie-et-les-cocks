@@ -2,7 +2,7 @@
 // toren maar ernaast, in het lage deel onder het pannendak; waar eerst de deur in de toren zat, zit een raam (geen doorgang). Kom je binnen: direct
 // rechts de schemerlamp, links de tv, rechts het houten bankje, recht voor je de trap die links omhoog gaat, rechts naast de trap de glazen deur naar
 // het gangetje. In het gangetje links de inham achter de trap, rechts de gang naar de keuken (nog dicht), recht voor je de deur naar buiten.
-// Loopt zoals de speler (W.stapNaar en W.inHuis). Beelden (BEELD=1) in <tmp>/lot/duiventil2: buiten, de entree in, het gangetje.
+// Loopt zoals de speler (W.stapNaar en W.inHuis). Beelden (BEELD=1, of BEELD=binnenkomen,toren) in <tmp>/lot/duiventil2: buiten, de entree in, het gangetje.
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitmap("duiventil2");
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
 (async () => { const b = await lanceer();
@@ -44,7 +44,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   r = await loop([[dx, -0.7], [6.5, -0.7]]); console.log("lamp", JSON.stringify(r)); moet(r.x < 5.5, "niet door de lamp");
   // 5. door de doorgang de kamer in de toren in, tot bij de bank; niet door de bank, niet door de voorgevel
   r = await loop([[dx, -2.65], [3.0, -2.65], [2.0, -2.0]]); console.log("doorgang", JSON.stringify(r)); moet(bij(r, 2.0, -2.0) && Math.abs(r.y - r.vloer) < 0.05, "door de doorgang de kamer in de toren in");
-  r = await loop([[dx, -3.3], [2.6, -3.3]]); console.log("brede opening", JSON.stringify(r)); moet(r.x < 2.75, "de entree en de toren zijn één kamer: vlak voor de trap loop je zo de toren in");
+  r = await loop([[dx, -3.0], [2.6, -3.0]]); console.log("brede opening", JSON.stringify(r)); moet(r.x < 2.75 && Math.abs(r.y - r.vloer) < 0.05, "de entree en de toren zijn één kamer: vlak voor de trap loop je zo de toren in");
   r = await loop([[2.0, -2.0], [-1.0, -2.0]]); console.log("bank", JSON.stringify(r)); moet(r.x > 0.7, "niet door de bank");
   r = await loop([[1.7, -1.0], [1.7, 1.5]]); console.log("voorgevel", JSON.stringify(r)); moet(r.z < -0.3, "de voorgevel met het raam is van binnen ook dicht");
   // 6. de trap op (voet in het westen, boven in het oosten) en weer af
@@ -62,14 +62,16 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   r = await loop([[3.0, -5.3], [3.0, -3.9]]); console.log("achtermuur toren", JSON.stringify(r)); moet(r.z < -4.6, "vanuit de inham niet door de achtermuur van de toren");
   // 8. beelden (BEELD=1): zelf één beeld tekenen en het canvas uitlezen
   if (process.env.BEELD) {
-    const beeld = async (naam, oog, doel) => { const png = await p.evaluate(([oog, doel]) => { const s = window.__spel, d = s.W.domein;
-      s.spel.modus = "kijk"; s.camera.position.copy(d.wereld(...oog)); s.camera.lookAt(d.wereld(...doel)); s.camera.updateMatrixWorld(true);
+    const beeld = async (naam, oog, doel) => { if (process.env.BEELD !== "1" && !process.env.BEELD.split(",").includes(naam)) return; const png = await p.evaluate(([oog, doel]) => { const s = window.__spel, d = s.W.domein;
+      s.renderer.setPixelRatio(1.5); s.spel.modus = "kijk"; s.camera.position.copy(d.wereld(...oog)); s.camera.lookAt(d.wereld(...doel)); s.camera.updateMatrixWorld(true);
       s.spel.geenBeeld = true; s.renderer.render(s.scene, s.camera); return s.renderer.domElement.toDataURL("image/png"); }, [oog, doel]);
       require("fs").writeFileSync(`${UIT}/${naam}.png`, Buffer.from(png.split(",")[1], "base64")); console.log("beeld", `${UIT}/${naam}.png`, new Date().toLocaleTimeString()); };
     const y = info.y;
     await beeld("buiten", [3.6, y + 2.6, 9.5], [3.0, y + 1.8, -1.0]);
+    await beeld("binnenkomen", [dx + 0.45, y + 1.6, -0.75], [dx - 1.7, y + 1.2, -4.1]);   // net binnen: links de tv, rechts lamp en bankje, voor je de trap en de glazen deur
     await beeld("entree", [dx, y + 1.6, -0.45], [dx - 0.6, y + 1.0, -4.3]);
     await beeld("kamer", [5.6, y + 1.6, -3.9], [0.5, y + 1.1, -1.0]);
+    await beeld("toren", [1.2, y + 1.6, -1.0], [5.6, y + 1.1, -3.6]);   // vanuit de toren: de brede opening, de entree, de voordeur
     await beeld("gang", [gdx - 0.2, y + 1.6, -4.75], [6.8, y + 1.0, -5.6]);
     await beeld("gang-oost", [6.4, y + 1.6, -5.2], [2.0, y + 1.0, -5.3]); }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();

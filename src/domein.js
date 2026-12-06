@@ -339,7 +339,7 @@ export function bouwDomein(W, scene) {
       x.fillStyle = "#c0643f"; for (let j = 0; j < 9; j++) for (let i = 0; i < 2; i++) { const xx = i * 128 + (j % 2) * 60 + ((i * 7 + j * 13) % 19); x.beginPath(); x.ellipse(xx + 40, j * 28 + 16, 34 + ((i + j) % 3) * 8, 5, 0, 0, 6.3); x.fill(); }
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1.2, 1.2); return t; })();   // gewitte baksteen: rode stenen die door de witkalk steken (video 8-10 s)
     const Mgewit = mat("gewittesteen", { map: steenT, roughness: 0.95 });
-    const Mplaf = mat("plafond"), Mdeurwit = mat("binnendeur", { color: "#f4f2ec", roughness: 0.45 });
+    const Mplaf = mat("plafondentree", { color: "#f3f1ec", emissive: "#4a4741", roughness: 0.95 }) /* een beetje eigen licht: zonder lamp erboven werd het plafond donkergrijs */, Mdeurwit = mat("binnendeur", { color: "#f4f2ec", roughness: 0.45 });
     // --- de entree: tegels, wit plafond; de toren aan de oostkant met gewitte planken (daar staat de tv), de westmuur glad wit (de video's)
     doos((E.x0 + E.x1) / 2, y - 0.01, (E.z0 + E.z1) / 2, E.x1 - E.x0, 0.02, E.z1 - E.z0, Mtegel); doos((dX0 + dX1) / 2, y - 0.01, -0.15, dX1 - dX0, 0.02, 0.3, Mtegel);
     doos((E.x0 + E.x1) / 2, y + H, (E.z0 + E.z1) / 2, E.x1 - E.x0 + 0.02, 0.02, E.z1 - E.z0 + 0.02, Mplaf);
