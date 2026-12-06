@@ -5,10 +5,12 @@
 // BEELD=1: schermafbeeldingen (<tmp>/lot/zwembad2): het bad met de tegels, de thermometer en de pad; Nicole met de pad in het net. MOOI=1 voor de mooie instellingen.
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs");
 const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
-(async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 } }); await serveer(p);   // iPhone liggend
+(async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: process.env.MOOI ? 2 : 1 }); await serveer(p);   // iPhone liggend
   p.on("pageerror", (e) => { console.log("FOUT", e.message); fout++; });
   const gehaald = new Set(); p.on("requestfinished", (r) => { const m = r.url().match(/assets\/(zwembad-[a-z-]+\.(?:ktx2|jpg))/); if (m) gehaald.add(m[1]); });
-  await p.goto(`http://spel.test/?snel&kamer=test-zb2${process.env.MOOI ? "&mooi" : ""}`, { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
+  // met BEELD: het spel tekent alleen als de test erom vraagt (spel.teken()); met MOOI duurt één beeld bij het zwembad minuten (SwiftShader)
+  if (process.env.BEELD) await p.addInitScript(() => { window.__zonderBeeld = true; });
+  await p.goto(`http://spel.test/?${process.env.MOOI ? "" : "snel&"}kamer=test-zb2`, { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.W.nacht?.zet(false); });
   // met BEELD: tussen de metingen niet tekenen (SwiftShader: minuten per beeld bij het zwembad); alleen bij een schermafbeelding één beeld
   if (process.env.BEELD) await p.evaluate(() => { window.__testStil = true; window.__spel.spel.geenBeeld = true; });
@@ -68,16 +70,30 @@ const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { consol
   }
 
   if (process.env.BEELD) {
-    // het bad met de thermometer en de pad op de rand, van dichtbij
-    // eerst de camera laten bijdraaien (40 stappen zonder beeld), dan precies één beeld tekenen en vastleggen
-    const shot = async (naam, doe) => { await p.evaluate(doe); await p.evaluate(() => { const s = window.__spel; s.spel.vasteDt = 0.05; for (let i = 0; i < 40; i++) s.lus("test"); s.spel.vasteDt = 0.001; s.spel.geenBeeld = false; s.lus("test"); s.spel.geenBeeld = true; s.spel.vasteDt = null; });
-      await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 600000 }); console.log("beeld", `${UIT}/${naam}.png`); };
-    await shot("bad", () => { const s = window.__spel, W = s.W, T = W.thermometer, P = W.pad, Z = W.zwem.__ZB, wer = (x, y, z) => T.g.parent.localToWorld(new s.THREE.Vector3(x, y, z));
-      T.p.set(Z.x - 1.2, T.WATER, Z.z - Z.d / 2 + 0.6); T.stap(0.01); P.zetTuin(wer(Z.x - 0.6, 0, Z.z - Z.d / 2 - 0.25)); P.pad.rotation.y = Math.atan2(...(() => { const d = wer(0, 0, 1).sub(wer(0, 0, 0)); return [d.x, d.z]; })());
-      const q = wer(Z.x - 2.2, 0, Z.z - Z.d / 2 - 1.6); s.loop.pos.set(q.x, s.loop.pos.y, q.z); s.cam.sleep = 99; s.cam.afstand = 2.2; s.cam.pitch = 0.55; const d = wer(Z.x - 0.9, 0, Z.z - Z.d / 2 + 0.2).sub(q); s.cam.yaw = Math.atan2(-d.x, -d.z); });
-    await shot("pad-dichtbij", () => { const s = window.__spel, W = s.W, P = W.pad, Z = W.zwem.__ZB, wer = (x, y, z) => W.thermometer.g.parent.localToWorld(new s.THREE.Vector3(x, y, z));
-      const q = wer(Z.x - 1.2, 0, Z.z - Z.d / 2 - 1.0); s.loop.pos.set(q.x, s.loop.pos.y, q.z); s.cam.afstand = 1.1; s.cam.pitch = 0.6; const d = P.pad.position.clone().sub(q); s.cam.yaw = Math.atan2(-d.x, -d.z); });
-    await shot("thermometer-dichtbij", () => { const s = window.__spel, W = s.W, T = W.thermometer, Z = W.zwem.__ZB, wer = (x, y, z) => T.g.parent.localToWorld(new s.THREE.Vector3(x, y, z));
-      const tp = wer(T.p.x, T.p.y, T.p.z), q = wer(T.p.x - 0.6, 0, Z.z - Z.d / 2 - 1.0); s.loop.pos.set(q.x, s.loop.pos.y, q.z); s.cam.afstand = 0.9; s.cam.pitch = 0.45; const d = tp.sub(q); s.cam.yaw = Math.atan2(-d.x, -d.z); });
+    // vaste standpunten (modus "kijk": de camera staat waar de test hem zet), in de assen van het domein; de speler ver weg (de pad blijft anders stil zitten)
+    // eerst 40 stappen zonder beeld (de pad, de thermometer en Nicole bewegen), dan precies één beeld (spel.teken()) en vastleggen
+    const shot = async (naam, doe, arg) => { const ok = await p.evaluate(doe, arg); if (ok === false) { console.log("geen beeld", naam); return; }
+      await p.evaluate(() => { const s = window.__spel; s.spel.vasteDt = 0.001; s.spel.geenBeeld = false; s.spel.teken(); s.spel.geenBeeld = true; s.spel.vasteDt = null; });
+      await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 900000 }); console.log("beeld", `${UIT}/${naam}.png`); };
+    await p.evaluate(() => { const s = window.__spel, W = s.W, Z = W.dom ?? null; const T = W.thermometer, wer = (x, y, z) => T.g.parent.localToWorld(new s.THREE.Vector3(x, y, z)), ZB = W.zwem.__ZB;
+      const ver = wer(ZB.x + 12, 0, ZB.z - ZB.d / 2 - 12); s.loop.pos.set(ver.x, s.loop.pos.y, ver.z); s.peppie.g.position.set(ver.x, s.peppie.g.position.y, ver.z); s.spel.modus = "kijk";
+      window.__kijk = (oog, doel) => { const o = wer(...oog), t = wer(...doel); s.camera.position.copy(o); s.camera.lookAt(t); for (const k of s.kippen.lijst ?? []) if (k.g && k.g.position.distanceTo(t) < 1.6) k.g.visible = false;   /* geen kip voor de lens */ s.zon.target.position.copy(t); s.zon.position.copy(t).add(new s.THREE.Vector3(40, 70, 25)); };
+      window.__stappen = (n = 40) => { s.spel.vasteDt = 0.05; for (let i = 0; i < n; i++) s.lus("test"); s.spel.vasteDt = null; }; });
+    // 1. van bovenaf de hoek van het bad (zoals Bobs foto): de tegeltjes, de rand, de thermometer en de pad op de rand
+    await shot("tegels-boven", () => { const s = window.__spel, W = s.W, T = W.thermometer, P = W.pad, Z = W.zwem.__ZB, wer = (x, y, z) => T.g.parent.localToWorld(new s.THREE.Vector3(x, y, z)), hd = Z.d / 2;
+      __stappen(1); T.p.set(Z.x + 1.4, T.WATER, Z.z - hd + 0.35); P.zetTuin(wer(Z.x + 2.05, 0, Z.z - hd - 0.18)); __stappen(2); T.p.set(Z.x + 1.4, T.WATER, Z.z - hd + 0.35); T.stap(0.01);
+      P.pad.rotation.y = Math.atan2(...(() => { const d = wer(0, 0, 1).sub(wer(0, 0, 0)); return [d.x, d.z]; })());
+      __kijk([Z.x + 1.75, Z.y + 1.25, Z.z - hd - 0.55], [Z.x + 1.75, Z.y - 0.35, Z.z - hd + 0.45]); });
+    // 2. de thermometer van dichtbij
+    await shot("thermometer", () => { const s = window.__spel, T = s.W.thermometer;
+      __kijk([T.p.x - 0.12, T.p.y + 0.55, T.p.z - 0.3], [T.p.x, T.p.y + 0.02, T.p.z]);   /* schuin van boven: zonder horizon (anders minuten per beeld) */ });
+    // 3. de dikke pad van dichtbij
+    await shot("pad", () => { const s = window.__spel, P = s.W.pad, l = P.lokaal;
+      __kijk([l.x + 0.12, l.y + 0.45, l.z - 0.25], [l.x, l.y + 0.02, l.z]); });
+    // 4. Nicole met de pad in haar netje
+    await shot("nicole-pad", () => { const s = window.__spel, W = s.W, P = W.pad, nn = W.nicoleNet; P.naarHetBad();
+      for (let i = 0; i < 4000 && nn.N.fase !== "padNaarGras"; i++) { s.spel.vasteDt = 0.1; s.lus("test"); } s.spel.vasteDt = null; if (nn.N.fase !== "padNaarGras") return false;
+      __stappen(15); const n = W.dom ? null : null, nic = W.bewonersLijst[1].g.position, l = W.thermometer.g.parent.worldToLocal(nic.clone());
+      __kijk([l.x + 0.9, l.y + 3.2, l.z - 1.2], [l.x, l.y + 0.5, l.z]); });
   }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
