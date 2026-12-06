@@ -488,7 +488,7 @@
     "bereik_m": 1.6,
     "min_kracht": 1.0,
     "rand_m": 1.8,
-    "vaart_ms": 3.2,
+    "vaart_ms": 3.6,
     "omhoog_ms": 2.8,
     "kantel_rads": 1.2,
     "spetters": 90,

@@ -20,12 +20,12 @@ const BEELD = !!process.env.BEELD, UIT = uitmap("stoelwater");
   // speelt de beeldlus van de pagina intussen verder en missen we de vlucht
   const ev = (fn, arg) => p.evaluate(async ([src, arg]) => { const s = window.__spel; s.spel.vasteDt = 0.05; try { return await (0, eval)("(" + src + ")")(arg); } finally { s.spel.vasteDt = 0; } }, [fn.toString(), arg ?? null]);
   let nr = 0; const foto = async (naam, opWim = false) => { if (!BEELD) return; await ev((opWim) => { const s = window.__spel, W = s.W, m = s.spel.modus;
-      if (opWim) { const g = s.wim.g.position, v = W.talk.waterKant, zij = new s.THREE.Vector3(-v.z, 0, v.x); s.spel.modus = "kijk"; const y0 = Math.max(g.y, 0); s.camera.position.set(g.x + v.x * 3.6 + zij.x * 2.4, y0 + 1.5, g.z + v.z * 3.6 + zij.z * 2.4); s.camera.lookAt(g.x, y0 + 0.5, g.z); document.querySelector("#hud").hidden = true; }   // vanaf het water, schuin, zonder knoppen
+      if (opWim) { const g = s.wim.g.position, v = W.talk.waterKant, zij = new s.THREE.Vector3(-v.z, 0, v.x); s.spel.modus = "kijk"; const y0 = Math.max(g.y, 0); s.camera.position.set(g.x + v.x * 1.6 + zij.x * 4.2, y0 + 1.3, g.z + v.z * 1.6 + zij.z * 4.2); s.camera.lookAt(g.x, y0 + 0.5, g.z); document.querySelector("#hud").hidden = true; }   // vanaf het water, schuin, zonder knoppen
       for (const st of document.querySelectorAll("style")) if (/visibility:hidden!important/.test(st.textContent)) st.remove();   // het canvas weer zichtbaar
       s.spel.vasteDt = 0; s.spel.geenBeeld = false; s.spel.teken(); s.spel.teken(); s.spel.geenBeeld = true; s.spel.modus = m; document.querySelector("#hud").hidden = false; }, opWim); await p.screenshot({ path: path.join(UIT, `${String(++nr).padStart(2, "0")}-${naam}.png`), timeout: 2400000 }); console.log("beeld", naam); };
   // ---------- 1 + 2: opstaan, Wims stoel het water in schoppen ----------
   const r1 = await ev(async () => { const s = window.__spel, W = s.W, out = {}; s.kiesSpeler("dave"); document.querySelector("#menu").hidden = true; await s.start("vrij");
-    s.spel.geenBeeld = true; s.spel.vasteDt = 0.05; await s.start("talk"); for (let k = 0; k < 5; k++) s.lus("test");
+    s.spel.geenBeeld = true; s.spel.vasteDt = 0.05; W.talk.erbijTest = { jan: false, nicole: false }; await s.start("talk"); for (let k = 0; k < 5; k++) s.lus("test");
     window.__geluid = []; const sp = s.geluid.speel.bind(s.geluid); s.geluid.speel = (n, o) => { window.__geluid.push(n); return sp(n, o); };
     s.invoer.opstaanTik = true; s.lus("test"); for (let k = 0; k < 5; k++) s.lus("test");
     const T = W.talk, wim = s.wim; out.modus = s.spel.modus; out.talkAan = T.aan; out.wimZit = !!wim.zit; out.daveMee = T.doetMee(s.peppie);
@@ -71,12 +71,14 @@ const BEELD = !!process.env.BEELD, UIT = uitmap("stoelwater");
   // ---------- 4: een klap tegen Bobs stoel: hij valt op de steiger, niet het water in ----------
   const r4 = await ev(() => { const s = window.__spel, W = s.W, T = W.talk, bob = T.wie.find((w) => w.m.naam === "bob"); const d = T.stoelVan(bob), pw = d.body.position, v = window.__naarWater;
     s.loop.pos.set(pw.x - v[0] * 0.8, pw.y, pw.z - v[1] * 0.8); s.loop.yaw = Math.atan2(v[0], v[1]); s.peppie.g.position.copy(s.loop.pos); s.lus("test");
-    s.W.vecht.sla(); let val = false; for (let k = 0; k < 80; k++) { s.lus("test"); if (bob.valt) val = true; }
-    const g = bob.g.position; return { val, lot: W.stoelWater.heeft(bob), staat: !!bob.staat, zit: !!bob.zit, hoogte: +(g.y - W.vloer(g.x, g.z)).toFixed(2) }; });
+    const o = W.stoelWater.schop; let res = "niet"; W.stoelWater.schop = (...a) => { const r = o(...a); res = r ? r.soort + ":" + r.w.m.naam : "null:" + a[3].map((z) => z.w.m.naam).join(); return r; }; const p0 = d.body.position.clone();
+    // een klap (kracht 0,6, zoals src/vechten.js bij slaan) recht op zijn stoel; via vecht.sla() draait je figuur naar wat het dichtst staat (vaak een kip bij het madentafeltje)
+    W.stoelWater.schop(s.loop.pos, new s.THREE.Vector3(v[0], 0, v[1]), 0.6, W.talk.zitters()); let val = false; for (let k = 0; k < 80; k++) { s.lus("test"); if (bob.valt) val = true; }
+    const g = bob.g.position; W.stoelWater.schop = o; return { res, schuif: +p0.distanceTo(d.body.position).toFixed(2), type: d.body.type, val, lot: W.stoelWater.heeft(bob), staat: !!bob.staat, zit: !!bob.zit, hoogte: +(g.y - W.vloer(g.x, g.z)).toFixed(2) }; });
   console.log(JSON.stringify(r4));
   moet(!r4.lot && (r4.val || r4.staat) && r4.hoogte < 0.15, "een klap: Bob valt op de steiger (niet het water in, niet zweven)");
   // ---------- 5: jij zit, een ander schopt jouw stoel ----------
-  const r5 = await ev(async () => { const s = window.__spel, W = s.W; await s.start("talk"); for (let k = 0; k < 5; k++) s.lus("test"); const v = window.__naarWater;
+  const r5 = await ev(async () => { const s = window.__spel, W = s.W; W.talk.erbijTest = { jan: false, nicole: false }; await s.start("talk"); for (let k = 0; k < 5; k++) s.lus("test"); const v = window.__naarWater;
     W.geschopt([v[0], v[1], 0, 0, 0]); for (let k = 0; k < 3; k++) s.lus("test");
     return { modus: s.spel.modus, lot: W.stoelWater.heeft(s.peppie), talkAan: W.talk.aan, wimZit: !!s.wim.zit }; });
   console.log(JSON.stringify(r5));

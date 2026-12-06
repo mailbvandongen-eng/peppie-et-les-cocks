@@ -136,7 +136,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.stoelen = stoelen; for (const d of stoelen) fys.meld?.(d);   // (Bob 6-12) samen spelen: de anderen zien de stoelen ook in de rij (anders zat een echte speler bij hen in de lucht)
       // iedereen zit, met zijn eigen drank (Wim een Fristi)
       T.dranken.forEach((d) => d.removeFromParent()); T.dranken = [];
-      T.wie.forEach((w) => { if (w.extern) return; const i = T.zitIndex.get(w); zetZitten(w, plekken[i], stoelen[i]); /* ieder zijn vaste stoel */
+      T.wie.forEach((w) => { if (w.extern || W.stoelWater?.heeft(w)) return;   /* (Bob 6-12) wie nog in de Lot ligt, komt zelf terug (src/stoelwater.js) */ const i = T.zitIndex.get(w); zetZitten(w, plekken[i], stoelen[i]); /* ieder zijn vaste stoel */
         let d = RW.drank(w);   // Jan rode wijn uit de fles, Nicole een glas witte wijn (src/rookwijn.js)
         if (!d) { d = (w.m.naam === "wim" ? drank.blik : drank.fles).clone(true); d.traverse((o) => { if (o.isMesh) o.castShadow = true; }); d.visible = true; /* het voorbeeld (W.drankModel) is een kopie van de verborgen tafeldrank: zonder dit hield iedereen een onzichtbare fles vast (lokaal 30-11) */ scene.add(d); }
         T.dranken.push(d); w.eigen = d; w.klets = w !== speler; });

@@ -53,7 +53,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
   /** Gooi z ({ w, d (de stoel, W.fys.dingen), route() -> [punten terug], klaar(w), speler }) in richting r het water in. */
   function lanceer(z, r, afst) {
     const g = G(), d = z.d, b = d.body, w = z.w;
-    b.type = 1; b.collisionResponse = true; b.allowSleep = false; b.wakeUp();   // 1 = dynamisch (de stoelen van de steigertalk staan kinematisch, src/steigertalk.js)
+    b.type = 1; b.collisionResponse = false; b.allowSleep = false; b.wakeUp();   // tijdens de vlucht botst hij nergens tegen (de rand van het dek, de grond die onder de steiger tot vlak onder de planken komt, src/fysica.js); bij de plons weer wel   // 1 = dynamisch (de stoelen van de steigertalk staan kinematisch, src/steigertalk.js)
     const vh = (bereik(g.vaart_ms, 3.2) + Math.max(0, afst - 0.6) * 1.2), vy = bereik(g.omhoog_ms, 2.8);
     b.velocity.set(r.x * vh, vy, r.z * vh); b.angularVelocity.set(0, 0, 0);   // het kantelen pas als hij los is van het dek (stapEen): anders slaat de voorrand in de planken en blijft hij op de steiger
     d.g.updateMatrixWorld(true); w.g.updateMatrixWorld(true); const rel = d.g.matrixWorld.clone().invert().multiply(w.g.matrixWorld);
@@ -73,10 +73,10 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
     const g = G(); S.t += dt;
     if (S.fase === "vlucht") {   // mee met de stoel, nog zittend
       const b = S.d.body; if (!S.gedraaid && S.t > 0.12) { S.gedraaid = true; const k = bereik(g.kantel_rads, 1.2); b.angularVelocity.set(S.r.z * k, 0, -S.r.x * k); }   // hij kantelt met de bovenkant naar het water
-      if (S.t > 2.5 && !vrijWater(b.position.x, b.position.z)) { w.g.quaternion.identity(); w.g.rotation.set(0, S.yaw, 0); w.g.position.y = W.vloer(w.g.position.x, w.g.position.z); w.m.zet("staan"); w.staat = true; return "klaar"; }   // toch niet in het water (iets stond in de weg): hij staat waar hij neerkwam
+      if (S.t > 2.5 && !vrijWater(b.position.x, b.position.z)) { b.collisionResponse = true; w.g.quaternion.identity(); w.g.rotation.set(0, S.yaw, 0); w.g.position.y = W.vloer(w.g.position.x, w.g.position.z); w.m.zet("staan"); w.staat = true; return "klaar"; }   // toch niet in het water (iets stond in de weg): hij staat waar hij neerkwam
       S.d.g.updateMatrixWorld(true); const m = S.d.g.matrixWorld.clone().multiply(S.rel); m.decompose(w.g.position, w.g.quaternion, V()); w.m.mixer.update(dt);
       if ((b.position.y < PEIL + 0.2 && vrijWater(b.position.x, b.position.z) && b.velocity.y < 0.3) || S.t > 3) {
-        const p = V(b.position.x, PEIL, b.position.z); spetter?.(p, bereik(g.spetters, 90), 1.5); geluid.speel("plons-meerval", { gain: 1, rate: 0.8 });
+        b.collisionResponse = true; const p = V(b.position.x, PEIL, b.position.z); spetter?.(p, bereik(g.spetters, 90), 1.5); geluid.speel("plons-meerval", { gain: 1, rate: 0.8 });
         S.p.copy(w.g.position); S.v.set(b.velocity.x, 0, b.velocity.z).multiplyScalar(0.35); w.g.quaternion.identity(); w.g.rotation.set(0, S.yaw, 0); zet(S, "onder"); b.allowSleep = true; }
     } else if (S.fase === "onder") {   // onder water en weer boven
       const k = S.t / 1.0; S.p.addScaledVector(S.v, dt); S.v.multiplyScalar(1 - dt * 1.5); w.m.zet("staan"); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0);
@@ -147,7 +147,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
       if (nw) { if (best.extern) { best.opSchop?.(nw.r); const b = best.d.body; b.type = 1; b.wakeUp(); const vh = bereik(g.vaart_ms, 3.2) + Math.max(0, nw.d - 0.6) * 1.2; b.velocity.set(nw.r.x * vh, bereik(g.omhoog_ms, 2.8), nw.r.z * vh); geluid.speel("trap", { gain: 0.9 }); return { w: best.w, soort: "water" }; }
         lanceer(best, nw.r, nw.d); return { w: best.w, soort: "water", kreet: best.kreet }; }
       // een zachte schop: de stoel schuift onder hem vandaan, hij valt op de steiger (src/steigertalk.js ziet dat zijn stoel weg is)
-      const b = best.d.body; b.type = 1; b.wakeUp(); const k = 4.5 * kracht / Math.sqrt(b.mass); b.velocity.set(f.x * k, 1.0, f.z * k);   /* ver genoeg (± een halve meter) dat hij er echt af valt */ geluid.speel("trap", { gain: 0.7 }); return { w: best.w, soort: "steiger" };
+      const b = best.d.body; b.type = 1; b.wakeUp(); const k = Math.max(2.2, 4.5 * kracht / Math.sqrt(b.mass)); b.velocity.set(f.x * k, 1.0, f.z * k);   /* ver genoeg (± een halve meter) dat hij er echt af valt */ geluid.speel("trap", { gain: 0.7 }); return { w: best.w, soort: "steiger" };
     },
     /** Iemand anders schopte jouw stoel (samen spelen): z = { w, d, route, klaar, speler: true }, r = de richting. Geeft true als je erin gaat. */
     jijErin(z, r) { if (!z.d || P.has(z.w)) return false; const c = z.d.body.position, nw = naarWater(c, r, 2.5) ?? (() => { for (let a = 0; a < 6.28; a += 0.4) { const q = V(Math.sin(a), 0, Math.cos(a)), d = waterIn(c, q, 2.5); if (d != null) return { r: q, d }; } return null; })();
