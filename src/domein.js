@@ -452,13 +452,16 @@ export function bouwDomein(W, scene) {
   // (lokaal 1-12) tegelrand 1,8 m rondom, ook aan de huiskant (Pauls foto voorbeeld/zwembad.JPEG, gemeten met de perspectief van het bad zelf, 5 m breed:
   // voor 1,65, huiskant 1,8, overkant 1,8, korte kant bij de trap 2,0 m); het brede terras van 4,3 m aan de huiskant staat niet op de foto.
   // Van de huiskant lopen twee paadjes van één tegel breed naar het gebouw.
-  { const rand = 1.8, tm = mat("zwembadrand", { map: T("rand") });
+  // (Bob 6-12, ref/zwembad-tegels-pad-zeehond.jpg) de rand van grijs-beige korrelige steen ("Granite002A", ambientCG CC0, bijgekleurd; randstenen van 50 cm,
+  // 1 m per beeld) en het bad zelf met kleine mozaïektegeltjes van 5 cm in gemengde blauwen ("Tiles132A", ambientCG CC0, per tegeltje gekleurd naar de foto;
+  // 60 cm per beeld). Beide als KTX2 (tools/zwembad/tegels.py maakt de .jpg, tools/ktx2/omzetten.mjs de .ktx2).
+  { const rand = 1.8, tm = mat("zwembadrand", { map: laadT("zwembad-rand.jpg", true, [1, 1]), roughness: 0.85 });
     doos(ZB.x, yZ - 0.6, ZB.z - ZB.d / 2 - rand / 2, ZB.b + 2 * rand, 1.2, rand, tm); doos(ZB.x, yZ - 0.6, ZB.z + ZB.d / 2 + rand / 2, ZB.b + 2 * rand, 1.2, rand, tm);
     for (const k of [-1, 1]) doos(ZB.x + k * (ZB.b / 2 + rand / 2), yZ - 0.6, ZB.z, rand, 1.2, ZB.d, tm);
     // de twee tegelpaadjes naar het gebouw (foto): bij de trapkant (x ± 8) en net voorbij de rol (x ± 17,1), 45 cm breed, tot 30 cm voor de gevel
     for (const px of [ZB.x - 3.0, ZB.x + 6.1]) { const z1 = ZB.z - ZB.d / 2 - rand, z0 = 0.3, n_ = Math.round((z1 - z0) / 0.5);
       for (let i = 0; i < n_; i++) { const zt = z0 + (i + 0.5) * (z1 - z0) / n_; doos(px, gy(px, zt) + 0.005, zt, 0.45, 0.05, (z1 - z0) / n_ - 0.01, tm); } }
-    const bak = mat("bak", { map: T("zwembad"), roughness: 0.35 }); doos(ZB.x, yZ - 1.55, ZB.z, ZB.b, 0.1, ZB.d, bak); for (const k of [-1, 1]) { doos(ZB.x, yZ - 0.8, ZB.z + k * (ZB.d / 2 - 0.05), ZB.b, 1.5, 0.1, bak); doos(ZB.x + k * (ZB.b / 2 - 0.05), yZ - 0.8, ZB.z, 0.1, 1.5, ZB.d, bak); }
+    const bak = mat("bak", { map: laadT("zwembad-tegels.jpg", true, [1 / 0.6, 1 / 0.6]), normalMap: laadT("zwembad-tegels-normaal.jpg", false, [1 / 0.6, 1 / 0.6]), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.3 }); doos(ZB.x, yZ - 1.55, ZB.z, ZB.b, 0.1, ZB.d, bak); for (const k of [-1, 1]) { doos(ZB.x, yZ - 0.8, ZB.z + k * (ZB.d / 2 - 0.05), ZB.b, 1.5, 0.1, bak); doos(ZB.x + k * (ZB.b / 2 - 0.05), yZ - 0.8, ZB.z, 0.1, 1.5, ZB.d, bak); }
     // (lokaal 2-12) het water zelf: licht turkoois als op Pauls foto, met vaste rimpeltjes (een kleine normal map van 128 px, geen extra tekenopdracht), zodat
     // lucht en zon erin spiegelen en je ziet dat het bad vol is. Eerst was het zo doorzichtig en vlak dat het bad leeg leek (een boei leek voor de wand te hangen).
     const rimpel = (() => { const n = 128, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), im = x.createImageData(n, n), P = 2 * Math.PI / n;
@@ -476,7 +479,7 @@ export function bouwDomein(W, scene) {
     // de trap in het bad (Pauls foto voorbeeld/zwembad.JPEG, wachtrij nr. 2; Bob 3-12): brede treden over de HELE korte kant aan de huiskant (de kant van de
     // gîte en de picknicktafel, x klein), van wand tot wand, met één gebogen RVS-leuning aan de kant van het gebouw: hij staat met één poot in de tegelrand,
     // buigt over de rand en loopt schuin mee naar beneden tot op de derde trede. Vier treden van 35 cm diep en 28 cm hoog; de bovenste ligt 10 cm onder water.
-    { const x0 = ZB.x - ZB.b / 2 + 0.1, z0 = ZB.z - ZB.d / 2 + 0.1, br = ZB.d - 0.2, diep = 0.35, n = 4, tm = mat("zwembadtrap", { color: "#dfeef6", roughness: 0.45 });
+    { const x0 = ZB.x - ZB.b / 2 + 0.1, z0 = ZB.z - ZB.d / 2 + 0.1, br = ZB.d - 0.2, diep = 0.35, n = 4, tm = mat("bak");   /* (Bob 6-12) de treden met dezelfde mozaïektegeltjes als het bad (foto: de pad zit op een betegelde trede) */
       for (let i = 0; i < n; i++) { const top = yZ - 0.22 - i * 0.28, onder = yZ - 1.5; doos(x0 + (i + 0.5) * diep, (top + onder) / 2, z0 + br / 2, diep, top - onder, br, tm); }
       ZB.trap = { x0, x1: x0 + n * diep, n, diep, hoog: 0.28 };   // voor de robot, de vissen en de pad
       for (let i = 0; i < n; i++) vlakken.push([x0 + i * diep, z0, x0 + (i + 1) * diep, z0 + br, yZ - 0.22 - i * 0.28]);   /* (Bob 3-12) de treden zijn beloopbaar: je loopt het bad in */

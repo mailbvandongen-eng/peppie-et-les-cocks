@@ -348,8 +348,18 @@
       "mank_tempo": 0.6
     }
   },
+  "zwembad/thermometer.glb": {
+    "_uitleg": "De drijvende thermometer met het witte zeehondje (Bob 6-12, src/thermometer.js). wind_mps = hoe hard hij met de wind meedrijft (m/s); wind_s = om de zoveel seconden waait het uit een andere richting; duw_m = binnen deze afstand duwt een zwemmer hem opzij; duw_mps = zo hard gaat hij dan hoogstens; kaats = welk deel van de vaart hij houdt als hij tegen de wand tikt; deinen_m = hoeveel hij op en neer deint (m); kantel = hoe ver hij heen en weer kantelt (rad).",
+    "wind_mps": [0.015, 0.035],
+    "wind_s": [12, 30],
+    "duw_m": 0.7,
+    "duw_mps": 0.5,
+    "kaats": 0.35,
+    "deinen_m": 0.006,
+    "kantel": 0.07
+  },
   "dieren/pad.glb": {
-    "_uitleg": "De pad bij het zwembad (src/pad.js, lokaal 1-12). schrik_m = binnen deze afstand springt hij het water in; hup_m = binnen deze afstand eerst een sprongetje naar de rand; terug_s = na zoveel seconden kan hij weer op de rand zitten; weg_m = zo ver moet je dan weg zijn; roep_s = tijd tussen twee roepen; keel_s = tijd tussen twee keer keelpompen; donker = vanaf welke nachtmate (0 dag, 1 nacht) hij er is.",
+    "_uitleg": "De pad bij het zwembad (src/pad.js, lokaal 1-12). schrik_m = binnen deze afstand springt hij het water in; hup_m = binnen deze afstand eerst een sprongetje naar de rand; terug_s = na zoveel seconden kan hij weer op de rand zitten; weg_m = zo ver moet je dan weg zijn; roep_s = tijd tussen twee roepen; keel_s = tijd tussen twee keer keelpompen; donker = vanaf welke nachtmate (0 dag, 1 nacht) hij er 's avonds op de rand zit. (Bob 6-12, de dikke pad van 15 cm) Overdag kruipt hij door de tuin rond het bad: kruip_mps = hoe snel hij kruipt (m/s); stapjes = zoveel kruipstappen van 0,7 s achter elkaar; rust_s = zo lang zit hij daarna stil; tuin_m = tot zo ver van de waterkant kruipt hij; stil_m = sta je dichterbij, dan blijft hij zitten; naar_bad_s = na zoveel seconden in de tuin kruipt hij naar de rand en springt het bad in; zwem_mps = hoe snel hij zwemt (langs de wand); zwem_max_s = haalt niemand hem eruit, dan klimt hij na zoveel seconden zelf via de trap het bad uit (Nicole vist hem er meestal eerder uit: src/nicolenet.js).",
     "schrik_m": [
       1.6,
       2.4
@@ -377,6 +387,38 @@
     "donker": [
       0.45,
       0.6
+    ],
+    "kruip_mps": [
+      0.07,
+      0.1
+    ],
+    "stapjes": [
+      3,
+      8
+    ],
+    "rust_s": [
+      4,
+      14
+    ],
+    "tuin_m": [
+      2.2,
+      5
+    ],
+    "stil_m": [
+      0.8,
+      1.2
+    ],
+    "naar_bad_s": [
+      90,
+      240
+    ],
+    "zwem_mps": [
+      0.08,
+      0.12
+    ],
+    "zwem_max_s": [
+      150,
+      300
     ]
   },
   "elektronica/lowrance-eagle-5.glb": {
@@ -419,7 +461,7 @@
   },
   "spullen/schepnet.glb": {
     "nicole": {
-      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). Een meerval vanaf te_groot_m meter krijgt ze er niet uit (Bob 4-12). Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
+      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). Een meerval vanaf te_groot_m meter krijgt ze er niet uit (Bob 4-12). (Bob 6-12) Zwemt de dikke pad in het bad (src/pad.js), dan ziet ze hem na pad_ziet_s seconden en haalt ze hem er op dezelfde manier uit: een haal met de beugel binnen 0,9 m van de pad lukt met kans pad_kans (na drie halen altijd); ze zet hem op het gras tussen het bad en het gebouw. Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
       "ziet_s": [3, 8],
       "zicht_m": 35,
       "probeert_s": [30, 50],
@@ -429,7 +471,9 @@
       "praat_s": 7,
       "teveel": 6,
       "vangt_kans": 0.35,
-      "te_groot_m": 1.2
+      "te_groot_m": 1.2,
+      "pad_ziet_s": [2, 6],
+      "pad_kans": 0.5
     }
   },
   "zwembad/badmeester": {
