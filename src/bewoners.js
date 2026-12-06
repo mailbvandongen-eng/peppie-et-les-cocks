@@ -20,6 +20,8 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
     let d = kortsteHoek(Math.atan2(dx, dz) - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z, w.g.rotation.y); /* met de looprichting: de voeten voor en achter (lokaal 1-12) */ return false;
   }
   return {
+    /** (Bob 5-12) is Nicole (als bewoner) met een hoopje bezig: dan draagt ze schep en zakje */
+    get nicoleRuimt() { return !!N.drol && !N.w.bestuurd && !N.w.extern; },
     /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */
     zetJan(h, sec) { J.houding = h; J.rust = sec; },
     /** Chez Jan et Nicole: Jan loopt (mank) naar doel {x, z} en roept dan klaar() aan. Geeft false als hij al onderweg is. */
