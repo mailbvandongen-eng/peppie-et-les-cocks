@@ -282,7 +282,7 @@ export function bouwDomein(W, scene) {
     gatenMuur("z", bi - V_, -bi, bi, y0, HV - 0.1, 0.02, [[DOORGANG.z0, DOORGANG.z1, y0 - 1, y0 + DOORGANG.h]], plank);   // west, met de doorgang naar de entree
     { const d = TB / 2 - (bi - V_), xm = (bi - V_ + TB / 2) / 2, zm = (DOORGANG.z0 + DOORGANG.z1) / 2, b_ = DOORGANG.z1 - DOORGANG.z0;   // de dagkanten van de doorgang (planken) en de tegels erin
       for (const z of [DOORGANG.z0, DOORGANG.z1]) plank(xm, y0 + DOORGANG.h / 2, z, d, DOORGANG.h, 0.02); plank(xm, y0 + DOORGANG.h, zm, d, 0.02, b_); doos(xm, y0 - 0.01, zm, d + 0.02, 0.02, b_, Mtegel, toren);
-      const Mbalk = mat("balk", { color: "#5a3f2b", roughness: 0.85 }); doos(xm, y0 + DOORGANG.h + 0.1, zm, d + 0.06, 0.2, b_ + 0.3, Mbalk, toren); }   // een donkere houten balk over de brede opening
+      const Mbalk = mat("balk", { color: "#5a3f2b", roughness: 0.85 }); doos(xm, y0 + DOORGANG.h + 0.01, zm, d + 0.06, 0.22, b_ + 0.3, Mbalk, toren); }   // een donkere houten balk over de brede opening (over de naad van de latei: daar scheen een rood randje door)
     gatenMuur("x", bi - 0.01, -bi, bi, y0, HV - 0.1, 0.02, [[rb0, rb1, yb0, yb1]], plank);   // voor, met het raam
     for (const x of [rb0, rb1]) plank(x, (yb0 + yb1) / 2, (bi + TB / 2) / 2, 0.02, yb1 - yb0, TB / 2 - bi); plank(RAAMB.x, yb1, (bi + TB / 2) / 2, RAAMB.b, 0.02, TB / 2 - bi);   // de nis
     doos(RAAMB.x, yb0 + 0.015, (bi + TB / 2) / 2 - 0.03, RAAMB.b + 0.12, 0.03, TB / 2 - bi + 0.06, Mwit, toren);   // de witte vensterbank
