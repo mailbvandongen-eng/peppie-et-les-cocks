@@ -9,6 +9,9 @@
 //   - soms gaan ze "aan": dan pakt elke vis meteen (een paar minuten lang).
 //   - kleine vis (30-40 cm) die op de bodem ligt, komt op je aas af als het op de bodem ligt, en plukt aan je wormen.
 // Pakt een vis, dan heb je een korte tijd om aan te slaan (de rode knop). Te laat: hij laat los.
+// 's NACHTS (Bob 4-12: zo vist hij echt op de Lot, met hoofdlamp) bijten de meervallen beter: ze merken je aas van verder op, zijn vaker nieuwsgierig
+// en krijgen sneller zin (en in src/vissen.js zwemmen ze hoger in het water en wat vlotter). Hoeveel: assets/gedrag.json "vis/meerval.glb".nacht;
+// elke meerval rolt één keer zijn eigen aard binnen die bereiken. this.nacht = hoe donker het is (0..1, src/nacht.js), this.nachtG = die bereiken.
 //
 // DE DRIL — de hengel staat meteen krom. Een meerval vecht op zijn eigen manier: hij komt omhoog en duikt dan hard naar beneden.
 // Je drilt door de hengel op te trekken (▲), snel te laten zakken (▼) en ondertussen in te draaien (de rode knop vasthouden).
@@ -16,6 +19,11 @@
 // Duur in het spel: 80 cm ± 20 s, 120 cm ± 1 min, 150 cm ± 1,5 min, 200 cm ± 3,5 min, de grootste ± 5 min.
 import { tussen, klem, afstandXZ } from "./wiskunde.js";
 
+
+/** Als assets/gedrag.json ontbreekt: dezelfde bereiken als daar. */
+export const NACHT_STD = { ziet: [1.2, 1.45], nieuwsgierig: [1.3, 1.6], zin: [1.4, 1.9], hoger_m: [0.5, 1.4], sneller: [1.1, 1.3] };
+/** De nachtfactor van één vis: 1 overdag, 's nachts zijn eigen waarde binnen het bereik [laag, hoog] (één keer gerold: f.nachtAard). */
+export function nachtFactor(f, bereik, nm) { if (!(nm > 0) || !bereik) return 1; f.nachtAard ??= Math.random(); return 1 + (bereik[0] + (bereik[1] - bereik[0]) * f.nachtAard - 1) * nm; }
 
 export class Aasgedrag {
   constructor() { this.aanT = tussen(180, 360); this.aan = 0; this.vorigAas = 0; this.beweging = 0; this.stil = 0; this.pakt = null; this.paktT = 0; this.pluk = 0; }
@@ -32,13 +40,15 @@ export class Aasgedrag {
     if (v > 0.2) { this.beweging = Math.min(3, this.beweging + dt * 1.5); this.stil = 0; } else { this.stil += dt; this.beweging = Math.max(0, this.beweging - dt * 0.4); }
     const lokt = this.stil > 0.15 && this.stil < 2.5 && this.beweging > 0.6; // net opgetild en gezakt, nu stil
     const opBodem = bodem - aas < 0.7;
+    const nm = this.nacht ?? 0, NG = this.nachtG, nf = (f, k) => nachtFactor(f, NG?.[k] ?? NACHT_STD[k], nm);   // 's nachts (1 overdag)
     let n = 0, pluk = 0;
     for (const f of vissen) {
       if (f.vast) continue;
       const afst = afstandXZ(f, top), dd = Math.abs(f.d - aas);
       // één keer beslissen: wil hij of niet?
-      if (!f.nieuws && !(f.negeer > 0) && afst < 6 && dd < 3.5) {
-        const kans = f.soort === "Meerval" ? (f.lengte < 1.1 ? 0.8 : f.lengte < 1.7 ? 0.5 : 0.35) : f.soort === "Brasem" ? (opBodem ? 0.7 : 0.15) : f.soort === "Karper" ? 0.08 : 0.25;
+      const mv = f.soort === "Meerval";
+      if (!f.nieuws && !(f.negeer > 0) && afst < 6 * (mv ? nf(f, "ziet") : 1) && dd < 3.5 * (mv ? nf(f, "ziet") : 1)) {
+        const kans = mv ? Math.min(0.97, (f.lengte < 1.1 ? 0.8 : f.lengte < 1.7 ? 0.5 : 0.35) * nf(f, "nieuwsgierig")) : f.soort === "Brasem" ? (opBodem ? 0.7 : 0.15) : f.soort === "Karper" ? 0.08 : 0.25;
         if (Math.random() < (aanBij ? 0.95 : kans)) { f.nieuws = true; f.zin = 0; f.rondT = 0; f.geduld = f.soort === "Meerval" ? (f.lengte < 1.1 ? 30 : f.lengte < 1.7 ? tussen(12, 30) : tussen(40, 90)) : tussen(10, 25); f.fase ??= Math.random() * 6.28; }
         else f.negeer = tussen(25, 60);
       }
@@ -53,6 +63,7 @@ export class Aasgedrag {
       let groei;
       if (f.soort === "Meerval") groei = f.lengte < 1.1 ? 0.45 : f.lengte < 1.7 ? 0.07 + (lokt ? 0.25 : 0) - (this.beweging > 2 ? 0.08 : 0) : 0.01 + (lokt ? 0.2 : 0) - (this.beweging > 1.5 ? 0.06 : 0);
       else if (f.soort === "Brasem") groei = opBodem ? 0.25 : 0.04; else groei = 0.05;
+      if (mv && groei > 0) groei *= nf(f, "zin");
       if (aanBij) groei = Math.max(groei, 0.6);
       if (afst < r + 1.5) f.zin = klem(f.zin + groei * dt, 0, 1.05);
       if (f.soort === "Brasem" && afst < 1.2 && opBodem) pluk = Math.max(pluk, 0.5 + Math.sin(f.fase * 6) * 0.5); // aan de wormen plukken
