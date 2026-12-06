@@ -157,12 +157,12 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
     const wekOgen = (soort, plek) => p.evaluate(([soort, plek]) => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; s.spel.modus = "vrij"; for (let i = 0; i < 400 && W.wakker.fase; i++) h.stap(1);
       if (!s.cam.fp) document.querySelector('#weergave [data-w="zelf"]').click();
       if (plek === "voet") { h.toren(d.c.x + 0.1, d.c.z + d.half.z + 0.45); h.kijkNaar(W.huis.uit(d.c.x, d.c.y, d.c.z)); } else { h.toren(d.c.x + d.half.x + 0.35, d.c.z - 0.5); h.kijkNaar(s.cocks.m.plek("DEF-spine003")); }
-      s.cam.pitch = 0.75; h.stap(2); soort === "sla" ? W.vecht.sla() : W.vecht.schop(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); }, [soort, plek]);
+      s.cam.pitch = soort === "sla" ? 0.75 : 0.32; h.stap(2); soort === "sla" ? W.vecht.sla() : W.vecht.schop();   /* schoppen: gewoon vooruit kijken (de camera kijkt zelf mee omlaag) */ for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); }, [soort, plek]);
     await wekOgen("schop", "voet"); await beeld("ogen-trap-liggend", "vrij");
     await p.setViewportSize({ width: 390, height: 844 }); await wekOgen("sla", "kop"); await beeld("ogen-klap-staand", "vrij");
     await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; for (let i = 0; i < 400 && W.wakker.fase; i++) h.stap(1); document.querySelector('#weergave [data-w="hoog"]').click(); h.toren(d.c.x + d.half.x + 0.45, d.c.z + 0.2); h.kijkNaar(s.cocks.m.plek("DEF-spine003")); h.stap(4); });
     await beeld("achter-slaapkamer-staand", "vrij");
-    await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W; s.start("vrij"); s.spel.geenBeeld = true; document.querySelector('#weergave [data-w="zelf"]').click(); h.stap(3); W.vecht.schop(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); });
+    await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W; s.start("vrij"); s.spel.geenBeeld = true; document.querySelector('#weergave [data-w="zelf"]').click(); s.cam.pitch = 0.32; h.stap(3); W.vecht.schop(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); });
     await beeld("ogen-trap-buiten-staand", "vrij");
   }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
