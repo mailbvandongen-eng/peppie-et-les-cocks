@@ -107,7 +107,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     get wie() { return T.wie; },
     /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
     begin(speler) {
-      T.aan = true; T.t = 0; melder.stop(); T.geluidT = tussen(2, 4); /* (Bob 4-12) meteen een lach bij het begin */ T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
+      RW.stop(); T.aan = true; T.t = 0; melder.stop(); T.geluidT = tussen(2, 4); /* (Bob 4-12) meteen een lach bij het begin */ T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
       // wie er zitten: de vier Cocks, en Jan of Nicole als je die speelt; als bewoner komt Jan of Nicole soms ook (Bob 5-12; kans in gedrag.json steigertalk.bewoner_kans)
       const G = W.gedrag?.steigertalk ?? {}, alle = mensen(), cocks = alle.filter((w) => ["paul", "dave", "bob", "wim"].includes(w.m.naam));
       const erbij = (opt) => alle.filter((w) => ["jan", "nicole"].includes(w.m.naam) && (w === speler || (!w.extern && (opt?.[w.m.naam] ?? Math.random() < (G.bewoner_kans?.[w.m.naam] ?? 0.4)) && (bewoner?.mag?.(w) ?? true))));

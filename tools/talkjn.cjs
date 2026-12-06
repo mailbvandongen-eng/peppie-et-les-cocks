@@ -19,7 +19,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     const naam = (w) => w?.m?.naam, wie = () => W.talk.wie.map(naam).join(",");
     // ---------- Jan alleen ----------
     W.talk.erbijTest = { jan: true, nicole: false }; await s.start("talk"); const jan = W.talk.wie.find((w) => naam(w) === "jan"), rw = W.talk.rw;
-    out.janWie = wie(); out.janDrank = jan?.eigen?.userData?.pad; out.roker = naam(rw.roker); out.janOpTalk = !!jan?.opTalk;
+    out.janWie = wie(); out.janDrank = jan?.eigen?.userData?.pad; const inBeeld = (d) => !!d && d.visible && !!d.parent; out.janFlesZicht = inBeeld(jan?.eigen); out.roker = naam(rw.roker); out.janOpTalk = !!jan?.opTalk;
     const fases = new Set(), val = new Set(), gevers = new Set(); let rookte = 0, sigOpLip = false, sigInHand = 0, vallen = 0, wasVal = false, zitNa = null, maxSlok = 0; const t0 = rw.gespeeld.length;
     for (let i = 0; i < 450; i++) { s.lus("test"); const st = rw.toestand(jan); if (st.rook) { fases.add(st.rook.fase); if (st.rook.gever) gevers.add(st.rook.gever); rookte = st.rook.rookte; if (st.rook.sigaret && st.rook.fase === "rook") sigInHand++; }
       if (st.val) { val.add(st.val); wasVal = true; } else if (wasVal) { wasVal = false; vallen++; zitNa = { zit: !!jan.zit, pad: jan.eigen?.userData?.pad, zicht: !!jan.eigen?.visible, leeg: st.leeg }; }
@@ -34,7 +34,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     s.invoer.opstaanTik = true; s.lus("test"); out.naStop = { opTalk: !!jan.opTalk, zit: !!jan.zit, zicht: jan.g.visible, valt: !!jan.valt };
     // ---------- Jan en Nicole samen ----------
     await s.start("vrij"); W.talk.erbijTest = { jan: true, nicole: true }; await s.start("talk"); const nic = W.talk.wie.find((w) => naam(w) === "nicole"), jan2 = W.talk.wie.find((w) => naam(w) === "jan");
-    out.samenWie = wie(); out.samenRoker = naam(rw.roker) ?? null; out.nicDrank = nic?.eigen?.userData?.pad; out.janDrank2 = jan2?.eigen?.userData?.pad;
+    out.samenWie = wie(); out.samenRoker = naam(rw.roker) ?? null; out.nicDrank = nic?.eigen?.userData?.pad; out.samenZicht = [nic?.eigen, jan2?.eigen].every((d) => !!d && d.visible && !!d.parent); out.janDrank2 = jan2?.eigen?.userData?.pad;
     let samenRook = 0; for (let i = 0; i < 50; i++) { s.lus("test"); if (rw.toestand(jan2).rook || rw.toestand(nic).rook || rw.sigaret(jan2) || rw.sigaret(nic)) samenRook++; } out.samenRook = samenRook;
     out.zesStoelen = W.talk.wie.filter((w) => w.zit || w.valt).length;
     s.invoer.opstaanTik = true; s.lus("test");
@@ -52,7 +52,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   console.log(JSON.stringify(r));
   moet(r.geluiden === 13, "de 6 boeren, 6 scheten en de aansteker laden");
   moet(r.janWie.includes("jan") && !r.janWie.includes("nicole") && r.janOpTalk, "Jan komt als bewoner bij de steigertalk zitten (" + r.janWie + ")");
-  moet(r.janDrank === "drank/wijnfles-rood.glb", "Jan drinkt rode wijn uit de fles");
+  moet(r.janDrank === "drank/wijnfles-rood.glb" && r.janFlesZicht, "Jan drinkt rode wijn uit de fles (en de fles is te zien)");
   moet(r.roker === "jan" && ["vraag", "pak", "gooi", "neem", "terug", "steek", "rook", "uit"].every((f) => r.fases.includes(f)), "Jan alleen: vraagt, krijgt het pakje, neemt een sigaret, steekt op, rookt en schiet hem weg (" + r.fases + ")");
   moet(r.gevers.length >= 1 && r.gevers.every((x) => x === "paul" || x === "dave"), "de sigaret komt van Paul of Dave (" + r.gevers + ")");
   moet(r.rookte >= 2, "is hij op, dan vraagt hij een nieuwe (" + r.rookte + " gerookt)");
@@ -66,7 +66,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(!r.naStop.opTalk && !r.naStop.zit && r.naStop.zicht && !r.naStop.valt, "na de steigertalk gaat Jan weer zijn eigen gang");
   moet(r.samenWie.includes("jan") && r.samenWie.includes("nicole") && r.zesStoelen === 6, "Jan en Nicole samen: zes op een rij");
   moet(r.samenRoker === null && r.samenRook === 0, "Jan en Nicole samen: geen sigaretten");
-  moet(r.nicDrank === "drank/wijnglas-wit.glb" && r.janDrank2 === "drank/wijnfles-rood.glb", "Nicole witte wijn uit een glas, Jan rode wijn");
+  moet(r.nicDrank === "drank/wijnglas-wit.glb" && r.janDrank2 === "drank/wijnfles-rood.glb" && r.samenZicht, "Nicole witte wijn uit een glas, Jan rode wijn (allebei te zien)");
   moet(r.nicRoker === "nicole" && r.nicRookt, "Nicole alleen: zij vraagt wel een sigaret en rookt");
   moet(r.knopJan && r.knopNicole && r.knopBob, "de knop 🍺 voor Jan, Nicole en Bob");
   moet(r.zelfJan.modus === "talk" && r.zelfJan.wie.includes("jan") && r.zelfJan.zit, "speel je Jan, dan zit je zelf bij de steigertalk");

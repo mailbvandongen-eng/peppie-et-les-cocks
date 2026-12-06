@@ -192,7 +192,7 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
     /** Welke drank krijgt w bij de steigertalk: Jan een fles rode wijn, Nicole een glas witte wijn; anderen null (die houden hun bier of Fristi). */
     drank(w) { const n = naam(w); return n === "jan" ? kopie(ROOD) : n === "nicole" ? kopie(GLAS) : null; },
     /** De steigertalk begint: wie = iedereen die zit (w.g.position = op zijn stoel). */
-    begin(wie) { this.stop(); R.aan = true; R.wie = wie; R.tijd = 0; const g = G(); R.boerT = bereik(g.boer_s, 30); R.scheetT = bereik(g.scheet_s, 50);
+    begin(wie) { R.aan = true;   /* de steigertalk roept eerst stop() aan (vóór de dranken: stop haalt alles van deze module weg) */ R.wie = wie; R.tijd = 0; const g = G(); R.boerT = bereik(g.boer_s, 30); R.scheetT = bereik(g.scheet_s, 50);
       const jan = wie.find((w) => naam(w) === "jan" && !w.extern), nicole = wie.find((w) => naam(w) === "nicole" && !w.extern);
       for (const w of wie) { if (w.extern) continue; S(w).stoel = { p: w.g.position.clone(), yaw: w.g.rotation.y }; }
       if (jan) { jan.slokElke = g.jan_slok_s ?? [3, 7]; nieuweFles(jan); jan.opSlok = () => { if (--S(jan).fles <= 0 && !jan.geenSlok) { jan.geenSlok = true; S(jan).valT = bereik(g.jan_val_na_leeg_s, 4); } if (Math.random() < (g.jan_boer_na_slok ?? 0.2) && R.tijd - R.laatste > 3) speelGeluid("boer", jan); };
