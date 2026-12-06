@@ -108,6 +108,8 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     /** (Bob 5-12) Jan en Nicole: sigaretten, wijn, vallen, boeren en scheten (src/rookwijn.js), voor de tests */
     get rw() { return RW; },
     get wie() { return T.wie; },
+    /** (voor de test) de stoelen van de steigertalk, in de volgorde van de plekken */
+    get stoelen() { return T.stoelen; },
     /** Iedereen naar de steiger: vier stoelen op een rij, iedereen gaat zitten met zijn drank. */
     begin(speler) {
       RW.stop(); T.aan = true; T.t = 0; melder.stop(); T.geluidT = tussen(2, 4); /* (Bob 4-12) meteen een lach bij het begin */ T.verhaal = { v: VERHALEN[Math.floor(Math.random() * VERHALEN.length)], i: 0, wacht: tussen(30, 60) };
