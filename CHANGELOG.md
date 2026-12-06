@@ -1,5 +1,20 @@
 # Wijzigingen
 
+## 7-12-2026 · Nicoles worp, kip in het water, nacht in de bellyboat
+
+Drie oudere stukken (PR #110, #95, #97 van 5-12) bijgewerkt met main en samen live.
+
+- **Nicoles worp:** een vis die ze uit het zwembad schept, slingert ze met het netje in een echte boog de rivier in. Is het water te ver
+  (`worp_m`), dan landt hij op het gras voorbij het bad, spartelt, en brengt ze hem met het netje naar de waterkant. De pad zet ze nog
+  steeds op het gras. Ze loopt om het bad heen, nooit erdoorheen (ook niet als ze om een stoel heen moet), en blijft niet eindeloos lopen
+  als ze niet bij de vis kan komen.
+- **Kip in het water:** een kip in paniek kan van de rand het water in fladderen (`valt_erin`). De teckels laten een drijvende kip met rust.
+- **Nacht in de bellyboat:** je hoofdlamp schijnt waar je kijkt, met een lichtvlek op het water: rood als je stil zit te wachten, wit als je
+  vaart of drilt. Het Garmin-scherm geeft een zwak blauw licht, de maten hebben een lampje op hun voorhoofd. 's Nachts bijten de meervallen
+  beter en zwemmen ze hoger.
+- Getest met `tools/nicoleworp.cjs`, `kipwater.cjs`, `nachtbelly.cjs`, `zwembad2.cjs`, `zwembadvissen.cjs`, `laadcheck.cjs`,
+  `lusfout.cjs`, `stoelweg.cjs`.
+
 ## 6-12-2026 · Met stoel en al het water in
 
 - **Opstaan uit de steigertalk:** de rest blijft zitten en kletsen terwijl jij rondloopt. Loop je verder dan 25 m weg of ga je iets anders

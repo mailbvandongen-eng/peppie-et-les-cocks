@@ -74,7 +74,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   let rat = null;
   for (let ronde = 0; ronde < 8 && !r.geen; ronde++) {
     rat = await p.evaluate(() => { const s = window.__spel, K = s.kippen, kw = window.__kw, k = kw.rk;
-      const n = kw.stap(150, () => k.nat?.lot === "weg" || !k.nat); return { n, lot: k.nat?.lot ?? "droog", zicht: k.g.visible, gepakt: K.tel.rat - kw.rat0, rat: !!K.rat, fase: k.nat?.rat?.fase, klaar: s.W.beverrat.klaar?.() }; });
+      const n = kw.stap(150, () => k.nat?.lot === "weg" || !k.nat); return { n, lot: k.nat ? (k.nat.lot ?? "drijft") : "droog" /* (6-12) lot null = drijft nog (de rat is onderweg of het model laadt), niet droog */, zicht: k.g.visible, gepakt: K.tel.rat - kw.rat0, rat: !!K.rat, fase: k.nat?.rat?.fase, klaar: s.W.beverrat.klaar?.() }; });
     console.log("beverrat", ronde, JSON.stringify(rat)); if (rat.lot !== "kip" && (rat.lot === "weg" || rat.lot === "droog")) break;
     await new Promise((z) => setTimeout(z, 2000));   // het model laden
   }
