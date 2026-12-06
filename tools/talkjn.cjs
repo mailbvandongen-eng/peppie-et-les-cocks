@@ -30,8 +30,10 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     const chat = document.querySelector("#chatInvoer"); rw.nu("boer"); const voor = rw.gespeeld.length, stopVoor = rw.gestopt; chat.hidden = false; T.boer_s = [1, 1.5]; T.scheet_s = [1.5, 2];
     for (let i = 0; i < 20; i++) s.lus("test"); out.typen = { nieuw: rw.gespeeld.length - voor, gestopt: rw.gestopt - stopVoor, spelend: rw.spelend };
     chat.hidden = true; for (let i = 0; i < 20; i++) s.lus("test"); out.naTypen = rw.gespeeld.length - voor;
-    // opstaan: Jan gaat weer zijn eigen gang
-    s.invoer.opstaanTik = true; s.lus("test"); out.naStop = { opTalk: !!jan.opTalk, zit: !!jan.zit, zicht: jan.g.visible, valt: !!jan.valt };
+    // opstaan: (Bob 6-12) de rest blijft zitten tot je ver weg loopt; dan gaat Jan weer zijn eigen gang
+    s.invoer.opstaanTik = true; s.lus("test"); out.blijft = !!jan.opTalk && W.talk.aan;
+    { const ver = W.talk.midden.clone().addScaledVector(W.talk.waterKant, -32); ver.y = W.vloer(ver.x, ver.z); s.loop.pos.copy(ver); s.peppie.g.position.copy(ver); s.lus("test"); s.lus("test"); }
+    out.naStop = { opTalk: !!jan.opTalk, zit: !!jan.zit, zicht: jan.g.visible, valt: !!jan.valt };
     // ---------- Jan en Nicole samen ----------
     await s.start("vrij"); W.talk.erbijTest = { jan: true, nicole: true }; await s.start("talk"); const nic = W.talk.wie.find((w) => naam(w) === "nicole"), jan2 = W.talk.wie.find((w) => naam(w) === "jan");
     out.samenWie = wie(); out.samenRoker = naam(rw.roker) ?? null; out.nicDrank = nic?.eigen?.userData?.pad; out.samenZicht = [nic?.eigen, jan2?.eigen].every((d) => !!d && d.visible && !!d.parent); out.janDrank2 = jan2?.eigen?.userData?.pad;
@@ -63,7 +65,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r.geluidJan.length >= 8 && r.geluidJan.some((x) => x.startsWith("boer")) && r.geluidJan.some((x) => x.startsWith("scheet")), "boeren en scheten klinken met regelmaat (" + r.geluidJan.length + ")");
   moet(r.typen.nieuw === 0 && r.typen.gestopt >= 1 && r.typen.spelend === 0, "de chat open: meteen stil en niets nieuws");
   moet(r.naTypen >= 1, "de chat weer dicht: ze gaan verder");
-  moet(!r.naStop.opTalk && !r.naStop.zit && r.naStop.zicht && !r.naStop.valt, "na de steigertalk gaat Jan weer zijn eigen gang");
+  moet(r.blijft, "jij staat op: Jan blijft zitten (de steigertalk gaat door)");
+  moet(!r.naStop.opTalk && !r.naStop.zit && r.naStop.zicht && !r.naStop.valt, "ver weg gelopen: de steigertalk houdt op en Jan gaat weer zijn eigen gang");
   moet(r.samenWie.includes("jan") && r.samenWie.includes("nicole") && r.zesStoelen === 6, "Jan en Nicole samen: zes op een rij");
   moet(r.samenRoker === null && r.samenRook === 0, "Jan en Nicole samen: geen sigaretten");
   moet(r.nicDrank === "drank/wijnglas-wit.glb" && r.janDrank2 === "drank/wijnfles-rood.glb" && r.samenZicht, "Nicole witte wijn uit een glas, Jan rode wijn (allebei te zien)");
