@@ -2152,7 +2152,7 @@
   "licentie": "CC BY 4.0",
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js"
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)"
   }
  },
  "binnen/wastafel.glb": {
@@ -2162,7 +2162,7 @@
   "licentie": "CC BY 4.0",
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js"
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)"
   }
  },
  "binnen/bed.glb": {
@@ -2172,7 +2172,7 @@
   "licentie": "CC BY 4.0",
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js"
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)"
   }
  },
  "binnen/kast.glb": {
@@ -2182,7 +2182,7 @@
   "licentie": "CC BY 4.0",
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js"
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)"
   }
  },
  "binnen/kapstok.glb": {
@@ -2394,13 +2394,13 @@
   "licentie": "toestemming Bob (4-12)"
  },
  "binnen/koelkast.glb": {
-  "naam": "Witte koel-vriescombinatie (keuken gîte B, met flessen erop)",
-  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de koelkast",
-  "maker": "nkilstrup",
+  "naam": "Koel-vriescombinatie met losse deuren (wit in het spel; de deuren hangen aan de nodes \"deur\" en \"vriesdeur\" en kunnen open)",
+  "bron": "“Refrigerator” — patrakeevasveta, Sketchfab (uid 38a739d5361547b7b8b7d87ab73c9fa3); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de dichte koelkast; scharnier-nodes en ware grootte 1,80 m met tools/binnen/koelkast.mjs",
+  "maker": "patrakeevasveta",
   "licentie": "CC BY 4.0",
   "botsing": {
-   "soort": "geen",
-   "reden": "keuken gîte B: het blok staat in src/binnen.js (dom.blokken)"
+   "soort": "blok",
+   "waar": "de keuken van de duiventil: het blok staat in src/keuken.js (dom.blokken)"
   }
  },
  "binnen/koffiezetter.glb": {
@@ -2497,13 +2497,19 @@
   "naam": "Nicoles strontschep",
   "bron": "“Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9); gedraaid naar de assen van de voerschep en 1,5× (± 36 cm), meshopt",
   "licentie": "CC BY 4.0",
-  "botsing": { "soort": "geen", "waarom": "zit in de hand" }
+  "botsing": {
+   "soort": "geen",
+   "waarom": "zit in de hand"
+  }
  },
  "spullen/poepzak.glb": {
   "naam": "Nicoles poepzakje",
   "bron": "“plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836); ± 28 cm, knoop in de oorsprong, WebP 512 px, meshopt",
   "licentie": "CC BY 4.0",
-  "botsing": { "soort": "geen", "waarom": "hangt aan de hand" }
+  "botsing": {
+   "soort": "geen",
+   "waarom": "hangt aan de hand"
+  }
  },
  "autos/zitmaaier.glb": {
   "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
@@ -2668,5 +2674,159 @@
   "naam": "Aansteker: sigaret opsteken bij de steigertalk",
   "bron": "“lighter flick” van SamsterBirdies — Freesound #398977; stilte eraf, lichte ruisonderdrukking, piek op -6 dB (tools/rook-wijn/geluid.sh)",
   "licentie": "CC0"
+ },
+ "binnen/magnetron.glb": {
+  "naam": "Magnetron (zwart)",
+  "bron": "“Microwave Oven” — Mustafa97, Sketchfab (uid 3421e492257f40959859104f46128304); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 30 cm hoog",
+  "maker": "Mustafa97",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  }
+ },
+ "binnen/oven.glb": {
+  "naam": "Inbouwoven (zwart glas met rvs)",
+  "bron": "“Wall_Oven_Whirlpool” — ale45br, Sketchfab (uid a933c6f150b844399024dbbef70b01d4); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 60 × 55 cm",
+  "maker": "ale45br",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "ingebouwd in het aanrecht (dat is hard)"
+  }
+ },
+ "binnen/kookpan.glb": {
+  "naam": "Kookpan met deksel",
+  "bron": "“Kitchen props 001” — stylo0, Sketchfab (uid 1130d0b35efc40efaf527e193e06decd); afbeeldingen webp 256 px (tools/binnen/maak.mjs), alleen de pan cookingpot_8 met zijn deksel (tools/binnen/deel.mjs), 17 cm hoog",
+  "maker": "stylo0",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het fornuis"
+  }
+ },
+ "binnen/gebakken-ei.glb": {
+  "naam": "Gebakken ei",
+  "bron": "“FRIED EGG PBR | GAME ASSET” — ancapassets3d, Sketchfab (uid 8de2390c67b84532bd2b25318f656b99); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 14 cm breed",
+  "maker": "ancapassets3d",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "ligt in de koekenpan"
+  }
+ },
+ "binnen/eierdoos.glb": {
+  "naam": "Doosje met zes eieren",
+  "bron": "“Egg box” — adresen, Sketchfab (uid 39fcb564613c45c1a2689410fb49c6f0); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd (39 000 → 2 100 driehoeken, FOUT=0.01), 15,5 × 10,7 × 7 cm",
+  "maker": "adresen",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het aanrecht"
+  }
+ },
+ "binnen/bord.glb": {
+  "naam": "Wit bord (26 cm)",
+  "bron": "“CC0 - Plate” — plaggy, Sketchfab (uid 7965e92e55174bfbb3ad92eed25d863b); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "maker": "plaggy",
+  "licentie": "CC BY 4.0 (op Sketchfab; door de maker CC0 genoemd)",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op tafel"
+  }
+ },
+ "binnen/mok.glb": {
+  "naam": "Witte mok",
+  "bron": "“Plain Mug” — edwardlewis450, Sketchfab (uid 19c8fe5702b544d0a1409d3dac1cf90e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd, 9,5 cm hoog",
+  "maker": "edwardlewis450",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op tafel en het aanrecht"
+  }
+ },
+ "binnen/afstandsbediening.glb": {
+  "naam": "Afstandsbediening van de tv",
+  "bron": "“Samsung TV Remote Control” — tidominer, Sketchfab (uid f1bbc61a42b94ee9a2976ca744f8962e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 21 cm lang",
+  "maker": "tidominer",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het tv-kastje"
+  }
+ },
+ "binnen/kledingkast.glb": {
+  "naam": "Antieke houten kledingkast met twee deuren (slaapkamer achter de keuken)",
+  "bron": "“Antique Wooden Wardrobe” — kuuttisiitonen, Sketchfab (uid a3c221e5504d40a8ba019f8f1bf5ab0e); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2,05 m hoog",
+  "maker": "kuuttisiitonen",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)"
+  }
+ },
+ "binnen/stoel-spijlen.glb": {
+  "naam": "Stoel met spijlenrug (donker hout met een oranje kussen in het spel)",
+  "bron": "“Low Poly Windsor Spindle-Back Chair | 3D Model” — nisar_ahmed, Sketchfab (uid 9fb32d98b6d94eb994ec7ae100ba808b); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 95 cm hoog",
+  "maker": "nisar_ahmed",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, bij het bureautje"
+  }
+ },
+ "binnen/buffetkast.glb": {
+  "naam": "Buffetkast met open planken (wit in het spel)",
+  "bron": "“Kitchen Dresser” — rjducats, Sketchfab (uid cec9f1f712ae4d6193c5df4d85c0c011); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2 m hoog",
+  "maker": "rjducats",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de keuken van de duiventil: het blok staat in src/keuken.js (dom.blokken)"
+  }
+ },
+ "binnen/nachtkastje.glb": {
+  "naam": "Nachtkastje van donker hout",
+  "bron": "“Classic Nightstand 01” — Poly Haven (polyhaven.com/a/ClassicNightstand_01), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs), 55 cm hoog",
+  "maker": "Poly Haven",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)"
+  }
+ },
+ "binnen/bureautje.glb": {
+  "naam": "Geschilderd kastje (in het spel uitgerekt tot het grijsblauwe bureautje)",
+  "bron": "“Painted Wooden Nightstand” — Poly Haven (polyhaven.com/a/painted_wooden_nightstand), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "maker": "Poly Haven",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)"
+  }
+ },
+ "binnen/muur-steen-gewit.jpg": {
+  "naam": "Gewitte muur met baksteen erdoor (de slaapkamer achter de keuken)",
+  "bron": "“Damaged Plaster” — Poly Haven (polyhaven.com/a/damaged_plaster), 1k, lichter en minder kleur gemaakt met PIL",
+  "maker": "Poly Haven",
+  "licentie": "CC0"
+ },
+ "binnen/kunst-varen1.jpg": {
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat III), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate III) BHL301697.jpg",
+  "maker": "Henry Bradbury",
+  "licentie": "publiek domein"
+ },
+ "binnen/kunst-varen2.jpg": {
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat II), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate II) BHL301693.jpg",
+  "maker": "Henry Bradbury",
+  "licentie": "publiek domein"
+ },
+ "binnen/kunst-varen3.jpg": {
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat VIII), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
+  "maker": "Henry Bradbury",
+  "licentie": "publiek domein"
  }
 }
