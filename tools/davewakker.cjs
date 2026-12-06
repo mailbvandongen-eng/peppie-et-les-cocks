@@ -30,7 +30,8 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
   // Beelden: één beeld tekenen en het canvas zelf opslaan (een gewone schermafbeelding wacht op het samenstellen van de pagina en duurde hier >10 min
   // per beeld); met KNOPPEN=1 ook de pagina met de knoppen als <naam>-knoppen.png.
   const fs = require("fs");
-  const beeld = async (naam, klaar) => { if (!FOTO) return;
+  const ALLEEN = process.env.ALLEEN ? process.env.ALLEEN.split(",") : null;   // ALLEEN=naam1,naam2: alleen die beelden tekenen (de stappen ertussen gaan wel door)
+  const beeld = async (naam, klaar) => { if (!FOTO || (ALLEEN && !ALLEEN.includes(naam))) return;
     const url = await p.evaluate(() => { const s = window.__spel, r = s.renderer, pr = r.getPixelRatio(); s.spel.modus = "kijk"; s.spel.geenBeeld = false; r.setPixelRatio(Math.max(1, pr)); s.spel.teken(); const u = r.domElement.toDataURL("image/png"); r.setPixelRatio(pr); s.spel.geenBeeld = true; return u; });
     fs.writeFileSync(`${UIT}/${naam}.png`, Buffer.from(url.split(",")[1], "base64")); if (process.env.KNOPPEN) await p.screenshot({ path: `${UIT}/${naam}-knoppen.png`, timeout: 600000 });   /* de pagina met knoppen: hier vaak >10 min */
     await p.evaluate((m) => { window.__spel.spel.modus = m; }, klaar ?? "vrij"); };
@@ -150,14 +151,16 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
     await p.evaluate(() => { const s = window.__spel, h = window.__h; s.spel.modus = "vrij"; for (let i = 0; i < 80 && s.W.wakker.fase !== "ligt"; i++) h.stap(1); h.stap(6); const T = s.W.domein.torenBinnen, k = T.groep, d = s.W.huis.bedDoos, V = (x, y, z) => new s.THREE.Vector3(x, y, z); s.spel.modus = "kijk"; s.camera.position.copy(k.localToWorld(V(d.c.x - 0.3, T.HV + 2.0, d.c.z + 1.6))); s.camera.lookAt(s.cocks.m.plek("DEF-spine001")); });
     await beeld("dave-vloer-liggend", "kijk");
     await p.evaluate(() => { const s = window.__spel, h = window.__h; s.spel.modus = "vrij"; for (let i = 0; i < 400 && s.W.wakker.fase; i++) h.stap(1); });
-    // buiten door je ogen: een trap
-    await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W; s.start("vrij"); s.spel.geenBeeld = true; h.stap(3); W.vecht.schop(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); });
-    await beeld("ogen-trap-buiten-liggend", "vrij");
-    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => { const s = window.__spel, h = window.__h; h.stap(20); });
-    await beeld("ogen-buiten-staand", "vrij");
-    await p.evaluate(() => { document.querySelector('#weergave [data-w="hoog"]').click(); window.__h.stap(4); });
-    await beeld("achter-buiten-staand", "vrij");
-    await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; h.toren(d.c.x + d.half.x + 0.45, d.c.z + 0.2); h.kijkNaar(s.cocks.m.plek("DEF-spine003")); h.stap(4); });
+    // binnen door je ogen: een trap tegen het bed (liggend), daarna staand een klap; buiten pas als laatste (dat beeld is het zwaarst om te tekenen)
+    const wekOgen = (soort, plek) => p.evaluate(([soort, plek]) => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; s.spel.modus = "vrij"; for (let i = 0; i < 400 && W.wakker.fase; i++) h.stap(1);
+      if (!s.cam.fp) document.querySelector('#weergave [data-w="zelf"]').click();
+      if (plek === "voet") { h.toren(d.c.x + 0.1, d.c.z + d.half.z + 0.45); h.kijkNaar(W.huis.uit(d.c.x, d.c.y, d.c.z)); } else { h.toren(d.c.x + d.half.x + 0.35, d.c.z - 0.5); h.kijkNaar(s.cocks.m.plek("DEF-spine003")); }
+      s.cam.pitch = 0.75; h.stap(2); soort === "sla" ? W.vecht.sla() : W.vecht.schop(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); }, [soort, plek]);
+    await wekOgen("schop", "voet"); await beeld("ogen-trap-liggend", "vrij");
+    await p.setViewportSize({ width: 390, height: 844 }); await wekOgen("sla", "kop"); await beeld("ogen-klap-staand", "vrij");
+    await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; for (let i = 0; i < 400 && W.wakker.fase; i++) h.stap(1); document.querySelector('#weergave [data-w="hoog"]').click(); h.toren(d.c.x + d.half.x + 0.45, d.c.z + 0.2); h.kijkNaar(s.cocks.m.plek("DEF-spine003")); h.stap(4); });
     await beeld("achter-slaapkamer-staand", "vrij");
+    await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W; s.start("vrij"); s.spel.geenBeeld = true; document.querySelector('#weergave [data-w="zelf"]').click(); h.stap(3); W.vecht.schop(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); });
+    await beeld("ogen-trap-buiten-staand", "vrij");
   }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
