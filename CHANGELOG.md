@@ -7,7 +7,11 @@
 - **Thermometer met een wit zeehondje** dobbert op het water: deint mee, tikt zacht tegen de wand, gaat opzij als je ertegenaan zwemt.
 - **De dikke pad** is groter en dikker (15 cm). Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het water in;
   Nicole vist hem eruit met haar netje en zet hem op het gras.
-- Getest met `node tools/zwembad2.cjs` (nieuw), `tools/zwembadvissen.cjs`, `tools/traplopen.cjs` en `tools/laadcheck.cjs`.
+- Het badwater is iets helderder, zodat je de tegeltjes onder water beter ziet.
+- Tests zonder beeld zijn veel sneller: het water tekende bij elke teststap toch de spiegeling van de hele omgeving. Nu niet meer als er
+  geen beeld komt (in het spel verandert niets).
+- Getest met `node tools/zwembad2.cjs` (nieuw, 15 controles; `BEELD=1 MOOI=1 ALLEEN_BEELD=1` voor close-ups), `tools/zwembadvissen.cjs`,
+  `tools/traplopen.cjs`, `tools/lusfout.cjs` en `tools/laadcheck.cjs`.
 
 ## 6-12-2026 · Steigertalk met Jan en Nicole
 

@@ -248,7 +248,13 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
   Het torentje is van binnen nog niet begaanbaar (issue #39): Bob staat direct in de raamopening, met zijn bovenlijf boven de vensterbank.
   Het fluiten en het dragen van de boei gaan met de grepen uit de greepbank (`tools/greepbank/badmeester-grepen.js`); de waakhond speelt
   het na met het scenario `badmeester`.
-- **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
+- **De dikke pad** (een flinke gewone pad van 15 cm) zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan
+  springt hij het water in. Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het bad in; Nicole vist hem er dan uit
+  met haar schepnetje en zet hem op het gras (`src/pad.js`, `src/nicolenet.js`; getallen in `assets/gedrag.json` "dieren/pad.glb").
+- **Het zwembad** heeft kleine blauwe mozaïektegeltjes van 5 cm in gemengde tinten en een rand van grijs-beige korrelige steen
+  (`tools/zwembad/tegels.py`, naar Bobs foto `ref/zwembad-tegels-pad-zeehond.jpg`). Op het water dobbert een **thermometer met een wit
+  zeehondje**: hij deint mee, tikt zacht tegen de wand en gaat opzij als je ertegenaan zwemt (`src/thermometer.js`). Test: `node tools/zwembad2.cjs`
+  (close-ups: `BEELD=1 MOOI=1 ALLEEN_BEELD=1 node tools/zwembad2.cjs`).
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
 
