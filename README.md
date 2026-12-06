@@ -338,8 +338,17 @@ De camera draait vanzelf weer achter je aan als je loopt en een tijdje niet zelf
 ## Opbouw van de code
 
 Geen bouwstap en geen pakketbeheer voor het spel: `index.html` laadt `src/main.js` als ES-module; three.js en de andere bibliotheken
-staan in `lib/`. Elk bestand krijgt een versienummer (`?v=...`) zodat de browser nooit een oude versie gebruikt (`node tools/versie.mjs`
-schrijft het in `index.html` en `versie.json`).
+staan in `lib/`. Elk bestand krijgt een eigen kenmerk (`?v=<hash van de inhoud>`): de browser gebruikt nooit een oude versie, en na een update
+komt alleen wat echt veranderd is opnieuw binnen (`node tools/versie.mjs`, ook in de pre-commit hook, schrijft de lijst `window.HASH` in
+`index.html` en het versienummer in `versie.json`).
+
+Opstarten (5-12, sneller laden):
+- `src/opstart.js` (gewoon script, vóór de modules): zet het kenmerk op elk adres (fetch, `new Audio`; de three.js-laders via `src/lader.js`),
+  registreert de service worker en haalt bij het openen meteen alle bestanden op die tot het startscherm nodig zijn, zes tegelijk
+  (`data/opstart.json`, in volgorde van gebruik; opnieuw maken met `node tools/laden.cjs lijst` als er veel bij is gekomen).
+- `sw.js` (service worker): bestanden met een kenmerk eerst uit de eigen cache (op de telefoon bewaard, ook als iOS de gewone cache leegt),
+  `index.html` eerst van het netwerk. Herlaadt nooit zelf; een nieuwe `sw.js` werkt pas na de volgende start. `?geensw` = zonder.
+- `node tools/laden.cjs`: meet en controleert de opstart zoals op 4G (10 Mbit/s, 60 ms): eerste start, tweede start, na een update.
 
 ### `src/` (de spelcode)
 
@@ -532,7 +541,7 @@ Per asset een map:
 | `tools/krimp/` | verkleint texturen die je nooit groot ziet (`krimp.mjs`) |
 
 Verder: `tools/bouw.py` maakt `data/lot.json` uit IGN BD TOPO; `tools/haal.mjs` downloadt een Sketchfab-model (de sleutel staat buiten
-de repo); `tools/versie.mjs` zet het versienummer.
+de repo); `tools/versie.mjs` zet het versienummer en de kenmerken per bestand; `tools/laden.cjs` meet de opstart.
 
 **Asset manager en catalogus**
 
