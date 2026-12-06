@@ -31,7 +31,7 @@ Het spel is gemaakt door Bob en Paul, met Claude. Wat het moet worden staat in [
 ### Online
 
 `main` staat op GitHub Pages: <https://mailbvandongen-eng.github.io/peppie-et-les-cocks/> (de repo is
-`github.com/mailbvandongen-eng/peppie-et-les-cocks`). Rechtsonder in het beeld staat de versie (datum en tijd van de laatste update).
+`github.com/mailbvandongen-eng/peppie-et-les-cocks`). Rechtsonder in het beeld staat de versie (datum en tijd van de laatste update); tik erop op het startscherm voor "Wat is er nieuw". Staat er een nieuwe versie online, dan krijgt de menuknop een oranje bolletje en staat bovenaan het startscherm "Nieuwe versie · bijwerken".
 
 ### Lokaal
 
