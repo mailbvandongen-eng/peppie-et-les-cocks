@@ -1347,7 +1347,18 @@ for (const k of document.querySelectorAll("#menu [data-missie]")) k.addEventList
 $("#opnieuw").addEventListener("click", () => start(spel.modus)); for (const k of document.querySelectorAll("#weergave button")) k.addEventListener("click", () => zetWeergave(k.dataset.w));
 for (const [id, d] of [["#slipMin", -0.1], ["#slipPlus", 0.1]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); }); $("#terug").addEventListener("click", naarMenu); $("#stop").addEventListener("click", naarMenu);
 const klok = new THREE.Clock(); let menuT = 0;
+// (Bob 6-12 "Bob gooit een reddingsboei maar dan bevriest het beeld, ook op de pc") een fout in één beeld stopte de hele beeldlus: requestAnimationFrame
+// stond onderaan, dus na een fout kwam er nooit een volgend beeld. Nu eerst het volgende beeld aanvragen (zoals in Homo game), de fout opvangen en naar de
+// server sturen (talk.bobvindt.nl/fout, /root/apps/steigertalk/fouten.log), hooguit één keer per soort fout per sessie.
+const gemeld = new Set();
+function meldFout(e, waar = "lus") { console.error(e); const sleutel = waar + ":" + (e?.message ?? e); if (gemeld.has(sleutel) || gemeld.size > 20) return; gemeld.add(sleutel);
+  try { fetch("https://talk.bobvindt.nl/fout", { method: "POST", headers: { "content-type": "application/json" }, keepalive: true, body: JSON.stringify({ waar, fout: String(e?.message ?? e).slice(0, 300), stack: String(e?.stack ?? "").slice(0, 1500), versie: window.VERSIE, modus: spel.modus, speler: spelerNaam, apparaat: navigator.userAgent.slice(0, 160) }) }).catch(() => {}); } catch {} }
+W.meldFout = meldFout;
+addEventListener("error", (e) => meldFout(e.error ?? e.message, "window")); addEventListener("unhandledrejection", (e) => meldFout(e.reason, "belofte"));
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
+  if (t !== "test") requestAnimationFrame(lus);   // eerst: een fout in dit beeld mag het spel niet stilzetten
+  try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; } }
+function lusBeeld(t) {
   const echt = spel.vasteDt == null ? klok.getDelta() : 0, dt = spel.vasteDt ?? Math.min(echt, 0.05); beeld.stap(echt, spel.modus !== "menu"); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
   if (spel.modus === "menu") { // een rustig rondje boven de rivier
     menuT += dt * 0.06; const c = W.oeverPunt.clone().addScaledVector(u, 25); camera.position.set(c.x + Math.sin(menuT) * 70, 26, c.z + Math.cos(menuT) * 70); camera.lookAt(c.x, 2, c.z); zon.target.position.copy(c); zon.position.copy(c).add(V(40, 70, 25));
@@ -1403,7 +1414,6 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
     renderer.setScissorTest(true); renderer.setScissor(r.left, H - r.bottom, r.width, r.height); renderer.setViewport(r.left, H - r.bottom, r.width, r.height); renderer.render(scene, pipCam);
     renderer.setScissorTest(false); renderer.setViewport(0, 0, renderer.domElement.clientWidth, H); }
   renderTel = renderer.info.render.frame;   // schaduw: zo ziet het volgende beeld of het water ertussen gespiegeld heeft (lokaal 1-12)
-  if (t !== "test") requestAnimationFrame(lus);
 }
 W.keuze = maakKarakterKeuze({ kies: (naam) => kiesSpeler(naam), spelen: () => $("#spelen")?.click() });   // het startscherm: het gekozen karakter groot, Kies karakter opent de lijst (Bob 5-12)
 // in het menu: wie speelt er al? Die figuur is bezet (iemand anders speelt hem); staat jouw keuze op bezet, dan schuif je door
@@ -1413,7 +1423,7 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
 await W.hardUitCatalogus?.();   // (issue #44) wat in de catalogus "blok" is, wordt hard; vóór het bundelen, dan staat alles nog los
-water.spiegelLaag(scene);   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
+water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuze === "laag" ? STANDEN.laag.spiegelElke : 0; };   /* alleen als je zelf Laag kiest, niet bij Vanzelf */ beeld.opVerandering(zetSpiegel); zetSpiegel(beeld.nu); }   // (Bob 6-12) Beeld "Laag": de spiegeling maar af en toe   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
 // (lokaal 2-12, plan-snelheid stap 4-6) Bundelen: wat stilstaat in het domein (huis, steigers, terras, meubels die je niet kunt oppakken, de vakantieboot,
 // de hengels op de steunen) wordt per vak van 12 m en per materiaal één mesh (src/bundel.js); herhalingen worden een InstancedMesh; op de telefoon
 // worden vakken met kleine dingen verder dan 60 m niet getekend en het interieur van de vakantieboot pas binnen 15 m. Wat je kunt oppakken of wat
