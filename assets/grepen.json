@@ -1198,6 +1198,242 @@
       },
       "regel": "automatisch: knoop \"handvat\" (boog, 2.5 cm dik) → haakgreep aan het hengsel"
     },
+    "drank/wijnfles-rood.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept (Bob 5-12): wijnfles van 75 cl (Ø 7,3 cm, 30 cm hoog), cilindergreep om het lijf, zoals het Heineken-flesje maar dikker en de vingers iets minder krom; rode wijn bij de steigertalk (src/rookwijn.js)",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.0371, 0.125, -0.006],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.03,
+            "max": 0.03
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5599,
+              "spreid": 1,
+              "tegen": 0.35,
+              "modus": "vrij",
+              "g": [0.019, 0.8402, 0.8204]
+            },
+            "wijs": {
+              "krom": 0.5442,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6092, 0.5178, 0.5056]
+            },
+            "middel": {
+              "krom": 0.5386,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6028, 0.5125, 0.5004]
+            },
+            "ring": {
+              "krom": 0.5257,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5885, 0.5002, 0.4884]
+            },
+            "pink": {
+              "krom": 0.4982,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5577, 0.474, 0.4629]
+            }
+          },
+          "id": "greep"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.0371, 0.125, -0.006],
+            "quat": [-0.5, 0.5, 0.5, -0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.03,
+            "max": 0.03
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.599,
+              "spreid": 1,
+              "tegen": 0.35,
+              "modus": "vrij",
+              "g": [0.2088, 0.8036, 0.7847]
+            },
+            "wijs": {
+              "krom": 0.545,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.61, 0.5185, 0.5063]
+            },
+            "middel": {
+              "krom": 0.5389,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6033, 0.5128, 0.5008]
+            },
+            "ring": {
+              "krom": 0.5269,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5898, 0.5013, 0.4895]
+            },
+            "pink": {
+              "krom": 0.4986,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5582, 0.4744, 0.4632]
+            }
+          },
+          "id": "links"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "drinken": {
+          "grepen": ["greep"]
+        },
+        "proosten": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
+    },
+    "drank/wijnfles-wit.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept (Bob 5-12): wijnfles van 75 cl (Ø 8,0 cm, 30 cm hoog), cilindergreep om het lijf, zoals het Heineken-flesje maar dikker en de vingers iets minder krom; witte wijn bij de steigertalk (src/rookwijn.js)",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [-0.0406, 0.125, -0.006],
+            "quat": [0.5, 0.5, 0.5, 0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.03,
+            "max": 0.03
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.5599,
+              "spreid": 1,
+              "tegen": 0.35,
+              "modus": "vrij",
+              "g": [0.019, 0.8402, 0.8204]
+            },
+            "wijs": {
+              "krom": 0.5442,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6092, 0.5178, 0.5056]
+            },
+            "middel": {
+              "krom": 0.5386,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6028, 0.5125, 0.5004]
+            },
+            "ring": {
+              "krom": 0.5257,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5885, 0.5002, 0.4884]
+            },
+            "pink": {
+              "krom": 0.4982,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5577, 0.474, 0.4629]
+            }
+          },
+          "id": "greep"
+        },
+        {
+          "hand": "L",
+          "primair": false,
+          "soort": "power-cylinder",
+          "palm": {
+            "pos": [0.0406, 0.125, -0.006],
+            "quat": [-0.5, 0.5, 0.5, -0.5]
+          },
+          "schuif": {
+            "as": [0, 1, 0],
+            "min": -0.03,
+            "max": 0.03
+          },
+          "vingers": {
+            "duim": {
+              "krom": 0.599,
+              "spreid": 1,
+              "tegen": 0.35,
+              "modus": "vrij",
+              "g": [0.2088, 0.8036, 0.7847]
+            },
+            "wijs": {
+              "krom": 0.545,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.61, 0.5185, 0.5063]
+            },
+            "middel": {
+              "krom": 0.5389,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.6033, 0.5128, 0.5008]
+            },
+            "ring": {
+              "krom": 0.5269,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5898, 0.5013, 0.4895]
+            },
+            "pink": {
+              "krom": 0.4986,
+              "spreid": 0,
+              "modus": "vrij",
+              "g": [0.5582, 0.4744, 0.4632]
+            }
+          },
+          "id": "links"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": {
+          "grepen": ["greep"]
+        },
+        "drinken": {
+          "grepen": ["greep"]
+        },
+        "proosten": {
+          "grepen": ["greep"]
+        },
+        "neerzetten": {
+          "grepen": ["greep"]
+        }
+      }
+    },
     "drank/heineken-fles.glb": {
       "versie": 2,
       "soort": "power-cylinder",

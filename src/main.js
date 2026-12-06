@@ -18,7 +18,7 @@ import { maakTeckels } from "./teckels.js";
 import { maakRijden } from "./rijden.js";
 import { maakBewoners } from "./bewoners.js";
 import { maakNicoleNet } from "./nicolenet.js";
-import { KARAKTERS, karakter, geldig, plaatje } from "./karakters.js";   // wie je kunt spelen (Bob 5-12: Kies karakter)
+import { KARAKTERS, karakter, geldig, plaatje, magTalk } from "./karakters.js";   // wie je kunt spelen (Bob 5-12: Kies karakter)
 import { maakKarakterKeuze } from "./karakterkeuze.js";
 import { maakMaaier } from "./maaier.js";   // Jans zitmaaier (Bob 5-12)   // Nicole en het oude schepnetje bij het zwembad (lokaal 2-12)
 import { maakNacht } from "./nacht.js";
@@ -510,7 +510,7 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) k.addEventListener(ev, () => { invoer.A = invoer.B = false; k.classList.remove("in"); }); }
   // vechten: J = slaan, K = schoppen; Shift (vasthouden) of de knop = rennen
   for (const [id, naam] of [["#sla", "slaTik"], ["#schop", "schopTik"]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); invoer[naam] = true; });
-  $("#talk").addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); if (spel.modus === "vrij" && karakter(spelerNaam)?.visser) start("talk"); });
+  $("#talk").addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); if (spel.modus === "vrij" && magTalk(spelerNaam)) start("talk"); });
   $("#opstaan").addEventListener("pointerdown", (e) => { e.preventDefault(); invoer.opstaanTik = true; });
   $("#ren").addEventListener("pointerdown", (e) => { e.preventDefault(); invoer.ren = !invoer.ren; $("#ren").classList.toggle("aan", invoer.ren); });
   addEventListener("keydown", (e) => { if (e.target?.tagName === "INPUT") return; if (e.repeat) return; if (e.code === "KeyJ") invoer.slaTik = true; if (e.code === "KeyK") invoer.schopTik = true; });
@@ -547,7 +547,7 @@ W.controller = maakController({ invoer, cam, klem, icoon,
   slip: (d) => { if (spel.modus !== "belly") return; belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); },
   weergave: () => { if (spel.modus !== "belly") return; const r = ["hoog", "zelf", "vol"]; zetWeergave(r[(r.indexOf(belly.weergave) + 1) % 3]); },
   menu: () => { if (spel.modus !== "menu") naarMenu(); },
-  talk: () => { if (spel.modus === "vrij" && karakter(spelerNaam)?.visser) start("talk"); } } });
+  talk: () => { if (spel.modus === "vrij" && magTalk(spelerNaam)) start("talk"); } } });
 /** De stick (of WASD) als richting. */
 function stuur() { const k = invoer.toets, x = invoer.x + (invoer.padX ?? 0) + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = invoer.y + (invoer.padY ?? 0) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); return { x: klem(x, -1, 1), y: klem(y, -1, 1) }; }
 
@@ -1155,7 +1155,7 @@ function stapVrij(dt) {
     if (v > 0) { const nx = loop.pos.x + Math.sin(loop.yaw) * v * dt, nz = loop.pos.z + Math.cos(loop.yaw) * v * dt; if ((W.opSteiger(nx, nz) !== null || W.oever(nx, nz) < 0.4) && !W.inHuis(nx, nz) && !W.botst?.(nx, nz, loop.pos)) { W.stapNaar(loop.pos, nx, nz); loop.pos.y = Math.max(loop.pos.y, -0.2); } }
     loop.v = 0; peppie.g.position.copy(loop.pos); peppie.g.rotation.set(0, loop.yaw, 0); }
   else { const draagt = !!W.fys.vast; stapLopen(dt, (draagt ? (ren ? 4.2 : 3.0) : ren ? 6 : 3.4) * (W.breuk?.tempo(peppie) ?? 1) /* mank na een stoelbreuk */);peppie.m.zet(loop.v > 4.5 && !draagt ? "sprinten" : loop.v > 2.5 ? "rennen" : loop.v > 0.3 ? "lopen" : "staan"); }   // wie iets draagt, sprint niet (lokaal 30-11)
-  peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false; $("#talk").hidden = !visser;
+  peppie.m.mixer.update(dt); hengel.g.visible = false; $("#vecht").hidden = false; $("#talk").hidden = !magTalk(spelerNaam);   /* (Bob 5-12) Jan en Nicole doen mee aan de steigertalk, zonder te vissen */
   if (peppie.proostT > 0 && !peppie.eigen?.visible) { peppie.proostT = 0; peppie.proostMaat = null; }   // de proost is onderbroken (W.leven.ruimOp nam je fles weg): niet met een lege hand verder (lokaal 1-12)
   if (peppie.proostT > 0) { peppie.proostT -= dt; W.leven.stap(peppie, dt, peppie.proostMaat?.g.position ?? null); if (peppie.proostT <= 0 && peppie.eigen) { peppie.eigen.visible = false; peppie.proostMaat = null; } }
   // gooien met twee handen (lokaal 30-11): uithalen (het ding naar de borst), wegduwen en loslaten, en de armen strekken na

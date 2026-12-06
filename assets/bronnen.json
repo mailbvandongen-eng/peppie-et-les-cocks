@@ -2501,5 +2501,120 @@
   "naam": "Karakterplaatje Nicole (startscherm, sprekende kop)",
   "bron": "eigen render van assets/mensen/nicole.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
   "licentie": "eigen werk"
+ },
+ "drank/sigaret.glb": {
+  "naam": "Sigaret (84 mm, Ø 7,8 mm), het filter op z = 0; brandt korter tijdens het roken (src/rookwijn.js)",
+  "bron": "“Cigarette - daily3D” — RomanMaksy, Sketchfab (eff40b1550e0466a9c3273a519139143); geschaald, gedraaid en texturen verkleind met tools/rook-wijn/maak.mjs",
+  "maker": "RomanMaksy",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein: in de hand"
+  }
+ },
+ "drank/marlboro-pakje.glb": {
+  "naam": "Pakje Marlboro (open, 20 sigaretten), 5,5 cm breed",
+  "bron": "“Marlboro Pack of 20 Cigarettes” — vmek3d, Sketchfab (4eb251a5b2874b3ea329da82db428a5d); tools/rook-wijn/maak.mjs",
+  "maker": "vmek3d",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein: in de hand"
+  }
+ },
+ "drank/wijnfles-rood.glb": {
+  "naam": "Fles rode wijn (75 cl, 30 cm), van Jan",
+  "bron": "de fles uit “Wine Bottle and Glass” — JoeDev, Sketchfab (13027525814d4c4ea07d4e12549cb9ef); spec/gloss naar metal/rough, tools/rook-wijn/maak.mjs",
+  "maker": "JoeDev",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of op de steiger naast Jans stoel"
+  }
+ },
+ "drank/wijnfles-wit.glb": {
+  "naam": "Fles witte wijn (75 cl, 30 cm, groen glas), van Nicole",
+  "bron": "“Classic wine bottle with label” — ilya.terekhin, Sketchfab (7ce93c8c3db74d3eb6421b5579717938); tools/rook-wijn/maak.mjs",
+  "maker": "ilya.terekhin",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "staat op de steiger naast Nicoles stoel"
+  }
+ },
+ "drank/wijnglas-wit.glb": {
+  "naam": "Wijnglas met witte wijn (21 cm), van Nicole",
+  "bron": "“VINUM EXTREME CHARDONNAY” — 3DDomino, Sketchfab (3883d1fa36dc4030a9754366e6d35774); glas lichter en de wijn strogeel gemaakt, tools/rook-wijn/maak.mjs",
+  "maker": "3DDomino",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein: in de hand"
+  }
+ },
+ "geluid/talk/boer-1.mp3": {
+  "naam": "Boer (steigertalk)",
+  "bron": "“Burp.wav” van Pingel — Freesound #12730; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/boer-2.mp3": {
+  "naam": "Boer (steigertalk)",
+  "bron": "“belch” van AlaskaRobotics — Freesound #221516; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/boer-3.mp3": {
+  "naam": "Boer (steigertalk)",
+  "bron": "“The Best Burp Sample On The Internet” van scooterfort — Freesound #570266; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/boer-4.mp3": {
+  "naam": "Boer (steigertalk)",
+  "bron": "“Long burp / Langer Rülps.wav” van 1000kcirtap — Freesound #323650; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/boer-5.mp3": {
+  "naam": "Boer (steigertalk)",
+  "bron": "“burp.wav” van gmajorrr — Freesound #132717; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/boer-6.mp3": {
+  "naam": "Boer (steigertalk)",
+  "bron": "“burp1.wav” van dleigh — Freesound #346147; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/scheet-1.mp3": {
+  "naam": "Scheet (steigertalk)",
+  "bron": "“grim fart.wav” van Walter_Odington — Freesound #26216; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/scheet-2.mp3": {
+  "naam": "Scheet (steigertalk)",
+  "bron": "“Short Fart_01” van DSISStudios — Freesound #241000; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/scheet-3.mp3": {
+  "naam": "Scheet (steigertalk)",
+  "bron": "“Fart 01” van Ezcah — Freesound #242004; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/scheet-4.mp3": {
+  "naam": "Scheet (steigertalk)",
+  "bron": "“Fart.wav” van smokevhstapes — Freesound #177050; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/scheet-5.mp3": {
+  "naam": "Scheet (steigertalk)",
+  "bron": "“wet fart.mp3” van kuchtaa — Freesound #555418; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/scheet-6.mp3": {
+  "naam": "Scheet (steigertalk)",
+  "bron": "“Fart 1” van Breviceps — Freesound #445998; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
+ },
+ "geluid/talk/aansteker.mp3": {
+  "naam": "Aansteker (sigaret opsteken, steigertalk)",
+  "bron": "“lighter flick” van SamsterBirdies — Freesound #398977; stilte eraf, lichte ruisonderdrukking, piek op -6 dB (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0"
  }
 }

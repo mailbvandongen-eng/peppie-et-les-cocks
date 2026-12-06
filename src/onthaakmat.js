@@ -173,7 +173,7 @@ export async function maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeel
     const dichtst = (l) => l.sort((x, y) => afstandXZ(x.g.position, M.plek) - afstandXZ(y.g.position, M.plek))[0] ?? null;
     let kies = dichtst(maten().filter((w) => w !== M.helper && afstandXZ(w.g.position, M.plek) < 45));
     // (Bob 4-12) geen maat in de buurt: dan komt Nicole of Jan (src/bewoners.js); niet als Jan aan het opdienen is of Nicole met haar netje bezig
-    if (!kies) { kies = dichtst((W.bewonersLijst ?? []).filter((w) => w?.g.visible && !w.bestuurd && !w.extern /* niet wie je zelf speelt (Bob 5-12) */ && !w.helpt && !w.vecht && !W.nicoleNet?.heeft?.(w) && !(w === W.bewoners?.jan && W.bewoners?.bezig))); if (kies) kies.bewoner = true; }
+    if (!kies) { kies = dichtst((W.bewonersLijst ?? []).filter((w) => w?.g.visible && !w.bestuurd && !w.extern /* niet wie je zelf speelt (Bob 5-12) */ && !w.opTalk && !w.helpt && !w.vecht && !W.nicoleNet?.heeft?.(w) && !(w === W.bewoners?.jan && W.bewoners?.bezig))); if (kies) kies.bewoner = true; }
     M.fotograaf = kies; M.klaarT = null; if (kies) { kies.helpt = true; kies.zit = false; kies.volgt = false; } M.fotoKlaar = false; }
   /** Waar staat de fotograaf: aan de lintkant, 2 m van de vis, met zijn gezicht naar de visser. */
   const fotoPlek = () => { const p = visPlek(M.vis.v); return lokaalNaar(p.x + 2.1, p.z - 0.1); };
