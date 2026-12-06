@@ -10,8 +10,11 @@ const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { consol
   const gehaald = new Set(); p.on("requestfinished", (r) => { const m = r.url().match(/assets\/(zwembad-[a-z-]+\.(?:ktx2|jpg))/); if (m) gehaald.add(m[1]); });
   await p.goto(`http://spel.test/?snel&kamer=test-zb2${process.env.MOOI ? "&mooi" : ""}`, { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.W.nacht?.zet(false); });
+  // met BEELD: tussen de metingen niet tekenen (SwiftShader: minuten per beeld bij het zwembad); alleen bij een schermafbeelding één beeld
+  if (process.env.BEELD) await p.evaluate(() => { window.__testStil = true; window.__spel.spel.geenBeeld = true; });
   await p.waitForTimeout(3000);
 
+  if (!process.env.ALLEEN_BEELD) {   // ALLEEN_BEELD=1: alleen de schermafbeeldingen
   // 1. texturen
   const r1 = await p.evaluate(() => { const s = window.__spel, uit = {}; s.W.dom ??= null;
     s.scene.traverse((o) => { if (!o.isMesh) return; const m = o.material; if (!m?.name || uit[m.name]) return; if (["bak", "zwembadrand"].includes(m.name)) uit[m.name] = { map: !!m.map?.isCompressedTexture, gevuld: (m.map?.mipmaps?.length ?? 0) > 0, normaal: !!m.normalMap, normaalGevuld: (m.normalMap?.mipmaps?.length ?? 0) > 0, rep: m.map?.repeat.x }; });
@@ -30,7 +33,7 @@ const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { consol
     const echt = W.zwem, pe = s.peppie.g.position, oud = pe.clone(); W.zwem = { fase: "zwemt" }; const v = T.p.clone(), plek = W.dom ? null : null;
     const wq = T.g.parent.localToWorld(T.p.clone().add(new s.THREE.Vector3(0.25, 0, 0))); pe.set(wq.x, wq.y, wq.z); const a0 = 0.25;
     for (let i = 0; i < 20; i++) T.stap(0.05); const lq = T.g.parent.worldToLocal(pe.clone()), a1 = Math.hypot(T.p.x - lq.x, T.p.z - lq.z);
-    W.zwem = echt; pe.copy(oud); s.spel.geenBeeld = false; s.spel.vasteDt = null;
+    W.zwem = echt; pe.copy(oud); s.spel.geenBeeld = !!window.__testStil; s.spel.vasteDt = null;
     return { yMin, yMax, buiten, weg, a0, a1, x0: T.BIN.x0, trapX1: T.BIN.x0 }; });
   console.log("thermometer", JSON.stringify(r2));
   moet(!!r2, "de thermometer is er");
@@ -51,7 +54,7 @@ const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { consol
     // Nicole
     const nn = W.nicoleNet, nic = W.bewonersLijst[1]; const nf = new Set(); let hebbes = false, gras = null;
     for (let i = 0; i < 3000; i++) { s.lus("test"); nf.add(nn.N.fase); if (nn.N.fase === "hebbes") hebbes = true; if (hebbes && P.fase === "tuin" && !gras) { gras = { l: P.lokaal, y: P.pad.position.y, vloer: W.vloer(P.pad.position.x, P.pad.position.z), zichtbaar: P.pad.visible }; } if (gras && nn.N.fase === "rust") break; }
-    s.spel.geenBeeld = false; s.spel.vasteDt = null;
+    s.spel.geenBeeld = !!window.__testStil; s.spel.vasteDt = null;
     return { fasen: [...fasen], kroop, tuinOk, grond, sprong, zwom, dy, nicole: [...nf], hebbes, gras, nu: nn.N.fase, padNu: P.fase }; });
   console.log("pad", JSON.stringify(r3));
   moet(!!r3, "de pad is er");
@@ -62,10 +65,13 @@ const UIT = uitmap("zwembad2"); let fout = 0; const moet = (ok, wat) => { consol
   const opGras = r3?.gras && (Math.abs(r3.gras.l.z - ZB.z) > ZB.d / 2 + 1.8 || Math.abs(r3.gras.l.x - ZB.x) > ZB.b / 2 + 1.8) && Math.abs(r3.gras.y - r3.gras.vloer) < 0.02 && r3.gras.zichtbaar;
   moet(!!opGras, "en zet hem op het gras (buiten de tegelrand, op de grond)");
   moet(r3 && r3.nu === "rust", "daarna zet ze het netje terug");
+  }
 
   if (process.env.BEELD) {
     // het bad met de thermometer en de pad op de rand, van dichtbij
-    const shot = async (naam, doe) => { await p.evaluate(doe); await p.waitForTimeout(2500); await p.evaluate(() => { const s = window.__spel; s.spel.vasteDt = 0.001; s.lus("test"); s.spel.vasteDt = null; }); await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 600000 }); console.log("beeld", `${UIT}/${naam}.png`); };
+    // eerst de camera laten bijdraaien (40 stappen zonder beeld), dan precies één beeld tekenen en vastleggen
+    const shot = async (naam, doe) => { await p.evaluate(doe); await p.evaluate(() => { const s = window.__spel; s.spel.vasteDt = 0.05; for (let i = 0; i < 40; i++) s.lus("test"); s.spel.vasteDt = 0.001; s.spel.geenBeeld = false; s.lus("test"); s.spel.geenBeeld = true; s.spel.vasteDt = null; });
+      await p.screenshot({ path: `${UIT}/${naam}.png`, timeout: 600000 }); console.log("beeld", `${UIT}/${naam}.png`); };
     await shot("bad", () => { const s = window.__spel, W = s.W, T = W.thermometer, P = W.pad, Z = W.zwem.__ZB, wer = (x, y, z) => T.g.parent.localToWorld(new s.THREE.Vector3(x, y, z));
       T.p.set(Z.x - 1.2, T.WATER, Z.z - Z.d / 2 + 0.6); T.stap(0.01); P.zetTuin(wer(Z.x - 0.6, 0, Z.z - Z.d / 2 - 0.25)); P.pad.rotation.y = Math.atan2(...(() => { const d = wer(0, 0, 1).sub(wer(0, 0, 0)); return [d.x, d.z]; })());
       const q = wer(Z.x - 2.2, 0, Z.z - Z.d / 2 - 1.6); s.loop.pos.set(q.x, s.loop.pos.y, q.z); s.cam.sleep = 99; s.cam.afstand = 2.2; s.cam.pitch = 0.55; const d = wer(Z.x - 0.9, 0, Z.z - Z.d / 2 + 0.2).sub(q); s.cam.yaw = Math.atan2(-d.x, -d.z); });
