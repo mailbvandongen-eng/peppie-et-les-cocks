@@ -227,6 +227,7 @@ for naam, kl in (('shirt', shirt), ('broek', broek), ('schoen', schoen), ('zool'
 # zodat de randen recht en strak lopen in plaats van langs de driehoekjes te kartelen; de gewichten en uv's lopen mee
 import bmesh
 HALS, ZOOM, PIJP, MOUW, SCHOEN = 1.47, 0.95, 0.6, 0.34, 0.115
+ZOOM = C.get('zoom', ZOOM)   # (Bob 5-12) per persoon de band van de broek; Nicole hoger, dan zit haar kont in de broek in plaats van onder een strak shirt
 kraag = lambda x, y: HALS + 0.2 * y + 0.6 * max(0, abs(x) - 0.06)      # de halslijn: voor lager dan achter, naar de schouders toe omhoog
 bm = bmesh.new(); bm.from_mesh(lijf.data)
 def snijd(co, no, mag):
@@ -275,6 +276,17 @@ ay, az = 0.06, 1.44; ar = np.hypot(Y - ay, Z - az) + 1e-6
 mouw = (stof == 1) & arm; bloot = (stof == 0) & arm & (ax < 0.66)
 armR = np.where(mouw, 0.005 + 0.004 * np.clip((ax - 0.22) / 0.1, 0, 1), 0) - np.where(bloot, ar * (0 if C.get('gewicht') else 0.1), 0)
 P2 = V_.copy()
+# (Bob 5-12, Nicole "loopt bijna in haar blote reet") de bilnaad onder de stof dicht: stof spant over de naad, net als echte kleren.
+if C.get('naadDicht'):
+    neus = (ax < 0.02) & (Z > 1.55) & (Z < 1.7); ymid = float(np.median(Y[(Z > 0.8) & (Z < 1.1) & (ax < 0.2)]))
+    voor = 1.0 if np.mean(Y[neus] - ymid) > 0 else -1.0; ach = -voor   # de kant van het gezicht is voor; de billen zitten achter
+    for z0 in np.arange(0.74, 1.12, 0.01):
+        rij = (Z >= z0) & (Z < z0 + 0.01) & (stof > 0) & ((Y - ymid) * ach > 0)
+        wang = rij & (ax > 0.05) & (ax < 0.13)
+        if wang.sum() < 3: continue
+        diep = float(np.percentile((Y[wang] - ymid) * ach, 85))   # hoe ver de billen naar achter steken
+        naad = rij & (ax <= 0.06)
+        nu_ = (Y[naad] - ymid) * ach; P2[naad, 1] = np.where(nu_ < diep, ymid + ach * diep, Y[naad])
 P2[:, 0] += np.where(romp, dx / r * los, 0) + np.where(been, (X - bx) / br * wijd, 0)
 P2[:, 1] += np.where(romp, dy / r * los, 0) + np.where(been, (Y - 0.01) / br * wijd, 0) + np.where(arm, (Y - ay) / ar * armR, 0)
 P2[:, 2] += np.where(arm, (Z - az) / ar * armR, 0)

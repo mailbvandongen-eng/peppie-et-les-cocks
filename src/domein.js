@@ -537,11 +537,11 @@ export function bouwDomein(W, scene) {
   for (const x of [17.6, 18.9]) lig(x + DXZ, 3.4, Math.PI + 0.1);
   // grote struiken: voor de schuur (laurier) en aan de voet van de toren
   // (de struiken voor de schuur en aan de voet van de toren zijn echte modellen, zie de bomen hieronder; geen bollen meer, Bob 29-11)
-  const heesters = [[18.6, -0.4, 2.6], [12.6, 1.0, 2.4], [3.4, 0.9, 1.6], [-0.2, 0.8, 1.2]];
-  parasol(16.8 + DXZ, 1.6, "#b9b2a4", false); kuipstoel(-10.5, 2.4, 0.5, "#2a2c2e"); stapelstoel(-6.0, 2.4, Math.PI * 0.9, "#26282a"); tafeltje(-9.3, 2.2, "#26282a");
+  const heesters = [[18.6, -0.4, 2.6], [12.6, 1.0, 2.4]];   // (Bob 5-12, ref/middelste-steiger-open.jpg) bij de middelste steiger geen struiken meer: open gras tot het water, ruimte voor de hengels
+  parasol(16.8 + DXZ, 1.6, "#b9b2a4", false); /* (Bob 5-12, ref/middelste-steiger-overzicht.jpg) rechts van de middelste steiger: één stoel op het gras tussen steiger en buitentafel; de andere twee verder opzij */ kuipstoel(-12.6, oeverZ(-12.6) - 2.2, 0.5, "#2a2c2e"); stapelstoel(-6.6, oeverZ(-6.6) - 1.5, Math.PI * 0.9, "#26282a"); tafeltje(-11.4, oeverZ(-11.4) - 2.4, "#26282a");
   // de picknicktafel op het gras bij de middelste steiger
   // (dit is de reserve; main.js zet er het echte model overheen: assets/meubels/picknicktafel.glb, en verbergt deze)
-  let picknick; { const x = -6.5, z = oeverZ(-6.5) - 6, g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
+  let picknick; { const x = -9.0, z = oeverZ(-9.0) - 3.6,   /* (Bob 5-12, foto) dichter bij het water, rechts naast de middelste steiger, evenwijdig aan de oever; was -6,5 en 6 m landinwaarts */ g = new THREE.Group(), m = mat("picknick", { map: T("planken", 48, 0.8) }); zet(g, x, gy(x, z), z); g.rotation.y = 0.15; picknick = g;
     /* 3,4 m lang met drie onderstellen, zoals op Pauls foto en het model (lokaal 1-12; was 2,0 m) */
     doos(0, 0.74, 0, 3.4, 0.05, 0.8, m, g); for (const k of [-1, 1]) { doos(0, 0.44, k * 0.7, 3.4, 0.04, 0.28, m, g); for (const a of [-1, 0, 1]) { const p = doos(a * 1.42, 0.37, 0, 0.07, 0.04, 1.7, m, g); p.position.y = 0.36; p.rotation.x = 0; doos(a * 1.42, 0.37, k * 0.35, 0.07, 0.74, 0.07, m, g); } } }
   // (de bollen-struiken langs de gevel zijn weg: die staan niet op Bobs foto's, 28-11)
@@ -579,12 +579,12 @@ export function bouwDomein(W, scene) {
     stapelstoel(SL.x - 3.4, SL.z0 - 3.0, 0.2, "#26282a"); stapelstoel(SL.x - 0.9, SL.z0 + 0.7, -0.3, "#26282a", y); tafeltje(SL.x - 2.2, SL.z0 + 0.25, "#26282a", y, 0.5); parasol(SL.x - 2.4, SL.z0 - 3.3, "#e0573a", false);   /* (Bob 1-12) opgeruimd: de stoelen verder uit elkaar, de parasol niet op de steiger maar boven op het gras; (Bob 3-12) de parasol een stukje opzij, de hengels van de groene boot rechtop ernaast (src/groeneboot.js) en één stoel van de steiger erbij */
     // RVS-trapje aan het westeinde
     for (const k of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 6, 14, Math.PI), Mrvs); b.rotation.y = Math.PI / 2; zet(b, 3.4 + k * 0.22, y + 0.05, 1.3, g); cil(3.4 + k * 0.22, y - 0.6, 1.62, 0.02, 0.02, 1.3, Mrvs, 6, g); } }
-  // de middelste steiger: twee delen in een hoek, trapje links, drie grijze kuipstoelen, band met parasolvoet, emmers, prullenbak, hengels
+  // de middelste steiger: twee delen in een hoek, trapje links, drie grijze kuipstoelen, emmers, prullenbak, hengels
   const SM = steiger("midden", -1.7, [[2.5, 0.95, 3.6, 2.9], [-1.8, 0.95, 5.0, 2.9, 0, 0.22]], { hout: houtM });   // laag deel met het trapje, en een verhoogd deel van 22 cm; geen trap (Bobs foto 29-11)
   { const y = DEK, g = SM.groep, P = (lx, lz) => [SM.x + lx, SM.z0 + lz], yh = (lx) => (lx < 0.7 ? DEK + 0.22 : DEK);   // links van 0,7 m het verhoogde deel
     band(-3.4, yh(-3.4) - 0.25, 2.4, 0, g); band(1.6, y - 0.25, 2.4, 0, g);
     for (const [lx, lz, r] of [[1.2, 0.7, 0.5], [2.3, 1.1, 0.1], [-2.6, 0.3, -0.3]]) kuipstoel(...P(lx, lz), r, "#8e9a9b", yh(lx));
-    band(-0.6, yh(-0.6) + 0.11, 0.3, 0, g).rotation.x = Math.PI / 2; parasol(...[SM.x - 0.6, SM.z0 + 0.3], "#c8c2b4", false, yh(-0.6));
+    parasol(picknick.position.x + 0.4, picknick.position.z + 0.75, "#c8c2b4", false);   // (Bob 5-12) de band op het vlonder weg; de dichte parasol staat aan de waterkant van de buitentafel (foto)
     emmer(SM.x + 2.6, y, SM.z0 + 1.7, "#e9e9e4"); emmer(SM.x - 1.6, yh(-1.6), SM.z0 + 1.1, "#5a5f63"); { const k = new THREE.Group(); zet(k, -1.7, yh(-1.7), 1.15, g); doos(0, 0.15, 0, 0.35, 0.3, 0.3, mat("krukje", { color: "#4d5258" }), k); reg(k, "krukje"); const a = new THREE.Group(); zet(a, -2.6, yh(-2.6), 1.3, g); a.rotation.y = 0.2; doos(0, 0.12, 0, 0.55, 0.24, 0.38, mat("aasbak", { color: "#dfe7c8", transparent: true, opacity: 0.85 }), a); reg(a, "curver"); }
     prullenbak(SM.x - 4.0, yh(-4.0), SM.z0 + 0.2);
     { const k = new THREE.Group(); zet(k, 0.6, yh(0.6), 0.9, g); k.rotation.y = 0.3; doos(0, 0.14, 0, 0.4, 0.28, 0.27, mat("krat", { color: "#1f7a3a", roughness: 0.5 }), k); reg(k, "krat"); }   // een krat Heineken (Paul), om mee te sjouwen
@@ -616,8 +616,8 @@ export function bouwDomein(W, scene) {
     for (const [x, z, h, soort] of [[9, -20.5, 3.2, "struik"], [12.5, -22, 2.6, "struik"], [15, -19.5, 2.2, "struik"]]) boom(x, z, h, soort);   // het ovale gazon met struiken binnen de oprit, en de grote bomen erachter
     // struiken langs de oever tussen de steigers (de stekken), zoals op Bobs foto's en video
     for (const [x, z, h] of heesters) boom(x, z, h, "struik");
-    for (const [a, b, d] of [[-38, -25.5, 1], [-16.5, -3, 0.6], [3, 12.5, 0.6], [21, 34, 0.8]])   /* ook links van de middelste steiger dichter en hoger (dronefoto's) */ for (let x = a; x < b; x += (1.6 + ruis(x, 3) * 1.4) * d) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, (2.2 + ruis(x, 9) * 2.4) * (d < 1 ? 1.35 : 1), "struik"); }   // tussen de rechter en de middelste steiger dichter en hoger (dronefoto's)
-    for (const [x, h] of [[2.5, 14], [21.5, 12.5]]) boom(x, oeverZ(x) - 3.2, h, "esdoorn");   // de twee grote ronde bomen op de oever: tussen de middelste steiger en het zwembad, en rechts van de linker steiger
+    for (const [a, b, d] of [[-38, -25.5, 1], [-16.5, -13, 0.6], [6, 12.5, 0.6], [21, 34, 0.8]]   /* (Bob 5-12) van x -13 tot 6 open: de oever rond de middelste steiger is op de foto open gras */)   /* ook links van de middelste steiger dichter en hoger (dronefoto's) */ for (let x = a; x < b; x += (1.6 + ruis(x, 3) * 1.4) * d) { const z = oeverZ(x) - 1.1 - ruis(x, 7) * 1.6; boom(x, z, (2.2 + ruis(x, 9) * 2.4) * (d < 1 ? 1.35 : 1), "struik"); }   // tussen de rechter en de middelste steiger dichter en hoger (dronefoto's)
+    for (const [x, h] of [[5, 14], [21.5, 12.5]]) boom(x, oeverZ(x) - 3.6, h, "esdoorn");   /* (Bob 5-12) de esdoorn naast de middelste steiger iets opzij (stond op het pad) */   // de twee grote ronde bomen op de oever: tussen de middelste steiger en het zwembad, en rechts van de linker steiger
     for (const [x, z, h, soort] of [[19.6, 99, 7, "esdoorn"], [-36, 6, 15, "esdoorn"], [-33, 14, 13, "esdoorn"], [-41, -2, 15, "esdoorn"], [-35, 19, 10, "wilg"], [-35, 12, 14, "esdoorn"], [-25, -6, 12, "esdoorn"],   /* het gazon ten westen van het huis is open (luchtfoto): het bos begint pas bij ± 30 m */ [33, 6, 12, "esdoorn"], [36, -6, 14, "esdoorn"], [-14, -20, 12, "esdoorn"], [31, -20, 11, "esdoorn"], [29, 15, 9, "wilg"], [-40, 18, 10, "wilg"]]) boom(x, Math.min(z, oeverZ(x) - 2.5), h, soort); }
 
   // ---------- het erf (Bob 1-12): de schapenweide naast de oprit, de erfgrenzen met de buren (een hek met planten: je loopt niet zomaar naar
