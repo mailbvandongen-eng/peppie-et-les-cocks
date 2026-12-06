@@ -32,10 +32,12 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
   function maakSigaret() { const g = kopie(SIG); let mesh = null; g.traverse((o) => { if (!mesh && o.isMesh) mesh = o; });
     mesh.geometry = mesh.geometry.clone(); const P = mesh.geometry.attributes.position; let z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < P.count; i++) { const z = P.getZ(i); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    g.userData.sig = { mesh, P, oud: Float32Array.from({ length: P.count }, (_, i) => P.getZ(i)), z0, z1, kort: 0 }; return g; }
+    // (Bob 6-12: de sigaret was op geen enkel beeld te zien) een gloeiend puntje aan het brandende eind: zo zie je hem ook van een paar meter
+    const gloed = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 8), new THREE.MeshBasicMaterial({ color: "#ff5a12", toneMapped: false })); gloed.position.z = z1; gloed.scale.z = 0.6; g.add(gloed);
+    g.userData.sig = { mesh, P, oud: Float32Array.from({ length: P.count }, (_, i) => P.getZ(i)), z0, z1, kort: 0, gloed }; return g; }
   /** Hoe ver hij op is: 0 = net aan, 1 = op (dan is er 80 % van het papier weg). */
   function brand(g, f) { const S = g.userData.sig, kort = klem(f, 0, 1) * 0.8; if (Math.abs(kort - S.kort) < 0.004) return; S.kort = kort; const F = S.z0 + (S.z1 - S.z0) * 0.27;
-    for (let i = 0; i < S.P.count; i++) { const z = S.oud[i]; S.P.setZ(i, z > F ? F + (z - F) * (1 - kort) : z); } S.P.needsUpdate = true; S.mesh.geometry.computeBoundingSphere(); }
+    for (let i = 0; i < S.P.count; i++) { const z = S.oud[i]; S.P.setZ(i, z > F ? F + (z - F) * (1 - kort) : z); } S.P.needsUpdate = true; S.mesh.geometry.computeBoundingSphere(); const F2 = S.z0 + (S.z1 - S.z0) * 0.27; S.gloed.position.z = F2 + (S.z1 - F2) * (1 - kort); }
   const lengte = (g) => 0.084 * (1 - 0.73 * (g.userData.sig?.kort ?? 0));
   const punt = (g) => g.localToWorld(V(0, 0, lengte(g)));
 
@@ -65,7 +67,7 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
   /** De sigaret neerzetten: "hand" (tussen duim en wijsvinger, naar voren) of "lip" (in de mondhoek, schuin omlaag), of ertussen (k: 0 = hand, 1 = lip). */
   function zetSigaret(w, g, k) { const f = voor(w), l = links(w), P = knijp(w), d1 = f.clone().multiplyScalar(0.75).addScaledVector(l, 0.45).addScaledVector(UP, 0.25).normalize();   // in de hand: naar voren en een beetje naar buiten, het puntje iets omhoog
     const d2 = f.clone().multiplyScalar(0.9).addScaledVector(l, 0.25).addScaledVector(UP, -0.3).normalize(), d = d1.lerp(d2, k).normalize();
-    const a = P.addScaledVector(d1, -0.012), b = lip(w).addScaledVector(f, 0.004).addScaledVector(l, 0.012);
+    const a = P.addScaledVector(d1, 0.012),   /* (Bob 6-12) iets verder uit de vingers: eerst zat hij er bijna helemaal in */ b = lip(w).addScaledVector(f, 0.004).addScaledVector(l, 0.012);
     g.position.copy(a.lerp(b, k)); g.quaternion.setFromUnitVectors(Z, d); g.updateMatrixWorld(true); }
   /** Een worp in een boog van a naar b (t 0..1, hoogte h). */
   const boog = (a, b, t, h) => a.clone().lerp(b, t).addScaledVector(UP, 4 * h * t * (1 - t));
