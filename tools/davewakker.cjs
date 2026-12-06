@@ -142,6 +142,7 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
   }
   // ---------- beelden ----------
   if (FOTO) {
+    if (!ALLEEN || ALLEEN.some((n) => /^(ogen-klap-liggend|dave-)/.test(n))) {   // (met ALLEEN zonder deze beelden: overslaan, scheelt honderden stappen)
     // door je ogen in de slaapkamer: een klap naar Dave
     await p.evaluate(() => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; s.start("vrij", { hier: true }); s.spel.geenBeeld = true; h.stap(2); document.querySelector('#weergave [data-w="zelf"]').click(); h.toren(d.c.x + d.half.x + 0.35, d.c.z - 0.5); h.kijkNaar(s.cocks.m.plek("DEF-spine003")); s.cam.pitch = 0.75; h.stap(2); W.vecht.sla(); for (let i = 0; i < 30 && W.vecht.deel < 0.5; i++) h.stap(1); });
     await beeld("ogen-klap-liggend", "vrij");
@@ -151,6 +152,7 @@ const FOTO = !!(process.env.FOTO || process.env.MOOI);
     await p.evaluate(() => { const s = window.__spel, h = window.__h; s.spel.modus = "vrij"; for (let i = 0; i < 80 && s.W.wakker.fase !== "ligt"; i++) h.stap(1); h.stap(6); const T = s.W.domein.torenBinnen, k = T.groep, d = s.W.huis.bedDoos, V = (x, y, z) => new s.THREE.Vector3(x, y, z); s.spel.modus = "kijk"; s.camera.position.copy(k.localToWorld(V(d.c.x - 0.3, T.HV + 2.0, d.c.z + 1.6))); s.camera.lookAt(s.cocks.m.plek("DEF-spine001")); });
     await beeld("dave-vloer-liggend", "kijk");
     await p.evaluate(() => { const s = window.__spel, h = window.__h; s.spel.modus = "vrij"; for (let i = 0; i < 400 && s.W.wakker.fase; i++) h.stap(1); });
+    }
     // binnen door je ogen: een trap tegen het bed (liggend), daarna staand een klap; buiten pas als laatste (dat beeld is het zwaarst om te tekenen)
     const wekOgen = (soort, plek) => p.evaluate(([soort, plek]) => { const s = window.__spel, h = window.__h, W = s.W, d = W.huis.bedDoos; s.spel.modus = "vrij"; for (let i = 0; i < 400 && W.wakker.fase; i++) h.stap(1);
       if (!s.cam.fp) document.querySelector('#weergave [data-w="zelf"]').click();
