@@ -12,4 +12,4 @@ export const KARAKTERS = [
 export const karakter = (naam) => KARAKTERS.find((k) => k.naam === naam) ?? null;
 /** Een bekende naam, anders Paul (ook voor een oude of kapotte waarde in localStorage). */
 export const geldig = (naam) => (karakter(naam) ? naam : "paul");
-export const plaatje = (naam) => `assets/karakter/${naam}.png?v=${window.VERSIE ?? ""}`;
+export const plaatje = (naam) => (window.vv ?? ((a) => a))(`assets/karakter/${naam}.png?v=${window.VERSIE ?? ""}`);   // window.vv (src/opstart.js): het eigen kenmerk van het bestand
