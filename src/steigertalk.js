@@ -36,7 +36,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
   const RIJ = { 4: [-2.1, -0.85, 0.4, 1.65], 5: [-3.35, -2.1, -0.85, 0.4, 1.65], 6: [-3.4, -2.3, -1.2, -0.1, 1.0, 2.1] };
   const rij = (n) => RIJ[n].map((lx) => { const p = lok(SM.x + lx, DEK, SM.z0 + 1.55); p.y = W.opSteiger(p.x, p.z) ?? DEK; return p; });   // het verhoogde deel is hoger
   let plekken = rij(4);
-  const midden = plekken[1].clone().lerp(plekken[2], 0.5);   // de camera en de stoelen: altijd hetzelfde midden (bij vier plekken het midden van de rij)
+  const midden = plekken[1].clone().lerp(plekken[2], 0.5), M0 = midden;   // de stoelen: de dichtstbijzijnde bij dit midden; de camera kijkt naar het midden van de rij (T.midden)
 
   // ---------- de hengel met levend aas en de Deeper ----------
   const steun = lok(SM.x + 2.9, DEK, SM.z0 + 2.15), deeperPlek = steun.clone().addScaledVector(waterKant, 22).add(lok(1, 0, 0).sub(lok(0, 0, 0)).multiplyScalar(4)).setY(0);
@@ -115,6 +115,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       T.wie = [...cocks, ...bw]; T.speler = speler; for (const w of bw) w.opTalk = true;
       const volg = bw.length ? [cocks[0], ...bw, ...cocks.slice(1)] : cocks;   // Paul, dan Jan en/of Nicole, dan Dave, Bob en Wim
       plekken = rij(volg.length); T.zitIndex = new Map(volg.map((w, i) => [w, i]));
+      T.midden = plekken.reduce((m, p) => m.add(p), V(0, 0, 0)).multiplyScalar(1 / plekken.length).setY(midden.y); T.afstand = 3.6 + (plekken.length - 4) * 0.5;   // de camera kijkt naar het midden van de rij, en staat bij vijf of zes stoelen iets verder terug
       // de stoelen: de vier losse stoelen die het dichtst bij de middelste steiger staan
       const stoelen = fys.dingen.filter((d) => /stoel/.test(d.soort) && d.soort !== "adirondack").sort((a, b) => a.body.position.distanceTo(midden) - b.body.position.distanceTo(midden)).slice(0, plekken.length);
       if (fys.vast) fys.laatLos(false, 0);
@@ -142,7 +143,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
     proost() { for (const w of T.wie) leven.proost(w); },
     /** De camera: achter de rij, iets hoog, met het water ervoor. 360° rondkijken (lokaal 2-12, Paul): draai = hoeveel de camera om de rij
      *  heen draait (cam.yaw, zelfde draairichting als volg() in main.js), kanteld = hoeveel de blik omlaag (+) of omhoog (-) kantelt. */
-    camera(camera, dt, draai = 0, kanteld = 0) { const Y = V(0, 1, 0), k = midden.clone().addScaledVector(waterKant, -3.6).add(V(0, 2.1, 0)).sub(midden).applyAxisAngle(Y, draai).add(midden),
+    camera(camera, dt, draai = 0, kanteld = 0) { const Y = V(0, 1, 0), midden = T.midden ?? M0, k = midden.clone().addScaledVector(waterKant, -(T.afstand ?? 3.6)).add(V(0, 2.1, 0)).sub(midden).applyAxisAngle(Y, draai).add(midden),
         f = waterKant.clone().multiplyScalar(8.6).add(V(0, -1.7, 0)).applyAxisAngle(Y, draai), h = Math.hypot(f.x, f.z), e = Math.atan2(f.y, h) - kanteld;
       camera.position.lerp(k, Math.min(1, dt * 2)); camera.lookAt(camera.position.clone().add(V(f.x / h * Math.cos(e), Math.sin(e), f.z / h * Math.cos(e)))); },
     /** Hoe ver weg en waarheen is de vis als je aanslaat (voor de dril). */
