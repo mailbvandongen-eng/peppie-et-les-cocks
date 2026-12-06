@@ -54,7 +54,10 @@
       const x = ophalen(a).then(async (r) => { const b = await r.arrayBuffer(), n = b.byteLength; buf += n; let af = false;
         return { buf: b, status: r.status, type: r.headers.get("Content-Type") ?? "", af: () => { if (!af) { af = true; buf -= n; volgende(); } } }; });
       x.catch(() => vooraf.delete(a)).finally(() => { bezig--; volgende(); }); vooraf.set(a, x); } };
-    volgende(); sw?.addEventListener("controllerchange", volgende);   /* de service worker neemt het over: dan telt de 24 MB niet meer */
+    // pas na het load-event beginnen: wat vóór dat moment wordt opgevraagd, houdt in Chrome het load-event (en page.goto in de tests) tegen
+    // tot alles binnen is. Het spel zelf begint toch pas met laden als de modules er zijn (± dan).
+    if (document.readyState === "complete") volgende(); else addEventListener("load", volgende, { once: true });
+    sw?.addEventListener("controllerchange", () => { if (document.readyState === "complete") volgende(); });   /* de service worker neemt het over: dan telt de 24 MB niet meer */
     naStart(() => { uit = true; for (const x of vooraf.values()) x.then((d) => d.af(), () => {}); vooraf.clear(); });
   }
 })();
