@@ -87,7 +87,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     out.ver = T.ver ? +Math.hypot(T.ver.body.position.x - T.verVoor.x, T.ver.body.position.z - T.verVoor.z).toFixed(3) : null;
     out.talk = W.talk.aan; out.staan = T.zitters.map((w) => (w.zit ? "zit" : w.staat ? "staat" : w.m.huidig)); return out; });
   console.log(JSON.stringify(r5));
-  moet(r5.stoelen.every((c) => (c.nat ? Math.abs(c.boven) < 0.6 : c.v < 0.3 && c.laag >= -0.06 && (c.laag <= 0.08 || c.opIets))), `stoelen liggen weer stil op de steiger of het gras (niet zwevend, niet door de vloer): ${r5.stoelen.map((c) => `${c.id} ${c.nat ? "drijft" : "hoek " + c.laag + " m" + (c.opIets ? " (op een ander ding)" : "")}`).join(", ")}`);
+  moet(r5.stoelen.every((c) => (c.nat ? Math.abs(c.boven) < 0.9 /* drijft, ook op zijn kop */ : c.v < 0.3 && c.laag >= -0.06 && (c.laag <= 0.08 || c.opIets))), `stoelen liggen weer stil op de steiger of het gras (niet zwevend, niet door de vloer): ${r5.stoelen.map((c) => `${c.id} ${c.nat ? "drijft" : "hoek " + c.laag + " m" + (c.opIets ? " (op een ander ding)" : "")}`).join(", ")}`);
   moet(r5.stoelen.filter((c) => !c.nat).length >= r5.stoelen.length / 2, `de meeste stoelen vallen terug op de steiger of het gras (${r5.stoelen.filter((c) => c.nat).length} van ${r5.stoelen.length} in de Lot)`);
   moet(r5.mensen.every((m) => m.zicht && m.ok && !m.vecht && m.clip !== "Death01"), `iedereen staat weer op, niemand gewond of weg (${r5.mensen.map((m) => m.naam + ":" + (m.vecht ?? m.clip)).join(", ")})`);
   moet(r5.mensen.every((m) => m.hoogte > -0.15 && m.hoogte < 0.9), `niemand zweeft of zakt door de vloer (${r5.mensen.map((m) => m.naam + " " + m.hoogte).join(", ")})`);
