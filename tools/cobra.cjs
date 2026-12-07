@@ -55,7 +55,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r3.knallen === 1 && r3.knal - r3.land >= 1.0 && r3.knal - r3.land <= 1.3, `de knal komt na de lont (${(r3.knal - r3.land).toFixed(2)} s na het landen)`);
   moet(r3.bukt === "Crouch_Idle_Loop", "Bob zit gebukt met zijn handen voor zijn oren");
   moet(r3.laatste?.stoelen >= 3, `stoelen binnen de straal gaan de lucht in (${r3.laatste?.stoelen})`);
-  moet(r3.laatste?.omver?.length >= 3 && !r3.laatste.jij, `wie in de straal zat, valt om (${r3.laatste?.omver}); Bob zelf niet (8 m)`);
+  moet(r3.laatste?.omver?.length >= 3 && !r3.laatste.jij, `wie in de straal zat, valt om (${r3.laatste?.omver}); Bob zelf niet (${BEELD ? 5.5 : 8} m)`);
   moet(!!r3.gehoord && r3.gehoord.dreun > 0, `knal en dreun klinken (${JSON.stringify(r3.gehoord)})`);
   if (BEELD) { await p.evaluate(() => { for (let k = 0; k < 4; k++) window.__spel.lus("test"); }); await foto("stoelen-in-de-lucht"); }
   // 4. tijdens de val: de stoelen omhoog, de mensen achterover (hoofd weg van de knal)
