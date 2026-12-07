@@ -6,6 +6,11 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "7-12", titel: "De badkamer en de slaapkamer zoals in het echt", punten: [
+    "Het toilet in de hoek is nu een echte badkamer. De deur staat open. Rechts zie je de wasbak met kraan, links de douche met een glazen deur.",
+    "Achter de douche staat de wc. Tegenover de deur zit een raam van glas met draad erin.",
+    "De slaapkamer heeft geen buitendeur meer, maar een raam.",
+  ] },
   { wanneer: "7-12", titel: "De keuken en de slaapkamer van de duiventil", punten: [
     "Door het gangetje loop je nu de keuken in: aanrecht onder het raam, fornuis, koelkast, eettafel met vier stoelen en de buffetkast.",
     "Achter de keuken ligt de slaapkamer, en in de hoek het toilet.",

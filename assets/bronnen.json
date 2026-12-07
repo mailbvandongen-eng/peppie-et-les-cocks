@@ -2182,7 +2182,7 @@
   "licentie": "CC BY 4.0",
   "botsing": {
    "soort": "blok",
-   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)"
+   "waar": "de badkamer van de duiventil: src/keuken.js (dom.blokken)"
   }
  },
  "binnen/wastafel.glb": {
@@ -2192,7 +2192,7 @@
   "licentie": "CC BY 4.0",
   "botsing": {
    "soort": "blok",
-   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)"
+   "waar": "de badkamer van de duiventil: src/keuken.js (dom.blokken)"
   }
  },
  "binnen/bed.glb": {
@@ -2858,5 +2858,15 @@
   "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
   "maker": "Henry Bradbury",
   "licentie": "publiek domein"
+ },
+ "binnen/douchecabine.glb": {
+  "naam": "Douchecabine met glazen deur (badkamer van de duiventil)",
+  "bron": "“Shower Cabin” — Heliona, Sketchfab (uid e2c6a8dd490e4e4398378e1f6c9121a8); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd (30 000 → 8 000 driehoeken, FOUT=0.005), 2,10 m hoog, 1,22 × 0,98 m",
+  "maker": "Heliona",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de badkamer: src/keuken.js (dom.blokken)"
+  }
  }
 }

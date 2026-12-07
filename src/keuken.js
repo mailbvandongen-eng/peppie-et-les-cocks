@@ -1,6 +1,6 @@
 // De keuken van de duiventil, de keukentafel en de slaapkamer erachter (Bob 6-12, stap 2; de muren, vloeren, ramen en deuren staan in src/domein.js, DT.keuken).
 // Naar Bobs video's: duiventil-beneden 9-57 s (de keuken, het raam boven het aanrecht, de tegeltjes) en de rondgang van april 2023 58-98 s.
-// Je komt uit het gangetje door de doorgang in de dikke muur: links het toilet, voor je tegen de westmuur het fornuis met de oven eronder en de rvs
+// Je komt uit het gangetje door de doorgang in de dikke muur: links de badkamer, voor je tegen de westmuur het fornuis met de oven eronder en de rvs
 // afzuigkap erboven, de witte koel-vriescombinatie met de gouden zonneklok erboven, het schilderij, de deur naar de slaapkamer; rechts de eettafel
 // met vier stoelen en tegen de noordmuur de witte buffetkast. Links (zuid) het aanrecht onder het raam naar de tuin: spoelbak, een houten blad met
 // mokken, waterkoker, koffiezetapparaat, broodrooster; mintgroene wandplanken met flessen. De slaapkamer: houten balken, een tweepersoonsbed tegen de
@@ -16,7 +16,7 @@ import { V } from "./wiskunde.js";
 export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   const D = dom.groep, DT = dom.duiventil, K = DT.keuken, y = DT.y, H = DT.H, P = (bron, o) => plaats(bron, { ...o, y: o.y ?? y, ouder: D });
   const namen = ["koelkast", "magnetron", "oven", "kookpan", "gebakken-ei", "eierdoos", "bord", "mok", "kledingkast", "stoel-spijlen", "buffetkast", "nachtkastje", "bureautje",
-    "afzuigkap", "spoelbak", "waterkoker", "koffiezetter", "broodrooster", "koekenpan", "zonklok", "flessen", "stoel-wit", "eettafel", "pedaalemmer", "toilet", "wastafel", "bed", "spiegel", "schemerlamp"];
+    "afzuigkap", "spoelbak", "waterkoker", "koffiezetter", "broodrooster", "koekenpan", "zonklok", "flessen", "stoel-wit", "eettafel", "pedaalemmer", "toilet", "wastafel", "douchecabine", "bed", "spiegel", "schemerlamp"];
   const G = Object.fromEntries(await Promise.all(namen.map(async (n) => [n, await laad(`binnen/${n}.glb`)])));
   const [bierG, menuG, hengelG] = await Promise.all([laad("drank/heineken-fles.glb"), laad("spullen/menukaart.glb"), laad("hengels/hengel.glb")]);
   const M = (k, o = {}) => new THREE.MeshStandardMaterial({ color: k, roughness: 0.5, ...o });
@@ -42,7 +42,7 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   const ZA = z0, XW = x1;   // de binnenkant van de achtermuur (zuid, met het raam) en van de westmuur (de slaapkamer)
   kastjes("x", K.wc.x1 + 0.1, XW, ZA, ZA + 0.6, 1); kastjes("z", ZA + 0.6, -6.95, XW - 0.6, XW, -1, [[-8.05, -7.45]]);
   hard(K.wc.x1 + 0.1, ZA, XW, ZA + 0.62); hard(XW - 0.62, ZA, XW, -6.95);   // het aanrecht is hard
-  // de tegeltjes: achter het aanrecht tot de vensterbank, naast het raam en boven het fornuis tot 1,55 m; ook op de muur van het toilet boven het blad
+  // de tegeltjes: achter het aanrecht tot de vensterbank, naast het raam en boven het fornuis tot 1,55 m; ook op de muur van de badkamer boven het blad
   for (const [a_, b_, h1] of [[K.wc.x1 + 0.1, K.raam.x0, 1.55], [K.raam.x0, K.raam.x1, K.raam.y0 - 0.02], [K.raam.x1, XW, 1.55]]) box((a_ + b_) / 2, y + (WB + h1) / 2, ZA + 0.026, b_ - a_, h1 - WB, 0.008, tegel);
   box(XW - 0.026, y + (WB + 1.55) / 2, (ZA - 6.95) / 2, 0.008, 1.55 - WB, -6.95 - ZA, tegel); box(K.wc.x1 + 0.126, y + (WB + 1.55) / 2, ZA + 0.31, 0.008, 1.55 - WB, 0.62, tegel);
   // de oven onder de inductieplaat, de afzuigkap erboven (video 7-8 s, rondgang 75-77 s)
@@ -69,19 +69,19 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   schilderij("kandinsky", 0.72, 0.5, XW - 0.012, y + 1.6, -6.0, -Math.PI / 2, "#f2f2ee", D);
   kleur(P(G.pedaalemmer.scene, { h: 0.5, x: XW - 0.2, z: -6.1 }), "#c8221d", { zonder: true }); hard(XW - 0.4, -6.3, XW, -5.9);
   // de spoelbak in het blad onder het raam; een houten blad met mokken, de waterkoker, het zwarte koffiezetapparaat en de broodrooster in de hoek (video 15-25 s)
-  P(G.spoelbak.scene, { b: 1.0, x: 9.3, y: y + WB - 0.115, z: ZA + 0.31, yaw: Math.PI });
-  { box(10.1, y + WB + 0.01, ZA + 0.27, 0.42, 0.02, 0.28, M("#b98b52", { roughness: 0.7 }));
-    for (const [dx, dz, ry] of [[-0.12, -0.05, 0.3], [0.0, 0.06, 2.1], [0.12, -0.04, 1.0]]) P(G.mok.scene, { h: 0.095, x: 10.1 + dx, y: y + WB + 0.02, z: ZA + 0.27 + dz, yaw: ry, kloon: true }); }
-  kleur(P(G.waterkoker.scene, { h: 0.25, x: 10.55, y: y + WB, z: ZA + 0.24, yaw: -0.4 }), "#f2f2f0", { zonder: true });
-  P(G.koffiezetter.scene, { h: 0.3, x: 10.82, y: y + WB, z: ZA + 0.22, yaw: Math.PI }).traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.35); } });
-  P(G.broodrooster.scene, { h: 0.2, x: 11.1, y: y + WB, z: ZA + 0.36, yaw: Math.PI / 2 });
-  // twee mintgroene wandplanken op de muur van het toilet, met flessen en een pot met houten lepels (rondgang 76-77 s, video 48-50 s)
+  P(G.spoelbak.scene, { b: 1.0, x: 9.65, y: y + WB - 0.115, z: ZA + 0.31, yaw: Math.PI });
+  { box(10.3, y + WB + 0.01, ZA + 0.27, 0.42, 0.02, 0.28, M("#b98b52", { roughness: 0.7 }));
+    for (const [dx, dz, ry] of [[-0.12, -0.05, 0.3], [0.0, 0.06, 2.1], [0.12, -0.04, 1.0]]) P(G.mok.scene, { h: 0.095, x: 10.3 + dx, y: y + WB + 0.02, z: ZA + 0.27 + dz, yaw: ry, kloon: true }); }
+  kleur(P(G.waterkoker.scene, { h: 0.25, x: 10.7, y: y + WB, z: ZA + 0.24, yaw: -0.4 }), "#f2f2f0", { zonder: true });
+  P(G.koffiezetter.scene, { h: 0.3, x: 10.93, y: y + WB, z: ZA + 0.22, yaw: Math.PI }).traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.35); } });
+  P(G.broodrooster.scene, { h: 0.2, x: 11.12, y: y + WB, z: ZA + 0.4, yaw: Math.PI / 2 });
+  // twee mintgroene wandplanken op de muur van de badkamer, met flessen en een pot met houten lepels (rondgang 76-77 s, video 48-50 s)
   { const plank = M("#9fc7b7", { roughness: 0.6 }), xp = K.wc.x1 + 0.1 + 0.11; for (const h of [1.55, 1.9]) box(xp, y + h, ZA + 0.36, 0.22, 0.03, 0.56, plank);
     P(G.flessen.scene, { b: 0.42, x: xp, y: y + 1.915, z: ZA + 0.36, yaw: Math.PI / 2, kloon: true }); P(G.flessen.scene, { b: 0.36, x: xp, y: y + 1.565, z: ZA + 0.42, yaw: Math.PI / 2, kloon: true });
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.15, 18), M("#f4f3ef", { roughness: 0.3 })); pot.position.set(xp, y + 1.64, ZA + 0.16); D.add(pot);
     for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), M("#b88a52")); l.position.set(xp + ((i % 2) - 0.5) * 0.03, y + 1.75, ZA + 0.16 + (i - 1.5) * 0.02); l.rotation.x = (i - 1.5) * 0.12; D.add(l); } }
   // de lamp aan het plafond: een witte schaal
-  { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.06, 24), M("#ffffff", { emissive: "#fff3dc", emissiveIntensity: 0.6, roughness: 0.4 })); l.position.set(9.2, y + H - 0.03, -6.3); D.add(l); }
+  { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.06, 24), M("#ffffff", { emissive: "#fff3dc", emissiveIntensity: 0.6, roughness: 0.4 })); l.position.set(9.9, y + H - 0.03, -6.3); D.add(l); }
 
   // ---------- de eethoek: tafel met een houten blad en witte poten, vier witte stoelen met een biezen zitting (video 2-6 s, rondgang 60-62 s) ----------
   const TX_ = 9.8, TZ_ = -3.95;
@@ -114,16 +114,19 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
     for (const [hh, n] of [[hy - 0.73, 4], [hy - 0.45, 3]]) for (let i = 0; i < n; i++) { const b_ = P(G.bord.scene, { b: 0.24, x: 7.45 + i * (1.0 / (n - 1)), y: y + 1.0, z: K.z1 - 0.12, kloon: true }); b_.rotation.x = -1.3; b_.position.y = hh + 0.12; }
     for (let i = 0; i < 4; i++) P(G.mok.scene, { h: 0.095, x: 7.5 + i * 0.3, y: hy - 1.02, z: K.z1 - 0.2, yaw: 1.2, kloon: true }); } hard(7.2, K.z1 - 0.6, 8.7, K.z1);
   // gele hengels tegen de muur bij de doorgang (video 3-6 s)
-  for (const [z, s] of [[-4.2, 0.12], [-4.0, 0.17]]) { const g = new THREE.Group(); g.position.set(K.x0 + 0.08, y, z); g.rotation.y = -Math.PI / 2; D.add(g); const h = hengelG.scene.clone(true); h.scale.setScalar(2.3 / 3.3); h.rotation.x = -Math.PI / 2 + s; h.position.z = -2.3 * Math.sin(s); g.add(h);
+  for (const [z, s] of [[-5.62, 0.12], [-5.76, 0.17]]) { const g = new THREE.Group(); g.position.set(K.x0 + 0.08, y, z); g.rotation.y = -Math.PI / 2; D.add(g); const h = hengelG.scene.clone(true); h.scale.setScalar(2.3 / 3.3); h.rotation.x = -Math.PI / 2 + s; h.position.z = -2.3 * Math.sin(s); g.add(h);
     h.traverse((c) => { if (c.isMesh && new THREE.Box3().setFromObject(c).getSize(V(0, 0, 0)).length() > 1) { c.material = c.material.clone(); c.material.color = new THREE.Color("#e3c21c"); } }); }
   // een prent en een houten tafeltje met de kaart naast de deur van de slaapkamer (rondgang 61-64 s)
   schilderij("millet", 0.42, 0.32, XW - 0.012, y + 1.55, -3.6, -Math.PI / 2, "#6b4a2e", D);
   { box(XW - 0.2, y + 0.36, -3.55, 0.36, 0.72, 0.5, M("#8a6440", { roughness: 0.7 })); hard(XW - 0.4, -3.85, XW, -3.25); P(menuG.scene, { h: 0.21, x: XW - 0.2, y: y + 0.72, z: -3.55, yaw: -Math.PI / 2 }); }
 
-  // ---------- het toilet: de pot onder het raam, een zwarte wasbak op een houten kastje (rondgang 67-72 s) ----------
-  P(G.toilet.scene, { h: 0.78, x: K.x0 + 0.33, z: -7.33, yaw: Math.PI / 2 }); hard(K.x0, -7.6, K.x0 + 0.7, -7.05);
-  { const w = P(G.wastafel.scene, { b: 0.6, x: 7.8, z: z0 + 0.22, yaw: 0 }); w.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.map = null; o.material.color = new THREE.Color(new THREE.Box3().setFromObject(o).min.y - D.position.y - y > 0.7 ? "#1d1e20" : "#8a6a48"); } }); hard(7.45, z0, 8.15, z0 + 0.45); }
-  box(K.wc.x1 - 0.03, y + 1.2, -7.75, 0.05, 1.1, 0.45, M("#1c1c1e", { roughness: 0.4 }));   // de zwarte handdoekradiator
+  // ---------- de badkamer (Bob 7-12): de deur staat open; kom je binnen, dan rechts de wasbak met kraan (zwart op een houten kastje, rondgang 70 s), direct links
+  // de douchecabine met een glazen deur, in de nis daarachter de wc die naar de wasbak kijkt, recht tegenover de deur een raam van draadglas ----------
+  const WC = K.wc;
+  uit.meubels.douche = P(G.douchecabine.scene, { h: 2.1, x: WC.x1 - 0.64, z: WC.z1 - 0.5, yaw: Math.PI }); hard(WC.x1 - 1.26, WC.z1 - 1.0, WC.x1, WC.z1);
+  uit.meubels.wc = P(G.toilet.scene, { h: 0.78, x: WC.x0 + 0.32, z: WC.z1 - 0.32, yaw: Math.PI }); hard(WC.x0, WC.z1 - 0.68, WC.x0 + 0.62, WC.z1);
+  { const w = P(G.wastafel.scene, { b: 0.6, x: WC.x1 - 0.65, z: z0 + 0.22, yaw: 0 }); uit.meubels.wasbak = w; w.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.map = null; o.material.color = new THREE.Color(new THREE.Box3().setFromObject(o).min.y - D.position.y - y > 0.7 ? "#1d1e20" : "#8a6a48"); } }); hard(WC.x1 - 1.0, z0, WC.x1 - 0.3, z0 + 0.45); }
+  box(WC.x0 + 0.03, y + 1.2, -8.35, 0.05, 1.1, 0.45, M("#1c1c1e", { roughness: 0.4 }));   // de zwarte handdoekradiator
 
   // ---------- de slaapkamer (rondgang 92-98 s) ----------
   // tegen de westmuur het bed met een eiken hoofdbord, links en rechts een nachtkastje met een roze lampje, prenten van varens erboven
@@ -150,8 +153,8 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   { const l = P(G.schemerlamp.scene, { h: 1.6, x: S.x0 + 0.3, z: S.z0 + 0.35, kloon: true }); hard(S.x0, S.z0, S.x0 + 0.55, S.z0 + 0.6); const lb = new THREE.Box3().setFromObject(l), cx = (lb.min.x + lb.max.x) / 2, cz = (lb.min.z + lb.max.z) / 2;
     const plooi = new THREE.CylinderGeometry(0.17, 0.27, 0.34, 28, 1, true), pos = plooi.attributes.position; for (let i = 0; i < pos.count; i++) { const a = Math.atan2(pos.getZ(i), pos.getX(i)), f = 1 + 0.06 * Math.cos(a * 14); pos.setX(i, pos.getX(i) * f); pos.setZ(i, pos.getZ(i) * f); } plooi.computeVertexNormals();
     const kap = new THREE.Mesh(plooi, M("#e8705f", { side: THREE.DoubleSide, roughness: 0.9, emissive: "#3a1208" })); D.add(kap); kap.position.copy(D.worldToLocal(V(cx, lb.max.y - 0.2, cz))); }   // de koraalrode geplooide kap (rondgang 96-97 s) over de kap van het model
-  { const gd = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.1, 0.03), M("#a9c4cf", { roughness: 0.95 })); gd.position.set(S.deur[1] + 0.14, y + 1.1, S.z0 + 0.06); D.add(gd);
-    const roe = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.3, 8), M("#6a6158", { metalness: 0.6 })); roe.rotation.z = Math.PI / 2; roe.position.set((S.deur[0] + S.deur[1]) / 2 + 0.1, y + 2.2, S.z0 + 0.07); D.add(roe); }
+  { const gd = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.1, 0.03), M("#a9c4cf", { roughness: 0.95 })); gd.position.set(S.raam[1] + 0.14, y + 1.1, S.z0 + 0.06); D.add(gd);
+    const roe = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.3, 8), M("#6a6158", { metalness: 0.6 })); roe.rotation.z = Math.PI / 2; roe.position.set((S.raam[0] + S.raam[1]) / 2 + 0.1, y + 2.2, S.z0 + 0.07); D.add(roe); }
   // de gele hanglamp in lagen
   { const lamp = new THREE.Group(), geel = M("#e6b422", { emissive: "#5a3c00", roughness: 0.9, side: THREE.DoubleSide });
     [[0.3, 0.09], [0.24, 0.08], [0.18, 0.07]].forEach(([r, h], i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24, 1, true), geel); c.position.y = -0.35 - i * 0.07; lamp.add(c); });
