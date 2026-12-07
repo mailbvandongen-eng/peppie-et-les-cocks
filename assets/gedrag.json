@@ -550,5 +550,27 @@
     "klim_s": 1.6,
     "druipen_s": 2.5,
     "talk_door_m": 25
+  },
+  "cobra": {
+    "uitleg": "De cobra (Bob 7-12, src/cobra.js): alleen Bob gooit ze. aansteken_s = hoe lang hij de cobra bij zijn borst houdt om de lont aan te steken; daarna gooit hij bovenhands in de kijkrichting. werp_m = hoe ver als er niets is om op te mikken; staat er iemand of een stoel tussen werp_min_m en werp_max_m recht voor je (binnen mik_graden), dan valt hij daar vlak voor. lont_s = hoe lang de lont nog sist als hij ligt. straal_m = wie binnen deze afstand van de knal staat (of zit), valt achterover (duw_ms = hoe hard hij naar achteren schuift), blijft lig_s liggen en krabbelt dan op; niemand raakt gewond. stoel_straal_m = alle losse stoelen binnen deze afstand vliegen omhoog (stoel_omhoog_ms) en weg van de knal (stoel_weg_ms), draaiend (stoel_draai_rads), en vallen terug; zware stoelen (adirondack) minder. Andere losse spullen (emmer, krat) binnen straal_m krijgen spul_omhoog_ms. schrik_m = kippen, teckels en schapen tot zo ver rennen weg; kippen binnen straal_m vliegen even op. knal_hoorbaar_m en lont_hoorbaar_m = tot hoe ver je de knal en de lont hoort (het geluid neemt af met de afstand tot de camera); echo_s en echo = de dreun komt na zoveel seconden nog eens terug van de overkant, zoveel zachter.",
+    "aansteken_s": 0.6,
+    "werp_m": 9,
+    "werp_min_m": 4,
+    "werp_max_m": 16,
+    "mik_graden": 22,
+    "lont_s": 1.1,
+    "straal_m": 3.5,
+    "duw_ms": 2.4,
+    "lig_s": [1.2, 2.0],
+    "stoel_straal_m": 5,
+    "stoel_omhoog_ms": [6, 8.5],
+    "stoel_weg_ms": [2, 4],
+    "stoel_draai_rads": 7,
+    "spul_omhoog_ms": [3, 5],
+    "schrik_m": 14,
+    "knal_hoorbaar_m": 220,
+    "lont_hoorbaar_m": 18,
+    "echo_s": 0.55,
+    "echo": 0.3
   }
 }

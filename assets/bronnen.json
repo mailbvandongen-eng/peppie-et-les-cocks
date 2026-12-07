@@ -2863,5 +2863,33 @@
   "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
   "maker": "Henry Bradbury",
   "licentie": "publiek domein"
+ },
+ "spullen/cobra.glb": {
+  "naam": "Cobra (vuurwerk, koker 10 cm met lontje)",
+  "bron": "“Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm)",
+  "maker": "bumstrum",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein ding in de hand of in de lucht; ligt hooguit een paar seconden op de grond tot de knal (src/cobra.js)"
+  }
+ },
+ "geluid/cobra-knal.mp3": {
+  "naam": "Cobra: de knal",
+  "bron": "“Real explosion recording (new year's eve, no effects)” van modusmogulus — Freesound #784163 (echte opname, 6 g flitspoeder; mono, 0–1,9 s, piek -1 dB)",
+  "maker": "modusmogulus",
+  "licentie": "CC0"
+ },
+ "geluid/cobra-dreun.mp3": {
+  "naam": "Cobra: de dreun met naklank",
+  "bron": "“Big Firecracker” van Kinoton — Freesound #414515 (echte opname van een zware vuurwerkbom met lange natuurlijke galm; mono, 0,28–5,0 s, piek -1 dB)",
+  "maker": "Kinoton",
+  "licentie": "CC0"
+ },
+ "geluid/cobra-lont.mp3": {
+  "naam": "Cobra: sissende lont",
+  "bron": "“fuse_burning_48khz.wav” van elonen — Freesound #45650 (echte opname van een vuurwerklont; mono, 0,15–4,15 s, piek -1 dB)",
+  "maker": "elonen",
+  "licentie": "CC0"
  }
 }

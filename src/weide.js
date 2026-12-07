@@ -274,6 +274,8 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
     /** Botst iets op (x, z) (wereld) met een dier? Wie er al in staat (van), mag eruit. */
     raak(x, z, van = null) { for (const { d, r, half } of raakDieren) { const p = d.g.position, f = V(Math.sin(d.g.rotation.y), 0, Math.cos(d.g.rotation.y)), in_ = (qx, qz) => { const t = Math.max(-half, Math.min(half, (qx - p.x) * f.x + (qz - p.z) * f.z)); return Math.hypot(qx - p.x - f.x * t, qz - p.z - f.z * t) < r; };
       if (in_(x, z) && !(van && in_(van.x, van.z))) return true; } return false; },
+    /** (Bob 7-12) Een knal op p (wereld, de cobra): schapen binnen r meter schrikken en drentelen weg (zoals voor de speler). */
+    knal(p, r = 14) { const q = lokaal(p); let n = 0; for (const s of kudde) { if (s.dekt || afstandXZ(q, s) > r) continue; const a = Math.atan2(s.x - q.x, s.z - q.z); let x = s.x + Math.sin(a) * 6, z = s.z + Math.cos(a) * 6; if (!binnen(x, z, 1.2)) [x, z] = ergens(); s.doel = [x, z]; s.toestand = "vlucht"; s.schrikK = 1; n++; } return n; },
     /** (voor de test) de bok nu laten springen */
     __dek(i = 0) { D.volgende = 0; D.dekken = null; const o = ooien[i]; D.dekken = { o, fase: "erheen", t: 0, rij: 0 }; bok.dekt = true; },
     get dekken() { return D.dekken && { fase: D.dekken.fase, schaap: D.dekken.o.naam }; },
