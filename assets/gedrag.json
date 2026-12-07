@@ -54,7 +54,7 @@
       ]
     },
     "water": {
-      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is.",
+      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is. valt_erin = kans dat een kip die in paniek wegrent (voor jou) en op de rand van de kant of een steiger stuit, fladderend het water in valt (lokaal 4-12, issue #18).",
       "afdrijven_ms": [
         0.12,
         0.3
@@ -78,7 +78,8 @@
       "nieuwe_kip_s": [
         8,
         25
-      ]
+      ],
+      "valt_erin": [0.08, 0.3]
     },
     "tafel": {
       "uitleg": "De madentafel (src/madentafel.js, Paul 2-12): een tafeltje met het open madenbakje, altijd op de middelste steiger (de steigertalk). Tijdens de steigertalk komen de kippen erop af; buiten = hun trek daarbuiten (deel van trek, 0-1: hooguit af en toe een). kijkt_s = om de hoeveel seconden een kip overweegt erheen te gaan; trek = kans dat hij dan gaat (0-1); ruikt_m = van hoe ver; eet_s = hoe lang hij op het blad blijft pikken; wacht_s = hoe lang hij hooguit om het tafeltje wacht tot er plek is; jaagt = hoe graag hij een andere wachter wegjaagt (0-1); max_op = hoeveel kippen tegelijk op het blad (1-3, elk een eigen vaste plek); max_rond = hoeveel er daarnaast hooguit naartoe lopen of wachten.",
@@ -156,6 +157,14 @@
     }
   },
   "vis/meerval.glb": {
+    "nacht": {
+      "uitleg": "'s Nachts bijten de meervallen beter (Bob 4-12; zo vist hij echt op de Lot, met hoofdlamp). Factoren op het aasgedrag overdag (src/meerval.js), volledig bij volle nacht en geleidelijk in de schemering; elke meerval rolt één keer zijn eigen aard binnen elk bereik. ziet = van hoe ver hij je aas opmerkt (overdag 6 m); nieuwsgierig = kans dat hij op je aas afkomt (overdag 80 cm: 0,8, 150 cm: 0,5, groter: 0,35; nooit boven 0,97); zin = hoe snel hij zin krijgt om te pakken; sneller = hoe vlot hij zwemt (src/vissen.js); hoger_m = hoeveel meter hoger in het water hij zwemt (src/vissen.js, ook te zien op de livescope).",
+      "ziet": [1.2, 1.45],
+      "nieuwsgierig": [1.3, 1.6],
+      "zin": [1.4, 1.9],
+      "sneller": [1.1, 1.3],
+      "hoger_m": [0.5, 1.4]
+    },
     "kip": {
       "uitleg": "Een meerval en een spartelende kip (S8, 1-12). Alleen een grote meerval (groot_vanaf_m) doet mee, en alleen waar het water diep genoeg is (min_diepte_m, bij de kip). Elke meerval rolt één keer zijn eigen waarden: ziet_m = van hoe ver hij de kip opmerkt; hapt = kans dat hij gaat (hij beslist één keer per kip); komt_s = hoe lang hij erover doet om onder de kip boven te komen.",
       "groot_vanaf_m": 1.1,
@@ -312,6 +321,15 @@
         "max_pad_m": 30
       }
     },
+    "gebaren": {
+      "uitleg": "Gebaren met de vrije hand tijdens het praten (Bob 4-12: \"praten met een biertje in de hand\"; src/leven.js gebaar). De drank zit rechts, dus de linkerhand vertelt (bij Wim, linkshandig, zijn sterke hand). soorten = hoe vaak elk gebaar gekozen wordt (gewicht; nooit twee keer hetzelfde achter elkaar): uitleg = uitleggen met een open hand, handpalm omhoog, een paar tikjes in de maat; wijs = wijzen naar het water; weg = een wegwerpgebaar; schouders = de schouders ophalen met de hand open opzij; tel = met de wijsvinger een punt maken; zwaai, juich (vuist omhoog), dirigeer (wijd meezwaaien bij het zingen) zijn uitbundig, met het bovenlijf mee; dans_elke_s = af en toe een staand dansje, ook zonder te praten (Bob 4-12: alleen Dave doet zo gek, ref/video-mening.mp4). grootte = hoe ver de hand van het midden gaat (1 = gewoon, per gebaar een nieuwe waarde); tempo = hoe vlot (1 = gewoon, 1,2 = 20 % sneller); pauze_s = hoe lang de arm tussen twee gebaren doet wat de beweging doet. zit_factor = zittend (picknicktafel, steigertalk) zijn de gebaren zoveel kleiner. Wie hier niet staat, krijgt standaard.",
+      "zit_factor": 0.6,
+      "standaard": { "soorten": { "uitleg": 3, "wijs": 2, "weg": 1, "schouders": 1, "tel": 1 }, "grootte": [0.85, 1.05], "tempo": [0.9, 1.05], "pauze_s": [0.6, 2.0] },
+      "paul": { "soorten": { "uitleg": 3, "wijs": 3, "weg": 1, "schouders": 1, "tel": 2 }, "grootte": [0.9, 1.1], "tempo": [0.95, 1.1], "pauze_s": [0.4, 1.6] },
+      "dave": {"soorten": {"uitleg": 1, "wijs": 1, "weg": 2, "schouders": 1, "tel": 0, "zwaai": 3, "juich": 2, "dirigeer": 3}, "grootte": [1.1, 1.4], "tempo": [1.1, 1.3], "pauze_s": [0.1, 0.6], "dans_elke_s": [40, 90]},
+      "bob": { "soorten": { "uitleg": 3, "wijs": 2, "weg": 1, "schouders": 2, "tel": 1 }, "grootte": [0.8, 1.0], "tempo": [0.85, 1.0], "pauze_s": [0.8, 2.4] },
+      "wim": { "soorten": { "uitleg": 2, "wijs": 3, "weg": 1, "schouders": 2, "tel": 2 }, "grootte": [0.9, 1.15], "tempo": [0.8, 0.95], "pauze_s": [0.6, 1.8] }
+    },
     "stoelbreuk": {
       "uitleg": "Door een kunststof stoeltje zakken (Paul 2-12; src/stoelbreuk.js). kans = de kans per keer gaan zitten dat de stoel bezwijkt, per speler (wie er niet in staat, zakt er nooit door); stoelen = op welke soorten stoel (W.fys.dingen soort: de kunststof tuinstoelen en de groene kuipfauteuils, Paul 2-12: \"doe maar die witte en groene stoeltjes\"). poot_m = per soort stoel de hoogte (m) waaronder de poten afbreken (niet genoemd: 40 % van de hoogte van de stoel; de kuipfauteuil: 20 cm, net onder de ronde voorrand en het schort, zodat alleen de vier hoekpoten loskomen). wacht_s = hoe lang hij eerst gewoon zit; zak_s = hoe lang het inzakken duurt; grond_s = hoe lang hij daarna op de grond zit voor hij opkrabbelt. poot_kans = de kans dat er een stoelpoot in zijn kont blijft steken; bot_trek_s = na hoeveel seconden een bot hem er zelf uittrekt (speel je zelf, dan met knop A). mank_s = hoe lang hij daarna mank loopt; mank_tempo = zijn loopsnelheid dan (1 = gewoon). De kapotte stoel blijft liggen tot het volgende spel (opnieuw laden): je kunt hem oppakken, niet meer op zitten.",
       "kans": {
@@ -339,8 +357,18 @@
       "mank_tempo": 0.6
     }
   },
+  "zwembad/thermometer.glb": {
+    "_uitleg": "De drijvende thermometer met het witte zeehondje (Bob 6-12, src/thermometer.js). wind_mps = hoe hard hij met de wind meedrijft (m/s); wind_s = om de zoveel seconden waait het uit een andere richting; duw_m = binnen deze afstand duwt een zwemmer hem opzij; duw_mps = zo hard gaat hij dan hoogstens; kaats = welk deel van de vaart hij houdt als hij tegen de wand tikt; deinen_m = hoeveel hij op en neer deint (m); kantel = hoe ver hij heen en weer kantelt (rad).",
+    "wind_mps": [0.015, 0.035],
+    "wind_s": [12, 30],
+    "duw_m": 0.7,
+    "duw_mps": 0.5,
+    "kaats": 0.35,
+    "deinen_m": 0.006,
+    "kantel": 0.07
+  },
   "dieren/pad.glb": {
-    "_uitleg": "De pad bij het zwembad (src/pad.js, lokaal 1-12). schrik_m = binnen deze afstand springt hij het water in; hup_m = binnen deze afstand eerst een sprongetje naar de rand; terug_s = na zoveel seconden kan hij weer op de rand zitten; weg_m = zo ver moet je dan weg zijn; roep_s = tijd tussen twee roepen; keel_s = tijd tussen twee keer keelpompen; donker = vanaf welke nachtmate (0 dag, 1 nacht) hij er is.",
+    "_uitleg": "De pad bij het zwembad (src/pad.js, lokaal 1-12). schrik_m = binnen deze afstand springt hij het water in; hup_m = binnen deze afstand eerst een sprongetje naar de rand; terug_s = na zoveel seconden kan hij weer op de rand zitten; weg_m = zo ver moet je dan weg zijn; roep_s = tijd tussen twee roepen; keel_s = tijd tussen twee keer keelpompen; donker = vanaf welke nachtmate (0 dag, 1 nacht) hij er 's avonds op de rand zit. (Bob 6-12, de dikke pad van 15 cm) Overdag kruipt hij door de tuin rond het bad: kruip_mps = hoe snel hij kruipt (m/s); stapjes = zoveel kruipstappen van 0,7 s achter elkaar; rust_s = zo lang zit hij daarna stil; tuin_m = tot zo ver van de waterkant kruipt hij; stil_m = sta je dichterbij, dan blijft hij zitten; naar_bad_s = na zoveel seconden in de tuin kruipt hij naar de rand en springt het bad in; zwem_mps = hoe snel hij zwemt (langs de wand); zwem_max_s = haalt niemand hem eruit, dan klimt hij na zoveel seconden zelf via de trap het bad uit (Nicole vist hem er meestal eerder uit: src/nicolenet.js).",
     "schrik_m": [
       1.6,
       2.4
@@ -368,6 +396,38 @@
     "donker": [
       0.45,
       0.6
+    ],
+    "kruip_mps": [
+      0.07,
+      0.1
+    ],
+    "stapjes": [
+      3,
+      8
+    ],
+    "rust_s": [
+      4,
+      14
+    ],
+    "tuin_m": [
+      2.2,
+      5
+    ],
+    "stil_m": [
+      0.8,
+      1.2
+    ],
+    "naar_bad_s": [
+      90,
+      240
+    ],
+    "zwem_mps": [
+      0.08,
+      0.12
+    ],
+    "zwem_max_s": [
+      150,
+      300
     ]
   },
   "elektronica/lowrance-eagle-5.glb": {
@@ -410,14 +470,20 @@
   },
   "spullen/schepnet.glb": {
     "nicole": {
-      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit. Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
+      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). (Bob 5-12) Een gevangen vis slingert ze in een boog de rivier in: ligt het water verder dan worp_m meter, dan landt hij op het gras voorbij het bad, spartelt, en brengt ze hem met het netje naar de waterkant. Een meerval vanaf te_groot_m meter krijgt ze er niet uit (Bob 4-12). (Bob 6-12) Zwemt de dikke pad in het bad (src/pad.js), dan ziet ze hem na pad_ziet_s seconden en haalt ze hem er op dezelfde manier uit: een haal met de beugel binnen 0,9 m van de pad lukt met kans pad_kans (na drie halen altijd); ze zet hem op het gras tussen het bad en het gebouw. Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
       "ziet_s": [3, 8],
       "zicht_m": 35,
       "probeert_s": [30, 50],
       "opnieuw_s": [150, 400],
       "haal_s": [1.0, 1.5],
       "wild": 1.2,
-      "praat_s": 7
+      "praat_s": 7,
+      "teveel": 6,
+      "vangt_kans": 0.35,
+      "te_groot_m": 1.2,
+      "pad_ziet_s": [2, 6],
+      "pad_kans": 0.5,
+      "worp_m": [8, 10.5]
     }
   },
   "zwembad/badmeester": {
@@ -439,5 +505,50 @@
       "blaft_na_s": [6, 11],
       "rent": 1
     }
+  },
+  "steigertalk": {
+    "uitleg": "Echte geluiden tijdens steigertalk (Bob 4-12): na 2-4 s begint het, daarna continu alle goedgekeurde opnames (assets/geluid/stemmen.json: talk-lach, talk-zin) in een geschudde rij, met pauze_s seconden ertussen. Opent iemand de chat om te typen, dan stopt de stem. stem_snelheid: hoeveel sneller (en dus hoger) de stemmen klinken; 1 = echt, 1,2 = een beetje Donald Duck (Bob 4-12).",
+    "pauze_s": [1, 4],
+    "stem_snelheid": 1.2,
+    "uitleg_jan_nicole": "Jan en Nicole bij de steigertalk (Bob 5-12, src/rookwijn.js). bewoner_kans: de kans dat Jan of Nicole als bewoner bij de steigertalk komt zitten (wie je zelf speelt, zit er altijd bij). Zit één van hen er zonder de ander, dan vraagt die steeds een sigaret aan Paul of Dave: de eerste na sigaret_eerste_s, roken duurt sigaret_s, een trek elke trek_s, en na sigaret_pauze_s de volgende; met z'n tweeën vragen ze niets. Jan drinkt rode wijn uit de fles: een slok elke jan_slok_s, de fles is leeg na jan_fles_slokken slokken; dan valt hij na jan_val_na_leeg_s van zijn stoel, zit jan_grond_s op de steiger, krabbelt op en pakt een nieuwe fles (jan_voorraad flessen staan naast zijn stoel; hooguit jan_lege_max lege flessen blijven liggen). Na een slok boert hij soms (kans jan_boer_na_slok). Nicole drinkt witte wijn uit een glas, een slok elke nicole_slok_s. Boeren en scheten: een boer elke boer_s, een scheet elke scheet_s, van iemand die zit (Jan jan_boer_gewicht en jan_scheet_gewicht keer zo vaak als een ander); boer_gain en scheet_gain = hoe hard. Opent iemand de chat om te typen, dan stoppen ze meteen en komt er niets nieuws.",
+    "bewoner_kans": { "jan": 0.45, "nicole": 0.35 },
+    "sigaret_eerste_s": [5, 12],
+    "sigaret_s": [70, 110],
+    "trek_s": [6, 12],
+    "sigaret_pauze_s": [8, 20],
+    "jan_slok_s": [3, 7],
+    "jan_fles_slokken": [8, 12],
+    "jan_val_na_leeg_s": [2, 6],
+    "jan_grond_s": [1.5, 3],
+    "jan_voorraad": 2,
+    "jan_lege_max": 4,
+    "jan_boer_na_slok": 0.2,
+    "nicole_slok_s": [18, 40],
+    "boer_s": [20, 45],
+    "scheet_s": [35, 70],
+    "jan_boer_gewicht": 3,
+    "jan_scheet_gewicht": 2,
+    "boer_gain": 0.85,
+    "scheet_gain": 0.9
+  },
+  "geluid": {
+    "uitleg": "Rust in het geluid (Bob 5-12: achtergrond iets stiller, minder gillende kippen). achtergrond = hoe hard rivier, vogels, krekels, wind en kabbelen klinken (1 = zoals eerst); kip_rust_s = hoeveel seconden er minstens zit tussen twee kippengeluiden die vanzelf komen (scharrelen, wegrennen); haan_rust_s = idem voor de haan. Schoppen, slaan en een kip in het water klinken altijd.",
+    "achtergrond": 0.65,
+    "kip_rust_s": [25, 60],
+    "haan_rust_s": [120, 240]
+  },
+  "stoel_water": {
+    "uitleg": "Met stoel en al het water in (Bob 6-12, src/stoelwater.js). Een trap (src/vechten.js: kracht 1,1; een zware trap 1,5) van hooguit bereik_m meter tegen een stoel waar iemand op zit: is de kracht minstens min_kracht en ligt er binnen rand_m meter vrij water in de richting van je schop (tot 50 graden ernaast), dan vliegt de stoel met hem erop in een boog de Lot in: vaart_ms meter per seconde vooruit (plus wat extra als het water verder weg is), omhoog_ms omhoog, en hij kantelt met kantel_rads naar het water; bij de plons spetters druppels. Een klap (slaan, kracht 0,6) of een stoel zonder water ervoor: de stoel schuift weg en hij valt op de steiger (src/rookwijn.js). In het water zwemt hij met zwem_ms naar het dichtstbijzijnde RVS-trapje (middelste of linker steiger) of de instapplek, klimt in klim_s seconden het trapje op, staat druipen_s seconden uit te hijgen en loopt terug naar zijn plek; de stoel drijft en spoelt met de stroming mee. talk_door_m: sta jij op uit de steigertalk, dan blijft de rest zitten tot je verder dan dit van de rij bent. De kreet: een opname uit assets/geluid/stemmen.json met wanneer 'stoel-water' (met wie = paul, dave, bob, wim, jan of nicole: alleen bij die persoon), anders auw.mp3.",
+    "bereik_m": 1.6,
+    "min_kracht": 1.0,
+    "rand_m": 1.8,
+    "vaart_ms": 3.6,
+    "omhoog_ms": 2.8,
+    "kantel_rads": 1.2,
+    "spetters": 90,
+    "zwem_ms": 0.9,
+    "klim_s": 1.6,
+    "druipen_s": 2.5,
+    "talk_door_m": 25
   }
 }

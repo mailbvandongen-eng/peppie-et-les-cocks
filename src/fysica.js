@@ -72,13 +72,13 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
   // zodat hij met ± een derde onder water drijft), plus de stroming die hem langzaam meeneemt
   const op = new CANNON.Vec3(), stroom = new CANNON.Vec3();
   wereld.addEventListener("preStep", () => { for (const d of dingen) { if (!d.nat || d === vast || !d.drijft) continue; const bp = d.body.position, h = d.half.y * 2 + 0.02;
-    const onder = Math.max(0, Math.min(1, (0.02 - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } });
+    const peil = d.badPeil ?? 0.02, onder = Math.max(0, Math.min(1, (peil - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); if (d.badPeil == null) { stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } } });   /* (Bob 3-12) in het zwembad: drijven op het waterpeil van het bad, zonder stroming */
   // jij: een onzichtbare zuil die de spullen opzij duwt
   const jij = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Cylinder(0.3, 0.3, 1.7, 10) }); wereld.addBody(jij);
   // (Bob 1-12) wat je ergens neerlegt, blijft daar liggen, ook na herladen: de plek van elk verplaatst ding in de browser bewaard
   const BEWAAR = "peppie-spullen-v1", leg = (d, w) => { d.body.position.set(w[0], w[1], w[2]); d.body.quaternion.set(w[3], w[4], w[5], w[6]); d.g.position.set(w[0], w[1], w[2]); d.g.quaternion.set(w[3], w[4], w[5], w[6]); d.body.velocity.setZero(); d.body.angularVelocity.setZero(); d.body.sleep(); };
   try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); for (const d of dingen) if (b[d.id]) leg(d, b[d.id]); } catch {}
-  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast) continue; const p = d.body.position, q = d.body.quaternion; if (afstandXZ(p, d.start) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
+  let bewaarT = 0; const bewaar = () => { const b = {}; for (const d of dingen) { if (d === vast || !d.start || d.id == null) continue;   /* (Bob 6-12, fouten.log) de reddingsboei van de badmeester (en wat later bij de dingen komt) heeft geen beginplek: niet bewaren; eerst brak dit de beeldlus (het beeld bevroor) */ const p = d.body.position, q = d.body.quaternion; if (afstandXZ(p, d.start) > 0.3 || Math.abs(p.y - d.start.y) > 0.3) b[d.id] = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map((v) => +v.toFixed(3)); }
     try { localStorage.setItem(BEWAAR, JSON.stringify(b)); } catch {} };
   let vast = null; const vorige = V();
 
@@ -103,13 +103,13 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       else d.body.velocity.set(0, -0.3, 0); },
     /** Een zet (een schop of een klap) vanaf p in richting r. */
     duw(p, r, kracht = 1, bereik = 1.3) { for (const d of dingen) { if (d === vast) continue; const dx = d.body.position.x - p.x, dz = d.body.position.z - p.z, l = Math.hypot(dx, dz); if (l > bereik || (dx * r.x + dz * r.z) / (l || 1) < 0.2) continue;
-        d.body.wakeUp(); const k = (6 * kracht) / Math.sqrt(d.body.mass); d.body.velocity.set(r.x * k, 2 * kracht, r.z * k); d.body.angularVelocity.set((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 5); } },
+        if (d.body.type === CANNON.Body.KINEMATIC) d.body.type = CANNON.Body.DYNAMIC;   /* (Bob 6-12) een stoel van de steigertalk staat kinematisch: met een zet zou hij eeuwig doorschuiven */ d.body.wakeUp(); const k = (6 * kracht) / Math.sqrt(d.body.mass); d.body.velocity.set(r.x * k, 2 * kracht, r.z * k); d.body.angularVelocity.set((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 5); } },
     /** dt; speler = { pos (voeten), yaw }. hand: waar je iets vasthoudt (vóór je borst). */
     stap(dt, speler) {
-      const p = speler.pos; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
+      const p = speler.pos; jij.collisionResponse = !speler.geen; jij.position.set(p.x, p.y + 0.85, p.z); jij.velocity.set((p.x - vorige.x) / Math.max(dt, 1e-3), 0, (p.z - vorige.z) / Math.max(dt, 1e-3)); vorige.copy(p);
       if (vast) { const q = f.draagPlek(p, speler.yaw); vast.body.position.set(q.x, q.y, q.z); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
-      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, nat = W.inWater(bp.x, bp.z) && bp.y < 0.15;
+      for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, bad = W.zwem?.inBad?.(V(bp.x, bp.y, bp.z), 0.1) ? W.zwem.peil : null, nat = bad != null ? bp.y < bad + 0.15 : W.inWater(bp.x, bp.z) && bp.y < 0.15; d.badPeil = bad;   /* het zwembad telt ook als water (Bob 3-12: er ligt geen onzichtbare tegelvloer meer over het bad) */
         if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
         else if (!nat && d.nat && bp.y > 0.3) { d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
       wereld.step(1 / 60, dt, 3);
@@ -121,9 +121,11 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     /** Samen spelen: een ander legde dit ding hier (w = [x, y, z, qx, qy, qz, qw]). */
     zetVanAnder(id, w) { const d = dingen.find((x) => x.id === id); if (!d || d === vast || !Array.isArray(w) || w.length < 7) return false; leg(d, w); d.vanAnder = true; d.gemeld = true; return true; },
     opVerplaatst: null,
+    /** (Bob 6-12) meld nu waar dit ding staat (samen spelen), ook als het niet wakker was (de steigertalk zet de stoelen in een rij). */
+    meld(d) { const p = d.body.position, q = d.body.quaternion; d.gemeld = true; f.opVerplaatst?.(d.id, [p.x, p.y, p.z, q.x, q.y, q.z, q.w]); },
     /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
-    verplaatst() { return dingen.filter((d) => d !== vast && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
-    /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
+    verplaatst() { return dingen.filter((d) => d !== vast && d.start && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
+    /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { if (!d.start) continue; d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
   };
   return f;
 }

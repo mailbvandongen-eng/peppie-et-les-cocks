@@ -20,16 +20,22 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
     let d = kortsteHoek(Math.atan2(dx, dz) - w.g.rotation.y); w.g.rotation.y += d * Math.min(1, dt * 4); p.y = grond(p.x, p.z, w.g.rotation.y); /* met de looprichting: de voeten voor en achter (lokaal 1-12) */ return false;
   }
   return {
+    /** (Bob 5-12) is Nicole (als bewoner) met een hoopje bezig: dan draagt ze schep en zakje */
+    get nicoleRuimt() { return !!N.drol && !N.w.bestuurd && !N.w.extern; },
     /** (voor de test) Jan in een houding zetten: "rug" of "knieen", sec lang */
     zetJan(h, sec) { J.houding = h; J.rust = sec; },
     /** Chez Jan et Nicole: Jan loopt (mank) naar doel {x, z} en roept dan klaar() aan. Geeft false als hij al onderweg is. */
     serveer(doel, klaar) { if (J.serveer) return false; J.serveer = { klaar }; J.doel = { x: doel.x, z: doel.z }; J.rust = 0; return true; },
     get jan() { return J.w; },
+    /** (Bob 5-12) na de steigertalk: Jan of Nicole staat weer ergens in de tuin en gaat zijn eigen gang (zoals de Cocks na de steigertalk terug naar hun plek gaan) */
+    terug(w) { const p = plek(); w.g.position.set(p.x, grond(p.x, p.z), p.z); w.g.rotation.set(0, w.g.rotation.y, 0); w.zit = false; w.m.object.position.y = 0; w.m.zet("staan");
+      if (w === J.w) { J.doel = plek(); J.rust = 0; } else { N.doel = null; N.drol = null; N.hurk = 0; N.wacht = tussen(1, 3); } },
     get bezig() { return !!J.serveer; },
     /** dt; vecht(w) = de vechtstap van src/vechten.js: true als hij net geraakt is of terugvecht (dan niet zijn eigen gang) */
     stap(dt, vecht = null) {
       // ---------- Jan ----------
-      jan: { const w = J.w; if (vecht?.(w)) { w.m.mixer.update(dt); break jan; } J.t += dt;
+      jan: { const w = J.w; if (w.bestuurd || w.extern || w.opTalk /* (Bob 5-12) hij zit bij de steigertalk (src/steigertalk.js) */) { if (J.serveer) { const k = J.serveer.klaar; J.serveer = null; k?.(); } break jan; }   /* (Bob 5-12) je speelt Jan zelf (of een ander doet dat): dan loopt hij niet ook nog als bewoner rond */
+        if (vecht?.(w) || w.helpt /* (Bob 4-12) hij maakt de foto bij de onthaakmat (src/onthaakmat.js) */) { w.m.mixer.update(dt); break jan; } J.t += dt;
         if (J.rust > 0) { J.rust -= dt; w.m.zet("staan"); w.m.mixer.update(dt); w.g.updateMatrixWorld(true);
           // de houding: voorover met de handen op de knieën, of rechtop met een hand in de onderrug
           const doelVoor = J.houding === "knieen" ? 1 : 0; J.voor += (doelVoor - J.voor) * Math.min(1, dt * 1.5);
@@ -56,7 +62,8 @@ export function maakBewoners({ jan, nicole, teckels, grond, mag, plek, vlak = ()
             else if (!vlak(w.g.position)) J.doel = plek(); else { J.rust = tussen(6, 16); J.houding = Math.random() < 0.55 ? "knieen" : "rug"; }
         } }
       // ---------- Nicole ----------
-      nicole: { const w = N.w; if (vecht?.(w)) { w.m.mixer.update(dt); break nicole; } N.t += dt;
+      nicole: { const w = N.w; if (w.bestuurd || w.extern || w.opTalk) { N.drol = null; N.hurk = 0; break nicole; }   /* (Bob 5-12) je speelt Nicole zelf */
+        if (vecht?.(w) || w.helpt /* (Bob 4-12) zij maakt de foto bij de onthaakmat */) { w.m.mixer.update(dt); break nicole; } N.t += dt;
         if (N.drol && !teckels.drollen.includes(N.drol)) N.drol = null;   // al weg
         if (!N.drol && teckels.drollen.length) { let best = null, bd = Infinity; for (const d of teckels.drollen) { const l = d.position.distanceTo(w.g.position); if (l < bd) { bd = l; best = d; } } N.drol = best; }
         if (N.hurk > 0) { N.hurk -= dt; w.m.zet("hurken"); w.m.mixer.update(dt); if (N.hurk <= 0) { if (N.drol) teckels.ruimOp(N.drol); N.drol = null; N.wacht = tussen(1, 3); } }

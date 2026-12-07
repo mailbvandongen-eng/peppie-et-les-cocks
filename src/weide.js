@@ -184,7 +184,11 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
   const veulen = Object.assign(maakEzel(ezelG, { clone, schaal: 0.55, deken: false, broek: false, vliegen: false, tint: "#e2c8a4" }), { x: -37.5, z: -25.5, yaw: 1.2 }); scene.add(veulen.g);
   // de ezel loopt over het erf: het gras ten oosten en achter het huis, bij zijn schuurtje, langs de weide (niet in de weide, niet in huis of water)
   const EZELPLEKKEN = [[-30, -28], [-38, -20], [-44, -26], [-44, -4], [-38, 6], [-30, -10], [-20, -26], [-10, -34], [4, -34], [-26, 6], [-46, -30], [-34, -36]];
-  const magEzel = (x, z) => { const p = dom.wereld(x, 0, z); return !E.binnen(x, z) && !W.inHuis(p.x, p.z, 0.5) && W.oever(p.x, p.z) < -2 && !W.inTafel?.(p.x, p.z); };
+  // (Bob 6-12 "hij loopt door bomen heen") de stammen in de buurt van het erf, één keer opgezocht; de ezel komt met kop en kont niet binnen 0,8 m van een stam
+  let stammen = null; const bijStam = (p) => { stammen ??= (W.bomenLijst ?? []).filter((b) => b.soort !== "struik" && Math.hypot(b.x - p.x, b.z - p.z) < 90);
+    return stammen.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 0.55 + Math.min(0.5, (b.h ?? 8) * 0.025)); };
+  const magEzel = (x, z, yaw = null) => { const p = dom.wereld(x, 0, z); if (E.binnen(x, z) || W.inHuis(p.x, p.z, 0.5) || W.oever(p.x, p.z) >= -2 || W.inTafel?.(p.x, p.z) || bijStam(p)) return false;
+    if (yaw == null) return true; for (const k of [-0.75, 0.75]) { const q = dom.wereld(x + Math.sin(yaw) * k, 0, z + Math.cos(yaw) * k); if (bijStam(q) || W.inHuis(q.x, q.z, 0.2)) return false; } return true; };
 
   // de wereldplek en de draaiing van een dier zetten (lokaal x, z, yaw in de assen van het domein)
   const zet = (d) => { const p = wereld(d.x, d.z); d.g.position.copy(p); d.g.rotation.y = Y + d.yaw; };
@@ -241,7 +245,8 @@ export async function maakWeide({ scene, W, dom, laad, geluid, camera, opTrap = 
     switch (e.toestand) {
       case "staan": case "eet": if ((e.wacht -= dt) <= 0) { if (e.toestand === "staan" && Math.random() < 0.5) { e.toestand = "eet"; e.wacht = tussen(6, 16); } else { e.toestand = "loop"; let k = 0, p; do p = EZELPLEKKEN[(Math.random() * EZELPLEKKEN.length) | 0]; while (k++ < 8 && Math.hypot(p[0] - e.x, p[1] - e.z) < 4); e.doel = [p[0] + tussen(-2, 2), p[1] + tussen(-2, 2)]; } }
         e.zet(e.toestand === "eet" ? "Eat" : "Idle_01"); break;
-      case "loop": case "naarHuis": { const ox = e.x, oz = e.z; const klaar = naar(e, dt, 1.0, ...e.doel); if (!magEzel(e.x, e.z)) { e.x = ox; e.z = oz; e.toestand = "staan"; e.wacht = 1; e.yaw += Math.PI * 0.6; break; }
+      case "loop": case "naarHuis": { const ox = e.x, oz = e.z; const klaar = naar(e, dt, 1.0, ...e.doel); const opJou = spelerL && Math.hypot(e.x - spelerL.x, e.z - spelerL.z) < 1.25 && Math.hypot(ox - spelerL.x, oz - spelerL.z) > Math.hypot(e.x - spelerL.x, e.z - spelerL.z);   /* (Bob 6-12) hij loopt niet door je heen: vlak voor je blijft hij staan */
+        if (opJou || !magEzel(e.x, e.z, e.yaw)) { e.x = ox; e.z = oz; e.toestand = "staan"; e.wacht = 1; e.yaw += Math.PI * 0.6; break; }
         e.zet("Walk"); if (klaar) { if (e.toestand === "naarHuis") { e.toestand = "slaap"; e.yaw = E.schuur.yaw + Math.PI; } else { e.toestand = "staan"; e.wacht = tussen(3, 9); } } break; }
       case "balk": if ((e.wacht -= dt) <= 0) { e.toestand = "staan"; e.wacht = tussen(2, 5); } e.zet("Neigh", 0.2); break;
       case "slaap": e.zet("Sleep_Loop", 0.8); break;

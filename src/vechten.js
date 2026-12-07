@@ -15,7 +15,10 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
-export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false }) {
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false, slaper = () => null, schopStoel = null }) {
+  // schopStoel(p, r, kracht): (Bob 6-12) zit er iemand op een stoel voor je, dan gaat de stoel (bij het water: met hem erop de Lot in, src/stoelwater.js);
+  // geeft { w } als dat zo was: dan krijgt hij geen klap (hij vecht niet terug).
+  // slaper() = wie in bed ligt te slapen (src/wakker.js): raak je hem, dan schrikt hij wakker (Bob 5-12)
   // wapen() = je hebt iets in je hand om mee te slaan (de stoelpoot, src/stoelbreuk.js): dan een zwaai met de arm, verder en zwaarder (lokaal 2-12).
   // Geeft wapen() "L" (de poot in je linkerhand: Wim is linkshandig), dan de gespiegelde zwaai (zwaaiL, src/mensen.js spiegelClip).
   // mag(w, x, z): mag maat w daar staan? (niet door de picknicktafel, een auto of een ander heen; Bob 30-11)
@@ -36,7 +39,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     Object.assign(actie, { t: duur, duur, raakOp: duur - raak, geraakt: false, soort, combo: nr, zwaar, straks: null });
     // draai vanzelf naar wie of wat het dichtst voor je staat (een maat of een kip), en doe een stapje in
     const doel = dichtste(loop.pos, loop.yaw, 2.4);
-    if (doel) { loop.yaw = hoekNaar(loop.pos, doel.p); if (doel.d > 1.0) { const d = doel.p.clone().sub(loop.pos).setY(0).normalize(); loop.pos.addScaledVector(d, Math.min(0.5, doel.d - 0.9)); } }
+    if (doel) { loop.yaw = hoekNaar(loop.pos, doel.p); if (doel.d > 1.0 && doel.wie !== "slaper") {   /* naar de slaper geen stapje in: dan stond je in zijn bed */ const d = doel.p.clone().sub(loop.pos).setY(0).normalize(); loop.pos.addScaledVector(d, Math.min(0.5, doel.d - 0.9)); } }
     w.m.zet(beweging, tempo, 0);
     geluid.speel("zwiep", { gain: zwaar ? 0.9 : 0.55, rate: tussen(0.9, 1.15) });
   }
@@ -46,6 +49,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     const kijk = (q, wie) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d > r || d < 1e-3) return; const maat = d - ((dx * f.x + dz * f.z) / d) * 0.8; if (!best || maat < best.maat) best = { p: q.clone(), d, maat, wie }; };
     for (const w of anderen()) if (w.g.visible) kijk(w.g.position, w);
     for (const k of kippen.lijst) if (!k.vlucht) kijk(k.g.position, k);
+    for (const q of slaper()?.punten(p) ?? []) kijk(q, "slaper");   // de slaper in bed: zijn kop, lijf en benen (Bob 5-12)
     return best;
   }
   /** Het moment van raken: wie er voor je staat, krijgt hem. */
@@ -53,12 +57,14 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     const { loop } = speler(), f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), trap = actie.soort === "schop", stok = !trap && wapen() ? 0.45 : 0;   // met de stoelpoot reik je 45 cm verder (lokaal 2-12)
     const n = kippen.trap(loop.pos, f, (trap ? 1.4 : 1.0) + stok, (trap ? 1.15 : 0.8) * (actie.zwaar ? 1.3 : 1));
     duw?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1));   // stoelen, emmers en zo krijgen een zet
+    const stoel = schopStoel?.(loop.pos, f, (trap ? 1.1 : 0.6) * (actie.zwaar ? 1.4 : 1)); if (stoel) return;   // (Bob 6-12) de stoel onder iemand vandaan
     if (n) geluid.speel("boef", { gain: trap ? 0.9 : 0.6, rate: 0.9 + Math.random() * 0.15 });   // een doffe klap tegen de veren (Bob 30-11)
     for (const w of anderen()) {
       if (!w.g.visible) continue; const d = w.g.position.clone().sub(loop.pos).setY(0), l = d.length();
       if (l > (trap ? 1.45 : 1.15) + stok || l < 1e-3 || d.dot(f) / l < 0.35) continue;
-      krijgt(w, loop.pos, actie.zwaar || (trap && actie.combo > 0)); geluid.speel(trap ? "trap" : "klap", { gain: 0.9, rate: tussen(0.9, 1.1) }); break;
+      krijgt(w, loop.pos, actie.zwaar || (trap && actie.combo > 0)); geluid.speel(trap ? "trap" : "klap", { gain: 0.9, rate: tussen(0.9, 1.1) }); return;
     }
+    slaper()?.raak(loop.pos, f, (trap ? 1.45 : 1.15) + stok, trap, actie.zwaar);   // de slaper in bed (of zijn bed, met een trap): hij schrikt wakker (src/wakker.js)
   }
   /** Een maat wordt geraakt: hij schrikt, en vecht terug. Na een paar klappen (of één zware) gaat hij neer. */
   function krijgt(w, van, zwaar) {
@@ -75,6 +81,9 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
   return {
     /** Is er net een actie bezig (dan geen loopbeweging zetten). */
     get bezig() { return actie.t > 0; },
+    /** Wat je nu doet: "sla", "schop" of null; en hoe ver (0..1) de beweging is (voor de camera door je ogen). */
+    get soort() { return actie.t > 0 ? actie.soort : null; },
+    get deel() { return actie.t > 0 ? 1 - actie.t / Math.max(0.01, actie.duur) : 0; },
     /** Met hoeveel vaart (m/s) je tijdens deze trap nog doorloopt (0 = je staat stil). Neemt af tot nul aan het eind van de trap. */
     get vaart() { return actie.t > 0 && actie.vaart ? actie.vaart * Math.min(1, actie.t / Math.max(0.01, actie.duur) + 0.25) : 0; },
     sla: () => haalUit("sla"),

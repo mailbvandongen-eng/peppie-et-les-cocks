@@ -1,4 +1,4 @@
-// node tools/zwemmen.cjs — knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten. Beelden: <tmp>/lot/zwem-*.png
+// node tools/zwemmen.cjs — knoppen bij het bad, bommetje, zwemmen (crawl; stil: rechtop), duiken, eruit, vissen loslaten. Beelden: <tmp>/lot/zwem-*.png
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitmap();
 (async () => { const b = await lanceer();
   const p = await b.newPage({ viewport: { width: 720, height: 460 } });
@@ -20,9 +20,12 @@ const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const LOT = uitm
   await p.evaluate(() => { const s = window.__spel; s.invoer.Atik = true; s.MISSIES.vrij[1](0.05); s.invoer.Atik = false; }); console.log("modus:", await p.evaluate(() => window.__spel.spel.modus + " / " + window.__spel.W.zwem.fase));
   await st("zwem", 0.45); await p.screenshot({ path: `${LOT}/zwem-bommetje.png`, timeout: 240000 }); console.log("in de lucht:", await p.evaluate(() => window.__spel.W.zwem.fase));
   await st("zwem", 2.5); console.log("na de plons:", await p.evaluate(() => window.__spel.W.zwem.fase));
-  // schoolslag
-  await p.evaluate(() => { window.__spel.invoer.toets.KeyW = true; }); await st("zwem", 2.2); await p.screenshot({ path: `${LOT}/zwem-schoolslag.png`, timeout: 240000 }); await p.evaluate(() => { window.__spel.invoer.toets.KeyW = false; });
+  // na de plons beweegt het lijf door (Bob 2-12: na het bommetje bleef hij stil liggen in één stand)
+  console.log("de slag loopt door na het bommetje:", await p.evaluate(() => { const s = window.__spel, a = s.C.bob.m.actie, t0 = a?.time ?? 0; for (let i = 0; i < 10; i++) s.MISSIES.zwem[1](0.05); const a2 = s.C.bob.m.actie; return a2?.time !== t0 ? "ja" : "NEE, stilstand"; }));
+  // zwemmen (de crawl)
+  await p.evaluate(() => { window.__spel.invoer.toets.KeyW = true; }); await st("zwem", 2.2); await p.screenshot({ path: `${LOT}/zwem-crawl.png`, timeout: 240000 }); await p.evaluate(() => { window.__spel.invoer.toets.KeyW = false; });
   console.log("zwemmen [A, -, B]:", await knop());
+  await st("zwem", 3); await p.screenshot({ path: `${LOT}/zwem-stil.png`, timeout: 240000 });   // stil: rechtop in het water
   await p.evaluate(() => { const s = window.__spel; s.invoer.Atik = true; s.MISSIES.zwem[1](0.05); s.invoer.Atik = false; }); await st("zwem", 1.5); await p.screenshot({ path: `${LOT}/zwem-onder.png`, timeout: 240000 }); console.log("onder water, knop:", await knop());
   await p.evaluate(() => { const s = window.__spel; s.invoer.Atik = true; s.MISSIES.zwem[1](0.05); s.invoer.Atik = false; }); await st("zwem", 1.5);
   // naar de rand en eruit

@@ -2,7 +2,7 @@
 // (Wim van zijn Fristi, de rest bier), en als je bij ze staat kun je proosten: dan heffen ze hun drank naar je en tikt het glas.
 // Alles met de bestaande bewegingen (bewegingen.glb) en armsturing (m.arm); de geluiden zijn echte opnames (Freesound, CC0).
 import * as THREE from "three";
-import { V, tussen, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
+import { V, tussen, bereik, klem, glad, kortsteHoek, afstandXZ } from "./wiskunde.js";
 
 const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.Quaternion(), Y = V(0, 1, 0);
 
@@ -10,9 +10,9 @@ const qY = new THREE.Quaternion(), qP = new THREE.Quaternion(), qPi = new THREE.
  * fles: een model (Heineken) om in de hand te geven; tafelDrank(): het drankje op de picknicktafel dat nu zichtbaar is (of null);
  * geluid: { speel(naam, {gain}) }.
  */
-export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null }) {
+export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null, gedrag = () => null, water = null, tafelBlad = () => null }) {
   const L = new Map();
-  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
+  const staat = (w) => { let s = L.get(w); if (!s) L.set(w, (s = { kijk: 0, slokT: w.slokElke ? bereik(w.slokElke, 5) : tussen(6, 20), slok: -1, praat: 0, hand: null, proost: 0 })); return s; };
   const voor = (w) => V(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
   const rechts = (w) => V(-Math.cos(w.g.rotation.y), 0, Math.sin(w.g.rotation.y));
   /** De lippen (wereld): m.lippen() (src/mensen.js, op het gezicht gemeten); zonder model-meting 11 cm vóór en 0,5 cm boven het hoofdbot (rechtop gemeten). */
@@ -56,8 +56,117 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
     if (!houd?.(m, drank, drank.userData.pad ?? "drank/heineken-fles.glb", kantel > 0.07 ? "drinken" : "vasthouden", { modus: "wereld", trek: false, volg: false, buig: { R: V(0, -1, 0).addScaledVector(r, 0.6) } })) m.vuist("R");
   }
 
+  // ---------- gebaren met de vrije hand (Bob 4-12, "praten met een biertje in de hand"; issue #18) ----------
+  // Wie praat (houding praten of zittenPraten), houdt zijn drank rechts (zie inHand) en vertelt met zijn linkerhand: uitleggen met een open hand
+  // (handpalm omhoog, een paar tikjes in de maat), wijzen naar het water, een wegwerpgebaar, de schouders ophalen, en met een vinger tellen/prikken.
+  // Bij Wim (linkshandig, assets/gedrag.json "linkshandig") is dat zijn sterke hand. De bibliotheek (Universal Animation Library 1 en 2) heeft geen
+  // losse gebaren-clips voor één arm (alleen Idle_Talking_Loop en Sitting_Talking_Loop, die beide armen bewegen): de gebaren zijn daarom sleutelpunten
+  // voor de hand met de bestaande armsturing (m.arm), gemeten vanaf de eigen schouder in armlengtes, zodat ze bij elk lijf passen. Tussen twee gebaren
+  // doet de arm wat de beweging doet. Hoe groot, hoe vlot, hoe vaak en welke gebaren: per persoon in assets/gedrag.json ("mensen".gebaren).
+  // Zittend (picknicktafel, steigertalk) kleiner en hoger (boven het tafelblad). De hand blijft buiten het lijf (de buik op de huid gemeten) en weg van de fles.
+  const VRIJ = "L";   // de drank zit altijd rechts (inHand), dus gebaren doet de linkerhand
+  /** Sleutelpunten per gebaar: [t (0..1), [voor, opzij naar buiten, omhoog] in armlengtes vanaf de schouder]; null = waar de beweging de hand nu heeft.
+   *  d = de richting van de vingers, n = waar de handpalm naar wijst (zelfde assen); vorm = de vingers. */
+  const GEBAAR = {
+    uitleg: { duur: [1.8, 2.8], vorm: "open", d: [0.85, 0.3, 0.1], n: [0.1, -0.45, 0.85],
+      keys: [[0, null], [0.22, [0.52, 0.12, -0.44]], [0.36, [0.5, 0.16, -0.37]], [0.5, [0.53, 0.21, -0.45]], [0.64, [0.5, 0.26, -0.38]], [0.8, [0.5, 0.3, -0.43]], [1, null]] },
+    wijs: { duur: [1.6, 2.3], vorm: "wijs", keys: null /* naar het water: zie kiesWijs */ },
+    weg: { duur: [1.1, 1.6], vorm: "open", d: [0.3, 0.85, -0.35], n: [-0.3, 0.1, -0.9],
+      keys: [[0, null], [0.25, [0.42, 0.02, -0.34]], [0.42, [0.48, 0.58, -0.6]], [0.7, [0.46, 0.6, -0.64]], [1, null]] },
+    schouders: { duur: [1.4, 2.0], vorm: "open", d: [0.75, 0.6, 0.05], n: [0, 0, 1], schouder: true,
+      keys: [[0, null], [0.28, [0.32, 0.42, -0.6]], [0.65, [0.34, 0.45, -0.58]], [1, null]] },
+    // (Bob 4-12, ref/video-mening.mp4) uitbundig, vooral Dave: zwaaien boven zijn hoofd, juichen met de vuist, dirigeren bij het meezingen, en een dansje.
+    // lijf = het bovenlijf doet mee: "lach" (hoofd achterover, schudt), "zing" (wiegt), "dans" (heupen heen en weer, veren). Alleen wie ze in zijn profiel heeft.
+    zwaai: { duur: [1.8, 2.6], vorm: "open", d: [0.1, 0.2, 1], n: [1, 0, 0], lijf: "lach",
+      keys: [[0, null], [0.18, [0.2, 0.45, 0.5]], [0.32, [0.25, 0.12, 0.58]], [0.46, [0.2, 0.5, 0.5]], [0.6, [0.25, 0.14, 0.58]], [0.76, [0.2, 0.48, 0.48]], [1, null]] },
+    juich: { duur: [1.4, 2.0], vorm: "vuist", d: [0.1, 0, 1], n: [1, 0, 0], lijf: "lach",
+      keys: [[0, null], [0.2, [0.3, 0.3, 0.02]], [0.35, [0.22, 0.3, 0.6]], [0.5, [0.3, 0.3, 0.04]], [0.65, [0.22, 0.3, 0.62]], [1, null]] },
+    dirigeer: { duur: [2.2, 3.2], vorm: "open", d: [0.85, 0.3, 0.2], n: [0.1, -0.3, 0.9], lijf: "zing",
+      keys: [[0, null], [0.18, [0.42, 0.65, -0.05]], [0.36, [0.52, 0.1, 0.1]], [0.54, [0.42, 0.7, 0.0]], [0.72, [0.52, 0.12, 0.12]], [1, null]] },
+    dans: { duur: [4.5, 6.5], vorm: "vuist", d: [0.1, 0, 1], n: [1, 0, 0], lijf: "dans", staand: true,
+      keys: [[0, null], [0.1, [0.3, 0.35, 0.0]], [0.2, [0.25, 0.35, 0.45]], [0.3, [0.3, 0.35, 0.0]], [0.4, [0.25, 0.35, 0.45]], [0.5, [0.32, 0.5, 0.1]], [0.6, [0.25, 0.35, 0.5]], [0.7, [0.3, 0.35, 0.0]], [0.8, [0.25, 0.35, 0.45]], [1, null]] },
+    tel: { duur: [1.3, 1.9], vorm: "wijs", d: [0.55, 0.15, 0.8], n: [0.75, -0.3, -0.1],
+      keys: [[0, null], [0.25, [0.46, 0.1, -0.3]], [0.42, [0.49, 0.11, -0.25]], [0.58, [0.46, 0.12, -0.31]], [0.74, [0.49, 0.13, -0.26]], [1, null]] },
+  };
+  /** Per persoon uit assets/gedrag.json, anders "standaard". */
+  const gp = (w) => { const G = gedrag?.() ?? {}; return { ...(G.standaard ?? {}), ...(G[w.m.naam] ?? {}), zit: G.zit_factor ?? 0.6 }; };
+  /** De rusthouding van de vingers (zoals in het model gebouwd: gestrekt), per bot uit de bindhouding van het skelet; één keer per mens. */
+  const strekt = new WeakMap();
+  function bindVingers(m) { let b = strekt.get(m); if (b) return b; b = new Map(); let sk = null; m.object.traverse((o) => { if (!sk && o.isSkinnedMesh) sk = o.skeleton; });
+    if (sk) { const wereld = new Map(); sk.bones.forEach((bn, i) => wereld.set(bn, sk.boneInverses[i].clone().invert()));
+      for (const bn of sk.bones) { if (!/^DEF-(f_\w+|thumb)\d\dL$/.test(bn.name) || !wereld.has(bn.parent)) continue; const q = new THREE.Quaternion(); wereld.get(bn.parent).clone().invert().multiply(wereld.get(bn)).decompose(V(), q, V()); b.set(bn.name, { bot: bn, q }); } }
+    strekt.set(m, b); return b; }
+  /** De vingers van de vrije hand: "open" (gestrekt, wat ontspannen), "wijs" (wijsvinger gestrekt, de rest gebogen); k = hoeveel (0..1). Na de vuist van de beweging. */
+  function vingers(m, vorm, k) { if (k <= 0.01) return; const b = bindVingers(m), nu = new Map(); for (const [n, x] of b) nu.set(n, x.bot.quaternion.clone());
+    if (vorm === "wijs") m.vuist(VRIJ);
+    for (const [n, x] of b) { const wijsv = /f_index/.test(n); if (vorm === "wijs" && !wijsv) { x.bot.quaternion.copy(nu.get(n)).slerp(x.bot.quaternion, k); continue; }   // de rest: naar de vuist
+      x.bot.quaternion.copy(nu.get(n)).slerp(x.q, k * (vorm === "wijs" ? 0.95 : 0.8)); } }
+  /** Draai de hand (wereld) zodat de vingers naar d wijzen en de handpalm naar n; k = hoeveel. De pols buigt hooguit ± 50° t.o.v. de onderarm. */
+  const _b0 = new THREE.Matrix4(), _b1 = new THREE.Matrix4(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
+  function pols(m, d, n, k) { if (k <= 0.01) return; const hand = m.object.getObjectByName(`DEF-hand${VRIJ}`); if (!hand) return; m.object.updateMatrixWorld(true);
+    const h = m.plek(`DEF-hand${VRIJ}`), mid = m.plek(`DEF-f_middle01${VRIJ}`).sub(h).normalize(), duim = m.plek(`DEF-f_index01${VRIJ}`).sub(m.plek(`DEF-f_pinky01${VRIJ}`)).normalize();
+    const onder = h.clone().sub(m.plek(`DEF-forearm${VRIJ}`)).normalize(); let dd = d.clone().normalize(); const hk = Math.acos(klem(dd.dot(onder), -1, 1)), max = 0.87;
+    if (hk > max) dd = onder.clone().lerp(dd, max / hk).normalize();   // niet verder buigen dan een pols kan
+    const nn = n.clone().addScaledVector(dd, -n.dot(dd)).normalize(), a1 = VRIJ === "L" ? nn.clone().cross(dd) : dd.clone().cross(nn);   // de duimkant: links n × d, rechts d × n
+    const m0 = mid.clone(), a0 = duim.clone().addScaledVector(m0, -duim.dot(m0)).normalize();
+    _b0.makeBasis(m0, a0, m0.clone().cross(a0)); _b1.makeBasis(dd, a1, dd.clone().cross(a1)); _qa.setFromRotationMatrix(_b1.multiply(_b0.transpose()));
+    _qb.identity().slerp(_qa, k); hand.getWorldQuaternion(qP).premultiply(_qb); hand.parent.getWorldQuaternion(qPi).invert(); hand.quaternion.copy(qPi.multiply(qP)); hand.updateWorldMatrix(false, true); }
+  /** Waar wijst hij heen: het dichtstbijzijnde stuk water aan zijn vrije kant (voor tot 110° opzij), anders ergens daarginds. Assen [voor, buiten, op]. */
+  function kiesWijs(w) { const f = voor(w), u = rechts(w).negate(), p = w.g.position; let best = null;
+    if (water) for (let a = -10; a <= 110 && best == null; a += 15) for (const r of [4, 7, 11, 16, 22]) { const ar = (a * Math.PI) / 180, q = p.clone().addScaledVector(f, Math.cos(ar) * r).addScaledVector(u, Math.sin(ar) * r); if (water(q.x, q.z)) { best = a; break; } }
+    const ad = ((best ?? tussen(30, 60)) + tussen(-8, 8)) * Math.PI / 180, op = tussen(0.05, 0.18); return [Math.cos(ad) * Math.cos(op), Math.sin(ad) * Math.cos(op), Math.sin(op)]; }
+  /** Kies het volgende gebaar (gewogen per persoon, niet twee keer hetzelfde achter elkaar). */
+  function nieuwGebaar(w, s) { const P = gp(w), wg = P.soorten ?? { uitleg: 3, wijs: 2, weg: 1, schouders: 1, tel: 1 }; let som = 0; const l = Object.entries(wg).filter(([k, v]) => GEBAAR[k] && v > 0 && k !== s.gVorig && !(GEBAAR[k].staand && w.zit)); for (const [, v] of l) som += v;
+    let r = Math.random() * som, soort = l[0]?.[0] ?? "uitleg"; for (const [k, v] of l) { if ((r -= v) <= 0) { soort = k; break; } }
+    const G = GEBAAR[soort], tempo = bereik(P.tempo, 1); s.gVorig = soort;
+    return { soort, t: 0, duur: bereik(G.duur, 2) / tempo, groot: bereik(P.grootte, 1), wijs: soort === "wijs" ? kiesWijs(w) : null }; }
+  /** Elke frame (na de houding, vóór de drankhand): de vrije arm. aan = praat hij nu (0/1). */
+  function gebaar(w, s, dt, aan) { const m = w.m;
+    { const P = gp(w); if (P.dans_elke_s && !w.zit && !s.gebaar && !(s.slok >= 0)) { s.dansT = (s.dansT ?? bereik(P.dans_elke_s, 60)) - dt; if (s.dansT <= 0) { s.dansT = bereik(P.dans_elke_s, 60); const G = GEBAAR.dans; s.gebaar = { soort: "dans", t: 0, duur: bereik(G.duur, 5), groot: bereik(P.grootte, 1) }; s.gDans = true; } } }   // (Bob 4-12) Dave danst af en toe zomaar
+    if (s.gebaar?.soort === "dans") aan = true;   /* tijdens het dansje telt hij als bezig */
+    s.gw = klem((s.gw ?? 0) + (aan ? dt / 0.6 : -dt / 0.5), 0, 1);
+    if (s.gw <= 0) { if (s.gebaar) m.object.position.y = 0; s.gebaar = null; s.gPauze = tussen(0, 1); return; }
+    if (!s.gebaar) { s.gPauze = (s.gPauze ?? 0) - dt; if (s.gPauze <= 0 && aan && !(s.slok >= 0)) s.gebaar = nieuwGebaar(w, s); if (!s.gebaar) return; }
+    const g = s.gebaar, G = GEBAAR[g.soort]; g.t += dt / g.duur; if (g.t >= 1) { s.gebaar = null; m.object.position.y = 0; /* het veren van het dansje weer op nul */ const P = gp(w); s.gPauze = bereik(P.pauze_s, 1.2); return; }
+    m.object.updateMatrixWorld(true);
+    const f = voor(w), u = rechts(w).negate(), op = V(0, 1, 0), zit = !!w.zit, k = (zit ? gp(w).zit : 1) * g.groot, S = m.plek(`DEF-upper_arm${VRIJ}`);
+    const L = (s.armL ??= m.plek(`DEF-upper_arm${VRIJ}`).distanceTo(m.plek(`DEF-forearm${VRIJ}`)) + m.plek(`DEF-forearm${VRIJ}`).distanceTo(m.plek(`DEF-hand${VRIJ}`)));
+    const mid = zit ? [0.42, 0.12, -0.36] : [0.5, 0.15, -0.45];   // rond dit punt worden de gebaren groter of kleiner
+    const punt = (c) => { const a = mid.map((x, i) => x + (c[i] - x) * k); return S.clone().addScaledVector(f, a[0] * L).addScaledVector(u, a[1] * L).addScaledVector(op, a[2] * L); };
+    const rust = m.plek(`DEF-hand${VRIJ}`);   // waar de beweging de hand nu heeft
+    let keys = G.keys; if (g.soort === "wijs") { const d = g.wijs, at = (x) => [d[0] * x, d[1] * x, -0.1 + d[2] * x]; keys = [[0, null], [0.25, at(0.84)], [0.42, at(0.95)], [0.58, at(0.88)], [0.78, at(0.92)], [1, null]]; }
+    let doel = pad(g.t, keys.map(([t, c]) => [t, c ? punt(c) : rust]));
+    // buiten het lijf: wie vóór zijn lijf gebaart, houdt de hand vóór zijn buik (op de huid gemeten), niet over het midden naar de drankkant
+    const heup = m.plek("DEF-hips"), o = w.g.position; s.gBuik ??= {}; const kb = zit ? "zit" : "staan";
+    s.gBuik[kb] ??= (m.voorkant?.(heup.y - (zit ? 0.05 : 0.25), S.y + 0.05, 0.26) ?? 0.2);
+    const rel = doel.clone().sub(o), x = rel.dot(u), z = rel.dot(f);
+    if (x < 0.02) doel.addScaledVector(u, 0.02 - x);
+    if (doel.y > heup.y - 0.3 && doel.y < S.y + 0.1 && x < 0.28 && z < s.gBuik[kb] + 0.09) doel.addScaledVector(f, s.gBuik[kb] + 0.09 - z);
+    const tb = zit ? tafelBlad?.() : null; if (tb != null && w.zit && !w.eigen && doel.y < tb + 0.08) doel.y = tb + 0.08;   // aan de picknicktafel: boven het blad
+    if (s.inHand) { const fl = s.inHand.position, d = doel.clone().sub(fl); d.y = 0; if (d.length() < 0.14 && Math.abs(doel.y - fl.y - 0.1) < 0.2) doel.addScaledVector(d.lengthSq() > 1e-6 ? d.normalize() : u, 0.14 - Math.hypot(doel.x - fl.x, doel.z - fl.z)); }
+    doel = rust.lerp(doel, s.gw);
+    // schouders ophalen: beide schouders 4-5 cm omhoog (de drankhand gaat daarna gewoon naar zijn plek)
+    const ks = glad(Math.min(g.t / 0.25, (1 - g.t) / 0.3, 1)) * s.gw;
+    if (G.schouder) for (const kant of ["L", "R"]) { const sb = m.plek(`DEF-shoulder${kant}`), ab = m.plek(`DEF-upper_arm${kant}`), r0 = ab.clone().sub(sb); m.buig(`DEF-shoulder${kant}`, r0, r0.clone().add(V(0, 0.045 * ks * Math.min(1.3, k), 0))); }
+    m.arm(VRIJ, doel, V(0, -1, 0).addScaledVector(u, 0.6).addScaledVector(f, -0.25));
+    const as = (c) => f.clone().multiplyScalar(c[0]).addScaledVector(u, c[1]).addScaledVector(op, c[2]);
+    if (g.soort === "wijs") { const d = as(g.wijs); pols(m, d, op.clone().negate().addScaledVector(u, -0.4), ks); }
+    else pols(m, as(G.d), as(G.n), ks);
+    if (G.vorm === "vuist") m.vuist(VRIJ); else vingers(m, G.vorm, ks);
+    if (G.lijf) lijf(w, G.lijf, g.t * g.duur, ks);
+    s.gDoel = doel; }
+  /** (Bob 4-12) het bovenlijf doet mee met een uitbundig gebaar: lach = hoofd achterover en schudden, zing = wiegen, dans = heupen en veren. k = hoeveel (0..1). */
+  function lijf(w, soort, t, k) { const m = w.m, bot = (n) => m.object.getObjectByName(n); if (k <= 0.01) return;
+    const rug = bot("DEF-spine003"), kop = bot("DEF-head"), heup = bot("DEF-spine");
+    if (soort === "lach") { rug?.rotateX(-0.1 * k + Math.sin(t * 22) * 0.025 * k); kop?.rotateX(-0.28 * k); kop?.rotateZ(Math.sin(t * 9) * 0.05 * k); }
+    else if (soort === "zing") { rug?.rotateZ(Math.sin(t * 3.2) * 0.07 * k); kop?.rotateX(-0.15 * k); kop?.rotateZ(Math.sin(t * 3.2 + 0.6) * 0.1 * k); }
+    else if (soort === "dans" && !w.zit) { heup?.rotateZ(Math.sin(t * 6.3) * 0.12 * k); rug?.rotateZ(-Math.sin(t * 6.3) * 0.1 * k); kop?.rotateZ(Math.sin(t * 6.3 + 0.5) * 0.08 * k); w.m.object.position.y = Math.abs(Math.sin(t * 6.3)) * 0.035 * k; }
+    m.object.updateMatrixWorld(true); }
+
   return {
     inHand,
+    /** Voor de tests (tools/gebaren.cjs): de staat van w (gebaar, gw, inHand, fles). */
+    staat: (w) => L.get(w) ?? null,
     /** Elke frame na mixer.update: w = { m, g, zit }, speler = Vector3 of null. */
     stap(w, dt, speler) {
       const s = staat(w), m = w.m; s.gestapt = true;   // voor ruimOp: wie deze beeld niet gestapt wordt, laat los
@@ -83,9 +192,12 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
       const dichtbij = afst < 2.6; if (!w.klets) s.praat = dichtbij ? Math.min(4, s.praat + dt) : Math.max(0, s.praat - dt);
       const houding = w.zit ? (s.praat > 1 ? "zittenPraten" : "zitten") : (s.praat > 1 ? "praten" : "staan");
       if (w.houding !== houding) { w.houding = houding; m.zet(houding, 1, houding.startsWith("zitten") ? 0 : null); }
+      if (w.linksBezig) { if (s.gebaar) m.object.position.y = 0; s.gebaar = null; s.gw = 0; }   // (Bob 5-12) de linkerhand heeft een sigaret (src/rookwijn.js): geen gebaren
+      else if (!w.extern) gebaar(w, s, dt, houding === "praten" || houding === "zittenPraten");   // de vrije (linker)arm vertelt mee (Bob 4-12)
       // een slok: hand naar de drank, naar de mond, even houden, en terug (proosten: eerst naar jou toe heffen)
       if (s.wacht > 0 && (s.wacht -= dt) <= 0) s.slok = 0;   // proosten: eerst omgedraaid, dan pas heffen
-      if (s.slok < 0 && !(s.wacht > 0) && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = tussen(14, 35); }
+      // (Bob 5-12) w.slokElke = [min, max] s tussen twee slokken (Jan zuipt: src/rookwijn.js); w.geenSlok: nu niet vanzelf (zijn fles is leeg)
+      if (s.slok < 0 && !(s.wacht > 0) && !w.geenSlok && (s.slokT -= dt) <= 0) { s.slok = 0; s.slokT = bereik(w.slokElke, tussen(14, 35)); }
       if (!drank) { if (s.inHand) legWeg(w, s); return; }
       if (tafel && (s.slok <= 0 || !s.rustTafel)) { (s.rustTafel ??= V(0, 0, 0)).copy(drank.position); (s.rustTafelQ ??= new THREE.Quaternion()).copy(drank.quaternion); }   // de plek op tafel zoals hij er nu staat (vóór de slok; eerst één keer bij de eerste slok, ook als de drank daarna verplaatst werd)
       // de drank in rust (S5, lokaal 30-11): wie zit, houdt hem rechtop voor zijn buik, boven de dij (eerst op de dij, 14 cm boven de heup: de fles stak
@@ -106,7 +218,7 @@ export function maakLeven({ fles, fristi = null, tafelDrank, geluid, houd = null
         hand = pad(t, l); s.vast = !tafel || (t > (s.proost ? 0.12 : 0.15) && t < (s.proost ? 0.95 : 0.9));
         const aanMond = s.proost ? [0.62, 0.8] : [0.4, 0.7]; kantel = t > aanMond[0] - 0.05 && t < aanMond[1] + 0.05 ? Math.sin(Math.PI * klem((t - aanMond[0] + 0.05) / (aanMond[1] - aanMond[0] + 0.1), 0, 1)) : 0;
         if (s.proost && t > 0.3 && !s.getikt) { s.getikt = true; if (afst < 15 && !w.geenTik) geluid.speel("proost", { gain: 0.8 }); }
-        if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); }
+        if (!s.geslikt && t > aanMond[0] + 0.05) { s.geslikt = true; if (afst < 10) geluid.speel("slok", { gain: Math.max(0.15, 0.6 - afst / 20) }); w.opSlok?.(); }   // opSlok: de fles van Jan raakt leeg (src/rookwijn.js)
         if (s.slok >= 1) { s.slok = -1; s.proost = 0; s.getikt = s.geslikt = false; s.vast = !tafel; if (tafel) { drank.position.copy(rust); drank.quaternion.copy(s.rustTafelQ); } }
       } else if (!tafel) { hand = rust; s.vast = true; }
       s.inHand = hand && s.vast ? drank : null; s.inHandTafel = tafel;   // wat hij nu vasthoudt (zie legWeg en ruimOp)

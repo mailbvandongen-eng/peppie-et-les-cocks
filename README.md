@@ -31,7 +31,7 @@ Het spel is gemaakt door Bob en Paul, met Claude. Wat het moet worden staat in [
 ### Online
 
 `main` staat op GitHub Pages: <https://mailbvandongen-eng.github.io/peppie-et-les-cocks/> (de repo is
-`github.com/mailbvandongen-eng/peppie-et-les-cocks`). Rechtsonder in het beeld staat de versie (datum en tijd van de laatste update).
+`github.com/mailbvandongen-eng/peppie-et-les-cocks`). Rechtsonder in het beeld staat de versie (datum en tijd van de laatste update); tik erop op het startscherm voor "Wat is er nieuw". Staat er een nieuwe versie online, dan krijgt de menuknop een oranje bolletje en staat bovenaan het startscherm "Nieuwe versie · bijwerken".
 
 ### Lokaal
 
@@ -47,8 +47,15 @@ Deze server stuurt `Cache-Control: no-store` mee, zodat een gewone verversing (F
 
 ### Het menu
 
-Kies wie je bent (Paul, Dave, Bob of Wim) en tik op **Spelen**. Je keuze wordt onthouden. Een figuur die iemand anders op dat moment
-speelt, staat grijs (bezet). Met **Menu** linksboven ga je terug.
+Op het startscherm staat het karakter dat je speelt groot (een plaatje van zijn 3D-figuur, `assets/karakter/`). **Kies karakter** opent
+een paneel met alle karakters: Paul, Dave, Bob, Wim, Jan en Nicole (de lijst staat in `src/karakters.js`; er kunnen er meer bij). Tik op
+een karakter om hem te kiezen; het paneel gaat dicht (ook met ✕ of een tik ernaast). Dan **Spelen**. Je keuze wordt onthouden. Een figuur
+die iemand anders op dat moment speelt, staat grijs (bezet). Met een controller: het kruis kiest, A doet, B sluit het paneel. Met **Menu**
+linksboven ga je terug.
+
+- **Jan** loopt rond, zwemt en maait het gras op zijn zitmaaier (zie *De zitmaaier*). Hij vist niet.
+- **Nicole** ruimt de hoopjes van de teckels op (A bij een hoopje), zwemt, en slaat en schopt. Ze vist niet.
+- Speel je Jan of Nicole, dan loopt de bewoner Jan of Nicole niet ook nog rond; Bob slaapt in de toren en de andere drie Cocks zijn buiten.
 
 ### Adresparameters
 
@@ -149,6 +156,13 @@ Achter de stoelen staat het tafeltje met het madenbakje (zie De kippen): de kipp
 de knop **Mep** (de vuist, of J): je slaat vanuit je stoel met je vrije linkerhand (de drank zit rechts) en de kip vliegt kakelend weg; later
 komt hij terug. De anderen meppen er ook af en toe een van het tafeltje.
 
+**Jan en Nicole** (Bob 5-12) doen ook mee: speel je een van hen, dan zit je erbij (zonder hengel), en als bewoner komen ze soms vanzelf.
+Jan drinkt rode wijn uit de fles en zuipt als een ketter; is de fles leeg, dan valt hij van zijn stoel, krabbelt op, pakt een nieuwe fles
+van naast zijn stoel en gaat weer zitten. Nicole drinkt witte wijn uit een glas. Zit een van hen er zonder de ander, dan vraagt die steeds
+een sigaret aan Paul of Dave: die gooit het pakje Marlboro, er gaat een sigaret uit, opsteken, roken en wegschieten, en dan een nieuwe.
+Met z'n tweeën vragen ze niets. Ondertussen boert en scheet iemand af en toe (echte opnames); dat stopt als iemand typt in de chat.
+Alles in `src/rookwijn.js`, de getallen in `assets/gedrag.json` (steigertalk).
+
 ### Vissen vanaf de kant
 
 Op een steiger: **Vissen** (B). **Werp** (A): je werpt over de kop in, de dobber ligt op het water. Gaat de dobber onder: **Sla aan!** (A),
@@ -206,6 +220,7 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
 - De madenbak op de linker steiger (de kippen eten eruit).
 - De karpertent met stretcher en de JBL-speaker, met whisky en een Kronenbourg ervoor: **Muziek** / **Stil** (A) bij de JBL, met echte muziek.
 - Het witte afdekzeil op het gras: **Uitklappen** / **Opvouwen** (A).
+- De onthaakmat (Bob 4-12): **Uitrollen** / **Oprollen** (A), **Meenemen** / **Neerleggen**. Met een vis in je handen: **Op de mat**, dan **Meten** (de lengte staat kort bij de staart), **Foto** (een maat maakt hem, met flits) en **Verlaat** (de vis weer in je handen). Een reus (vanaf 1,80 m): een maat knielt mee. Soms een klap van de staart: "auw!". **Terug** aan de waterkant of op de steiger: knielen, de vis in het water houden, loslaten.
 - De zwembadrobot maakt in banen het zwembad schoon, met zijn drijvende kabel naar de voeding.
 - Verder op het terrein: de vakantieboot aan de rechter steiger, een stalen bootje op het gras, een koelkast, meubels, parasols,
   potplanten en een picknicktafel.
@@ -233,9 +248,22 @@ botst tegen huizen en bomen en rijdt de Lot niet in.
   Het torentje is van binnen nog niet begaanbaar (issue #39): Bob staat direct in de raamopening, met zijn bovenlijf boven de vensterbank.
   Het fluiten en het dragen van de boei gaan met de grepen uit de greepbank (`tools/greepbank/badmeester-grepen.js`); de waakhond speelt
   het na met het scenario `badmeester`.
-- **Een pad** zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan springt hij het water in.
+- **De dikke pad** (een flinke gewone pad van 15 cm) zit 's avonds en 's nachts op de rand van het zwembad. Kom je te dichtbij, dan
+  springt hij het water in. Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het bad in; Nicole vist hem er dan uit
+  met haar schepnetje en zet hem op het gras (`src/pad.js`, `src/nicolenet.js`; getallen in `assets/gedrag.json` "dieren/pad.glb").
+- **Het zwembad** heeft kleine blauwe mozaïektegeltjes van 5 cm in gemengde tinten en een rand van grijs-beige korrelige steen
+  (`tools/zwembad/tegels.py`, naar Bobs foto `ref/zwembad-tegels-pad-zeehond.jpg`). Op het water dobbert een **thermometer met een wit
+  zeehondje**: hij deint mee, tikt zacht tegen de wand en gaat opzij als je ertegenaan zwemt (`src/thermometer.js`). Test: `node tools/zwembad2.cjs`
+  (close-ups: `BEELD=1 MOOI=1 ALLEEN_BEELD=1 node tools/zwembad2.cjs`).
 - **Vissen** in de rivier: honderden, van kleine voorns tot reuzenmeervallen; je ziet ze in het heldere water en op de sonar. Aan het
   oppervlak kringen van azende vissen en af en toe een springende karper.
+
+### De zitmaaier
+
+Naast het grindpad staat Jans zitmaaier, een oude Sears-tuintrekker. Speel je Jan, dan stap je erop met **Instappen** (A), rij je met de
+stuurknop (opzij = sturen, vooruit/achteruit = gas en remmen) en stap je af met **Uitstappen**. Waar je rijdt, maai je: het gras wordt kort
+en lichter, met de strepen van je maairichting, en de grassnippers vliegen er rechts uit. Daarna groeit het langzaam weer aan (± 6 minuten).
+Het gazon is een raster van 25 cm met de lengte van het gras; rond jou staat het lange gras als sprieten (`src/maaier.js`).
 
 ### De bewoners
 
@@ -323,8 +351,17 @@ De camera draait vanzelf weer achter je aan als je loopt en een tijdje niet zelf
 ## Opbouw van de code
 
 Geen bouwstap en geen pakketbeheer voor het spel: `index.html` laadt `src/main.js` als ES-module; three.js en de andere bibliotheken
-staan in `lib/`. Elk bestand krijgt een versienummer (`?v=...`) zodat de browser nooit een oude versie gebruikt (`node tools/versie.mjs`
-schrijft het in `index.html` en `versie.json`).
+staan in `lib/`. Elk bestand krijgt een eigen kenmerk (`?v=<hash van de inhoud>`): de browser gebruikt nooit een oude versie, en na een update
+komt alleen wat echt veranderd is opnieuw binnen (`node tools/versie.mjs`, ook in de pre-commit hook, schrijft de lijst `window.HASH` in
+`index.html` en het versienummer in `versie.json`).
+
+Opstarten (5-12, sneller laden):
+- `src/opstart.js` (gewoon script, vóór de modules): zet het kenmerk op elk adres (fetch, `new Audio`; de three.js-laders via `src/lader.js`),
+  registreert de service worker en haalt bij het openen meteen alle bestanden op die tot het startscherm nodig zijn, zes tegelijk
+  (`data/opstart.json`, in volgorde van gebruik; opnieuw maken met `node tools/laden.cjs lijst` als er veel bij is gekomen).
+- `sw.js` (service worker): bestanden met een kenmerk eerst uit de eigen cache (op de telefoon bewaard, ook als iOS de gewone cache leegt),
+  `index.html` eerst van het netwerk. Herlaadt nooit zelf; een nieuwe `sw.js` werkt pas na de volgende start. `?geensw` = zonder.
+- `node tools/laden.cjs`: meet en controleert de opstart zoals op 4G (10 Mbit/s, 60 ms): eerste start, tweede start, na een update.
 
 ### `src/` (de spelcode)
 
@@ -342,6 +379,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/structuur.js` | structuur onder water: oude muren en takken van omgevallen bomen, waar de vis zich verzamelt |
 | `src/meubels.js` | de meubels van het domein als echte modellen (stoelen, tafeltjes, parasols, emmers, ligbedden, banden) |
 | `src/spullen.js` | Pauls spullen: madenbak, pellets en halibut, karpertent met JBL en muziek, afdekzeil, zwembadrobot, vakantieboot, stalen bootje, koelkast; vis loslaten in het zwembad; restaurantbelletje (A: "ding") en menukaart op de picknicktafel |
+| `src/onthaakmat.js` | de onthaakmat: uitrollen en oprollen (het spel legt het platte raster op een spiraal), meenemen, de vis erop, meten, staartklap, foto door een maat, snel terugzetten aan de rand; samen via steigertalk (spul "onthaakmat") |
 | `src/voeren.js` | voeren met de voerschep, de bak vullen, halibut gieten, omscheppen en uitglijden |
 | `src/fysica.js` | losse spullen met echte natuurkunde (cannon-es): oppakken, dragen, stapelen, gooien, drijven en zinken |
 | `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet en GoPro |
@@ -353,6 +391,7 @@ schrijft het in `index.html` en `versie.json`).
 | `src/kleding.js` | kleding over het lijf (lokaal, nog niet in het spel): `verbergOnder(mens, pak)` verbergt bij het aantrekken wat onder een pak zit (korte broek, huid, shirt, sneakers onder de bovenrand die het pak zelf meegeeft) en zet het bij het uittrekken terug; nu alleen gebruikt door `tools/waadpak/proef.js` |
 | `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
 | `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas; kippen meppen van het madentafeltje |
+| `src/rookwijn.js` | Jan en Nicole bij de steigertalk: sigaretten bietsen bij Paul en Dave en roken, rode en witte wijn, Jan valt van zijn stoel als zijn fles leeg is, boeren en scheten |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
 | `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |
@@ -377,7 +416,10 @@ schrijft het in `index.html` en `versie.json`).
 | `src/madentafel.js` | het tafeltje met het open madenbakje op de steiger van de steigertalk: kippen springen erop en pikken (vooral tijdens de steigertalk); ook krabbelen, stofbaden en wegjagen |
 | `src/teckels.js` | de vijf Pleurisbeesten: snuffelen, schijten, kippen pakken |
 | `src/pad.js` | de pad op de rand van het zwembad, 's avonds en 's nachts |
-| `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op) |
+| `src/bewoners.js` | Jan (mank, rugpijn) en Nicole (ruimt de hoopjes op); speel je hen zelf, dan staan ze stil als bewoner |
+| `src/karakters.js` | de karakters die je kunt spelen (Kies karakter): naam, titel, visser of bewoner |
+| `src/karakterkeuze.js` | het startscherm: het gekozen karakter groot, het paneel Kies karakter (tik, ✕, controller) |
+| `src/maaier.js` | Jans zitmaaier: rijden, maaien (het raster met de graslengte, de sprieten, het maaispoor op de grond), aangroeien |
 | `src/nicolenet.js` | Nicole probeert met haar oude schepnetje de vissen uit het zwembad te scheppen (en het lukt nooit) |
 | `src/dave.js` | Dave die af en toe van de rand van de steiger plast |
 | `src/daveraam.js` | Dave 's avonds achter het raam van de tuindeur |
@@ -437,11 +479,13 @@ schrijft het in `index.html` en `versie.json`).
 | `tools/model.cjs`, `tools/model.html` | één model los in beeld |
 | `tools/besturing.cjs`, `tools/besturing.md` | de knoppen met iconen en een nagebootste controller (Bob); het schema van de besturing |
 | `tools/blackbass.cjs`, `tools/ultralight.cjs` | Wim met de ultralight: uitgooien, beet, dril, landen; hengel wisselen en overboord tikken (Bob) |
+| `tools/talkjn.cjs`, `tools/talkjn-beeld.cjs` | Jan en Nicole bij de steigertalk (sigaret bietsen en roken, wijn, van de stoel vallen, boeren en scheten, stil bij typen); de tweede maakt schermafbeeldingen op iPhone-formaat |
 | `tools/bomen/` | de bomen en struiken uit EZ-Tree (Bob): generator en lijst, zie `LEESMIJ.md` |
 | `tools/hard.cjs` | alles heeft een harde kant: boten niet door de steiger, auto, kippen en maten niet door meubels (Bob) |
 | `tools/lokken.cjs` | stilstaan lokt de kippen, daarna een schop (Bob) |
 | `tools/zwemmen.cjs` | zwemmen in het bad (Bob): knoppen bij het bad, bommetje, schoolslag, duiken, eruit, vissen loslaten; beelden |
 | `tools/duiventil.cjs`, `tools/binnen/` | de duiventil van binnen (Bob): naar binnen, de muren hard, de trap op en af, Wims hengeltop in de ventilator; `kamers.md` (de kamers uit Bobs video's), `maak.mjs`; beelden |
+| `tools/duiventilbeneden.cjs` | de duiventil beneden (Bob 4-12): de trap langs de achtermuur, de deur naast de trap, het portaal, het gangetje en de keuken; lopen, hard, drie beelden |
 | `tools/samen-spullen.cjs` | samen spelen met spullen (Bob): wat jij neerzet wordt gemeld, wat een ander neerlegde komt bij jou op die plek |
 | `tools/zwemmen/` | de zwembewegingen (Bob): CMU-opnamen omzetten (`amc2bvh.py`) en overzetten op het skelet van het spel (`overzet.py`, Blender), zie `LEESMIJ.md` |
 | `tools/chezjan.cjs`, `tools/chezjan/` | Chez Jan (Bob): belletje, kaart en het bord met kip cashew; de bordmodellen klaarmaken (`bord.mjs`, `slabak.mjs`) |
@@ -472,6 +516,12 @@ Per asset een map:
 | `tools/asbak/` | asbak van geel aardewerk met drie rustplekjes (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/bed/` | Fox Camolite-stretcher |
 | `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
+| `tools/karakter.cjs` | test Kies karakter, Jan (zitmaaier, maaien) en Nicole (opruimen, schoppen, zwemmen), herladen, controller (Bob 5-12) |
+| `tools/maaierbeeld.cjs` | schermafbeeldingen in het spel: Jan op de zitmaaier met maaispoor, Nicole die opruimt (iPhone liggend/staand) |
+| `tools/karakterbeeld.cjs` | schermafbeeldingen van het startscherm en het paneel Kies karakter (iPhone liggend/staand, licht/donker) |
+| `tools/karakterportret.cjs`, `tools/karakter.html` | maken de karakterplaatjes `assets/karakter/<naam>.png` uit de 3D-figuren |
+| `tools/maaier/` | `maak.mjs`: de zitmaaier uit het Sketchfab-model (wielen los, meshopt, WebP) |
+| `tools/rook-wijn/` | `maak.mjs`: sigaret, pakje Marlboro, rode en witte wijnfles en wijnglas uit de Sketchfab-modellen (echte maat, meshopt, WebP); `geluid.sh`: boeren, scheten en de aansteker uit Freesound (stilte eraf, ruis eruit, -16 LUFS); `bekijk.mjs`, `texturen.mjs`, `metaal.mjs`: hulpjes om een model te bekijken |
 | `tools/boei/` | MADCAT-boei |
 | `tools/bloempot/` | leeg bruin bloempotje van 9 cm, stapelbaar (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/boten/` | de drie bellyboten |
@@ -516,11 +566,12 @@ Per asset een map:
 | `tools/waadpak/` | de vier waadpakken (Paul, Bob, Dave, Wim), elk op het lijf van zijn eigenaar: `waadpakken.json` (kleuren, banden, logo's, ruimte; Wim los en lubberig), `bouw.sh` (bouwt ze één voor één), `bouw.py` (Blender: pak dat meebeweegt + hangende versie over een railing), `textuur.py` (het textuurvel, met echte stofkorrel uit `bron/`), `proef.js` (waakhond `--eval`: pak aan in het spel met `src/kleding.js`, staan/lopen/zitten, meten of het door het lijf steekt en hoe ver de stof rekt). Referentiefoto's lokaal in `ref/waadpakken/`. Twee losse pijpen vanaf het kruis: onder het kruis is elk bovenbeen een strakke dij (gemeten op huid en broek), en het spel verbergt bij het aantrekken wat eronder zit (`verbergOnder`, de bovenrand staat als `rand` in het pak). De benen buigen op de botten zelf (dij/scheen, 11 cm overgang om de knie), niet op de wijde broek. Het pak koppelt op botnaam aan het skelet van de eigenaar |
 | `tools/whisky-glas/` | het whiskyglaasje |
 | `tools/zeil/` | het afdekzeil (uitgespreid, gevouwen, uitklapbaar) |
+| `tools/mat/` | de onthaakmat (Blender, stofsimulatie voor de kreukels; textuur met het meetlint) |
 | `tools/zwembad/` | zwembadrobot, kabel en voeding |
 | `tools/krimp/` | verkleint texturen die je nooit groot ziet (`krimp.mjs`) |
 
 Verder: `tools/bouw.py` maakt `data/lot.json` uit IGN BD TOPO; `tools/haal.mjs` downloadt een Sketchfab-model (de sleutel staat buiten
-de repo); `tools/versie.mjs` zet het versienummer.
+de repo); `tools/versie.mjs` zet het versienummer en de kenmerken per bestand; `tools/laden.cjs` meet de opstart.
 
 **Asset manager en catalogus**
 
@@ -597,7 +648,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (274 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (360 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -615,30 +666,60 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `witvisvoer-sensas.glb` **Zak witvisvoer Sensas 3000 Gros Gardons 1 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 - `witvisvoer-vandeneynde.glb` **Zak witvisvoer Van den Eynde Turbo Black 2 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 
-#### `assets/autos/` (3)
+#### `assets/autos/` (4)
 
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
+- `zitmaaier.glb` **Jans zitmaaier**: “Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd). *CC BY 4.0* — <https://sketchfab.com/3d-models/bedf59489aa34256a34e4a332c07cccd>
 
-#### `assets/binnen/` (16)
+#### `assets/binnen/` (45)
 
+- `afzuigkap.glb` **Rvs afzuigkap**: “Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da). *CC BY 4.0* — <https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da>
+- `bank-zwart.glb` **Zwarte leren bank**: “Leather Black Sofa” — dimipe, Sketchfab (uid 312d1d36a2624d0594d282828f562d9e). *CC BY 4.0* — <https://sketchfab.com/3d-models/312d1d36a2624d0594d282828f562d9e>
 - `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
+- `bed.glb` **Houten tweepersoonsbed**: “Double Bed 3” — rhcreations, Sketchfab (uid 0e2d79b42d9b4147aa4414ddd1cd61f6). *CC BY 4.0* — <https://sketchfab.com/3d-models/0e2d79b42d9b4147aa4414ddd1cd61f6>
+- `broodmand.glb` **Broodmand**: “Wicker Basket 01” — Poly Haven (polyhaven.com/a/wicker_basket_01), 1k. *CC0* — <https://polyhaven.com/a/wicker_basket_01>
+- `broodrooster.glb` **Broodrooster**: “Toaster” — temp0.crazy, Sketchfab (uid 0dd620043178479db6752ab103b1e04e). *CC BY 4.0* — <https://sketchfab.com/3d-models/0dd620043178479db6752ab103b1e04e>
+- `commode.glb` **Bureautje / ladekast**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `eettafel.glb` **Eettafel van licht hout**: “Wood Table PBR Low-poly” — Rectan, Sketchfab (uid 3b7d4b3081b14517b1fb3a55f8522a31). *CC BY 4.0* — <https://sketchfab.com/3d-models/3b7d4b3081b14517b1fb3a55f8522a31>
 - `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `flessen.glb` **Vier wijnflessen**: “Wine Bottles 01” — Poly Haven (polyhaven.com/a/wine_bottles_01), 1k. *CC0* — <https://polyhaven.com/a/wine_bottles_01>
+- `kachel.glb` **Gietijzeren houtkachel**: “Vintage Cast Iron Wood Burning Stove” — mah.in, Sketchfab (uid c98a16111c7d4ff68aecf1eb4ed4ea57). *CC BY 4.0* — <https://sketchfab.com/3d-models/c98a16111c7d4ff68aecf1eb4ed4ea57>
+- `kapstok.glb` **Kapstok met haken**: “Wooden hook rack” — sousinho, Sketchfab (uid b7928bccdd1344b79c0b67e7a9878016). *CC BY 4.0* — <https://sketchfab.com/3d-models/b7928bccdd1344b79c0b67e7a9878016>
+- `kast.glb` **Antieke kledingkast**: “Antique Wardrobe” — matejbiskup97, Sketchfab (uid 9e194868da754d55afc876127dc8f74b). *CC BY 4.0* — <https://sketchfab.com/3d-models/9e194868da754d55afc876127dc8f74b>
 - `kastje.glb` **Laag houten kastje**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `keuken.glb` **Witte keuken in een L**: “Modern kitchen” — alsoliman905, Sketchfab (uid 95163e53ab694ed6bcec1ae50158bc94). *CC BY 4.0* — <https://sketchfab.com/3d-models/95163e53ab694ed6bcec1ae50158bc94>
 - `kleed.glb` **Rood Perzisch kleed**: “Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a). *CC BY 4.0* — <https://sketchfab.com/3d-models/6ef5b9ed72b445e0b6bcbabef2a6e43a>
+- `klok.glb` **Wandklok**: “Wall Clock” — felipeprodev, Sketchfab (uid 2e964ac0242e4b1789adfd9549c653dc). *CC BY 4.0* — <https://sketchfab.com/3d-models/2e964ac0242e4b1789adfd9549c653dc>
+- `koekenpan.glb` **Koekenpan**: “CC0 - Pan 3” — plaggy, Sketchfab (uid cba4bcda468540c7a3ff843b08f22412). *CC BY 4.0* — <https://sketchfab.com/3d-models/cba4bcda468540c7a3ff843b08f22412>
+- `koelkast.glb` **Witte koel-vriescombinatie**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `koffiezetter.glb` **Koffiezetapparaat**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `kuipstoel.glb` **Kuipstoel**: “Vitra Eames Plastic Chair” — furnny, Sketchfab (uid 0a45955e2328459d95f403cb00c08b3a). *CC BY 4.0* — <https://sketchfab.com/3d-models/0a45955e2328459d95f403cb00c08b3a>
+- `kunst-jongkind-zw.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
 - `kunst-jongkind.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
+- `kunst-kandinsky.jpg` **Wassily Kandinsky, Compositie VIII**: Wikimedia Commons, File:Vassily Kandinsky, 1923 - Composition 8, huile sur toile, 140 cm x 201 cm, Musée Guggenheim, New York.jpg. *publiek domein*
 - `kunst-kus.jpg` **Gustav Klimt, De kus**: Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg. *publiek domein*
 - `kunst-millet.jpg` **Jean-François Millet, De arenleesters**: Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg. *publiek domein*
 - `kunst-reiger.jpg` **John James Audubon, Grote blauwe reiger**: Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg. *CC0*
+- `pedaalemmer.glb` **Pedaalemmer**: “Pedal Bin” — sibghatbaloch, Sketchfab (uid 6c05eb39e2014f7a9da5f2b2ebd44ee1). *CC BY 4.0* — <https://sketchfab.com/3d-models/6c05eb39e2014f7a9da5f2b2ebd44ee1>
 - `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
+- `radiator.glb` **Radiator**: “Heating Radiator I Low-Poly + Game Ready” — pascal.garten, Sketchfab (uid 4565942629194e1da2965d3fe499d0e4). *CC BY 4.0* — <https://sketchfab.com/3d-models/4565942629194e1da2965d3fe499d0e4>
 - `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `spiegel.glb` **Wandspiegel**: “Wall Mirror” — rickmaolly, Sketchfab (uid 6177cc5abd5746a4b5ff6986b8b81edc). *CC BY 4.0* — <https://sketchfab.com/3d-models/6177cc5abd5746a4b5ff6986b8b81edc>
+- `spoelbak.glb` **Spoelbak met afdruip en kraan**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `stoel-wit.glb` **Stoel met ladderrug**: “French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12). *CC BY 4.0* — <https://sketchfab.com/3d-models/39a05a5dd79f4d34b42e89b59033dd12>
+- `stoel.glb` **Houten bureaustoel**: “Wooden Desk Chair” — lena-wachs, Sketchfab (uid 3713a51bb44b4ae3bbc919a9e896e46f). *CC BY 4.0* — <https://sketchfab.com/3d-models/3713a51bb44b4ae3bbc919a9e896e46f>
 - `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
 - `telefoon-hoorn.glb` **Hoorn van de vaste telefoon Socotel S63**: zelf gemaakt (`tools/telefoon/telefoon.py`). *Eigen werk*
 - `telefoon.glb` **Vaste telefoon Socotel S63**: zelf gemaakt (`tools/telefoon/telefoon.py`). *Eigen werk*
+- `toilet.glb` **Toiletpot**: “Toilet” — hippostance, Sketchfab (uid 132a8ee2af3a40d39d270fbed3d3666c). *CC BY 4.0* — <https://sketchfab.com/3d-models/132a8ee2af3a40d39d270fbed3d3666c>
 - `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
 - `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
+- `wastafel.glb` **Wastafelkastje**: “Legion Single Sink Bathroom Vanity & Sink” — allenbranch, Sketchfab (uid 750dfa5fab444c28baf30e063d2b56d3). *CC BY 4.0* — <https://sketchfab.com/3d-models/750dfa5fab444c28baf30e063d2b56d3>
+- `waterkoker.glb` **Waterkoker**: “Electric kettle” — Annelida, Sketchfab (uid e1737b646f8947eda4786fab40d41f9a). *CC BY 4.0* — <https://sketchfab.com/3d-models/e1737b646f8947eda4786fab40d41f9a>
+- `zonklok.glb` **Zonneklok**: “Clock sun” — TomiokaSan, Sketchfab (uid 1b5610232e7c4cea8e51a08ee9b98690). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b5610232e7c4cea8e51a08ee9b98690>
 
 #### `assets/bomen/` (4)
 
@@ -664,14 +745,14 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `beverrat.glb` **Beverrat**: “Rat” van rhcreations — Sketchfab 847629266c0f442da74fb132f46f3baf (witte labrat met skelet en loopbeweging), omgebouwd tot beverrat met tools/dieren/beverrat.py: dikker lijf, grotere stompe kop, kleine oren, langere dikke staart, grote achtervoeten; vacht herkleurd naar foto's van beverratten (Wikimedia Commons), witte snuit en snorharen, nieuwe oranje snijtanden en mondholte, knopen bek en waterlijn, bewegingen zwemmen, staan, eten en bijten erbij; Er bestaat geen vrij 3D-model van een hele beverrat (1-12 gezocht op Sketchfab: alleen schedels). *CC BY 4.0* — <https://sketchfab.com/3d-models/847629266c0f442da74fb132f46f3baf>
 - `beverrat.tel.glb` **Beverrat, lichte uitvoering voor de telefoon**: Zelfde als dieren/beverrat.glb, minder driehoeken (tools/livescope/telefoon.mjs, 35 %) en een kleinere vachttextuur. *CC BY 4.0*
 - `kip.glb` **Kip**: “ANIMAL & FOOD | Chicken Model (CS2)” — kill6lucius, Sketchfab. *CC BY 4.0*
-- `pad.glb` **Pad**: “Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/e9bae0fdbd614c7e94098a7c20e8706a>
+- `pad.glb` **De dikke pad**: “Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht, dikker gemaakt en bewogen met tools/dieren/pad.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/e9bae0fdbd614c7e94098a7c20e8706a>
 - `teckel-1-zwart.glb` **Teckel 1: zwart met bruine aftekening**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-2-donkerbruin.glb` **Teckel 2: donkerbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-3-bruin.glb` **Teckel 3: bruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-4-roodbruin.glb` **Teckel 4: roodbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-5-lichtbruin.glb` **Teckel 5: lichtbruin met beige en grijze vlekken**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 
-#### `assets/drank/` (11)
+#### `assets/drank/` (16)
 
 - `blik.glb` **Bierblikje**: “Beer can” — Arte Hexe, Sketchfab. *CC BY 4.0*
 - `fristi.glb` **Fristi Rood Fruit, blikje 250 ml**: “Soda Can 250ml” — sebastian204, Sketchfab. *CC BY 4.0*
@@ -682,8 +763,13 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `kronenbourg-1664-fles.glb` **Kronenbourg 1664-flesje 25 cl**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (1664 en Kronenbourg zijn merken van Kronenbourg SAS)*
 - `kronenbourg-fles.glb` **Kronenbourg-flesje 33 cl , 60,5 x 215 mm**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)*
 - `kronenbourg-panier.glb` **Kronenbourg-mandje 6 x 33 cl**: zelf gemaakt (`tools/drank/kronenbourg.py`). *Eigen werk (Kronenbourg is een merk van Kronenbourg SAS)*
+- `marlboro-pakje.glb` **Pakje Marlboro**: “Marlboro Pack of 20 Cigarettes” — vmek3d, Sketchfab (4eb251a5b2874b3ea329da82db428a5d). *CC BY 4.0* — <https://sketchfab.com/3d-models/4eb251a5b2874b3ea329da82db428a5d>
+- `sigaret.glb` **Sigaret van 84 mm**: “Cigarette - daily3D” — RomanMaksy, Sketchfab (eff40b1550e0466a9c3273a519139143). *CC BY 4.0* — <https://sketchfab.com/3d-models/eff40b1550e0466a9c3273a519139143>
 - `whisky-glas.glb` **Klein whiskyglaasje , met een vinger whisky**: zelf gemaakt (`tools/whisky-glas/whisky-glas.py`). *Eigen werk*
 - `whisky.glb` **Jack Daniel's Old No.7**: “Jack Daniels Whiskey No.7 Bottle” — 3DDave247, Sketchfab. *CC BY 4.0*
+- `wijnfles-rood.glb` **Fles rode wijn van Jan, 75 cl, 30 cm**: de fles uit “Wine Bottle and Glass” — JoeDev, Sketchfab (13027525814d4c4ea07d4e12549cb9ef). *CC BY 4.0* — <https://sketchfab.com/3d-models/13027525814d4c4ea07d4e12549cb9ef>
+- `wijnfles-wit.glb` **Fles witte wijn van Nicole**: “Classic wine bottle with label” — ilya.terekhin, Sketchfab (7ce93c8c3db74d3eb6421b5579717938). *CC BY 4.0* — <https://sketchfab.com/3d-models/7ce93c8c3db74d3eb6421b5579717938>
+- `wijnglas-wit.glb` **Wijnglas met witte wijn van Nicole, 21 cm**: “VINUM EXTREME CHARDONNAY” — 3DDomino, Sketchfab (3883d1fa36dc4030a9754366e6d35774). *CC BY 4.0* — <https://sketchfab.com/3d-models/3883d1fa36dc4030a9754366e6d35774>
 
 #### `assets/drone/` (1)
 
@@ -717,9 +803,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jampot-leeg.glb` **Lege glazen jampot met goudkleurig schroefdeksel**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 - `jampot-vol.glb` **Volle jampot met zelfgeschreven etiket "Jean et Nicole"**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 
-#### `assets/geluid/` (51)
+#### `assets/geluid/` (79)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
+- `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
 - `bel.mp3` **Ding van het restaurantbelletje**: “Service Bell Ding” van Qvantor — Freesound #879808 (ingekort tot 1,9 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/879808/>
 - `boef.mp3` **Doffe klap tegen een kip**: “Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort). *CC0* — <https://freesound.org/s/388031/>
@@ -742,6 +829,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `klap.mp3` **Klap**: “PUNCH-BOXING-02” van newagesoup — Freesound #348243. *CC0* — <https://freesound.org/s/348243/>
 - `knap.mp3` **Knap**: “Stick Snap 1.wav” van worthahep88 — Freesound #319231. *CC0* — <https://freesound.org/s/319231/>
 - `krekels-avond.mp3` **Krekels 's avonds**: “Crickets, very distant barks summer night” — Daphne_in_Wonderland, Freesound. *CC0* — <https://freesound.org/people/Daphne_in_Wonderland/sounds/383479/>
+- `maaier-start.mp3` **Zitmaaier starten**: “Lawn tractor startup” van ursenfuns — Freesound #440592 (mono, uitfaden). *CC0* — <https://freesound.org/s/440592/>
+- `maaier.mp3` **Zitmaaier: motor**: “Lawn tractor loop” van ursenfuns — Freesound #440591 (mono, naad overvloeiend gemaakt). *CC0* — <https://freesound.org/s/440591/>
 - `motor.mp3` **Motor**: “car_idle_loop.wav” van AndrewAlexander — Freesound #369053. *CC0* — <https://freesound.org/s/369053/>
 - `motorstart.mp3` **Motor starten**: “Car Ignition Key - Engine Starting Running 3” van RutgerMuller — Freesound #50896. *CC0* — <https://freesound.org/s/50896/>
 - `muziek-reggae.mp3` **Muziek uit de JBL: reggae**: “Reggae Loop.wav” van BaDoink — Freesound #531863. *CC0* — <https://freesound.org/s/531863/>
@@ -763,6 +852,31 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `schapen.mp3` **Blatende schapen op een boerderij**: “Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps). *CC0* — <https://freesound.org/s/362283/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
+- `even-lachen-01.mp3` **Stem op de steiger: even-lachen-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `homo-ben-jij-dat-01.mp3` **Stem op de steiger: homo-ben-jij-dat-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `kop-houden-01.mp3` **Stem op de steiger: kop-houden-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `lach-instapplek-01.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-03.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-04.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-05.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `lach-instapplek-07.mp3` **Gelach op de steiger**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `metertje-01.mp3` **Stem op de steiger: metertje-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `moeder-halen-01.mp3` **Stem op de steiger: moeder-halen-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `ongelooflijk-01.mp3` **Stem op de steiger: ongelooflijk-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
+- `wim-wil-wat-zeggen-01.mp3` **Stem op de steiger: wim-wil-wat-zeggen-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `aansteker.mp3` **Aansteker: sigaret opsteken bij de steigertalk**: “lighter flick” van SamsterBirdies — Freesound #398977. *CC0* — <https://freesound.org/s/398977/>
+- `boer-1.mp3` **Boer bij de steigertalk**: “Burp.wav” van Pingel — Freesound #12730. *CC0* — <https://freesound.org/s/12730/>
+- `boer-2.mp3` **Boer bij de steigertalk**: “belch” van AlaskaRobotics — Freesound #221516. *CC0* — <https://freesound.org/s/221516/>
+- `boer-3.mp3` **Boer bij de steigertalk**: “The Best Burp Sample On The Internet” van scooterfort — Freesound #570266. *CC0* — <https://freesound.org/s/570266/>
+- `boer-4.mp3` **Boer bij de steigertalk**: “Long burp / Langer Rülps.wav” van 1000kcirtap — Freesound #323650. *CC0* — <https://freesound.org/s/323650/>
+- `boer-5.mp3` **Boer bij de steigertalk**: “burp.wav” van gmajorrr — Freesound #132717. *CC0* — <https://freesound.org/s/132717/>
+- `boer-6.mp3` **Boer bij de steigertalk**: “burp1.wav” van dleigh — Freesound #346147. *CC0* — <https://freesound.org/s/346147/>
+- `scheet-1.mp3` **Scheet bij de steigertalk**: “grim fart.wav” van Walter_Odington — Freesound #26216. *CC0* — <https://freesound.org/s/26216/>
+- `scheet-2.mp3` **Scheet bij de steigertalk**: “Short Fart_01” van DSISStudios — Freesound #241000. *CC0* — <https://freesound.org/s/241000/>
+- `scheet-3.mp3` **Scheet bij de steigertalk**: “Fart 01” van Ezcah — Freesound #242004. *CC0* — <https://freesound.org/s/242004/>
+- `scheet-4.mp3` **Scheet bij de steigertalk**: “Fart.wav” van smokevhstapes — Freesound #177050. *CC0* — <https://freesound.org/s/177050/>
+- `scheet-5.mp3` **Scheet bij de steigertalk**: “wet fart.mp3” van kuchtaa — Freesound #555418. *CC0* — <https://freesound.org/s/555418/>
+- `scheet-6.mp3` **Scheet bij de steigertalk**: “Fart 1” van Breviceps — Freesound #445998. *CC0* — <https://freesound.org/s/445998/>
 - `teckel-blaf.mp3` **Teckel blaft: vijf losse blaffen**: “Miniature Dachshund Bark - Indoors.wav” van Ligidium — Freesound #192236, stuk 5,70–8,65 s (mono, ruis iets onderdrukt, 96 kbps). *CC0* — <https://freesound.org/s/192236/>
 - `trap.mp3` **Trap tegen het lijf**: “body_hit.wav” van insanity54 — Freesound #276600. *CC0* — <https://freesound.org/s/276600/>
 - `wim-heerlijk.mp3` **Wim: "Oh, heerlijk."**: zelf gemaakt. *eigen opname*
@@ -788,6 +902,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jbl-charge-6.glb` **JBL Charge 6 bluetooth-speaker**: zelf gemaakt (`tools/jbl/jbl-charge-6.py`); op Sketchfab geen Charge 6 gevonden. *Eigen werk; texturen uit productfoto's (© JBL/Harman), het JBL-logo is een merk van Harman*
 - `ridgemonkey-emmer.glb` **RidgeMonkey Perspective Collapsible Bucket 10 L**: zelf gemaakt (`tools/emmer/ridgemonkey-perspective.py`). *Eigen werk; RidgeMonkey-logo is merk van RidgeMonkey*
 - `trakker-tempest.glb` **Trakker Tempest RS Brolly, karpertent**: zelf gemaakt (`tools/tent/trakker-tempest.py`); doek: “Fabric082A” — ambientCG (CC0). *eigen werk + CC0*
+
+#### `assets/karakter/` (6)
+
+- `bob.png` **Karakterplaatje Bob**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `dave.png` **Karakterplaatje Dave**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `jan.png` **Karakterplaatje Jan**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `nicole.png` **Karakterplaatje Nicole**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `paul.png` **Karakterplaatje Paul**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
+- `wim.png` **Karakterplaatje Wim**: zelf gemaakt (`tools/karakterportret.cjs`). *eigen werk*
 
 #### `assets/karate/` (1)
 
@@ -854,7 +977,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (35)
+#### `assets/spullen/` (39)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -878,12 +1001,16 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `marlboro-slof.glb` **Slof Marlboro**: zelf gemaakt (`tools/bouwstenen/doos.py`). *Eigen werk (Marlboro is een merk van Philip Morris)*
 - `menukaart.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0). *Eigen werk; texturen CC0*
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
+- `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m**: zelf gemaakt (`tools/mat/onthaakmat.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG); geen merklogo's*
+- `onthaaktang.glb` **Lange onthaaktang**: “Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db). *CC BY 4.0* — <https://sketchfab.com/3d-models/ee043caa829e40fd9e17767d624b57db>
+- `poepzak.glb` **Nicoles poepzakje**: “plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836). *CC BY 4.0* — <https://sketchfab.com/3d-models/b91fdb59320d48189c9d6047a1411836>
 - `riek.glb` **Riek of spitvork: 4 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `schep.glb` **Schep**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
 - `schoffel.glb` **Schoffel**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `schop.glb` **Schop of spade: plat blad 18 x 28 cm**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
+- `strontschep.glb` **Nicoles strontschep**: “Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9). *CC BY 4.0* — <https://sketchfab.com/3d-models/1cb11820b7964b2186bb37b62ca7f9f9>
 - `tennisbal.glb` **Tennisbal , ⌀ 6,7 cm**: zelf gemaakt (`tools/bouwstenen/bal.py`). *Eigen werk*
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
@@ -911,15 +1038,16 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `schaap.glb` **Schaap met bewegingen: rust**: “Sheep” — kenchoo, Sketchfab (uid 08b05ae799d947f1a68c49b2d661eb53); lopen, draven, grazen en kop schudden overgezet van de ezel (“Realistic Animated Donkey 3D Model”, WildMesh_3D, CC BY) met tools/weide/ezel2schaap.py. *CC BY 4.0* — <https://sketchfab.com/3d-models/08b05ae799d947f1a68c49b2d661eb53>
 - `schuurtje.glb` **Houten schuurtje van de ezel**: “Wooden Garden Shed” — Poligonik, Sketchfab (uid 9211065317ae4705b4b42bcb336585a4). *CC BY 4.0* — <https://sketchfab.com/3d-models/9211065317ae4705b4b42bcb336585a4>
 
-#### `assets/zwembad/` (5)
+#### `assets/zwembad/` (6)
 
 - `fluitje.glb` **Badmeesterfluitje: rood plastic fluitje aan een oranje koordje**: “Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94). *CC BY 4.0* — <https://sketchfab.com/3d-models/2260d671e4694af59b02827213bb0d94>
 - `kabel.glb` **Drijvende kabel van de Dolphin S300i**: zelf gemaakt (`tools/zwembad/kabel.py`). *Eigen werk*
 - `reddingsboei.glb` **Reddingsboei: oranje ringboei met vier witte banden**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`). *Eigen werk*
 - `robot.glb` **Zwembadrobot Maytronics Dolphin S300i**: zelf gemaakt (`tools/zwembad/robot.py`). *Eigen werk; logo's Maytronics/Dolphin*
+- `thermometer.glb` **Drijvende zwembadthermometer met een wit zeehondje**: Zeehondje: “Cute Baby Seal 3D Model” van ahmed.tandt — Sketchfab 2c00578bba9c46749f9c712f408c7700, opnieuw gekleurd als wit geglazuurd aardewerk. *CC BY 4.0 (zeehondje); drijver en staaf eigen werk* — <https://sketchfab.com/3d-models/2c00578bba9c46749f9c712f408c7700>
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 
-#### (los in assets/) (23)
+#### (los in assets/) (35)
 
 - `asfalt.jpg` **Asfalt van de parkeerplaats en het weggetje**: “Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px). *CC0*
 - `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
@@ -944,6 +1072,18 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `pleister-normaal.ktx2` **Stucwerk , KTX2 voor het spel**: “Beige Wall 002” — Poly Haven. *CC0*
 - `pleister.jpg` **Stucwerk van het witte huis**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
 - `pleister.ktx2` **Stucwerk van het witte huis, KTX2 voor het spel**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
+- `steigerhout-links.jpg` **Steigerhout links**: “Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva), 1k diffuse. *CC0*
+- `steigerhout-links.ktx2` **Steigerhout links , KTX2 voor het spel**: “Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva). *CC0*
+- `steigerhout-midden.jpg` **Steigerhout midden**: “Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield), 1k diffuse. *CC0*
+- `steigerhout-midden.ktx2` **Steigerhout midden , KTX2 voor het spel**: “Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield). *CC0*
+- `steigerhout-rechts.jpg` **Steigerhout rechts**: “Dark Wooden Planks” — Poly Haven (Amal Kumar), 1k diffuse. *CC0*
+- `steigerhout-rechts.ktx2` **Steigerhout rechts , KTX2 voor het spel**: “Dark Wooden Planks” — Poly Haven (Amal Kumar). *CC0*
+- `zwembad-rand.jpg` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
+- `zwembad-rand.ktx2` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
+- `zwembad-tegels-normaal.jpg` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG (normal map). *CC0*
+- `zwembad-tegels-normaal.ktx2` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG (normal map). *CC0*
+- `zwembad-tegels.jpg` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py). *CC0*
+- `zwembad-tegels.ktx2` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py). *CC0*
 <!-- bronnen:eind -->
 
 ---

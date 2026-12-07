@@ -84,7 +84,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   // Ondersteboven zoals je een roeibootje op het gras laat liggen (geen regen erin), de punt schuin naar het water. Hij volgt de helling van het gras.
   { const b = stalenG.scene; b.traverse((o) => { if (o.isMesh && ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker/.test(o.name))) o.visible = false; });
     // de elektromotor eraf en ernaast op het gras: met de motor erop leunde het omgekeerde bootje op de motorsteun en zweefde het (lokaal 1-12)
-    const motor = b.getObjectByName("motor"); if (motor) motor.removeFromParent();
+    const motor = b.getObjectByName("motor"), thuis = motor ? { p: motor.position.clone(), q: motor.quaternion.clone(), s: motor.scale.clone(), ouder: motor.parent } : null; if (motor) motor.removeFromParent();   // thuis: zo gaat hij er weer op als het bootje het water in gaat (src/blauweboot.js)
     const lx = -8.6, lz = 18.4, g = new THREE.Group(); g.add(b); b.rotation.set(0, 0, Math.PI); b.updateMatrixWorld(true);   // omgekeerd om de lengteas
     const bb = new THREE.Box3(); b.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); }); b.position.y = -bb.min.y;   // de rand op de grond
     const w = (x, z) => { const q = dom.wereld(x, 0, z); return W.vloer(q.x, q.z); }, r = 1.25, cr = Math.cos(r), sr = Math.sin(r);
@@ -94,7 +94,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     if (motor) { const m = new THREE.Group(); m.add(motor); motor.position.set(0, 0, 0); motor.rotation.set(0, 0, 0); motor.updateMatrixWorld(true);
       const mb = new THREE.Box3().setFromObject(motor), lang = mb.getSize(V()), plat = lang.y >= Math.max(lang.x, lang.z);   // de motor plat neerleggen: de lange steel langs het gras
       if (plat) motor.rotation.set(0, 0, Math.PI / 2); motor.updateMatrixWorld(true); const mb2 = new THREE.Box3().setFromObject(motor); motor.position.y = -mb2.min.y;
-      const mx = lx - Math.cos(r) * 1.0, mz = lz + Math.sin(r) * 1.0; zet(m, mx, mz, r + 0.3); schaduw(m); }   // naast het bootje, aan de landkant
+      const mx = lx - Math.cos(r) * 1.0, mz = lz + Math.sin(r) * 1.0; zet(m, mx, mz, r + 0.3); schaduw(m); W.stalenMotor = { motor, groep: m, thuis }; }   // naast het bootje, aan de landkant
   }
   blok?.(tentO);
   // de drank in de tent (S9, lokaal 1-12): de whiskyfles, het whiskyglaasje en een Kronenbourg (de gewone pils) rechtop op de grond, vóór de stretcher
@@ -127,7 +127,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   const R = { x: ZB.x - ZB.b / 2 + 2.0, baan: 0, rich: 1, fase: "rij", h: 0, t: 0 };
   const BANEN = Math.floor((ZB.d - 0.6) / 0.45), baanZ = (i) => ZB.z - ZB.d / 2 + 0.35 + i * 0.45;
   function stapRobot(dt) {
-    const trap = baanZ(R.baan) < ZB.z - ZB.d / 2 + 2.0 ? 1.55 : 0;   // de banen langs de zwembadtrap (domein.js) keren vóór de onderste trede (lokaal 30-11)
+    const trap = ZB.trap ? ZB.trap.x1 - ZB.trap.x0 + 0.15 : 1.55;   // de trap loopt over de hele korte kant (domein.js, Bob 3-12): elke baan keert 15 cm vóór de onderste trede
     const wand = R.rich > 0 ? ZB.x + ZB.b / 2 - 0.25 : ZB.x - ZB.b / 2 + 0.25 + trap;
     let y = bodem, pitch = 0, x = R.x, z = baanZ(R.baan);
     if (R.fase === "rij") { R.x += R.rich * SNEL * dt; x = R.x; if ((R.x - wand) * R.rich >= 0) { R.x = wand; R.fase = "op"; R.h = 0; } }
@@ -246,7 +246,13 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     g.scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g.scene); return { g, kloon: () => SkeletonUtils.clone(g.scene), L0: b.max.z - b.min.z, H0: b.max.y - b.min.y }; })); };
   /** Een vis op zijn lengte: het bestand heeft de gewone lengte van de soort (kop naar +z, midden in de oorsprong); hier alleen de lengte van dit exemplaar. */
   const maakVis = async (v) => { const M = await laadVis(v.soort), o = M.kloon(), g = new THREE.Group(), k = v.lengte / M.L0; o.scale.setScalar(k); g.add(o); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); g.userData.half = (M.H0 * k) / 2; return g; };
-  const badBewaar = () => { try { localStorage.setItem(BAD.sleutel, JSON.stringify(BAD.vissen.map((v) => ({ soort: v.soort, lengte: +v.lengte.toFixed(2) })))); } catch {} };
+  // (Bob 3-12) "de vissen in het zwembad zijn voor iedereen zichtbaar": het bad heeft 12 vaste plekken (slot 0-11). Elke verandering gaat via
+  // steigertalk naar de anderen (spul "zbad-<slot>": [soort, lengte] of [-1] = leeg); de server onthoudt het, dus wie later inlogt, ziet dezelfde vissen.
+  const SOORTEN = Object.keys(VISMODEL), meldSlot = (slot) => { const v = BAD.vissen.find((x) => x.slot === slot); W.samen?.spul?.(`zbad-${slot}`, v ? [SOORTEN.indexOf(v.soort), +v.lengte.toFixed(2)] : [-1]); };
+  const vrijSlot = () => { for (let i = 0; i < BAD.max; i++) if (!BAD.vissen.some((v) => v.slot === i)) return i; return -1; };
+  const badBewaar = () => { try { localStorage.setItem(BAD.sleutel, JSON.stringify(BAD.vissen.map((v) => ({ soort: v.soort, lengte: +v.lengte.toFixed(2), slot: v.slot })))); } catch {} };
+  /** Een vis uit het bad halen (Nicole, of een ander deed het): weg, met een plons. */
+  const uitBad = (v, plons = true) => { const i = BAD.vissen.indexOf(v); if (i < 0) return; BAD.vissen.splice(i, 1); if (plons) geluid.plons?.(0.3); v.g?.removeFromParent(); badBewaar(); };
   // de ruimte in het bad (lokaal, in de assen van het domein): binnenkant van de wanden, bovenkant van de bodem, het water; de trap in de hoek
   const BIN = { x0: ZB.x - ZB.b / 2 + 0.1, x1: ZB.x + ZB.b / 2 - 0.1, z0: ZB.z - ZB.d / 2 + 0.1, z1: ZB.z + ZB.d / 2 - 0.1, y0: ZB.y - 1.5, y1: waterY };
   const TRAP = { x1: BIN.x0 + 4 * 0.32, z1: BIN.z0 + 1.6 };
@@ -255,11 +261,11 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     const r = robot.position; if (Math.hypot(x - r.x, z - r.z) < v.lengte / 2 + 0.5 && Math.abs(y - r.y) < 0.7) return false;   // niet door de robot
     return true; };
   const nieuwDoel = (v) => { for (let i = 0; i < 40; i++) { const x = tussen(BIN.x0, BIN.x1), z = tussen(BIN.z0, BIN.z1), y = tussen(BIN.y0, BIN.y1); if (magIn(v, x, y, z)) { v.doel = V(x, y, z); return; } } v.doel = V(ZB.x + 1.5, BIN.y0 + 0.7, ZB.z + 0.5); };
-  async function inBad(v, plons) { BAD.vissen.push(v); const g = await maakVis(v); v.g = g; v.half = g.userData.half; v.snel = (VISSNEL[v.soort] ?? 0.25) * (0.7 + v.lengte * 0.3); v.h = Math.random() * 6.28; v.fase = Math.random() * 6;
+  async function inBad(v, plons) { if (!(v.slot >= 0) || BAD.vissen.some((x) => x.slot === v.slot)) v.slot = vrijSlot(); if (v.slot < 0) return; BAD.vissen.push(v); const g = await maakVis(v); v.g = g; v.half = g.userData.half; v.snel = (VISSNEL[v.soort] ?? 0.25) * (0.7 + v.lengte * 0.3); v.h = Math.random() * 6.28; v.fase = Math.random() * 6;
     let p = null; for (let i = 0; i < 60 && !p; i++) { const x = tussen(BIN.x0, BIN.x1), z = tussen(BIN.z0, BIN.z1), y = tussen(BIN.y0, BIN.y1); if (magIn(v, x, y, z)) p = V(x, plons ? BIN.y1 - v.half - 0.1 : y, z); }
     if (plons && BAD.losPlek) { const q = BAD.losPlek; for (let i = 0; i < 30; i++) { const x = Math.min(BIN.x1 - v.lengte / 2 - 0.1, Math.max(BIN.x0 + v.lengte / 2 + 0.1, q.x)), z = Math.min(BIN.z1 - v.lengte / 2 - 0.1, Math.max(BIN.z0 + v.lengte / 2 + 0.1, q.z)); if (magIn(v, x, BIN.y1 - v.half - 0.1, z)) { p = V(x, BIN.y1 - v.half - 0.1, z); break; } q.x += (ZB.x - q.x) * 0.15; q.z += (ZB.z - q.z) * 0.15; } }
     g.position.copy(p ?? V(ZB.x + 1.5, BIN.y0 + 0.8, ZB.z + 0.5)); g.rotation.y = v.h; if (BAD.vissen.includes(v)) D.add(g); nieuwDoel(v); }
-  try { for (const v of JSON.parse(localStorage.getItem(BAD.sleutel) ?? "[]").slice(0, BAD.max)) if (VISMODEL[v.soort] && v.lengte > 0.05 && v.lengte < 3) inBad({ soort: v.soort, lengte: v.lengte }); } catch {}
+  try { for (const v of JSON.parse(localStorage.getItem(BAD.sleutel) ?? "[]").slice(0, BAD.max)) if (VISMODEL[v.soort] && v.lengte > 0.05 && v.lengte < 3) inBad({ soort: v.soort, lengte: v.lengte, slot: v.slot }); } catch {}
   /** Bij het bad: binnen 1,4 m van het water (lokaal). */
   const bijBad = (pos) => { const l = dom.lokaal(pos.clone()); return l.x > BIN.x0 - 1.4 && l.x < BIN.x1 + 1.4 && l.z > BIN.z0 - 1.4 && l.z < BIN.z1 + 1.4; };
   function stapBad(dt, speler) {
@@ -280,18 +286,27 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       m.arm("L", onder.clone().addScaledVector(r, -a), V(0, -1, 0).addScaledVector(r, -0.6)); m.arm("R", onder.clone().addScaledVector(r, a), V(0, -1, 0).addScaledVector(r, 0.6));
       m.object.updateMatrixWorld(true); H.position.y = (m.plek("DEF-handL").y + m.plek("DEF-handR").y) / 2 + H.userData.half * 0.75 + 0.03; }   // de vis ligt óp de handen, niet erdoorheen
   }
-  const zwembad = { BAD, bijBad, magIn,
+  const zwembad = { BAD, bijBad, magIn, maakVis /* ook voor de onthaakmat (src/onthaakmat.js) */,
     get vissen() { return BAD.vissen; }, get inHand() { return BAD.inHand; },
     /** Een vangst meenemen (src/main.js vangst). Had je er al een, dan zwemt die terug de rivier in. */
     async neem(vis) { const v = { soort: vis.soort, lengte: vis.lengte }; const oud = BAD.inHand; BAD.inHand = v; BAD.handG?.removeFromParent(); BAD.handG = null;
       const g = await maakVis(v); if (BAD.inHand !== v) return; g.visible = false; scene.add(g); BAD.handG = g; return oud; },
     /** Loslaten in het bad (bij het bad). Geeft false als het bad vol is. */
     laatLos(pos) { const v = BAD.inHand; if (!v || BAD.vissen.length >= BAD.max) return false; BAD.inHand = null; BAD.handG?.removeFromParent(); BAD.handG = null; BAD.losPlek = pos ? dom.lokaal(pos.clone()) : null;
-      geluid.plons?.(0.6); inBad(v, true); badBewaar(); return true; },
+      geluid.plons?.(0.6); v.slot = vrijSlot(); inBad(v, true); badBewaar(); meldSlot(v.slot); return true; },
+    /** Nicole schept er een uit (src/nicolenet.js): weg uit het bad, en bij de anderen ook. Geeft de vis (met zijn g) terug; de aanroeper laat hem verdwijnen. */
+    vangUit(v) { const i = BAD.vissen.indexOf(v); if (i < 0) return null; BAD.vissen.splice(i, 1); badBewaar(); meldSlot(v.slot); return v; },
+    /** Samen spelen: plek slot is bij een ander veranderd (w = [soort, lengte] of [-1] = leeg). */
+    vanAnder(slot, w) { if (!(slot >= 0 && slot < BAD.max) || !Array.isArray(w)) return; const oud = BAD.vissen.find((x) => x.slot === slot);
+      if (w[0] === -1 || !SOORTEN[w[0]]) { if (oud) uitBad(oud); return; }
+      const soort = SOORTEN[w[0]], lengte = +w[1]; if (!(lengte > 0.05 && lengte < 3)) return; if (oud && oud.soort === soort && Math.abs(oud.lengte - lengte) < 0.02) return;
+      if (oud) uitBad(oud, false); inBad({ soort, lengte, slot }, true).then(badBewaar); },
+    /** Iedereen de stand van het hele bad sturen (bij binnenkomen, als de server nog niets van het bad weet). */
+    meldAlles() { for (let i = 0; i < BAD.max; i++) meldSlot(i); },
     /** Terug de rivier in. */
     terug() { if (!BAD.inHand) return; BAD.inHand = null; BAD.handG?.removeFromParent(); BAD.handG = null; geluid.plons?.(0.5); },
     /** Het bad leeg (voor de tests). */
-    leeg() { for (const v of BAD.vissen) v.g?.removeFromParent(); BAD.vissen.length = 0; badBewaar(); },
+    leeg() { const sl = BAD.vissen.map((v) => v.slot); for (const v of BAD.vissen) v.g?.removeFromParent(); BAD.vissen.length = 0; badBewaar(); for (const i of sl) meldSlot(i); },
   };
 
   // ---------- het restaurantbelletje en de menukaart op de picknicktafel (Paul, lokaal 1-12) ----------
@@ -323,11 +338,13 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
     acties(pos, hand) {
       const bijJbl = jbl && jbl.getWorldPosition(V()).distanceTo(pos) < 2.6;
       if (zeil.bezig) return { A: { tekst: "", doe() {} }, B: { tekst: "", doe() {} }, voeren: true };   // tijdens het uitklappen geen knoppen (Paul, lokaal 30-11)
+      const ma = W.mat?.acties(pos); if (ma?.alles) return ma;   // de onthaakmat: rollen, dragen, de vis erop (src/onthaakmat.js, Bob 4-12)
       if (BAD.inHand) { const vol = BAD.vissen.length >= BAD.max, rivier = W.oever(pos.x, pos.z) > -2.5 || W.opSteiger(pos.x, pos.z) !== null;   // een vis in je handen: loslaten in het bad of terug in de rivier, verder niets (S16, lokaal 1-12)
-        return { A: bijBad(pos) ? { tekst: vol ? "Bad vol" : "Loslaten", doe: () => { if (!vol) zwembad.laatLos(pos); } } : { tekst: "", doe() {} }, B: rivier ? { tekst: "Terug", doe: () => zwembad.terug() } : null, voeren: true }; }
+        return { A: ma?.A ?? (bijBad(pos) ? { tekst: vol ? "Bad vol" : "Loslaten", doe: () => { if (!vol) zwembad.laatLos(pos); } } : { tekst: "", doe() {} }), B: rivier ? { tekst: "Terug", doe: () => { if (!W.mat?.terug(pos)) zwembad.terug(); } } : null, voeren: true }; }   /* (Bob 4-12) op de onthaakmat leggen; terug: knielen aan de rand en hem laten wegzwemmen (src/onthaakmat.js) */
       let A = null, B = null;
       if (bijJbl) A = { tekst: muziek.aan ? "Stil" : "Muziek", doe: () => { muziek.aan = !muziek.aan; if (muziek.aan) muziek.nr = (muziek.nr + 1) % muziek.lijst.length; } };
       { const v = VR.acties(pos); if (v.voeren || v.A || v.B) { A = v.A ?? A; B = v.B ?? B; } if (VR.bezig) return v; }   // schep, bak vullen, voeren, halibut, omscheppen (src/voeren.js, lokaal 1-12)
+      if (!A && !VR.voer.inHand && ma?.A) A = ma.A; if (!B && !VR.voer.inHand && ma?.B) B = ma.B;   // de onthaakmat uitrollen, oprollen, meenemen (Bob 4-12)
       if (!A && !VR.voer.inHand && bijZeil(pos)) A = { tekst: zeil.open ? "Opvouwen" : "Uitklappen", doe: beginZeil };   // het afdekzeil (Paul, lokaal 30-11)
       if (!A && belP && afstandXZ(belP, pos) < 1.4) A = { tekst: "Bel", doe: () => (W.chez ? W.chez.bel(pos) : geluid.speel("bel", { gain: 0.7 })) };   // Chez Jan et Nicole: de kaart (src/chezjan.js)   // het restaurantbelletje (lokaal 1-12)
       return { A, B, voeren: VR.voer.inHand };
@@ -359,6 +376,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
       stapRobot(dt);
       stapBad(dt, speler);   // vissen in het zwembad en de vis in je handen (S16, lokaal 1-12)
       stapZeil(dt, speler);   // het afdekzeil uitklappen / opvouwen (Paul, lokaal 30-11)
+      W.mat?.stap(dt, speler);   // de onthaakmat (Bob 4-12, src/onthaakmat.js)
       // de JBL: muziek uit de speaker, zachter op afstand
       if (geluid.ctx && jbl) { const d = jbl.getWorldPosition(V()).distanceTo(speler.pos), sterk = muziek.aan ? Math.max(0, 0.55 * (1 - d / 28)) : 0;
         for (const [i, n_] of muziek.lijst.entries()) geluid.muziek(n_, i === muziek.nr ? sterk : 0); }

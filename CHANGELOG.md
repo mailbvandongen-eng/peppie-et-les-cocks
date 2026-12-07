@@ -1,0 +1,133 @@
+# Wijzigingen
+
+## 7-12-2026 · Nicoles worp, kip in het water, nacht in de bellyboat
+
+Drie oudere stukken (PR #110, #95, #97 van 5-12) bijgewerkt met main en samen live.
+
+- **Nicoles worp:** een vis die ze uit het zwembad schept, slingert ze met het netje in een echte boog de rivier in. Is het water te ver
+  (`worp_m`), dan landt hij op het gras voorbij het bad, spartelt, en brengt ze hem met het netje naar de waterkant. De pad zet ze nog
+  steeds op het gras. Ze loopt om het bad heen, nooit erdoorheen (ook niet als ze om een stoel heen moet), en blijft niet eindeloos lopen
+  als ze niet bij de vis kan komen.
+- **Kip in het water:** een kip in paniek kan van de rand het water in fladderen (`valt_erin`). De teckels laten een drijvende kip met rust.
+- **Nacht in de bellyboat:** je hoofdlamp schijnt waar je kijkt, met een lichtvlek op het water: rood als je stil zit te wachten, wit als je
+  vaart of drilt. Het Garmin-scherm geeft een zwak blauw licht, de maten hebben een lampje op hun voorhoofd. 's Nachts bijten de meervallen
+  beter en zwemmen ze hoger.
+- Getest met `tools/nicoleworp.cjs`, `kipwater.cjs`, `nachtbelly.cjs`, `zwembad2.cjs`, `zwembadvissen.cjs`, `laadcheck.cjs`,
+  `lusfout.cjs`, `stoelweg.cjs`.
+
+## 7-12-2026 · Versie en wijzigingen, bijwerken met een tik
+
+- **Wat is er nieuw:** tik op het versienummer rechtsonder op het startscherm. Per versie een korte uitleg in gewone taal
+  (`src/wijzigingen.js`; bij elke live-zetting bovenaan een blok erbij, zie CLAUDE.md). Na een update verschijnt het scherm één keer
+  vanzelf, met "Niet meer tonen". Nieuwe spelers krijgen het niet. Met de controller: ← → kiezen, A = doen, B of ≡ = dicht.
+- **Nieuwe versie online:** het spel kijkt in `versie.json` bij het openen, bij terugkomen in de app en elk halfuur. Is er een nieuwe,
+  dan een oranje bolletje op de menuknop, bovenaan het startscherm "Nieuwe versie · bijwerken" en een eerste tegel in het
+  controllermenu. Niet terwijl je in de chat typt.
+- **Nooit vanzelf herladen.** Pas na een tik: een nieuwe service worker die nog wacht wordt meteen actief, dan laadt het spel opnieuw.
+  Karakter, instellingen, spullen en score blijven bewaard.
+- Getest met `node tools/update.cjs` (nieuw), `tools/laadcheck.cjs`, `tools/controllermenu.cjs`, `tools/lusfout.cjs`, `tools/laden.cjs`;
+  schermafbeeldingen met `BEELD=1 node tools/update.cjs`.
+
+## 6-12-2026 · Met stoel en al het water in
+
+- **Opstaan uit de steigertalk:** de rest blijft zitten en kletsen terwijl jij rondloopt. Loop je verder dan 25 m weg of ga je iets anders
+  doen, dan houdt de steigertalk op en gaat iedereen terug naar zijn plek. Met 🍺 ga je weer zitten.
+- **Een trap tegen een stoel waar iemand op zit, aan de waterkant:** stoel en persoon vliegen samen in een boog de Lot in, met een plons,
+  spetters en een kreet. Hij zwemt naar het dichtstbijzijnde RVS-trapje (of de instapplek), klimt eruit, staat even uit te hijgen en te
+  druipen en loopt terug naar zijn plek. Zijn stoel drijft weg met de stroming; je kunt hem uit het water vissen en terugzetten.
+  Een klap (slaan) of een stoel die niet bij het water staat: hij valt op de steiger, zoals eerst.
+- **De kreet:** nu nog `auw.mp3`. Bobs eigen opname ("Hee, doe normaal man!") komt in `assets/geluid/stemmen.json` met
+  `"wanneer": "stoel-water"` (en eventueel `"wie"`, `"tekst"`); dan klinkt die vanzelf.
+- **Jij erin:** schopt een andere speler (samen spelen) jouw stoel, dan lig jij in het water: zwem zelf naar het trapje en tik op Eruit,
+  of zwem naar de instapplek en loop de kant op.
+- **Samen spelen:** een andere speler die bij hem op een stoel zit, maar op jouw scherm staat daar geen stoel: dan staat hij (geen
+  zweven meer). De stoelen van de steigertalk worden nu ook bij de anderen in de rij gezet. Een trap tegen de stoel van een andere
+  speler gaat als bericht naar zijn spel: daar vliegt hij erin.
+- Getallen in `assets/gedrag.json` (`stoel_water`). Getest met `node tools/stoelwater.cjs` (BEELD=1 voor schermafbeeldingen),
+  `tools/stoelweg.cjs`, `tools/talkjn.cjs`, `tools/laadcheck.cjs`, `tools/lusfout.cjs`.
+
+## 6-12-2026 · Zwembad: mozaïektegels, thermometer met zeehondje, de dikke pad
+
+- **Zwembad naar Bobs foto:** kleine blauwe mozaïektegeltjes van 5 cm (licht-, middel- en donkerblauw, hier en daar een lila of grijs
+  tegeltje, lichte voegen), ook op de treden; de rand van grijs-beige korrelige steen. Echte texturen van ambientCG (CC0), bijgekleurd.
+- **Thermometer met een wit zeehondje** dobbert op het water: deint mee, tikt zacht tegen de wand, gaat opzij als je ertegenaan zwemt.
+- **De dikke pad** is groter en dikker (15 cm). Overdag kruipt hij door de tuin rond het bad en springt hij soms zelf het water in;
+  Nicole vist hem eruit met haar netje en zet hem op het gras.
+- Het badwater is iets helderder, zodat je de tegeltjes onder water beter ziet.
+- Tests zonder beeld zijn veel sneller: het water tekende bij elke teststap toch de spiegeling van de hele omgeving. Nu niet meer als er
+  geen beeld komt (in het spel verandert niets).
+- Getest met `node tools/zwembad2.cjs` (nieuw, 15 controles; `BEELD=1 MOOI=1 ALLEEN_BEELD=1` voor close-ups), `tools/zwembadvissen.cjs`,
+  `tools/traplopen.cjs`, `tools/lusfout.cjs` en `tools/laadcheck.cjs`.
+
+## 6-12-2026 · Steigertalk met Jan en Nicole
+
+- **Jan en Nicole doen mee aan de steigertalk.** Speel je een van hen, dan kun je met de knop 🍺 bij de rest gaan zitten (zonder hengel).
+  Als bewoner komen ze soms ook vanzelf. Met Jan of Nicole erbij staan er vijf stoelen, met allebei zes.
+- **Sigaretten bietsen:** zit Jan of Nicole er zonder de ander, dan vraagt die steeds een sigaret aan Paul of Dave. Die gooit het pakje
+  Marlboro, er gaat met de lippen een sigaret uit, het pakje gaat terug, opsteken (echte aansteker), roken met af en toe een trek en
+  wat rook, en is hij op, dan schiet hij hem weg en vraagt een nieuwe. Zitten ze er allebei, dan vragen ze niets.
+- **Wijn:** Jan drinkt rode wijn uit de fles, en veel: elke paar seconden een slok. Is de fles leeg, dan valt hij van zijn stoel: hij
+  wankelt, glijdt op zijn kont op de steiger, krabbelt op, pakt geknield een nieuwe fles van naast zijn stoel en gaat weer zitten. De lege
+  flessen blijven liggen. Nicole drinkt witte wijn uit een glas; haar fles staat naast haar stoel.
+- **Boeren en scheten:** met enige regelmaat, bij wie het doet (Jan het vaakst), met een klein gebaar van het lijf. Stil zodra iemand
+  in de chat gaat typen, net als de stemmen.
+- Echte modellen (Sketchfab, CC BY) en echte opnames (Freesound, CC0); bronnen in `assets/bronnen.json`. Alle getallen in
+  `assets/gedrag.json` (steigertalk).
+- Getest met `node tools/talkjn.cjs` (20 controles), `tools/talkgeluid.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`;
+  schermafbeeldingen op iPhone-formaat met `tools/talkjn-beeld.cjs`.
+
+## 6-12-2026 · Dave wakker slaan, overal door je eigen ogen, geen uitknop in de slaapkamer
+
+- **De slaper wakker maken:** sla Dave (of wie er in de toren slaapt) op zijn kop of lijf, of schop tegen zijn bed: hij schrikt, slaat
+  wild om zich heen met gebalde vuisten, valt uit bed op de vloer, krabbelt op, moppert (echte stem) en kruipt terug in bed.
+  Alleen echte geluiden (klap, trap, auw, zwiep, boef, oef) en bestaande bewegingen.
+- **Door je eigen ogen, overal:** twee knoppen rechtsboven (camera = van achter, oog = door je ogen), lopend binnen en buiten.
+  Je ziet je vuisten bij een klap en je voet bij een trap. De keuze blijft bewaard. Met de controller: Share of het controllermenu (Weergave).
+- **Uitknop in de slaapkamer gerepareerd:** een hengel die buiten in het gras lag, telde mee als "dichtbij" zonder naar de hoogte te kijken.
+  Boven in de duiventil kreeg je zo de knop Vissen; tikken gaf een hengel in je hand en de uitknop, midden in het bed. Nu telt de hoogte mee,
+  binnen is er geen Vissen, en loop je met een hengel naar binnen, dan blijft hij buiten liggen.
+- **Het bed en het nachtkastje zijn hard:** je loopt er niet meer doorheen; wie erin staat, staat meteen ernaast.
+- Getest met `node tools/davewakker.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`.
+
+## 6-12-2026 · Duiventil beneden opnieuw (stap 1)
+
+- **Voordeur verhuisd:** de deur zit niet meer in de toren maar ernaast, in het lage deel onder het pannendak: groene deur met
+  een lichte stenen omlijsting. Waar eerst de deur zat, zit nu een raam met groene luiken.
+- **Binnenkomen:** direct rechts de schemerlamp, links de tv, rechts het houten bankje. Recht voor je de trap, die links omhoog
+  gaat naar de slaapkamer. Rechts naast de trap de glazen deur (met het kippengordijntje) naar het gangetje.
+- **Gangetje:** links een inham achter de trap, rechts de gang naar de keuken (de keuken komt later), rechtdoor de bruine deur
+  naar buiten, achter de duiventil.
+- **Eén woonkamer:** de muur tussen het deel bij de voordeur en de toren is beneden breed open (met een donkere houten balk
+  erboven), zoals op de video's: vanaf de deur zie je meteen de trap en de glazen deur ernaast.
+- De kamers die in het witte huis gebouwd waren (keuken, slaapkamer, gang, serre) zijn weg: die klopten niet.
+- Meubels zijn hard: je loopt niet meer door de bank, de stoelen, de tv of het bankje.
+- Getest met `node tools/duiventil2.cjs` (nieuw), `tools/duiventilbeneden.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`.
+
+## 6-12-2026 · Nicole, teckels, madentafeltje, middelste steiger, alles hard
+
+- **Nicole:** hogere korte broek (geen blote reet meer), strontschep in de rechterhand en poepzakje aan de linker; bij het begin liggen er 10 hoopjes.
+- **Teckels:** ± 1,4× groter (geen kipmaat meer) en ze poepen vaker.
+- **Madentafeltje:** oppakken, meedragen en ergens anders neerzetten; de plek blijft bewaard.
+- **Middelste steiger naar Bobs foto:** band van het vlonder weg, buitentafel dichter bij het water met de dichte parasol, open gras tot het water.
+- **Alles hard:** het stalen bootje over zijn hele lengte, campingstoelen, kratten, tassen en boomstammen. De ezel loopt niet meer door bomen of door jou heen.
+
+## 5-12-2026 · Beeld, rustiger geluid, kleine sprekende kop
+
+- **Beeld: Vanzelf** (zoals in Homo game): tandwiel rechtsboven op het startscherm, keuze Vanzelf/Laag/Gewoon/Hoog, standaard Vanzelf.
+  Telefoon = Gewoon (zoals altijd), computer = Hoog; loopt het spel 5 tellen te traag, dan een stand lager. Keuze blijft bewaard.
+- **Rustiger geluid:** achtergrond zachter; kippen en haan vanzelf alleen af en toe; schoppen en slaan klinken altijd.
+- **Sprekende kop:** klein fotootje rechtsboven, alleen tijdens steigertalk; geen verhalen van Jan meer in de chat.
+
+## 5-12-2026 · Kies karakter, Jan en Nicole speelbaar
+
+- **Startscherm:** het karakter dat je speelt staat groot in beeld, met een plaatje van zijn eigen 3D-figuur. Met **Kies karakter**
+  open je een paneel met alle karakters; tik op een karakter om hem te kiezen. Werkt ook met een controller (kruis, A, B).
+  De sprekende kop bij de stemmen gebruikt dezelfde plaatjes.
+- **Jan is speelbaar:** rondlopen, zwemmen en maaien op zijn zitmaaier (een oude Sears-tuintrekker). Waar hij rijdt, wordt het gras
+  kort en lichter met maaistrepen; het groeit langzaam weer aan. Echt motorgeluid.
+- **Nicole is speelbaar:** de hoopjes van de teckels opruimen, zwemmen, slaan en schoppen.
+- Jan en Nicole vissen niet: geen hengels, boten, stoelen met hengel of steigertalk. Speel je een van hen, dan loopt die niet ook
+  nog als bewoner rond.
+- Steigertalk kent nu ook Jan en Nicole (samen spelen).
+- Getest met `node tools/karakter.cjs`, `tools/test.cjs`, `tools/laadcheck.cjs`, `tools/controllermenu.cjs`; schermafbeeldingen met
+  `tools/karakterbeeld.cjs`.

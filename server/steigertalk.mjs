@@ -10,12 +10,17 @@ import { WebSocketServer } from "ws";
 
 const PORT = +(process.env.PORT ?? 8796), MAP = process.env.MAP ?? "/root/data/steigertalk";
 fs.mkdirSync(MAP, { recursive: true });
-const NAMEN = new Set(["paul", "dave", "bob", "wim"]);
+const NAMEN = new Set(["paul", "dave", "bob", "wim", "jan", "nicole"]);   // (Bob 5-12) Jan en Nicole zijn ook speelbaar
 const kamers = new Map();   // naam -> { spelers: Map(ws -> { naam }), sessie, spullen }
 // (Bob 1-12) waar de spullen liggen, per kamer en blijvend (ook als iedereen weg is): wie inlogt, ziet ze waar een ander ze liet
 const wereldBestand = (kamer) => path.join(MAP, `wereld-${kamer.replace(/[^\w-]/g, "_")}.json`);
 const laadSpullen = (kamer) => { try { return JSON.parse(fs.readFileSync(wereldBestand(kamer), "utf8")); } catch { return {}; } };
 function bewaarSpullen(k, kamer) { clearTimeout(k.spulT); k.spulT = setTimeout(() => fs.writeFileSync(wereldBestand(kamer), JSON.stringify(k.spullen)), 1500); }
+// (Bob 4-12) het wedstrijdje: wie vangt vandaag de grootste? Per kamer per dag (Nederlandse tijd) de grootste vis van elke speler, blijvend.
+const scoreBestand = (kamer) => path.join(MAP, `score-${kamer.replace(/[^\w-]/g, "_")}.json`);
+const vandaag = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });   // 2026-12-04
+function laadScore(kamer) { try { const s = JSON.parse(fs.readFileSync(scoreBestand(kamer), "utf8")); if (s.dag === vandaag()) return s; } catch {} return { dag: vandaag(), lijst: {} }; }
+function scoreNu(k) { if (k.score.dag !== vandaag()) k.score = { dag: vandaag(), lijst: {} }; return k.score; }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const nu = () => new Date().toISOString();
 
@@ -53,12 +58,12 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 8 * 1024 });
 wss.on("connection", (ws, req) => {
   const u = new URL(req.url, "http://x"), naam = u.searchParams.get("naam"), kamerNaam = (u.searchParams.get("kamer") || "lot").slice(0, 32);
   if (!NAMEN.has(naam)) { ws.close(4000, "onbekende naam"); return; }
-  let k = kamers.get(kamerNaam); if (!k) kamers.set(kamerNaam, (k = { spelers: new Map(), sessie: null, spullen: laadSpullen(kamerNaam) }));
+  let k = kamers.get(kamerNaam); if (!k) kamers.set(kamerNaam, (k = { spelers: new Map(), sessie: null, spullen: laadSpullen(kamerNaam), score: laadScore(kamerNaam) }));
   if ([...k.spelers.values()].some((x) => x.naam === naam)) { ws.close(4001, "bezet"); return; }   // die speler is al aangemeld
   if (!k.sessie) { const t = nu(); k.sessie = { kamer: kamerNaam, begin: t, eind: t, wie: [], berichten: [], vangsten: [], bestand: `${t.replace(/[:.]/g, "-")}-${kamerNaam}.json` }; }
   ws.leeft = true; ws.on("pong", () => { ws.leeft = true; });
   k.spelers.set(ws, { naam }); k.sessie.wie.push(naam); bewaar(k);
-  ws.send(JSON.stringify({ soort: "welkom", wie: [...k.spelers.values()].map((s) => s.naam), berichten: k.sessie.berichten.slice(-30), spullen: Object.fromEntries(Object.entries(k.spullen).map(([id, x]) => [id, x.w])) }));
+  ws.send(JSON.stringify({ soort: "welkom", wie: [...k.spelers.values()].map((s) => s.naam), berichten: k.sessie.berichten.slice(-30), spullen: Object.fromEntries(Object.entries(k.spullen).map(([id, x]) => [id, x.w])), score: scoreNu(k) }));
   stuur(k, { soort: "binnen", naam }, ws);
   ws.on("message", (data) => {
     let b; try { b = JSON.parse(data); } catch { return; }
@@ -66,7 +71,9 @@ wss.on("connection", (ws, req) => {
     else if (b.soort === "chat" && typeof b.tekst === "string" && b.tekst.trim()) { const bericht = { t: nu(), naam, tekst: b.tekst.trim().slice(0, 300) }; k.sessie.berichten.push(bericht); k.sessie.eind = bericht.t; bewaar(k); stuur(k, { soort: "chat", ...bericht }); }
     else if (b.soort === "spul" && typeof b.id === "string" && /^[\w-]{1,40}$/.test(b.id) && Array.isArray(b.w) && b.w.length <= 8 && b.w.every((v) => typeof v === "number" && isFinite(v))) {   // een ding ligt ergens anders (Bob 1-12)
       if (!(b.id in k.spullen) && Object.keys(k.spullen).length >= 400) return; k.spullen[b.id] = { w: b.w, naam, t: nu() }; bewaarSpullen(k, kamerNaam); stuur(k, { soort: "spul", naam, id: b.id, w: b.w }, ws); }
-    else if (b.soort === "vangst") { const v = { t: nu(), naam, vis: String(b.vis ?? "vis").slice(0, 30), lengte: String(b.lengte ?? "").slice(0, 12) }; k.sessie.vangsten.push(v); bewaar(k); stuur(k, { soort: "vangst", ...v }); }
+    else if (b.soort === "vangst") { const v = { t: nu(), naam, vis: String(b.vis ?? "vis").slice(0, 30), lengte: String(b.lengte ?? "").slice(0, 12) }; k.sessie.vangsten.push(v); bewaar(k); stuur(k, { soort: "vangst", ...v });
+      const m = Number(b.m), sc = scoreNu(k);   // het scorebord: is dit zijn grootste van vandaag?
+      if (isFinite(m) && m > 0.02 && m < 5 && !(sc.lijst[naam]?.m >= m)) { sc.lijst[naam] = { vis: v.vis, m: +m.toFixed(2), lengte: v.lengte, t: v.t }; fs.writeFileSync(scoreBestand(kamerNaam), JSON.stringify(sc)); stuur(k, { soort: "score", score: sc, naam }); } }
   });
   ws.on("close", () => { k.spelers.delete(ws); stuur(k, { soort: "weg", naam }); k.sessie.eind = nu(); bewaar(k);
     if (!k.spelers.size) { if (!k.sessie.berichten.length && !k.sessie.vangsten.length) fs.rmSync(path.join(MAP, k.sessie.bestand), { force: true }); k.sessie = null; } });   // lege sessies niet bewaren

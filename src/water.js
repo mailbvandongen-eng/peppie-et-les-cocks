@@ -21,12 +21,12 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
   const zon = new THREE.Vector3(0.45, 0.62, 0.3).normalize();
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { tRefl: { value: rt.texture }, tDiep: { value: diepTex }, uMaat: { value: maat }, uT: { value: 0 }, uTexMat: { value: texMat }, uZon: { value: zon }, uMist: { value: new THREE.Color("#c4d6e2") }, uMistBereik: { value: new THREE.Vector2(220, 700) }, uRust: { value: 1 } },
+    uniforms: { tRefl: { value: rt.texture }, tDiep: { value: diepTex }, uMaat: { value: maat }, uT: { value: 0 }, uTexMat: { value: texMat }, uZon: { value: zon }, uMist: { value: new THREE.Color("#c4d6e2") }, uMistBereik: { value: new THREE.Vector2(220, 700) }, uRust: { value: 1 }, uLampP: { value: new THREE.Vector3() }, uLampR: { value: new THREE.Vector3(0, -1, 0) }, uLampK: { value: new THREE.Color(0, 0, 0) }, uLampHoek: { value: new THREE.Vector2(0.85, 0.95) } },   /* de hoofdlamp 's nachts (src/nacht.js) */
     vertexShader: `
       uniform mat4 uTexMat; varying vec4 vRefl; varying vec3 vWp;
       void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWp = wp.xyz; vRefl = uTexMat * wp; gl_Position = projectionMatrix * viewMatrix * wp; }`,
     fragmentShader: `
-      uniform sampler2D tRefl, tDiep; uniform float uMaat, uT, uRust; uniform vec3 uZon, uMist; uniform vec2 uMistBereik; varying vec4 vRefl; varying vec3 vWp;
+      uniform sampler2D tRefl, tDiep; uniform float uMaat, uT, uRust; uniform vec3 uZon, uMist; uniform vec2 uMistBereik; uniform vec3 uLampP, uLampR, uLampK; uniform vec2 uLampHoek; varying vec4 vRefl; varying vec3 vWp;
       vec2 golf(vec2 p, vec2 d, float k, float w, float a) { float f = dot(p, d) * k + uT * w; return d * cos(f) * a * k; }
       void main() {
         vec2 p = vWp.xz; float afst = distance(cameraPosition, vWp);
@@ -45,6 +45,10 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
         float a = clamp(weg * 1.05, 0.03, 0.94);
         vec3 c = mix(kleur, refl, fres); a = mix(a, 1.0, fres);
         float zon = pow(max(dot(reflect(-v, n), normalize(vec3(0.45, 0.62, 0.3))), 0.0), 380.0) * 3.0; c += vec3(1.0, 0.95, 0.85) * zon; a = max(a, min(1.0, zon));
+        // de hoofdlamp ('s nachts, src/nacht.js): een lichtvlek op het water waar je naartoe kijkt, en een glinstering van de lamp in de golfjes
+        if (uLampK.r + uLampK.g + uLampK.b > 0.001) { vec3 L = vWp - uLampP; float d = length(L); vec3 l = L / d; float s = smoothstep(uLampHoek.x, uLampHoek.y, dot(l, uLampR)) / (1.0 + d * d * 0.35);
+          float glim = pow(max(dot(reflect(-v, n), -l), 0.0), 160.0) * smoothstep(uLampHoek.x - 0.15, uLampHoek.y, dot(l, uLampR)) * 2.0;
+          c += uLampK * (kleur * 2.2 * s + glim * 0.35 / (1.0 + d * 0.3)); a = max(a, min(1.0, s * 1.5)); }
         float m = smoothstep(uMistBereik.x, uMistBereik.y, afst); c = mix(c, uMist, m); a = mix(a, 1.0, m);
         gl_FragColor = vec4(c, a);
         #include <tonemapping_fragment>
@@ -105,7 +109,7 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
       const memo = new Map(), r = besluit(v.o, memo); reden.set(v.o, r); if (r === "ver" || r === "onder") { v.x = e[12]; v.y = e[13]; v.z = e[14]; verI++; } else { if (!r) { v.o.layers.enable(SPIEGEL); dichtZet(v.o, memo); } ver.splice(verI, 1); } } }
   mesh.userData.spiegel = { cam: spiegelCam, reden, KEUS, dicht };   // voor de meetscripts
 
-  let beurt = 0;
+  let beurt = 0, dunTel = 0;
   const kijk = new THREE.Vector3(), vorigeKijk = new THREE.Vector3();
   /** Elk beeld (op de telefoon om de drie beelden) de spiegeling opnieuw renderen. verberg = dingen die niet gespiegeld hoeven.
    *  (lokaal 1-12) Telefoon: om de drie beelden, en om de twee zolang de camera draait (meer dan ± 4° sinds de vorige spiegeling),
@@ -113,9 +117,11 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
    *  (texMat hoort bij het beeld waarmee hij gemaakt is), dus hij schuift niet mee. */
   function stap(dt, verberg = []) {
     mat.uniforms.uT.value += dt; if (wortelS) bijhouden(dt);
+    if (api.zonderBeeld?.()) return;   /* geen beeld dit keer (tests zonder beeld, src/main.js): dan ook geen spiegelpas; die tekende de hele scène bij elke teststap */
     const y = mesh.position.y; camera.updateMatrixWorld(); const cp = v1.setFromMatrixPosition(camera.matrixWorld);
     rot.extractRotation(camera.matrixWorld); kijk.set(0, 0, -1).applyMatrix4(rot);
     if (telefoon) { beurt++; if (beurt < KEUS.elke - 1 || (beurt < KEUS.elke && kijk.angleTo(vorigeKijk) < KEUS.draai)) return; beurt = 0; vorigeKijk.copy(kijk); }
+    if (api.dunner > 1) { dunTel = (dunTel + 1) % api.dunner; if (dunTel && kijk.angleTo(vorigeKijk) < 0.35) return; vorigeKijk.copy(kijk); }   // (Bob 6-12) Beeld "Laag": de spiegeling maar af en toe vernieuwen (bij flink draaien meteen)
     if (cp.y < y) return; // onder water: geen spiegeling
     doel.copy(kijk).add(cp);
     spiegelCam.position.set(cp.x, 2 * y - cp.y, cp.z); spiegelCam.up.set(0, 1, 0).applyMatrix4(rot); spiegelCam.up.y *= -1; spiegelCam.lookAt(doel.x, 2 * y - doel.y, doel.z);
@@ -133,7 +139,8 @@ export function maakWater(renderer, scene, camera, W, { maat = 1080, telefoon = 
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, spiegelCam); renderer.setRenderTarget(oud); sm.autoUpdate = schaduw; sm.needsUpdate = nodig;
     mesh.visible = true; for (const o of verberg) o.visible = o.userData.wasZichtbaar; for (const d of verstopt) d.visible = true; verstopt.length = 0;
   }
-  return { mesh, mat, stap, spiegelLaag };
+  const api = { mesh, mat, stap, spiegelLaag, dunner: 0 };   // dunner: om de hoeveel beelden de spiegeling vernieuwd wordt (0 = elk beeld; Beeld "Laag")
+  return api;
 }
 
 /** Maak een materiaal "onder water": hoe dieper onder het oppervlak, hoe meer het opgaat in het groene water.

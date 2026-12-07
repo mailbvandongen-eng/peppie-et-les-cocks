@@ -13,9 +13,11 @@ import { registreerClip } from "./mensen.js";
 export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   // de schoolslag: een echte opname (CMU Graphics Lab Motion Capture Database, proefpersoon 125 "Swimming", opname 2, één slag van
   // 1,65 s), overgezet op het skelet van het spel met tools/zwemmen/ (amc2bvh.py, overzet.py). Alleen de draaiingen per bot.
-  try { const g = await laad("mensen/schoolslag.glb"), c = g.animations[0]; c.tracks = c.tracks.filter((t) => t.name.endsWith(".quaternion")); registreerClip("schoolslag", c); } catch (e) { console.warn("schoolslag", e); }
+  // (Bob 3-12) de schoolslag (mensen/schoolslag.glb) wordt niet meer geladen: hij werkte niet (het lijf vouwde dubbel)
   const ZB = dom.zwembad, WATER = ZB.y - 0.12, BODEM = ZB.y - 1.5, HB = ZB.b / 2, HD = ZB.d / 2;
   const lok = (p) => dom.lokaal(p.clone()), wer = (lx, y, lz) => { const p = dom.wereld(lx, 0, lz); p.y = y; return p; };
+  /** Sta je op de trap (de treden aan de huiskant, src/domein.js ZB.trap)? Daar loop je, je zwemt niet. */
+  const opTrap = (p) => { const t = ZB.trap; if (!t) return false; const l = lok(p); return l.x >= t.x0 - 0.2 && l.x <= t.x1 && Math.abs(l.z - ZB.z) < HD; };
   const inBad = (p, marge = 0) => { const l = lok(p); return Math.abs(l.x - ZB.x) < HB - marge && Math.abs(l.z - ZB.z) < HD - marge; };
   /** Het dichtste punt op de waterrand (wereld) en de richting het water in. */
   function rand(p) { const l = lok(p), x = klem(l.x, ZB.x - HB, ZB.x + HB), z = klem(l.z, ZB.z - HD, ZB.z + HD); const naar = wer(ZB.x, 0, ZB.z).sub(wer(x, 0, z)).setY(0).normalize(); return { p: wer(x, 0, z), naar }; }
@@ -33,7 +35,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   }
   function stapVissen(dt, zwemmer) {
     for (const f of vissen) { f.t += dt; f.mixer?.update(dt);
-      if (!f.doel || f.p.distanceTo(f.doel) < 0.3) { const l = V(ZB.x + tussen(-HB + 0.5, HB - 0.5), 0, ZB.z + tussen(-HD + 0.5, HD - 0.5)); f.doel = wer(l.x, tussen(BODEM + 0.25, WATER - 0.3), l.z); }
+      if (!f.doel || f.p.distanceTo(f.doel) < 0.3) { const l = V(ZB.x + tussen(-HB + 0.5 + (ZB.trap ? ZB.trap.x1 - ZB.trap.x0 : 0), HB - 0.5), 0,   /* niet in de treden (Bob 3-12) */ ZB.z + tussen(-HD + 0.5, HD - 0.5)); f.doel = wer(l.x, tussen(BODEM + 0.25, WATER - 0.3), l.z); }
       if (zwemmer && zwemmer.distanceTo(f.p) < 1.0) f.doel = f.p.clone().add(f.p.clone().sub(zwemmer).setY(0).normalize().multiplyScalar(1.5)).setY(f.p.y);   // ze wijken uit voor jou
       if (!inBad(f.doel, 0.4)) f.doel = null; else { const d = f.doel.clone().sub(f.p), l = d.length(); f.p.addScaledVector(d, Math.min(1, (f.snel * dt) / l)); f.g.position.copy(f.p); f.g.lookAt(f.p.clone().add(d)); f.g.rotateY(Math.sin(f.t * 7) * 0.12); } }
   }
@@ -53,7 +55,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
   function hoofdOp(w, y, snel = 6, dt = 0.05) { w.g.updateMatrixWorld(true); const k = w.m.plek("DEF-head").y; w.g.position.y += (y - k) * Math.min(1, dt * snel); }
 
   return {
-    vissen, inBad,
+    vissen, inBad, opTrap, peil: WATER /* het waterpeil van het bad (src/fysica.js: drijven) */, __ZB: ZB, __lok: lok, __wer: wer,   /* (tests) */
     get fase() { return S.fase; },
     get emmer() { return S.emmer; },
     /** Voeg een gevangen vis toe aan de emmer (vangst). */
@@ -84,7 +86,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
           S.onder = true; S.p.y = WATER - 0.6; S.v.setY(0).multiplyScalar(groot ? 0.3 : 0.8); zet(groot ? "zakt" : "glijdt"); }
       } else if (S.fase === "zakt" || S.fase === "glijdt") {   // na de plons: onder water, en dan weer boven
         const k = S.t / (S.fase === "zakt" ? 1.0 : 1.3); S.p.addScaledVector(S.v, dt); S.v.multiplyScalar(1 - dt * 1.5);
-        w.m.zet("schoolslag", 0.4); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x; w.g.position.z = S.p.z; hoofdOp(w, WATER - 0.7 + k * 0.85, 8, dt);
+        w.m.zet("staan"); w.m.mixer.update(dt); w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x; w.g.position.z = S.p.z; hoofdOp(w, WATER - 0.7 + k * 0.85, 8, dt);
         if (S.fase === "glijdt") { w.g.updateMatrixWorld(true); pijl(w); }
         if (k >= 1) { S.onder = false; zet("zwemt"); }
       } else if (S.fase === "zwemt" || S.fase === "klimt") {
@@ -95,13 +97,15 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
         // sturen: de joystick zoals te voet (vooruit = van de camera af)
         if (kracht > 0.15) { const dx = -Math.sin(c.camYaw) * s.y + Math.cos(c.camYaw) * s.x, dz = -Math.cos(c.camYaw) * s.y - Math.sin(c.camYaw) * s.x; let d = kortsteHoek(Math.atan2(dx, dz) - S.yaw); S.yaw += d * Math.min(1, dt * 2.5); }
         const f = V(Math.sin(S.yaw), 0, Math.cos(S.yaw));
-        const act = w.m.actie, fase = act && w.m.huidig === "schoolslag" ? (act.time / act.getClip().duration) % 1 : 0; S.slag = fase;
-        if (kracht > 0.15) { const stoot = fase < 0.18 ? 1.6 : fase > 0.35 && fase < 0.55 ? 0.7 : 0; S.snel += (stoot * kracht - S.snel * 1.6) * dt; }   // de beenslag geeft de meeste vaart, dan de armen, dan glijden
-        else S.snel *= 1 - dt * 2;
+        // (Bob 3-12: "haal die schoolslag eruit, dat werkt niet") vooruit: de crawl van de Universal Animation Library (Swim_Fwd_Loop, gemaakt voor dit
+        // skelet); stil: rechtop in het water, het hoofd erboven (geen Swim_Idle_Loop: die armen wijd, Bob 30-11). De vaart komt rustig op en zakt rustig uit.
+        S.snel += ((kracht > 0.15 ? 1.3 * Math.min(1, kracht) : 0) - S.snel) * Math.min(1, dt * (kracht > 0.15 ? 1.5 : 0.8));
         const n = S.p.clone().addScaledVector(f, Math.max(0, S.snel) * dt); if (inBad(n, 0.35)) S.p.copy(n); else S.snel = 0;
+        // (Bob 3-12) zwem je tegen de trap aan, dan sta je op de onderste trede en loop je eruit (eerst kon je er alleen aan de rand uit klimmen)
+        if (!S.onder && ZB.trap && S.t > 1 && lok(S.p).x < ZB.trap.x1 - 0.1) {   /* pas na een seconde in het water, en echt boven de onderste trede: anders stond je meteen na het instappen weer op de trap (pingpong) */ const l = lok(S.p), q = wer(Math.min(l.x, ZB.trap.x1 - 0.17), 0, l.z); q.y = W.vloer?.(q.x, q.z) ?? (ZB.y - 1.06); zet("uit"); return { klaar: q }; }
         if (invoer.Atik) S.onder = !S.onder;
-        const zwemt = kracht > 0.15 || S.snel > 0.08; w.m.zet("schoolslag", zwemt ? 0.8 + 0.3 * kracht : 0.3);   // stil: dezelfde echte slag, heel langzaam (dobberen, liggend in het water); Swim_Idle_Loop had de armen wijd op schouderhoogte (Bob 30-11: "die gekke ruststand") w.m.mixer.update(dt);
-        w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + 0.04, 4, dt);
+        const zwemt = kracht > 0.15 || S.snel > 0.25; w.m.zet(zwemt ? "zwemmen" : "staan", zwemt ? 0.7 + 0.4 * Math.min(1, S.snel) : 1); w.m.mixer.update(dt);
+        w.g.rotation.set(0, S.yaw, 0); w.g.position.x = S.p.x - f.x * (zwemt ? 0.0 : 0); w.g.position.z = S.p.z; hoofdOp(w, S.onder ? WATER - 0.95 : WATER + (zwemt ? 0.04 : 0.14), 4, dt);   // stil: rechtop, de kin boven water
         if (zwemt) { if (!S.onder && Math.random() < dt * 2) spetter?.(w.m.plek("DEF-handR").setY(WATER), 3, 0.2); }
         S.p.y = w.m.plek("DEF-head").y;
         A = S.onder ? "Boven" : "Duiken";

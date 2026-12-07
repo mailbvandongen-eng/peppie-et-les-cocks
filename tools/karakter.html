@@ -1,0 +1,23 @@
+<!doctype html><html><head><base href="../"></head><body style="margin:0;background:transparent"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+// Het karakterplaatje van één figuur (kop en schouders, doorzichtige achtergrond), voor het startscherm en de sprekende kop: ?wie=paul.
+// Alle karakters met dezelfde camerahoek en hetzelfde licht. Gemaakt door tools/karakterportret.cjs (assets/karakter/<naam>.png).
+import * as THREE from "three"; import { laadMensen, maakMens, zetBril } from "./src/mensen.js";
+const wie = new URLSearchParams(location.search).get("wie") ?? "paul";
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.setClearColor(0x000000, 0);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight("#e8f2ff", "#7a6f58", 1.5));
+const zon = new THREE.DirectionalLight("#fff4e4", 2.6); zon.position.set(1.6, 2.4, 2.2); s.add(zon); s.add(zon.target);
+const rand = new THREE.DirectionalLight("#cfe4ff", 1.1); rand.position.set(-2, 1.5, -1.5); s.add(rand);
+{ const t = await new THREE.TextureLoader().loadAsync("assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.5; }
+await laadMensen();
+const m = maakMens(wie); s.add(m.object); m.detail?.(true, true);
+if (wie === "wim") { m.object.scale.multiplyScalar(1.07); zetBril(m, "zwart"); } if (wie === "nicole") zetBril(m, "zwart");   // zoals in het spel (src/main.js)
+m.zet("staan", 1, 0, true); m.mixer.update(0.6); m.object.updateMatrixWorld(true);
+const kop = m.object.getObjectByName("DEF-head").getWorldPosition(new THREE.Vector3());
+// iets van links voor, op ooghoogte: kop en schouders in beeld, voor iedereen dezelfde maat (de kop op dezelfde plek)
+const c = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.05, 20), doel = kop.clone().add(new THREE.Vector3(0, -0.015, 0));
+c.position.copy(doel).add(new THREE.Vector3(0.42, 0.08, 1.42)); c.lookAt(doel); zon.target.position.copy(doel);
+// de texturen (KTX2) komen later binnen: een paar seconden blijven tekenen
+const t0 = performance.now(); (function teken() { r.render(s, c); if (performance.now() - t0 < 4000) requestAnimationFrame(teken); else window.KLAAR = JSON.stringify({ wie, kop: kop.toArray().map((v) => +v.toFixed(3)) }); })();
+</script></body></html>

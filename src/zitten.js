@@ -116,6 +116,8 @@ export function maakZitten({ dom, W, scene, fys, leven, geluid, vb, maakHengel, 
 
   return {
     get aan() { return Z.aan; },
+    /** (Bob 6-12) de stoel waar je nu op zit (of null): voor als een ander hem onder je vandaan schopt (src/stoelwater.js) */
+    get stoel() { return Z.aan ? Z.stoel : null; },
     get beet() { return melder.aan; },
     testBeet() { melder.start({ soort: "Meerval", lengte: 1.4 }); },
     /** De stoel waar je op kunt gaan zitten (binnen 1,3 m, met water ervoor), of null. */
