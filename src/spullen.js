@@ -76,7 +76,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
 
   // ---------- 3. de karpertent op het gras bij de linker steiger, net naast de boom, open naar de picknicktafel, met stretcher en JBL ----------
   // (Paul, lokaal 29-11: de tent stond bij de rechter steiger; daar ligt nu de vakantieboot)
-  const SR = st("rechts"), tx = 22.8, tz = dom.oeverZ(tx) - 4.6, tentO = zet(tent.scene, tx, tz, Math.atan2(-6.5 - tx, dom.oeverZ(-6.5) - 6 - tz));
+  const SR = st("rechts"), tx = 22.8, tz = dom.oeverZ(tx) - 4.6, tentO = zet(tent.scene, tx, tz, Math.atan2(-6.5 - tx, dom.oeverZ(-6.5) - 6 - tz)); W.tent = tentO;   // (Bob 8-12) de stoeltjes, kratten en blikjes staan rondom de tent (main.js)
   // ---------- 3b. de vakantieboot (AM 780, 7,80 m, op ware grootte) afgemeerd langs de rechter steiger, tegen de banden ----------
   { const b = vakantieboot.scene; b.traverse((o) => { if (o.isMesh && [o.material].flat().some((m) => m?.name === "onzichtbaar")) o.visible = false; });   // loopvlak, botsvorm, watermasker
     b.position.set(SR.x, 0, SR.z0 + 2.15 + 0.3 + 1.26); b.rotation.y = Math.PI / 2; schaduw(b); D.add(b); b.updateMatrixWorld(true); W.vakantieboot = b; }

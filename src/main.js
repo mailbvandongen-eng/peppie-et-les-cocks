@@ -567,14 +567,23 @@ legCocks();
 // (Bob 5-12) de slaper wakker slaan of schoppen: schrikken, wild om zich heen slaan, uit bed vallen, opstaan, mopperen, terug in bed (src/wakker.js)
 W.wakker = maakWakker({ huis, bed: huis.bedDoos, slaper: () => (cocks !== peppie && !cocks.extern && !W.talk?.doetMee(cocks) && !cocks.inDeLot ? cocks : null), terugInBed: () => legCocks(false), speler: () => ({ w: peppie, loop }), geluid,
   vrij: (x, z, y) => !W.inMeubel(x, z, y, 0.15) && !W.inHuis(x, z, 0.12) && Math.abs(W.vloer(x, z, y + 0.1) - y) < 0.15 });
-// spullen in de tuin: stoel, kratten en blikjes bij de oever
-{ const zet = (o, r, b, draai = 0) => { const p = W.oeverPunt.clone().addScaledVector(u, -r).addScaledVector(t, b); o.position.set(p.x, W.hoogte(p.x, p.z), p.z); o.rotation.y = huis.yaw + draai; scene.add(o); };
+// spullen in de tuin: twee campingstoeltjes, kratten en blikjes (Bob 8-12: "die moeten allemaal rondom deze tent staan", de karpertent bij de linker steiger)
+{ const T = W.tent; T.updateMatrixWorld(true); const c = T.getWorldPosition(V()), F = T.localToWorld(V(0, 0, 1)).sub(c).setY(0).normalize(), R = V(F.z, 0, -F.x), m = new THREE.Box3().setFromObject(T).getSize(V()), r = Math.max(m.x, m.z) / 2;
+  const zet = (o, f, s_, draai = 0) => { const p = c.clone().addScaledVector(F, f).addScaledVector(R, s_); o.position.set(p.x, W.hoogte(p.x, p.z), p.z); o.rotation.y = Math.atan2(F.x, F.z) + draai; scene.add(o); };
   // stoel, krat en blikje hebben hun maat in het bestand zelf (meubels/campingstoel.glb, drank/krat.glb, drank/blik.glb; issue #16, lokaal 1-12)
-  const stoel = spul.vorm("stoel"); zet(stoel, 4, 9, Math.PI / 2); zet(spul.vorm("stoel"), 4.4, 10.6, Math.PI / 2 + 0.3);
+  zet(spul.vorm("stoel"), r + 1.4, -1.1, 0.35); zet(spul.vorm("stoel"), r + 1.6, 0.9, -0.3);   // twee stoeltjes voor de opening, met de rug naar de tent
   const groen = new THREE.MeshStandardMaterial({ color: "#1b7a37", roughness: 0.55 });
-  for (let i = 0; i < 3; i++) { const k = spul.vorm("krat"); k.traverse((o) => { if (o.isMesh) o.material = groen; }); zet(k, 5 + (i > 1 ? 0.5 : 0), 11.8 + (i > 1 ? 0.6 : 0)); if (i === 1) k.position.y += 0.29; }
-  const blikGroen = new THREE.MeshStandardMaterial({ color: "#16803a", roughness: 0.3, metalness: 0.55 });
-  for (let i = 0; i < 14; i++) { const b = spul.vorm("blik"); b.traverse((o) => { if (o.isMesh) o.material = blikGroen; }); zet(b, 4 + tussen(-1.2, 1.2), 10 + tussen(-1.6, 1.6), Math.random() * 6); if (i % 2) { b.rotation.z = Math.PI / 2; b.position.y += 0.035; } } }
+  for (let i = 0; i < 3; i++) { const k = spul.vorm("krat"); k.traverse((o) => { if (o.isMesh) o.material = groen; }); zet(k, r * 0.2 + (i > 1 ? 0.6 : 0), r + 0.55, 0.1); if (i === 1) k.position.y += 0.29; }   // de kratten opgestapeld naast de tent
+  const blikGroen = new THREE.MeshStandardMaterial({ color: "#16803a", roughness: 0.3, metalness: 0.55 }); W.blikGroen = blikGroen;
+  for (let i = 0; i < 14; i++) { const b = spul.vorm("blik"); b.traverse((o) => { if (o.isMesh) o.material = blikGroen; }); zet(b, r + tussen(0.3, 2.8), tussen(-2.2, 2.2), Math.random() * 6); if (i % 2) { b.rotation.z = Math.PI / 2; b.position.y += 0.035; } } }
+// (Bob 8-12 "naarmate de steigertalk vordert moeten er steeds meer lege blikjes bier verschijnen, net als bij de tent") tijdens de steigertalk valt er
+// om de zoveel tijd een leeg blikje bij de rij op de steiger neer (gedrag.json steigertalk.leeg_blik_s); ze blijven liggen tot je het spel opnieuw start.
+const legeBlikjes = []; let legeBlikT = 20;
+function stapLegeBlikjes(dt) { if (!W.talk?.aan || !W.talk.midden) return; if ((legeBlikT -= dt) > 0) return; const G = W.gedrag?.steigertalk ?? {}; { const r_ = G.leeg_blik_s ?? [35, 80]; legeBlikT = tussen(r_[0], r_[1]); } if (legeBlikjes.length >= (G.leeg_blik_max ?? 40)) return;
+  const M = W.talk.midden; for (let k = 0; k < 8; k++) { const x = M.x + tussen(-2.6, 2.6), z = M.z + tussen(-2.6, 2.6); if (W.opSteiger(x, z) == null) continue;
+    const b = spul.vorm("blik"); b.traverse((o) => { if (o.isMesh) o.material = W.blikGroen; }); b.position.set(x, W.vloer(x, z) + 0.035, z); b.rotation.set(0, Math.random() * 6.3, Math.PI / 2); scene.add(b); legeBlikjes.push(b); return; } }
+W.legeBlikjes = legeBlikjes;
+
 
 // ---------- bediening ----------
 const invoer = { sonarSleep: 0, links: false, rechts: false, x: 0, y: 0, A: false, Atik: false, B: false, Btik: false, op: false, neer: false, toets: {} };
@@ -1501,7 +1510,7 @@ function lusBeeld(t) {
   W.breuk?.stap(dt);   // stoelbreuk: een bot die doorzakt, de poot eruit trekken, de poot als knuppel in de hand (src/stoelbreuk.js)
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
-  W.badmeester?.stap(dt); W.kerstKnipper?.(spel.t);   // (Bob 8-12) de lampjes van de kerstboom knipperen   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
+  W.badmeester?.stap(dt); stapLegeBlikjes(dt); W.kerstKnipper?.(spel.t);   // (Bob 8-12) de lampjes van de kerstboom knipperen   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
   W.maaier?.altijd(dt, peppie.g.position);   // het gras groeit aan, de sprieten rond jou (src/maaier.js, Bob 5-12)
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ if (spel.modus === "belly" && boot.visible) W.nacht.richt(hoofdlampBelly()); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.thermometer?.stap(dt); /* (Bob 6-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); W.wakker.stap(dt); /* (Bob 5-12) */ /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) water.stap(dt);   /* (6-12) tests zonder beeld: ook de spiegeling niet (die render kostte in SwiftShader soms 10 minuten voor één beeld) */ vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
