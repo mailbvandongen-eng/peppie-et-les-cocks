@@ -382,8 +382,8 @@ export function bouwDomein(W, scene) {
     const K = (() => {
       const [dg0, dg1] = KK.doorgang, hD = 2.05, x0 = KK.x0, x1 = KK.x1, xw = KK.xw, z0 = KK.z0, z1 = KK.z1, S = KK.slaap, W_ = KK.wc, R_ = KK.raam;
       const binnenT = (n, r = 1, kleur = null) => { const t = new THREE.TextureLoader().load(`assets/binnen/${n}.jpg?v=${window.VERSIE ?? ""}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(r, r); return t; };
-      const Mroze = mat("keukenroze", { color: "#f1dcd6", roughness: 0.92 }), Mkplaf = mat("plafondkeuken", { color: "#f4f2ee", emissive: "#4d4a45", roughness: 0.95 });
-      const Mkvloer = mat("keukenvloer", { map: binnenTex("tegels-beige", 0.5), color: "#b9ada2", roughness: 0.55 }), Mslvloer = mat("slaapvloer", { map: binnenTex("tegels-beige", 0.5), color: "#6e4b3a", roughness: 0.6 });
+      const Mroze = mat("keukenroze", { color: "#f8d9cc", roughness: 0.92 }), Mkplaf = mat("plafondkeuken", { color: "#f4f2ee", emissive: "#6b6760", roughness: 0.95 });
+      const Mkvloer = mat("keukenvloer", { map: binnenTex("tegels-beige", 0.5), color: "#d9d4cf", roughness: 0.55 }), Mslvloer = mat("slaapvloer", { map: binnenTex("tegels-beige", 0.5), color: "#6e4b3a", roughness: 0.6 });
       const Msteen = mat("slaapsteen", { map: binnenT("muur-steen-gewit", 0.4), roughness: 0.95 }), Mslwit = mat("slaapwit", { color: "#f2f0ea", roughness: 0.95 });
       const Mwctegel = mat("wctegel", { map: (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#b9b6b0"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#a9a59f"; x.fillRect(0, 0, 128, 2); x.fillRect(0, 64, 128, 2); x.fillRect(0, 0, 2, 64); x.fillRect(64, 64, 2, 64);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / 1.2, 1 / 0.6); return t; })(), roughness: 0.5 });   // grote grijze tegels (rondgang 68-70 s)
@@ -393,14 +393,16 @@ export function bouwDomein(W, scene) {
       const pvcRaam = (as, c, a0, a1, ya, yb, n, dik, glas = Mglaskeuken) => { const L = a1 - a0, h = yb - ya, m = (a0 + a1) / 2, ym = (ya + yb) / 2, k = 0.065, B = (u, yy, b_, hh, d_, mm, cc = c) => as === "x" ? doos(u, yy, cc, b_, hh, d_, mm) : doos(cc, yy, u, d_, hh, b_, mm);
         B(m, ya + k / 2, L, k, 0.07, Mpvc); B(m, yb - k / 2, L, k, 0.07, Mpvc); B(a0 + k / 2, ym, k, h, 0.07, Mpvc); B(a1 - k / 2, ym, k, h, 0.07, Mpvc); B(m, ym, L - 2 * k, h - 2 * k, 0.01, glas);
         for (let i = 1; i < n; i++) B(a0 + (L * i) / n, ym, 0.085, h, 0.07, Mpvc);
-        for (const [u, b_] of [[a0 - 0.005, 0.01], [a1 + 0.005, 0.01]]) B(u, ym, b_, h, dik, Mbinwit); B(m, yb + 0.005, L, 0.01, dik, Mbinwit); B(m, ya - 0.012, L + 0.04, 0.024, dik + 0.04, Mbinwit); };   // de dagkanten en de vensterbank
+        for (const u of [a0 + 0.006, a1 - 0.006]) B(u, ym, 0.012, h, dik + 0.004, Mbinwit); B(m, yb - 0.006, L, 0.012, dik + 0.004, Mbinwit);   /* binnen de opening: anders schemerde de baksteen van de muur erdoor */ B(m, ya - 0.012, L + 0.04, 0.024, dik + 0.04, Mbinwit); };   // de dagkanten en de vensterbank
       // --- vloeren en plafonds (één hoogte met de gang); de vloer loopt door de doorgang
       doos((x0 + x1) / 2, y - 0.01, (z0 + z1) / 2, x1 - x0, 0.02, z1 - z0, Mkvloer); doos((6.8 + x0) / 2, y - 0.01, (dg0 + dg1) / 2, x0 - 6.8, 0.02, dg1 - dg0, Mkvloer);
       doos((S.x0 + S.x1) / 2, y - 0.01, (S.z0 + S.z1) / 2, S.x1 - S.x0, 0.02, S.z1 - S.z0, Mslvloer); doos((x1 + xw) / 2, y - 0.01, (dg0 + dg1) / 2, xw - x1, 0.02, dg1 - dg0, Mkvloer);
       vlakken.push([6.8, z0, S.x1, z1, y]);
       doos((x0 + x1) / 2, y + H + 0.005, (z0 + z1) / 2, x1 - x0, 0.01, z1 - z0, Mkplaf); doos((S.x0 + S.x1) / 2, y + H + 0.005, (S.z0 + S.z1) / 2, S.x1 - S.x0, 0.01, S.z1 - S.z0, Mkplaf);
       doos((x0 + x1) / 2, y + H - 0.09, -3.95, x1 - x0, 0.18, 0.16, Mbalkdonker);   // een donkere balk over de eethoek (rondgang 60-62 s)
-      for (const z of [-5.0, -6.3, -7.6]) doos((S.x0 + S.x1) / 2, y + H - 0.08, z, S.x1 - S.x0, 0.16, 0.14, Mbalk);   // de houten balken in de slaapkamer (rondgang 95-97 s)
+      for (const z of [-4.9, -7.6]) doos((S.x0 + S.x1) / 2, y + H - 0.08, z, S.x1 - S.x0, 0.16, 0.14, Mbalk);   // de houten balken in de slaapkamer (rondgang 95-97 s)
+      // een brede balk waar het lage deel en de achterbouw tegen elkaar aan staan: daar zakt de dakrand van het lage deel tot 3,5 m (onder het plafond)
+      doos((x0 + x1) / 2, y + H - 0.12, -6.3, x1 - x0, 0.24, 0.42, Mbalkdonker); doos((S.x0 + S.x1) / 2, y + H - 0.12, -6.3, S.x1 - S.x0, 0.24, 0.42, Mbalk);
       // --- de oostmuur met de doorgang vanuit het gangetje: dik (30 cm), wit gestuct; aan de gangkant links de pijler van gewitte baksteen
       gatenMuur("z", 6.95, -6.0, z1, y, y + H, 0.3, [[dg0, dg1, y - 1, y + hD]], (x, yy, z, bx, by, bz) => doos(x, yy, z, bx, by, bz, Mbinwit));
       blokken.push([6.8, -6.0, 7.1, dg0, 0.12], [6.8, dg1, 7.1, z1 + 0.12, 0.12]);

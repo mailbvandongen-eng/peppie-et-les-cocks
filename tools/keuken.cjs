@@ -87,7 +87,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     await beeld("gang-keuken", [5.2, y + 1.6, -5.1], [11.3, y + 1.3, -5.4]);
     await beeld("keuken-raam", [9.7, y + 1.6, -6.1], [9.9, y + 1.1, -8.8]);
     await beeld("keuken-fornuis", [8.7, y + 1.6, -5.4], [11.3, y + 1.35, -7.4]);
-    await beeld("keuken-tafel", [8.3, y + 1.6, -6.9], [10.4, y + 0.9, -3.4]);
+    await beeld("keuken-tafel", [8.75, y + 1.6, -6.0], [10.4, y + 0.9, -3.4]);
     await beeld("keuken-terug", [10.6, y + 1.6, -6.0], [7.1, y + 1.2, -4.3]);
     await beeld("slaapkamer", [11.55, y + 1.6, -5.05], [14.9, y + 1.0, -6.4]);
     await beeld("slaapkamer-deur", [14.1, y + 1.6, -5.4], [12.0, y + 1.2, -8.8]);
