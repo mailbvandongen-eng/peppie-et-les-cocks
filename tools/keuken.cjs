@@ -101,5 +101,6 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     await beeld("keuken-terug", [10.6, y + 1.6, -6.0], [7.1, y + 1.2, -4.3]);
     await beeld("slaapkamer", [11.55, y + 1.6, -5.05], [14.9, y + 1.0, -6.4]);
     await beeld("slaapkamer-raam", [14.1, y + 1.6, -5.4], [12.3, y + 1.3, -8.8]);
-    await beeld("badkamer", [9.45, y + 1.6, -7.47], [7.1, y + 1.05, -7.1]); }   // (Bob 7-12) vanaf de deur: rechts de wasbak, links de douche, de wc erachter, het draadglas
+    await beeld("badkamer", [9.45, y + 1.6, -7.47], [7.1, y + 1.05, -7.1]);
+    await beeld("badkamer-wasbak", [8.95, y + 1.55, -6.95], [7.4, y + 0.8, -8.75]); }   // naar rechts: de wasbak met kraan, de wc kijkt erop   // (Bob 7-12) vanaf de deur: rechts de wasbak, links de douche, de wc erachter, het draadglas
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();

@@ -11,6 +11,9 @@ export const WIJZIGINGEN = [
     "Achter de douche staat de wc. Tegenover de deur zit een raam van glas met draad erin.",
     "De slaapkamer heeft geen buitendeur meer, maar een raam.",
   ] },
+  { wanneer: "7-12", titel: "Intro", punten: [
+    "Op het startscherm speelt het nummer \"Peppi en Kokki\" zodra je het scherm aanraakt. Ga je spelen, dan wordt het zachtjes stil. Ga je terug naar het startscherm, dan speelt het opnieuw.",
+  ] },
   { wanneer: "7-12", titel: "De keuken en de slaapkamer van de duiventil", punten: [
     "Door het gangetje loop je nu de keuken in: aanrecht onder het raam, fornuis, koelkast, eettafel met vier stoelen en de buffetkast.",
     "Achter de keuken ligt de slaapkamer, en in de hoek het toilet.",
