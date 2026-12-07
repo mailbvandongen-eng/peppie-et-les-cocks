@@ -12,6 +12,6 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     return { rond, ver, n0, n1, opDek }; });
   console.log(JSON.stringify(r));
   moet(r.rond >= 19 && r.ver === 0, `stoeltjes, kratten en blikjes rondom de tent (${r.rond} dichtbij, ${r.ver} ver weg)`);
-  moet(r.n1 >= r.n0 + 5, `tijdens 10 minuten steigertalk ${r.n1 - r.n0} lege blikjes erbij`);
-  moet(r.opDek, "de lege blikjes liggen op de steiger");
+  moet(r.n1 >= r.n0 + 5, `tijdens 10 minuten steigertalk ${r.n1 - r.n0} lege flesjes erbij`);
+  moet(r.opDek, "de lege flesjes liggen op de steiger");
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();

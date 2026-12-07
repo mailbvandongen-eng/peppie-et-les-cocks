@@ -577,11 +577,11 @@ W.wakker = maakWakker({ huis, bed: huis.bedDoos, slaper: () => (cocks !== peppie
   const blikGroen = new THREE.MeshStandardMaterial({ color: "#16803a", roughness: 0.3, metalness: 0.55 }); W.blikGroen = blikGroen;
   for (let i = 0; i < 14; i++) { const b = spul.vorm("blik"); b.traverse((o) => { if (o.isMesh) o.material = blikGroen; }); zet(b, r + tussen(0.3, 2.8), tussen(-2.2, 2.2), Math.random() * 6); if (i % 2) { b.rotation.z = Math.PI / 2; b.position.y += 0.035; } } }
 // (Bob 8-12 "naarmate de steigertalk vordert moeten er steeds meer lege blikjes bier verschijnen, net als bij de tent") tijdens de steigertalk valt er
-// om de zoveel tijd een leeg blikje bij de rij op de steiger neer (gedrag.json steigertalk.leeg_blik_s); ze blijven liggen tot je het spel opnieuw start.
+// om de zoveel tijd een leeg flesje bier (Bob 8-12: "op de steiger een flesje, geen blikje") bij de rij op de steiger neer (gedrag.json steigertalk.leeg_blik_s); ze blijven liggen tot je het spel opnieuw start.
 const legeBlikjes = []; let legeBlikT = 20;
 function stapLegeBlikjes(dt) { if (!W.talk?.aan || !W.talk.midden) return; if ((legeBlikT -= dt) > 0) return; const G = W.gedrag?.steigertalk ?? {}; { const r_ = G.leeg_blik_s ?? [35, 80]; legeBlikT = tussen(r_[0], r_[1]); } if (legeBlikjes.length >= (G.leeg_blik_max ?? 40)) return;
   const M = W.talk.midden; for (let k = 0; k < 8; k++) { const x = M.x + tussen(-2.6, 2.6), z = M.z + tussen(-2.6, 2.6); if (W.opSteiger(x, z) == null) continue;
-    const b = spul.vorm("blik"); b.traverse((o) => { if (o.isMesh) o.material = W.blikGroen; }); b.position.set(x, W.vloer(x, z) + 0.035, z); b.rotation.set(0, Math.random() * 6.3, Math.PI / 2); scene.add(b); legeBlikjes.push(b); return; } }
+    const b = W.drankModel.fles.clone(true); b.visible = true; b.traverse((o) => { o.visible = true; if (o.isMesh) o.castShadow = true; }); b.position.set(x, W.vloer(x, z) + 0.032, z); b.rotation.set(0, Math.random() * 6.3, Math.PI / 2); scene.add(b); legeBlikjes.push(b); return; } }   /* (Bob 8-12) op de steiger lege flesjes, geen blikjes */
 W.legeBlikjes = legeBlikjes;
 
 

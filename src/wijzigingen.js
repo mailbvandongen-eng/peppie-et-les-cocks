@@ -10,7 +10,7 @@ export const WIJZIGINGEN = [
     "De kerstmuts heeft nu een punt die naar beneden hangt, met een wit bolletje.",
     "De kerstboom is groen, met een rode slinger en knipperende lampjes.",
     "Het blauwe bootje ligt niet meer onder de buitentafel, maar een stuk verderop naast de struiken.",
-    "De stoeltjes, de kratten en de blikjes bier staan nu rondom de karpertent. Tijdens de steigertalk komen er steeds meer lege blikjes op de steiger te liggen.",
+    "De stoeltjes, de kratten en de blikjes bier staan nu rondom de karpertent. Tijdens de steigertalk komen er steeds meer lege flesjes bier op de steiger te liggen.",
   ] },
   { wanneer: "7-12", titel: "Kerst", punten: [
     "Iedereen draagt een kerstmuts.",
