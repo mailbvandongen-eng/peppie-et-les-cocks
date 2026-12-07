@@ -2863,5 +2863,41 @@
   "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
   "maker": "Henry Bradbury",
   "licentie": "publiek domein"
+ },
+ "geluid/sissen.mp3": {
+  "naam": "Een ei dat in de koekenpan sist (eieren bakken in de keuken van de duiventil)",
+  "bron": "“Egg frying in pan” van Squidems — Freesound #709951 (4–16 s, genormaliseerd)",
+  "maker": "Squidems",
+  "licentie": "CC0"
+ },
+ "geluid/pruttelen.mp3": {
+  "naam": "Pruttelende koffie (koffie zetten in de keuken van de duiventil)",
+  "bron": "“Coffee _Percolating_Figuried.wav” van Benjifiguried — Freesound #614933 (70–82 s, genormaliseerd)",
+  "maker": "Benjifiguried",
+  "licentie": "CC0"
+ },
+ "geluid/koelkast-open.mp3": {
+  "naam": "Koelkastdeur gaat open",
+  "bron": "“Fridge Door open:close_1-2.aif” van lucaslara — Freesound #154460 (1,7–3,6 s)",
+  "maker": "lucaslara",
+  "licentie": "CC0"
+ },
+ "geluid/koelkast-dicht.mp3": {
+  "naam": "Koelkastdeur gaat dicht",
+  "bron": "“Fridge Door open:close_1-2.aif” van lucaslara — Freesound #154460 (5,2–7,0 s)",
+  "maker": "lucaslara",
+  "licentie": "CC0"
+ },
+ "geluid/bier-open.mp3": {
+  "naam": "Een flesje bier gaat open (pop en tik)",
+  "bron": "“Beer bottle - Pop and cling” van ldezem — Freesound #386169 (0–1,6 s)",
+  "maker": "ldezem",
+  "licentie": "CC0"
+ },
+ "geluid/afstandsbediening.mp3": {
+  "naam": "Klik van de afstandsbediening (tv aan/uit)",
+  "bron": "“MECHClik_Plastic Button on off remote_SonicAgency.wav” van afectos.de.sonido — Freesound #615059",
+  "maker": "afectos.de.sonido",
+  "licentie": "CC0"
  }
 }
