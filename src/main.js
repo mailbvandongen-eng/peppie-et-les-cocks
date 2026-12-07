@@ -35,7 +35,7 @@ import { maakWakker } from "./wakker.js";
 import { balVuist } from "./vuist.js";   /* de slaper wakker maken (Bob 5-12) */
 import { maakDavePlas } from "./dave.js";   /* Dave aan de rand van de steiger (S19, lokaal 1-12) */
 import { maakVerte } from "./verte.js";
-import { laadMensen, maakMens, zetBril } from "./mensen.js";
+import { laadMensen, maakMens, zetBril, zetMuts } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
 import { Chirp } from "./chirp.js";
@@ -453,6 +453,14 @@ W.naTalk = naTalk;
   for (let i = 0; i < 10; i++) { const p = kippen.plek(); W.teckels.drolOp(p.x, p.z, tussen(0.85, 1.15)); } }   // (Bob 5-12) bij het begin liggen er al hoopjes verspreid op het terrein: werk voor Nicole   // grond en mag: voeten tot 28 cm van het midden, met de randen (lokaal 1-12)
 // Jan en Nicole, de bewoners: Jan loopt mank en staat met zijn hand in zijn rug of voorover; Nicole ruimt de hoopjes op (src/bewoners.js)
 { const jan = mens("jan"), nicole = mens("nicole"); zetBril(nicole.m, "zwart"); W.bewonersLijst = [jan, nicole]; for (const w of W.bewonersLijst) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };
+// (Bob 7-12 "spoedje": kerstmuts en kerstboom) iedereen een kerstmuts op, en een kerstboom midden op het veld vóór de buitentafel.
+// Modellen: "Santa's Hat" (oscarherry3d) en "Christmas Tree 2" (rhcreations), Sketchfab CC BY 4.0. Uit te zetten met assets/gedrag.json kerst.aan = false.
+if (W.gedrag?.kerst?.aan !== false) { try {
+  const [muts, boom] = await Promise.all([laadGlb("kerst/kerstmuts.glb"), laadGlb("kerst/kerstboom.glb")]);
+  W.kerstMuts = muts.scene; for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) zetMuts(w.m, W.kerstMuts);
+  const PK = dom.picknick.position, p = dom.wereld(PK.x, 0, PK.z - 5.5), b = boom.scene; b.position.set(p.x, W.vloer(p.x, p.z), p.z); b.rotation.y = 0.4;
+  b.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(b); W.kerstboom = b; W.blokNeem?.(b);
+} catch (e) { console.warn("kerst:", e.message); } }
   W.bewoners = maakBewoners({ jan, nicole, teckels: W.teckels, grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, yaw == null ? 0.22 : 0.25, yaw), vlak: (p) => { let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.785) { const h = W.vloer(p.x + Math.sin(a) * 0.3, p.z + Math.cos(a) * 0.3); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 0.08; }, mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.3), plek: kippen.plek }); }   // met de randen, zoals jij (lokaal 1-12)
 W.stront = await (await import("./strontgerei.js")).maakStrontgerei({ scene, W, laad: laadGlb }).catch((e) => { console.warn("strontgerei:", e.message); return null; });   // (Bob 5-12) Nicoles schep en zakje
 { W.stemmen = (await import("./stemmen.js")).maakStemmen({ W, geluid, camera });   // echte stemmen uit Bobs video's en het wiebelende blauwe bootje (Bob 1-12)

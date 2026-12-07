@@ -2546,6 +2546,18 @@
   "bron": "Aangeleverd door Bob (7-12-2026), eigen nummer; omslagafbeelding eruit, 128 kbps",
   "licentie": "eigen materiaal van Bob"
  },
+ "kerst/kerstmuts.glb": {
+  "naam": "Kerstmuts",
+  "bron": "“Santa's Hat” — oscarherry3d, Sketchfab (uid 4bba28cde8344adb8302e0fbf1d136f8); 21 cm breed, onderrand in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel (src/mensen.js)",
+  "licentie": "CC BY 4.0",
+  "botsing": { "soort": "geen", "waarom": "op het hoofd" }
+ },
+ "kerst/kerstboom.glb": {
+  "naam": "Kerstboom in een mand",
+  "bron": "“Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca); 2,3 m hoog, half zoveel driehoeken (meshopt simplify), WebP 1024 px",
+  "licentie": "CC BY 4.0",
+  "botsing": { "soort": "blok", "waarom": "staat op het veld; hard (main.js blokNeem)" }
+ },
  "autos/zitmaaier.glb": {
   "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
   "bron": "“Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd); stukken per materiaal samengevoegd, wielen los (wiel_vl/vr/al/ar), meshopt en WebP-texturen met tools/maaier/maak.mjs",
