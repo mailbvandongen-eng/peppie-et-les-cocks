@@ -11,6 +11,11 @@ export const WIJZIGINGEN = [
     "Bob steekt de lont aan, gooit, en bukt met zijn handen voor zijn oren. Dan volgt de knal.",
     "Gooi je er een op de steiger, dan vliegen de stoelen omhoog. Wie vlakbij staat of zit, valt achterover en krabbelt weer op. Niemand raakt gewond.",
   ] },
+  { wanneer: "7-12", titel: "Kerst", punten: [
+    "Iedereen draagt een kerstmuts.",
+    "Op het veld vóór de buitentafel staat een kerstboom met lichtjes.",
+    "Langs de muur van het witte huis hangt een groene slinger met gekleurde lampjes.",
+  ] },
   { wanneer: "7-12", titel: "Intro", punten: [
     "Op het startscherm speelt het nummer \"Peppi en Kokki\" zodra je het scherm aanraakt. Ga je spelen, dan wordt het zachtjes stil. Ga je terug naar het startscherm, dan speelt het opnieuw.",
   ] },

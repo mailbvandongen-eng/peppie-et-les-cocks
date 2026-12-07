@@ -572,5 +572,9 @@
     "lont_hoorbaar_m": 18,
     "echo_s": 0.55,
     "echo": 0.3
+  },
+  "kerst": {
+    "uitleg": "Kerst (Bob 7-12): aan = iedereen een kerstmuts op en de kerstboom op het veld vóór de buitentafel; zet op false om het na de feestdagen uit te zetten.",
+    "aan": true
   }
 }
