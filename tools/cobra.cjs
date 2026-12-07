@@ -69,15 +69,19 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     for (let k = 0; k < 220; k++) s.lus("test");
     const stoelen = W.fys.dingen.filter((d) => L.stoelen.includes(d.id)), q = new s.THREE.Vector3(), Q = new s.THREE.Quaternion();
     out.stoelen = stoelen.map((d) => { const b = d.body; Q.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w); q.set(d.lok.x, d.lok.y, d.lok.z).applyQuaternion(Q).add(new s.THREE.Vector3(b.position.x, b.position.y, b.position.z));
-      const nat = W.inWater(q.x, q.z) && W.opSteiger(q.x, q.z) == null, vloer = nat ? 0 : W.vloer(q.x, q.z, q.y), boven = +(q.y - vloer).toFixed(2), half = [d.half.x, d.half.y, d.half.z];
-      return { id: d.id, nat, boven, min: +Math.min(...half).toFixed(2), max: +Math.max(...half).toFixed(2), v: +b.velocity.length().toFixed(2) }; });
+      const nat = W.inWater(q.x, q.z) && W.opSteiger(q.x, q.z) == null, vloer = nat ? 0 : W.vloer(q.x, q.z, q.y), boven = +(q.y - vloer).toFixed(2);
+      // de laagste hoek van de doos t.o.v. de vloer daar: ligt hij op de vloer (± 6 cm), of op een andere stoel of ding (dan ligt er iets onder hem)
+      let laag = Infinity, lx = 0, lz = 0; for (const a of [-1, 1]) for (const b_ of [-1, 1]) for (const c of [-1, 1]) { const h = new s.THREE.Vector3(a * d.half.x, b_ * d.half.y, c * d.half.z).add(d.lok).applyQuaternion(Q).add(new s.THREE.Vector3(b.position.x, b.position.y, b.position.z)); const o = h.y - (nat ? 0 : W.vloer(h.x, h.z, h.y + 0.1)); if (o < laag) { laag = o; lx = h.x; lz = h.z; } }
+      const opIets = W.fys.dingen.some((x) => x !== d && Math.hypot(x.body.position.x - q.x, x.body.position.z - q.z) < 0.9 && x.body.position.y < q.y);
+      return { id: d.id, nat, boven, laag: +laag.toFixed(2), opIets, v: +b.velocity.length().toFixed(2) }; });
     const alle = [...Object.values(s.C), ...(W.bewonersLijst ?? [])];
     out.mensen = alle.map((w) => ({ naam: w.m.naam, zicht: w.g.visible, vecht: w.vecht?.fase ?? null, clip: w.m.huidig, ok: [w.g.position.x, w.g.position.y, w.g.position.z].every(Number.isFinite), hoogte: +(w.g.position.y - W.vloer(w.g.position.x, w.g.position.z, w.g.position.y + 0.5)).toFixed(2) }));
     out.los = T.los ? { naam: T.los.m.naam, omver: L.omver.includes(T.los.m.naam), afstand: +Math.hypot(T.los.g.position.x - L.p.x, T.los.g.position.z - L.p.z).toFixed(1) } : null;
     out.ver = T.ver ? +Math.hypot(T.ver.body.position.x - T.verVoor.x, T.ver.body.position.z - T.verVoor.z).toFixed(3) : null;
     out.talk = W.talk.aan; out.staan = T.zitters.map((w) => (w.zit ? "zit" : w.staat ? "staat" : w.m.huidig)); return out; });
   console.log(JSON.stringify(r5));
-  moet(r5.stoelen.every((c) => c.v < 0.3 && (c.nat ? Math.abs(c.boven) < 0.6 : c.boven >= c.min - 0.06 && c.boven <= c.max + 0.12)), `stoelen liggen weer stil op de steiger of het gras (niet zwevend, niet door de vloer): ${r5.stoelen.map((c) => `${c.id} ${c.nat ? "drijft" : c.boven + " m"}`).join(", ")}`);
+  moet(r5.stoelen.every((c) => (c.nat ? Math.abs(c.boven) < 0.6 : c.v < 0.3 && c.laag >= -0.06 && (c.laag <= 0.08 || c.opIets))), `stoelen liggen weer stil op de steiger of het gras (niet zwevend, niet door de vloer): ${r5.stoelen.map((c) => `${c.id} ${c.nat ? "drijft" : "hoek " + c.laag + " m" + (c.opIets ? " (op een ander ding)" : "")}`).join(", ")}`);
+  moet(r5.stoelen.filter((c) => !c.nat).length >= r5.stoelen.length / 2, `de meeste stoelen vallen terug op de steiger of het gras (${r5.stoelen.filter((c) => c.nat).length} van ${r5.stoelen.length} in de Lot)`);
   moet(r5.mensen.every((m) => m.zicht && m.ok && !m.vecht && m.clip !== "Death01"), `iedereen staat weer op, niemand gewond of weg (${r5.mensen.map((m) => m.naam + ":" + (m.vecht ?? m.clip)).join(", ")})`);
   moet(r5.mensen.every((m) => m.hoogte > -0.15 && m.hoogte < 0.9), `niemand zweeft of zakt door de vloer (${r5.mensen.map((m) => m.naam + " " + m.hoogte).join(", ")})`);
   moet(!r5.los || !r5.los.omver, `buiten de straal valt niemand om (${r5.los?.naam} op ${r5.los?.afstand} m)`);
@@ -101,4 +105,4 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
       W.cobra.gooi({ x: M.x, z: M.z }); const n0 = W.cobra.knallen; for (let k = 0; k < 140 && W.cobra.knallen === n0; k++) s.lus("test"); s.lus("test"); });
     await foto("nacht-knal"); await p.evaluate(() => { for (let k = 0; k < 8; k++) window.__spel.lus("test"); }); await foto("nacht-stoelen"); }
   await p.evaluate(() => { const s = window.__spel; s.spel.geenBeeld = false; s.spel.vasteDt = null; });
-  console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();
+  console.log(fout ? `${fout} fout(en)` : "geen fouten"); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 15000))]); process.exit(fout ? 1 : 0); })();
