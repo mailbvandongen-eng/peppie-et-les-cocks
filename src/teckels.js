@@ -48,7 +48,7 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
       for (const t of lijst) {
         const p = t.groep.position;
         // een kip op het oog: als hij er een ziet binnen 6 m, gaat hij erachteraan (niet te vaak)
-        if (!t.jacht && t.veren <= 0 && Math.random() < dt / 40) { let best = null, bd = 6; for (const k of kippen.lijst) { if (k.vlucht) continue; const d = afstandXZ(k.g.position, p); if (d < bd) { bd = d; best = k; } } if (best) t.jacht = { kip: best, t: 0 }; }
+        if (!t.jacht && t.veren <= 0 && Math.random() < dt / 40) { let best = null, bd = 6; for (const k of kippen.lijst) { if (k.vlucht || k.nat || !k.g.visible) continue;   /* niet de kip die in het water ligt of net gepakt is (lokaal 4-12) */ const d = afstandXZ(k.g.position, p); if (d < bd) { bd = d; best = k; } } if (best) t.jacht = { kip: best, t: 0 }; }
         // wegrennen als je hard op hem afkomt (niet als hij je net dreigend omsingelt: src/kuitbijter.js, t.dreigt)
         if (speler && !t.dreigt) { const sx = p.x - speler.x, sz = p.z - speler.z, sl = Math.hypot(sx, sz); if (sl < (speler.v > 2.5 ? 3 : 0.9) && sl > 0.01) { t.doel = { x: p.x + (sx / sl) * 4, z: p.z + (sz / sl) * 4 }; t.rent = 1.5; t.wacht = 0; t.jacht = null; } }
         let doel = t.doel, snel = 0.7;
@@ -57,7 +57,7 @@ export async function maakTeckels({ scene, kippen, grond, mag, plek, laad, fx, v
             const r = V(k.x - p.x, 0, k.z - p.z).normalize(); kippen.trap(p, r, 0.8, 0.7);
             for (let i = 0; i < 18; i++) fx?.deeltje(V(k.x, 0.25, k.z), { leven: tussen(1.2, 2.6), kleur: i % 3 ? "#f1ece2" : "#a0683a", r0: 0.04, r1: 0.07, v: V(tussen(-1.2, 1.2), tussen(0.6, 2.2), tussen(-1.2, 1.2)), g: 1.2, a: 1 });
             t.veren = tussen(18, 35); t.jacht = null; t.rent = 2; t.doel = plek(); }
-          else if (t.jacht.t > 7 || t.jacht.kip.vlucht) t.jacht = null; }
+          else if (t.jacht.t > 7 || t.jacht.kip.vlucht || t.jacht.kip.nat) t.jacht = null; }
         else if (t.rent > 0) { t.rent -= dt; snel = 3; }
         const dx = doel.x - p.x, dz = doel.z - p.z, l = Math.hypot(dx, dz);
         // (lokaal nr. 77) aangekomen = niet meer rennen: eerst rende hij na het aankomen nog tot 2,5 s door (rent > 0), schoot elk beeld over zijn doel heen

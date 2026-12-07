@@ -54,7 +54,7 @@
       ]
     },
     "water": {
-      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is.",
+      "uitleg": "Een kip in het water (S8, 1-12). afdrijven_ms = hoe hard de stroom hem meeneemt; peddelt_ms = hoe hard hij zelf naar de kant peddelt; spartelt = deel van de tijd dat hij spartelt (0-1); kakelt_s = om de hoeveel seconden paniekgekakel; drijft_s = na hoe lang hij hoe dan ook de kant op klautert (zoekt dan verder weg); nieuwe_kip_s = hoe lang het duurt voor er een nieuwe kip bijkomt als hij opgegeten of weggesleept is. valt_erin = kans dat een kip die in paniek wegrent (voor jou) en op de rand van de kant of een steiger stuit, fladderend het water in valt (lokaal 4-12, issue #18).",
       "afdrijven_ms": [
         0.12,
         0.3
@@ -78,7 +78,8 @@
       "nieuwe_kip_s": [
         8,
         25
-      ]
+      ],
+      "valt_erin": [0.08, 0.3]
     },
     "tafel": {
       "uitleg": "De madentafel (src/madentafel.js, Paul 2-12): een tafeltje met het open madenbakje, altijd op de middelste steiger (de steigertalk). Tijdens de steigertalk komen de kippen erop af; buiten = hun trek daarbuiten (deel van trek, 0-1: hooguit af en toe een). kijkt_s = om de hoeveel seconden een kip overweegt erheen te gaan; trek = kans dat hij dan gaat (0-1); ruikt_m = van hoe ver; eet_s = hoe lang hij op het blad blijft pikken; wacht_s = hoe lang hij hooguit om het tafeltje wacht tot er plek is; jaagt = hoe graag hij een andere wachter wegjaagt (0-1); max_op = hoeveel kippen tegelijk op het blad (1-3, elk een eigen vaste plek); max_rond = hoeveel er daarnaast hooguit naartoe lopen of wachten.",
@@ -156,6 +157,14 @@
     }
   },
   "vis/meerval.glb": {
+    "nacht": {
+      "uitleg": "'s Nachts bijten de meervallen beter (Bob 4-12; zo vist hij echt op de Lot, met hoofdlamp). Factoren op het aasgedrag overdag (src/meerval.js), volledig bij volle nacht en geleidelijk in de schemering; elke meerval rolt één keer zijn eigen aard binnen elk bereik. ziet = van hoe ver hij je aas opmerkt (overdag 6 m); nieuwsgierig = kans dat hij op je aas afkomt (overdag 80 cm: 0,8, 150 cm: 0,5, groter: 0,35; nooit boven 0,97); zin = hoe snel hij zin krijgt om te pakken; sneller = hoe vlot hij zwemt (src/vissen.js); hoger_m = hoeveel meter hoger in het water hij zwemt (src/vissen.js, ook te zien op de livescope).",
+      "ziet": [1.2, 1.45],
+      "nieuwsgierig": [1.3, 1.6],
+      "zin": [1.4, 1.9],
+      "sneller": [1.1, 1.3],
+      "hoger_m": [0.5, 1.4]
+    },
     "kip": {
       "uitleg": "Een meerval en een spartelende kip (S8, 1-12). Alleen een grote meerval (groot_vanaf_m) doet mee, en alleen waar het water diep genoeg is (min_diepte_m, bij de kip). Elke meerval rolt één keer zijn eigen waarden: ziet_m = van hoe ver hij de kip opmerkt; hapt = kans dat hij gaat (hij beslist één keer per kip); komt_s = hoe lang hij erover doet om onder de kip boven te komen.",
       "groot_vanaf_m": 1.1,
@@ -461,7 +470,7 @@
   },
   "spullen/schepnet.glb": {
     "nicole": {
-      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). Een meerval vanaf te_groot_m meter krijgt ze er niet uit (Bob 4-12). (Bob 6-12) Zwemt de dikke pad in het bad (src/pad.js), dan ziet ze hem na pad_ziet_s seconden en haalt ze hem er op dezelfde manier uit: een haal met de beugel binnen 0,9 m van de pad lukt met kans pad_kans (na drie halen altijd); ze zet hem op het gras tussen het bad en het gebouw. Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
+      "uitleg": "Nicole en het oude schepnetje (Paul 2-12, src/nicolenet.js). Zwemmen er vissen in het zwembad en is Nicole binnen zicht_m van het bad, dan ziet ze ze na ziet_s seconden; ze rent naar het netje (tegen de gevel van het lage gebouw), rent naar de rand en schept op haar hurken naar de vissen. Het lukt nooit, behalve als er meer dan teveel vissen in het bad zitten: dan lukt een haal met kans vangt_kans; ze tilt de vis eruit en slingert hem richting de rivier (Bob 3-12). (Bob 5-12) Een gevangen vis slingert ze in een boog de rivier in: ligt het water verder dan worp_m meter, dan landt hij op het gras voorbij het bad, spartelt, en brengt ze hem met het netje naar de waterkant. Een meerval vanaf te_groot_m meter krijgt ze er niet uit (Bob 4-12). (Bob 6-12) Zwemt de dikke pad in het bad (src/pad.js), dan ziet ze hem na pad_ziet_s seconden en haalt ze hem er op dezelfde manier uit: een haal met de beugel binnen 0,9 m van de pad lukt met kans pad_kans (na drie halen altijd); ze zet hem op het gras tussen het bad en het gebouw. Na probeert_s seconden scheppen geeft ze het op en zet het netje terug; daarna duurt het minstens opnieuw_s seconden voor ze weer kijkt. haal_s = hoe lang één haal duurt (korter = haastiger), wild = hoe ver ze opzij veegt (1 = gewoon), praat_s = minstens zoveel seconden tussen twee zinnen in de chat. [a, b] = elke keer een willekeurige waarde daartussen.",
       "ziet_s": [3, 8],
       "zicht_m": 35,
       "probeert_s": [30, 50],
@@ -473,7 +482,8 @@
       "vangt_kans": 0.35,
       "te_groot_m": 1.2,
       "pad_ziet_s": [2, 6],
-      "pad_kans": 0.5
+      "pad_kans": 0.5,
+      "worp_m": [8, 10.5]
     }
   },
   "zwembad/badmeester": {

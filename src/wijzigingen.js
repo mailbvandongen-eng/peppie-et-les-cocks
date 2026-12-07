@@ -1,0 +1,68 @@
+// Wat is er nieuw (Bob, vaste werkwijze §6): per versie een korte uitleg in gewone taal. Het scherm (src/bijwerken.js) verschijnt één keer
+// vanzelf na een update en opent ook als je op het versienummer rechtsonder tikt.
+//
+// BIJ ELKE LIVE-ZETTING: zet bovenaan een nieuw blok (de nieuwste staat altijd bovenaan). Korte zinnen, Nederlands op B1, geen vaktaal,
+// geen bestandsnamen. `wanneer` = de dag (en eventueel de tijd) zoals in "versie 6-12, 22:07"; `titel` = in een paar woorden wat er nieuw is.
+// Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
+// zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
+export const WIJZIGINGEN = [
+  { wanneer: "7-12", titel: "Reddingsboei", punten: [
+    "Gooit Bob vanuit het torentje de reddingsboei, dan loopt het spel gewoon door. Eerst bleef het beeld daar hangen.",
+  ] },
+  { wanneer: "7-12", titel: "Nicoles worp, kip in het water, nachtvissen", punten: [
+    "Nicole slingert een vis met haar schepnet in een echte boog terug de rivier in. Landt hij op het gras, dan raapt ze hem op en brengt hem naar de kant.",
+    "Een kip die in paniek van de rand valt, belandt in het water.",
+    "'s Nachts in de bellyboat schijnt je hoofdlamp op het water, de Garmin geeft licht, en de meervallen bijten beter.",
+  ] },
+  { wanneer: "7-12", titel: "Versie en wijzigingen", punten: [
+    "Tik op het versienummer rechtsonder op het startscherm: dan zie je wat er nieuw is.",
+    "Is er een nieuwe versie, dan zie je een oranje bolletje op de menuknop. Op het startscherm staat dan bovenaan de knop om bij te werken.",
+    "Bijwerken gebeurt alleen als jij erop tikt. Je karakter, je spullen en je score blijven bewaard.",
+  ] },
+  { wanneer: "6-12, 23:41", titel: "De steigers zoals op de foto's", punten: [
+    "De middelste steiger heeft nu zilvergrijs, verweerd hout met grijze kuipstoelen, zoals op Wims foto.",
+    "De linker steiger heeft een stenen trap naar boven.",
+  ] },
+  { wanneer: "6-12, 22:07", titel: "Met stoel en al het water in", punten: [
+    "Schop tegen een stoel met iemand erop aan de waterkant: stoel en persoon vliegen samen de Lot in. Hij zwemt naar een trapje en klimt eruit.",
+    "Zijn stoel drijft weg. Je kunt hem uit het water vissen en terugzetten.",
+    "Sta je op uit de steigertalk, dan blijven de anderen zitten en kletsen.",
+  ] },
+  { wanneer: "6-12, 20:53", titel: "Het zwembad", punten: [
+    "Het zwembad heeft kleine blauwe mozaïektegeltjes en een rand van grijze steen.",
+    "Er dobbert een thermometer met een wit zeehondje.",
+    "De dikke pad loopt door de tuin en springt soms in het bad. Nicole vist hem eruit.",
+  ] },
+  { wanneer: "6-12, 17:27", titel: "Steigertalk met Jan en Nicole", punten: [
+    "Jan en Nicole doen mee aan de steigertalk.",
+    "Zit Jan of Nicole er zonder de ander, dan vraagt die steeds een sigaret aan Paul of Dave.",
+    "Jan drinkt rode wijn, en veel. Is de fles leeg, dan valt hij van zijn stoel. Nicole drinkt witte wijn.",
+    "Af en toe een boer of een scheet.",
+  ] },
+  { wanneer: "6-12, 17:10", titel: "Dave wakker slaan, door je eigen ogen", punten: [
+    "Sla of schop de slaper in de toren: hij schrikt, valt uit bed, moppert en kruipt terug.",
+    "Kijk overal door je eigen ogen, binnen en buiten. De knoppen staan rechtsboven.",
+    "Je loopt niet meer door het bed en het nachtkastje.",
+  ] },
+  { wanneer: "6-12, 14:05", titel: "Geen vastloper meer", punten: [
+    "Bij de reddingsboei bleef het beeld soms stilstaan. Nu loopt het spel altijd door.",
+    "Beeld Laag is lichter voor de telefoon.",
+  ] },
+  { wanneer: "6-12, 12:59", titel: "De duiventil beneden", punten: [
+    "De voordeur zit nu naast de toren. Binnen staan de lamp, de tv, het bankje en de trap naar boven.",
+    "Naast de trap gaat een deur naar het gangetje en de achterdeur.",
+  ] },
+  { wanneer: "6-12, 06:37", titel: "Sneller laden, Nicole en de teckels", punten: [
+    "Het spel start veel sneller. Na een update haalt het alleen op wat nieuw is.",
+    "Bij Beeld Vanzelf liep het spel soms vast op de iPhone. Dat is opgelost.",
+    "Nicole ruimt de hoopjes op met een schep en een poepzakje. De teckels zijn groter.",
+    "Het madentafeltje kun je oppakken en ergens anders neerzetten.",
+    "Je loopt niet meer door stoelen, kratten, tassen, het stalen bootje en boomstammen.",
+  ] },
+  { wanneer: "5-12, 17:37", titel: "Kies je karakter", punten: [
+    "Kies op het startscherm wie je speelt. Jan en Nicole doen ook mee; Jan rijdt op zijn zitmaaier.",
+    "Beeld: Vanzelf, Laag, Gewoon of Hoog, onder het tandwiel rechtsboven.",
+    "Rustiger geluid: de kippen en de haan minder vaak.",
+    "Bij de steigertalk een klein sprekend kopje rechtsboven.",
+  ] },
+];

@@ -33,4 +33,7 @@ window.OPSTART = ${opstart.length}; window.HASH = ${JSON.stringify(HASH)};</scri
 <script src="${metV("src/opstart.js")}"></script>
 <script type="module" src="${metV("src/main.js")}"></script>
 <!-- /versie -->`));
+// (Bob §6) "Wat is er nieuw" (src/wijzigingen.js): staat er bovenaan nog geen blok van vandaag, dan even melden (niet verplicht: een kleine reparatie hoeft geen blok)
+{ const dag = nu.split(",")[0].trim(), boven = readFileSync("src/wijzigingen.js", "utf8").match(/wanneer:\s*"([^",]+)/)?.[1];
+  if (boven !== dag) console.log(`let op: het bovenste blok in src/wijzigingen.js is van ${boven ?? "?"}, niet van vandaag (${dag}). Iets nieuws voor de spelers? Zet er bovenaan een blok bij.`); }
 writeFileSync("versie.json", JSON.stringify({ versie: v, datum: nu }) + "\n"); console.log(`nieuwe versie: ${v} (${nu}), ${bestanden.length} bestanden, ${opstart.length} bij de opstart`);
