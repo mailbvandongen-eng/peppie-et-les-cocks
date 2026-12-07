@@ -2541,6 +2541,11 @@
    "waarom": "hangt aan de hand"
   }
  },
+ "geluid/intro.mp3": {
+  "naam": "Intro \"Peppi en Kokki\"",
+  "bron": "Aangeleverd door Bob (7-12-2026), eigen nummer; omslagafbeelding eruit, 128 kbps",
+  "licentie": "eigen materiaal van Bob"
+ },
  "autos/zitmaaier.glb": {
   "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
   "bron": "“Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd); stukken per materiaal samengevoegd, wielen los (wiel_vl/vr/al/ar), meshopt en WebP-texturen met tools/maaier/maak.mjs",
