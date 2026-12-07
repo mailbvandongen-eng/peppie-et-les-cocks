@@ -9,6 +9,7 @@ export const WIJZIGINGEN = [
   { wanneer: "8-12", titel: "Betere kerstmuts en kerstboom", punten: [
     "De kerstmuts heeft nu een punt die naar beneden hangt, met een wit bolletje.",
     "De kerstboom is groen, met een rode slinger en knipperende lampjes.",
+    "Het blauwe bootje ligt niet meer onder de buitentafel, maar een stuk verderop naast de struiken.",
   ] },
   { wanneer: "7-12", titel: "Kerst", punten: [
     "Iedereen draagt een kerstmuts.",
