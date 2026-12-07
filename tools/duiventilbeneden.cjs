@@ -1,6 +1,6 @@
 // node tools/duiventilbeneden.cjs — (Bob 4-12, video ref/duiventil-beneden.mp4; Bob 5-12 opnieuw ingedeeld) de duiventil beneden: de trap een kwartslag
 // gedraaid (langs de achtermuur, de voet in het westen), rechts naast de voet de glazen deur naar het gangetje met de bruine deur naar buiten,
-// links in het gangetje de inham, rechts de gang (naar de keuken, nog dicht). Loopt zoals de speler (W.stapNaar en W.inHuis).
+// links in het gangetje de inham, rechts de gang (naar de keuken: tools/keuken.cjs). Loopt zoals de speler (W.stapNaar en W.inHuis).
 // Drie beelden (zonder p.screenshot, zie tools/zwembadtrap.cjs) in <tmp>/lot/duiventilbeneden: de woonkamer met de trap, het gangetje, de entree.
 // BEELD=0: zonder beelden. Zie ook tools/duiventil2.cjs (de hele indeling naar Bobs uitleg).
 const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitmap("duiventilbeneden");
@@ -27,7 +27,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(bij(r, gx, -5.2) && Math.abs(r.y - r.yp) < 0.1, "door de woonkamer en de glazen deur naast de trap het gangetje in");
   r = await loop([[gx, -5.2], [gx, -7.0]]); console.log("deur naar buiten", JSON.stringify(r)); moet(r.z < -6.5, "de bruine deur naar buiten staat open");
   r = await loop([[gx, -5.2], [1.0, -5.3]]); console.log("inham", JSON.stringify(r)); moet(r.x > 1.95, "de inham loopt dood");
-  r = await loop([[gx, -5.2], [9.0, -5.2]]); console.log("gang", JSON.stringify(r)); moet(r.x < 6.8, "de deur naar de keuken is dicht");
+  r = await loop([[gx, -5.2], [6.4, -5.05], [9.0, -5.05]]); console.log("gang", JSON.stringify(r)); moet(r.x > 8.8, "(Bob 6-12, stap 2) de gang loopt door de doorgang de keuken in");
   // 2. de trap op en weer af (in de assen van de toren)
   r = await loop([[1.55, -0.6, "t"], [1.55, -1.45, "t"], [-0.72, -1.45, "t"], [-0.72, -0.6, "t"]]); console.log("trap op", JSON.stringify(r));
   moet(Math.abs(r.y - r.boven) < 0.08 && bij(r, 1.8 - 0.72, -2.3 - 0.6), "de trap op, bovenaan opzij de slaapkamer in");

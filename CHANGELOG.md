@@ -1,5 +1,19 @@
 # Wijzigingen
 
+## 7-12-2026 · De keuken en de slaapkamer in de duiventil (stap 2)
+
+- **Van het gangetje rechtdoor de keuken in**, door een doorgang in de dikke muur (links de pijler van gewitte baksteen), zoals op Bobs video's
+  (duiventil-beneden 9-57 s, rondgang 58-98 s). Lichtroze muren, een donkere balk, het toilet met grijze tegels meteen links.
+- **De keuken:** een L-vormig aanrecht met crèmewitte kastjes en een grijs gespikkeld blad onder het raam naar de tuin (wit kunststof, drie vakken),
+  grijsblauwe tegeltjes, de spoelbak, een houten blad met mokken, waterkoker, koffiezetapparaat, broodrooster, mintgroene wandplanken met flessen.
+  Tegen de westmuur de inductieplaat met de oven eronder en de rvs afzuigkap, de koekenpan met een gebakken ei, een kookpan, de magnetron,
+  de witte koel-vriescombinatie (deuren los, kunnen later open) met flesjes bier erop en de gouden zonneklok erboven, het schilderij, de rode pedaalemmer.
+- **De eethoek:** tafel met vier witte stoelen met een biezen zitting, gedekt met borden, mokken, een doosje eieren en verpakte plakken ham en kaas;
+  de witte buffetkast met servies; een tafeltje met de kaart. De afstandsbediening ligt bij de tv in de woonkamer.
+- **De slaapkamer erachter:** houten balken, het bed met een eiken hoofdbord, nachtkastjes met roze lampjes, varenprenten, een bureautje met een
+  vergulde spiegel en een spijlenstoel, de donkere kledingkast, een muur van gewitte steen met de (dichte) buitendeur, een gele hanglamp.
+- Getest met `tools/keuken.cjs` (lopen, niet door muren en meubels, alles op zijn plek, de koelkastdeur draait om zijn scharnier).
+
 ## 7-12-2026 · Nicoles worp, kip in het water, nacht in de bellyboat
 
 Drie oudere stukken (PR #110, #95, #97 van 5-12) bijgewerkt met main en samen live.
