@@ -425,7 +425,8 @@ export function bouwDomein(W, scene) {
       gatenMuur("x", S.z0 + 0.006, S.x0, S.x1, y, y + H, 0.012, [[S.deur[0], S.deur[1], y - 1, y + 2.1]], (x, yy, z, bx, by, bz) => doos(x, yy, z, bx, by, bz, Msteen));
       { const xm = (S.deur[0] + S.deur[1]) / 2, b_ = S.deur[1] - S.deur[0], zd = -8.95;   // de buitendeur: wit kunststof, boven glas, dicht (rondgang 95-97 s)
         doos(xm, y + 0.5, zd, b_ - 0.02, 1.0, 0.06, Mpvc); pvcRaam("x", zd, S.deur[0] + 0.01, S.deur[1] - 0.01, y + 1.0, y + 2.08, 1, 0.3); doos(xm, y + 2.1 + 0.005, -8.95, b_, 0.01, 0.3, Mbinwit);
-        doos(S.deur[1] - 0.12, y + 1.02, z0 + 0.04, 0.12, 0.02, 0.03, mat("klink", { color: "#c9c9c4", metalness: 0.8, roughness: 0.3 })); blokken.push([S.deur[0], -9.1, S.deur[1], z0, 0.12]); }
+        doos(S.deur[1] - 0.12, y + 1.02, z0 + 0.04, 0.12, 0.02, 0.03, mat("klink", { color: "#c9c9c4", metalness: 0.8, roughness: 0.3 })); blokken.push([S.deur[0], -9.1, S.deur[1], z0, 0.12]);
+        for (const u of [S.deur[0] + 0.006, S.deur[1] - 0.006]) doos(u, y + 1.05, -8.95, 0.012, 2.1, 0.304, Mbinwit); doos(xm, y - 0.004, -8.95, b_, 0.03, 0.3, Mlicht); }   // de dagkanten over de hele hoogte en een stenen drempel
       // --- het raam boven het aanrecht: wit kunststof, drie vakken (video 10-13 s, rondgang 74-77 s); het raam van het toilet: matglas
       pvcRaam("x", -8.95, R_.x0, R_.x1, y + R_.y0, y + R_.y1, 3, 0.3);
       pvcRaam("z", 6.95, W_.raam[0], W_.raam[1], y + W_.raam[2], y + W_.raam[3], 1, 0.3, Mmat);
