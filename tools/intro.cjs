@@ -1,4 +1,4 @@
-// node tools/intro.cjs — (Bob 7-12) de intro "Peppi en Kokki" speelt bij de eerste tik op het startscherm, één keer, en gaat zachtjes weg bij Spelen.
+// node tools/intro.cjs — (Bob 7-12) de intro "Peppi en Kokki" speelt bij de eerste tik op het startscherm en opnieuw als je terug naar het startscherm gaat; zachtjes weg bij Spelen.
 const { lanceer, serveer } = require("./omgeving.cjs");
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
 (async () => { const b = await lanceer({ args: ["--autoplay-policy=no-user-gesture-required"] }); const p = await b.newPage({ viewport: { width: 844, height: 390 } }); await serveer(p);
@@ -10,6 +10,10 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const nog = await p.evaluate(() => { document.querySelector("#menu").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); return window.__spel.W.intro.gespeeld; });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
   const na = await p.evaluate(() => !!window.__spel.W.intro?.bron);
+  // terug naar het startscherm: opnieuw (de ctx is dan al vrijgegeven)
+  await p.evaluate(() => window.__spel.naarMenu?.() ?? document.querySelector("#stop").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+  let weer = false; for (let i = 0; i < 40 && !weer; i++) { await p.waitForTimeout(500); weer = await p.evaluate(() => !!window.__spel.W.intro?.bron); }
+  moet(weer, "terug naar het startscherm: de intro speelt opnieuw");
   moet(!a, "zonder aanraking nog geen intro");
   moet(speelt, "na de eerste tik op het startscherm speelt de intro");
   moet(nog, "een tweede tik start hem niet opnieuw");
