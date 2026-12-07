@@ -8,13 +8,13 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const r = await p.evaluate(() => { const s = window.__spel, W = s.W, V3 = () => new s.THREE.Vector3(); const mensen = [...Object.values(s.C), ...W.bewonersLijst];
     const metMuts = mensen.filter((w) => w.m.muts && w.m.muts.parent).map((w) => w.m.naam); const daveP = s.C.dave.m.pet ? s.C.dave.m.pet.visible : null;
     // de muts boven op het hoofd: boven het hoofdbot
-    const hoog = mensen.map((w) => { w.g.updateMatrixWorld(true); const k = w.m.object.getObjectByName("DEF-head").getWorldPosition(V3()), m = new s.THREE.Box3().setFromObject(w.m.muts).getCenter(V3()); return +(m.y - k.y).toFixed(3); });
+    const hoog = mensen.map((w) => { w.g.updateMatrixWorld(true); const k = w.m.object.getObjectByName("DEF-head").getWorldPosition(V3()), m = new s.THREE.Box3().setFromObject(w.m.muts).getCenter(V3()); return +m.distanceTo(k).toFixed(3); });   /* afstand: Bob slaapt (ligt) in de toren */
     const B = W.kerstboom, bb = B ? new s.THREE.Box3().setFromObject(B) : null, c = bb?.getCenter(V3());
     return { aantal: mensen.length, metMuts, daveP, hoog, boom: !!B, boomH: bb ? +(bb.max.y - bb.min.y).toFixed(2) : 0, hard: c ? W.botst(c.x, c.z, null) : false, slinger: W.kerstVersiering?.children.length ?? 0 }; });
   console.log(JSON.stringify(r));
   moet(r.metMuts.length === r.aantal, `iedereen een kerstmuts (${r.metMuts.join(",")})`);
   moet(r.daveP === false || r.daveP === null, "Daves pet is af");
-  moet(r.hoog.every((h) => h > 0.05 && h < 0.35), `de muts zit boven op het hoofd (${r.hoog.join(", ")} m boven het hoofdbot)`);
+  moet(r.hoog.every((h) => h > 0.05 && h < 0.35), `de muts zit op het hoofd (${r.hoog.join(", ")} m van het hoofdbot)`);
   moet(r.boom && r.boomH > 2 && r.boomH < 2.6, `de kerstboom staat er (${r.boomH} m)`);
   moet(r.hard, "de kerstboom is hard");
   moet(r.slinger >= 12, `kerstversiering langs de muur (${r.slinger} stukken)`);
