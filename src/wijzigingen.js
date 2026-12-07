@@ -6,6 +6,11 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "7-12", titel: "Kerst", punten: [
+    "Iedereen draagt een kerstmuts.",
+    "Op het veld vóór de buitentafel staat een kerstboom met lichtjes.",
+    "Langs de muur van het witte huis hangt een groene slinger met gekleurde lampjes.",
+  ] },
   { wanneer: "7-12", titel: "Intro", punten: [
     "Op het startscherm speelt het nummer \"Peppi en Kokki\" zodra je het scherm aanraakt. Ga je spelen, dan wordt het zachtjes stil. Ga je terug naar het startscherm, dan speelt het opnieuw.",
   ] },

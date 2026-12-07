@@ -35,7 +35,7 @@ import { maakWakker } from "./wakker.js";
 import { balVuist } from "./vuist.js";   /* de slaper wakker maken (Bob 5-12) */
 import { maakDavePlas } from "./dave.js";   /* Dave aan de rand van de steiger (S19, lokaal 1-12) */
 import { maakVerte } from "./verte.js";
-import { laadMensen, maakMens, zetBril } from "./mensen.js";
+import { laadMensen, maakMens, zetBril, zetMuts } from "./mensen.js";
 import { Effecten } from "./effecten.js";
 import { Livescope } from "./livescope.js";
 import { Chirp } from "./chirp.js";
@@ -453,6 +453,22 @@ W.naTalk = naTalk;
   for (let i = 0; i < 10; i++) { const p = kippen.plek(); W.teckels.drolOp(p.x, p.z, tussen(0.85, 1.15)); } }   // (Bob 5-12) bij het begin liggen er al hoopjes verspreid op het terrein: werk voor Nicole   // grond en mag: voeten tot 28 cm van het midden, met de randen (lokaal 1-12)
 // Jan en Nicole, de bewoners: Jan loopt mank en staat met zijn hand in zijn rug of voorover; Nicole ruimt de hoopjes op (src/bewoners.js)
 { const jan = mens("jan"), nicole = mens("nicole"); zetBril(nicole.m, "zwart"); W.bewonersLijst = [jan, nicole]; for (const w of W.bewonersLijst) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };
+// (Bob 7-12 "spoedje": kerstmuts en kerstboom) iedereen een kerstmuts op, en een kerstboom midden op het veld vóór de buitentafel.
+// Modellen: "Santa's Hat" (oscarherry3d) en "Christmas Tree 2" (rhcreations), Sketchfab CC BY 4.0. Uit te zetten met assets/gedrag.json kerst.aan = false.
+if (W.gedrag?.kerst?.aan !== false) { try {
+  const [muts, boom] = await Promise.all([laadGlb("kerst/kerstmuts.glb"), laadGlb("kerst/kerstboom.glb")]);
+  W.kerstMuts = muts.scene; for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) zetMuts(w.m, W.kerstMuts);
+  const PK = dom.picknick.position, p = dom.wereld(PK.x, 0, PK.z - 5.5), b = boom.scene; b.position.set(p.x, W.vloer(p.x, p.z), p.z); b.rotation.y = 0.4;
+  b.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(b); W.kerstboom = b; W.blokNeem?.(b);
+  // (Bob 7-12 "hang kerstversiering langs de muur") een groene slinger met lichtjes onder de dakrand, langs de lange gevel van het witte huis aan het
+  // gazon (domein x -12,7…-0,5, z = 0: de kant van de buitentafel). Modellen: "A Christmas Garland L" (stefanorivera) en "Garland_light bulb" (denhard), CC BY.
+  { const [sl, lj] = await Promise.all([laadGlb("kerst/slinger.glb"), laadGlb("kerst/lampjes.glb")]), g = new THREE.Group(); g.name = "kerstversiering";
+    const gy0 = Math.max(dom.gy(-12.4, 0.3), dom.gy(-0.8, 0.3)), y = gy0 + 2.62, lz = 0.2, S = 0.5, stuk = 1.77 * S;
+    for (let x = -12.3; x <= -0.9 - stuk + 0.01; x += stuk * 0.92) { const o = sl.scene.clone(true); o.scale.setScalar(S); const p_ = dom.wereld(x + stuk / 2, y, lz); o.position.copy(p_); o.rotation.y = dom.yaw + Math.PI / 2; g.add(o); }
+    for (let x = -0.9; x > -12.3; x -= 5.4) { const o = lj.scene.clone(true); const p_ = dom.wereld(x, y - 0.12, lz + 0.12); o.position.copy(p_); o.rotation.y = dom.yaw; g.add(o); }
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; if (/red|green|yellow|blue|geel|rood/i.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.emissive = o.material.color.clone(); o.material.emissiveIntensity = 0.8; } } });   // de lampjes geven licht
+    scene.add(g); W.kerstVersiering = g; }
+} catch (e) { console.warn("kerst:", e.message); } }
   W.bewoners = maakBewoners({ jan, nicole, teckels: W.teckels, grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, yaw == null ? 0.22 : 0.25, yaw), vlak: (p) => { let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.785) { const h = W.vloer(p.x + Math.sin(a) * 0.3, p.z + Math.cos(a) * 0.3); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 0.08; }, mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.3), plek: kippen.plek }); }   // met de randen, zoals jij (lokaal 1-12)
 W.stront = await (await import("./strontgerei.js")).maakStrontgerei({ scene, W, laad: laadGlb }).catch((e) => { console.warn("strontgerei:", e.message); return null; });   // (Bob 5-12) Nicoles schep en zakje
 { W.stemmen = (await import("./stemmen.js")).maakStemmen({ W, geluid, camera });   // echte stemmen uit Bobs video's en het wiebelende blauwe bootje (Bob 1-12)

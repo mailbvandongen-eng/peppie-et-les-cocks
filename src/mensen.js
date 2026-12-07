@@ -335,6 +335,10 @@ const TOON = (() => { const d = new Uint8Array([120, 150, 185, 215, 240, 255]), 
 function opHoofd(m, g, y, z) { let kop = null; m.object.traverse((b) => { if (b.isBone && b.name === "DEF-head") kop = b; }); if (!kop) return; kop.add(g); g.position.set(0, y, z); const k0 = g.scale.x;
   g.userData.pas = () => { m.object.updateMatrixWorld(true); const s = new THREE.Vector3(); kop.getWorldScale(s); g.scale.setScalar((k0 / s.x) * kop.scale.x); }; g.userData.pas(); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
 /** Een bril: zwart rechthoekig montuur (Wim), of een pilotenzonnebril (Bob). */
+/** (Bob 7-12) een kerstmuts op het hoofd (model: assets/kerst/kerstmuts.glb, in meters, de onderrand in de oorsprong): gepast zoals een pet
+ *  (pasDeksel); een pet die al op het hoofd zit (Dave) gaat zolang af. Geeft de drager (m.muts). */
+export function zetMuts(m, model) { if (m.muts) return m.muts; const K = kopMaat(m); if (!K) return null; if (m.pet) m.pet.visible = false;
+  const g = new THREE.Group(); g.add(model.clone(true)); m.muts = drager(K, g); pasDeksel(K, g, 0.02, 0.008); return m.muts; }
 export function zetBril(m, soort = "zwart") { const g = new THREE.Group(), mont = new THREE.MeshToonMaterial({ color: soort === "zwart" ? "#141414" : "#b8a780", gradientMap: TOON }), glas = new THREE.MeshBasicMaterial({ color: soort === "zwart" ? "#9fb8c8" : "#3a2a1c", transparent: true, opacity: soort === "zwart" ? 0.25 : 0.85 });
   for (const k of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(soort === "zwart" ? 0.022 : 0.025, 0.0035, 4, soort === "zwart" ? 4 : 18), mont); r.geometry.rotateZ(Math.PI / 4); r.scale.set(1.25, soort === "zwart" ? 0.8 : 0.9, 1); r.position.set(k * 0.033, 0, 0); g.add(r);
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.022, soort === "zwart" ? 4 : 16), glas); gl.geometry.rotateZ(Math.PI / 4); gl.scale.set(1.25, 0.8, 1); gl.position.set(k * 0.033, 0, -0.001); g.add(gl);
