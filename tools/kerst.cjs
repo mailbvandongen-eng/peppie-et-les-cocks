@@ -18,7 +18,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r.boom && r.boomH > 2 && r.boomH < 2.6, `de kerstboom staat er (${r.boomH} m)`);
   moet(r.hard, "de kerstboom is hard");
   moet(r.slinger >= 12, `kerstversiering langs de muur (${r.slinger} stukken)`);
-  if (process.env.MOOI) { for (const [naam, wie] of [["dave", "dave"], ["paul", "paul"], ["nicole", null]]) {
+  if (process.env.MOOI || process.env.BEELD) { for (const [naam, wie] of [["dave", "dave"], ["paul", "paul"], ["nicole", null]]) {
       await p.evaluate(([wie]) => { const s = window.__spel, w = wie ? s.C[wie] : s.W.bewonersLijst[1]; w.g.updateMatrixWorld(true); const k = w.m.object.getObjectByName("DEF-head").getWorldPosition(new s.THREE.Vector3()), f = new s.THREE.Vector3(Math.sin(w.g.rotation.y), 0, Math.cos(w.g.rotation.y));
         s.spel.modus = "kijk"; s.camera.position.copy(k).addScaledVector(f, 0.9).add(new s.THREE.Vector3(0.25, 0.15, 0)); s.camera.lookAt(k.x, k.y + 0.08, k.z); s.spel.teken(); }, [wie]);
       await p.screenshot({ path: `${UIT}/muts-${naam}.png`, timeout: 600000 }); }
