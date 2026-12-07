@@ -11,7 +11,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("bob"); document.querySelector("#menu").hidden = true; await s.start("vrij"); });
   const na = await p.evaluate(() => !!window.__spel.W.intro?.bron);
   // terug naar het startscherm: opnieuw (de ctx is dan al vrijgegeven)
-  await p.evaluate(() => window.__spel.naarMenu?.() ?? document.querySelector("#stop").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+  await p.evaluate(() => window.__spel.W.naarMenu());
   let weer = false; for (let i = 0; i < 40 && !weer; i++) { await p.waitForTimeout(500); weer = await p.evaluate(() => !!window.__spel.W.intro?.bron); }
   moet(weer, "terug naar het startscherm: de intro speelt opnieuw");
   moet(!a, "zonder aanraking nog geen intro");
