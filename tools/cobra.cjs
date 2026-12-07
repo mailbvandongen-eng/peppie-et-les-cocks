@@ -23,19 +23,21 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r1.bob === "vrij" && r1.bobKnop && r1.bobKan && r1.icoon, "als Bob: de cobraknop (met icoon) staat er");
   moet(r1.maat[0] >= 44 && r1.maat[1] >= 44, `knop minstens 44 px (${r1.maat})`);
   // 2. de steigertalk: Bob staat op, loopt 8 m naar achteren en gooit naar het midden van de rij
-  const r2 = await p.evaluate(async () => { const s = window.__spel, W = s.W, T = W.talk, out = {}; await s.start("talk"); for (let k = 0; k < 5; k++) s.lus("test");
+  const r2 = await p.evaluate(async (AFSTAND) => { const s = window.__spel, W = s.W, T = W.talk, out = {}; await s.start("talk"); for (let k = 0; k < 5; k++) s.lus("test");
     s.invoer.opstaanTik = true; s.lus("test"); for (let k = 0; k < 3; k++) s.lus("test"); out.modus = s.spel.modus;
-    const M = T.midden.clone(), wk = T.waterKant; s.loop.pos.copy(M).addScaledVector(wk, -8); s.loop.pos.y = W.vloer(s.loop.pos.x, s.loop.pos.z); s.loop.yaw = Math.atan2(wk.x, wk.z); for (let k = 0; k < 3; k++) s.lus("test");
+    const M = T.midden.clone(), wk = T.waterKant; s.loop.pos.copy(M).addScaledVector(wk, -AFSTAND); s.loop.pos.y = W.vloer(s.loop.pos.x, s.loop.pos.z); s.loop.yaw = Math.atan2(wk.x, wk.z); for (let k = 0; k < 3; k++) s.lus("test");
     const zitters = T.wie.filter((w) => w !== s.peppie && w.zit); out.zitters = zitters.map((w) => w.m.naam);
     // iemand buiten de straal: een bewoner die niet meedoet, 6,5 m opzij van het midden; en een stoel ver weg
     const rij = new s.THREE.Vector3(-wk.z, 0, wk.x), los = (W.bewonersLijst ?? []).find((w) => !T.wie.includes(w));
     if (los) { los.g.position.copy(M).addScaledVector(rij, 6.5).addScaledVector(wk, -1.2); los.g.position.y = W.vloer(los.g.position.x, los.g.position.z); }
     const ver = W.fys.dingen.filter((d) => /stoel|fauteuil|adirondack/.test(d.soort)).find((d) => Math.hypot(d.body.position.x - M.x, d.body.position.z - M.z) > 8); const verVoor = ver?.body.position.clone();
-    window.__t = { M: M.clone(), zitters, los, ver, verVoor };
+    // vóór de worp: de hoogte van elke stoel en waar het hoofd van elke zitter zit (t.o.v. zijn voeten), om straks mee te vergelijken
+    const y0 = new Map(W.fys.dingen.map((d) => [d, d.body.position.y])), hoofd = new Map(zitters.map((w) => { const h = w.m.plek("DEF-head"); return [w, { x: h.x - w.g.position.x, z: h.z - w.g.position.z }]; }));
+    window.__t = { M: M.clone(), zitters, los, ver, verVoor, y0, hoofd };
     out.gegooid = W.cobra.gooi({ x: M.x, z: M.z }); out.bezig = W.cobra.bezig;
     // de opnames worden bij het eerste gebruik gehaald; de testlus hieronder geeft de pagina geen tijd, dus hier even wachten
     for (let i = 0; i < 50 && !["cobra-lont", "cobra-knal", "cobra-dreun"].every((n) => s.geluid.buf?.[n]); i++) await new Promise((r) => setTimeout(r, 100));
-    out.geluid = ["cobra-lont", "cobra-knal", "cobra-dreun"].filter((n) => s.geluid.buf?.[n]).map((n) => `${n} ${s.geluid.buf[n].duration.toFixed(1)} s`); return out; });
+    out.geluid = ["cobra-lont", "cobra-knal", "cobra-dreun"].filter((n) => s.geluid.buf?.[n]).map((n) => `${n} ${s.geluid.buf[n].duration.toFixed(1)} s`); return out; }, BEELD ? 5.5 : 8);   // voor de foto's dichterbij (nog steeds buiten de straal)
   console.log(JSON.stringify(r2));
   moet(r2.modus === "vrij" && r2.zitters.length >= 3, `steigertalk: Bob staat op, de rest blijft zitten (${r2.zitters})`);
   moet(r2.gegooid && r2.bezig, "Bob steekt de cobra aan en gooit");
@@ -55,12 +57,13 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r3.laatste?.stoelen >= 3, `stoelen binnen de straal gaan de lucht in (${r3.laatste?.stoelen})`);
   moet(r3.laatste?.omver?.length >= 3 && !r3.laatste.jij, `wie in de straal zat, valt om (${r3.laatste?.omver}); Bob zelf niet (8 m)`);
   moet(!!r3.gehoord && r3.gehoord.dreun > 0, `knal en dreun klinken (${JSON.stringify(r3.gehoord)})`);
-  if (BEELD) { await p.evaluate(() => { for (let k = 0; k < 7; k++) window.__spel.lus("test"); }); await foto("stoelen-in-de-lucht"); }
+  if (BEELD) { await p.evaluate(() => { for (let k = 0; k < 4; k++) window.__spel.lus("test"); }); await foto("stoelen-in-de-lucht"); }
   // 4. tijdens de val: de stoelen omhoog, de mensen achterover (hoofd weg van de knal)
   const r4 = await p.evaluate(async () => { const s = window.__spel, W = s.W, T = window.__t, L = W.cobra.laatste, P = L.p, out = { hoogste: 0, achter: [] };
-    const om = T.zitters.filter((w) => L.omver.includes(w.m.naam)), stoelen = W.fys.dingen.filter((d) => L.stoelen.includes(d.id)), y0 = new Map(stoelen.map((d) => [d, d.body.position.y]));
-    const rel = (w) => { const h = w.m.plek("DEF-head"), g = w.g.position, ux = g.x - P.x, uz = g.z - P.z, l = Math.hypot(ux, uz) || 1; return ((h.x - g.x) * ux + (h.z - g.z) * uz) / l; };
-    const voor = new Map(om.map((w) => [w, rel(w)]));
+    const om = T.zitters.filter((w) => L.omver.includes(w.m.naam)), stoelen = W.fys.dingen.filter((d) => L.stoelen.includes(d.id)), y0 = T.y0;
+    const weg = (w) => { const g = w.g.position, ux = g.x - P.x, uz = g.z - P.z, l = Math.hypot(ux, uz) || 1; return [ux / l, uz / l]; };
+    const rel = (w) => { const h = w.m.plek("DEF-head"), g = w.g.position, [ux, uz] = weg(w); return (h.x - g.x) * ux + (h.z - g.z) * uz; };
+    const voor = new Map(om.map((w) => { const v = T.hoofd.get(w), [ux, uz] = weg(w); return [w, v.x * ux + v.z * uz]; }));
     for (let k = 0; k < 30; k++) { s.lus("test"); for (const d of stoelen) out.hoogste = Math.max(out.hoogste, d.body.position.y - y0.get(d)); }
     out.achter = om.map((w) => ({ naam: w.m.naam, fase: w.vecht?.fase, hoofd: +(rel(w) - voor.get(w)).toFixed(2), clip: w.m.huidig }));
     return out; });
