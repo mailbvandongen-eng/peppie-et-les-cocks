@@ -52,7 +52,7 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
   kg.updateMatrixWorld(true);
   const deurVak = (() => { const h = planken(0.0, 0.25, kk.deur, 1.62, 0.85); return h.length ? h[h.length - 1] : 0.95; })();
   const flessen = [];
-  for (let i = 0; i < 7; i++) { const fristi = i >= 5, f = (fristi ? W.drankModel.blik : W.drankModel.fles).clone(true); schaduw(f); const g = new THREE.Group(); g.add(f);
+  for (let i = 0; i < 7; i++) { const fristi = i >= 5, f = (fristi ? W.drankModel.blik : W.drankModel.fles).clone(true); schaduw(f); f.position.set(0, 0, 0); f.rotation.set(0, 0, 0); const g = new THREE.Group(); g.add(f);   /* het voorbeeld kan al ergens staan (de picknicktafel) */
     g.position.set(-0.19 + i * 0.063, deurVak + 0.004, 0.25); kg.add(g); g.updateMatrixWorld(true); kk.deur.attach(g); flessen.push({ g, fristi }); }
   const KOELKAST = { open: 0, doel: 0 };
 
