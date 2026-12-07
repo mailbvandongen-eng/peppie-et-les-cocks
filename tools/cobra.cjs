@@ -32,10 +32,14 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     if (los) { los.g.position.copy(M).addScaledVector(rij, 6.5).addScaledVector(wk, -1.2); los.g.position.y = W.vloer(los.g.position.x, los.g.position.z); }
     const ver = W.fys.dingen.filter((d) => /stoel|fauteuil|adirondack/.test(d.soort)).find((d) => Math.hypot(d.body.position.x - M.x, d.body.position.z - M.z) > 8); const verVoor = ver?.body.position.clone();
     window.__t = { M: M.clone(), zitters, los, ver, verVoor };
-    out.gegooid = W.cobra.gooi({ x: M.x, z: M.z }); out.bezig = W.cobra.bezig; return out; });
+    out.gegooid = W.cobra.gooi({ x: M.x, z: M.z }); out.bezig = W.cobra.bezig;
+    // de opnames worden bij het eerste gebruik gehaald; de testlus hieronder geeft de pagina geen tijd, dus hier even wachten
+    for (let i = 0; i < 50 && !["cobra-lont", "cobra-knal", "cobra-dreun"].every((n) => s.geluid.buf?.[n]); i++) await new Promise((r) => setTimeout(r, 100));
+    out.geluid = ["cobra-lont", "cobra-knal", "cobra-dreun"].filter((n) => s.geluid.buf?.[n]).map((n) => `${n} ${s.geluid.buf[n].duration.toFixed(1)} s`); return out; });
   console.log(JSON.stringify(r2));
   moet(r2.modus === "vrij" && r2.zitters.length >= 3, `steigertalk: Bob staat op, de rest blijft zitten (${r2.zitters})`);
   moet(r2.gegooid && r2.bezig, "Bob steekt de cobra aan en gooit");
+  moet(r2.geluid.length === 3, `de drie opnames zijn geladen (${r2.geluid})`);
   // 3. aansteken, vlucht, landen, lont, knal
   const r3 = await p.evaluate(async () => { const s = window.__spel, W = s.W, out = { fasen: [], hand: false }; let t = 0;
     for (let k = 0; k < 140 && !W.cobra.knallen; k++) { s.lus("test"); t += 0.05; const v = W.cobra.vlucht[0];
