@@ -113,7 +113,7 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
     const vlakken = [{ x0: (KK.wc?.x1 ?? 8.85) + 0.22, x1: XW - 0.15, z0: ZA + 0.12, z1: ZA + 0.5, y: y + WB + 0.005, wereld: false }, { x0: XW - 0.5, x1: XW - 0.12, z0: ZA + 0.7, z1: -7.05, y: y + WB + 0.005, wereld: false }];
     let best = null, bd = 0.95;
     for (const v of vlakken) { const q = V(klem(l.x, v.x0, v.x1), v.y, klem(l.z, v.z0, v.z1)), d = Math.hypot(q.x - l.x, q.z - l.z); if (d < bd) { bd = d; best = D.localToWorld(q); } }
-    if (tafel) { const q = V(klem(pos.x, tafel.min.x + 0.15, tafel.max.x - 0.15), tafel.max.y + 0.002, klem(pos.z, tafel.min.z + 0.15, tafel.max.z - 0.15)); if (afstandXZ(q, pos) < bd + 0.3) { bd = afstandXZ(q, pos); best = q; } }
+    if (tafel) { const q = V(klem(pos.x, tafel.min.x + 0.15, tafel.max.x - 0.15), tafel.max.y + 0.002, klem(pos.z, tafel.min.z + 0.15, tafel.max.z - 0.15)); if (afstandXZ(q, pos) < Math.min(bd, 0.85)) { bd = afstandXZ(q, pos); best = q; } }
     if (best) return best; const q = pos.clone().addScaledVector(f, 0.45); q.y = W.vloer(q.x, q.z, pos.y + 0.3); return q; }
 
   // ---------- wat er in de buurt is ----------
@@ -123,7 +123,7 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
     const kgW = wereld(kg); zet("koelkast", voorKoelkast().setY(y + D.position.y), 1.0, kgW);
     zet("pan", voorPan().setY(y + D.position.y), 0.9, wereld(pan)); zet("koffie", voorKoffie().setY(y + D.position.y), 0.85, wereld(kz));
     if (ab) { const a = wereld(ab); zet("tv", a.clone().setY(a.y - 0.6), 1.5, a); }
-    if (!hand) for (const h of los) { const p = h.obj.position; if (afstandXZ(p, pos) < 0.95 && Math.abs(p.y - pos.y) < 1.6) kand.push({ n: "los", d: afstandXZ(p, pos) + 0.3, h }); }
+    if (!hand) for (const h of los) { const p = h.obj.position; if (afstandXZ(p, pos) < 1.15 && Math.abs(p.y - pos.y) < 1.6) kand.push({ n: "los", d: afstandXZ(p, pos) + 0.7, h }); }   /* wat je neerzette telt pas na de apparaten */
     return kand.sort((a, b) => a.d - b.d)[0] ?? null; }
 
   // ---------- de handelingen ----------
@@ -134,7 +134,7 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
       const o = (fristi ? W.drankModel.blik : W.drankModel.fles).clone(true); schaduw(o); pakIn({ soort: fristi ? "fristi" : "bier", obj: o }); speel("bier-open", wereld(kg), 0.7); },
     slok() { const p = speler(); if (!hand || !p) return; p.eigen = hand.obj; p.proostT = 3.1; p.proostMaat = null; p.geenTik = true; W.leven.slok(p); stil(3.1); if (hand.soort === "mok") slokT = 1.4; },
     bakEi() { PAN.staat = "bakt"; PAN.t = 0; gaar.value = 0; ei.visible = true; PAN.geluid = speel("sissen", wereld(pan), 0.9); },
-    opBord() { const b = opMaat(G.bord.scene, { b: 0.26 }), e = opMaat(G["gebakken-ei"].scene, { b: 0.14 }); e.position.y = 0.012; e.rotation.y = 0.4; b.add(e); ei.visible = false; PAN.staat = "leeg"; pakIn({ soort: "bord", obj: b, ei: e, happen: 0 }); },
+    opBord() { const b = opMaat(G.bord.scene, { b: 0.26 }), e = opMaat(G["gebakken-ei"].scene, { b: 0.14 }); e.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.onBeforeCompile = () => {}; o.material.customProgramCacheKey = () => "ei-bord"; o.material.transparent = false; } }); e.position.y = 0.012; e.rotation.y = 0.4; b.add(e); ei.visible = false; PAN.staat = "leeg"; pakIn({ soort: "bord", obj: b, ei: e, happen: 0 }); },
     eet() { if (!hand?.ei || hand.happen >= 3) return; eten = { t: 0 }; stil(3.4); },
     zetKoffie() { const m = maakMok(); m.position.set(kzMid.x, y + WB + 0.002, kzVoor - 0.075); m.rotation.y = Math.PI / 2; D.add(m); zetKoffie(m, 0); KOFFIE.mok = m; KOFFIE.staat = "loopt"; KOFFIE.t = 0; KOFFIE.geluid = speel("pruttelen", wereld(kz), 0.9); },
     pakMok() { const m = KOFFIE.mok; if (!m) return; const w_ = wereld(m); D.remove(m); m.position.copy(w_); KOFFIE.mok = null; KOFFIE.staat = "leeg"; pakIn({ soort: "mok", obj: m, koffie: 1 }); },
@@ -197,6 +197,7 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
     staat: () => ({ koelkast: +KOELKAST.open.toFixed(2), deurHoek: +kk.deur.rotation.y.toFixed(2), flessen: flessen.filter((q) => q.g.visible && !q.fristi).length, fristi: flessen.filter((q) => q.g.visible && q.fristi).length,
       inKast: inKast.visible, plank1: +plank1.toFixed(3), plank2: +plank2.toFixed(3), deurVak: +deurVak.toFixed(3), pan: PAN.staat, gaar: +gaar.value.toFixed(2), koffie: KOFFIE.staat,
       mokVol: KOFFIE.mok ? +KOFFIE.mok.userData.koffie.position.y.toFixed(3) : null, tv: TV.aan, scherm: !!TV.scherm?.visible, hand: hand ? { soort: hand.soort, koffie: hand.koffie ?? null, happen: hand.happen ?? null, zichtbaar: hand.obj.visible } : null, los: los.map((h) => h.soort), eten: !!eten }),
+    __dichtste: (pos, yaw) => dichtste(pos, yaw),
     __hand: () => hand?.obj ?? null, __los: () => los, __scherm: () => TV.scherm,
     __plekken: () => ({ koelkast: voorKoelkast(), pan: voorPan(), koffie: voorKoffie(), tv: ab ? wereld(ab) : null, kg: wereld(kg), panW: wereld(pan), kz: wereld(kz), tvW: tv ? wereld(tv) : null }),
   };

@@ -6,6 +6,12 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "8-12", titel: "Spelen in de keuken", punten: [
+    "Doe de koelkast open en pak een biertje. Wim pakt een Fristi. Daarna kun je drinken, proosten en het flesje neerzetten.",
+    "Bak een ei: het ei sist in de pan en wordt langzaam gaar. Doe het op een bord en eet het op.",
+    "Zet koffie: de mok loopt vol onder het apparaat. Pak de mok en drink.",
+    "Bij de afstandsbediening in de woonkamer zet je de tv aan en uit.",
+  ] },
   { wanneer: "7-12", titel: "Intro", punten: [
     "Op het startscherm speelt het nummer \"Peppi en Kokki\" zodra je het scherm aanraakt. Ga je spelen, dan wordt het zachtjes stil. Ga je terug naar het startscherm, dan speelt het opnieuw.",
   ] },

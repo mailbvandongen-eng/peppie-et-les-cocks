@@ -23,7 +23,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   /** Ga staan op een plek (wereld, uit __plekken) en kijk naar een ander punt. */
   const ga = (plek, naar) => kijk(`(() => { const P = KD.__plekken(), a = P["${plek}"], c = P["${naar}"]; s.loop.pos.set(a.x, W.vloer(a.x, a.z, a.y + 0.2), a.z); s.loop.yaw = Math.atan2(c.x - a.x, c.z - a.z); s.loop.v = 0; s.loop.wankel = 0; return 1; })()`);
   const weg = () => kijk(`(() => { const a = W.domein.wereld(9.7, W.domein.duiventil.y, -5.6); s.loop.pos.set(a.x, W.vloer(a.x, a.z, a.y + 0.2), a.z); s.loop.yaw = 0; s.loop.wankel = 0; return 1; })()`);
-  const lip = "(() => { const h = KD.__hand?.(); if (!h) return 9; const l = s.peppie.m.lippen?.() ?? s.peppie.m.plek('DEF-head'); const bb = new T.Box3().setFromObject(h); return Math.min(l.distanceTo(new T.Vector3(bb.getCenter(new T.Vector3()).x, bb.max.y, bb.getCenter(new T.Vector3()).z)), 9); })()";
+  const lip = "(() => { const h = W.keukenDoen.__hand?.(); if (!h) return 9; const l = s.peppie.m.lippen?.() ?? s.peppie.m.plek('DEF-head'); return Math.min(new T.Box3().setFromObject(h).distanceToPoint(l), 9); })()";   // hoe dicht de drank bij je lippen komt
   const beeld = async (naam) => { if (!process.env.BEELD) return; const png = await p.evaluate(() => { const s = window.__spel; s.renderer.setPixelRatio(2); s.spel.geenBeeld = false; s.spel.teken(); s.spel.geenBeeld = true; return s.renderer.domElement.toDataURL("image/png"); });
     require("fs").writeFileSync(`${UIT}/${naam}.png`, Buffer.from(png.split(",")[1], "base64")); console.log("beeld", `${UIT}/${naam}.png`, new Date().toLocaleTimeString()); };
 
@@ -49,12 +49,12 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await stap(20, "B", "K.koelkast <= 0"); st = await kijk("K"); moet(st.koelkast === 0 && st.deurHoek > -0.01 && !st.inKast, "Dicht: de deur gaat weer dicht");
   await weg(); await stap(3); k = await knoppen(); console.log("met bier", k); moet(k[0] === "Slok" && k[1] === "Neerzetten", "met een biertje in de kamer: A = Slok, B = Neerzetten");
   let r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); st = await kijk("K");
-  moet(r.min < 0.09, `een slok: het flesje komt aan je lippen (${r.min.toFixed(3)} m)`); moet(st.hand?.soort === "bier" && st.hand.zichtbaar, "na de slok heb je het flesje nog");
+  moet(r.min < 0.08, `een slok: het flesje komt aan je lippen (${r.min.toFixed(3)} m)`); moet(st.hand?.soort === "bier" && st.hand.zichtbaar, "na de slok heb je het flesje nog");
   // van achteren
   await kijk("(s.cam.keuze = 'achter', 1)"); await stap(3); moet(!(await kijk("s.cam.fp")), "van achteren kijken kan ook");
   k = await knoppen(); moet(k[0] === "Slok", "van achteren: dezelfde knoppen");
   await beeld("bier-van-achteren");
-  r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); moet(r.min < 0.09, "ook van achteren een slok");
+  r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); moet(r.min < 0.08, "ook van achteren een slok");
   await kijk("(s.cam.keuze = null, 1)");
   await stap(3, "B"); st = await kijk("K"); moet(!st.hand && st.los.includes("bier"), "Neerzetten: het flesje staat neer");
   const neer = await kijk("(() => { const h = KD.__los().find((q) => q.soort === 'bier').obj, bb = new T.Box3().setFromObject(h); return { y: +(bb.min.y - W.domein.groep.position.y).toFixed(3), weg: !s.peppie.eigen || s.peppie.eigen !== h }; })()");
@@ -87,16 +87,17 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await stap(2, "A"); st = await kijk("K"); moet(st.hand?.soort === "mok" && st.hand.koffie === 1, "de volle mok in je hand");
   await weg(); await stap(3); k = await knoppen(); moet(k[0] === "Drink", "met de mok: A = Drink");
   r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); st = await kijk("K");
-  moet(r.min < 0.09 && st.hand?.koffie < 0.7, `een slok koffie: de mok aan je lippen (${r.min.toFixed(3)} m) en leger (${st.hand?.koffie})`);
+  moet(r.min < 0.08 && st.hand?.koffie < 0.7, `een slok koffie: de mok aan je lippen (${r.min.toFixed(3)} m) en leger (${st.hand?.koffie})`);
   await beeld("koffie-in-de-hand");
   await stap(3, "B"); st = await kijk("K"); moet(!st.hand && st.los.includes("mok"), "de mok staat neer");
 
   // ---------- 4. de tv ----------
+  st = await kijk("K"); if (st.hand) { await stap(3, "B"); }
   const tvp = await kijk("(() => { const a = KD.__plekken().tv; return [a.x, a.y, a.z]; })()");   // de afstandsbediening; ga ervoor staan, zo ver mogelijk van de tv
   await kijk(`(() => { const a = new T.Vector3(${tvp}), T0 = W.binnen.meubels.tv.getWorldPosition(new T.Vector3()), kamer = W.domein.duiventil; let best = null;
     for (let i = 0; i < 16; i++) { const h = i / 16 * Math.PI * 2, q = a.clone().add(new T.Vector3(Math.sin(h) * 0.8, 0, Math.cos(h) * 0.8)); q.y = W.vloer(q.x, q.z, a.y); if (W.inHuis(q.x, q.z) || W.botst(q.x, q.z, null)) continue; const d = q.distanceTo(T0); if (!best || d > best.d) best = { q, d }; }
     s.loop.pos.copy(best.q); s.loop.yaw = Math.atan2(a.x - best.q.x, a.z - best.q.z); s.loop.wankel = 0; return 1; })()`);
-  await stap(3); k = await knoppen(); console.log("bij de afstandsbediening", k); moet(k[0] === "Tv aan", "bij de afstandsbediening: A = Tv aan");
+  await stap(3); k = await knoppen(); console.log("bij de afstandsbediening", k, JSON.stringify(await kijk("({ ik: s.loop.pos, ab: KD.__plekken().tv, d: KD.__dichtste(s.loop.pos, s.loop.yaw)?.n ?? null, K, modus: s.spel.modus, vast: !!W.fys.vast })"))); moet(k[0] === "Tv aan", "bij de afstandsbediening: A = Tv aan");
   await stap(3, "A"); st = await kijk("K"); moet(st.tv && st.scherm, "de tv is aan: het scherm licht op");
   const scherm = await kijk("(() => { const s_ = KD.__scherm(), n = new T.Vector3(0, 0, 1).applyQuaternion(s_.quaternion), naar = s.loop.pos.clone().sub(s_.position).setY(0).normalize(); const g = s_.geometry.parameters; return { naar: +n.dot(naar).toFixed(2), b: +g.width.toFixed(2), h: +g.height.toFixed(2) }; })()");
   console.log("scherm", JSON.stringify(scherm)); moet(scherm.naar > 0.3 && scherm.b > 0.4 && scherm.b < 0.85 && scherm.h > 0.2 && scherm.h < 0.55, "het scherm kijkt de kamer in en past op de tv");
