@@ -437,20 +437,22 @@ Opstarten (5-12, sneller laden):
 | `assets/aas/` | aas en voer: dauwwormen, madendoos en maden, zakken witvisvoer, pellets, halibut |
 | `assets/autos/` | de RAV4 en de Vito |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
-| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
+| `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel), de rivier-reddingsboot van de sapeurs-pompiers (Sillinger 470 PRORAID met Suzuki DF50A: `reddingsboot.glb` en de lichte `reddingsboot.tel.glb`; motor, schroef en stuurwiel als knopen, zit- en instapplekken; nog niet in het spel) |
 | `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (pakt een kip in het water, `src/beverrat.js`; knopen `bek` en `waterlijn`) |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
 | `assets/elektronica/` | Garmin LiveScope (module, transducers, kabels, sets), de schermen van Paul, Bob en Dave, Wims Lowrance Eagle 5 met SplitShot HD, en de Clatronic-tafelventilator (`ventilator.glb` en `ventilator.tel.glb`, draaiende bladen en zwaaiende kop; nog niet in het spel, wacht op issue #39) |
+| `assets/eten/` | eierdoos met 6 eieren, lege en volle jampot ("Jean et Nicole"); nog niet in het spel |
 | `assets/geluid/` | alle geluiden (mp3) |
 | `assets/hengels/` | karperhengel, molens, hengelsteunen, bel, beetmelder |
 | `assets/kamperen/` | karpertent, stretcher, JBL, opvouwbare emmer |
 | `assets/karate/` | `clips.json`: de karatebewegingen |
 | `assets/kleding/` | de waadpakken: `waadpak-<naam>.glb` (aan te trekken, met het skelet van de Cocks en de hoogte van de bovenrand; verberg eronder met `src/kleding.js`; nog niet in het spel) en `waadpak-<naam>-hangend.glb` (dubbelgevouwen over de railing van het terras; wacht op de hekjes, issue #39) |
+| `assets/luchtvaart/` | de reddingshelikopter van de Sécurité Civile (EC145 "Dragon"): `helikopter.glb` en de lichte `helikopter.tel.glb`; draaiende rotoren, deuren, zit- en instapplekken als knopen; nog niet in het spel |
 | `assets/mensen/` | de personages (Paul, Bob, Dave, Wim, Jan, Nicole, en Wouter, de schipper van de karperboot) en `bewegingen.glb` |
 | `assets/meubels/` | stoelen, tafels, parasol, prullenbak, potplanten, ligbed, band, picknicktafel, iPad, hoopje, veren |
 | `assets/portret/` | de getekende portretten voor het menu |
-| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (`src/nicolenet.js`) |
+| `assets/spullen/` | afdekzeil, vistassen, koelkast, Curver-box, voerschep, MADCAT-boei, portofoons, restaurantbelletje en menukaart (op de picknicktafel), het oude schepnetje van Nicole (`src/nicolenet.js`), Marlboro-pakje en -slof en een tennisbal (nog niet in het spel) |
 | `assets/vis/` | meerval, karper, brasem, snoekbaars, voorn, zonnebaars |
 | `assets/zwembad/` | zwembadrobot, kabel, voeding; het badmeesterfluitje (`fluitje.glb`) en de reddingsboei (`reddingsboei.glb`, uit de vakantieboot geknipt); beide gebruikt door de badmeester (`src/badmeester.js`) |
 | `assets/_voorbeeld/` | voorbeeldplaatjes voor de assets-pagina (gemaakt door `tools/assets.cjs`) |
@@ -511,6 +513,7 @@ Per asset een map:
 | Map | Asset |
 |---|---|
 | `tools/aas/` | dauwwormen, madendoos, maden |
+| `tools/asbak/` | asbak van geel aardewerk met drie rustplekjes (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/bed/` | Fox Camolite-stretcher |
 | `tools/badmeester/` | badmeesterfluitje (`fluitje.py`, Blender, uit het Sketchfab-model) en reddingsboei (`reddingsboei.mjs`, knipt de ring uit de vakantieboot) |
 | `tools/karakter.cjs` | test Kies karakter, Jan (zitmaaier, maaien) en Nicole (opruimen, schoppen, zwemmen), herladen, controller (Bob 5-12) |
@@ -520,16 +523,25 @@ Per asset een map:
 | `tools/maaier/` | `maak.mjs`: de zitmaaier uit het Sketchfab-model (wielen los, meshopt, WebP) |
 | `tools/rook-wijn/` | `maak.mjs`: sigaret, pakje Marlboro, rode en witte wijnfles en wijnglas uit de Sketchfab-modellen (echte maat, meshopt, WebP); `geluid.sh`: boeren, scheten en de aansteker uit Freesound (stilte eraf, ruis eruit, -16 LUFS); `bekijk.mjs`, `texturen.mjs`, `metaal.mjs`: hulpjes om een model te bekijken |
 | `tools/boei/` | MADCAT-boei |
+| `tools/bloempot/` | leeg bruin bloempotje van 9 cm, stapelbaar (spec voor de bouwsteen draaivorm, `bouw.sh`) |
 | `tools/boten/` | de drie bellyboten |
+| `tools/bouwstenen/` | bouwstenen per klasse (lichte route van de straat): `doos.py` + `doos_atlas.py` (doos met textuuratlas, ook met klapdeksel en kraagje), `pot.py` (glazen pot met schroefdeksel, vulling en etiket), `bal.py` (bal met één textuur), `gereedschap.py` (tuingereedschap: houten steel met T-, D- of bolhandvat en een ijzeren kop: vork, hark, schep, spade, schoffel); `draai.py` (alles wat rond is uit één stuk: profiel rondom gedraaid, met inkepingen in de rand en een stapelknoop: bloempot, asbak); `vormen.py` (gedeelde vormen voor eigen Blender-scripts: draaivorm, buis langs een pad, materiaal, knopen); `kijk.cjs`/`kijk.html`: vaste controlebeelden van een klein voorwerp op een raster van 1 cm (`pad*4`: een stapel; boven 3 m, een voertuig: raster van 1 m; hulpvormen blijven onzichtbaar; `knoop:x=`/`z=` verschuift een knoop, bv. een schuifdeur) |
 | `tools/curver/` | Curver Handy-box |
 | `tools/dieren/` | de pad (op maat en bewegingen); de beverrat (`beverrat.py`, Blender: van een rat-rig naar beverrat, vacht, tanden, knopen, bewegingen) |
 | `tools/drank/` | Kronenbourg-flesjes en mandje |
+| `tools/eierdoos/` | eierdoos met 6 eieren (`eierdoos.py`, Blender; `textuur.py` pulp; `bouw.sh`) |
+| `tools/gereedschap/` | tuingereedschap riek, schop, schep, hark, schoffel (specs voor de bouwsteen gereedschap, `hout.py` houtnerf uit ambientCG Wood049, `bouw.sh`) |
 | `tools/emmer/` | RidgeMonkey-emmer |
 | `tools/halibut/` | Marine Halibut-fles |
 | `tools/hengelsteun/` | hengelsteunen, bel, beetmelder |
+| `tools/helikopter/` | reddingshelikopter EC145 "Dragon" van de Sécurité Civile, pc- en telefoonuitvoering (`helikopter.py` met de gedeelde vormen, maten en vlakken `maten.py`, beschildering met code `beschildering.py`, `bouw.sh`) |
+| `tools/reddingsboot/` | rivier-reddingsboot van de sapeurs-pompiers (semi-rigide Sillinger 470 PRORAID, Suzuki DF50A), pc- en telefoonuitvoering (`reddingsboot.py` met de gedeelde vormen, maten en vlakken `maten.py`, beschildering met code `beschildering.py`, `bouw.sh`) |
+| `tools/jampot/` | lege en volle jampot (specs voor de bouwsteen pot, `etiket.py` "Jean et Nicole", `bouw.sh`) |
 | `tools/jbl/` | JBL Charge 6 |
+| `tools/kledingrek/` | rijdend kledingrek met 14 verschillende spijkerbroeken en een losse spijkerbroek op een hanger (`kledingrek.py` met de gedeelde vormen, `denim.py` denimatlas met code, spec `kledingrek.json`, `bouw.sh`); duwgrepen in `tools/greepbank/kledingrek-grepen.js` |
 | `tools/koelbox/` | Bosch-koelkast (ook gevuld met dauwwormen) |
 | `tools/livescope/` | Garmin LiveScope-onderdelen en lichte telefoonversies |
+| `tools/marlboro/` | Marlboro-pakje en -slof (specs voor de bouwsteen doos, `textuur.py`, `bouw.sh`) |
 | `tools/mensen/` | bewegingen omzetten naar het skelet, getekende portretten (`cartoon.py`) |
 | `tools/ubc/` | de personages op basis van Quaternius' Universal Base Characters: vorm, haar, kleren (ook een vlakje op het shirt: `logo`). Op Windows: de mappen met de bron en het skelet via `UBC` en `UAL` (omgevingsvariabelen). **Omkleden** (1-12): `omkleden.sh <naam>` geeft een bestaande Cock andere kleren zonder de rest te veranderen (regel `omkleden` in `mensen.json`): `omkleden.mjs` pakt het model uit en weer in (oude texturen bit voor bit terug), `omkleden.py` doet in Blender de kleren: andere kleur, een lange joggingbroek, een open vest met rits, capuchon en koorden, een plaatje op de stof (`prints`) en andere schoenen. Zo kreeg Wim zijn eigen shirt (`print-wim.py`, nagetekend) en zwarte klompen (`klomp.py`, Husta 500 maat 44 → `assets/kleding/klomp-husta-500.glb`), en Dave zijn grijze joggingpak met een poepvlek (`vlek-dave.py`) |
 | `tools/meubels/` | meubels op maat zetten, kuipfauteuil, verlengde picknicktafel |
@@ -537,12 +549,14 @@ Per asset een map:
 | `tools/overkant/` | de IGN-luchtfoto en hoogtes van de omgeving ophalen (`haal.py`) |
 | `tools/portofoon/` | Alecto-portofoons en lader |
 | `tools/restaurant/` | restaurantbelletje (`bel.py`) en menukaart "Chez Jan et Nicole" (`menukaart.py`, tekst: `menukaart-tekst.py`); alles achter elkaar: `bouw.sh` |
+| `tools/telefoon/` | vaste telefoon Socotel S63 met losse hoorn en krulsnoer (`telefoon.py` met de gedeelde vormen, `kiesschijf.py` nummerring, `bouw.sh`) |
 | `tools/schepnet/` | het oude schepnetje van Nicole: `schepnet.py` (Blender), `schepnet-textuur.py` (verbleekt net met gaten, roest, verweerd hout), `masker.mjs` (net met gaten als alfamasker), `bouw.sh` |
 | `tools/schermen/` | de Garmin-schermen van Paul, Bob en Dave (`schermen.py`) en Wims Lowrance Eagle 5 met SplitShot HD-transducer (`lowrance.py`) |
 | `tools/stalenbootje/` | het stalen bootje |
 | `tools/karperboot/` | de karperboot Alu Shark van Lot Experience: `karperboot.py` (Blender), `tex.py` (texturen op kleur), `licht.mjs` (telefoonversie), `bouw.sh` (alles achter elkaar, met KTX2), `render.cjs` (renders naast de foto's), bronnen en maten in `bronnen.md` |
 | `tools/tassen/` | de Trakker-vistassen |
 | `tools/teckel/` | vachtkleuren en varianten van de teckels |
+| `tools/tennisbal/` | tennisbal (spec voor de bouwsteen bal, `textuur.py` vilt en naad, `bouw.sh`) |
 | `tools/tent/` | Trakker-karpertent (met stofsimulatie) |
 | `tools/vakantieboot/` | de vakantieboot AM 780 (met maten en bronnen in `spec.md` en `bronnen.md`) |
 | `tools/ventilator/` | Clatronic-tafelventilator: `ventilator.py` (Blender, ook de telefoonversie), `rust.mjs` (rustand recht), `bouw.sh` |
@@ -634,7 +648,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (331 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (360 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -659,7 +673,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
 - `zitmaaier.glb` **Jans zitmaaier**: “Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd). *CC BY 4.0* — <https://sketchfab.com/3d-models/bedf59489aa34256a34e4a332c07cccd>
 
-#### `assets/binnen/` (43)
+#### `assets/binnen/` (45)
 
 - `afzuigkap.glb` **Rvs afzuigkap**: “Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da). *CC BY 4.0* — <https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da>
 - `bank-zwart.glb` **Zwarte leren bank**: “Leather Black Sofa” — dimipe, Sketchfab (uid 312d1d36a2624d0594d282828f562d9e). *CC BY 4.0* — <https://sketchfab.com/3d-models/312d1d36a2624d0594d282828f562d9e>
@@ -698,6 +712,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `stoel-wit.glb` **Stoel met ladderrug**: “French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12). *CC BY 4.0* — <https://sketchfab.com/3d-models/39a05a5dd79f4d34b42e89b59033dd12>
 - `stoel.glb` **Houten bureaustoel**: “Wooden Desk Chair” — lena-wachs, Sketchfab (uid 3713a51bb44b4ae3bbc919a9e896e46f). *CC BY 4.0* — <https://sketchfab.com/3d-models/3713a51bb44b4ae3bbc919a9e896e46f>
 - `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
+- `telefoon-hoorn.glb` **Hoorn van de vaste telefoon Socotel S63**: zelf gemaakt (`tools/telefoon/telefoon.py`). *Eigen werk*
+- `telefoon.glb` **Vaste telefoon Socotel S63**: zelf gemaakt (`tools/telefoon/telefoon.py`). *Eigen werk*
 - `toilet.glb` **Toiletpot**: “Toilet” — hippostance, Sketchfab (uid 132a8ee2af3a40d39d270fbed3d3666c). *CC BY 4.0* — <https://sketchfab.com/3d-models/132a8ee2af3a40d39d270fbed3d3666c>
 - `tv.glb` **Platte tv**: “Flat Screen Television” — hippostance, Sketchfab (uid f90d4fb91dd34b6791e8d66d00f96591). *CC BY 4.0* — <https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591>
 - `ventilator.glb` **Plafondventilator met lange donkere houten bladen en lamp**: “Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2). *CC BY 4.0* — <https://sketchfab.com/3d-models/7fe2a7dd27b2467da79c935a32de0eb2>
@@ -712,13 +728,15 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `populier.glb` **Italiaanse populier**: “Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab. *CC BY 4.0*
 - `wilg.glb` **Treurwilg**: “Willow” — evolveduk, Sketchfab. *CC BY 4.0*
 
-#### `assets/boten/` (7)
+#### `assets/boten/` (9)
 
 - `blackcat.glb` **Black Cat Battle Boat**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `karperboot.glb` **Karperboot Alu Shark van Lot Experience**: zelf gemaakt (`tools/karperboot/karperboot.py`); Texturen: ambientCG (CC0) Metal011, Rubber004, Fabric030, SolarPanel003, DiamondPlate008A, op kleur gebracht met tools/karperboot/tex.py. *Eigen werk; texturen CC0 (ambientCG). Ontwerp van de boot: Lot Experience; Yamaha is een merk van Yamaha Motor*
 - `karperboot.tel.glb` **Karperboot Alu Shark van Lot Experience**: zelf gemaakt (`tools/karperboot/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG)*
 - `madcat.glb` **MADCAT**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `raptor.glb` **Raptor 180**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
+- `reddingsboot.glb` **Rivier-reddingsboot van de sapeurs-pompiers: semi-rigide Sillinger 470 PRORAID**: zelf gemaakt (`tools/reddingsboot/reddingsboot.py`); Geen bruikbaar vrij RIB-model op Sketchfab (6-12: te zwaar, ander type of zonder losse motor). *Eigen werk. Ontwerp van de boot: Sillinger (Marck & Balsan); Suzuki is een merk van Suzuki Motor; opschrift naar de sapeurs-pompiers*
+- `reddingsboot.tel.glb` **Rivier-reddingsboot van de sapeurs-pompiers**: zelf gemaakt (`tools/reddingsboot/bouw.sh`). *Eigen werk*
 - `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
 - `vakantieboot.glb` **Vakantieboot AM 780**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`); texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010). *eigen werk; texturen CC0 (ambientCG)*
 
@@ -779,7 +797,13 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (77)
+#### `assets/eten/` (3)
+
+- `eierdoos.glb` **Eierdoos van grijs geperst karton met 6 bruine eieren**: zelf gemaakt (`tools/eierdoos/eierdoos.py`). *Eigen werk*
+- `jampot-leeg.glb` **Lege glazen jampot met goudkleurig schroefdeksel**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
+- `jampot-vol.glb` **Volle jampot met zelfgeschreven etiket "Jean et Nicole"**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
+
+#### `assets/geluid/` (79)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
@@ -794,6 +818,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `fluitje.mp3` **Badmeesterfluitje: drie korte stoten**: “WHSTMech-Blue Snowball Microphone, CU_Pea Whistle, Blowing_Nicholas Judy_TDC” van designerschoice — Freesound #811509, stuk 36,22–37,47 s (mono, 96 kbps). *CC BY 4.0* — <https://freesound.org/s/811509/>
 - `haak-zit-er-nog-in.mp3` **"De haak zit er nog in, hè?"**: zelf gemaakt. *eigen opname*
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
+- `helikopter.mp3` **Helikopterrotor**: “Sound_Take off Rescue Helicopter EC 145.wav” van ice91prinzeugen — Freesound #201844 (https://freesound.org/s/201844/), stuk 112,0–124,5 s (gelijkmatig na het opstijgen), mono, laagste 30 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/201844/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
 - `jan-niet-om.mp3` **Jan: "Dat gaat niet om, hoor."**: zelf gemaakt. *eigen opname*
 - `jan-stabiel.mp3` **Jan: "Nee**: zelf gemaakt. *eigen opname*
@@ -819,6 +844,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `portofoon-piep.mp3` **Portofoon: roger-piep**: “Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon). *CC0* — <https://freesound.org/s/701326/>
 - `portofoon-ruis.mp3` **Portofoon: korte ruis**: “Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop). *CC0* — <https://freesound.org/s/760245/>
 - `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
+- `reddingsboot.mp3` **Buitenboordmotor op volle snelheid**: “outboard motor boat onboard high speed.flac” van kyles — Freesound #637744 (https://freesound.org/s/637744/), stuk 60,0–72,5 s (gelijkmatig), mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/637744/>
 - `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
 - `rekening-120.mp3` **"120 euro, alsjeblieft"**: zelf gemaakt. *eigen opname*
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
@@ -890,9 +916,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 - `clips.json` **Karate-bewegingen**: Uit het vechtspel van Dojo Hokori Meiyo (via Fatbike Sniper): motion capture van een Kyokushin-karateka (CC0) en van een vechtsporter van ACCAD (CC BY 3.0). *CC0 + CC BY 3.0*
 
-#### `assets/kleding/` (9)
+#### `assets/kleding/` (11)
 
+- `kledingrek.glb` **Rijdend kledingrek met 14 verschillende spijkerbroeken op broekhangers met klemmen; 156 x 162 x 54 cm**: zelf gemaakt (`tools/kledingrek/kledingrek.py`). *Eigen werk*
 - `klomp-husta-500.glb` **Klomp Husta 500, zwart, maat 44**: zelf gemaakt (`tools/ubc/klomp.py`). *Eigen werk (Husta is een merknaam)*
+- `spijkerbroek.glb` **Losse spijkerbroek op een broekhanger met klemmen; 50 x 123 cm**: zelf gemaakt (`tools/kledingrek/kledingrek.py`). *Eigen werk*
 - `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
@@ -901,6 +929,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `waadpak-paul.glb` **Waadpak van Paul: Fox Rage Neoprene Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-wim-hangend.glb` **Waadpak van Wim, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-wim.glb` **Waadpak van Wim: Fox Khaki HD Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+
+#### `assets/luchtvaart/` (2)
+
+- `helikopter.glb` **Reddingshelikopter van de Sécurité Civile**: zelf gemaakt (`tools/helikopter/helikopter.py`); Geen vrij model van een EC145 gevonden op Sketchfab (6-12). *Eigen werk. Ontwerp van de heli: Airbus Helicopters (EC145 is een typeaanduiding van Airbus); beschildering naar de Sécurité Civile*
+- `helikopter.tel.glb` **Reddingshelikopter EC145 "Dragon"**: zelf gemaakt (`tools/helikopter/bouw.sh`). *Eigen werk*
 
 #### `assets/mensen/` (9)
 
@@ -944,7 +977,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (29)
+#### `assets/spullen/` (39)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -953,22 +986,32 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `alecto-fr300oe-set.glb` **Alecto FR300OE: vier portofoons in twee laadstations**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
 - `alecto-fr300oe-set.tel.glb` **Alecto FR300OE-set**: zelf gemaakt (`tools/livescope/telefoon.mjs`). *Eigen werk (Alecto is een merk van Commaxx)*
 - `alecto-fr300oe.glb` **Portofoon Alecto FR300OE**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
+- `asbak.glb` **Asbak van geel geglazuurd aardewerk**: zelf gemaakt (`tools/bouwstenen/draai.py`). *Eigen werk*
 - `bel.glb` **Restaurantbelletje**: “Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116). *CC BY 4.0* — <https://sketchfab.com/3d-models/cc21b304c4bb4750bdde7a8fb538b116>
+- `bloempot.glb` **Leeg bloempotje van bruin plastic**: zelf gemaakt (`tools/bouwstenen/draai.py`). *Eigen werk*
 - `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
+- `hark.glb` **Hark: 12 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `kip-cashew.glb` **Bord kip met witte rijst , 24 cm**: “Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d). *CC BY 4.0* — <https://sketchfab.com/3d-models/17178469a639453491ad907195cd443d>
 - `koelvries-wormen.glb` **Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
 - `koelvries.glb` **Koel-vriescombinatie Bosch Serie 4 KGV33VWEA**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
 - `lepel.glb` **Grote opscheplepel, wit plastic**: “Wooden Ladle Spoon” van creativejenna — Sketchfab (uid d12eadb24d774c889fde840e5fca767d). *CC BY 4.0* — <https://sketchfab.com/3d-models/d12eadb24d774c889fde840e5fca767d>
 - `madcat-boei.glb` **MADCAT Inflatable Tubeless meerval-boei**: zelf gemaakt (`tools/boei/boei.py`). *Eigen werk; merkopdruk MADCAT/DAM uit productfoto*
+- `marlboro-pakje.glb` **Pakje Marlboro**: zelf gemaakt (`tools/bouwstenen/doos.py`). *Eigen werk (Marlboro is een merk van Philip Morris)*
+- `marlboro-slof.glb` **Slof Marlboro**: zelf gemaakt (`tools/bouwstenen/doos.py`). *Eigen werk (Marlboro is een merk van Philip Morris)*
 - `menukaart.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`); papier ambientCG Paper002 (CC0), eik Poly Haven oak_veneer_01 (CC0). *Eigen werk; texturen CC0*
 - `menukaart.tel.glb` **Menukaart “Chez Jan et Nicole”**: zelf gemaakt (`tools/restaurant/menukaart.py`). *Eigen werk; texturen CC0*
 - `onthaakmat.glb` **Onthaakmat 2,60 x 1,25 m**: zelf gemaakt (`tools/mat/onthaakmat.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG); geen merklogo's*
 - `onthaaktang.glb` **Lange onthaaktang**: “Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db). *CC BY 4.0* — <https://sketchfab.com/3d-models/ee043caa829e40fd9e17767d624b57db>
 - `poepzak.glb` **Nicoles poepzakje**: “plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836). *CC BY 4.0* — <https://sketchfab.com/3d-models/b91fdb59320d48189c9d6047a1411836>
+- `riek.glb` **Riek of spitvork: 4 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
+- `schep.glb` **Schep**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
+- `schoffel.glb` **Schoffel**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
+- `schop.glb` **Schop of spade: plat blad 18 x 28 cm**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `slabak.glb` **Grote kom salade , sla en kom apart**: “Bowl Of Salads” van antoineallardchoquette — Sketchfab (uid 1b69326303a247d1b87c49f54ab82653). *CC BY 4.0* — <https://sketchfab.com/3d-models/1b69326303a247d1b87c49f54ab82653>
 - `strontschep.glb` **Nicoles strontschep**: “Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9). *CC BY 4.0* — <https://sketchfab.com/3d-models/1cb11820b7964b2186bb37b62ca7f9f9>
+- `tennisbal.glb` **Tennisbal , ⌀ 6,7 cm**: zelf gemaakt (`tools/bouwstenen/bal.py`). *Eigen werk*
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-koeltas.glb` **Vistas: Trakker NXG Chilla Bag Standard**: zelf gemaakt (`tools/tassen/vistas-koeltas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
@@ -1004,7 +1047,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `thermometer.glb` **Drijvende zwembadthermometer met een wit zeehondje**: Zeehondje: “Cute Baby Seal 3D Model” van ahmed.tandt — Sketchfab 2c00578bba9c46749f9c712f408c7700, opnieuw gekleurd als wit geglazuurd aardewerk. *CC BY 4.0 (zeehondje); drijver en staaf eigen werk* — <https://sketchfab.com/3d-models/2c00578bba9c46749f9c712f408c7700>
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 
-#### (los in assets/) (29)
+#### (los in assets/) (35)
 
 - `asfalt.jpg` **Asfalt van de parkeerplaats en het weggetje**: “Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px). *CC0*
 - `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
@@ -1029,6 +1072,12 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `pleister-normaal.ktx2` **Stucwerk , KTX2 voor het spel**: “Beige Wall 002” — Poly Haven. *CC0*
 - `pleister.jpg` **Stucwerk van het witte huis**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
 - `pleister.ktx2` **Stucwerk van het witte huis, KTX2 voor het spel**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
+- `steigerhout-links.jpg` **Steigerhout links**: “Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva), 1k diffuse. *CC0*
+- `steigerhout-links.ktx2` **Steigerhout links , KTX2 voor het spel**: “Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva). *CC0*
+- `steigerhout-midden.jpg` **Steigerhout midden**: “Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield), 1k diffuse. *CC0*
+- `steigerhout-midden.ktx2` **Steigerhout midden , KTX2 voor het spel**: “Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield). *CC0*
+- `steigerhout-rechts.jpg` **Steigerhout rechts**: “Dark Wooden Planks” — Poly Haven (Amal Kumar), 1k diffuse. *CC0*
+- `steigerhout-rechts.ktx2` **Steigerhout rechts , KTX2 voor het spel**: “Dark Wooden Planks” — Poly Haven (Amal Kumar). *CC0*
 - `zwembad-rand.jpg` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
 - `zwembad-rand.ktx2` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
 - `zwembad-tegels-normaal.jpg` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG (normal map). *CC0*

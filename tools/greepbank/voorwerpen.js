@@ -135,6 +135,41 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: { ...B.fluiten(), sleutel: [0], stap: (c) => B.fluiten().stap(c, 0) } /* in rust vóór het lijf, zoals bij fluiten t = 0 (2-12) */, fluiten: B.fluiten() } },
   { pad: "zwembad/reddingsboei.glb", naam: "Reddingsboei (van de vakantieboot, 60 cm)", uitleg: "60 cm buiten, 40 cm binnen, buis 10 cm, ± 2,5 kg, drijft: twee handen aan de buitenkant (knopen greep-rechts en greep-links). Gooien met twee handen (R18). In het spel: src/badmeester.js",
     handelingen: { dragen: B.dragen() } },
+  // ---- spullen van 5-12 (wachtrij nr. 12-17), de grepen uit spullen-grepen.js; nog niet in src/ ----
+  { pad: "spullen/marlboro-pakje.glb", naam: "Marlboro-pakje (20)", uitleg: "55 × 88 × 22 mm, ± 22 g, één hand; deksel = knoop \"deksel\" (scharnier achter, rotation.x negatief = open). Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten() } },
+  { pad: "spullen/marlboro-slof.glb", naam: "Marlboro-slof (10 pakjes)", uitleg: "280 × 46 × 90 mm, ± 0,24 kg, één hand om het midden. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), "voor je borst": B.voorBorst() } },
+  { pad: "spullen/tennisbal.glb", naam: "Tennisbal", uitleg: "⌀ 6,7 cm, 58 g: bolgreep in één hand; gooien met één hand (R18), bovenhands (de clip \"gooien\"; loslaten doet het spel). Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), gooien: { ...B.inHand("gooien"), snelheid: 1.3, eenmalig: true } } },
+  { pad: "eten/eierdoos.glb", naam: "Eierdoos met 6 eieren", uitleg: "157 × 69 × 106 mm dicht, ± 0,4 kg; plat houden: één hand naast de heup (draait om zijn as tot de pols recht staat) of twee handen voor het lijf; deksel = knoop \"deksel\", eieren = \"ei-1..6\" op \"plek-1..6\". Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), dragen: B.dragen() } },
+  { pad: "eten/jampot-leeg.glb", naam: "Jampot, leeg (370 ml)", uitleg: "⌀ 76 × 102 mm, ± 0,2 kg, cilindergreep om het lijf; deksel = knoop \"deksel\". Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten({ rond: true }) } },
+  { pad: "eten/jampot-vol.glb", naam: "Jampot, vol (\"Jean et Nicole\")", uitleg: "⌀ 76 × 102 mm, ± 0,65 kg (337 ml jam), cilindergreep om het lijf. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst(), neerzetten: B.neerzetten({ rond: true }) } },
+  // ---- tuingereedschap van 5-12 (wachtrij nr. 18-22), bouwsteen tools/bouwstenen/gereedschap.py, de grepen uit gereedschap-grepen.js; nog niet in src/ ----
+  // Twee handen om de steel (knopen greep-achter en greep-voor), dwars voor het lijf. Een werkhouding (spitten, harken, scheppen, schoffelen) is er nog niet.
+  { pad: "spullen/riek.glb", naam: "Riek (spitvork, 4 tanden)", uitleg: "126 cm, vork 18 × 28 cm, essen steel met T-handvat, 1,66 kg (Polet). Twee handen om de steel; neerzetten met twee handen (R18). Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/schop.glb", naam: "Schop (spade, plat blad)", uitleg: "125 cm, blad 18 × 28 cm, essen steel met T-handvat, 1,98 kg (Polet). Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/schep.glb", naam: "Schep (bol en puntig)", uitleg: "155 cm, blad 22 × 26,5 cm, bolsteel, 2,1 kg (Polet). Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/hark.glb", naam: "Hark (12 tanden)", uitleg: "166 cm, kop 35 cm, essen steel, 1,22 kg (Polet). Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  { pad: "spullen/schoffel.glb", naam: "Schoffel (Hollandse duwschoffel)", uitleg: "173 cm, blad 16 × 5,2 cm, steel met bolletje, ± 0,9 kg. Twee handen om de steel. Nog niet in src/",
+    handelingen: { dragen: B.dragen(), neerzetten: B.neerzettenTwee() } },
+  // ---- groep D van 5-12 (wachtrij nr. 23, 25, 26), de grepen uit huis-grepen.js; nog niet in src/ ----
+  { pad: "binnen/telefoon-hoorn.glb", naam: "Hoorn van de vaste telefoon (Socotel S63)", uitleg: "216 mm, ± 0,3 kg: één hand om de handgreep (knoop greep). Bellen: het oorstuk (knoop oor) plat tegen het oor, het spreekstuk (knoop mond) vóór de mond. Dezelfde hoorn zit als knoop \"hoorn\" in binnen/telefoon.glb (rustplek: knoop \"haak\"). Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup(), bellen: B.hoornAanOor() } },
+  { pad: "spullen/asbak.glb", naam: "Asbak (geel aardewerk, Ø 11 cm)", uitleg: "Ø 110 × 34 mm, ± 0,48 kg, drie rustplekjes (knopen rust-1..3). Eén hand om de rand. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
+  { pad: "spullen/bloempot.glb", naam: "Bloempotje (bruin plastic, Ø 9 cm)", uitleg: "Ø 90 × 68 mm, ± 8 g, leeg; stapelbaar (knoop stapel: 15,8 mm hoger in het vorige). Eén hand om de pot. Nog niet in src/",
+    handelingen: { vasthouden: B.voorHeup({ rond: true }), neerzetten: B.neerzetten({ rond: true }) } },
+  // ---- groep E van 5-12 (wachtrij nr. 24), de grepen uit kledingrek-grepen.js; nog niet in src/ ----
+  { pad: "kleding/kledingrek.glb", naam: "Rijdend kledingrek met spijkerbroeken", uitleg: "156 × 162 × 54 cm, stang 1,52 m op 1,61 m, 14 spijkerbroeken, 4 zwenkwielen Ø 75 mm, ± 21 kg. Niet tillen: duwen met twee handen om de staanders aan jouw kant (knopen greep-rechts en greep-links, ± 1,15 m hoog). Nog niet in src/",
+    handelingen: { duwen: B.duwen(), "duwen (lopen)": B.duwen("lopen") } },
 ];
 // ---- vissen (2-12, regel R29): elke vis die je vangt en vasthoudt, met de houdingen die echte vissers gebruiken ----
 // voorBorst = horizontaal voor de borst, een handpalm onder de kop en een onder de buik; lippen = horizontaal, de duim in de bek en

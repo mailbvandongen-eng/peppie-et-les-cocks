@@ -1,0 +1,5 @@
+{ "naam": "schoffel", "_maat": "Hollandse (duw)schoffel van Plukkers: blad 16 x 5,2 cm, gehard staal, gepoedercoat, houten steel 150 cm met bolletje; ± 0,9 kg (Sneeboer duwschoffel 16 cm, steel 155 cm: 0,90 kg)",
+  "steel": { "lengte": 1450, "d_eind": 30, "d_kop": 32, "seg": 10 }, "handvat": { "soort": "bol", "d": 40 },
+  "dop": { "lengte": 80, "d_steel": 35, "d_kop": 22 },
+  "kop": { "soort": "schoffel", "breed": 160, "lang": 52, "dikte": 3, "hoek": 27, "hals": 25, "arm": 85, "zak": 40 },
+  "lak": { "kleur": [0.06, 0.065, 0.07], "metaal": 0.4, "ruw": 0.5 }, "massa": 0.9 }

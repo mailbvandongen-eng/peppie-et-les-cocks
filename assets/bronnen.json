@@ -2698,5 +2698,281 @@
   "naam": "Aansteker: sigaret opsteken bij de steigertalk",
   "bron": "“lighter flick” van SamsterBirdies — Freesound #398977; stilte eraf, lichte ruisonderdrukking, piek op -6 dB (tools/rook-wijn/geluid.sh)",
   "licentie": "CC0"
+ },
+ "spullen/marlboro-pakje.glb": {
+  "naam": "Pakje Marlboro (20 sigaretten, King Size Box, klassiek rood pakje zoals in Frankrijk tot 2017, met \"Fumer tue\"), 55 x 88 x 22 mm; knoop 'deksel' (klapdeksel) en het kraagje met de filters",
+  "bron": "Zelf gebouwd met de bouwsteen doos (tools/bouwstenen/doos.py, spec tools/marlboro/pakje.json); textuur met code getekend (tools/marlboro/textuur.py), woordmerk nagetekend met Georgia Bold; maat: standaard King Size-pakje 88 x 55 x 22 mm",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Marlboro is een merk van Philip Morris)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.022,
+   "drijft": true
+  }
+ },
+ "spullen/marlboro-slof.glb": {
+  "naam": "Slof Marlboro (10 pakjes), 280 x 46 x 90 mm, zelfde uiterlijk als het pakje",
+  "bron": "Zelf gebouwd met de bouwsteen doos (tools/bouwstenen/doos.py, spec tools/marlboro/slof.json); textuur met code (tools/marlboro/textuur.py); maat: 5 x 2 pakjes van 55 x 22 mm, 88 mm diep, plus karton (verpakkingssites noemen 11 x 3,5 x 1,8 inch = 279 x 89 x 46 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (Marlboro is een merk van Philip Morris)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.24,
+   "drijft": true
+  }
+ },
+ "spullen/tennisbal.glb": {
+  "naam": "Tennisbal (fluogeel vilt, witte naad), ⌀ 6,7 cm",
+  "bron": "Zelf gebouwd met de bouwsteen bal (tools/bouwstenen/bal.py, spec tools/tennisbal/tennisbal.json); vilt en naad met code (tools/tennisbal/textuur.py); maat en gewicht volgens de ITF-regels (6,54-6,86 cm, 56-59,4 g)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "bol",
+   "straal": 0.0335,
+   "massa": 0.058,
+   "drijft": true,
+   "let_op": "src/fysica.js kent nog alleen dozen: een bal moet een CANNON.Sphere krijgen, anders rolt hij niet"
+  }
+ },
+ "eten/eierdoos.glb": {
+  "naam": "Eierdoos van grijs geperst karton met 6 bruine eieren (2 x 3), 157 x 106 x 69 mm; knopen 'deksel', 'plek-1..6' en 'ei-1..6'",
+  "bron": "Zelf gebouwd in Blender (tools/eierdoos/eierdoos.py, hoogteveld + Solidify); pulptextuur met code (tools/eierdoos/textuur.py); maat naar de Franse dozen van Hartmann (breedte 104, hoogte 69 mm), ei maat M (57 x 44 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.39,
+   "drijft": true
+  }
+ },
+ "eten/jampot-leeg.glb": {
+  "naam": "Lege glazen jampot (370 ml) met goudkleurig schroefdeksel, ⌀ 76 x 102 mm; knopen 'deksel' en 'rand'",
+  "bron": "Zelf gebouwd met de bouwsteen pot (tools/bouwstenen/pot.py, spec tools/jampot/jampot-leeg.json); gewone Franse jampot van 370 ml (inhoud tot de rand 369 ml gemeten in het script); glas zuinig (doorzichtig, geen transmission)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.2,
+   "drijft": true
+  }
+ },
+ "eten/jampot-vol.glb": {
+  "naam": "Volle jampot met zelfgeschreven etiket \"Jean et Nicole\" (rode jam, 337 ml), ⌀ 76 x 102 mm; knopen 'deksel', 'vulling', 'etiket', 'rand'",
+  "bron": "Zelfde pot als eten/jampot-leeg.glb (tools/bouwstenen/pot.py, spec tools/jampot/jampot-vol.json); etiket met code getekend in Segoe Script (tools/jampot/etiket.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.65,
+   "drijft": false
+  }
+ },
+ "spullen/riek.glb": {
+  "naam": "Riek of spitvork: 4 rood gelakte tanden, essen steel met T-handvat, 126 x 18 cm; ligt plat, de kop naar +x; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/riek.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet spitvork 18 cm 4 tanden + T-steel 95 cm (hubo.be 197329 en 911311: kop 41 x 20 cm, vork 18 x 30 cm, 1,66 kg); totaal 125 cm zoals de Polet-spade met dezelfde steel (gamma.be B161663)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.66,
+   "drijft": false
+  }
+ },
+ "spullen/schop.glb": {
+  "naam": "Schop of spade: plat blad 18 x 28 cm, gepolijst staal, essen steel met T-handvat, 125 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schop.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet tuinspade 28 x 18 cm + T-steel 95 cm (hubo.be 197366: 1,98 kg; gamma.be B161663: 1250 mm lang, blad 180 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.98,
+   "drijft": false
+  }
+ },
+ "spullen/schep.glb": {
+  "naam": "Schep, bol en puntig om te scheppen: blad 22 x 26,5 cm, zwart, essen bolsteel, 155 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schep.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet schop met bolsteel 110216S (dexis.be: blad 22 x 26,5 cm, steel 130 cm); gewicht als de Polet frankfurterschop met bolsteel 130 cm (hubo.be 911413: 2,115 kg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 2.1,
+   "drijft": false
+  }
+ },
+ "spullen/hark.glb": {
+  "naam": "Hark: 12 rood gelakte tanden, kop 35 cm, essen steel, 166 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/hark.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: Polet tuinhark 35 cm 12 tanden + steel 160 cm (hubo.be 197352: kop 35 x 14,5 cm, 1,22 kg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.22,
+   "drijft": false
+  }
+ },
+ "spullen/schoffel.glb": {
+  "naam": "Schoffel, Hollandse duwschoffel: blad 16 x 5,2 cm, zwart gepoedercoat, twee armen naar de dop, houten steel met bolletje, 173 cm; knopen 'greep-achter', 'greep-voor', 'zwaartepunt', 'punt'",
+  "bron": "Zelf gebouwd met de bouwsteen gereedschap (tools/bouwstenen/gereedschap.py, spec tools/gereedschap/schoffel.json); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py); maat: schoffel van plukkers.com (blad 16 x 5,2 cm, gehard staal, gepoedercoat, houten steel 150 cm met bolletje); gewicht als de Sneeboer duwschoffel 16 cm (sneeboer.com: 0,90 kg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (houtnerf: ambientCG Wood049, CC0)",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.9,
+   "drijft": true
+  }
+ },
+ "binnen/telefoon.glb": {
+  "naam": "Vaste telefoon Socotel S63 (grijs, draaischijf, de klassieke Franse PTT-telefoon), 214 x 136 x 164 mm met de hoorn erop; krulsnoer in een lus naast het toestel; knopen 'hoorn' (los op te pakken, rustplek 'haak'), 'kiesschijf' (draait om zijn as), 'snoer', 'snoer-toestel', in de hoorn 'oor', 'mond', 'greep', 'snoer-hoorn'",
+  "bron": "Zelf gebouwd in Blender met de gedeelde vormen (tools/telefoon/telefoon.py, tools/bouwstenen/vormen.py); nummerring met code getekend (tools/telefoon/kiesschijf.py, Arial Bold); maat naar foto's en advertenties van de S63 (± 22 x 16 x 12-13 cm, geen officiële maattekening gevonden)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.5,
+   "drijft": true
+  }
+ },
+ "binnen/telefoon-hoorn.glb": {
+  "naam": "Hoorn van de vaste telefoon Socotel S63, 216 x 44 x 50 mm; zelfde vorm en assen als de knoop 'hoorn' in binnen/telefoon.glb; knopen 'oor', 'mond', 'greep', 'snoer-hoorn'",
+  "bron": "Uit hetzelfde bouwscript als binnen/telefoon.glb (tools/telefoon/telefoon.py), los weggeschreven voor de greepbank",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "hoort bij binnen/telefoon.glb (knoop hoorn) en zit in de hand of op de haak; los alleen voor de greepbank"
+  }
+ },
+ "spullen/asbak.glb": {
+  "naam": "Asbak van geel geglazuurd aardewerk (zoals de pastis-asbakken op een Frans terras, zonder merk), Ø 110 x 34 mm, drie rustplekjes; knopen 'rust-1..3' (de sigaret: eigen x-as naar buiten), 'rand', 'bodem'",
+  "bron": "Zelf gebouwd met de bouwsteen draaivorm (tools/bouwstenen/draai.py, spec tools/asbak/asbak.json); maat van een gewone ronde café-asbak (Ø 10-12 cm, 3-4 cm hoog)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.48,
+   "drijft": false
+  }
+ },
+ "spullen/bloempot.glb": {
+  "naam": "Leeg bloempotje van bruin (terracottakleurig) plastic, Ø 90 x 68 mm, stapelbaar; knopen 'stapel' (daar staat het volgende potje: 15,8 mm hoger), 'rand', 'bodem'. Eén model voor alle potjes (instancing)",
+  "bron": "Zelf gebouwd met de bouwsteen draaivorm (tools/bouwstenen/draai.py, spec tools/bloempot/bloempot.json); maat van de gewone kweekpot van 9 cm (Teku VCG 9 van Pöppelmann: Ø 9 cm, 6,8 cm hoog)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.008,
+   "drijft": true
+  }
+ },
+ "kleding/kledingrek.glb": {
+  "naam": "Rijdend kledingrek (verchroomd, stang 1,52 m op 1,61 m, 4 zwenkwielen Ø 75 mm) met 14 verschillende spijkerbroeken op broekhangers met klemmen; 156 x 162 x 54 cm, ± 21 kg. Eén broekvorm met varianten: 8 kleuren/wassingen in één textuur, 5 modellen (skinny, slim, regular, wijd, bootcut) en 3 lengtes in de vorm. Knopen 'rek', 'broeken', 'wiel-1..4' (zwenkas, draaien om y), 'greep-rechts'/'greep-links' (duwgreep op de staanders aan de -x-kant, 1,15 m), 'stang', 'botsing'",
+  "bron": "Zelf gebouwd in Blender met de gedeelde vormen (tools/kledingrek/kledingrek.py, spec tools/kledingrek/kledingrek.json, bouwen sh tools/kledingrek/bouw.sh); denim met code getekend (tools/kledingrek/denim.py); maten van gangbare verrijdbare winkelkledingrekken (stang ± 150 cm, 150-170 cm hoog, 45-55 cm diep, wielen 50-75 mm) en van een spijkerbroek W32 (taille plat ± 40 cm, binnenbeen L30/L32/L34)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "waar": "staat stil tot iemand het duwt (rijden hoort bij de spelcode); botsvorm = knoop 'botsing' (doos om het geheel)"
+  }
+ },
+ "kleding/spijkerbroek.glb": {
+  "naam": "Losse spijkerbroek (stonewash middenblauw, regular, W32 L32) op een broekhanger met klemmen; 50 x 123 cm, ± 0,7 kg; knopen 'broek', 'hanger', 'haak' (waar de haak op een stang rust). Zelfde vorm en textuur als de broeken in kleding/kledingrek.glb",
+  "bron": "Uit hetzelfde bouwscript als kleding/kledingrek.glb (tools/kledingrek/kledingrek.py, textuur tools/kledingrek/denim.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding aan een hanger: hangt aan een stang of in de hand, je loopt er niet tegenaan"
+  }
+ },
+ "luchtvaart/helikopter.glb": {
+  "naam": "Reddingshelikopter van de Sécurité Civile, \"Dragon\": Airbus (Eurocopter) EC145 = BK117 C-2, geel met rood, registratie F-ZBPA. Ware grootte: 13,03 m over alles met draaiende rotoren, hoofdrotor Ø 11,00 m (4 bladen), open staartrotor Ø 1,96 m rechts naast de vin, naafkap 3,45 m, sleden 2,40 m breed. Knopen 'romp', 'rotor' (draait om y), 'staartrotor' (draait om x), 'deur-piloot', 'deur-voor-links', 'schuifdeur-rechts/-links' (schuiven 1,30 m naar achteren), 'achterdeur-rechts/-links' (clamshell), 'zit-piloot', 'zit-naast', 'zit-achter-1..5', 'instap-piloot/-naast/-zij-rechts/-zij-links/-achter', 'lier', 'botsing'. Interieur met stoelen; ramen doorzichtig. Lichte uitvoering: helikopter.tel.glb",
+  "bron": "Zelf gebouwd in Blender (tools/helikopter/helikopter.py, maten tools/helikopter/maten.py, beschildering met code tools/helikopter/beschildering.py, bouwen sh tools/helikopter/bouw.sh) naar de maten van Airbus Helicopters (Ground Rescue Booklet BK117 C-2(e)) en EASA (EC145 (BK117) Family OEB report 2014), en naar foto's van F-ZBPH, F-ZBPO en F-ZBQG (Wikimedia Commons, alleen bekeken). Geen vrij model van een EC145 gevonden op Sketchfab (6-12)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk. Ontwerp van de heli: Airbus Helicopters (EC145 is een typeaanduiding van Airbus); beschildering naar de Sécurité Civile",
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    2.4,
+    2.95,
+    6.61
+   ],
+   "midden": [
+    0,
+    1.475,
+    0.505
+   ],
+   "waar": "staat stil als hij geland is: doos om cabine, kap en sleden (knoop 'botsing'); de rotor (3,2 m hoog) en de staartboom (onderkant 1,8-2,0 m) vallen erbuiten. Vliegen en landen hoort bij de spelcode."
+  }
+ },
+ "luchtvaart/helikopter.tel.glb": {
+  "naam": "Reddingshelikopter EC145 \"Dragon\", lichte uitvoering voor de telefoon en voor ver weg (zelfde knopen en maten; grover net, ramen dicht, geen doorzichtig materiaal, atlas 512 px)",
+  "bron": "Zelfde bouwscript als luchtvaart/helikopter.glb (tools/helikopter/bouw.sh, uitvoering 'tel')",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    2.4,
+    2.95,
+    6.61
+   ],
+   "midden": [
+    0,
+    1.475,
+    0.505
+   ],
+   "waar": "telefoonversie van luchtvaart/helikopter.glb"
+  }
+ },
+ "geluid/helikopter.mp3": {
+  "naam": "Helikopterrotor (een echte EC145 die vlak bij hangt; loopt rond, 12 s)",
+  "bron": "“Sound_Take off Rescue Helicopter EC 145.wav” van ice91prinzeugen — Freesound #201844 (https://freesound.org/s/201844/), stuk 112,0–124,5 s (gelijkmatig na het opstijgen), mono, laagste 30 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps",
+  "maker": "ice91prinzeugen",
+  "licentie": "CC0"
+ },
+ "boten/reddingsboot.glb": {
+  "naam": "Rivier-reddingsboot van de sapeurs-pompiers: semi-rigide Sillinger 470 PRORAID (harde grijze polyester romp, rode opblaasbare buis Ø 0,49 m met zwarte schuurrand en zitbanen), opschrift \"SAPEURS-POMPIERS / DU LOT\", stuurconsole met kist en kussen, rvs mast met blauw zwaailicht, zoeklicht en antenne, Suzuki DF50A (50 pk, lange staart). Ware grootte: 4,48 x 1,96 m over alles (model 4,48 x 1,92), binnen 3,33 x 0,92 m; waterlijn in rust op y = 0 (± 520 kg), boeg naar +z. Knopen 'romp', 'motor' (lege knoop op de klem: sturen = rotation.y, kantelen = rotation.x; vorm 'motor-vorm'), 'schroef' (kind van motor, draait om z), 'stuurwiel' (draait om z), 'staan-stuur', 'zit-bank', 'zit-buis-links-1/-2', 'zit-buis-rechts-1/-2', 'instap-links/-rechts', 'zwaailicht', 'zoeklicht', 'waterlijn', 'botsing', 'water-masker'. Lichte uitvoering: reddingsboot.tel.glb",
+  "bron": "Zelf gebouwd in Blender (tools/reddingsboot/reddingsboot.py, maten tools/reddingsboot/maten.py, beschildering met code tools/reddingsboot/beschildering.py, bouwen sh tools/reddingsboot/bouw.sh) naar de technische fiche van de Sillinger 470 PRORAID (sillinger.fr: 4,48 x 1,96 m, buis Ø 0,49 m, binnen 3,33 x 0,92 m, romp grijs RAL 7012, 50 pk aanbevolen) en de foto daarop van de boot van de sapeurs-pompiers de l'Aisne (alleen bekeken); motor naar de maten van Suzuki (DF50A L: 1387 x 699 x 377 mm, spiegel 508 mm). Geen bruikbaar vrij RIB-model op Sketchfab (6-12: te zwaar, ander type of zonder losse motor)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk. Ontwerp van de boot: Sillinger (Marck & Balsan); Suzuki is een merk van Suzuki Motor; opschrift naar de sapeurs-pompiers",
+  "botsing": {
+   "soort": "romp",
+   "waar": "een boot (W.botsBoot en W.rompVrij): de bolle omtrek van het model tussen 0,6 m onder en 0,3 m boven de waterlijn (buis en motor, 4,54 x 1,92 m); ook de knoop 'botsing' volgt die omtrek. Nog niet in het spel"
+  }
+ },
+ "boten/reddingsboot.tel.glb": {
+  "naam": "Rivier-reddingsboot van de sapeurs-pompiers (Sillinger 470 PRORAID), lichte uitvoering voor de telefoon en voor ver weg (zelfde knopen en maten; grover net, atlas 512 px)",
+  "bron": "Zelfde bouwscript als boten/reddingsboot.glb (tools/reddingsboot/bouw.sh, uitvoering 'tel')",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "romp",
+   "waar": "telefoonversie van boten/reddingsboot.glb"
+  }
+ },
+ "geluid/reddingsboot.mp3": {
+  "naam": "Buitenboordmotor op volle snelheid, aan boord opgenomen (de reddingsboot die plant; loopt rond, 12 s). Langzaam varen: geluid/buitenboord.mp3",
+  "bron": "“outboard motor boat onboard high speed.flac” van kyles — Freesound #637744 (https://freesound.org/s/637744/), stuk 60,0–72,5 s (gelijkmatig), mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps",
+  "maker": "kyles",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "een geluid, geen model"
+  }
  }
 }

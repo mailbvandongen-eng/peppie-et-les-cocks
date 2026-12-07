@@ -1,0 +1,3 @@
+{ "basis": "jampot-leeg.json", "naam": "jampot-vol",
+  "vulling": { "hoogte": 91, "kleur": [0.42, 0.012, 0.03], "ruw": 0.18 },
+  "etiket": { "y0": 24, "y1": 66, "boog": 110 } }

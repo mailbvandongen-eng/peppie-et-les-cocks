@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#b9cfe0"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// Gedeelde controlebeelden van een klein voorwerp (bouwstenen, 5-12): zie kijk.cjs. ?m=<pad vanaf de spelmap>&zet=<knoop:rx=..;knoop:zicht=0>
+import * as THREE from "three"; import { glbLader } from "../../src/lader.js";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#c9d6e0"); s.add(new THREE.HemisphereLight("#e6f2ff", "#8a8270", 1.3)); const z = new THREE.DirectionalLight("#fff", 2.4); z.position.set(0.6, 1.4, 0.9); z.castShadow = true; z.shadow.mapSize.set(2048, 2048); z.shadow.bias = -0.0004; z.shadow.normalBias = 0.0004; s.add(z); s.add(z.target);
+{ const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.7; }
+// (5-12) m=a.glb,b.glb: meerdere voorwerpen naast elkaar (langs z, 6 cm ertussen), om ze te vergelijken (bv. schep en schop)
+const q = new URLSearchParams(location.search), g = { scene: new THREE.Group() }; s.add(g.scene);
+// (5-12) pad*n: n exemplaren in elkaar gestapeld, elk op de knoop "stapel" van de vorige (bloempotjes; instancing: alleen y verschilt)
+{ let z0 = 0; for (const item of q.get("m").split(",")) { const [pad, n = 1] = item.split("*"), e = new THREE.Group(), bron = (await glbLader.loadAsync("../../" + pad)).scene;
+    const st = bron.getObjectByName("stapel")?.position.y ?? 0; for (let i = 0; i < +n; i++) { const k = i ? bron.clone(true) : bron; k.position.y = i * st; e.add(k); }
+    const bb = new THREE.Box3().setFromObject(e); e.position.z = z0 - bb.min.z; z0 += bb.max.z - bb.min.z + 0.06; g.scene.add(e); } }
+for (const z of (q.get("zet") || "").split(";").filter(Boolean)) { const [n, kv] = z.split(":"), o = g.scene.getObjectByName(n), [k, v] = kv.split("="); if (!o) continue; if (k === "zicht") o.visible = v !== "0"; else if (k === "rx") o.rotation.x = +v; else if (k === "ry") o.rotation.y = +v; else if (k === "rz") o.rotation.z = +v; else if (k === "y") o.position.y = +v; else if (k === "x") o.position.x += +v; else if (k === "z") o.position.z += +v; }   // (6-12) x/z: verschuiven (schuifdeur open)
+g.scene.traverse((o) => { if (o.isMesh && [o.material].flat().some((q) => q?.name === "onzichtbaar")) o.visible = false; });   // (6-12) hulpvormen nooit in beeld (R5), zoals in het spel
+g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+g.scene.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g.scene), m = b.getSize(new THREE.Vector3()), mid = b.getCenter(new THREE.Vector3());
+// vloer met een raster van 1 cm (dikke lijn per 10 cm): zo zie je de maat. (6-12) Groot voorwerp (> 3 m, voertuig): raster van 1 m, vloer, licht en schaduw schalen mee.
+const groot = Math.max(m.x, m.z) > 3, stap = groot ? 1 : 0.01, n = Math.ceil(Math.max(m.x, m.z) / stap + 10), raster = new THREE.GridHelper(n * stap, n, "#555", "#999"); raster.position.y = 0.0002 * (groot ? 10 : 1); s.add(raster);
+const L = Math.max(4, Math.max(m.x, m.z) * 1.6), vloer = new THREE.Mesh(new THREE.PlaneGeometry(L, L), new THREE.MeshStandardMaterial({ color: "#d8d4ca", roughness: 0.9 })); vloer.rotation.x = -Math.PI / 2; vloer.position.set(mid.x, 0, mid.z); vloer.receiveShadow = true; s.add(vloer);
+{ const k = z.shadow.camera, e = Math.max(m.x, m.y, m.z) * 1.5, sch = Math.max(1, Math.max(m.x, m.y, m.z)); k.left = k.bottom = -e; k.right = k.top = e; k.near = 0.01; k.far = 5 * sch; z.position.copy(mid).add(new THREE.Vector3(0.6, 1.4, 0.9).multiplyScalar(sch)); z.target.position.copy(mid); k.updateProjectionMatrix(); }
+const D = Math.max(m.x, m.y, m.z) * 2.6, c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.001, Math.max(50, D * 3));
+const ST = { schuin: [0.72, 0.5, 0.85], voor: [0, 0.12, 1], opzij: [1, 0.12, 0], boven: [0.01, 1, 0.25], achter: [-0.6, 0.45, -0.8], onder: [0.3, -0.6, 0.8] };
+// (5-12) naam@knoop*zoom: dichtbij, gericht op een knoop (bv. "schuin@punt*4": de kop van een stuk gereedschap)
+window.beeld = (naam, zoom = 1) => { let doel = mid; { const [a, z2] = naam.split("*"); if (z2) zoom = +z2; const [n, k] = a.split("@"); naam = n; const o = k && g.scene.getObjectByName(k); if (o) doel = o.getWorldPosition(new THREE.Vector3()); }
+  const v = new THREE.Vector3(...ST[naam]).normalize().multiplyScalar(D / zoom); c.position.copy(doel).add(v); c.lookAt(doel); vloer.visible = raster.visible = naam !== "onder"; r.render(s, c); };
+window.KLAAR = JSON.stringify({ maat_mm: m.toArray().map((v) => +(v * 1000).toFixed(1)), onder_mm: +(b.min.y * 1000).toFixed(2) });
+</script></body></html>

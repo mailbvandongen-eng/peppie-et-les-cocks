@@ -5,7 +5,7 @@ const ROOT = path.resolve(__dirname, ".."), A = path.join(ROOT, "assets"), VB = 
 const bronnen = JSON.parse(fs.readFileSync(path.join(A, "bronnen.json"), "utf8"));
 const alle = []; (function loop(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (f.startsWith("_") || f === "bronnen.json" || f === "catalogus.json") continue; if (fs.statSync(p).isDirectory()) loop(p); else alle.push(path.relative(A, p).split(path.sep).join("/")); } })(A);
 // Botsing (regel R28, Paul 30-11: "alles heeft een harde kant"): elk model (.glb) heeft in bronnen.json een veld "botsing" met een soort:
-//   blok  staat stil, je loopt er niet doorheen (W.blokken)      — "kader": [breed, hoog, diep] in m, of leeg: dan meet deze tool het model
+//   blok  staat stil, je loopt er niet doorheen (W.blokken)      — "kader": [breed, hoog, diep] in m, of leeg: dan meet deze tool het model; (6-12) met "midden": [x, y, z] erbij geldt dat midden, anders het midden van het hele model (een helikopter: zonder de rotor)
 //   romp  een boot (W.rompVrij, W.botsBoot)                      — "omtrek": [[x, z], ...] in m, of leeg: dan de bolle omtrek zoals src/main.js vormVan
 //   los   natuurkunde, op te pakken (W.fys, cannon-es)           — "vorm": "doos", "massa" in kg, "drijft"; de doos meet deze tool
 //   geen  doet niet mee                                          — "reden" verplicht (bel aan een hengel, iets in de hand, kleding …)
@@ -41,7 +41,7 @@ if (process.argv.includes("--controle")) { meldBotsing(); return; }
           pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const kr = (o_, a, b) => (a[0] - o_[0]) * (b[1] - o_[1]) - (a[1] - o_[1]) * (b[0] - o_[0]), l = [], h = [];
           for (const q of pts) { while (l.length >= 2 && kr(l[l.length - 2], l[l.length - 1], q) <= 0) l.pop(); l.push(q); } for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; while (h.length >= 2 && kr(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); }
           const r = (v) => +v.toFixed(3); return { kader: [0, 1, 2].map((k) => r(hi[k] - lo[k])), midden: [0, 1, 2].map((k) => r((hi[k] + lo[k]) / 2)), omtrek: l.slice(0, -1).concat(h.slice(0, -1)).map(([x, zz]) => [r(x), r(zz)]) }; });
-        rij.botsing = z.soort === "blok" ? { ...z, kader: z.kader ?? m.kader, midden: m.midden } : z.soort === "romp" ? { ...z, omtrek: z.omtrek ?? m.omtrek } : { ...z, doos: m.kader.map((v) => +(v / 2).toFixed(3)), midden: m.midden }; }
+        rij.botsing = z.soort === "blok" ? { ...z, kader: z.kader ?? m.kader, midden: z.midden ?? m.midden } : z.soort === "romp" ? { ...z, omtrek: z.omtrek ?? m.omtrek } : { ...z, doos: m.kader.map((v) => +(v / 2).toFixed(3)), midden: m.midden }; }
       await p.screenshot({ path: path.join(VB, rel.replace(/\//g, "_") + ".jpg"), type: "jpeg", quality: 80 }); rij.voorbeeld = "assets/_voorbeeld/" + rel.replace(/\//g, "_") + ".jpg"; }
     else if ([".jpg", ".png"].includes(ext)) rij.voorbeeld = "assets/" + rel;
     else if (ext === ".mp3") rij.geluid = "assets/" + rel;

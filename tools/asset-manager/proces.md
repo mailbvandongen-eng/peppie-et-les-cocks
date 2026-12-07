@@ -41,7 +41,7 @@ Het bouwen en het verbeteren kosten samen driekwart. Daarom:
 1. **Lichte en zware route.** Lijkt de asset op iets wat er al is (fles, blik, doos, zak, stoel)? Dan de lichte route: één agent bouwt met de bouwsteen van die klasse,
    de meetcontrole is een script, en een tweede agent kijkt alleen naar de plaatjes met een vaste lijst. Geen aparte onderzoeksronde, geen verbeterronde tenzij een meting zakt.
    De zware route (onderzoek, bouwen, kritische controle, verbeteren) is voor nieuwe soorten en grote dingen (boot, zwembad, zeil).
-2. **Bouwstenen per klasse** in `tools/bouwstenen/`: één script per soort (fles, blik, doos/draagkarton, zak, apparaat met knoppen) waar je alleen maten, kleuren en etiket invult.
+2. **Bouwstenen per klasse** in `tools/bouwstenen/`: één script per soort (fles, blik, doos/draagkarton, zak, apparaat met knoppen; er zijn nu: `doos.py`, `pot.py`, `bal.py`, `gereedschap.py` voor steel + ijzeren kop, `draai.py` voor alles wat rond is uit één stuk: bloempot, asbak, kom, beker; gedeelde vormen voor eigen scripts in `vormen.py`) waar je alleen maten, kleuren en etiket invult.
    Een nieuwe fles is dan een regel met getallen, geen nieuw Blender-script. Wie een asset bouwt zonder dat er een bouwsteen voor is, levert de bouwsteen mee.
 3. **Gedeeld gereedschap**, niet telkens opnieuw schrijven: één script om te meten, één om te renderen (vaste standpunten, naast een personage), één om een maat uit een foto te halen.
 4. **Eerst meten, dan kijken.** Maten, driehoeken, grootte en de greeptest draaien als script; pas als die slagen worden er plaatjes gemaakt en bekeken.
