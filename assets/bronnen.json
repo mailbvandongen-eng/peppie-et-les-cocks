@@ -2552,6 +2552,18 @@
   "licentie": "CC BY 4.0",
   "botsing": { "soort": "geen", "waarom": "op het hoofd" }
  },
+ "kerst/slinger.glb": {
+  "naam": "Kerstslinger (groen met besjes)",
+  "bron": "“A Christmas Garland L” — stefanorivera, Sketchfab (uid c15c73cf67704dcba1226db3b96e4f48); half zoveel driehoeken, WebP 512 px; in het spel op halve maat in een rij onder de dakrand",
+  "licentie": "CC BY 4.0",
+  "botsing": { "soort": "geen", "waarom": "hangt aan de muur" }
+ },
+ "kerst/lampjes.glb": {
+  "naam": "Lichtsnoer met gekleurde lampjes",
+  "bron": "“Garland_light bulb” — denhard, Sketchfab (uid 9c659deb6b4b42fdbd882219c064afc3); meshopt, WebP 512 px",
+  "licentie": "CC BY 4.0",
+  "botsing": { "soort": "geen", "waarom": "hangt aan de muur" }
+ },
  "kerst/kerstboom.glb": {
   "naam": "Kerstboom in een mand",
   "bron": "“Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca); 2,3 m hoog, half zoveel driehoeken (meshopt simplify), WebP 1024 px",
