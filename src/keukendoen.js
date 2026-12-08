@@ -183,7 +183,8 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
         const mond = m.lippen?.() ?? m.plek("DEF-head"), rust = heup.clone().addScaledVector(f, ogen() ? 0.42 : 0.36).addScaledVector(r, 0.08).add(V(0, ogen() ? 0.4 : 0.3, 0)), naar = mond.clone().addScaledVector(f, 0.16).add(V(0, -0.12, 0));
         m.arm("R", rust.lerp(naar, glad(hoog)), V(0, -1, 0).addScaledVector(r, 0.6)); const hp = m.plek("DEF-handR");
         hand.obj.position.copy(hp).add(V(0, 0.03, 0)).addScaledVector(f, 0.06).addScaledVector(r, 0.04); hand.obj.rotation.set(0, yaw, 0); hand.obj.updateMatrixWorld(true); return; }
-      const rust = ogen() ? heup.addScaledVector(f, 0.42).addScaledVector(r, 0.16).add(V(0, 0.4, 0)) : heup.addScaledVector(f, 0.3).addScaledVector(r, 0.2).add(V(0, 0.02, 0));   // door je ogen hoger en verder voor je: dan zie je wat je vasthoudt m.arm("R", rust, V(0, -1, 0).addScaledVector(r, 0.6));
+      const rust = ogen() ? heup.addScaledVector(f, 0.42).addScaledVector(r, 0.16).add(V(0, 0.4, 0)) : heup.addScaledVector(f, 0.3).addScaledVector(r, 0.2).add(V(0, 0.02, 0));   /* door je ogen hoger en verder voor je: dan zie je wat je vasthoudt */
+      m.arm("R", rust, V(0, -1, 0).addScaledVector(r, 0.6));
       W.leven.inHand(m, hand.obj, { yaw, pols: true }); },
     /** Elke beeld (ook buiten de vrije stand): de deur, de pan, de koffie, de tv. */
     stap(dt) {
