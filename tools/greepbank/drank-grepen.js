@@ -115,6 +115,11 @@ Object.assign(RECEPTEN, {
     handelingen: { vasthouden: ["lijf"], drinken: ["lijf"], proosten: ["lijf"], inschenken: ["lijf"], neerzetten: ["lijf"], openen: ["links", "dop"] },
     grepen: [{ id: "lijf", stand: [...drinkStand, ["inschenken", 2.3]], varianten: omLijf("R", { y: [0.085, 0.1, 0.115], rol: [0, Math.PI / 2] }) },
       { id: "links", stand: [["openen", 0]], varianten: omLijf("L", { y: [0.085, 0.1, 0.115], rol: [0, Math.PI / 2] }) }, { id: "dop", stand: [["openen", 0], ["openen", 0.75], ["openen", 2.25]], varianten: omDop({ onder: 0.02 }) }] },
+  // (8-12) fles wodka 70 cl, rond ⌀ 7,6 cm: zoals de whisky (om het lijf, de schroefdop met de andere hand)
+  "drank/wodka.glb": { soort: "power-cylinder", spiegel: [1, 0, 0], regel: "recept: ronde fles van 7,6 cm, cilindergreep om het lijf; openen: links om het lijf, rechts om de schroefdop",
+    handelingen: { vasthouden: ["lijf"], drinken: ["lijf"], proosten: ["lijf"], inschenken: ["lijf"], neerzetten: ["lijf"], openen: ["links", "dop"] },
+    grepen: [{ id: "lijf", stand: [...drinkStand, ["inschenken", 2.3]], varianten: omLijf("R", { y: [0.085, 0.1, 0.115], rol: [0, Math.PI / 2] }) },
+      { id: "links", stand: [["openen", 0]], varianten: omLijf("L", { y: [0.085, 0.1, 0.115], rol: [0, Math.PI / 2] }) }, { id: "dop", stand: [["openen", 0], ["openen", 0.75], ["openen", 2.25]], varianten: omDop({ onder: 0.02 }) }] },
   // Heineken-krat: twee handen in de handgaten; een flesje aan de hals eruit
   "drank/heineken-krat.glb": { soort: "handgat", spiegel: [1, 0, 0], regel: "recept: twee handen, de vingers door de handgaten in de korte kanten (auto.js zoekt de gaten); fles pakken: links aan het handgat, rechts om de hals",
     handelingen: { dragen: ["rechts", "links"], neerzetten: ["rechts", "links"], "fles-pakken": ["links", "fles"], "erop-zitten": [] },

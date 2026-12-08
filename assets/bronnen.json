@@ -2887,5 +2887,331 @@
   "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
   "maker": "Henry Bradbury",
   "licentie": "publiek domein"
+ },
+ "hengels/westin-ul-183.glb": {
+  "naam": "Ultralight-hengel 1,83 m, UL 1-5 g, 2 delen (naar de Westin W3 StreetStick 2nd 6'1\"); knoop molenvoet voor hengels/molen-1000.glb",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; lengte en werpgewicht van westin-fishing.com en fishing-mart.com.pl, greep en ogen geschat uit productfoto's; zonder logo",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand, op de steun of in de boot"
+  }
+ },
+ "hengels/witvishengel-360.glb": {
+  "naam": "Witvishengel (feeder) 3,60 m, 3 delen, kurken greep, wit-oranje toppje; knoop molenvoet voor hengels/molen-3000.glb",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; gangbare maten van 12 ft-feederhengels; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of op de steun"
+  }
+ },
+ "hengels/molen-1000.glb": {
+  "naam": "Molen maat 1000 (zoals een Shimano 1000: spoel ⌀ 42 mm), zwart met zilver, zonder opdruk; vaste assen als de Penn (R10)",
+  "bron": "Zelf gebouwd in Blender: tools/molen/penn-spinfisher.py met MOLEN_SCHAAL=0.70 (spoelrand 60 → 42 mm), eigen kleuren, zonder opdruk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  }
+ },
+ "hengels/molen-3000.glb": {
+  "naam": "Molen maat 3000 (spoel ⌀ 50 mm), antraciet met blauwgrijs, zonder opdruk; vaste assen als de Penn (R10)",
+  "bron": "Zelf gebouwd in Blender: tools/molen/penn-spinfisher.py met MOLEN_SCHAAL=0.83, eigen kleuren, zonder opdruk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  }
+ },
+ "hengels/reel-rond.glb": {
+  "naam": "Ronde werpreel in de maat van een Ambassadeur 6500 (zijplaten ⌀ 62 mm), zilver met zwart, gele lijn; bovenop de hengel, oorsprong onder de voet",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat naar de Abu Garcia Ambassadeur 6500; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  }
+ },
+ "hengels/reel-laag.glb": {
+  "naam": "Laagprofiel-werpreel (Curado/Tatula-maat), zwart met blauwgrijs, groene lijn; bovenop de hengel",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; gangbare maat van 100/150-laagprofielreels; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  }
+ },
+ "hengels/steigersteun.glb": {
+  "naam": "Hengelsteun voor op de steiger: platte aluminium voet 70 cm, V-kop op 20 cm en kolfklem achter; de hengel ligt haaks op de steigerrand naar het water (+z)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; geen bestaand product, maten zoals gangbare rodpods",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    0.3,
+    0.24,
+    0.7
+   ]
+  }
+ },
+ "aas/shad-23-firetiger.glb": {
+  "naam": "Grote shad 23 cm, groen/oranje, op een jigkop van ± 40 g met grote enkele haak",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat van 22-23 cm-shads (Savage Gear Cannibal, Westin ShadTeez); geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein kunstaas: in de hand of aan de lijn"
+  }
+ },
+ "aas/shad-23-wit.glb": {
+  "naam": "Grote shad 23 cm, parelwit, op een jigkop van ± 40 g met grote enkele haak",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zelfde vorm als de firetiger",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein kunstaas: in de hand of aan de lijn"
+  }
+ },
+ "aas/kunstaasdoos-groot.glb": {
+  "naam": "Doorzichtige kunstaasdoos 35,6 x 22,9 x 4,6 cm (Plano 3700-maat) met shads en spinners; deksel scharniert (knoop deksel)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat van de Plano 3700; geen opdruk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "platter dan 25 cm, in de hand of in de tas"
+  }
+ },
+ "aas/kunstaasdoos-klein.glb": {
+  "naam": "Doorzichtige kunstaasdoos 27,6 x 18,4 x 4,4 cm (Plano 3600-maat) met wobblers, spinners en jigkoppen",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat van de Plano 3600; geen opdruk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "platter dan 25 cm, in de hand of in de tas"
+  }
+ },
+ "spullen/vistas-schouder.glb": {
+  "naam": "Schoudertas voor kunstaas 38 x 26 x 22 cm, grijs met zwart, met schouderband",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zoals Westin W3 Lure Loader / Savage Gear Specialist Sling; geen logo",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 3.0,
+   "drijft": false
+  }
+ },
+ "spullen/vistas-eva.glb": {
+  "naam": "Waterdichte EVA-tas 50 x 30 x 30 cm, donkergrijs, met deksel en twee handvatten",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zoals Westin W3 EVA / Savage Gear WPMP; geen logo",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 4.0,
+   "drijft": false
+  }
+ },
+ "spullen/leefnet.glb": {
+  "naam": "Leefnet 3 m, ringen ⌀ 45 cm, knooploos donkergroen net, kantelbare kop (uitgerold)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; netmaas zelf getekend (alfa, KTX2); maten van gangbare 3 m-leefnetten",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "ligt in het water aan de kant; je loopt er niet tegenaan"
+  }
+ },
+ "spullen/leefnet-opgevouwen.glb": {
+  "naam": "Leefnet 3 m, opgevouwen (alle ringen op elkaar)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.0,
+   "drijft": false
+  }
+ },
+ "kleding/meervalhandschoen.glb": {
+  "naam": "Meervalhandschoen (los), zwart met oranje boord, rechterhand, maat L",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zoals de handschoen in Bobs video ref/meerval-landen.mp4 (in het spel draagt de hand hem al: src/onthaakmat.js)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, in de hand of aan de hand"
+  }
+ },
+ "spullen/samla-45l.glb": {
+  "naam": "IKEA SAMLA 45 l, doorzichtig, met deksel, 57 x 39 x 28 cm",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/opslag.py, naar de productfoto en maten van IKEA (voorbeeld/samla-45l.jpg)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.5,
+   "drijft": false
+  }
+ },
+ "spullen/samla-22l.glb": {
+  "naam": "IKEA SAMLA 22 l, doorzichtig, met deksel, 39 x 28 x 28 cm",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/opslag.py, naar de productfoto en maten van IKEA (voorbeeld/samla-22l.png)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.9,
+   "drijft": false
+  }
+ },
+ "kleding/regenjas.glb": {
+  "naam": "Regenjas (olijfgroen hengelsportjack met capuchon) aan een kleerhanger, 82 cm; knoop haak",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/opslag.py; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding aan het rek"
+  }
+ },
+ "kleding/waadpak-neopreen-groen.glb": {
+  "naam": "Waadpak groen neopreen (aan te trekken, op Bobs skelet; geen bepaald merk)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py (zoals de vier pakken), regel 'neopreen-groen' in tools/waadpak/waadpakken.json",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding"
+  }
+ },
+ "kleding/waadpak-neopreen-groen-hangend.glb": {
+  "naam": "Waadpak groen neopreen, dubbelgevouwen over een railing (knoop railing)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding over een railing"
+  }
+ },
+ "elektronica/stekkerdoos-6.glb": {
+  "naam": "Stekkerdoos met 6 Franse stopcontacten (type E), schakelaar, 1,5 m snoer met stekker; 41 x 4 x 5,6 cm",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten van gangbare 6-voudige stekkerdozen; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "platter dan 25 cm, ligt op de grond"
+  }
+ },
+ "elektronica/accu-lifepo4-100ah.glb": {
+  "naam": "Lithium-accu 12,8 V 100 Ah (LiFePO4), 330 x 172 x 215 mm, ± 11 kg, met draaglussen",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; gangbare kastmaat van 100 Ah-LiFePO4; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 11.0,
+   "drijft": false
+  }
+ },
+ "elektronica/acculader.glb": {
+  "naam": "Waterdichte acculader voor in de boot (IP65, 12 V, lithiumstand), 195 x 86 x 60 mm, met netsnoer en accukabels",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten zoals NOCO Genius10 / Victron Blue Smart IP65; geen merk",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, vast in de boot"
+  }
+ },
+ "bootspul/scotty-ballmount.glb": {
+  "naam": "Scotty Ball Mounting System met gear head (± 24 cm), zwart, zonder opdruk",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py naar voorbeeld/scotty-ball-mount.jpg; maten geschat uit de foto (gear head ⌀ 41 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast op de boot of de arm"
+  }
+ },
+ "bootspul/scotty-blok.glb": {
+  "naam": "Scotty-houder voor zij- en dekmontage (241), 76 x 51 x 45 mm, zwart, zonder opdruk",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten bij benadering",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast op de boot"
+  }
+ },
+ "bootspul/scotty-telefoonhouder.glb": {
+  "naam": "Scotty-telefoonhouder (universele klem) op een gear head, zonder telefoon",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten bij benadering",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast in een Scotty-houder"
+  }
+ },
+ "bootspul/scotty-tafeltje.glb": {
+  "naam": "Scotty-tafeltje (aas-/gereedschapsplankje 30 x 20 cm met bekerhouder) op een gear head",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; welk Scotty-tafeltje precies is nog een vraag aan Bob",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast in een Scotty-houder"
+  }
+ },
+ "elektronica/garmin-striker-4.glb": {
+  "naam": "Garmin STRIKER 4 (strepenkijker), 91,6 x 150,8 x 42,8 mm, 3,5 inch staand, toetsen onder het beeld, op een beugel; zonder logo",
+  "bron": "Zelf gebouwd in Blender met tools/schermen/schermen.py (via tools/visspul/boot.py); maten van Garmin via force4.co.uk; de echte draaivoet met snelsluiting is hier de beugel van de andere schermen",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op de boot of in de hand"
+  }
+ },
+ "elektronica/garmin-echomap-uhd2-93sv.glb": {
+  "naam": "Garmin ECHOMAP UHD2 93sv, 9 inch-aanraakscherm, toestel 264 x 166 mm, op de draaibeugel; zonder logo",
+  "bron": "Zelf gebouwd in Blender met tools/schermen/schermen.py (via tools/visspul/boot.py); maten van defender.com / ampedupmarine.com, diepte geschat",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de boot"
+  }
+ },
+ "drank/wodka.glb": {
+  "naam": "Fles wodka 70 cl, helder glas, ⌀ 7,6 x 29 cm, wit etiket met rode band en 'VODKA' (geen merk)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/drank.py; maat van een gewone 70 cl-fles (Smirnoff No. 21: 76 x 290 mm)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: in de hand of op de tafel"
+  }
  }
 }
