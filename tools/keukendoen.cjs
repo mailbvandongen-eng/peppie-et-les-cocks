@@ -84,7 +84,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await stap(2, "A"); st = await kijk("K"); moet(st.koffie === "loopt" && st.mokVol !== null, "een mok onder het apparaat, de koffie loopt");
   await stap(50); const half = (await kijk("K")).mokVol; await beeld("koffie-loopt");
   await stap(80, null, "K.koffie === 'klaar'"); st = await kijk("K"); moet(st.koffie === "klaar" && st.mokVol > half, `de mok loopt vol (${half} → ${st.mokVol})`);
-  k = await knoppen(); moet(k[0] === "Pak mok", "klaar: A = Pak mok");
+  await stap(2); k = await knoppen(); moet(k[0] === "Pak mok", "klaar: A = Pak mok");
   await stap(2, "A"); st = await kijk("K"); moet(st.hand?.soort === "mok" && st.hand.koffie === 1, "de volle mok in je hand");
   await weg(); await stap(3); k = await knoppen(); moet(k[0] === "Drink", "met de mok: A = Drink");
   r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); st = await kijk("K");
