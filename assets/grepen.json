@@ -3207,6 +3207,34 @@
           "grepen": ["achter"]
         }
       }
+    },
+    "spullen/cobra.glb": {
+      "versie": 2,
+      "soort": "power-cylinder",
+      "regel": "recept: cobra (koker 10 cm, doorsnede 2 cm) in de vuist, het lontje steekt boven de duim uit; zo steek je hem aan en gooi je hem bovenhands weg met één hand (R18). Zelfde opbouw als het blikje, maar de vingers dichter om de dunne koker (src/cobra.js).",
+      "spiegel": [1, 0, 0],
+      "grepen": [
+        {
+          "hand": "R",
+          "primair": true,
+          "soort": "power-cylinder",
+          "palm": { "pos": [-0.0095, 0.0097, -0.006], "quat": [0.70710678, 0, 0.70710678, 0] },
+          "schuif": { "as": [0, 0, 1], "min": -0.02, "max": 0.02 },
+          "vingers": {
+            "duim": { "krom": 0.75, "spreid": 1, "tegen": 0.45, "modus": "vrij", "g": [0.45, 0.9, 0.9] },
+            "wijs": { "krom": 0.85, "spreid": 0, "modus": "vrij", "g": [0.9, 0.85, 0.8] },
+            "middel": { "krom": 0.85, "spreid": 0, "modus": "vrij", "g": [0.9, 0.85, 0.8] },
+            "ring": { "krom": 0.85, "spreid": 0, "modus": "vrij", "g": [0.9, 0.85, 0.8] },
+            "pink": { "krom": 0.82, "spreid": 0, "modus": "vrij", "g": [0.88, 0.8, 0.78] }
+          },
+          "id": "greep"
+        }
+      ],
+      "handelingen": {
+        "vasthouden": { "grepen": ["greep"] },
+        "aansteken": { "grepen": ["greep"] },
+        "gooien": { "grepen": ["greep"] }
+      }
     }
   },
   "vissen": {

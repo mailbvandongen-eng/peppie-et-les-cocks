@@ -86,6 +86,19 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     get deel() { return actie.t > 0 ? 1 - actie.t / Math.max(0.01, actie.duur) : 0; },
     /** Met hoeveel vaart (m/s) je tijdens deze trap nog doorloopt (0 = je staat stil). Neemt af tot nul aan het eind van de trap. */
     get vaart() { return actie.t > 0 && actie.vaart ? actie.vaart * Math.min(1, actie.t / Math.max(0.01, actie.duur) + 0.25) : 0; },
+    /** (Bob 7-12) Een knal vlakbij (de cobra, src/cobra.js): w valt achterover, weg van van (wereld), blijft lig_s liggen en krabbelt op.
+     *  Daarna is het goed: hij vecht niet terug en gaat terug naar zijn plek (of zijn stoel). Niemand raakt gewond.
+     *  opt: { duw (m/s naar achteren), lig (s), vloer(x, z) }. Geeft true als hij omvalt. */
+    omver(w, van, { duw = 2.4, lig = 1.5, vloer = null } = {}) {
+      if (!w?.g?.visible || w.extern) return false; const oud = w.vecht;
+      if (oud && ["neer", "op", "omver"].includes(oud.fase)) return false;
+      if (w.zit) { w.zit = false; w.houding = null; }   // van de stoel af
+      const p = w.g.position; if (vloer) p.y = vloer(p.x, p.z); else p.y = w.grondY?.() ?? p.y;
+      const weg = p.clone().sub(van).setY(0); if (weg.lengthSq() < 1e-4) weg.set(Math.random() - 0.5, 0, Math.random() - 0.5); weg.normalize();
+      w.g.rotation.set(0, hoekNaar(p, van), 0);   // met zijn gezicht naar de knal: dan valt hij achterover
+      w.vecht = { fase: "omver", t: 0, hp: 5, stil: 0, duw: weg.multiplyScalar(duw), lig, volgde: !!w.volgt };
+      w.m.zet("liggen", 1.15, 0); geluid.speel("oef", { gain: 0.75, rate: tussen(0.85, 1.05) }); return true;
+    },
     sla: () => haalUit("sla"),
     schop: () => haalUit("schop"),
     /** Jouw kant, elke frame. */
@@ -105,9 +118,10 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
       w.g.position.y = w.grondY?.() ?? w.g.position.y;
       const afst = afstandXZ(sp, w.g.position);
       if (v.fase === "geraakt") { if (v.t > 0.55) { v.fase = "boos"; v.t = 0; } return true; }
+      if (v.fase === "omver") { if (v.t > 1.3 + v.lig) { v.fase = "op"; v.t = 0; w.m.zet("opstaan", 1.1, 0); } return true; }   // (Bob 7-12) achterover door de cobra
       if (v.fase === "neer") { if (v.t > 1.6) { v.fase = "op"; v.t = 0; w.m.zet("opstaan", 1.1, 0); } return true; }
       if (v.fase === "op") { if (v.t > 2.2) { v.fase = "klaar"; v.t = 0; w.m.zet("staan"); } return true; }
-      if (v.fase === "klaar") { if (v.t > 0.8) { w.vecht = null; terug(w); } return true; }   // het is weer goed
+      if (v.fase === "klaar") { if (v.t > 0.8) { const volgde = v.volgde; w.vecht = null; if (!volgde) terug(w); } return true; }   // wie met je meeliep, loopt weer mee (Bob 7-12)   // het is weer goed
       // boos: op je af en om de beurt uithalen; loop je weg (of laat je hem lang met rust), dan is het over
       v.stil += dt;
       if (afst > 9 || v.stil > 14) { v.fase = "klaar"; v.t = 0; return true; }
