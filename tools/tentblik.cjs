@@ -5,7 +5,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   p.on("pageerror", (e) => { console.log("PAGINAFOUT", e.message); fout++; });
   await p.goto("http://spel.test/?snel&kamer=test-tentblik", { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   const r = await p.evaluate(async () => { const s = window.__spel, W = s.W, V3 = () => new s.THREE.Vector3(), c = W.tent.getWorldPosition(V3()); let rond = 0, ver = 0;
-    s.scene.traverse((o) => { const pad = o.userData?.pad; if (!/campingstoel|drank\/krat|drank\/blik/.test(pad ?? "") || o.parent !== s.scene) return; const d = Math.hypot(o.position.x - c.x, o.position.z - c.z); if (d < 6.5) rond++; else ver++; });
+    s.scene.traverse((o) => { if (!o.userData?.bijTent) return; const d = Math.hypot(o.position.x - c.x, o.position.z - c.z); if (d < 6.5) rond++; else ver++; });
     s.kiesSpeler("dave"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.spel.geenBeeld = true; s.spel.vasteDt = 0.5; await s.start("talk");
     const n0 = W.legeBlikjes.length; for (let i = 0; i < 1200; i++) s.lus("test"); const n1 = W.legeBlikjes.length;
     const opDek = W.legeBlikjes.every((b) => W.opSteiger(b.position.x, b.position.z) != null);

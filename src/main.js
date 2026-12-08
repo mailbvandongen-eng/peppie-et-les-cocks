@@ -569,7 +569,7 @@ W.wakker = maakWakker({ huis, bed: huis.bedDoos, slaper: () => (cocks !== peppie
   vrij: (x, z, y) => !W.inMeubel(x, z, y, 0.15) && !W.inHuis(x, z, 0.12) && Math.abs(W.vloer(x, z, y + 0.1) - y) < 0.15 });
 // spullen in de tuin: twee campingstoeltjes, kratten en blikjes (Bob 8-12: "die moeten allemaal rondom deze tent staan", de karpertent bij de linker steiger)
 { const T = W.tent; T.updateMatrixWorld(true); const c = T.getWorldPosition(V()), F = T.localToWorld(V(0, 0, 1)).sub(c).setY(0).normalize(), R = V(F.z, 0, -F.x), m = new THREE.Box3().setFromObject(T).getSize(V()), r = Math.max(m.x, m.z) / 2;
-  const zet = (o, f, s_, draai = 0) => { const p = c.clone().addScaledVector(F, f).addScaledVector(R, s_); o.position.set(p.x, W.hoogte(p.x, p.z), p.z); o.rotation.y = Math.atan2(F.x, F.z) + draai; scene.add(o); };
+  const zet = (o, f, s_, draai = 0) => { const p = c.clone().addScaledVector(F, f).addScaledVector(R, s_); o.position.set(p.x, W.hoogte(p.x, p.z), p.z); o.rotation.y = Math.atan2(F.x, F.z) + draai; o.userData.bijTent = true; scene.add(o); };
   // stoel, krat en blikje hebben hun maat in het bestand zelf (meubels/campingstoel.glb, drank/krat.glb, drank/blik.glb; issue #16, lokaal 1-12)
   zet(spul.vorm("stoel"), r + 1.4, -1.1, 0.35); zet(spul.vorm("stoel"), r + 1.6, 0.9, -0.3);   // twee stoeltjes voor de opening, met de rug naar de tent
   const groen = new THREE.MeshStandardMaterial({ color: "#1b7a37", roughness: 0.55 });
