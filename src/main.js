@@ -460,7 +460,7 @@ if (W.gedrag?.kerst?.aan !== false) { try {
   W.kerstMuts = muts.scene; for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) zetMuts(w.m, W.kerstMuts);
   const PK = dom.picknick.position, p = dom.wereld(PK.x, 0, PK.z - 5.5), b = boom.scene; b.position.set(p.x, W.vloer(p.x, p.z), p.z); b.rotation.y = 0.4;
   // (Bob 8-12 "die boom moet groen met knipperende lampjes") de lichtjes (het materiaal "lichter" van de boom) knipperen in twee groepen om en om
-  const lampen = []; b.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (/lichter|light/i.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.emissive = new THREE.Color("#ffffff"); o.material.emissiveMap = o.material.map; o.material.toneMapped = false; lampen.push(o.material); } } });
+  const lampen = []; b.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material?.transparent) { o.material.transparent = false; o.material.alphaTest = 0.45; o.material.depthWrite = true; }   /* de naalden scherp afgesneden in plaats van gemengd: anders werd de boom bleek */ if (/lichter|light/i.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.emissive = new THREE.Color("#ffffff"); o.material.emissiveMap = o.material.map; o.material.toneMapped = false; lampen.push(o.material); } } });
   W.kerstKnipper = (t) => { const aan = Math.floor(t * 1.6) % 2; lampen.forEach((m, i) => { m.emissiveIntensity = (i + aan) % 2 ? 1.8 : 0.35; }); };
   scene.add(b); W.kerstboom = b; W.blokNeem?.(b);
   // (Bob 7-12 "hang kerstversiering langs de muur") een groene slinger met lichtjes onder de dakrand, langs de lange gevel van het witte huis aan het
