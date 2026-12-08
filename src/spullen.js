@@ -76,7 +76,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
 
   // ---------- 3. de karpertent op het gras bij de linker steiger, net naast de boom, open naar de picknicktafel, met stretcher en JBL ----------
   // (Paul, lokaal 29-11: de tent stond bij de rechter steiger; daar ligt nu de vakantieboot)
-  const SR = st("rechts"), tx = 22.8, tz = dom.oeverZ(tx) - 4.6, tentO = zet(tent.scene, tx, tz, Math.atan2(-6.5 - tx, dom.oeverZ(-6.5) - 6 - tz));
+  const SR = st("rechts"), tx = 22.8, tz = dom.oeverZ(tx) - 4.6, tentO = zet(tent.scene, tx, tz, Math.atan2(-6.5 - tx, dom.oeverZ(-6.5) - 6 - tz)); W.tent = tentO;   // (Bob 8-12) de stoeltjes, kratten en blikjes staan rondom de tent (main.js)
   // ---------- 3b. de vakantieboot (AM 780, 7,80 m, op ware grootte) afgemeerd langs de rechter steiger, tegen de banden ----------
   { const b = vakantieboot.scene; b.traverse((o) => { if (o.isMesh && [o.material].flat().some((m) => m?.name === "onzichtbaar")) o.visible = false; });   // loopvlak, botsvorm, watermasker
     b.position.set(SR.x, 0, SR.z0 + 2.15 + 0.3 + 1.26); b.rotation.y = Math.PI / 2; schaduw(b); D.add(b); b.updateMatrixWorld(true); W.vakantieboot = b; }
@@ -85,7 +85,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
   { const b = stalenG.scene; b.traverse((o) => { if (o.isMesh && ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker/.test(o.name))) o.visible = false; });
     // de elektromotor eraf en ernaast op het gras: met de motor erop leunde het omgekeerde bootje op de motorsteun en zweefde het (lokaal 1-12)
     const motor = b.getObjectByName("motor"), thuis = motor ? { p: motor.position.clone(), q: motor.quaternion.clone(), s: motor.scale.clone(), ouder: motor.parent } : null; if (motor) motor.removeFromParent();   // thuis: zo gaat hij er weer op als het bootje het water in gaat (src/blauweboot.js)
-    const lx = -8.6, lz = 18.4, g = new THREE.Group(); g.add(b); b.rotation.set(0, 0, Math.PI); b.updateMatrixWorld(true);   // omgekeerd om de lengteas
+    const lx = -14, lz = dom.oeverZ(-14) - 4.2, g = new THREE.Group();   /* (Bob 8-12) niet meer onder de buitentafel (die is verplaatst): een stuk verder, naast de struiken bij de oever (die beginnen bij x -13) */ g.add(b); b.rotation.set(0, 0, Math.PI); b.updateMatrixWorld(true);   // omgekeerd om de lengteas
     const bb = new THREE.Box3(); b.traverse((o) => { if (o.isMesh && o.visible) bb.expandByObject(o); }); b.position.y = -bb.min.y;   // de rand op de grond
     const w = (x, z) => { const q = dom.wereld(x, 0, z); return W.vloer(q.x, q.z); }, r = 1.25, cr = Math.cos(r), sr = Math.sin(r);
     const yv = w(lx + sr * 1.6, lz + cr * 1.6), ya = w(lx - sr * 1.6, lz - cr * 1.6), yl = w(lx + cr * 0.45, lz - sr * 0.45), yr = w(lx - cr * 0.45, lz + sr * 0.45);

@@ -13,7 +13,12 @@ import bpy, bmesh, sys, os, math
 import numpy as np
 from mathutils import Vector
 ARGS = sys.argv[sys.argv.index('--') + 1:]; UIT = ARGS[0]; HIER = os.path.dirname(os.path.abspath(__file__))
-MM = 0.001; AY = -97.0; HY, HZ = -92.0, -28.0          # spoelas (y); slingeras (y, z)
+# (8-12, asset manager) Dezelfde vorm voor kleinere molens zonder opdruk: MOLEN_SCHAAL (1 = de Penn 6500), MOLEN_KLEUR (json
+#   {"zwart": [r,g,b], "goud": [r,g,b], "lijn": [r,g,b]} in 0-255), MOLEN_OPDRUK=0 (geen tekst), MOLEN_NAAM (alleen dit bestand, zonder .tel).
+#   Zonder die variabelen bouwt het script precies de Penn zoals voorheen.
+import json as _json
+SCHAAL = float(os.environ.get('MOLEN_SCHAAL', 1)); KLEUR = _json.loads(os.environ.get('MOLEN_KLEUR', '{}')); OPDRUK = os.environ.get('MOLEN_OPDRUK', '1') != '0'
+MM = 0.001 * SCHAAL; AY = -97.0; HY, HZ = -92.0, -28.0          # spoelas (y); slingeras (y, z)
 def lin(c): return tuple(((v / 255 + 0.055) / 1.055) ** 2.4 for v in c)
 def P(p): return Vector((p[0] * MM, -p[2] * MM, p[1] * MM))      # spel-assen (mm) -> Blender (m)
 
@@ -29,12 +34,13 @@ def bouw(naam, N, NK, WS, WZ, opdruk):
         if tex:
             t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
         return m
-    ZWART = mat('zwart', lin((38, 38, 40)), 0.42, 0.2)             # huis, steel, voet, rotor: zijdeglans zwart
+    ZWART = mat('zwart', lin(KLEUR.get('zwart', (38, 38, 40))), 0.42, 0.2)             # huis, steel, voet, rotor: zijdeglans zwart
     RUBBER = mat('knop-zwart', lin((30, 30, 31)), 0.85)
-    GOUD = mat('goud', lin((235, 150, 35)), 0.34, 0.55)             # het oranje-goud van de Spinfisher
-    LIJN = mat('lijn', lin((120, 138, 70)), 0.6)                    # groene nylon lijn op de spoel
+    GOUD = mat('goud', lin(KLEUR.get('goud', (235, 150, 35))), 0.34, 0.55 if 'goud' not in KLEUR else 0.75)             # het oranje-goud van de Spinfisher
+    LIJN = mat('lijn', lin(KLEUR.get('lijn', (120, 138, 70))), 0.6)                    # groene nylon lijn op de spoel
     STAAL = mat('staal', lin((190, 192, 196)), 0.3, 0.8)
     OPG = mat('opdruk-goud', (1, 1, 1), 0.34, 0.55, True); OPZ = mat('opdruk-zwart', (1, 1, 1), 0.45, 0.0, True)
+    if not OPDRUK: OPG, OPZ = GOUD, ZWART
     DELEN = {}                                                      # naam -> [(punten, materiaal, uv of None)]
     def voeg(obj, faces, mats, uvs=None, normaal=None):
         """faces: lijst van lijsten punten. Dichte vormen: buitenkant uit het volume; losse vlakken: normaal opgeven."""
@@ -180,6 +186,8 @@ def bouw(naam, N, NK, WS, WZ, opdruk):
     print('MAAT', naam, 'x', A[:, 0].min().round(1), A[:, 0].max().round(1), 'y', A[:, 2].min().round(1), A[:, 2].max().round(1), 'z', (-A[:, 1]).min().round(1), (-A[:, 1]).max().round(1), 'driehoeken', tri)
     bpy.ops.export_scene.gltf(filepath=os.path.join(UIT, naam), export_format='GLB', export_yup=True, export_apply=True)
 
-bouw('penn-spinfisher.glb', 48, 12, 36, 8, 'opdruk.png')
-bouw('penn-spinfisher.tel.glb', 20, 8, 14, 5, 'opdruk-tel.png')
+if os.environ.get('MOLEN_NAAM'): bouw(os.environ['MOLEN_NAAM'], 36, 10, 28, 7, 'opdruk.png')
+else:
+    bouw('penn-spinfisher.glb', 48, 12, 36, 8, 'opdruk.png')
+    bouw('penn-spinfisher.tel.glb', 20, 8, 14, 5, 'opdruk-tel.png')
 print('klaar')

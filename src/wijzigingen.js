@@ -11,6 +11,13 @@ export const WIJZIGINGEN = [
     "Achter de douche staat de wc. Tegenover de deur zit een raam van glas met draad erin.",
     "De slaapkamer heeft geen buitendeur meer, maar een raam.",
   ] },
+  { wanneer: "8-12", titel: "Betere kerstmuts en kerstboom", punten: [
+    "De kerstmuts heeft nu een punt die naar beneden hangt, met een wit bolletje.",
+    "De kerstboom is groen, met een rode slinger en knipperende lampjes.",
+    "Ga je naar een andere app, dan stopt het geluid van Peppie meteen (het liedje speelde eerst door).",
+    "Het blauwe bootje ligt niet meer onder de buitentafel, maar een stuk verderop naast de struiken.",
+    "De stoeltjes, de kratten en de blikjes bier staan nu rondom de karpertent. Tijdens de steigertalk komen er steeds meer lege flesjes bier op de steiger te liggen.",
+  ] },
   { wanneer: "7-12", titel: "Cobra's", punten: [
     "Speel je Bob, dan kun je cobra's gooien. Tik op de knop met het vuurwerk (met de controller: R1).",
     "Bob steekt de lont aan, gooit, en bukt met zijn handen voor zijn oren. Dan volgt de knal.",
