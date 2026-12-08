@@ -92,6 +92,42 @@
   "voorbeeld": "assets/_voorbeeld/aas_halibut-dynamite.glb.jpg"
  },
  {
+  "bestand": "aas/kunstaasdoos-groot.glb",
+  "map": "aas",
+  "naam": "Doorzichtige kunstaasdoos 35,6 x 22,9 x 4,6 cm (Plano 3700-maat) met shads en spinners; deksel scharniert (knoop deksel)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat van de Plano 3700; geen opdruk",
+  "licentie": "Eigen werk",
+  "kb": 67,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "platter dan 25 cm, in de hand of in de tas"
+  },
+  "driehoeken": 4788,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/aas_kunstaasdoos-groot.glb.jpg"
+ },
+ {
+  "bestand": "aas/kunstaasdoos-klein.glb",
+  "map": "aas",
+  "naam": "Doorzichtige kunstaasdoos 27,6 x 18,4 x 4,4 cm (Plano 3600-maat) met wobblers, spinners en jigkoppen",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat van de Plano 3600; geen opdruk",
+  "licentie": "Eigen werk",
+  "kb": 73,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "platter dan 25 cm, in de hand of in de tas"
+  },
+  "driehoeken": 4504,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/aas_kunstaasdoos-klein.glb.jpg"
+ },
+ {
   "bestand": "aas/made.glb",
   "map": "aas",
   "naam": "Made (witte hengelsportmade, geanimeerd: kruipen)",
@@ -220,6 +256,42 @@
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/aas_pellets-10kg.glb.jpg"
+ },
+ {
+  "bestand": "aas/shad-23-firetiger.glb",
+  "map": "aas",
+  "naam": "Grote shad 23 cm, groen/oranje, op een jigkop van ± 40 g met grote enkele haak",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat van 22-23 cm-shads (Savage Gear Cannibal, Westin ShadTeez); geen merk",
+  "licentie": "Eigen werk",
+  "kb": 14,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein kunstaas: in de hand of aan de lijn"
+  },
+  "driehoeken": 928,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/aas_shad-23-firetiger.glb.jpg"
+ },
+ {
+  "bestand": "aas/shad-23-wit.glb",
+  "map": "aas",
+  "naam": "Grote shad 23 cm, parelwit, op een jigkop van ± 40 g met grote enkele haak",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zelfde vorm als de firetiger",
+  "licentie": "Eigen werk",
+  "kb": 14,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein kunstaas: in de hand of aan de lijn"
+  },
+  "driehoeken": 928,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/aas_shad-23-wit.glb.jpg"
  },
  {
   "bestand": "aas/witvisvoer-dynamite.glb",
@@ -355,6 +427,24 @@
   "voorbeeld": "assets/_voorbeeld/autos_vito.glb.jpg"
  },
  {
+  "bestand": "autos/zitmaaier.glb",
+  "map": "autos",
+  "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
+  "bron": "“Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd); stukken per materiaal samengevoegd, wielen los (wiel_vl/vr/al/ar), meshopt en WebP-texturen met tools/maaier/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "kb": 1972,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "?",
+   "waarom": "voertuig: botst als draaiende rechthoek in src/maaier.js (zoals de auto's), past in geen van de vier soorten"
+  },
+  "driehoeken": 125286,
+  "texturen": 5,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/autos_zitmaaier.glb.jpg"
+ },
+ {
   "bestand": "baksteen-normaal.jpg",
   "map": "texturen",
   "naam": "Reliëf van de baksteen",
@@ -395,6 +485,24 @@
   "kb": 50,
   "nieuw": true,
   "oud": false
+ },
+ {
+  "bestand": "binnen/afstandsbediening.glb",
+  "map": "binnen",
+  "naam": "Afstandsbediening van de tv",
+  "bron": "“Samsung TV Remote Control” — tidominer, Sketchfab (uid f1bbc61a42b94ee9a2976ca744f8962e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 21 cm lang",
+  "licentie": "CC BY 4.0",
+  "kb": 71,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het tv-kastje"
+  },
+  "driehoeken": 2974,
+  "texturen": 1,
+  "maxpx": 32,
+  "voorbeeld": "assets/_voorbeeld/binnen_afstandsbediening.glb.jpg"
  },
  {
   "bestand": "binnen/afzuigkap.glb",
@@ -489,7 +597,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     17.658,
     5.671,
@@ -505,6 +613,24 @@
   "texturen": 4,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_bed.glb.jpg"
+ },
+ {
+  "bestand": "binnen/bord.glb",
+  "map": "binnen",
+  "naam": "Wit bord (26 cm)",
+  "bron": "“CC0 - Plate” — plaggy, Sketchfab (uid 7965e92e55174bfbb3ad92eed25d863b); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0 (op Sketchfab; door de maker CC0 genoemd)",
+  "kb": 34,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op tafel"
+  },
+  "driehoeken": 2336,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_bord.glb.jpg"
  },
  {
   "bestand": "binnen/broodmand.glb",
@@ -541,6 +667,62 @@
   "texturen": 2,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/binnen_broodrooster.glb.jpg"
+ },
+ {
+  "bestand": "binnen/buffetkast.glb",
+  "map": "binnen",
+  "naam": "Buffetkast met open planken (wit in het spel)",
+  "bron": "“Kitchen Dresser” — rjducats, Sketchfab (uid cec9f1f712ae4d6193c5df4d85c0c011); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2 m hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 356,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de keuken van de duiventil: het blok staat in src/keuken.js (dom.blokken)",
+   "kader": [
+    0.559,
+    2,
+    1.413
+   ],
+   "midden": [
+    0,
+    1,
+    0
+   ]
+  },
+  "driehoeken": 5722,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_buffetkast.glb.jpg"
+ },
+ {
+  "bestand": "binnen/bureautje.glb",
+  "map": "binnen",
+  "naam": "Geschilderd kastje (in het spel uitgerekt tot het grijsblauwe bureautje)",
+  "bron": "“Painted Wooden Nightstand” — Poly Haven (polyhaven.com/a/painted_wooden_nightstand), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC0",
+  "kb": 106,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    0.505,
+    0.616,
+    0.509
+   ],
+   "midden": [
+    0,
+    0.308,
+    0
+   ]
+  },
+  "driehoeken": 470,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_bureautje.glb.jpg"
  },
  {
   "bestand": "binnen/commode.glb",
@@ -589,6 +771,24 @@
   "voorbeeld": "assets/_voorbeeld/binnen_eettafel.glb.jpg"
  },
  {
+  "bestand": "binnen/eierdoos.glb",
+  "map": "binnen",
+  "naam": "Doosje met zes eieren",
+  "bron": "“Egg box” — adresen, Sketchfab (uid 39fcb564613c45c1a2689410fb49c6f0); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd (39 000 → 2 100 driehoeken, FOUT=0.01), 15,5 × 10,7 × 7 cm",
+  "licentie": "CC BY 4.0",
+  "kb": 114,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het aanrecht"
+  },
+  "driehoeken": 2078,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_eierdoos.glb.jpg"
+ },
+ {
   "bestand": "binnen/fauteuil.glb",
   "map": "binnen",
   "naam": "Leren fauteuil (ook als koeienhuid in ruiten en als rode)",
@@ -623,6 +823,24 @@
   "texturen": 7,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/binnen_flessen.glb.jpg"
+ },
+ {
+  "bestand": "binnen/gebakken-ei.glb",
+  "map": "binnen",
+  "naam": "Gebakken ei",
+  "bron": "“FRIED EGG PBR | GAME ASSET” — ancapassets3d, Sketchfab (uid 8de2390c67b84532bd2b25318f656b99); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 14 cm breed",
+  "licentie": "CC BY 4.0",
+  "kb": 18,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "ligt in de koekenpan"
+  },
+  "driehoeken": 384,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_gebakken-ei.glb.jpg"
  },
  {
   "bestand": "binnen/kachel.glb",
@@ -681,7 +899,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.545,
     1.841,
@@ -745,6 +963,34 @@
   "voorbeeld": "assets/_voorbeeld/binnen_keuken.glb.jpg"
  },
  {
+  "bestand": "binnen/kledingkast.glb",
+  "map": "binnen",
+  "naam": "Antieke houten kledingkast met twee deuren (slaapkamer achter de keuken)",
+  "bron": "“Antique Wooden Wardrobe” — kuuttisiitonen, Sketchfab (uid a3c221e5504d40a8ba019f8f1bf5ab0e); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2,05 m hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 152,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    1.406,
+    2.05,
+    0.854
+   ],
+   "midden": [
+    0,
+    1.025,
+    0
+   ]
+  },
+  "driehoeken": 2432,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_kledingkast.glb.jpg"
+ },
+ {
   "bestand": "binnen/kleed.glb",
   "map": "binnen",
   "naam": "Rood Perzisch kleed",
@@ -801,17 +1047,27 @@
  {
   "bestand": "binnen/koelkast.glb",
   "map": "binnen",
-  "naam": "Witte koel-vriescombinatie (keuken gîte B, met flessen erop)",
-  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de koelkast",
+  "naam": "Koel-vriescombinatie met losse deuren (wit in het spel; de deuren hangen aan de nodes \"deur\" en \"vriesdeur\" en kunnen open)",
+  "bron": "“Refrigerator” — patrakeevasveta, Sketchfab (uid 38a739d5361547b7b8b7d87ab73c9fa3); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de dichte koelkast; scharnier-nodes en ware grootte 1,80 m met tools/binnen/koelkast.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 106,
+  "kb": 89,
   "nieuw": true,
   "oud": false,
   "botsing": {
-   "soort": "geen",
-   "reden": "keuken gîte B: het blok staat in src/binnen.js (dom.blokken)"
+   "soort": "blok",
+   "waar": "de keuken van de duiventil: het blok staat in src/keuken.js (dom.blokken)",
+   "kader": [
+    0.58,
+    1.8,
+    0.755
+   ],
+   "midden": [
+    0,
+    0.9,
+    0
+   ]
   },
-  "driehoeken": 1830,
+  "driehoeken": 4784,
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_koelkast.glb.jpg"
@@ -833,6 +1089,24 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_koffiezetter.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kookpan.glb",
+  "map": "binnen",
+  "naam": "Kookpan met deksel",
+  "bron": "“Kitchen props 001” — stylo0, Sketchfab (uid 1130d0b35efc40efaf527e193e06decd); afbeeldingen webp 256 px (tools/binnen/maak.mjs), alleen de pan cookingpot_8 met zijn deksel (tools/binnen/deel.mjs), 17 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 73,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het fornuis"
+  },
+  "driehoeken": 1144,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_kookpan.glb.jpg"
  },
  {
   "bestand": "binnen/kuipstoel.glb",
@@ -917,6 +1191,132 @@
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/binnen/kunst-reiger.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-varen1.jpg",
+  "map": "binnen",
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat III), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate III) BHL301697.jpg",
+  "licentie": "publiek domein",
+  "kb": 11,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-varen1.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-varen2.jpg",
+  "map": "binnen",
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat II), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate II) BHL301693.jpg",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-varen2.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-varen3.jpg",
+  "map": "binnen",
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat VIII), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-varen3.jpg"
+ },
+ {
+  "bestand": "binnen/magnetron.glb",
+  "map": "binnen",
+  "naam": "Magnetron (zwart)",
+  "bron": "“Microwave Oven” — Mustafa97, Sketchfab (uid 3421e492257f40959859104f46128304); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 30 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 77,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  },
+  "driehoeken": 1962,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_magnetron.glb.jpg"
+ },
+ {
+  "bestand": "binnen/mok.glb",
+  "map": "binnen",
+  "naam": "Witte mok",
+  "bron": "“Plain Mug” — edwardlewis450, Sketchfab (uid 19c8fe5702b544d0a1409d3dac1cf90e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd, 9,5 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 27,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op tafel en het aanrecht"
+  },
+  "driehoeken": 3544,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_mok.glb.jpg"
+ },
+ {
+  "bestand": "binnen/muur-steen-gewit.jpg",
+  "map": "binnen",
+  "naam": "Gewitte muur met baksteen erdoor (de slaapkamer achter de keuken)",
+  "bron": "“Damaged Plaster” — Poly Haven (polyhaven.com/a/damaged_plaster), 1k, lichter en minder kleur gemaakt met PIL",
+  "licentie": "CC0",
+  "kb": 203,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/muur-steen-gewit.jpg"
+ },
+ {
+  "bestand": "binnen/nachtkastje.glb",
+  "map": "binnen",
+  "naam": "Nachtkastje van donker hout",
+  "bron": "“Classic Nightstand 01” — Poly Haven (polyhaven.com/a/ClassicNightstand_01), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs), 55 cm hoog",
+  "licentie": "CC0",
+  "kb": 88,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    0.446,
+    0.55,
+    0.333
+   ],
+   "midden": [
+    0,
+    0.275,
+    0
+   ]
+  },
+  "driehoeken": 2002,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_nachtkastje.glb.jpg"
+ },
+ {
+  "bestand": "binnen/oven.glb",
+  "map": "binnen",
+  "naam": "Inbouwoven (zwart glas met rvs)",
+  "bron": "“Wall_Oven_Whirlpool” — ale45br, Sketchfab (uid a933c6f150b844399024dbbef70b01d4); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 60 × 55 cm",
+  "licentie": "CC BY 4.0",
+  "kb": 32,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "ingebouwd in het aanrecht (dat is hard)"
+  },
+  "driehoeken": 1804,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_oven.glb.jpg"
  },
  {
   "bestand": "binnen/pedaalemmer.glb",
@@ -1020,6 +1420,24 @@
   "voorbeeld": "assets/_voorbeeld/binnen_spoelbak.glb.jpg"
  },
  {
+  "bestand": "binnen/stoel-spijlen.glb",
+  "map": "binnen",
+  "naam": "Stoel met spijlenrug (donker hout met een oranje kussen in het spel)",
+  "bron": "“Low Poly Windsor Spindle-Back Chair | 3D Model” — nisar_ahmed, Sketchfab (uid 9fb32d98b6d94eb994ec7ae100ba808b); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 95 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 49,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, bij het bureautje"
+  },
+  "driehoeken": 4192,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_stoel-spijlen.glb.jpg"
+ },
+ {
   "bestand": "binnen/stoel-wit.glb",
   "map": "binnen",
   "naam": "Stoel met ladderrug (wit met een biezen zitting in het spel)",
@@ -1077,7 +1495,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.478,
     0.744,
@@ -1141,7 +1559,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.647,
     1.008,
@@ -1286,6 +1704,78 @@
   "texturen": 4,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/bomen_wilg.glb.jpg"
+ },
+ {
+  "bestand": "bootspul/scotty-ballmount.glb",
+  "map": "bootspul",
+  "naam": "Scotty Ball Mounting System met gear head (± 24 cm), zwart, zonder opdruk",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py naar voorbeeld/scotty-ball-mount.jpg; maten geschat uit de foto (gear head ⌀ 41 mm)",
+  "licentie": "Eigen werk",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast op de boot of de arm"
+  },
+  "driehoeken": 1572,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/bootspul_scotty-ballmount.glb.jpg"
+ },
+ {
+  "bestand": "bootspul/scotty-blok.glb",
+  "map": "bootspul",
+  "naam": "Scotty-houder voor zij- en dekmontage (241), 76 x 51 x 45 mm, zwart, zonder opdruk",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten bij benadering",
+  "licentie": "Eigen werk",
+  "kb": 8,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast op de boot"
+  },
+  "driehoeken": 436,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/bootspul_scotty-blok.glb.jpg"
+ },
+ {
+  "bestand": "bootspul/scotty-tafeltje.glb",
+  "map": "bootspul",
+  "naam": "Scotty-tafeltje (aas-/gereedschapsplankje 30 x 20 cm met bekerhouder) op een gear head",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; welk Scotty-tafeltje precies is nog een vraag aan Bob",
+  "licentie": "Eigen werk",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast in een Scotty-houder"
+  },
+  "driehoeken": 1224,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/bootspul_scotty-tafeltje.glb.jpg"
+ },
+ {
+  "bestand": "bootspul/scotty-telefoonhouder.glb",
+  "map": "bootspul",
+  "naam": "Scotty-telefoonhouder (universele klem) op een gear head, zonder telefoon",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten bij benadering",
+  "licentie": "Eigen werk",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast in een Scotty-houder"
+  },
+  "driehoeken": 1140,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/bootspul_scotty-telefoonhouder.glb.jpg"
  },
  {
   "bestand": "boten/blackcat.glb",
@@ -2204,10 +2694,10 @@
  {
   "bestand": "dieren/pad.glb",
   "map": "dieren",
-  "naam": "Pad (gewone pad, Bufo spinosus), 12 cm, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik",
-  "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht en bewogen met tools/dieren/pad.mjs",
+  "naam": "De dikke pad (gewone pad, Bufo spinosus, een flinke vrouw), 15 cm, lijf dikker gemaakt naar Bobs foto, met vormsleutels keel en gestrekt en de bewegingen zitten, keel, hup, duik, kruip, zwem",
+  "bron": "“Toad” van denis_cliofas — Sketchfab e9bae0fdbd614c7e94098a7c20e8706a, op maat gebracht, dikker gemaakt en bewogen met tools/dieren/pad.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 203,
+  "kb": 204,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -2485,6 +2975,42 @@
   "voorbeeld": "assets/_voorbeeld/drank_kronenbourg-panier.glb.jpg"
  },
  {
+  "bestand": "drank/marlboro-pakje.glb",
+  "map": "drank",
+  "naam": "Pakje Marlboro, open met 20 sigaretten, 5,5 cm breed",
+  "bron": "“Marlboro Pack of 20 Cigarettes” — vmek3d, Sketchfab (4eb251a5b2874b3ea329da82db428a5d); tools/rook-wijn/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "kb": 223,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein: in de hand"
+  },
+  "driehoeken": 15342,
+  "texturen": 3,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/drank_marlboro-pakje.glb.jpg"
+ },
+ {
+  "bestand": "drank/sigaret.glb",
+  "map": "drank",
+  "naam": "Sigaret van 84 mm, Ø 7,8 mm; het filter op z = 0, brandt korter tijdens het roken",
+  "bron": "“Cigarette - daily3D” — RomanMaksy, Sketchfab (eff40b1550e0466a9c3273a519139143); geschaald, gedraaid en texturen verkleind met tools/rook-wijn/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "kb": 46,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein: in de hand"
+  },
+  "driehoeken": 1532,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/drank_sigaret.glb.jpg"
+ },
+ {
   "bestand": "drank/whisky-glas.glb",
   "map": "drank",
   "naam": "Klein whiskyglaasje (shotglas 5,7 cm, ± 53 ml), met een vinger whisky",
@@ -2521,6 +3047,78 @@
   "voorbeeld": "assets/_voorbeeld/drank_whisky.glb.jpg"
  },
  {
+  "bestand": "drank/wijnfles-rood.glb",
+  "map": "drank",
+  "naam": "Fles rode wijn van Jan, 75 cl, 30 cm",
+  "bron": "de fles uit “Wine Bottle and Glass” — JoeDev, Sketchfab (13027525814d4c4ea07d4e12549cb9ef); spec/gloss naar metal/rough, tools/rook-wijn/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "kb": 83,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of op de steiger naast Jans stoel"
+  },
+  "driehoeken": 6244,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/drank_wijnfles-rood.glb.jpg"
+ },
+ {
+  "bestand": "drank/wijnfles-wit.glb",
+  "map": "drank",
+  "naam": "Fles witte wijn van Nicole, 75 cl, 30 cm, groen glas",
+  "bron": "“Classic wine bottle with label” — ilya.terekhin, Sketchfab (7ce93c8c3db74d3eb6421b5579717938); tools/rook-wijn/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "kb": 71,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "staat op de steiger naast Nicoles stoel"
+  },
+  "driehoeken": 6828,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/drank_wijnfles-wit.glb.jpg"
+ },
+ {
+  "bestand": "drank/wijnglas-wit.glb",
+  "map": "drank",
+  "naam": "Wijnglas met witte wijn van Nicole, 21 cm",
+  "bron": "“VINUM EXTREME CHARDONNAY” — 3DDomino, Sketchfab (3883d1fa36dc4030a9754366e6d35774); glas lichter en de wijn strogeel gemaakt, tools/rook-wijn/maak.mjs",
+  "licentie": "CC BY 4.0",
+  "kb": 68,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein: in de hand"
+  },
+  "driehoeken": 11930,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/drank_wijnglas-wit.glb.jpg"
+ },
+ {
+  "bestand": "drank/wodka.glb",
+  "map": "drank",
+  "naam": "Fles wodka 70 cl, helder glas, ⌀ 7,6 x 29 cm, wit etiket met rode band en 'VODKA' (geen merk)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/drank.py; maat van een gewone 70 cl-fles (Smirnoff No. 21: 76 x 290 mm)",
+  "licentie": "Eigen werk",
+  "kb": 24,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "fles: in de hand of op de tafel"
+  },
+  "driehoeken": 1692,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/drank_wodka.glb.jpg"
+ },
+ {
   "bestand": "drone/drone.glb",
   "map": "drone",
   "naam": "DJI Mini",
@@ -2539,6 +3137,54 @@
   "voorbeeld": "assets/_voorbeeld/drone_drone.glb.jpg"
  },
  {
+  "bestand": "elektronica/accu-lifepo4-100ah.glb",
+  "map": "elektronica",
+  "naam": "Lithium-accu 12,8 V 100 Ah (LiFePO4), 330 x 172 x 215 mm, ± 11 kg, met draaglussen",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; gangbare kastmaat van 100 Ah-LiFePO4; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 22,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 11,
+   "drijft": false,
+   "doos": [
+    0.166,
+    0.124,
+    0.087
+   ],
+   "midden": [
+    0,
+    0.124,
+    0
+   ]
+  },
+  "driehoeken": 1468,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/elektronica_accu-lifepo4-100ah.glb.jpg"
+ },
+ {
+  "bestand": "elektronica/acculader.glb",
+  "map": "elektronica",
+  "naam": "Waterdichte acculader voor in de boot (IP65, 12 V, lithiumstand), 195 x 86 x 60 mm, met netsnoer en accukabels",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten zoals NOCO Genius10 / Victron Blue Smart IP65; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 21,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, vast in de boot"
+  },
+  "driehoeken": 968,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/elektronica_acculader.glb.jpg"
+ },
+ {
   "bestand": "elektronica/garmin-echomap-plus-92sv.glb",
   "map": "elektronica",
   "naam": "Garmin ECHOMAP Plus 92sv kaartplotter/sonar, 9 inch, op houder en beugel (303 x 178 x 65 mm), met zonnekap — Daves scherm",
@@ -2555,6 +3201,24 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/elektronica_garmin-echomap-plus-92sv.glb.jpg"
+ },
+ {
+  "bestand": "elektronica/garmin-echomap-uhd2-93sv.glb",
+  "map": "elektronica",
+  "naam": "Garmin ECHOMAP UHD2 93sv, 9 inch-aanraakscherm, toestel 264 x 166 mm, op de draaibeugel; zonder logo",
+  "bron": "Zelf gebouwd in Blender met tools/schermen/schermen.py (via tools/visspul/boot.py); maten van defender.com / ampedupmarine.com, diepte geschat",
+  "licentie": "Eigen werk",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op de boot"
+  },
+  "driehoeken": 524,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/elektronica_garmin-echomap-uhd2-93sv.glb.jpg"
  },
  {
   "bestand": "elektronica/garmin-gpsmap-8410xsv.glb",
@@ -2591,6 +3255,24 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/elektronica_garmin-gpsmap-923.glb.jpg"
+ },
+ {
+  "bestand": "elektronica/garmin-striker-4.glb",
+  "map": "elektronica",
+  "naam": "Garmin STRIKER 4 (strepenkijker), 91,6 x 150,8 x 42,8 mm, 3,5 inch staand, toetsen onder het beeld, op een beugel; zonder logo",
+  "bron": "Zelf gebouwd in Blender met tools/schermen/schermen.py (via tools/visspul/boot.py); maten van Garmin via force4.co.uk; de echte draaivoet met snelsluiting is hier de beugel van de andere schermen",
+  "licentie": "Eigen werk",
+  "kb": 19,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op de boot of in de hand"
+  },
+  "driehoeken": 928,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/elektronica_garmin-striker-4.glb.jpg"
  },
  {
   "bestand": "elektronica/gls10.glb",
@@ -2845,6 +3527,24 @@
   "voorbeeld": "assets/_voorbeeld/elektronica_lvs34.glb.jpg"
  },
  {
+  "bestand": "elektronica/stekkerdoos-6.glb",
+  "map": "elektronica",
+  "naam": "Stekkerdoos met 6 Franse stopcontacten (type E), schakelaar, 1,5 m snoer met stekker; 41 x 4 x 5,6 cm",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten van gangbare 6-voudige stekkerdozen; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 22,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "platter dan 25 cm, ligt op de grond"
+  },
+  "driehoeken": 1892,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/elektronica_stekkerdoos-6.glb.jpg"
+ },
+ {
   "bestand": "elektronica/ventilator.glb",
   "map": "elektronica",
   "naam": "Oscillerende tafelventilator naar de Clatronic VL 3602 (wit, rooster 30 cm), 34 x 24 x 48 cm; knopen 'kop' (zwaait) en 'bladen' (draaien), animaties 'zwaaien' en 'bladen'",
@@ -2886,7 +3586,7 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk",
-  "kb": 19,
+  "kb": 26,
   "nieuw": true,
   "oud": false
  },
@@ -3053,6 +3753,17 @@
   "geluid": "assets/geluid/hengelbel.mp3"
  },
  {
+  "bestand": "geluid/intro.mp3",
+  "map": "geluid",
+  "naam": "Intro \"Peppi en Kokki\"",
+  "bron": "Aangeleverd door Bob (7-12-2026), eigen nummer; omslagafbeelding eruit, 128 kbps",
+  "licentie": "eigen materiaal van Bob",
+  "kb": 917,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/intro.mp3"
+ },
+ {
   "bestand": "geluid/jan-niet-om.mp3",
   "map": "geluid",
   "naam": "Jan: \"Dat gaat niet om, hoor.\" (het blauwe bootje)",
@@ -3150,6 +3861,28 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/krekels-avond.mp3"
+ },
+ {
+  "bestand": "geluid/maaier-start.mp3",
+  "map": "geluid",
+  "naam": "Zitmaaier starten",
+  "bron": "“Lawn tractor startup” van ursenfuns — Freesound #440592 (mono, uitfaden)",
+  "licentie": "CC0",
+  "kb": 71,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/maaier-start.mp3"
+ },
+ {
+  "bestand": "geluid/maaier.mp3",
+  "map": "geluid",
+  "naam": "Zitmaaier: motor (loopt rond; hoger bij gas, zakt in lang gras)",
+  "bron": "“Lawn tractor loop” van ursenfuns — Freesound #440591 (mono, naad overvloeiend gemaakt)",
+  "licentie": "CC0",
+  "kb": 62,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/maaier.mp3"
  },
  {
   "bestand": "geluid/motor.mp3",
@@ -3522,6 +4255,149 @@
   "geluid": "assets/geluid/stemmen/wim-wil-wat-zeggen-01.mp3"
  },
  {
+  "bestand": "geluid/talk/aansteker.mp3",
+  "map": "geluid",
+  "naam": "Aansteker: sigaret opsteken bij de steigertalk",
+  "bron": "“lighter flick” van SamsterBirdies — Freesound #398977; stilte eraf, lichte ruisonderdrukking, piek op -6 dB (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 7,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/aansteker.mp3"
+ },
+ {
+  "bestand": "geluid/talk/boer-1.mp3",
+  "map": "geluid",
+  "naam": "Boer bij de steigertalk",
+  "bron": "“Burp.wav” van Pingel — Freesound #12730; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/boer-1.mp3"
+ },
+ {
+  "bestand": "geluid/talk/boer-2.mp3",
+  "map": "geluid",
+  "naam": "Boer bij de steigertalk",
+  "bron": "“belch” van AlaskaRobotics — Freesound #221516; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/boer-2.mp3"
+ },
+ {
+  "bestand": "geluid/talk/boer-3.mp3",
+  "map": "geluid",
+  "naam": "Boer bij de steigertalk",
+  "bron": "“The Best Burp Sample On The Internet” van scooterfort — Freesound #570266; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 8,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/boer-3.mp3"
+ },
+ {
+  "bestand": "geluid/talk/boer-4.mp3",
+  "map": "geluid",
+  "naam": "Boer bij de steigertalk",
+  "bron": "“Long burp / Langer Rülps.wav” van 1000kcirtap — Freesound #323650; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 31,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/boer-4.mp3"
+ },
+ {
+  "bestand": "geluid/talk/boer-5.mp3",
+  "map": "geluid",
+  "naam": "Boer bij de steigertalk",
+  "bron": "“burp.wav” van gmajorrr — Freesound #132717; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 19,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/boer-5.mp3"
+ },
+ {
+  "bestand": "geluid/talk/boer-6.mp3",
+  "map": "geluid",
+  "naam": "Boer bij de steigertalk",
+  "bron": "“burp1.wav” van dleigh — Freesound #346147; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/boer-6.mp3"
+ },
+ {
+  "bestand": "geluid/talk/scheet-1.mp3",
+  "map": "geluid",
+  "naam": "Scheet bij de steigertalk",
+  "bron": "“grim fart.wav” van Walter_Odington — Freesound #26216; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 27,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/scheet-1.mp3"
+ },
+ {
+  "bestand": "geluid/talk/scheet-2.mp3",
+  "map": "geluid",
+  "naam": "Scheet bij de steigertalk",
+  "bron": "“Short Fart_01” van DSISStudios — Freesound #241000; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/scheet-2.mp3"
+ },
+ {
+  "bestand": "geluid/talk/scheet-3.mp3",
+  "map": "geluid",
+  "naam": "Scheet bij de steigertalk",
+  "bron": "“Fart 01” van Ezcah — Freesound #242004; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 23,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/scheet-3.mp3"
+ },
+ {
+  "bestand": "geluid/talk/scheet-4.mp3",
+  "map": "geluid",
+  "naam": "Scheet bij de steigertalk",
+  "bron": "“Fart.wav” van smokevhstapes — Freesound #177050; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 24,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/scheet-4.mp3"
+ },
+ {
+  "bestand": "geluid/talk/scheet-5.mp3",
+  "map": "geluid",
+  "naam": "Scheet bij de steigertalk",
+  "bron": "“wet fart.mp3” van kuchtaa — Freesound #555418; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/scheet-5.mp3"
+ },
+ {
+  "bestand": "geluid/talk/scheet-6.mp3",
+  "map": "geluid",
+  "naam": "Scheet bij de steigertalk",
+  "bron": "“Fart 1” van Breviceps — Freesound #445998; stilte eraf, lichte ruisonderdrukking, op -16 LUFS (tools/rook-wijn/geluid.sh)",
+  "licentie": "CC0",
+  "kb": 10,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/talk/scheet-6.mp3"
+ },
+ {
   "bestand": "geluid/teckel-blaf.mp3",
   "map": "geluid",
   "naam": "Teckel blaft: vijf losse blaffen",
@@ -3625,7 +4501,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 81,
+  "kb": 144,
   "nieuw": true,
   "oud": false
  },
@@ -3705,6 +4581,42 @@
   "voorbeeld": "assets/_voorbeeld/hengels_madcat-mcl.glb.jpg"
  },
  {
+  "bestand": "hengels/molen-1000.glb",
+  "map": "hengels",
+  "naam": "Molen maat 1000 (zoals een Shimano 1000: spoel ⌀ 42 mm), zwart met zilver, zonder opdruk; vaste assen als de Penn (R10)",
+  "bron": "Zelf gebouwd in Blender: tools/molen/penn-spinfisher.py met MOLEN_SCHAAL=0.70 (spoelrand 60 → 42 mm), eigen kleuren, zonder opdruk",
+  "licentie": "Eigen werk",
+  "kb": 51,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  },
+  "driehoeken": 4034,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_molen-1000.glb.jpg"
+ },
+ {
+  "bestand": "hengels/molen-3000.glb",
+  "map": "hengels",
+  "naam": "Molen maat 3000 (spoel ⌀ 50 mm), antraciet met blauwgrijs, zonder opdruk; vaste assen als de Penn (R10)",
+  "bron": "Zelf gebouwd in Blender: tools/molen/penn-spinfisher.py met MOLEN_SCHAAL=0.83, eigen kleuren, zonder opdruk",
+  "licentie": "Eigen werk",
+  "kb": 51,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  },
+  "driehoeken": 4034,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_molen-3000.glb.jpg"
+ },
+ {
   "bestand": "hengels/molen.glb",
   "map": "hengels",
   "naam": "Molen",
@@ -3777,6 +4689,42 @@
   "voorbeeld": "assets/_voorbeeld/hengels_ragot-steun.glb.jpg"
  },
  {
+  "bestand": "hengels/reel-laag.glb",
+  "map": "hengels",
+  "naam": "Laagprofiel-werpreel (Curado/Tatula-maat), zwart met blauwgrijs, groene lijn; bovenop de hengel",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; gangbare maat van 100/150-laagprofielreels; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 19,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  },
+  "driehoeken": 1224,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_reel-laag.glb.jpg"
+ },
+ {
+  "bestand": "hengels/reel-rond.glb",
+  "map": "hengels",
+  "naam": "Ronde werpreel in de maat van een Ambassadeur 6500 (zijplaten ⌀ 62 mm), zilver met zwart, gele lijn; bovenop de hengel, oorsprong onder de voet",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; maat naar de Abu Garcia Ambassadeur 6500; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 18,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "aan de hengel of in de hand"
+  },
+  "driehoeken": 1180,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_reel-rond.glb.jpg"
+ },
+ {
   "bestand": "hengels/sand-spike.glb",
   "map": "hengels",
   "naam": "Ultimate Sand Spike (strandsteun, aluminium, 120 cm)",
@@ -3793,6 +4741,69 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/hengels_sand-spike.glb.jpg"
+ },
+ {
+  "bestand": "hengels/steigersteun.glb",
+  "map": "hengels",
+  "naam": "Hengelsteun voor op de steiger: platte aluminium voet 70 cm, V-kop op 20 cm en kolfklem achter; de hengel ligt haaks op de steigerrand naar het water (+z)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; geen bestaand product, maten zoals gangbare rodpods",
+  "licentie": "Eigen werk",
+  "kb": 12,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "kader": [
+    0.3,
+    0.24,
+    0.7
+   ],
+   "midden": [
+    0,
+    0.121,
+    0
+   ]
+  },
+  "driehoeken": 668,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_steigersteun.glb.jpg"
+ },
+ {
+  "bestand": "hengels/westin-ul-183.glb",
+  "map": "hengels",
+  "naam": "Ultralight-hengel 1,83 m, UL 1-5 g, 2 delen (naar de Westin W3 StreetStick 2nd 6'1\"); knoop molenvoet voor hengels/molen-1000.glb",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; lengte en werpgewicht van westin-fishing.com en fishing-mart.com.pl, greep en ogen geschat uit productfoto's; zonder logo",
+  "licentie": "Eigen werk",
+  "kb": 43,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand, op de steun of in de boot"
+  },
+  "driehoeken": 5310,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_westin-ul-183.glb.jpg"
+ },
+ {
+  "bestand": "hengels/witvishengel-360.glb",
+  "map": "hengels",
+  "naam": "Witvishengel (feeder) 3,60 m, 3 delen, kurken greep, wit-oranje toppje; knoop molenvoet voor hengels/molen-3000.glb",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; gangbare maten van 12 ft-feederhengels; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 61,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "in de hand of op de steun"
+  },
+  "driehoeken": 7734,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/hengels_witvishengel-360.glb.jpg"
  },
  {
   "bestand": "kamperen/fox-camolite.glb",
@@ -3887,6 +4898,72 @@
   "voorbeeld": "assets/_voorbeeld/kamperen_trakker-tempest.glb.jpg"
  },
  {
+  "bestand": "karakter/bob.png",
+  "map": "karakter",
+  "naam": "Karakterplaatje Bob (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/bob.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk",
+  "kb": 118,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/karakter/bob.png"
+ },
+ {
+  "bestand": "karakter/dave.png",
+  "map": "karakter",
+  "naam": "Karakterplaatje Dave (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/dave.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk",
+  "kb": 138,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/karakter/dave.png"
+ },
+ {
+  "bestand": "karakter/jan.png",
+  "map": "karakter",
+  "naam": "Karakterplaatje Jan (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/jan.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk",
+  "kb": 144,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/karakter/jan.png"
+ },
+ {
+  "bestand": "karakter/nicole.png",
+  "map": "karakter",
+  "naam": "Karakterplaatje Nicole (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/nicole.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk",
+  "kb": 140,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/karakter/nicole.png"
+ },
+ {
+  "bestand": "karakter/paul.png",
+  "map": "karakter",
+  "naam": "Karakterplaatje Paul (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/paul.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk",
+  "kb": 132,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/karakter/paul.png"
+ },
+ {
+  "bestand": "karakter/wim.png",
+  "map": "karakter",
+  "naam": "Karakterplaatje Wim (startscherm, sprekende kop)",
+  "bron": "eigen render van assets/mensen/wim.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
+  "licentie": "eigen werk",
+  "kb": 172,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/karakter/wim.png"
+ },
+ {
   "bestand": "karate/clips.json",
   "map": "karate",
   "naam": "Karate-bewegingen (stoten en trappen)",
@@ -3895,6 +4972,88 @@
   "kb": 1242,
   "nieuw": true,
   "oud": false
+ },
+ {
+  "bestand": "kerst/kerstboom.glb",
+  "map": "kerst",
+  "naam": "Kerstboom in een mand",
+  "bron": "“Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca); 2,3 m hoog, half zoveel driehoeken (meshopt simplify), WebP 1024 px",
+  "licentie": "CC BY 4.0",
+  "kb": 2244,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waarom": "staat op het veld; hard (main.js blokNeem)",
+   "kader": [
+    1.727,
+    2.3,
+    1.738
+   ],
+   "midden": [
+    0,
+    1.15,
+    0
+   ]
+  },
+  "driehoeken": 49010,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kerst_kerstboom.glb.jpg"
+ },
+ {
+  "bestand": "kerst/kerstmuts.glb",
+  "map": "kerst",
+  "naam": "Kerstmuts",
+  "bron": "“Santa's Hat” — oscarherry3d, Sketchfab (uid 4bba28cde8344adb8302e0fbf1d136f8); 21 cm breed, onderrand in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel (src/mensen.js)",
+  "licentie": "CC BY 4.0",
+  "kb": 339,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "op het hoofd"
+  },
+  "driehoeken": 4521,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kerst_kerstmuts.glb.jpg"
+ },
+ {
+  "bestand": "kerst/lampjes.glb",
+  "map": "kerst",
+  "naam": "Lichtsnoer met gekleurde lampjes",
+  "bron": "“Garland_light bulb” — denhard, Sketchfab (uid 9c659deb6b4b42fdbd882219c064afc3); meshopt, WebP 512 px",
+  "licentie": "CC BY 4.0",
+  "kb": 91,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "hangt aan de muur"
+  },
+  "driehoeken": 10948,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/kerst_lampjes.glb.jpg"
+ },
+ {
+  "bestand": "kerst/slinger.glb",
+  "map": "kerst",
+  "naam": "Kerstslinger (groen met besjes)",
+  "bron": "“A Christmas Garland L” — stefanorivera, Sketchfab (uid c15c73cf67704dcba1226db3b96e4f48); half zoveel driehoeken, WebP 512 px; in het spel op halve maat in een rij onder de dakrand",
+  "licentie": "CC BY 4.0",
+  "kb": 279,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "hangt aan de muur"
+  },
+  "driehoeken": 8779,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kerst_slinger.glb.jpg"
  },
  {
   "bestand": "kleding/klomp-husta-500.glb",
@@ -3913,6 +5072,42 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/kleding_klomp-husta-500.glb.jpg"
+ },
+ {
+  "bestand": "kleding/meervalhandschoen.glb",
+  "map": "kleding",
+  "naam": "Meervalhandschoen (los), zwart met oranje boord, rechterhand, maat L",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zoals de handschoen in Bobs video ref/meerval-landen.mp4 (in het spel draagt de hand hem al: src/onthaakmat.js)",
+  "licentie": "Eigen werk",
+  "kb": 11,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, in de hand of aan de hand"
+  },
+  "driehoeken": 1108,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/kleding_meervalhandschoen.glb.jpg"
+ },
+ {
+  "bestand": "kleding/regenjas.glb",
+  "map": "kleding",
+  "naam": "Regenjas (olijfgroen hengelsportjack met capuchon) aan een kleerhanger, 82 cm; knoop haak",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/opslag.py; geen merk",
+  "licentie": "Eigen werk",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding aan het rek"
+  },
+  "driehoeken": 1146,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/kleding_regenjas.glb.jpg"
  },
  {
   "bestand": "kleding/waadpak-bob-hangend.glb",
@@ -3985,6 +5180,42 @@
   "texturen": 1,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kleding_waadpak-dave.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-neopreen-groen-hangend.glb",
+  "map": "kleding",
+  "naam": "Waadpak groen neopreen, dubbelgevouwen over een railing (knoop railing)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py",
+  "licentie": "Eigen werk",
+  "kb": 184,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding over een railing"
+  },
+  "driehoeken": 6702,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-neopreen-groen-hangend.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-neopreen-groen.glb",
+  "map": "kleding",
+  "naam": "Waadpak groen neopreen (aan te trekken, op Bobs skelet; geen bepaald merk)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py (zoals de vier pakken), regel 'neopreen-groen' in tools/waadpak/waadpakken.json",
+  "licentie": "Eigen werk",
+  "kb": 281,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding"
+  },
+  "driehoeken": 6702,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-neopreen-groen.glb.jpg"
  },
  {
   "bestand": "kleding/waadpak-paul-hangend.glb",
@@ -4157,14 +5388,14 @@
   "naam": "Nicole",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 595,
+  "kb": 404,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 20277,
+  "driehoeken": 20253,
   "texturen": 8,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_nicole.glb.jpg"
@@ -5187,6 +6418,54 @@
   "voorbeeld": "assets/_voorbeeld/spullen_koelvries.glb.jpg"
  },
  {
+  "bestand": "spullen/leefnet-opgevouwen.glb",
+  "map": "spullen",
+  "naam": "Leefnet 3 m, opgevouwen: alle ringen plat op elkaar op de grond",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py",
+  "licentie": "Eigen werk",
+  "kb": 40,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1,
+   "drijft": false,
+   "doos": [
+    0.229,
+    0.065,
+    0.268
+   ],
+   "midden": [
+    0,
+    0.065,
+    -0.038
+   ]
+  },
+  "driehoeken": 3580,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/spullen_leefnet-opgevouwen.glb.jpg"
+ },
+ {
+  "bestand": "spullen/leefnet.glb",
+  "map": "spullen",
+  "naam": "Leefnet 3 m, ringen ⌀ 45 cm, knooploos donkergroen net, kantelbare kop (uitgerold)",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; netmaas zelf getekend (alfa, KTX2); maten van gangbare 3 m-leefnetten",
+  "licentie": "Eigen werk",
+  "kb": 47,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "ligt in het water aan de kant; je loopt er niet tegenaan"
+  },
+  "driehoeken": 4924,
+  "texturen": 1,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/spullen_leefnet.glb.jpg"
+ },
+ {
   "bestand": "spullen/lepel.glb",
   "map": "spullen",
   "naam": "Grote opscheplepel, wit plastic (30 cm)",
@@ -5295,6 +6574,84 @@
   "voorbeeld": "assets/_voorbeeld/spullen_onthaaktang.glb.jpg"
  },
  {
+  "bestand": "spullen/poepzak.glb",
+  "map": "spullen",
+  "naam": "Nicoles poepzakje",
+  "bron": "“plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836); ± 28 cm, knoop in de oorsprong, WebP 512 px, meshopt",
+  "licentie": "CC BY 4.0",
+  "kb": 22,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "hangt aan de hand"
+  },
+  "driehoeken": 1647,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_poepzak.glb.jpg"
+ },
+ {
+  "bestand": "spullen/samla-22l.glb",
+  "map": "spullen",
+  "naam": "IKEA SAMLA 22 l, doorzichtig, met deksel, 39 x 28 x 28 cm",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/opslag.py, naar de productfoto en maten van IKEA (voorbeeld/samla-22l.png)",
+  "licentie": "Eigen werk",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 0.9,
+   "drijft": false,
+   "doos": [
+    0.195,
+    0.14,
+    0.14
+   ],
+   "midden": [
+    0,
+    0.14,
+    0
+   ]
+  },
+  "driehoeken": 652,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_samla-22l.glb.jpg"
+ },
+ {
+  "bestand": "spullen/samla-45l.glb",
+  "map": "spullen",
+  "naam": "IKEA SAMLA 45 l, doorzichtig, met deksel, 57 x 39 x 28 cm",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/opslag.py, naar de productfoto en maten van IKEA (voorbeeld/samla-45l.jpg)",
+  "licentie": "Eigen werk",
+  "kb": 13,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 1.5,
+   "drijft": false,
+   "doos": [
+    0.285,
+    0.14,
+    0.195
+   ],
+   "midden": [
+    0,
+    0.14,
+    0
+   ]
+  },
+  "driehoeken": 652,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_samla-45l.glb.jpg"
+ },
+ {
   "bestand": "spullen/schepnet.glb",
   "map": "spullen",
   "naam": "Heel oud schepnetje (vangnet) van Nicole: verbleekt net met gaten, roestige beugel, verweerd houten handvat; 115 cm lang, beugel 36 cm; knopen 'greep' en 'beugel-midden'",
@@ -5331,6 +6688,24 @@
   "voorbeeld": "assets/_voorbeeld/spullen_slabak.glb.jpg"
  },
  {
+  "bestand": "spullen/strontschep.glb",
+  "map": "spullen",
+  "naam": "Nicoles strontschep",
+  "bron": "“Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9); gedraaid naar de assen van de voerschep en 1,5× (± 36 cm), meshopt",
+  "licentie": "CC BY 4.0",
+  "kb": 52,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "zit in de hand"
+  },
+  "driehoeken": 6326,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_strontschep.glb.jpg"
+ },
+ {
   "bestand": "spullen/vistas-carryall.glb",
   "map": "spullen",
   "naam": "Vistas: Trakker NXG Carryall 55L (olijfgroen, 60×35×29 cm)",
@@ -5347,6 +6722,36 @@
   "texturen": 7,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/spullen_vistas-carryall.glb.jpg"
+ },
+ {
+  "bestand": "spullen/vistas-eva.glb",
+  "map": "spullen",
+  "naam": "Waterdichte EVA-tas 50 x 30 x 30 cm, donkergrijs, met deksel en twee handvatten",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zoals Westin W3 EVA / Savage Gear WPMP; geen logo",
+  "licentie": "Eigen werk",
+  "kb": 9,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 4,
+   "drijft": false,
+   "doos": [
+    0.253,
+    0.176,
+    0.152
+   ],
+   "midden": [
+    0,
+    0.176,
+    0
+   ]
+  },
+  "driehoeken": 392,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_vistas-eva.glb.jpg"
  },
  {
   "bestand": "spullen/vistas-foudraal.glb",
@@ -5403,6 +6808,36 @@
   "voorbeeld": "assets/_voorbeeld/spullen_vistas-rugzak.glb.jpg"
  },
  {
+  "bestand": "spullen/vistas-schouder.glb",
+  "map": "spullen",
+  "naam": "Schoudertas voor kunstaas 38 x 26 x 22 cm, grijs met zwart, met schouderband",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py; zoals Westin W3 Lure Loader / Savage Gear Specialist Sling; geen logo",
+  "licentie": "Eigen werk",
+  "kb": 15,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "los",
+   "vorm": "doos",
+   "massa": 3,
+   "drijft": false,
+   "doos": [
+    0.223,
+    0.313,
+    0.13
+   ],
+   "midden": [
+    0,
+    0.313,
+    0.014
+   ]
+  },
+  "driehoeken": 804,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/spullen_vistas-schouder.glb.jpg"
+ },
+ {
   "bestand": "spullen/vistas-tackletas.glb",
   "map": "spullen",
   "naam": "Vistas: Trakker NXG Compact Tackle Bag (bitstas, 22×22×7 cm)",
@@ -5437,6 +6872,69 @@
   "texturen": 1,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/spullen_voerschep.glb.jpg"
+ },
+ {
+  "bestand": "steigerhout-links.jpg",
+  "map": "texturen",
+  "naam": "Steigerhout links (bruingrijs, 90° gedraaid zodat de planken langs de steiger lopen; ref/ foto's van de steigers, Bob 5-12)",
+  "bron": "“Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva), 1k diffuse",
+  "licentie": "CC0",
+  "kb": 164,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/steigerhout-links.jpg"
+ },
+ {
+  "bestand": "steigerhout-links.ktx2",
+  "map": "texturen",
+  "naam": "Steigerhout links (bruingrijs, 90° gedraaid zodat de planken langs de steiger lopen; ref/ foto's van de steigers, Bob 5-12), KTX2 voor het spel (ETC1S, mipmaps, zoals tools/ktx2/omzetten.mjs)",
+  "bron": "“Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva)",
+  "licentie": "CC0",
+  "kb": 142,
+  "nieuw": true,
+  "oud": false
+ },
+ {
+  "bestand": "steigerhout-midden.jpg",
+  "map": "texturen",
+  "naam": "Steigerhout midden (licht zilvergrijs met nagelrijen, kleur 70 % eruit gehaald naar Wims foto; ref/ foto's van de steigers, Bob 5-12)",
+  "bron": "“Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield), 1k diffuse",
+  "licentie": "CC0",
+  "kb": 297,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/steigerhout-midden.jpg"
+ },
+ {
+  "bestand": "steigerhout-midden.ktx2",
+  "map": "texturen",
+  "naam": "Steigerhout midden (licht zilvergrijs met nagelrijen, kleur 70 % eruit gehaald naar Wims foto; ref/ foto's van de steigers, Bob 5-12), KTX2 voor het spel (ETC1S, mipmaps, zoals tools/ktx2/omzetten.mjs)",
+  "bron": "“Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield)",
+  "licentie": "CC0",
+  "kb": 237,
+  "nieuw": true,
+  "oud": false
+ },
+ {
+  "bestand": "steigerhout-rechts.jpg",
+  "map": "texturen",
+  "naam": "Steigerhout rechts (donker verweerd; ref/ foto's van de steigers, Bob 5-12)",
+  "bron": "“Dark Wooden Planks” — Poly Haven (Amal Kumar), 1k diffuse",
+  "licentie": "CC0",
+  "kb": 213,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/steigerhout-rechts.jpg"
+ },
+ {
+  "bestand": "steigerhout-rechts.ktx2",
+  "map": "texturen",
+  "naam": "Steigerhout rechts (donker verweerd; ref/ foto's van de steigers, Bob 5-12), KTX2 voor het spel (ETC1S, mipmaps, zoals tools/ktx2/omzetten.mjs)",
+  "bron": "“Dark Wooden Planks” — Poly Haven (Amal Kumar)",
+  "licentie": "CC0",
+  "kb": 149,
+  "nieuw": true,
+  "oud": false
  },
  {
   "bestand": "vis/blackbass.glb",
@@ -5682,6 +7180,69 @@
   "voorbeeld": "assets/_voorbeeld/weide_schuurtje.glb.jpg"
  },
  {
+  "bestand": "zwembad-rand.jpg",
+  "map": "texturen",
+  "naam": "Rand van het zwembad: grijs-beige korrelige steen, randstenen van 50 cm (1 m per beeld)",
+  "bron": "“Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0",
+  "kb": 506,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/zwembad-rand.jpg"
+ },
+ {
+  "bestand": "zwembad-rand.ktx2",
+  "map": "texturen",
+  "naam": "Rand van het zwembad: grijs-beige korrelige steen, randstenen van 50 cm (1 m per beeld), KTX2 voor het spel (gemaakt van zwembad-rand.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0",
+  "kb": 252,
+  "nieuw": true,
+  "oud": false
+ },
+ {
+  "bestand": "zwembad-tegels-normaal.jpg",
+  "map": "texturen",
+  "naam": "Mozaïektegeltjes van het zwembad (reliëf)",
+  "bron": "“Tiles132A” — ambientCG (normal map)",
+  "licentie": "CC0",
+  "kb": 196,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/zwembad-tegels-normaal.jpg"
+ },
+ {
+  "bestand": "zwembad-tegels-normaal.ktx2",
+  "map": "texturen",
+  "naam": "Mozaïektegeltjes van het zwembad (reliëf), KTX2 voor het spel (gemaakt van zwembad-tegels-normaal.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Tiles132A” — ambientCG (normal map)",
+  "licentie": "CC0",
+  "kb": 75,
+  "nieuw": true,
+  "oud": false
+ },
+ {
+  "bestand": "zwembad-tegels.jpg",
+  "map": "texturen",
+  "naam": "Mozaïektegeltjes van het zwembad (5 cm, 12 × 12 per beeld = 60 cm)",
+  "bron": "“Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0",
+  "kb": 195,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/zwembad-tegels.jpg"
+ },
+ {
+  "bestand": "zwembad-tegels.ktx2",
+  "map": "texturen",
+  "naam": "Mozaïektegeltjes van het zwembad (5 cm, 12 × 12 per beeld = 60 cm), KTX2 voor het spel (gemaakt van zwembad-tegels.jpg met tools/ktx2/omzetten.mjs)",
+  "bron": "“Tiles132A” — ambientCG, elk tegeltje opnieuw gekleurd met de tinten van Bobs foto (licht-, middel-, donkerblauw, grijsblauw, hier en daar lila of grijs) en lichte voegen (tools/zwembad/tegels.py)",
+  "licentie": "CC0",
+  "kb": 141,
+  "nieuw": true,
+  "oud": false
+ },
+ {
   "bestand": "zwembad/fluitje.glb",
   "map": "zwembad",
   "naam": "Badmeesterfluitje: rood plastic fluitje (met balletje) aan een oranje koordje, 5,0 x 2,1 x 2,4 cm, ± 10 g; knopen 'greep' (bol, duim en wijsvinger), 'mond' (mondstuk), 'koord'",
@@ -5765,6 +7326,24 @@
   "texturen": 4,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/zwembad_robot.glb.jpg"
+ },
+ {
+  "bestand": "zwembad/thermometer.glb",
+  "map": "zwembad",
+  "naam": "Drijvende zwembadthermometer met een wit zeehondje (drijver ⌀ 13 cm, samen ± 17 cm hoog, met de staaf eronder)",
+  "bron": "Zeehondje: “Cute Baby Seal 3D Model” van ahmed.tandt — Sketchfab 2c00578bba9c46749f9c712f408c7700, opnieuw gekleurd als wit geglazuurd aardewerk; drijver en staaf zelf gemaakt in Blender (tools/zwembad/thermometer.py) naar Bobs foto ref/zwembad-tegels-pad-zeehond.jpg",
+  "licentie": "CC BY 4.0 (zeehondje); drijver en staaf eigen werk",
+  "kb": 300,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "drijft op het water van het zwembad"
+  },
+  "driehoeken": 6922,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/zwembad_thermometer.glb.jpg"
  },
  {
   "bestand": "zwembad/voeding.glb",
