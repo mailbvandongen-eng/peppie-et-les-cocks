@@ -415,6 +415,24 @@
   "oud": false
  },
  {
+  "bestand": "binnen/afstandsbediening.glb",
+  "map": "binnen",
+  "naam": "Afstandsbediening van de tv",
+  "bron": "“Samsung TV Remote Control” — tidominer, Sketchfab (uid f1bbc61a42b94ee9a2976ca744f8962e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 21 cm lang",
+  "licentie": "CC BY 4.0",
+  "kb": 71,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het tv-kastje"
+  },
+  "driehoeken": 2974,
+  "texturen": 1,
+  "maxpx": 32,
+  "voorbeeld": "assets/_voorbeeld/binnen_afstandsbediening.glb.jpg"
+ },
+ {
   "bestand": "binnen/afzuigkap.glb",
   "map": "binnen",
   "naam": "Rvs afzuigkap",
@@ -507,7 +525,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     17.658,
     5.671,
@@ -523,6 +541,24 @@
   "texturen": 4,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_bed.glb.jpg"
+ },
+ {
+  "bestand": "binnen/bord.glb",
+  "map": "binnen",
+  "naam": "Wit bord (26 cm)",
+  "bron": "“CC0 - Plate” — plaggy, Sketchfab (uid 7965e92e55174bfbb3ad92eed25d863b); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
+  "licentie": "CC BY 4.0 (op Sketchfab; door de maker CC0 genoemd)",
+  "kb": 34,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op tafel"
+  },
+  "driehoeken": 2336,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_bord.glb.jpg"
  },
  {
   "bestand": "binnen/broodmand.glb",
@@ -559,6 +595,62 @@
   "texturen": 2,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/binnen_broodrooster.glb.jpg"
+ },
+ {
+  "bestand": "binnen/buffetkast.glb",
+  "map": "binnen",
+  "naam": "Buffetkast met open planken (wit in het spel)",
+  "bron": "“Kitchen Dresser” — rjducats, Sketchfab (uid cec9f1f712ae4d6193c5df4d85c0c011); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2 m hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 356,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de keuken van de duiventil: het blok staat in src/keuken.js (dom.blokken)",
+   "kader": [
+    0.559,
+    2,
+    1.413
+   ],
+   "midden": [
+    0,
+    1,
+    0
+   ]
+  },
+  "driehoeken": 5722,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_buffetkast.glb.jpg"
+ },
+ {
+  "bestand": "binnen/bureautje.glb",
+  "map": "binnen",
+  "naam": "Geschilderd kastje (in het spel uitgerekt tot het grijsblauwe bureautje)",
+  "bron": "“Painted Wooden Nightstand” — Poly Haven (polyhaven.com/a/painted_wooden_nightstand), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
+  "licentie": "CC0",
+  "kb": 106,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    0.505,
+    0.616,
+    0.509
+   ],
+   "midden": [
+    0,
+    0.308,
+    0
+   ]
+  },
+  "driehoeken": 470,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_bureautje.glb.jpg"
  },
  {
   "bestand": "binnen/commode.glb",
@@ -607,6 +699,24 @@
   "voorbeeld": "assets/_voorbeeld/binnen_eettafel.glb.jpg"
  },
  {
+  "bestand": "binnen/eierdoos.glb",
+  "map": "binnen",
+  "naam": "Doosje met zes eieren",
+  "bron": "“Egg box” — adresen, Sketchfab (uid 39fcb564613c45c1a2689410fb49c6f0); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd (39 000 → 2 100 driehoeken, FOUT=0.01), 15,5 × 10,7 × 7 cm",
+  "licentie": "CC BY 4.0",
+  "kb": 114,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het aanrecht"
+  },
+  "driehoeken": 2078,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_eierdoos.glb.jpg"
+ },
+ {
   "bestand": "binnen/fauteuil.glb",
   "map": "binnen",
   "naam": "Leren fauteuil (ook als koeienhuid in ruiten en als rode)",
@@ -641,6 +751,24 @@
   "texturen": 7,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/binnen_flessen.glb.jpg"
+ },
+ {
+  "bestand": "binnen/gebakken-ei.glb",
+  "map": "binnen",
+  "naam": "Gebakken ei",
+  "bron": "“FRIED EGG PBR | GAME ASSET” — ancapassets3d, Sketchfab (uid 8de2390c67b84532bd2b25318f656b99); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 14 cm breed",
+  "licentie": "CC BY 4.0",
+  "kb": 18,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "ligt in de koekenpan"
+  },
+  "driehoeken": 384,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_gebakken-ei.glb.jpg"
  },
  {
   "bestand": "binnen/kachel.glb",
@@ -699,7 +827,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.545,
     1.841,
@@ -763,6 +891,34 @@
   "voorbeeld": "assets/_voorbeeld/binnen_keuken.glb.jpg"
  },
  {
+  "bestand": "binnen/kledingkast.glb",
+  "map": "binnen",
+  "naam": "Antieke houten kledingkast met twee deuren (slaapkamer achter de keuken)",
+  "bron": "“Antique Wooden Wardrobe” — kuuttisiitonen, Sketchfab (uid a3c221e5504d40a8ba019f8f1bf5ab0e); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2,05 m hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 152,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    1.406,
+    2.05,
+    0.854
+   ],
+   "midden": [
+    0,
+    1.025,
+    0
+   ]
+  },
+  "driehoeken": 2432,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_kledingkast.glb.jpg"
+ },
+ {
   "bestand": "binnen/kleed.glb",
   "map": "binnen",
   "naam": "Rood Perzisch kleed",
@@ -819,17 +975,27 @@
  {
   "bestand": "binnen/koelkast.glb",
   "map": "binnen",
-  "naam": "Witte koel-vriescombinatie (keuken gîte B, met flessen erop)",
-  "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de koelkast",
+  "naam": "Koel-vriescombinatie met losse deuren (wit in het spel; de deuren hangen aan de nodes \"deur\" en \"vriesdeur\" en kunnen open)",
+  "bron": "“Refrigerator” — patrakeevasveta, Sketchfab (uid 38a739d5361547b7b8b7d87ab73c9fa3); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de dichte koelkast; scharnier-nodes en ware grootte 1,80 m met tools/binnen/koelkast.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 106,
+  "kb": 89,
   "nieuw": true,
   "oud": false,
   "botsing": {
-   "soort": "geen",
-   "reden": "keuken gîte B: het blok staat in src/binnen.js (dom.blokken)"
+   "soort": "blok",
+   "waar": "de keuken van de duiventil: het blok staat in src/keuken.js (dom.blokken)",
+   "kader": [
+    0.58,
+    1.8,
+    0.755
+   ],
+   "midden": [
+    0,
+    0.9,
+    0
+   ]
   },
-  "driehoeken": 1830,
+  "driehoeken": 4784,
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_koelkast.glb.jpg"
@@ -851,6 +1017,24 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_koffiezetter.glb.jpg"
+ },
+ {
+  "bestand": "binnen/kookpan.glb",
+  "map": "binnen",
+  "naam": "Kookpan met deksel",
+  "bron": "“Kitchen props 001” — stylo0, Sketchfab (uid 1130d0b35efc40efaf527e193e06decd); afbeeldingen webp 256 px (tools/binnen/maak.mjs), alleen de pan cookingpot_8 met zijn deksel (tools/binnen/deel.mjs), 17 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 73,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op het fornuis"
+  },
+  "driehoeken": 1144,
+  "texturen": 2,
+  "maxpx": 256,
+  "voorbeeld": "assets/_voorbeeld/binnen_kookpan.glb.jpg"
  },
  {
   "bestand": "binnen/kuipstoel.glb",
@@ -935,6 +1119,132 @@
   "nieuw": false,
   "oud": false,
   "voorbeeld": "assets/binnen/kunst-reiger.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-varen1.jpg",
+  "map": "binnen",
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat III), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate III) BHL301697.jpg",
+  "licentie": "publiek domein",
+  "kb": 11,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-varen1.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-varen2.jpg",
+  "map": "binnen",
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat II), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate II) BHL301693.jpg",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-varen2.jpg"
+ },
+ {
+  "bestand": "binnen/kunst-varen3.jpg",
+  "map": "binnen",
+  "naam": "Henry Bradbury, natuurdruk van varens (plaat VIII), sepia gemaakt",
+  "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
+  "licentie": "publiek domein",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/kunst-varen3.jpg"
+ },
+ {
+  "bestand": "binnen/magnetron.glb",
+  "map": "binnen",
+  "naam": "Magnetron (zwart)",
+  "bron": "“Microwave Oven” — Mustafa97, Sketchfab (uid 3421e492257f40959859104f46128304); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 30 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 77,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "op het aanrecht"
+  },
+  "driehoeken": 1962,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_magnetron.glb.jpg"
+ },
+ {
+  "bestand": "binnen/mok.glb",
+  "map": "binnen",
+  "naam": "Witte mok",
+  "bron": "“Plain Mug” — edwardlewis450, Sketchfab (uid 19c8fe5702b544d0a1409d3dac1cf90e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd, 9,5 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 27,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, op tafel en het aanrecht"
+  },
+  "driehoeken": 3544,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_mok.glb.jpg"
+ },
+ {
+  "bestand": "binnen/muur-steen-gewit.jpg",
+  "map": "binnen",
+  "naam": "Gewitte muur met baksteen erdoor (de slaapkamer achter de keuken)",
+  "bron": "“Damaged Plaster” — Poly Haven (polyhaven.com/a/damaged_plaster), 1k, lichter en minder kleur gemaakt met PIL",
+  "licentie": "CC0",
+  "kb": 203,
+  "nieuw": true,
+  "oud": false,
+  "voorbeeld": "assets/binnen/muur-steen-gewit.jpg"
+ },
+ {
+  "bestand": "binnen/nachtkastje.glb",
+  "map": "binnen",
+  "naam": "Nachtkastje van donker hout",
+  "bron": "“Classic Nightstand 01” — Poly Haven (polyhaven.com/a/ClassicNightstand_01), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs), 55 cm hoog",
+  "licentie": "CC0",
+  "kb": 88,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de slaapkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    0.446,
+    0.55,
+    0.333
+   ],
+   "midden": [
+    0,
+    0.275,
+    0
+   ]
+  },
+  "driehoeken": 2002,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_nachtkastje.glb.jpg"
+ },
+ {
+  "bestand": "binnen/oven.glb",
+  "map": "binnen",
+  "naam": "Inbouwoven (zwart glas met rvs)",
+  "bron": "“Wall_Oven_Whirlpool” — ale45br, Sketchfab (uid a933c6f150b844399024dbbef70b01d4); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 60 × 55 cm",
+  "licentie": "CC BY 4.0",
+  "kb": 32,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "ingebouwd in het aanrecht (dat is hard)"
+  },
+  "driehoeken": 1804,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_oven.glb.jpg"
  },
  {
   "bestand": "binnen/pedaalemmer.glb",
@@ -1036,6 +1346,24 @@
   "texturen": 2,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/binnen_spoelbak.glb.jpg"
+ },
+ {
+  "bestand": "binnen/stoel-spijlen.glb",
+  "map": "binnen",
+  "naam": "Stoel met spijlenrug (donker hout met een oranje kussen in het spel)",
+  "bron": "“Low Poly Windsor Spindle-Back Chair | 3D Model” — nisar_ahmed, Sketchfab (uid 9fb32d98b6d94eb994ec7ae100ba808b); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 95 cm hoog",
+  "licentie": "CC BY 4.0",
+  "kb": 49,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein, bij het bureautje"
+  },
+  "driehoeken": 4192,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/binnen_stoel-spijlen.glb.jpg"
  },
  {
   "bestand": "binnen/stoel-wit.glb",
@@ -1143,7 +1471,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.478,
     0.744,
@@ -1207,7 +1535,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "gîte B: de meubelblokken in GB in src/domein.js",
+   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.647,
     1.008,
@@ -3416,7 +3744,7 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk",
-  "kb": 27,
+  "kb": 29,
   "nieuw": true,
   "oud": false
  },
@@ -3500,6 +3828,39 @@
    "reden": "een geluid, geen model"
   },
   "geluid": "assets/geluid/buitenboord.mp3"
+ },
+ {
+  "bestand": "geluid/cobra-dreun.mp3",
+  "map": "geluid",
+  "naam": "Cobra: de dreun met naklank",
+  "bron": "“Big Firecracker” van Kinoton — Freesound #414515 (echte opname van een zware vuurwerkbom met lange natuurlijke galm; mono, 0,28–5,0 s, piek -1 dB)",
+  "licentie": "CC0",
+  "kb": 31,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/cobra-dreun.mp3"
+ },
+ {
+  "bestand": "geluid/cobra-knal.mp3",
+  "map": "geluid",
+  "naam": "Cobra: de knal",
+  "bron": "“Real explosion recording (new year's eve, no effects)” van modusmogulus — Freesound #784163 (echte opname, 6 g flitspoeder; mono, 0–1,9 s, piek -1 dB)",
+  "licentie": "CC0",
+  "kb": 17,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/cobra-knal.mp3"
+ },
+ {
+  "bestand": "geluid/cobra-lont.mp3",
+  "map": "geluid",
+  "naam": "Cobra: sissende lont",
+  "bron": "“fuse_burning_48khz.wav” van elonen — Freesound #45650 (echte opname van een vuurwerklont; mono, 0,15–4,15 s, piek -1 dB)",
+  "licentie": "CC0",
+  "kb": 42,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/cobra-lont.mp3"
  },
  {
   "bestand": "geluid/dave-plas.mp3",
@@ -3592,6 +3953,17 @@
   "nieuw": false,
   "oud": false,
   "geluid": "assets/geluid/hengelbel.mp3"
+ },
+ {
+  "bestand": "geluid/intro.mp3",
+  "map": "geluid",
+  "naam": "Intro \"Peppi en Kokki\"",
+  "bron": "Aangeleverd door Bob (7-12-2026), eigen nummer; omslagafbeelding eruit, 128 kbps",
+  "licentie": "eigen materiaal van Bob",
+  "kb": 917,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/intro.mp3"
  },
  {
   "bestand": "geluid/jan-niet-om.mp3",
@@ -4346,7 +4718,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 128,
+  "kb": 110,
   "nieuw": true,
   "oud": false
  },
@@ -4682,6 +5054,88 @@
   "kb": 1242,
   "nieuw": false,
   "oud": false
+ },
+ {
+  "bestand": "kerst/kerstboom.glb",
+  "map": "kerst",
+  "naam": "Kerstboom in een mand",
+  "bron": "“Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca); 2,3 m hoog, half zoveel driehoeken (meshopt simplify), WebP 1024 px",
+  "licentie": "CC BY 4.0",
+  "kb": 2244,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waarom": "staat op het veld; hard (main.js blokNeem)",
+   "kader": [
+    1.727,
+    2.3,
+    1.738
+   ],
+   "midden": [
+    0,
+    1.15,
+    0
+   ]
+  },
+  "driehoeken": 49010,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kerst_kerstboom.glb.jpg"
+ },
+ {
+  "bestand": "kerst/kerstmuts.glb",
+  "map": "kerst",
+  "naam": "Kerstmuts",
+  "bron": "“Santa's Hat” — oscarherry3d, Sketchfab (uid 4bba28cde8344adb8302e0fbf1d136f8); 21 cm breed, onderrand in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel (src/mensen.js)",
+  "licentie": "CC BY 4.0",
+  "kb": 339,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "op het hoofd"
+  },
+  "driehoeken": 4521,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kerst_kerstmuts.glb.jpg"
+ },
+ {
+  "bestand": "kerst/lampjes.glb",
+  "map": "kerst",
+  "naam": "Lichtsnoer met gekleurde lampjes",
+  "bron": "“Garland_light bulb” — denhard, Sketchfab (uid 9c659deb6b4b42fdbd882219c064afc3); meshopt, WebP 512 px",
+  "licentie": "CC BY 4.0",
+  "kb": 91,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "hangt aan de muur"
+  },
+  "driehoeken": 10948,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/kerst_lampjes.glb.jpg"
+ },
+ {
+  "bestand": "kerst/slinger.glb",
+  "map": "kerst",
+  "naam": "Kerstslinger (groen met besjes)",
+  "bron": "“A Christmas Garland L” — stefanorivera, Sketchfab (uid c15c73cf67704dcba1226db3b96e4f48); half zoveel driehoeken, WebP 512 px; in het spel op halve maat in een rij onder de dakrand",
+  "licentie": "CC BY 4.0",
+  "kb": 279,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "waarom": "hangt aan de muur"
+  },
+  "driehoeken": 8779,
+  "texturen": 1,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/kerst_slinger.glb.jpg"
  },
  {
   "bestand": "kleding/kledingrek.glb",
@@ -5998,6 +6452,24 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/spullen_bloempot.glb.jpg"
+ },
+ {
+  "bestand": "spullen/cobra.glb",
+  "map": "spullen",
+  "naam": "Cobra (vuurwerk, koker 10 cm met lontje)",
+  "bron": "“Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm)",
+  "licentie": "CC BY 4.0",
+  "kb": 55,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein ding in de hand of in de lucht; ligt hooguit een paar seconden op de grond tot de knal (src/cobra.js)"
+  },
+  "driehoeken": 454,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_cobra.glb.jpg"
  },
  {
   "bestand": "spullen/curver-handy-50l-open.glb",

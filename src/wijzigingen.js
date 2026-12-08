@@ -6,6 +6,23 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "7-12", titel: "Cobra's", punten: [
+    "Speel je Bob, dan kun je cobra's gooien. Tik op de knop met het vuurwerk (met de controller: R1).",
+    "Bob steekt de lont aan, gooit, en bukt met zijn handen voor zijn oren. Dan volgt de knal.",
+    "Gooi je er een op de steiger, dan vliegen de stoelen omhoog. Wie vlakbij staat of zit, valt achterover en krabbelt weer op. Niemand raakt gewond.",
+  ] },
+  { wanneer: "7-12", titel: "Kerst", punten: [
+    "Iedereen draagt een kerstmuts.",
+    "Op het veld vóór de buitentafel staat een kerstboom met lichtjes.",
+    "Langs de muur van het witte huis hangt een groene slinger met gekleurde lampjes.",
+  ] },
+  { wanneer: "7-12", titel: "Intro", punten: [
+    "Op het startscherm speelt het nummer \"Peppi en Kokki\" zodra je het scherm aanraakt. Ga je spelen, dan wordt het zachtjes stil. Ga je terug naar het startscherm, dan speelt het opnieuw.",
+  ] },
+  { wanneer: "7-12", titel: "De keuken en de slaapkamer van de duiventil", punten: [
+    "Door het gangetje loop je nu de keuken in: aanrecht onder het raam, fornuis, koelkast, eettafel met vier stoelen en de buffetkast.",
+    "Achter de keuken ligt de slaapkamer, en in de hoek het toilet.",
+  ] },
   { wanneer: "7-12", titel: "Reddingsboei", punten: [
     "Gooit Bob vanuit het torentje de reddingsboei, dan loopt het spel gewoon door. Eerst bleef het beeld daar hangen.",
   ] },

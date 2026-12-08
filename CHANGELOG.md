@@ -1,5 +1,38 @@
 # Wijzigingen
 
+## 7-12-2026 · Cobra's (alleen Bob)
+
+- **Een knop met een staaf vuurwerk** (game-icons.net "dynamite", Delapouite, CC BY 3.0) als je Bob speelt en vrij rondloopt; ook met R1 op de
+  controller, in het controllermenu (≡) en met de toets C. Andere karakters hebben de knop niet.
+- **Aansteken, gooien, bukken:** Bob houdt de cobra bij zijn borst (greep in `assets/grepen.json`), steekt de lont aan (aansteker, sissen,
+  vonkjes), gooit hem bovenhands in de kijkrichting (staat daar iemand of een stoel, dan mikt hij erop) en bukt met zijn handen voor zijn oren
+  (zoals in Fatbike Sniper). De cobra blijft liggen, de lont sist nog 1,1 s, dan de knal: een flits, een stofwolk en snippers. In het water: een waterzuil.
+- **Geluid, echte opnames (Freesound, CC0):** de knal (modusmogulus #784163, 6 g flitspoeder op oudjaar), de dreun met lange natuurlijke galm
+  (Kinoton #414515), die na 0,55 s nog eens zachter terugkomt van de overkant, en de lont (elonen #45650). Genormaliseerd op -1 dB; het
+  geluid neemt af met de afstand tot de camera.
+- **Stoelen de lucht in:** alle losse stoelen binnen 5 m vliegen omhoog en weg van de knal, draaiend, en vallen terug (cannon-es); ook de
+  stoelen van de steigertalk. Andere losse spullen binnen 3,5 m krijgen een zet.
+- **Achterover:** wie binnen 3,5 m staat of zit (de Cocks, Jan, Nicole, ook bij de steigertalk) valt achterover, blijft even liggen en
+  krabbelt op (`omver` in `src/vechten.js`); daarna gaat hij terug naar zijn plek of stoel. Kippen fladderen op en rennen weg, teckels en
+  schapen rennen weg. Niemand raakt gewond.
+- **Model:** de "Dynamite stick" van bumstrum (Sketchfab, CC BY 4.0), dezelfde als in Fatbike Sniper, op ware grootte gezet
+  (`tools/cobra/bouw.sh`: koker 10 cm, doorsnede 2 cm) in `assets/spullen/cobra.glb`. Alle getallen: `assets/gedrag.json` "cobra".
+- Getest met `tools/cobra.cjs` (ook schermafbeeldingen met `BEELD=1`), `laadcheck.cjs`, `lusfout.cjs`, `stoelweg.cjs`, `controllermenu.cjs`.
+
+## 7-12-2026 · De keuken en de slaapkamer in de duiventil (stap 2)
+
+- **Van het gangetje rechtdoor de keuken in**, door een doorgang in de dikke muur (links de pijler van gewitte baksteen), zoals op Bobs video's
+  (duiventil-beneden 9-57 s, rondgang 58-98 s). Lichtroze muren, een donkere balk, het toilet met grijze tegels meteen links.
+- **De keuken:** een L-vormig aanrecht met crèmewitte kastjes en een grijs gespikkeld blad onder het raam naar de tuin (wit kunststof, drie vakken),
+  grijsblauwe tegeltjes, de spoelbak, een houten blad met mokken, waterkoker, koffiezetapparaat, broodrooster, mintgroene wandplanken met flessen.
+  Tegen de westmuur de inductieplaat met de oven eronder en de rvs afzuigkap, de koekenpan met een gebakken ei, een kookpan, de magnetron,
+  de witte koel-vriescombinatie (deuren los, kunnen later open) met flesjes bier erop en de gouden zonneklok erboven, het schilderij, de rode pedaalemmer.
+- **De eethoek:** tafel met vier witte stoelen met een biezen zitting, gedekt met borden, mokken, een doosje eieren en verpakte plakken ham en kaas;
+  de witte buffetkast met servies; een tafeltje met de kaart. De afstandsbediening ligt bij de tv in de woonkamer.
+- **De slaapkamer erachter:** houten balken, het bed met een eiken hoofdbord, nachtkastjes met roze lampjes, varenprenten, een bureautje met een
+  vergulde spiegel en een spijlenstoel, de donkere kledingkast, een muur van gewitte steen met de (dichte) buitendeur, een gele hanglamp.
+- Getest met `tools/keuken.cjs` (lopen, niet door muren en meubels, alles op zijn plek, de koelkastdeur draait om zijn scharnier).
+
 ## 7-12-2026 · Nicoles worp, kip in het water, nacht in de bellyboat
 
 Drie oudere stukken (PR #110, #95, #97 van 5-12) bijgewerkt met main en samen live.
