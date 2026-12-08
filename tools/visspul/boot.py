@@ -106,17 +106,35 @@ if doe('scotty-telefoonhouder'):
         m.doos(ZW, (s * 0.03, c[1], c[2] + 0.002), (0.04, 0.03, 0.01), rond=0.003, draai=(tilt, 0, 0))   # schuifarmen
     m.doos(RB, (0, c[1] - 0.07, c[2] + 0.025), (0.05, 0.008, 0.02), rond=0.002, draai=(tilt, 0, 0))       # steuntje onder
     m.knoop('telefoon', (0, c[1], c[2] + 0.02)); m.knoop('voet', (0, 0, 0)); m.klaar(UIT, glad=35)
-if doe('scotty-tafeltje'):
-    # Scotty-tafeltje (aas-/gereedschapsplankje op een gear head, zoals de Scotty bait board): 30 x 20 cm, zwart kunststof met opstaande rand,
-    # bekerhouder en twee gleuven voor tang en mes. Welk Scotty-tafeltje Bob bedoelt is niet zeker: vraag.
-    m = Model('scotty-tafeltje'); ZW = mat('scotty', (22, 22, 24), 0.55); G = mat('gat', (5, 5, 5), 0.9)
-    scotty_kop(m, ZW, (0, 0, 0)); m.cil(ZW, (0, 0.085, 0), 0.012, 0.03, n=12)
-    y = 0.105; m.doos(ZW, (0, y, 0), (0.30, 0.01, 0.20), rond=0.004)
-    for s in (-1, 1): m.doos(ZW, (0, y + 0.012, s * 0.098), (0.30, 0.016, 0.006), rond=0.002); m.doos(ZW, (s * 0.148, y + 0.012, 0), (0.006, 0.016, 0.2), rond=0.002)
-    m.draai(ZW, [(0.04, y), (0.042, y), (0.042, y + 0.05), (0.04, y + 0.05)], c=(0.11, 0, 0.055), n=20, dicht=False)
-    m.ring(ZW, (0.11, y + 0.05, 0.055), 0.041, 0.003, n=20, nr=6)
-    for x in (-0.11, -0.08): m.doos(G, (x, y + 0.0055, -0.04), (0.012, 0.002, 0.09))
-    m.knoop('blad', (0, y + 0.005, 0)); m.klaar(UIT, glad=35)
+if doe('boottafel'):
+    # Ultimate Boat Table & Mount (Bob 8-12, voorbeeld/ultimate-boat-table.png, visdeal.nl): zwart kunststof blad ± 40 x 30 cm met schuin
+    # oplopende rand (4 cm) en een platte omgezette rand met bevestigingsgaatjes, eronder een korte buis in een draaibare voet met een rode
+    # vergrendelhendel en een gat opzij, op een railvoet. Maten van het blad volgens Bob; de voet geschat uit de foto (± 7 cm breed). Zonder opdruk.
+    m = Model('boottafel'); ZW = mat('tafel', (26, 26, 28), 0.7); G = mat('gat', (6, 6, 6), 0.9); RD = mat('hendel', (205, 32, 30), 0.45)
+    B, D, H, y0 = 0.40, 0.30, 0.04, 0.12
+    def rr(b, d, y, r=0.02, n=3):
+        pts = []
+        for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            a0 = k * math.pi / 2
+            for t in range(n + 1):
+                a = a0 + math.pi / 2 * t / n; pts.append((sx * (b / 2 - r) + r * math.cos(a), y, sz * (d / 2 - r) + r * math.sin(a)))
+        return pts
+    bo, do = B - 0.05, D - 0.05
+    m.loft(ZW, [rr(bo, do, y0), rr(B - 0.012, D - 0.012, y0 + H), rr(B + 0.02, D + 0.02, y0 + H), rr(B + 0.02, D + 0.02, y0 + H + 0.006),
+                rr(B - 0.016, D - 0.016, y0 + H + 0.006), rr(bo - 0.006, do - 0.006, y0 + 0.006)], dicht=True)   # bak met omgezette rand, holle binnenkant
+    for i in range(7):
+        for sz in (-1, 1): m.cil(G, (-B / 2 + 0.03 + i * (B - 0.06) / 6, y0 + H + 0.0062, sz * (D / 2 + 0.002)), 0.0028, 0.001, n=8)
+    for i in range(4):
+        for sx in (-1, 1): m.cil(G, (sx * (B / 2 + 0.002), y0 + H + 0.0062, -D / 2 + 0.05 + i * (D - 0.1) / 3), 0.0028, 0.001, n=8)
+    m.cil(ZW, (0, y0 - 0.008, 0), 0.03, 0.016, n=20)                                         # schijf onder het blad
+    m.cil(ZW, (0, 0.085, 0), 0.016, 0.06, n=16)                                              # buis
+    m.cil(ZW, (0, 0.075, 0), 0.021, 0.012, n=16)                                             # kraag op de voet
+    m.doos(ZW, (0, 0.045, 0), (0.07, 0.05, 0.055), rond=0.008, seg=2)                         # draaibare voet
+    m.cil(G, (0.0, 0.045, 0.028), 0.011, 0.004, as_='z', n=14)                                # gat opzij (voor een hengel)
+    m.doos(RD, (-0.038, 0.05, 0.012), (0.012, 0.026, 0.02), rond=0.004, draai=(0, 0, 0.3))    # rode vergrendelhendel
+    m.loft(ZW, [[(x, y, z) for x, z in ((-0.05, -0.035), (0.05, -0.035), (0.05, 0.035), (-0.05, 0.035))] for y in (0.0, 0.012)])   # railvoet
+    m.doos(ZW, (0, 0.016, 0), (0.06, 0.012, 0.05), rond=0.003)
+    m.knoop('blad', (0, y0 + 0.006, 0)); m.knoop('voet', (0, 0, 0)); m.klaar(UIT, glad=35)
 
 # ---------------- Garmin-schermen (met de bouwfunctie van tools/schermen/schermen.py, zonder logo) ----------------
 if doe('garmin-striker-4') or doe('garmin-echomap-uhd2-93sv'):
