@@ -73,7 +73,7 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   { box(10.3, y + WB + 0.01, ZA + 0.27, 0.42, 0.02, 0.28, M("#b98b52", { roughness: 0.7 }));
     for (const [dx, dz, ry] of [[-0.12, -0.05, 0.3], [0.0, 0.06, 2.1], [0.12, -0.04, 1.0]]) P(G.mok.scene, { h: 0.095, x: 10.3 + dx, y: y + WB + 0.02, z: ZA + 0.27 + dz, yaw: ry, kloon: true }); }
   kleur(P(G.waterkoker.scene, { h: 0.25, x: 10.7, y: y + WB, z: ZA + 0.24, yaw: -0.4 }), "#f2f2f0", { zonder: true });
-  P(G.koffiezetter.scene, { h: 0.3, x: 10.93, y: y + WB, z: ZA + 0.22, yaw: Math.PI }).traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.35); } });
+  (uit.meubels.koffie = P(G.koffiezetter.scene, { h: 0.3, x: 10.93, y: y + WB, z: ZA + 0.22, yaw: Math.PI })).traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color.multiplyScalar(0.35); } });
   P(G.broodrooster.scene, { h: 0.2, x: 11.12, y: y + WB, z: ZA + 0.4, yaw: Math.PI / 2 });
   // twee mintgroene wandplanken op de muur van de badkamer, met flessen en een pot met houten lepels (rondgang 76-77 s, video 48-50 s)
   { const plank = M("#9fc7b7", { roughness: 0.6 }), xp = K.wc.x1 + 0.1 + 0.11; for (const h of [1.55, 1.9]) box(xp, y + h, ZA + 0.36, 0.22, 0.03, 0.56, plank);
@@ -162,5 +162,7 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   { const lamp = new THREE.Group(), geel = M("#e6b422", { emissive: "#5a3c00", roughness: 0.9, side: THREE.DoubleSide });
     [[0.3, 0.09], [0.24, 0.08], [0.18, 0.07]].forEach(([r, h], i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24, 1, true), geel); c.position.y = -0.35 - i * 0.07; lamp.add(c); });
     const snoer = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.35, 6), M("#222")); snoer.position.y = -0.17; lamp.add(snoer); lamp.position.set((S.x0 + S.x1) / 2, y + H, -6.4); D.add(lamp); }
+  // (Bob 5-12) om mee te spelen (src/keukendoen.js): de modellen en de verpakte plakken
+  uit.G = G; uit.bierG = bierG; uit.verpakking = verpakking; uit.WB = WB;
   return uit;
 }
