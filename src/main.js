@@ -493,7 +493,7 @@ try { W.pad = await (await import("./pad.js")).maakPad({ dom, W, scene, geluid, 
 try { W.thermometer = await (await import("./thermometer.js")).maakThermometer({ dom, W, speler: () => peppie?.g.position }); } catch (e) { console.warn("thermometer niet geladen", e); }   // (Bob 6-12) de drijvende thermometer met het zeehondje
 W.davePlas = maakDavePlas({ scene, W, dave: C.dave, camera, fles: W.drankModel.fles, geluid, speler: () => peppie, anderen: () => rest, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], boten: () => [...aangemeerd.map((a) => a.b), boot, dom.boot, W.vakantieboot], modus: () => spel.modus });   // af en toe van de steiger plassen (src/dave.js; lokaal 1-12)
 // de vaste knoppen: iconen in plaats van tekst en emoji (Bob 30-11)
-for (const [id, naam, draai] of [["#stop", "menu"], ["#chatKnop", "chat"], ["#nachtKnop", "maan"], ["#zoekKnop", "zoek"], ["#scoreKnop", "beker"], ["#fotoKnop", "boek"], ["#sla", "vuist"], ["#schop", "trap"], ["#ren", "ren"], ["#talk", "bank"], ["#opstaan", "uit"], ["#knopWeg", "uit"], ["#knopOp", "pijl", 180], ["#knopNeer", "pijl", 0], ["#slipPlus", "pijl", 180], ["#slipMin", "pijl", 0]]) $(id).innerHTML = icoon(naam, draai);
+for (const [id, naam, draai] of [["#stop", "menu"], ["#chatKnop", "chat"], ["#nachtKnop", "maan"], ["#zoekKnop", "zoek"], ["#scoreKnop", "beker"], ["#fotoKnop", "boek"], ["#sla", "vuist"], ["#schop", "trap"], ["#ren", "ren"], ["#talk", "bank"], ["#cobraKnop", "cobra"], ["#opstaan", "uit"], ["#knopWeg", "uit"], ["#knopOp", "pijl", 180], ["#knopNeer", "pijl", 0], ["#slipPlus", "pijl", 180], ["#slipMin", "pijl", 0]]) $(id).innerHTML = icoon(naam, draai);
 $("#stop").setAttribute("aria-label", "Menu"); $("#opstaan").setAttribute("aria-label", "Opstaan");
 { // (Bob 5-12) instellingen op het startscherm: Beeld Vanzelf/Laag/Gewoon/Hoog (src/beeldstand.js), zoals in Homo game
   const knop = $("#instelKnop"), paneel = $("#instellingen"), keus = $("#beeldKeus"), uitleg = $("#beeldUitleg"); knop.innerHTML = icoon("tandwiel");
@@ -643,6 +643,7 @@ W.controller = maakController({ invoer, cam, klem, icoon,
       { naam: "Scorebord", icoon: "beker", doe: tik("#scoreKnop"), kan: () => !!document.querySelector("#scoreKnop") },
       { naam: "Fotoboekje", icoon: "boek", doe: () => W.mat?.boek.open(), kan: () => !!W.mat?.fotos.length },   /* (Bob 4-12) de foto's van de onthaakmat */
       { naam: "Weergave", icoon: spel.modus === "vrij" ? (cam.fp ? "camera" : "oog") : belly.weergave === "hoog" ? "oog" : belly.weergave === "zelf" ? "sonar" : "camera", doe: () => wisselWeergave(), kan: () => spel.modus === "belly" || spel.modus === "vrij" },   /* (Bob 5-12) ook lopend */
+      { naam: "Cobra", icoon: "cobra", doe: () => W.cobra?.gooi(), kan: () => !!W.cobra?.kan },   /* (Bob 7-12) ook met R1 */
       { naam: "Hoofdmenu", icoon: "menu", doe: () => { if (spel.modus !== "menu") naarMenu(); } }]; },
   acties: {
   opStart: () => spel.modus === "menu" && !$("#menu").hidden, start: () => $("#spelen")?.click(),
@@ -652,7 +653,11 @@ W.controller = maakController({ invoer, cam, klem, icoon,
   slip: (d) => { if (spel.modus !== "belly") return; belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); },
   weergave: () => wisselWeergave(),
   menu: () => { if (spel.modus !== "menu") naarMenu(); },
-  talk: () => { if (spel.modus === "vrij" && magTalk(spelerNaam)) start("talk"); } } });
+  talk: () => { if (spel.modus === "vrij" && magTalk(spelerNaam)) start("talk"); },
+  cobra: () => W.cobra?.gooi() /* (Bob 7-12) R1: een cobra gooien (alleen Bob) */ } });
+/* (Bob 7-12) de cobra: alleen Bob gooit ze (src/cobra.js) */ W.cobra = await (await import("./cobra.js")).maakCobra({ scene, W, geluid, fx, camera, laad: laadGlb, kippen, spetter: (...a) => spetter(...a), invoer,
+  speler: () => ({ w: peppie, loop, naam: spelerNaam }), modus: () => spel.modus, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])].filter((w) => w !== peppie),
+  omverSpeler: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; } }).catch((e) => { console.warn("cobra:", e.message); return null; });
 /** De stick (of WASD) als richting. */
 function stuur() { const k = invoer.toets, x = invoer.x + (invoer.padX ?? 0) + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = invoer.y + (invoer.padY ?? 0) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); return { x: klem(x, -1, 1), y: klem(y, -1, 1) }; }
 
@@ -1268,6 +1273,7 @@ function stapVrij(dt) {
   if (invoer.slaTik) W.vecht.sla(); if (invoer.schopTik) W.vecht.schop();
   const ren = invoer.ren || invoer.padRen || invoer.toets.ShiftLeft || invoer.toets.ShiftRight;
   if (loop.trap) { stapTrap(dt); peppie.m.mixer.update(dt); knoppen({}); volg(loop.pos.clone().add(V(0, 1.4, 0))); return; }   // door de ezel getrapt: ondersteboven, liggen, opkrabbelen (Bob 1-12)
+  if (W.cobra?.stapSpeler(dt)) { knoppen({}); volg(loop.pos.clone().add(V(0, 1.4, 0))); return; }   // (Bob 7-12) een cobra aansteken, gooien en bukken met je handen voor je oren (src/cobra.js)
   const kar = karakter(spelerNaam) ?? {}, visser = !!kar.visser;   // (Bob 5-12) Jan en Nicole vissen niet: geen hengels, boten, stoelen met hengel of steigertalk
   // Nicole ruimt een hoopje op: hurken, oprapen, en weer verder (zoals de bewoner Nicole doet, src/bewoners.js)
   if (loop.tafel?.g) { const f = V(Math.sin(loop.yaw), 0, Math.cos(loop.yaw)), g = loop.tafel.g; g.position.copy(loop.pos).addScaledVector(f, 0.55); g.position.y = loop.pos.y + 0.32; g.rotation.set(0, loop.yaw, 0); }   // (Bob 5-12) het madentafeltje gedragen, voor je uit
@@ -1493,7 +1499,7 @@ function lusBeeld(t) {
   for (const w of Object.values(C)) { if (w === peppie) continue; const o = W.samen.online.get(w.m.naam), drinkt = w.extern && o?.talk;   // een echte speler op de steiger: zijn drank in de hand
     if (drinkt) { w.netDrank ??= (() => { const d = (w.m.naam === "wim" ? W.drankModel.blik : W.drankModel.fles).clone(true); scene.add(d); return d; })(); w.netDrank.visible = true; W.leven.inHand(w.m, w.netDrank, { yaw: w.g.rotation.y }); }   /* met de greep uit de greepbank (src/leven.js inHand; eerst hing hij 8 cm onder de pols, met een open hand) */
     else if (w.netDrank) w.netDrank.visible = false; }
-  for (const w of rest) if (w.volgt && !w.extern) volgMaat(w, dt);
+  for (const w of rest) if (w.volgt && !w.extern && !w.vecht /* (Bob 7-12) ligt hij na een knal, dan loopt hij niet mee */) volgMaat(w, dt);
   for (const w of spel.modus === "talk" ? [] : rest) { if (w.extern || W.talk?.doetMee(w) || W.stoelWater?.heeft(w)) continue;   /* (Bob 6-12) die stapt de steigertalk of src/stoelwater.js */ if (w.helpt) { w.m.mixer.update(dt); continue; } if (w.weg) continue;
     if (w.vecht || w.volgt) w.terugLoop = null;
     if (w.terugLoop && W.tafelOm) { const t = w.terugLoop, via = W.tafelOm(w.g.position, t.eind ?? t.p); if (via && !t.eind) { t.eind = t.p; t.p = via; t.r0 = t.r; t.r = 0.4; } else if (!via && t.eind && afstandXZ(t.p, w.g.position) < 0.5) { t.p = t.eind; t.eind = null; t.r = t.r0; } }   // om de tafel heen (lokaal 1-12)
@@ -1512,7 +1518,7 @@ function lusBeeld(t) {
   W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
   W.badmeester?.stap(dt); stapLegeBlikjes(dt); W.kerstKnipper?.(spel.t);   // (Bob 8-12) de lampjes van de kerstboom knipperen   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
   W.maaier?.altijd(dt, peppie.g.position);   // het gras groeit aan, de sprieten rond jou (src/maaier.js, Bob 5-12)
-  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ if (spel.modus === "belly" && boot.visible) W.nacht.richt(hoofdlampBelly()); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.thermometer?.stap(dt); /* (Bob 6-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); W.wakker.stap(dt); /* (Bob 5-12) */ /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
+  const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ if (spel.modus === "belly" && boot.visible) W.nacht.richt(hoofdlampBelly()); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.thermometer?.stap(dt); /* (Bob 6-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); W.cobra?.stap(dt); /* (Bob 7-12) de cobra */ W.wakker.stap(dt); /* (Bob 5-12) */ /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) water.stap(dt);   /* (6-12) tests zonder beeld: ook de spiegeling niet (die render kostte in SwiftShader soms 10 minuten voor één beeld) */ vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) { spel.tekenNu = false; schaduwVoorBeeld(); renderer.render(scene, camera); }   /* tests zonder beeld (tools/omgeving.cjs, Bob 4-12): niet tekenen, tenzij spel.teken() */ if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
