@@ -2548,7 +2548,7 @@
  },
  "kerst/kerstmuts.glb": {
   "naam": "Kerstmuts",
-  "bron": "“Santa's Hat” — oscarherry3d, Sketchfab (uid 4bba28cde8344adb8302e0fbf1d136f8); 21 cm breed, onderrand in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel (src/mensen.js)",
+  "bron": "“Santa Hat” — 3d-Pauer, Sketchfab (uid 73e47e8d858f4d5992508da5987951b2), met hangende punt en bolletje (Bob 8-12); 21 cm breed, onderrand (bont) in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel zonder plat te drukken (src/mensen.js)",
   "licentie": "CC BY 4.0",
   "botsing": { "soort": "geen", "waarom": "op het hoofd" }
  },
@@ -2565,8 +2565,8 @@
   "botsing": { "soort": "geen", "waarom": "hangt aan de muur" }
  },
  "kerst/kerstboom.glb": {
-  "naam": "Kerstboom in een mand",
-  "bron": "“Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca); 2,3 m hoog, half zoveel driehoeken (meshopt simplify), WebP 1024 px",
+  "naam": "Kerstboom",
+  "bron": "“Christmas Tree” — julialemke, Sketchfab (uid f1c1e890de674fccabcad59e16e8e4d5); groen met rode slinger en lichtjes (de vorige had in het bestand geen kleuren); grondschijf eraf, 2,3 m hoog, WebP 1024 px",
   "licentie": "CC BY 4.0",
   "botsing": { "soort": "blok", "waarom": "staat op het veld; hard (main.js blokNeem)" }
  },
@@ -2887,6 +2887,34 @@
   "bron": "Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg",
   "maker": "Henry Bradbury",
   "licentie": "publiek domein"
+ },
+ "spullen/cobra.glb": {
+  "naam": "Cobra (vuurwerk, koker 10 cm met lontje)",
+  "bron": "“Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm)",
+  "maker": "bumstrum",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein ding in de hand of in de lucht; ligt hooguit een paar seconden op de grond tot de knal (src/cobra.js)"
+  }
+ },
+ "geluid/cobra-knal.mp3": {
+  "naam": "Cobra: de knal",
+  "bron": "“Real explosion recording (new year's eve, no effects)” van modusmogulus — Freesound #784163 (echte opname, 6 g flitspoeder; mono, 0–1,9 s, piek -1 dB)",
+  "maker": "modusmogulus",
+  "licentie": "CC0"
+ },
+ "geluid/cobra-dreun.mp3": {
+  "naam": "Cobra: de dreun met naklank",
+  "bron": "“Big Firecracker” van Kinoton — Freesound #414515 (echte opname van een zware vuurwerkbom met lange natuurlijke galm; mono, 0,28–5,0 s, piek -1 dB)",
+  "maker": "Kinoton",
+  "licentie": "CC0"
+ },
+ "geluid/cobra-lont.mp3": {
+  "naam": "Cobra: sissende lont",
+  "bron": "“fuse_burning_48khz.wav” van elonen — Freesound #45650 (echte opname van een vuurwerklont; mono, 0,15–4,15 s, piek -1 dB)",
+  "maker": "elonen",
+  "licentie": "CC0"
  },
  "hengels/westin-ul-183.glb": {
   "naam": "Ultralight-hengel 1,83 m, UL 1-5 g, 2 delen (naar de Westin W3 StreetStick 2nd 6'1\"); knoop molenvoet voor hengels/molen-1000.glb",

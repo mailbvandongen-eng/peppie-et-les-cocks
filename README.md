@@ -126,6 +126,14 @@ Stoelen (ook de groene kuipfauteuils bij het zwembad), emmers, het krukje, de Cu
 anders: stapelen) of **Gooien** (B, met twee handen). In het water drijven stoelen, emmers en de box; andere dingen zinken. Natuurkunde
 met cannon-es.
 
+### Cobra's (alleen Bob)
+
+Speel je Bob, dan staat er bij vrij rondlopen een knop met een staaf vuurwerk (ook R1 op de controller, of toets C). Bob steekt de lont aan,
+gooit de cobra in de kijkrichting (staat daar iemand of een stoel, dan mikt hij erop) en bukt met zijn handen voor zijn oren. De lont sist nog
+even, dan de knal met een dreun die over het water naklinkt, een flits en een stofwolk. Losse stoelen in de buurt vliegen omhoog en vallen
+terug; wie vlakbij staat of zit, valt achterover en krabbelt weer op. Kippen, teckels en schapen rennen weg. Niemand raakt gewond.
+Getallen: `assets/gedrag.json` "cobra". Testen: `node tools/cobra.cjs` (met `BEELD=1` ook schermafbeeldingen).
+
 ### Zitten
 
 Bij een losse stoel: **Zitten** (B). Je zit met je eigen drank, je hengel staat op een steun naast je met het aas op de bodem.
@@ -385,7 +393,8 @@ Opstarten (5-12, sneller laden):
 | `src/mensen.js` | de personages (vier Cocks, Jan en Nicole): laden, bewegingen, armsturing, bril, pet en GoPro |
 | `src/grepen.js` | hoe een hand een voorwerp vasthoudt, met de grepen uit `assets/grepen.json` (dezelfde code als de greepbank) |
 | `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten |
-| `src/vechten.js` | slaan, schoppen en terugvechten |
+| `src/cobra.js` | cobra's gooien (alleen Bob): aansteken, gooien, bukken, de knal; stoelen de lucht in, mensen achterover |
+| `src/vechten.js` | slaan, schoppen en terugvechten; `omver`: achterover door een knal |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |
 | `src/kleding.js` | kleding over het lijf (lokaal, nog niet in het spel): `verbergOnder(mens, pak)` verbergt bij het aantrekken wat onder een pak zit (korte broek, huid, shirt, sneakers onder de bovenrand die het pak zelf meegeeft) en zet het bij het uittrekken terug; nu alleen gebruikt door `tools/waadpak/proef.js` |
@@ -634,7 +643,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (331 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (359 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (13)
 
@@ -659,29 +668,37 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
 - `zitmaaier.glb` **Jans zitmaaier**: “Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd). *CC BY 4.0* — <https://sketchfab.com/3d-models/bedf59489aa34256a34e4a332c07cccd>
 
-#### `assets/binnen/` (43)
+#### `assets/binnen/` (60)
 
+- `afstandsbediening.glb` **Afstandsbediening van de tv**: “Samsung TV Remote Control” — tidominer, Sketchfab (uid f1bbc61a42b94ee9a2976ca744f8962e). *CC BY 4.0* — <https://sketchfab.com/3d-models/f1bbc61a42b94ee9a2976ca744f8962e>
 - `afzuigkap.glb` **Rvs afzuigkap**: “Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da). *CC BY 4.0* — <https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da>
 - `bank-zwart.glb` **Zwarte leren bank**: “Leather Black Sofa” — dimipe, Sketchfab (uid 312d1d36a2624d0594d282828f562d9e). *CC BY 4.0* — <https://sketchfab.com/3d-models/312d1d36a2624d0594d282828f562d9e>
 - `bank.glb` **Bruine leren Chesterfield-bank**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `bankje.glb` **Houten bankje voor twee**: “1800s Simple Wooden Benches” — Mad_Lobster_Workshop, Sketchfab (uid 078f3701a4e041c4bf968cc78bf82eb6). *CC BY 4.0* — <https://sketchfab.com/3d-models/078f3701a4e041c4bf968cc78bf82eb6>
 - `bed.glb` **Houten tweepersoonsbed**: “Double Bed 3” — rhcreations, Sketchfab (uid 0e2d79b42d9b4147aa4414ddd1cd61f6). *CC BY 4.0* — <https://sketchfab.com/3d-models/0e2d79b42d9b4147aa4414ddd1cd61f6>
+- `bord.glb` **Wit bord**: “CC0 - Plate” — plaggy, Sketchfab (uid 7965e92e55174bfbb3ad92eed25d863b). *CC BY 4.0 (op Sketchfab; door de maker CC0 genoemd)* — <https://sketchfab.com/3d-models/7965e92e55174bfbb3ad92eed25d863b>
 - `broodmand.glb` **Broodmand**: “Wicker Basket 01” — Poly Haven (polyhaven.com/a/wicker_basket_01), 1k. *CC0* — <https://polyhaven.com/a/wicker_basket_01>
 - `broodrooster.glb` **Broodrooster**: “Toaster” — temp0.crazy, Sketchfab (uid 0dd620043178479db6752ab103b1e04e). *CC BY 4.0* — <https://sketchfab.com/3d-models/0dd620043178479db6752ab103b1e04e>
+- `buffetkast.glb` **Buffetkast met open planken**: “Kitchen Dresser” — rjducats, Sketchfab (uid cec9f1f712ae4d6193c5df4d85c0c011). *CC BY 4.0* — <https://sketchfab.com/3d-models/cec9f1f712ae4d6193c5df4d85c0c011>
+- `bureautje.glb` **Geschilderd kastje**: “Painted Wooden Nightstand” — Poly Haven (polyhaven.com/a/painted_wooden_nightstand), 1k. *CC0* — <https://polyhaven.com/a/painted_wooden_nightstand>
 - `commode.glb` **Bureautje / ladekast**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `eettafel.glb` **Eettafel van licht hout**: “Wood Table PBR Low-poly” — Rectan, Sketchfab (uid 3b7d4b3081b14517b1fb3a55f8522a31). *CC BY 4.0* — <https://sketchfab.com/3d-models/3b7d4b3081b14517b1fb3a55f8522a31>
+- `eierdoos.glb` **Doosje met zes eieren**: “Egg box” — adresen, Sketchfab (uid 39fcb564613c45c1a2689410fb49c6f0). *CC BY 4.0* — <https://sketchfab.com/3d-models/39fcb564613c45c1a2689410fb49c6f0>
 - `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `flessen.glb` **Vier wijnflessen**: “Wine Bottles 01” — Poly Haven (polyhaven.com/a/wine_bottles_01), 1k. *CC0* — <https://polyhaven.com/a/wine_bottles_01>
+- `gebakken-ei.glb` **Gebakken ei**: “FRIED EGG PBR | GAME ASSET” — ancapassets3d, Sketchfab (uid 8de2390c67b84532bd2b25318f656b99). *CC BY 4.0* — <https://sketchfab.com/3d-models/8de2390c67b84532bd2b25318f656b99>
 - `kachel.glb` **Gietijzeren houtkachel**: “Vintage Cast Iron Wood Burning Stove” — mah.in, Sketchfab (uid c98a16111c7d4ff68aecf1eb4ed4ea57). *CC BY 4.0* — <https://sketchfab.com/3d-models/c98a16111c7d4ff68aecf1eb4ed4ea57>
 - `kapstok.glb` **Kapstok met haken**: “Wooden hook rack” — sousinho, Sketchfab (uid b7928bccdd1344b79c0b67e7a9878016). *CC BY 4.0* — <https://sketchfab.com/3d-models/b7928bccdd1344b79c0b67e7a9878016>
 - `kast.glb` **Antieke kledingkast**: “Antique Wardrobe” — matejbiskup97, Sketchfab (uid 9e194868da754d55afc876127dc8f74b). *CC BY 4.0* — <https://sketchfab.com/3d-models/9e194868da754d55afc876127dc8f74b>
 - `kastje.glb` **Laag houten kastje**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `keuken.glb` **Witte keuken in een L**: “Modern kitchen” — alsoliman905, Sketchfab (uid 95163e53ab694ed6bcec1ae50158bc94). *CC BY 4.0* — <https://sketchfab.com/3d-models/95163e53ab694ed6bcec1ae50158bc94>
+- `kledingkast.glb` **Antieke houten kledingkast met twee deuren**: “Antique Wooden Wardrobe” — kuuttisiitonen, Sketchfab (uid a3c221e5504d40a8ba019f8f1bf5ab0e). *CC BY 4.0* — <https://sketchfab.com/3d-models/a3c221e5504d40a8ba019f8f1bf5ab0e>
 - `kleed.glb` **Rood Perzisch kleed**: “Fancy Persian Carpet” — zzzhya, Sketchfab (uid 6ef5b9ed72b445e0b6bcbabef2a6e43a). *CC BY 4.0* — <https://sketchfab.com/3d-models/6ef5b9ed72b445e0b6bcbabef2a6e43a>
 - `klok.glb` **Wandklok**: “Wall Clock” — felipeprodev, Sketchfab (uid 2e964ac0242e4b1789adfd9549c653dc). *CC BY 4.0* — <https://sketchfab.com/3d-models/2e964ac0242e4b1789adfd9549c653dc>
 - `koekenpan.glb` **Koekenpan**: “CC0 - Pan 3” — plaggy, Sketchfab (uid cba4bcda468540c7a3ff843b08f22412). *CC BY 4.0* — <https://sketchfab.com/3d-models/cba4bcda468540c7a3ff843b08f22412>
-- `koelkast.glb` **Witte koel-vriescombinatie**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `koelkast.glb` **Koel-vriescombinatie met losse deuren**: “Refrigerator” — patrakeevasveta, Sketchfab (uid 38a739d5361547b7b8b7d87ab73c9fa3). *CC BY 4.0* — <https://sketchfab.com/3d-models/38a739d5361547b7b8b7d87ab73c9fa3>
 - `koffiezetter.glb` **Koffiezetapparaat**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `kookpan.glb` **Kookpan met deksel**: “Kitchen props 001” — stylo0, Sketchfab (uid 1130d0b35efc40efaf527e193e06decd). *CC BY 4.0* — <https://sketchfab.com/3d-models/1130d0b35efc40efaf527e193e06decd>
 - `kuipstoel.glb` **Kuipstoel**: “Vitra Eames Plastic Chair” — furnny, Sketchfab (uid 0a45955e2328459d95f403cb00c08b3a). *CC BY 4.0* — <https://sketchfab.com/3d-models/0a45955e2328459d95f403cb00c08b3a>
 - `kunst-jongkind-zw.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
 - `kunst-jongkind.jpg` **Johan Barthold Jongkind, De Seine en de Notre-Dame**: Wikimedia Commons, File:Johan Barthold Jongkind The Seine and Notre-Dame in Paris.jpg. *publiek domein*
@@ -689,12 +706,21 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `kunst-kus.jpg` **Gustav Klimt, De kus**: Wikimedia Commons, File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg. *publiek domein*
 - `kunst-millet.jpg` **Jean-François Millet, De arenleesters**: Wikimedia Commons, File:Jean-François Millet - Gleaners - Google Art Project.jpg. *publiek domein*
 - `kunst-reiger.jpg` **John James Audubon, Grote blauwe reiger**: Wikimedia Commons, File:Audubon Reformatted plate 211 Great blue Heron.jpg. *CC0*
+- `kunst-varen1.jpg` **Henry Bradbury**: Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate III) BHL301697.jpg. *publiek domein*
+- `kunst-varen2.jpg` **Henry Bradbury**: Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate II) BHL301693.jpg. *publiek domein*
+- `kunst-varen3.jpg` **Henry Bradbury**: Wikimedia Commons, File:The ferns of Great Britain and Ireland (Plate VIII) BHL301733.jpg. *publiek domein*
+- `magnetron.glb` **Magnetron**: “Microwave Oven” — Mustafa97, Sketchfab (uid 3421e492257f40959859104f46128304). *CC BY 4.0* — <https://sketchfab.com/3d-models/3421e492257f40959859104f46128304>
+- `mok.glb` **Witte mok**: “Plain Mug” — edwardlewis450, Sketchfab (uid 19c8fe5702b544d0a1409d3dac1cf90e). *CC BY 4.0* — <https://sketchfab.com/3d-models/19c8fe5702b544d0a1409d3dac1cf90e>
+- `muur-steen-gewit.jpg` **Gewitte muur met baksteen erdoor**: “Damaged Plaster” — Poly Haven (polyhaven.com/a/damaged_plaster), 1k, lichter en minder kleur gemaakt met PIL. *CC0* — <https://polyhaven.com/a/damaged_plaster>
+- `nachtkastje.glb` **Nachtkastje van donker hout**: “Classic Nightstand 01” — Poly Haven (polyhaven.com/a/ClassicNightstand_01), 1k. *CC0* — <https://polyhaven.com/a/ClassicNightstand_01>
+- `oven.glb` **Inbouwoven**: “Wall_Oven_Whirlpool” — ale45br, Sketchfab (uid a933c6f150b844399024dbbef70b01d4). *CC BY 4.0* — <https://sketchfab.com/3d-models/a933c6f150b844399024dbbef70b01d4>
 - `pedaalemmer.glb` **Pedaalemmer**: “Pedal Bin” — sibghatbaloch, Sketchfab (uid 6c05eb39e2014f7a9da5f2b2ebd44ee1). *CC BY 4.0* — <https://sketchfab.com/3d-models/6c05eb39e2014f7a9da5f2b2ebd44ee1>
 - `planken-gewit.jpg` **Brede gewitte planken**: “Brown Planks 05” — Poly Haven, gedraaid en lichter gemaakt. *CC0*
 - `radiator.glb` **Radiator**: “Heating Radiator I Low-Poly + Game Ready” — pascal.garten, Sketchfab (uid 4565942629194e1da2965d3fe499d0e4). *CC BY 4.0* — <https://sketchfab.com/3d-models/4565942629194e1da2965d3fe499d0e4>
 - `schemerlamp.glb` **Staande schemerlamp met crème kap**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
 - `spiegel.glb` **Wandspiegel**: “Wall Mirror” — rickmaolly, Sketchfab (uid 6177cc5abd5746a4b5ff6986b8b81edc). *CC BY 4.0* — <https://sketchfab.com/3d-models/6177cc5abd5746a4b5ff6986b8b81edc>
 - `spoelbak.glb` **Spoelbak met afdruip en kraan**: “Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c). *CC BY 4.0* — <https://sketchfab.com/3d-models/0b01a398fe1649aaacd6ebdf85bf5d6c>
+- `stoel-spijlen.glb` **Stoel met spijlenrug**: “Low Poly Windsor Spindle-Back Chair | 3D Model” — nisar_ahmed, Sketchfab (uid 9fb32d98b6d94eb994ec7ae100ba808b). *CC BY 4.0* — <https://sketchfab.com/3d-models/9fb32d98b6d94eb994ec7ae100ba808b>
 - `stoel-wit.glb` **Stoel met ladderrug**: “French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12). *CC BY 4.0* — <https://sketchfab.com/3d-models/39a05a5dd79f4d34b42e89b59033dd12>
 - `stoel.glb` **Houten bureaustoel**: “Wooden Desk Chair” — lena-wachs, Sketchfab (uid 3713a51bb44b4ae3bbc919a9e896e46f). *CC BY 4.0* — <https://sketchfab.com/3d-models/3713a51bb44b4ae3bbc919a9e896e46f>
 - `tegels-beige.jpg` **Beige vloertegels**: “Floor Tiles 08” — Poly Haven. *CC0*
@@ -779,7 +805,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (77)
+#### `assets/geluid/` (81)
 
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
@@ -788,6 +814,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `boef.mp3` **Doffe klap tegen een kip**: “Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort). *CC0* — <https://freesound.org/s/388031/>
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
+- `cobra-dreun.mp3` **Cobra: de dreun met naklank**: “Big Firecracker” van Kinoton — Freesound #414515 (echte opname van een zware vuurwerkbom met lange natuurlijke galm; mono, 0,28–5,0 s, piek -1 dB). *CC0* — <https://freesound.org/s/414515/>
+- `cobra-knal.mp3` **Cobra: de knal**: “Real explosion recording (new year's eve, no effects)” van modusmogulus — Freesound #784163 (echte opname, 6 g flitspoeder; mono, 0–1,9 s, piek -1 dB). *CC0* — <https://freesound.org/s/784163/>
+- `cobra-lont.mp3` **Cobra: sissende lont**: “fuse_burning_48khz.wav” van elonen — Freesound #45650 (echte opname van een vuurwerklont; mono, 0,15–4,15 s, piek -1 dB). *CC0* — <https://freesound.org/s/45650/>
 - `dave-plas.mp3` **Straal in het water**: “tinkle.wav” van tim.kahn — Freesound #92826 (een klein stroompje dat in Coldwater Lake valt; volgens de maker klinkt het als iemand die plast), stuk 10,0–18,5 s, mono, als lus gemaakt (laatste 0,5 s over het begin gemengd). *CC BY 4.0 (naamsvermelding: tim.kahn en freesound.org)* — <https://freesound.org/s/92826/>
 - `ezel.mp3` **Balkende ezel, van dichtbij**: “Donkey braying loud with distant village atmosphere, close recording” van felix.blume — Freesound #705300 (eerste 8 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/705300/>
 - `fles-neer.mp3` **Fles neerzetten**: “SFX_INT_Bottle set on a table” van Kris-B.05+03 — Freesound #766150 (stuk 1,35–2,55 s, mono). *CC0* — <https://freesound.org/s/766150/>
@@ -795,6 +824,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `haak-zit-er-nog-in.mp3` **"De haak zit er nog in, hè?"**: zelf gemaakt. *eigen opname*
 - `haan.mp3` **Haan**: “Rooster Crowing” — pooky1, Freesound. *CC0* — <https://freesound.org/people/pooky1/sounds/556913/>
 - `hengelbel.mp3` **Belletje op de hengeltop**: “FieldRecording_FishingBell” van Omiranda14 — Freesound #789548, stuk 1,95–3,45 s. *CC BY 4.0* — <https://freesound.org/s/789548/>
+- `intro.mp3` **Intro "Peppi en Kokki"**: Aangeleverd door Bob (7-12-2026), eigen nummer. *eigen materiaal van Bob*
 - `jan-niet-om.mp3` **Jan: "Dat gaat niet om, hoor."**: zelf gemaakt. *eigen opname*
 - `jan-stabiel.mp3` **Jan: "Nee**: zelf gemaakt. *eigen opname*
 - `kabbelen.mp3` **Kabbelend water**: “The sound of a babbling brook” — hoshisato, Freesound. *CC0* — <https://freesound.org/people/hoshisato/sounds/853672/>
@@ -944,7 +974,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (29)
+#### `assets/spullen/` (30)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -954,6 +984,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `alecto-fr300oe-set.tel.glb` **Alecto FR300OE-set**: zelf gemaakt (`tools/livescope/telefoon.mjs`). *Eigen werk (Alecto is een merk van Commaxx)*
 - `alecto-fr300oe.glb` **Portofoon Alecto FR300OE**: zelf gemaakt (`tools/portofoon/alecto-fr300oe.py`). *Eigen werk (Alecto is een merk van Commaxx)*
 - `bel.glb` **Restaurantbelletje**: “Desk Bell” — clintonabbott.art, Sketchfab (uid cc21b304c4bb4750bdde7a8fb538b116). *CC BY 4.0* — <https://sketchfab.com/3d-models/cc21b304c4bb4750bdde7a8fb538b116>
+- `cobra.glb` **Cobra**: “Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm). *CC BY 4.0* — <https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e>
 - `curver-handy-50l-open.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `curver-handy-50l.glb` **Curver Handy+ opbergbox 50 l transparant**: zelf gemaakt (`tools/curver/curver-handy-50l.py`). *eigen werk*
 - `kip-cashew.glb` **Bord kip met witte rijst , 24 cm**: “Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d). *CC BY 4.0* — <https://sketchfab.com/3d-models/17178469a639453491ad907195cd443d>
@@ -1004,7 +1035,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `thermometer.glb` **Drijvende zwembadthermometer met een wit zeehondje**: Zeehondje: “Cute Baby Seal 3D Model” van ahmed.tandt — Sketchfab 2c00578bba9c46749f9c712f408c7700, opnieuw gekleurd als wit geglazuurd aardewerk. *CC BY 4.0 (zeehondje); drijver en staaf eigen werk* — <https://sketchfab.com/3d-models/2c00578bba9c46749f9c712f408c7700>
 - `voeding.glb` **Voeding Maytronics PS IoT 120 W op de Dolphin-caddy**: zelf gemaakt (`tools/zwembad/voeding.py`). *Eigen werk; productfoto/logo Maytronics*
 
-#### (los in assets/) (29)
+#### (los in assets/) (35)
 
 - `asfalt.jpg` **Asfalt van de parkeerplaats en het weggetje**: “Asphalt 04” — Poly Haven, Sergej Majboroda en Jenelle van Heerden (512 px). *CC0*
 - `baksteen-normaal.jpg` **Reliëf van de baksteen**: “Medieval Red Brick” — Poly Haven, Rob Tuytel (normal map). *CC0*
@@ -1029,6 +1060,12 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `pleister-normaal.ktx2` **Stucwerk , KTX2 voor het spel**: “Beige Wall 002” — Poly Haven. *CC0*
 - `pleister.jpg` **Stucwerk van het witte huis**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
 - `pleister.ktx2` **Stucwerk van het witte huis, KTX2 voor het spel**: “Beige Wall 002” — Poly Haven (iets lichter gemaakt, als 3 × 3 m-tegel). *CC0*
+- `steigerhout-links.jpg` **Steigerhout links**: “Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva), 1k diffuse. *CC0*
+- `steigerhout-links.ktx2` **Steigerhout links , KTX2 voor het spel**: “Weathered Planks” — Poly Haven (Dario Barresi en Dimitrios Savva). *CC0*
+- `steigerhout-midden.jpg` **Steigerhout midden**: “Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield), 1k diffuse. *CC0*
+- `steigerhout-midden.ktx2` **Steigerhout midden , KTX2 voor het spel**: “Plank Flooring 03” — Poly Haven (Jenelle van Heerden en Matterfield). *CC0*
+- `steigerhout-rechts.jpg` **Steigerhout rechts**: “Dark Wooden Planks” — Poly Haven (Amal Kumar), 1k diffuse. *CC0*
+- `steigerhout-rechts.ktx2` **Steigerhout rechts , KTX2 voor het spel**: “Dark Wooden Planks” — Poly Haven (Amal Kumar). *CC0*
 - `zwembad-rand.jpg` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
 - `zwembad-rand.ktx2` **Rand van het zwembad: grijs-beige korrelige steen**: “Granite002A” — ambientCG, bijgekleurd naar de rand op Bobs foto, met poriën en voegen (tools/zwembad/tegels.py). *CC0*
 - `zwembad-tegels-normaal.jpg` **Mozaïektegeltjes van het zwembad**: “Tiles132A” — ambientCG (normal map). *CC0*

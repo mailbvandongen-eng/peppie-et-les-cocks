@@ -279,7 +279,7 @@ function dingPunten(g) { g.updateMatrixWorld(true); const inv = g.matrixWorld.cl
  *  (zonder klep of rand) gaat om het hoofd: vóór `boven` m boven de wenkbrauwen, opzij net boven de oren (de rand loopt naar achteren omlaag), even
  *  breed en diep als het hoofd met het haar op die hoogte plus `speling`; de bol zo hoog als de kruin plus speling. Wat dan nog door de stof steekt
  *  (elk hoofd heeft een andere vorm), duwt de stof daar naar buiten, langs de straal uit het midden van het hoofd. Geeft de maten (ook in g.userData.pasMaat). */
-function pasDeksel(K, g, boven, speling = 0.004) {
+function pasDeksel(K, g, boven, speling = 0.004, gelijk = false) {   // gelijk: niet platter of hoger maken dan het model (een kerstmuts met een hangende punt, Bob 8-12)
   const D = dingPunten(g); let lo = Infinity, hi = -Infinity; for (const d of D) { lo = Math.min(lo, d.p.y); hi = Math.max(hi, d.p.y); } const h = hi - lo;
   // de kroon: wat binnen de omtrek van de bol valt (gemeten op 30-45 % van de hoogte, waar geen klep of rand zit); de onderrand: per richting het laagste punt
   const ex = uitersten(D.filter((d) => d.p.y > lo + 0.3 * h && d.p.y < lo + 0.45 * h).map((d) => d.p)), cx = (ex.lo.x + ex.hi.x) / 2, cz = (ex.lo.z + ex.hi.z) / 2, rx = (ex.hi.x - ex.lo.x) / 2, rz = (ex.hi.z - ex.lo.z) / 2;
@@ -295,7 +295,7 @@ function pasDeksel(K, g, boven, speling = 0.004) {
   // even groot als het hoofd breed is (de vorm van het ding blijft; de diepte meten zou de klep meetellen), het midden van de bol boven het midden van het hoofd
   const q = new THREE.Quaternion().setFromAxisAngle(AX, beta - alfa), op = AY.clone().applyQuaternion(q), sx = (hx + speling) / bx, sz = sx; c.z = cz;
   let kruin = 0, ktop = 0; for (const p of K.alle) kruin = Math.max(kruin, p.clone().sub(doel).dot(op)); for (const d of kroon) ktop = Math.max(ktop, d.p.y - c.y);
-  const sy = klem((kruin + speling) / ktop, 0.9 * sx, 1.25 * sx);   // de bol niet platter dan 90 %: een pet staat iets boven de kruin
+  const sy = gelijk ? sx : klem((kruin + speling) / ktop, 0.9 * sx, 1.25 * sx);   // de bol niet platter dan 90 %: een pet staat iets boven de kruin
   g.scale.set(sx, sy, sz); g.quaternion.copy(q); g.position.copy(doel).sub(c.clone().multiply(g.scale).applyQuaternion(q)); g.updateMatrix();
   // wat nog door de stof steekt: de straal van het hoofd (boven de rand) per richting uit het midden, en de kroon daar tot speling erbuiten
   const O = doel.clone().addScaledVector(op, kruin * 0.35), NA = 48, NE = 24, kopR = new Float32Array(NA * NE), v = new THREE.Vector3();
@@ -338,7 +338,7 @@ function opHoofd(m, g, y, z) { let kop = null; m.object.traverse((b) => { if (b.
 /** (Bob 7-12) een kerstmuts op het hoofd (model: assets/kerst/kerstmuts.glb, in meters, de onderrand in de oorsprong): gepast zoals een pet
  *  (pasDeksel); een pet die al op het hoofd zit (Dave) gaat zolang af. Geeft de drager (m.muts). */
 export function zetMuts(m, model) { if (m.muts) return m.muts; const K = kopMaat(m); if (!K) return null; if (m.pet) m.pet.visible = false;
-  const g = new THREE.Group(); g.add(model.clone(true)); m.muts = drager(K, g); pasDeksel(K, g, 0.02, 0.008); return m.muts; }
+  const g = new THREE.Group(); g.add(model.clone(true)); m.muts = drager(K, g); pasDeksel(K, g, 0.02, 0.008, true); return m.muts; }
 export function zetBril(m, soort = "zwart") { const g = new THREE.Group(), mont = new THREE.MeshToonMaterial({ color: soort === "zwart" ? "#141414" : "#b8a780", gradientMap: TOON }), glas = new THREE.MeshBasicMaterial({ color: soort === "zwart" ? "#9fb8c8" : "#3a2a1c", transparent: true, opacity: soort === "zwart" ? 0.25 : 0.85 });
   for (const k of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(soort === "zwart" ? 0.022 : 0.025, 0.0035, 4, soort === "zwart" ? 4 : 18), mont); r.geometry.rotateZ(Math.PI / 4); r.scale.set(1.25, soort === "zwart" ? 0.8 : 0.9, 1); r.position.set(k * 0.033, 0, 0); g.add(r);
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.022, soort === "zwart" ? 4 : 16), glas); gl.geometry.rotateZ(Math.PI / 4); gl.scale.set(1.25, 0.8, 1); gl.position.set(k * 0.033, 0, -0.001); g.add(gl);

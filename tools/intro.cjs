@@ -14,6 +14,10 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await p.evaluate(() => window.__spel.W.naarMenu());
   let weer = false; for (let i = 0; i < 40 && !weer; i++) { await p.waitForTimeout(500); weer = await p.evaluate(() => !!window.__spel.W.intro?.bron); }
   moet(weer, "terug naar het startscherm: de intro speelt opnieuw");
+  // naar een andere app: het geluid stopt
+  await p.evaluate(() => window.__spel.W.naarMenu()); for (let i = 0; i < 30 && !(await p.evaluate(() => !!window.__spel.W.intro.bron)); i++) await p.waitForTimeout(500);
+  const was = await p.evaluate(() => !!window.__spel.W.intro.bron); const weg = await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); return { bron: !!window.__spel.W.intro.bron, ctx: window.__spel.geluid.ctx?.state }; }); weg.was = was;
+  moet(!weg.bron && weg.was, "naar een andere app: de intro stopt meteen");
   moet(!a, "zonder aanraking nog geen intro");
   moet(speelt, "na de eerste tik op het startscherm speelt de intro");
   moet(nog, "een tweede tik start hem niet opnieuw");
