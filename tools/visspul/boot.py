@@ -75,12 +75,12 @@ if doe('scotty-ballmount'):
     m = Model('scotty-ballmount'); ZW = mat('scotty', (22, 22, 24), 0.55); G = mat('gat', (5, 5, 5), 0.9)
     m.loft(ZW, [[(0.05 * math.cos(a) * 1.0, y, 0.025 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)] for y in (0.0, 0.008)])
     for s in (-1, 1): m.cil(G, (s * 0.034, 0.0085, 0), 0.0035, 0.002, n=10)
-    m.cil(ZW, (0, 0.014, 0), 0.016, 0.012, n=20); m.bol(ZW, (0, 0.032, 0), 0.016, n=18)
+    m.cil(ZW, (0, 0.014, 0), 0.016, 0.012, n=20); m.bol(ZW, (0, 0.032, 0), 0.019, n=18)
     a0, a1 = (0, 0.032, 0), (0, 0.142, 0.022)
     for s in (-1, 1):   # de twee armhelften (vlak, met de kogels ertussen)
-        m.loft(ZW, [[(s * 0.0125 + dx, a0[1] + t * (a1[1] - a0[1]) + dy, a0[2] + t * (a1[2] - a0[2]) + dz) for dx, dy, dz in ((-0.004, 0, -0.014), (0.004, 0, -0.014), (0.004, 0, 0.014), (-0.004, 0, 0.014))] for t in (0, 0.5, 1)])
+        m.loft(ZW, [[(s * 0.0125 + dx, a0[1] + t * (a1[1] - a0[1]) + dy, a0[2] + t * (a1[2] - a0[2]) + dz) for dx, dy, dz in ((-0.0065, 0, -0.018), (0.0065, 0, -0.018), (0.0065, 0, 0.018), (-0.0065, 0, 0.018))] for t in (0, 0.5, 1)])
     m.cil(ZW, (0.02, 0.087, 0.011), 0.008, 0.03, as_='x', n=12); m.cil(ZW, (0.038, 0.087, 0.011), 0.014, 0.012, as_='x', n=10)   # draaiknop
-    m.bol(ZW, a1, 0.016, n=18); m.cil(ZW, (0, 0.165, 0.022), 0.012, 0.02, n=16)
+    m.bol(ZW, a1, 0.019, n=18); m.cil(ZW, (0, 0.165, 0.022), 0.012, 0.02, n=16)
     scotty_kop(m, ZW, (0, 0.172, 0.022))
     m.knoop('kop', (0, 0.242, 0.022)); m.knoop('voet', (0, 0, 0)); m.klaar(UIT, glad=35)
 if doe('scotty-blok'):

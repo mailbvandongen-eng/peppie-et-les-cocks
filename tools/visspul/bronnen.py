@@ -21,7 +21,7 @@ N = {
  "spullen/vistas-schouder.glb": e("Schoudertas voor kunstaas 38 x 26 x 22 cm, grijs met zwart, met schouderband", Z + "tools/visspul/vissen.py; zoals Westin W3 Lure Loader / Savage Gear Specialist Sling; geen logo", los(3.0)),
  "spullen/vistas-eva.glb": e("Waterdichte EVA-tas 50 x 30 x 30 cm, donkergrijs, met deksel en twee handvatten", Z + "tools/visspul/vissen.py; zoals Westin W3 EVA / Savage Gear WPMP; geen logo", los(4.0)),
  "spullen/leefnet.glb": e("Leefnet 3 m, ringen ⌀ 45 cm, knooploos donkergroen net, kantelbare kop (uitgerold)", Z + "tools/visspul/vissen.py; netmaas zelf getekend (alfa, KTX2); maten van gangbare 3 m-leefnetten", geen("ligt in het water aan de kant; je loopt er niet tegenaan")),
- "spullen/leefnet-opgevouwen.glb": e("Leefnet 3 m, opgevouwen (alle ringen op elkaar)", Z + "tools/visspul/vissen.py", los(1.0)),
+ "spullen/leefnet-opgevouwen.glb": e("Leefnet 3 m, opgevouwen: alle ringen plat op elkaar op de grond", Z + "tools/visspul/vissen.py", los(1.0)),
  "kleding/meervalhandschoen.glb": e("Meervalhandschoen (los), zwart met oranje boord, rechterhand, maat L", Z + "tools/visspul/vissen.py; zoals de handschoen in Bobs video ref/meerval-landen.mp4 (in het spel draagt de hand hem al: src/onthaakmat.js)", geen("klein, in de hand of aan de hand")),
  "spullen/samla-45l.glb": e("IKEA SAMLA 45 l, doorzichtig, met deksel, 57 x 39 x 28 cm", Z + "tools/visspul/opslag.py, naar de productfoto en maten van IKEA (voorbeeld/samla-45l.jpg)", los(1.5)),
  "spullen/samla-22l.glb": e("IKEA SAMLA 22 l, doorzichtig, met deksel, 39 x 28 x 28 cm", Z + "tools/visspul/opslag.py, naar de productfoto en maten van IKEA (voorbeeld/samla-22l.png)", los(0.9)),

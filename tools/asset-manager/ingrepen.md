@@ -30,3 +30,4 @@ Elke keer dat Paul iets moet corrigeren, komt hier een regel bij. Zo zien we of 
 |-------|-------|-----------------------|-------------------|-----------|
 | 0 | 2026-11-29 | 3 (schep, hengel, blik) + boot | 19 | Eerste opzet, nog voor de straat bestond |
 | 1 | 2026-12-01 | 8 (vier waadpakken, gedragen en hangend; `kleding/`) | 0 (nog niet bekeken door Paul) | Zware route, zelf gebouwd op het lijf van elke eigenaar; getest in het spel met `tools/waadpak/proef.js` (waakhond `--eval`) |
+| 2 | 2026-12-08 | 31 van Bobs lijst (5-12): hengels, molens, reels, kunstaas, tassen, leefnet, handschoen, SAMLA, regenjas, waadpak, stroom, Scotty, Garmin, wodka (PR #138) | 0 (nog niet bekeken) | Lichte route met nieuwe bouwstenen (`tools/bouwstenen/bs.py`) en één kijkscript (`tools/asset-manager/kijk.py`); grepen automatisch (`test.cjs --maak` zonder recept). Nog niet in het spel |

@@ -79,6 +79,8 @@ def reel(naam, plaat, spoel, breed, kleuren, laag):
     for s in (-1, 1):
         m.cil(ZW, (xs + 0.022, cy, cz + s * 0.036), 0.0025, 0.01, as_='x', n=8)
         m.draai(KN, [(0, -0.009), (0.007, -0.008), (0.009, -0.002), (0.0085, 0.006), (0, 0.009)], c=(xs + 0.031, cy, cz + s * 0.036), as_='x', n=14, schaal=(1, 1.35))
+    if laag:   # duimsteun bovenop, tussen de zijplaten
+        m.loft(ZW, [ovaal(x, cy + ry * 0.75, cz - rz * 0.25, ry * 0.45, rz * 0.6, n=12) for x in (-breed / 2, breed / 2)])
     m.knoop('lijn-uit', (0, cy - ry * 0.55, cz + rz * 0.85 + 0.004)); m.knoop('voet', (0, 0, cz))
     return m.klaar(UIT, glad=40)
 if doe('reel-rond'):
@@ -87,7 +89,7 @@ if doe('reel-rond'):
          mat('lijn', (225, 200, 60), 0.6), mat('zwart', (22, 22, 24), 0.5), mat('knop', (30, 30, 32), 0.7)), laag=False)
 if doe('reel-laag'):
     # Laagprofiel-werpreel (zoals een Shimano Curado of Daiwa Tatula 100/150): ± 72 x 50 x 80 mm, ovale zijplaten; zwart met blauwgrijs.
-    reel('reel-laag', (0.020, 0.029), 0.016, 0.034, (mat('plaat', (34, 38, 48), 0.35, 0.6), mat('spoel', (130, 140, 160), 0.3, 0.9),
+    reel('reel-laag', (0.016, 0.033), 0.014, 0.034, (mat('plaat', (34, 38, 48), 0.35, 0.6), mat('spoel', (130, 140, 160), 0.3, 0.9),
          mat('lijn', (60, 110, 70), 0.6), mat('zwart', (18, 18, 20), 0.5), mat('knop', (40, 40, 44), 0.7)), laag=True)
 
 # ---------------- kunstaas ----------------
@@ -103,7 +105,10 @@ def shad_vorm(m, L, kleur_rug, kleur_buik, c=(0, 0, 0), deel='hoofd', staart=Tru
     m.loft(kleur_rug, [sectie(z, hy, hx, True) for z, hy, hx in prof], deel=deel)
     m.loft(kleur_buik, [sectie(z, hy, hx, False) for z, hy, hx in prof], deel=deel)
     if staart:   # schoepstaart dwars op het lijf, iets schuin
-        m.bol(kleur_rug, (cx, cy + 0.018 * S, cz - 0.002 * S), 0.018 * S, schaal=(0.8, 1.0, 0.18), n=14, deel=deel, draai=(0.2, 0, 0))
+        # staartwortel: van het smalle eind van het lijf vloeiend breder en hoger naar de schoep (de 'voet'), daarna de schuine schoep zelf
+        m.loft(kleur_rug, [[(cx + hx * S * math.cos(a), cy + hy * S + hy * S * math.sin(a), cz + z * S) for a in [2 * math.pi * k / n for k in range(n)]]
+                           for z, hy, hx in ((0.0, 0.004, 0.0026), (-0.008, 0.008, 0.0022), (-0.014, 0.014, 0.0018))], deel=deel)
+        m.bol(kleur_rug, (cx, cy + 0.016 * S, cz - 0.016 * S), 0.019 * S, schaal=(0.95, 0.85, 0.2), n=16, deel=deel, draai=(0.45, 0, 0))
     if kop:
         km, om = kop; m.bol(km, (cx, cy + 0.012 * S, cz + 0.222 * S), 0.0135 * S, schaal=(0.8, 1, 1.05), n=14, deel=deel)
         for s in (-1, 1): m.bol(om, (cx + s * 0.0105 * S, cy + 0.0145 * S, cz + 0.228 * S), 0.0042 * S, schaal=(0.4, 1, 1), n=8, deel=deel)
@@ -301,6 +306,9 @@ def leefnet(naam, L, R, ringen, open_=True):
     m.doos(KOP, (0, 2 * R + 0.02, -0.01), (0.04, 0.035, 0.04), rond=0.006)
     m.cil(ST, (0, 2 * R + 0.06, -0.01), 0.005, 0.05, n=10)
     m.knoop('kop', (0, 2 * R + 0.085, -0.01)); m.knoop('greep', (0, 2 * R, 0))
+    if not open_:   # opgevouwen ligt hij plat op de grond: ringen horizontaal
+        from mathutils import Matrix
+        return m.klaar(UIT, glad=40, M=Matrix.Translation((0, 0.03, R + 0.004)) @ Matrix.Rotation(-math.pi / 2, 4, 'X'))
     return m.klaar(UIT, glad=40)
 if doe('leefnet'):
     # Leefnet 3 m, ronde ringen ⌀ 45 cm (9 ringen), knooploos donkergroen net, kantelbare kop voor een banksteun (gangbaar witvisleefnet,

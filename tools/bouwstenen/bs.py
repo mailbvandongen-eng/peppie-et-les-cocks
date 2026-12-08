@@ -133,8 +133,13 @@ class Model:
     def knoop(self, naam, plek=(0, 0, 0), ouder=None):
         self.knopen.append((naam, plek, ouder))
     # ---- klaar: delen naar objecten (Blender-assen), knopen, export ----
-    def klaar(self, uitmap, glad=35, bestand=None, delen_plek=None):
+    def klaar(self, uitmap, glad=35, bestand=None, delen_plek=None, M=None):
+        """M = een matrix (spel-assen) over het hele model, bv. om iets plat neer te leggen."""
         objs = {}; tri = 0; delen_plek = delen_plek or {}
+        if M is not None:
+            for perm in self.delen.values():
+                for b in perm.values(): bmesh.ops.transform(b, matrix=M, verts=b.verts)
+            self.knopen = [(n, tuple(M @ Vector(p)), o) for n, p, o in self.knopen]
         for deel, perm in self.delen.items():
             bm = bmesh.new(); mats = []
             for m, b in perm.items():
