@@ -14,7 +14,7 @@ import { V, afstandXZ, kortsteHoek, klem, glad } from "./wiskunde.js";
 const GELUIDEN = ["sissen", "pruttelen", "koelkast-open", "koelkast-dicht", "bier-open", "afstandsbediening"];
 const BAK_DUUR = 10, KOFFIE_DUUR = 11;   // seconden; de opnames duren 12 s en vloeien aan het eind weg
 
-export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {}, modus = () => "vrij" }) {
+export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {}, modus = () => "vrij", ogen = () => false }) {
   const K = W.binnen?.keuken; if (!K?.koelkast?.deur) return null;
   const D = dom.groep, DT = dom.duiventil, KK = DT.keuken, y = DT.y, WB = K.WB ?? 0.92, M = K.meubels, G = K.G;
   const XW = KK.x1, ZA = KK.z0;
@@ -169,10 +169,10 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
         if (eten) { eten.t += dt; const fase = (eten.t % 1.1) / 1.1; hoog = Math.sin(Math.PI * klem(fase * 1.3)) ;   // drie happen: het bord naar de mond en terug
           const n = Math.floor(eten.t / 1.1); if (fase > 0.45 && hand.gehapt !== n && n < 3) { hand.gehapt = n; hand.happen++; const s_ = Math.max(0.001, 1 - hand.happen / 3); hand.ei.scale.setScalar(s_); hand.ei.visible = hand.happen < 3; }
           if (eten.t >= 3.3 || hand.happen >= 3) eten = null; }
-        const mond = m.lippen?.() ?? m.plek("DEF-head"), rust = heup.clone().addScaledVector(f, 0.36).addScaledVector(r, 0.08).add(V(0, 0.3, 0)), naar = mond.clone().addScaledVector(f, 0.16).add(V(0, -0.12, 0));
+        const mond = m.lippen?.() ?? m.plek("DEF-head"), rust = heup.clone().addScaledVector(f, ogen() ? 0.42 : 0.36).addScaledVector(r, 0.08).add(V(0, ogen() ? 0.4 : 0.3, 0)), naar = mond.clone().addScaledVector(f, 0.16).add(V(0, -0.12, 0));
         m.arm("R", rust.lerp(naar, glad(hoog)), V(0, -1, 0).addScaledVector(r, 0.6)); const hp = m.plek("DEF-handR");
         hand.obj.position.copy(hp).add(V(0, 0.03, 0)).addScaledVector(f, 0.06).addScaledVector(r, 0.04); hand.obj.rotation.set(0, yaw, 0); hand.obj.updateMatrixWorld(true); return; }
-      const rust = heup.addScaledVector(f, 0.3).addScaledVector(r, 0.2).add(V(0, 0.02, 0)); m.arm("R", rust, V(0, -1, 0).addScaledVector(r, 0.6));
+      const rust = ogen() ? heup.addScaledVector(f, 0.42).addScaledVector(r, 0.16).add(V(0, 0.4, 0)) : heup.addScaledVector(f, 0.3).addScaledVector(r, 0.2).add(V(0, 0.02, 0));   // door je ogen hoger en verder voor je: dan zie je wat je vasthoudt m.arm("R", rust, V(0, -1, 0).addScaledVector(r, 0.6));
       W.leven.inHand(m, hand.obj, { yaw, pols: true }); },
     /** Elke beeld (ook buiten de vrije stand): de deur, de pan, de koffie, de tv. */
     stap(dt) {

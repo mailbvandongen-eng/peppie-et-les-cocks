@@ -460,7 +460,7 @@ W.stront = await (await import("./strontgerei.js")).maakStrontgerei({ scene, W, 
 // (Bob 1-12) de duiventil van binnen: de kamer uit Bobs video's (src/binnen.js; muren, trap en vloeren in src/domein.js)
 { W.binnen = await (await import("./binnen.js")).maakBinnen({ scene, dom, W, geluid, camera, wim: () => C.wim, speler: () => peppie, laad: laadGlb }); }
 // (Bob 5-12) spelen in de keuken: koelkast open, biertje pakken, eieren bakken, koffie zetten, de tv aan (src/keukendoen.js)
-try { W.keukenDoen = (await import("./keukendoen.js")).maakKeukenDoen({ W, scene, dom, geluid, speler: () => peppie, stil: (t) => { loop.wankel = Math.max(loop.wankel ?? 0, t); }, modus: () => spel.modus }); } catch (e) { console.warn("keuken:", e.message); }
+try { W.keukenDoen = (await import("./keukendoen.js")).maakKeukenDoen({ W, scene, dom, geluid, speler: () => peppie, stil: (t) => { loop.wankel = Math.max(loop.wankel ?? 0, t); }, modus: () => spel.modus, ogen: () => !!cam.fp }); } catch (e) { console.warn("keuken:", e.message); }
 // (Bob 1-12) de schapenweide naast de oprit met drie schapen en een bok, de ezel met zijn deken, de kippenren en het schuurtje (src/weide.js)
 { W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: laadGlb }); }
 W.nicoleNet = await maakNicoleNet({ scene, dom, W, nicole: W.bewonersLijst[1], kippen, geluid }).catch((e) => { console.warn("schepnet:", e.message); return null; });   // ziet ze vissen in het zwembad, dan probeert ze die te scheppen (src/nicolenet.js, lokaal 2-12)
