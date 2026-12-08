@@ -164,3 +164,7 @@ Werkwijze zoals altijd: eerst een voorstel met onderzoek naar echte bronnen (vid
 3. **Echte aanbeten en aanslaan.** Hoe een aanbeet er echt uitziet per soort en methode (dobber, beetmelder, top van de hengel, voelen bij verticaal vissen); aanslaan op het juiste moment, te vroeg of te laat = mis.
 4. **Goede, realistische drils.** Slip, lijnspanning, hengelbuiging, vis die uitloopt, kopstoten (meerval), vluchten naar obstakels, uitgeput raken; lijnbreuk bij fouten; de molen/reel goed in beeld; landen met handschoen, net of onthaakmat.
 5. **Steigertalk met spontane aanbeten.** Tijdens de steigertalk bijten er zomaar vissen op de hengels in de steunen (beetmelder piept, hengel buigt), en iemand springt op om aan te slaan en te drillen — ook als je zit te kletsen.
+
+## Later: thema's (Bob 7-12-2026, nog niet uitwerken)
+Het kerstthema (kerstmuts voor iedereen, kerstboom vóór de buitentafel, slinger met lampjes langs het witte huis; nu aan/uit met assets/gedrag.json `kerst.aan`) wordt later één van meerdere thema's. Idee: een vaste plek per thema (welke spullen, waar, welke kleding/hoeden, eventueel geluid/muziek), en één instelling welk thema aan staat (of automatisch op datum).
+Thema's om later te maken: **Kerst** (bestaat), **Sinterklaas**, **Pasen**, **Halloween**, en meer. Eerst voorstel, dan bouwen na akkoord.
