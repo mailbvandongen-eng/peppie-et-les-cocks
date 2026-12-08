@@ -51,7 +51,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   let r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); st = await kijk("K");
   moet(r.min < 0.08, `een slok: het flesje komt aan je lippen (${r.min.toFixed(3)} m)`); moet(st.hand?.soort === "bier" && st.hand.zichtbaar, "na de slok heb je het flesje nog");
   // van achteren
-  await kijk("(s.cam.keuze = 'achter', 1)"); await stap(3); moet(!(await kijk("s.cam.fp")), "van achteren kijken kan ook");
+  await kijk("(s.cam.keuze = 'achter', s.cam.pitch = 0.3, s.cam.afstand = 2.2, 1)"); await stap(3); moet(!(await kijk("s.cam.fp")), "van achteren kijken kan ook");
   k = await knoppen(); moet(k[0] === "Slok", "van achteren: dezelfde knoppen");
   await beeld("bier-van-achteren");
   r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); moet(r.min < 0.08, "ook van achteren een slok");
@@ -93,15 +93,15 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
 
   // ---------- 4. de tv ----------
   st = await kijk("K"); if (st.hand) { await stap(3, "B"); }
-  const tvp = await kijk("(() => { const a = KD.__plekken().tv; return [a.x, a.y, a.z]; })()");   // de afstandsbediening; ga ervoor staan, zo ver mogelijk van de tv
-  await kijk(`(() => { const a = new T.Vector3(${tvp}), T0 = W.binnen.meubels.tv.getWorldPosition(new T.Vector3()), kamer = W.domein.duiventil; let best = null;
-    for (let i = 0; i < 16; i++) { const h = i / 16 * Math.PI * 2, q = a.clone().add(new T.Vector3(Math.sin(h) * 0.8, 0, Math.cos(h) * 0.8)); q.y = W.vloer(q.x, q.z, a.y); if (W.inHuis(q.x, q.z) || W.botst(q.x, q.z, null)) continue; const d = q.distanceTo(T0); if (!best || d > best.d) best = { q, d }; }
-    s.loop.pos.copy(best.q); s.loop.yaw = Math.atan2(a.x - best.q.x, a.z - best.q.z); s.cam.yaw = s.loop.yaw + Math.PI; s.cam.pitch = 0.75; s.loop.wankel = 0; return 1; })()`);
+  // voor de tv gaan staan (het scherm wordt gezocht op de vlakke voorkant), op 1,1 m, met de afstandsbediening binnen bereik
+  await kijk(`(() => { const s_ = KD.__maakScherm(), n = new T.Vector3(0, 0, 1).applyQuaternion(s_.quaternion).setY(0).normalize(), a = KD.__plekken().tv; let best = null;
+    for (let i = 0; i < 24; i++) { const h = i / 24 * Math.PI * 2, q = a.clone().add(new T.Vector3(Math.sin(h) * 0.9, 0, Math.cos(h) * 0.9)); q.y = W.vloer(q.x, q.z, a.y); if (W.inHuis(q.x, q.z) || W.botst(q.x, q.z, null)) continue; const v = q.clone().sub(s_.position).setY(0).normalize().dot(n); if (!best || v > best.v) best = { q, v }; }
+    s.loop.pos.copy(best.q); s.loop.yaw = Math.atan2(s_.position.x - best.q.x, s_.position.z - best.q.z); s.cam.yaw = s.loop.yaw + Math.PI; s.cam.pitch = 0.5; s.loop.wankel = 0; return 1; })()`);
   await stap(3); k = await knoppen(); console.log("bij de afstandsbediening", k, JSON.stringify(await kijk("({ ik: s.loop.pos, ab: KD.__plekken().tv, d: KD.__dichtste(s.loop.pos, s.loop.yaw)?.n ?? null, K, modus: s.spel.modus, vast: !!W.fys.vast })"))); moet(k[0] === "Tv aan", "bij de afstandsbediening: A = Tv aan");
   await stap(3, "A"); st = await kijk("K"); moet(st.tv && st.scherm, "de tv is aan: het scherm licht op");
   const scherm = await kijk("(() => { const s_ = KD.__scherm(), n = new T.Vector3(0, 0, 1).applyQuaternion(s_.quaternion), naar = s.loop.pos.clone().sub(s_.position).setY(0).normalize(); const g = s_.geometry.parameters; return { naar: +n.dot(naar).toFixed(2), b: +g.width.toFixed(2), h: +g.height.toFixed(2) }; })()");
   console.log("scherm", JSON.stringify(scherm)); moet(scherm.naar > 0.3 && scherm.b > 0.4 && scherm.b < 0.85 && scherm.h > 0.2 && scherm.h < 0.55, "het scherm kijkt de kamer in en past op de tv");
-  await kijk("(s.cam.keuze = 'achter', 1)");
+  await kijk("(s.cam.keuze = 'achter', s.cam.pitch = 0.25, s.cam.afstand = 2.0, 1)");
   await stap(3); await beeld("tv-aan");
   await kijk("(s.cam.keuze = null, 1)");
   await stap(3); k = await knoppen(); moet(k[0] === "Tv uit", "A = Tv uit"); await stap(3, "A"); st = await kijk("K"); moet(!st.tv && !st.scherm, "de tv is weer uit");

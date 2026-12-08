@@ -67,7 +67,8 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
   const PAN = { staat: "klaar", t: 0, geluid: null };   // klaar = er ligt een gebakken ei in (zoals Bob de keuken keurde); leeg; bakt
 
   // ---------- het koffiezetapparaat ----------
-  const kz = M.koffie, kzB = new THREE.Box3().setFromObject(kz), kzMid = lokaal(kzB.getCenter(V())), kzMin = lokaal(kzB.min), kzMax = lokaal(kzB.max);
+  const kz = M.koffie; kz.rotation.y = 0; kz.updateMatrixWorld(true);   // (de achterkant met het rooster stond naar de keuken) de voorkant naar de keuken, de mok eronder
+  const kzB = new THREE.Box3().setFromObject(kz), kzMid = lokaal(kzB.getCenter(V())), kzMin = lokaal(kzB.min), kzMax = lokaal(kzB.max);
   const kzVoor = Math.max(kzMin.z, kzMax.z);   // de voorkant (de kant van de keuken, +z in het domein)
   /** Een mok met koffie erin (k = 0..1 vol). */
   const maakMok = () => { const g = opMaat(G.mok.scene, { h: 0.095 }), bb = new THREE.Box3().setFromObject(g), z = bb.getSize(V()), r = Math.min(z.x, z.z) / 2 * 0.8;
@@ -79,12 +80,16 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
   const tv = W.binnen.meubels?.tv, ab = M.afstandsbediening;
   const TV = { aan: false, scherm: null, licht: null, t: 0, doek: null };
   /** Het scherm zoeken: stralen van voor de tv naar de tv; wat het eerst geraakt wordt over een vlak stuk is het glas. */
-  function maakScherm(kijker) { if (TV.scherm || !tv) return; tv.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(tv), c = bb.getCenter(V()), z = bb.getSize(V());
-    // de dunne kant van de tv wijst naar de kamer: naar wie de afstandsbediening pakt
-    const n = z.x < z.z ? V(Math.sign(kijker.x - c.x) || 1, 0, 0) : V(0, 0, Math.sign(kijker.z - c.z) || 1);
-    const u = V(-n.z, 0, n.x), breed = Math.abs(u.x) * z.x + Math.abs(u.z) * z.z, punten = [];
+  /** Stralen van één kant (n) op de tv af: waar ze raken (diepte d), over een raster van breed × hoog. */
+  function taster(n, bb) { const c = bb.getCenter(V()), z = bb.getSize(V()), u = V(-n.z, 0, n.x), breed = Math.abs(u.x) * z.x + Math.abs(u.z) * z.z, punten = [];
     for (let i = 0; i <= 16; i++) for (let j = 0; j <= 12; j++) { const uu = (i / 16 - 0.5) * breed, yy = bb.min.y + (j / 12) * z.y, o = c.clone().addScaledVector(u, uu).setY(yy).addScaledVector(n, 1); ray.set(o, n.clone().negate()); ray.far = 2;
       const h = ray.intersectObject(tv, true)[0]; if (h) punten.push({ d: h.distance, u: uu, y: yy }); }
+    return { punten, u, breed }; }
+  function maakScherm() { if (TV.scherm || !tv) return; tv.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(tv), c = bb.getCenter(V()), z = bb.getSize(V());
+    // de voorkant: van de twee platte kanten die waar de stralen in het bovenste stuk het vlakst raken (glas); de achterkant heeft een bult en een voet
+    const as = z.x < z.z ? V(1, 0, 0) : V(0, 0, 1), kanten = [as.clone(), as.clone().negate()].map((n) => { const t = taster(n, bb), boven = t.punten.filter((q) => q.y > bb.min.y + z.y * 0.4).map((q) => q.d);
+      const gem = boven.reduce((a, b) => a + b, 0) / Math.max(1, boven.length), sd = Math.sqrt(boven.reduce((a, b) => a + (b - gem) ** 2, 0) / Math.max(1, boven.length)); return { n, ...t, sd: boven.length > 10 ? sd : 9 }; });
+    const { n, punten, u } = kanten.sort((a, b) => a.sd - b.sd)[0];
     if (!punten.length) return; const voor = Math.min(...punten.map((q) => q.d)), glas = punten.filter((q) => q.d < voor + 0.025 && q.y > bb.min.y + z.y * 0.2);
     const u0 = Math.min(...glas.map((q) => q.u)), u1 = Math.max(...glas.map((q) => q.u)), y0 = Math.min(...glas.map((q) => q.y)), y1 = Math.max(...glas.map((q) => q.y));
     const b = Math.max(0.1, (u1 - u0) * 0.96), h = Math.max(0.06, (y1 - y0) * 0.96);
@@ -136,9 +141,9 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
     bakEi() { PAN.staat = "bakt"; PAN.t = 0; gaar.value = 0; ei.visible = true; PAN.geluid = speel("sissen", wereld(pan), 0.9); },
     opBord() { const b = opMaat(G.bord.scene, { b: 0.26 }), e = opMaat(G["gebakken-ei"].scene, { b: 0.14 }); e.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.onBeforeCompile = () => {}; o.material.customProgramCacheKey = () => "ei-bord"; o.material.transparent = false; } }); e.position.y = 0.012; e.rotation.y = 0.4; b.add(e); ei.visible = false; PAN.staat = "leeg"; pakIn({ soort: "bord", obj: b, ei: e, happen: 0 }); },
     eet() { if (!hand?.ei || hand.happen >= 3) return; eten = { t: 0 }; stil(3.4); },
-    zetKoffie() { const m = maakMok(); m.position.set(kzMid.x, y + WB + 0.002, kzVoor - 0.075); m.rotation.y = Math.PI / 2; D.add(m); zetKoffie(m, 0); KOFFIE.mok = m; KOFFIE.staat = "loopt"; KOFFIE.t = 0; KOFFIE.geluid = speel("pruttelen", wereld(kz), 0.9); },
+    zetKoffie() { const m = maakMok(); m.position.set(kzMid.x, y + WB + 0.002, kzVoor - 0.045); m.rotation.y = Math.PI / 2; D.add(m); zetKoffie(m, 0); KOFFIE.mok = m; KOFFIE.staat = "loopt"; KOFFIE.t = 0; KOFFIE.geluid = speel("pruttelen", wereld(kz), 0.9); },
     pakMok() { const m = KOFFIE.mok; if (!m) return; const w_ = wereld(m); D.remove(m); m.position.copy(w_); KOFFIE.mok = null; KOFFIE.staat = "leeg"; pakIn({ soort: "mok", obj: m, koffie: 1 }); },
-    tv() { const p = speler(); maakScherm(p ? p.g.position : V()); TV.aan = !TV.aan; if (TV.scherm) TV.scherm.visible = TV.aan; if (TV.licht) TV.licht.intensity = TV.aan ? 0.9 : 0; if (ab) speel("afstandsbediening", wereld(ab), 0.9); },
+    tv() { maakScherm(); TV.aan = !TV.aan; if (TV.scherm) TV.scherm.visible = TV.aan; if (TV.licht) TV.licht.intensity = TV.aan ? 0.9 : 0; if (ab) speel("afstandsbediening", wereld(ab), 0.9); },
     neerzetten() { const p = speler(); if (!hand || !p) return; legNeer(neerPlek(p.g.position, p.g.rotation.y)); },
     pakOp(h) { const i = los.indexOf(h); if (i < 0 || hand) return; los.splice(i, 1); pakIn(h); },
   };
@@ -198,6 +203,7 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
       inKast: inKast.visible, plank1: +plank1.toFixed(3), plank2: +plank2.toFixed(3), deurVak: +deurVak.toFixed(3), pan: PAN.staat, gaar: +gaar.value.toFixed(2), koffie: KOFFIE.staat,
       mokVol: KOFFIE.mok ? +KOFFIE.mok.userData.koffie.position.y.toFixed(3) : null, tv: TV.aan, scherm: !!TV.scherm?.visible, hand: hand ? { soort: hand.soort, koffie: hand.koffie ?? null, happen: hand.happen ?? null, zichtbaar: hand.obj.visible } : null, los: los.map((h) => h.soort), eten: !!eten }),
     __dichtste: (pos, yaw) => dichtste(pos, yaw),
+    __maakScherm: () => { maakScherm(); return TV.scherm; },
     __hand: () => hand?.obj ?? null, __los: () => los, __scherm: () => TV.scherm,
     __plekken: () => ({ koelkast: voorKoelkast(), pan: voorPan(), koffie: voorKoffie(), tv: ab ? wereld(ab) : null, kg: wereld(kg), panW: wereld(pan), kz: wereld(kz), tvW: tv ? wereld(tv) : null }),
   };
