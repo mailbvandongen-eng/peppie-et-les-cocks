@@ -27,6 +27,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const beeld = async (naam) => { if (!process.env.BEELD) return; const png = await p.evaluate(() => { const s = window.__spel; s.renderer.setPixelRatio(1.5); s.spel.geenBeeld = false; s.spel.teken(); s.spel.geenBeeld = true; return s.renderer.domElement.toDataURL("image/png"); });
     require("fs").writeFileSync(`${UIT}/${naam}.png`, Buffer.from(png.split(",")[1], "base64")); console.log("beeld", `${UIT}/${naam}.png`, new Date().toLocaleTimeString()); };
 
+  const ogenDbg = (wat) => kijk(`(() => { const h = KD.__hand(); if (!h) return null; const c = s.camera.position, d = new T.Vector3(); s.camera.getWorldDirection(d); const m = new T.Box3().setFromObject(h).getCenter(new T.Vector3()), v = m.clone().sub(c);
+    return { wat: "${'${wat}'}", hoek: +(Math.acos(v.normalize().dot(d)) * 57.3).toFixed(1), hand: +m.distanceTo(s.peppie.m.plek("DEF-handR")).toFixed(3), fp: !!s.cam.fp, pitch: s.cam.pitch }; })()`).then((r) => console.log("in beeld?", JSON.stringify(r)));
   const st0 = await kijk("K"); console.log("staat", JSON.stringify(st0));
   moet(!!st0, "de keuken doet mee (W.keukenDoen)");
   moet(st0.plank1 > 1.0 && st0.plank1 < 1.2 && st0.plank2 > st0.plank1 + 0.15 && st0.deurVak > 0.85 && st0.deurVak < 1.2, `de planken en het deurvak gevonden (${st0.plank1}, ${st0.plank2}, deur ${st0.deurVak})`);
@@ -44,10 +46,9 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(st.hand?.soort === "bier" && st.flessen === 4, "een biertje in je hand, één minder in de deur");
   const handAfst = await kijk("(() => { const h = KD.__hand(), b = new T.Box3().setFromObject(h).getCenter(new T.Vector3()); return +b.distanceTo(s.peppie.m.plek('DEF-handR')).toFixed(3); })()");
   moet(handAfst < 0.16, `het flesje zit in je rechterhand (${handAfst} m)`);
-  await beeld("bier-in-de-hand-ogen");
   k = await knoppen(); moet(k[1] === "Dicht", "met het bier in je hand: B = Dicht");
   await stap(20, "B", "K.koelkast <= 0"); st = await kijk("K"); moet(st.koelkast === 0 && st.deurHoek > -0.01 && !st.inKast, "Dicht: de deur gaat weer dicht");
-  await weg(); await stap(3); k = await knoppen(); console.log("met bier", k); moet(k[0] === "Slok" && k[1] === "Neerzetten", "met een biertje in de kamer: A = Slok, B = Neerzetten");
+  await weg(); await kijk("(s.cam.pitch = 0.7, 1)"); await stap(12); await ogenDbg("bier"); await beeld("bier-in-de-hand-ogen"); k = await knoppen(); console.log("met bier", k); moet(k[0] === "Slok" && k[1] === "Neerzetten", "met een biertje in de kamer: A = Slok, B = Neerzetten");
   let r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); st = await kijk("K");
   moet(r.min < 0.08, `een slok: het flesje komt aan je lippen (${r.min.toFixed(3)} m)`); moet(st.hand?.soort === "bier" && st.hand.zichtbaar, "na de slok heb je het flesje nog");
   // van achteren
@@ -88,7 +89,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await weg(); await stap(3); k = await knoppen(); moet(k[0] === "Drink", "met de mok: A = Drink");
   r = await stap(40, "A", "s.peppie.proostT <= 0 && s.loop.wankel <= 0", lip); st = await kijk("K");
   moet(r.min < 0.08 && st.hand?.koffie < 0.7, `een slok koffie: de mok aan je lippen (${r.min.toFixed(3)} m) en leger (${st.hand?.koffie})`);
-  await beeld("koffie-in-de-hand");
+  await kijk("(s.cam.pitch = 0.7, 1)"); await stap(12); await ogenDbg("mok"); await beeld("koffie-in-de-hand");
   await stap(3, "B"); st = await kijk("K"); moet(!st.hand && st.los.includes("mok"), "de mok staat neer");
 
   // ---------- 4. de tv ----------

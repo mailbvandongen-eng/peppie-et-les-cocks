@@ -80,24 +80,26 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
   const tv = W.binnen.meubels?.tv, ab = M.afstandsbediening;
   const TV = { aan: false, scherm: null, licht: null, t: 0, doek: null };
   /** Het scherm zoeken: stralen van voor de tv naar de tv; wat het eerst geraakt wordt over een vlak stuk is het glas. */
-  /** Stralen van één kant (n) op de tv af: waar ze raken (diepte d), over een raster van breed × hoog. */
-  function taster(n, bb) { const c = bb.getCenter(V()), z = bb.getSize(V()), u = V(-n.z, 0, n.x), breed = Math.abs(u.x) * z.x + Math.abs(u.z) * z.z, punten = [];
-    for (let i = 0; i <= 16; i++) for (let j = 0; j <= 12; j++) { const uu = (i / 16 - 0.5) * breed, yy = bb.min.y + (j / 12) * z.y, o = c.clone().addScaledVector(u, uu).setY(yy).addScaledVector(n, 1); ray.set(o, n.clone().negate()); ray.far = 2;
-      const h = ray.intersectObject(tv, true)[0]; if (h) punten.push({ d: h.distance, u: uu, y: yy }); }
-    return { punten, u, breed }; }
-  function maakScherm() { if (TV.scherm || !tv) return; tv.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(tv), c = bb.getCenter(V()), z = bb.getSize(V());
-    // de voorkant: van de twee platte kanten die waar de stralen in het bovenste stuk het vlakst raken (glas); de achterkant heeft een bult en een voet
-    const as = z.x < z.z ? V(1, 0, 0) : V(0, 0, 1), kanten = [as.clone(), as.clone().negate()].map((n) => { const t = taster(n, bb), boven = t.punten.filter((q) => q.y > bb.min.y + z.y * 0.4).map((q) => q.d);
-      const gem = boven.reduce((a, b) => a + b, 0) / Math.max(1, boven.length), sd = Math.sqrt(boven.reduce((a, b) => a + (b - gem) ** 2, 0) / Math.max(1, boven.length)); return { n, ...t, sd: boven.length > 10 ? sd : 9 }; });
-    const { n, punten, u } = kanten.sort((a, b) => a.sd - b.sd)[0];
-    if (!punten.length) return; const voor = Math.min(...punten.map((q) => q.d)), glas = punten.filter((q) => q.d < voor + 0.025 && q.y > bb.min.y + z.y * 0.2);
-    const u0 = Math.min(...glas.map((q) => q.u)), u1 = Math.max(...glas.map((q) => q.u)), y0 = Math.min(...glas.map((q) => q.y)), y1 = Math.max(...glas.map((q) => q.y));
-    const b = Math.max(0.1, (u1 - u0) * 0.96), h = Math.max(0.06, (y1 - y0) * 0.96);
+  /** Het scherm zoeken, in de eigen assen van de tv (het domein staat schuin): stralen van beide platte kanten op de tv af; de kant waar ze in het
+   *  bovenste stuk het vlakst raken is het glas (de achterkant heeft een bult en een voet). Daar komt een lichtgevend vlak op. */
+  function maakScherm() { if (TV.scherm || !tv) return; tv.updateMatrixWorld(true);
+    const inv = tv.matrixWorld.clone().invert(), lb = new THREE.Box3(); tv.traverse((o) => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); lb.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); });
+    const lc = lb.getCenter(V()), lz = lb.getSize(V()), as = lz.x < lz.z ? V(1, 0, 0) : V(0, 0, 1), naarW = (l) => tv.localToWorld(l.clone());
+    const taster = (n) => { const u = V(-n.z, 0, n.x), breed = Math.abs(u.x) * lz.x + Math.abs(u.z) * lz.z, diep = Math.abs(n.x) * lz.x + Math.abs(n.z) * lz.z, punten = [];
+      for (let i = 0; i <= 20; i++) for (let j = 0; j <= 14; j++) { const uu = (i / 20 - 0.5) * breed * 0.98, yy = lb.min.y + (j / 14) * lz.y, oL = lc.clone().addScaledVector(u, uu).setY(yy).addScaledVector(n, diep / 2 + 0.3), o = naarW(oL);
+        ray.set(o, naarW(oL.clone().sub(n)).sub(o).normalize()); ray.far = 5; const h = ray.intersectObject(tv, true)[0]; if (!h) continue; const pL = tv.worldToLocal(h.point.clone()); punten.push({ d: h.distance, u: pL.dot(u), y: pL.y, n: pL.dot(n) }); }
+      const boven = punten.filter((q) => q.y > lb.min.y + lz.y * 0.4).map((q) => q.d), gem = boven.reduce((a, b) => a + b, 0) / Math.max(1, boven.length);
+      return { n, u, punten, sd: boven.length > 10 ? Math.sqrt(boven.reduce((a, b) => a + (b - gem) ** 2, 0) / boven.length) : 9 }; };
+    const { n, u, punten } = [taster(as.clone()), taster(as.clone().negate())].sort((a, b) => a.sd - b.sd)[0];
+    if (!punten.length) return; const voor = Math.min(...punten.map((q) => q.d)), glas = punten.filter((q) => q.d < voor + 0.02 && q.y > lb.min.y + lz.y * 0.2);
+    const u0 = Math.min(...glas.map((q) => q.u)), u1 = Math.max(...glas.map((q) => q.u)), y0 = Math.min(...glas.map((q) => q.y)), y1 = Math.max(...glas.map((q) => q.y)), front = Math.max(...glas.map((q) => q.n));
+    const c0 = naarW(V()), sU = naarW(u).distanceTo(c0), sY = naarW(V(0, 1, 0)).distanceTo(c0), sN = naarW(n).distanceTo(c0);
+    const b = Math.max(0.1, (u1 - u0) * sU * 0.97 + 0.02), h = Math.max(0.06, (y1 - y0) * sY * 0.97 + 0.02);
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 144; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; TV.doek = { cv, t };
-    const s_ = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
-    s_.position.copy(c).addScaledVector(n, 1 - voor + 0.004).addScaledVector(u, (u0 + u1) / 2).setY((y0 + y1) / 2);
-    s_.lookAt(s_.position.clone().add(n)); s_.visible = false; scene.add(s_); TV.scherm = s_; tekenTv(0);
-    TV.licht = new THREE.PointLight("#9fc4ff", 0, 3.2, 1.6); TV.licht.position.copy(s_.position).addScaledVector(n, 0.4); scene.add(TV.licht); }
+    const s_ = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })), nW = naarW(n).sub(c0).normalize();
+    s_.position.copy(naarW(V().addScaledVector(u, (u0 + u1) / 2).setY((y0 + y1) / 2).addScaledVector(n, front + 0.004 / sN)));
+    s_.lookAt(s_.position.clone().add(nW)); s_.visible = false; scene.add(s_); TV.scherm = s_; tekenTv(0);
+    TV.licht = new THREE.PointLight("#9fc4ff", 0, 3.2, 1.6); TV.licht.position.copy(s_.position).addScaledVector(nW, 0.4); scene.add(TV.licht); }
   /** Het beeld op de tv: de rivier met een oever, de lucht en drijvende wolken (zelf getekend; geen merk of zender). */
   function tekenTv(t) { const { cv, t: tx } = TV.doek, x = cv.getContext("2d"), w = cv.width, h = cv.height;
     let g = x.createLinearGradient(0, 0, 0, h * 0.55); g.addColorStop(0, "#5c9bd6"); g.addColorStop(1, "#bcdcf2"); x.fillStyle = g; x.fillRect(0, 0, w, h * 0.55);
