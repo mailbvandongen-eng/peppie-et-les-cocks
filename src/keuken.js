@@ -125,7 +125,7 @@ export async function maakKeuken({ dom, laad, plaats, schilderij }) {
   const WC = K.wc;
   uit.meubels.douche = P(G.douchecabine.scene, { h: 2.1, x: WC.x1 - 0.64, z: WC.z1 - 0.5, yaw: Math.PI }); hard(WC.x1 - 1.26, WC.z1 - 1.0, WC.x1, WC.z1);
   uit.meubels.wc = P(G.toilet.scene, { h: 0.78, x: WC.x0 + 0.32, z: WC.z1 - 0.32, yaw: Math.PI }); hard(WC.x0, WC.z1 - 0.68, WC.x0 + 0.62, WC.z1);
-  { const w = P(G.wastafel.scene, { b: 0.6, x: WC.x1 - 0.65, z: z0 + 0.22, yaw: 0 }); uit.meubels.wasbak = w; D.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(w), rand = wb.min.y + (wb.max.y - wb.min.y) * 0.8, zw = new THREE.Color("#1d1e20"), hout = new THREE.Color("#8a6a48"), q = new THREE.Vector3();
+  { const w = P(G.wastafel.scene, { b: 0.6, x: WC.x1 - 0.65, z: z0 + 0.22, yaw: 0 }); uit.meubels.wasbak = w; D.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(w), rand = wb.min.y + (wb.max.y - wb.min.y) * 0.7, zw = new THREE.Color("#1d1e20"), hout = new THREE.Color("#8a6a48"), q = new THREE.Vector3();
     w.traverse((o) => { if (!o.isMesh) return; o.geometry = o.geometry.clone(); const pos = o.geometry.attributes.position, kl = new Float32Array(pos.count * 3);   /* het model is één stuk: per hoekpunt kleuren, boven de rand zwart (wasbak en kraan), eronder het houten kastje */
       for (let i = 0; i < pos.count; i++) { q.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); (q.y > rand ? zw : hout).toArray(kl, i * 3); }
       o.geometry.setAttribute("color", new THREE.BufferAttribute(kl, 3)); o.material = o.material.clone(); o.material.map = null; o.material.vertexColors = true; o.material.color = new THREE.Color("#ffffff"); o.material.roughness = 0.45; }); hard(WC.x1 - 1.0, z0, WC.x1 - 0.3, z0 + 0.45); }
