@@ -1531,6 +1531,12 @@ const intro = { gespeeld: false, bron: null, gain: null,
       const g = geluid.ctx.createGain(), b = geluid.ctx.createBufferSource(); g.gain.value = W.gedrag?.geluid?.intro ?? 0.8; g.connect(geluid.ctx.destination); b.buffer = buf; b.connect(g); b.start(); this.bron = b; this.gain = g; b.onended = () => { if (this.bron === b) this.bron = this.gain = null; }; } catch (e) { console.warn("intro:", e?.message); } },
   stop() { if (!this.gain || !geluid.ctx) return; const t = geluid.ctx.currentTime, gg = this.gain.gain; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value, t); gg.linearRampToValueAtTime(0, t + 2); try { this.bron.stop(t + 2.1); } catch {} this.bron = this.gain = null; } };
 W.intro = intro; W.naarMenu = () => naarMenu();   // (tests)
+// (Bob 8-12: "het liedje speelde af [in een andere app], toen ik de app sloot stopte het") staat Peppie niet meer op het scherm, dan gaat al het
+// geluid uit (de intro stopt, de geluidsmotor pauzeert); kom je terug, dan gaat de geluidsmotor weer aan (de intro niet opnieuw).
+document.addEventListener("visibilitychange", () => { if (!geluid.ctx) return;
+  if (document.visibilityState === "hidden") { if (intro.bron) { try { intro.bron.stop(); } catch {} intro.bron = intro.gain = null; } geluid.stopStem?.(); geluid.ctx.suspend?.(); }
+  else geluid.ctx.resume?.(); });
+addEventListener("pagehide", () => { try { intro.bron?.stop(); geluid.ctx?.suspend?.(); } catch {} });
 document.addEventListener("pointerdown", () => { if (spel.modus === "menu" && !$("#menu").hidden) { geluid.start(); intro.speel(); } }, { capture: true });
 W.keuze = maakKarakterKeuze({ kies: (naam) => kiesSpeler(naam), spelen: () => $("#spelen")?.click() });   // het startscherm: het gekozen karakter groot, Kies karakter opent de lijst (Bob 5-12)
 // in het menu: wie speelt er al? Die figuur is bezet (iemand anders speelt hem); staat jouw keuze op bezet, dan schuif je door
