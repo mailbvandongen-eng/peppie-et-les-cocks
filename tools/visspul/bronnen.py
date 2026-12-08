@@ -41,9 +41,9 @@ N = {
 }
 # als tekst invoegen (de opmaak van de bestaande regels blijft precies zoals hij is); bestaat een sleutel al, dan eerst eruit
 t = open(P).read(); d = json.loads(t)
-for k in N:
-    if k in d:
-        i = t.index(json.dumps(k, ensure_ascii=False) + ':'); j = t.index('\n "', i + 1) if '\n "' in t[i + 1:] else t.rindex('\n}'); t = t[:i] + t[j + 2:]
+eerste = [k for k in N if k in d]
+if eerste:   # dit blok staat er al (achteraan, aaneengesloten): eruit en opnieuw zetten
+    i = min(t.index("\n " + json.dumps(k, ensure_ascii=False) + ":") for k in eerste); t = t[:i].rstrip().rstrip(",") + "\n}"
 blok = ",\n".join(" " + json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v, ensure_ascii=False, indent=1).replace("\n", "\n ") for k, v in N.items())
 t = t.rstrip(); assert t.endswith('}'); t = t[:-1].rstrip() + ",\n" + blok + "\n}\n"
 json.loads(t); open(P, 'w').write(t)

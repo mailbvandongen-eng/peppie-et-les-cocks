@@ -3037,7 +3037,7 @@
   }
  },
  "spullen/leefnet-opgevouwen.glb": {
-  "naam": "Leefnet 3 m, opgevouwen (alle ringen op elkaar)",
+  "naam": "Leefnet 3 m, opgevouwen: alle ringen plat op elkaar op de grond",
   "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/vissen.py",
   "maker": "eigen werk",
   "licentie": "Eigen werk",
