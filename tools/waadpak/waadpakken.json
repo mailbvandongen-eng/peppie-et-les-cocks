@@ -43,6 +43,15 @@
    "band": { "soort": "breed", "breed": 0.055, "kleur": "#4a5838", "rand": "#151515", "kruis": false },
    "borst": { "soort": "zak", "klep": "#161616" },
    "knie": { "soort": "ribbel", "kleur": "#3b4630" }
+  },
+  {
+   "naam": "bob-bruin", "lijf": "bob", "pak": "Bobs bruine neopreen borstwaadpak met waadriem (ref/bob-waadpak-meerval.jpg: donkerbruin neopreen tot onder de oksels, riem om het middel, grijze laarzen; zelfde soort pak als Daves Shakespeare Sigma)", "bron": "Bobs foto ref/bob-waadpak-meerval.jpg (8-12)",
+   "stof": "neopreen", "ruim": 0.009, "lubber": 0, "ruimBoven": 0.011,
+   "kleur": "#3a2c24", "laars": "#77746b", "zool": "#2c2b28", "bies": "#141414",
+   "band": { "soort": "breed", "breed": 0.05, "kleur": "#3a2c24", "rand": "#141414", "kruis": false },
+   "borst": { "soort": "zak", "klep": "#1a1512" },
+   "knie": { "soort": "rond", "kleur": "#33271f" },
+   "riem": { "boven": 0.2, "breed": 0.045, "kleur": "#121212", "gesp": "#3a3a3a" }
   }
  ]
 }

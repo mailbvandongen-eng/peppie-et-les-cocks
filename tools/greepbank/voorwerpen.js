@@ -185,8 +185,6 @@ export const VOORWERPEN = [
     handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst() } },
   { pad: "bootspul/scotty-telefoonhouder.glb", naam: "Scotty-telefoonhouder", uitleg: "25 cm hoog: in één hand",
     handelingen: { vasthouden: B.voorHeup({ rond: true }), "voor je borst": B.voorBorst() } },
-  { pad: "bootspul/scotty-tafeltje.glb", naam: "Scotty-tafeltje", uitleg: "30 x 20 cm op een gear head: in één hand",
-    handelingen: { dragen: B.dragen() } },
   { pad: "elektronica/garmin-striker-4.glb", naam: "Garmin STRIKER 4 (strepenkijker)", uitleg: "9,2 x 15,1 x 4,3 cm op de beugel: in één hand of voor de borst",
     handelingen: { "aan de hand": B.aanHengsel() } },
   { pad: "elektronica/garmin-echomap-uhd2-93sv.glb", naam: "Garmin ECHOMAP UHD2 93sv", uitleg: "26,4 x 16,6 cm op de beugel: in één hand of voor de borst",

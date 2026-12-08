@@ -3186,6 +3186,26 @@
    "reden": "kleding over een railing"
   }
  },
+ "kleding/waadpak-bob-bruin.glb": {
+  "naam": "Bobs bruine neopreen borstwaadpak met waadriem en grijze laarzen (aan te trekken, op Bobs skelet)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py, regel 'bob-bruin' in tools/waadpak/waadpakken.json, naar Bobs foto ref/bob-waadpak-meerval.jpg (riem: tools/waadpak/textuur.py)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding"
+  }
+ },
+ "kleding/waadpak-bob-bruin-hangend.glb": {
+  "naam": "Bobs bruine neopreen borstwaadpak, dubbelgevouwen over een railing (knoop railing)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk",
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding over een railing"
+  }
+ },
  "elektronica/stekkerdoos-6.glb": {
   "naam": "Stekkerdoos met 6 Franse stopcontacten (type E), schakelaar, 1,5 m snoer met stekker; 41 x 4 x 5,6 cm",
   "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; maten van gangbare 6-voudige stekkerdozen; geen merk",
@@ -3248,14 +3268,14 @@
    "reden": "vast in een Scotty-houder"
   }
  },
- "bootspul/scotty-tafeltje.glb": {
-  "naam": "Scotty-tafeltje (aas-/gereedschapsplankje 30 x 20 cm met bekerhouder) op een gear head",
-  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; welk Scotty-tafeltje precies is nog een vraag aan Bob",
+ "bootspul/boottafel.glb": {
+  "naam": "Ultimate Boat Table & Mount: zwart kunststof blad ± 40 x 30 cm met opstaande rand en bevestigingsgaatjes, op een draaibare voet met rode vergrendelhendel en railvoet; zonder opdruk",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py naar voorbeeld/ultimate-boat-table.png (visdeal.nl); blad volgens Bob ± 40 x 30 cm, voet geschat uit de foto",
   "maker": "eigen werk",
   "licentie": "Eigen werk",
   "botsing": {
    "soort": "geen",
-   "reden": "vast in een Scotty-houder"
+   "reden": "vast op de boot (railvoet)"
   }
  },
  "elektronica/garmin-striker-4.glb": {

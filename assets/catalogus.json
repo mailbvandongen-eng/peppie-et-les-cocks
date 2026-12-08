@@ -743,6 +743,34 @@
   "voorbeeld": "assets/_voorbeeld/binnen_commode.glb.jpg"
  },
  {
+  "bestand": "binnen/douchecabine.glb",
+  "map": "binnen",
+  "naam": "Douchecabine met glazen deur (badkamer van de duiventil)",
+  "bron": "“Shower Cabin” — Heliona, Sketchfab (uid e2c6a8dd490e4e4398378e1f6c9121a8); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd (30 000 → 8 000 driehoeken, FOUT=0.005), 2,10 m hoog, 1,22 × 0,98 m",
+  "licentie": "CC BY 4.0",
+  "kb": 267,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "blok",
+   "waar": "de badkamer: src/keuken.js (dom.blokken)",
+   "kader": [
+    1.21,
+    2.1,
+    0.974
+   ],
+   "midden": [
+    0,
+    1.05,
+    0
+   ]
+  },
+  "driehoeken": 8078,
+  "texturen": 7,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/binnen_douchecabine.glb.jpg"
+ },
+ {
   "bestand": "binnen/eettafel.glb",
   "map": "binnen",
   "naam": "Eettafel van licht hout",
@@ -1495,7 +1523,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
+   "waar": "de badkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.478,
     0.744,
@@ -1559,7 +1587,7 @@
   "oud": false,
   "botsing": {
    "soort": "blok",
-   "waar": "de keuken en de slaapkamer van de duiventil: src/keuken.js (dom.blokken)",
+   "waar": "de badkamer van de duiventil: src/keuken.js (dom.blokken)",
    "kader": [
     0.647,
     1.008,
@@ -1706,6 +1734,24 @@
   "voorbeeld": "assets/_voorbeeld/bomen_wilg.glb.jpg"
  },
  {
+  "bestand": "bootspul/boottafel.glb",
+  "map": "bootspul",
+  "naam": "Ultimate Boat Table & Mount: zwart kunststof blad ± 40 x 30 cm met opstaande rand en bevestigingsgaatjes, op een draaibare voet met rode vergrendelhendel en railvoet; zonder opdruk",
+  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py naar voorbeeld/ultimate-boat-table.png (visdeal.nl); blad volgens Bob ± 40 x 30 cm, voet geschat uit de foto",
+  "licentie": "Eigen werk",
+  "kb": 16,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "vast op de boot (railvoet)"
+  },
+  "driehoeken": 1212,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/bootspul_boottafel.glb.jpg"
+ },
+ {
   "bestand": "bootspul/scotty-ballmount.glb",
   "map": "bootspul",
   "naam": "Scotty Ball Mounting System met gear head (± 24 cm), zwart, zonder opdruk",
@@ -1740,24 +1786,6 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/bootspul_scotty-blok.glb.jpg"
- },
- {
-  "bestand": "bootspul/scotty-tafeltje.glb",
-  "map": "bootspul",
-  "naam": "Scotty-tafeltje (aas-/gereedschapsplankje 30 x 20 cm met bekerhouder) op een gear head",
-  "bron": "Zelf gebouwd in Blender met de bouwstenen (tools/bouwstenen/bs.py), tools/visspul/boot.py; welk Scotty-tafeltje precies is nog een vraag aan Bob",
-  "licentie": "Eigen werk",
-  "kb": 16,
-  "nieuw": true,
-  "oud": false,
-  "botsing": {
-   "soort": "geen",
-   "reden": "vast in een Scotty-houder"
-  },
-  "driehoeken": 1224,
-  "texturen": 0,
-  "maxpx": 0,
-  "voorbeeld": "assets/_voorbeeld/bootspul_scotty-tafeltje.glb.jpg"
  },
  {
   "bestand": "bootspul/scotty-telefoonhouder.glb",
@@ -3586,9 +3614,20 @@
   "naam": "Gedrag per asset: per dier een bereik voor trek, tempo, aarzeling en poepen",
   "bron": "Zelf opgesteld (asset manager, stap Gedrag)",
   "licentie": "eigen werk",
-  "kb": 26,
+  "kb": 28,
   "nieuw": true,
   "oud": false
+ },
+ {
+  "bestand": "geluid/afstandsbediening.mp3",
+  "map": "geluid",
+  "naam": "Klik van de afstandsbediening (tv aan/uit)",
+  "bron": "“MECHClik_Plastic Button on off remote_SonicAgency.wav” van afectos.de.sonido — Freesound #615059",
+  "licentie": "CC0",
+  "kb": 5,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/afstandsbediening.mp3"
  },
  {
   "bestand": "geluid/autodeur.mp3",
@@ -3635,6 +3674,17 @@
   "geluid": "assets/geluid/bel.mp3"
  },
  {
+  "bestand": "geluid/bier-open.mp3",
+  "map": "geluid",
+  "naam": "Een flesje bier gaat open (pop en tik)",
+  "bron": "“Beer bottle - Pop and cling” van ldezem — Freesound #386169 (0–1,6 s)",
+  "licentie": "CC0",
+  "kb": 20,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/bier-open.mp3"
+ },
+ {
   "bestand": "geluid/boef.mp3",
   "map": "geluid",
   "naam": "Doffe klap tegen een kip",
@@ -3670,6 +3720,39 @@
    "reden": "een geluid, geen model"
   },
   "geluid": "assets/geluid/buitenboord.mp3"
+ },
+ {
+  "bestand": "geluid/cobra-dreun.mp3",
+  "map": "geluid",
+  "naam": "Cobra: de dreun met naklank",
+  "bron": "“Big Firecracker” van Kinoton — Freesound #414515 (echte opname van een zware vuurwerkbom met lange natuurlijke galm; mono, 0,28–5,0 s, piek -1 dB)",
+  "licentie": "CC0",
+  "kb": 31,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/cobra-dreun.mp3"
+ },
+ {
+  "bestand": "geluid/cobra-knal.mp3",
+  "map": "geluid",
+  "naam": "Cobra: de knal",
+  "bron": "“Real explosion recording (new year's eve, no effects)” van modusmogulus — Freesound #784163 (echte opname, 6 g flitspoeder; mono, 0–1,9 s, piek -1 dB)",
+  "licentie": "CC0",
+  "kb": 17,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/cobra-knal.mp3"
+ },
+ {
+  "bestand": "geluid/cobra-lont.mp3",
+  "map": "geluid",
+  "naam": "Cobra: sissende lont",
+  "bron": "“fuse_burning_48khz.wav” van elonen — Freesound #45650 (echte opname van een vuurwerklont; mono, 0,15–4,15 s, piek -1 dB)",
+  "licentie": "CC0",
+  "kb": 42,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/cobra-lont.mp3"
  },
  {
   "bestand": "geluid/dave-plas.mp3",
@@ -3850,6 +3933,28 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/knap.mp3"
+ },
+ {
+  "bestand": "geluid/koelkast-dicht.mp3",
+  "map": "geluid",
+  "naam": "Koelkastdeur gaat dicht",
+  "bron": "“Fridge Door open:close_1-2.aif” van lucaslara — Freesound #154460 (5,2–7,0 s)",
+  "licentie": "CC0",
+  "kb": 22,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/koelkast-dicht.mp3"
+ },
+ {
+  "bestand": "geluid/koelkast-open.mp3",
+  "map": "geluid",
+  "naam": "Koelkastdeur gaat open",
+  "bron": "“Fridge Door open:close_1-2.aif” van lucaslara — Freesound #154460 (1,7–3,6 s)",
+  "licentie": "CC0",
+  "kb": 23,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/koelkast-open.mp3"
  },
  {
   "bestand": "geluid/krekels-avond.mp3",
@@ -4036,6 +4141,17 @@
   "geluid": "assets/geluid/proost.mp3"
  },
  {
+  "bestand": "geluid/pruttelen.mp3",
+  "map": "geluid",
+  "naam": "Pruttelende koffie (koffie zetten in de keuken van de duiventil)",
+  "bron": "“Coffee _Percolating_Figuried.wav” van Benjifiguried — Freesound #614933 (70–82 s, genormaliseerd)",
+  "licentie": "CC0",
+  "kb": 141,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/pruttelen.mp3"
+ },
+ {
   "bestand": "geluid/reel.mp3",
   "map": "geluid",
   "naam": "Indraaien",
@@ -4089,6 +4205,17 @@
   "nieuw": true,
   "oud": false,
   "geluid": "assets/geluid/schapen.mp3"
+ },
+ {
+  "bestand": "geluid/sissen.mp3",
+  "map": "geluid",
+  "naam": "Een ei dat in de koekenpan sist (eieren bakken in de keuken van de duiventil)",
+  "bron": "“Egg frying in pan” van Squidems — Freesound #709951 (4–16 s, genormaliseerd)",
+  "licentie": "CC0",
+  "kb": 141,
+  "nieuw": true,
+  "oud": false,
+  "geluid": "assets/geluid/sissen.mp3"
  },
  {
   "bestand": "geluid/slip.mp3",
@@ -4501,7 +4628,7 @@
   "naam": "Grepen: hoe een personage elk voorwerp vasthoudt (handpalm op het voorwerp, kromming per vinger)",
   "bron": "Gemaakt en getoetst in de greepbank (tools/testbank.html, Personages & grepen; tools/greepbank/)",
   "licentie": "eigen werk",
-  "kb": 144,
+  "kb": 142,
   "nieuw": true,
   "oud": false
  },
@@ -4976,19 +5103,19 @@
  {
   "bestand": "kerst/kerstboom.glb",
   "map": "kerst",
-  "naam": "Kerstboom in een mand",
-  "bron": "“Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca); 2,3 m hoog, half zoveel driehoeken (meshopt simplify), WebP 1024 px",
+  "naam": "Kerstboom",
+  "bron": "“Christmas Tree” — julialemke, Sketchfab (uid f1c1e890de674fccabcad59e16e8e4d5); groen met rode slinger en lichtjes (de vorige had in het bestand geen kleuren); grondschijf eraf, 2,3 m hoog, WebP 1024 px",
   "licentie": "CC BY 4.0",
-  "kb": 2244,
+  "kb": 1107,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "blok",
    "waarom": "staat op het veld; hard (main.js blokNeem)",
    "kader": [
-    1.727,
+    1.86,
     2.3,
-    1.738
+    1.635
    ],
    "midden": [
     0,
@@ -4996,26 +5123,26 @@
     0
    ]
   },
-  "driehoeken": 49010,
-  "texturen": 2,
-  "maxpx": 512,
+  "driehoeken": 14658,
+  "texturen": 9,
+  "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/kerst_kerstboom.glb.jpg"
  },
  {
   "bestand": "kerst/kerstmuts.glb",
   "map": "kerst",
   "naam": "Kerstmuts",
-  "bron": "“Santa's Hat” — oscarherry3d, Sketchfab (uid 4bba28cde8344adb8302e0fbf1d136f8); 21 cm breed, onderrand in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel (src/mensen.js)",
+  "bron": "“Santa Hat” — 3d-Pauer, Sketchfab (uid 73e47e8d858f4d5992508da5987951b2), met hangende punt en bolletje (Bob 8-12); 21 cm breed, onderrand (bont) in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel zonder plat te drukken (src/mensen.js)",
   "licentie": "CC BY 4.0",
-  "kb": 339,
+  "kb": 142,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "waarom": "op het hoofd"
   },
-  "driehoeken": 4521,
-  "texturen": 2,
+  "driehoeken": 7248,
+  "texturen": 3,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/kerst_kerstmuts.glb.jpg"
  },
@@ -5108,6 +5235,42 @@
   "texturen": 0,
   "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/kleding_regenjas.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-bob-bruin-hangend.glb",
+  "map": "kleding",
+  "naam": "Bobs bruine neopreen borstwaadpak, dubbelgevouwen over een railing (knoop railing)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py",
+  "licentie": "Eigen werk",
+  "kb": 184,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding over een railing"
+  },
+  "driehoeken": 6702,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-bob-bruin-hangend.glb.jpg"
+ },
+ {
+  "bestand": "kleding/waadpak-bob-bruin.glb",
+  "map": "kleding",
+  "naam": "Bobs bruine neopreen borstwaadpak met waadriem en grijze laarzen (aan te trekken, op Bobs skelet)",
+  "bron": "Zelf gebouwd in Blender met tools/waadpak/bouw.py, regel 'bob-bruin' in tools/waadpak/waadpakken.json, naar Bobs foto ref/bob-waadpak-meerval.jpg (riem: tools/waadpak/textuur.py)",
+  "licentie": "Eigen werk",
+  "kb": 281,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "kleding"
+  },
+  "driehoeken": 6702,
+  "texturen": 1,
+  "maxpx": 1024,
+  "voorbeeld": "assets/_voorbeeld/kleding_waadpak-bob-bruin.glb.jpg"
  },
  {
   "bestand": "kleding/waadpak-bob-hangend.glb",
@@ -5334,14 +5497,14 @@
   "naam": "Bob",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt; lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py)",
   "licentie": "CC0",
-  "kb": 570,
+  "kb": 609,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "?",
    "waarom": "mens: zie paul"
   },
-  "driehoeken": 17884,
+  "driehoeken": 19452,
   "texturen": 7,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/mensen_bob.glb.jpg"
@@ -6280,6 +6443,24 @@
   "texturen": 4,
   "maxpx": 256,
   "voorbeeld": "assets/_voorbeeld/spullen_bel.glb.jpg"
+ },
+ {
+  "bestand": "spullen/cobra.glb",
+  "map": "spullen",
+  "naam": "Cobra (vuurwerk, koker 10 cm met lontje)",
+  "bron": "“Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm)",
+  "licentie": "CC BY 4.0",
+  "kb": 55,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "klein ding in de hand of in de lucht; ligt hooguit een paar seconden op de grond tot de knal (src/cobra.js)"
+  },
+  "driehoeken": 454,
+  "texturen": 2,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/spullen_cobra.glb.jpg"
  },
  {
   "bestand": "spullen/curver-handy-50l-open.glb",
