@@ -106,6 +106,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   await stap(3); await beeld("tv-aan");
   await kijk("(s.cam.keuze = null, 1)");
   await stap(3); k = await knoppen(); moet(k[0] === "Tv uit", "A = Tv uit"); await stap(3, "A"); st = await kijk("K"); moet(!st.tv && !st.scherm, "de tv is weer uit");
+  await kijk(`(() => { const s_ = KD.__scherm(), n = new T.Vector3(0, 0, 1).applyQuaternion(s_.quaternion).setY(0).normalize(), q = s_.position.clone().addScaledVector(n, -0.75); s.loop.pos.set(q.x, W.vloer(q.x, q.z, s.loop.pos.y + 0.3), q.z); return 1; })()`);
+  await stap(3); k = await knoppen(); moet(k[0] !== "Tv aan", `achter de muur van de tv: geen Tv aan (${k[0]})`);
 
   // ---------- Wim: Fristi ----------
   await kijk("(s.kiesSpeler('wim'), 1)"); await stap(3);

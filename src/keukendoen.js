@@ -90,7 +90,10 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
         ray.set(o, naarW(oL.clone().sub(n)).sub(o).normalize()); ray.far = 5; const h = ray.intersectObject(tv, true)[0]; if (!h) continue; const pL = tv.worldToLocal(h.point.clone()); punten.push({ d: h.distance, u: pL.dot(u), y: pL.y, n: pL.dot(n) }); }
       const boven = punten.filter((q) => q.y > lb.min.y + lz.y * 0.4).map((q) => q.d), gem = boven.reduce((a, b) => a + b, 0) / Math.max(1, boven.length);
       return { n, u, punten, sd: boven.length > 10 ? Math.sqrt(boven.reduce((a, b) => a + (b - gem) ** 2, 0) / boven.length) : 9 }; };
-    const { n, u, punten } = [taster(as.clone()), taster(as.clone().negate())].sort((a, b) => a.sd - b.sd)[0];
+    // de voorkant wijst de entree in: naar het houten bankje aan de overkant (Bob 5-12: links de tv, rechts het bankje)
+    const bankje = W.binnen.meubels?.bankje, c0_ = naarW(lc), naarBank = bankje ? wereld(bankje).sub(c0_).setY(0) : null;
+    const kant = naarBank ? (naarW(lc.clone().add(as)).sub(c0_).dot(naarBank) > 0 ? as.clone() : as.clone().negate()) : null;
+    const { n, u, punten } = kant ? taster(kant) : [taster(as.clone()), taster(as.clone().negate())].sort((a, b) => a.sd - b.sd)[0];
     if (!punten.length) return; const voor = Math.min(...punten.map((q) => q.d)), glas = punten.filter((q) => q.d < voor + 0.02 && q.y > lb.min.y + lz.y * 0.2);
     const u0 = Math.min(...glas.map((q) => q.u)), u1 = Math.max(...glas.map((q) => q.u)), y0 = Math.min(...glas.map((q) => q.y)), y1 = Math.max(...glas.map((q) => q.y)), front = Math.max(...glas.map((q) => q.n));
     const c0 = naarW(V()), sU = naarW(u).distanceTo(c0), sY = naarW(V(0, 1, 0)).distanceTo(c0), sN = naarW(n).distanceTo(c0);
@@ -129,7 +132,8 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
     const zet = (n, p, r, doel, extra = {}) => { const d = afstandXZ(p, pos); if (d > r || Math.abs(p.y - pos.y) > 1.6) return; const naar = V(doel.x - pos.x, 0, doel.z - pos.z).normalize(); kand.push({ n, d: d + 0.45 * (1 - naar.dot(f)), ...extra }); };
     const kgW = wereld(kg); zet("koelkast", voorKoelkast().setY(y + D.position.y), 1.0, kgW);
     zet("pan", voorPan().setY(y + D.position.y), 0.9, wereld(pan)); zet("koffie", voorKoffie().setY(y + D.position.y), 0.85, wereld(kz));
-    if (ab) { const a = wereld(ab); zet("tv", a.clone().setY(a.y - 0.6), 1.5, a); }
+    if (ab) { const a = wereld(ab); maakScherm(); const sc = TV.scherm, voorTv = !sc || V(0, 0, 1).applyQuaternion(sc.quaternion).dot(pos.clone().sub(sc.position).setY(0)) > 0.15;   /* alleen vanuit de kamer, niet door de muur */
+      if (voorTv) zet("tv", a.clone().setY(a.y - 0.6), 1.5, a); }
     if (!hand) for (const h of los) { const p = h.obj.position; if (afstandXZ(p, pos) < 1.15 && Math.abs(p.y - pos.y) < 1.6) kand.push({ n: "los", d: afstandXZ(p, pos) + 0.7, h }); }   /* wat je neerzette telt pas na de apparaten */
     return kand.sort((a, b) => a.d - b.d)[0] ?? null; }
 
