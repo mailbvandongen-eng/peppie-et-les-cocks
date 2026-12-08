@@ -2922,7 +2922,8 @@
   "naam": "Klik van de afstandsbediening (tv aan/uit)",
   "bron": "“MECHClik_Plastic Button on off remote_SonicAgency.wav” van afectos.de.sonido — Freesound #615059",
   "maker": "afectos.de.sonido",
-  "licentie": "CC0",
+  "licentie": "CC0"
+ },
  "spullen/cobra.glb": {
   "naam": "Cobra (vuurwerk, koker 10 cm met lontje)",
   "bron": "“Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm)",
