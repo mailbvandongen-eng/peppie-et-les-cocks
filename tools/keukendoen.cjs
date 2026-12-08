@@ -22,13 +22,13 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   const knoppen = () => p.evaluate(() => ["#knopA", "#knopB"].map((k) => { const e = document.querySelector(k); return e && !e.hidden ? e.getAttribute("aria-label") : "-"; }));
   /** Ga staan op een plek (wereld, uit __plekken) en kijk naar een ander punt. */
   const ga = (plek, naar) => kijk(`(() => { const P = KD.__plekken(), a = P["${plek}"], c = P["${naar}"]; s.loop.pos.set(a.x, W.vloer(a.x, a.z, a.y + 0.2), a.z); s.loop.yaw = Math.atan2(c.x - a.x, c.z - a.z); s.cam.yaw = s.loop.yaw + Math.PI; s.cam.pitch = 0.75; s.cam.sleep = 5; s.loop.v = 0; s.loop.wankel = 0; return 1; })()`);   // door je ogen draait je lijf mee met de camera
-  const weg = () => kijk(`(() => { const a = W.domein.wereld(9.7, W.domein.duiventil.y, -5.6); s.loop.pos.set(a.x, W.vloer(a.x, a.z, a.y + 0.2), a.z); s.loop.yaw = 0; s.loop.wankel = 0; return 1; })()`);
+  const weg = () => kijk(`(() => { const a = W.domein.wereld(9.7, W.domein.duiventil.y, -5.6); s.loop.pos.set(a.x, W.vloer(a.x, a.z, a.y + 0.2), a.z); s.loop.yaw = 0; s.cam.yaw = Math.PI; s.loop.wankel = 0; return 1; })()`);   // naar de eettafel kijken
   const lip = "(() => { const h = W.keukenDoen.__hand?.(); if (!h) return 9; const l = s.peppie.m.lippen?.() ?? s.peppie.m.plek('DEF-head'); return Math.min(new T.Box3().setFromObject(h).distanceToPoint(l), 9); })()";   // hoe dicht de drank bij je lippen komt
   const beeld = async (naam) => { if (!process.env.BEELD) return; const png = await p.evaluate(() => { const s = window.__spel; s.renderer.setPixelRatio(1.5); s.spel.geenBeeld = false; s.spel.teken(); s.spel.geenBeeld = true; return s.renderer.domElement.toDataURL("image/png"); });
     require("fs").writeFileSync(`${UIT}/${naam}.png`, Buffer.from(png.split(",")[1], "base64")); console.log("beeld", `${UIT}/${naam}.png`, new Date().toLocaleTimeString()); };
 
-  const ogenDbg = (wat) => kijk(`(() => { const h = KD.__hand(); if (!h) return null; const c = s.camera.position, d = new T.Vector3(); s.camera.getWorldDirection(d); const m = new T.Box3().setFromObject(h).getCenter(new T.Vector3()), v = m.clone().sub(c);
-    return { wat: "${'${wat}'}", hoek: +(Math.acos(v.normalize().dot(d)) * 57.3).toFixed(1), hand: +m.distanceTo(s.peppie.m.plek("DEF-handR")).toFixed(3), fp: !!s.cam.fp, pitch: s.cam.pitch }; })()`).then((r) => console.log("in beeld?", JSON.stringify(r)));
+  const ogenDbg = (wat) => kijk(`(() => { const h = KD.__hand(); if (!h) return null; s.camera.updateMatrixWorld(true); const c = s.camera.position, d = new T.Vector3(); s.camera.getWorldDirection(d); const m = new T.Box3().setFromObject(h).getCenter(new T.Vector3()), v = m.clone().sub(c);
+    return { wat: "${wat}", hoek: +(Math.acos(v.normalize().dot(d)) * 57.3).toFixed(1), hand: +m.distanceTo(s.peppie.m.plek("DEF-handR")).toFixed(3), fp: !!s.cam.fp, pitch: s.cam.pitch }; })()`).then((r) => console.log("in beeld?", JSON.stringify(r)));
   const st0 = await kijk("K"); console.log("staat", JSON.stringify(st0));
   moet(!!st0, "de keuken doet mee (W.keukenDoen)");
   moet(st0.plank1 > 1.0 && st0.plank1 < 1.2 && st0.plank2 > st0.plank1 + 0.15 && st0.deurVak > 0.85 && st0.deurVak < 1.2, `de planken en het deurvak gevonden (${st0.plank1}, ${st0.plank2}, deur ${st0.deurVak})`);
