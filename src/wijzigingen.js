@@ -12,6 +12,23 @@ export const WIJZIGINGEN = [
     "Zet koffie: de mok loopt vol onder het apparaat. Pak de mok en drink.",
     "Bij de afstandsbediening in de woonkamer zet je de tv aan en uit.",
   ] },
+  { wanneer: "8-12", titel: "Betere kerstmuts en kerstboom", punten: [
+    "De kerstmuts heeft nu een punt die naar beneden hangt, met een wit bolletje.",
+    "De kerstboom is groen, met een rode slinger en knipperende lampjes.",
+    "Ga je naar een andere app, dan stopt het geluid van Peppie meteen (het liedje speelde eerst door).",
+    "Het blauwe bootje ligt niet meer onder de buitentafel, maar een stuk verderop naast de struiken.",
+    "De stoeltjes, de kratten en de blikjes bier staan nu rondom de karpertent. Tijdens de steigertalk komen er steeds meer lege flesjes bier op de steiger te liggen.",
+  ] },
+  { wanneer: "7-12", titel: "Cobra's", punten: [
+    "Speel je Bob, dan kun je cobra's gooien. Tik op de knop met het vuurwerk (met de controller: R1).",
+    "Bob steekt de lont aan, gooit, en bukt met zijn handen voor zijn oren. Dan volgt de knal.",
+    "Gooi je er een op de steiger, dan vliegen de stoelen omhoog. Wie vlakbij staat of zit, valt achterover en krabbelt weer op. Niemand raakt gewond.",
+  ] },
+  { wanneer: "7-12", titel: "Kerst", punten: [
+    "Iedereen draagt een kerstmuts.",
+    "Op het veld vóór de buitentafel staat een kerstboom met lichtjes.",
+    "Langs de muur van het witte huis hangt een groene slinger met gekleurde lampjes.",
+  ] },
   { wanneer: "7-12", titel: "Intro", punten: [
     "Op het startscherm speelt het nummer \"Peppi en Kokki\" zodra je het scherm aanraakt. Ga je spelen, dan wordt het zachtjes stil. Ga je terug naar het startscherm, dan speelt het opnieuw.",
   ] },

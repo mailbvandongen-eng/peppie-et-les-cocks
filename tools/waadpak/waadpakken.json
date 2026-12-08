@@ -35,6 +35,14 @@
    "kleur": "#5c5b45", "laars": "#535640", "zool": "#22231b", "bies": "#4a4937",
    "band": { "soort": "elastiek", "breed": 0.036, "kleur": "#151515", "rand": "#0b0b0b", "tekst": "FOX", "tekstKleur": "#e8e8e8", "kruis": true, "gesp": true },
    "koord": true, "naad": true
+  },
+  {
+   "naam": "neopreen-groen", "lijf": "bob", "pak": "Neopreen waadpak, groen (Bobs lijst 5-12; geen bepaald merk: olijfgroen neopreen zoals Behr of DAM)", "bron": "gangbare groene neopreen waadpakken (4-5 mm neopreen, borstzak, brede schouderbanden)",
+   "stof": "neopreen", "ruim": 0.009, "lubber": 0, "ruimBoven": 0.011,
+   "kleur": "#4a5838", "laars": "#2f3a27", "zool": "#1c2118", "bies": "#151515",
+   "band": { "soort": "breed", "breed": 0.055, "kleur": "#4a5838", "rand": "#151515", "kruis": false },
+   "borst": { "soort": "zak", "klep": "#161616" },
+   "knie": { "soort": "ribbel", "kleur": "#3b4630" }
   }
  ]
 }

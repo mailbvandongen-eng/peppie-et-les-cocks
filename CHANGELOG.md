@@ -1,5 +1,24 @@
 # Wijzigingen
 
+## 7-12-2026 · Cobra's (alleen Bob)
+
+- **Een knop met een staaf vuurwerk** (game-icons.net "dynamite", Delapouite, CC BY 3.0) als je Bob speelt en vrij rondloopt; ook met R1 op de
+  controller, in het controllermenu (≡) en met de toets C. Andere karakters hebben de knop niet.
+- **Aansteken, gooien, bukken:** Bob houdt de cobra bij zijn borst (greep in `assets/grepen.json`), steekt de lont aan (aansteker, sissen,
+  vonkjes), gooit hem bovenhands in de kijkrichting (staat daar iemand of een stoel, dan mikt hij erop) en bukt met zijn handen voor zijn oren
+  (zoals in Fatbike Sniper). De cobra blijft liggen, de lont sist nog 1,1 s, dan de knal: een flits, een stofwolk en snippers. In het water: een waterzuil.
+- **Geluid, echte opnames (Freesound, CC0):** de knal (modusmogulus #784163, 6 g flitspoeder op oudjaar), de dreun met lange natuurlijke galm
+  (Kinoton #414515), die na 0,55 s nog eens zachter terugkomt van de overkant, en de lont (elonen #45650). Genormaliseerd op -1 dB; het
+  geluid neemt af met de afstand tot de camera.
+- **Stoelen de lucht in:** alle losse stoelen binnen 5 m vliegen omhoog en weg van de knal, draaiend, en vallen terug (cannon-es); ook de
+  stoelen van de steigertalk. Andere losse spullen binnen 3,5 m krijgen een zet.
+- **Achterover:** wie binnen 3,5 m staat of zit (de Cocks, Jan, Nicole, ook bij de steigertalk) valt achterover, blijft even liggen en
+  krabbelt op (`omver` in `src/vechten.js`); daarna gaat hij terug naar zijn plek of stoel. Kippen fladderen op en rennen weg, teckels en
+  schapen rennen weg. Niemand raakt gewond.
+- **Model:** de "Dynamite stick" van bumstrum (Sketchfab, CC BY 4.0), dezelfde als in Fatbike Sniper, op ware grootte gezet
+  (`tools/cobra/bouw.sh`: koker 10 cm, doorsnede 2 cm) in `assets/spullen/cobra.glb`. Alle getallen: `assets/gedrag.json` "cobra".
+- Getest met `tools/cobra.cjs` (ook schermafbeeldingen met `BEELD=1`), `laadcheck.cjs`, `lusfout.cjs`, `stoelweg.cjs`, `controllermenu.cjs`.
+
 ## 7-12-2026 · De keuken en de slaapkamer in de duiventil (stap 2)
 
 - **Van het gangetje rechtdoor de keuken in**, door een doorgang in de dikke muur (links de pijler van gewitte baksteen), zoals op Bobs video's

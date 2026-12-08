@@ -77,6 +77,16 @@ export class Kippen {
       k.ren = 1; k.fladder = 3; k.wacht = 0; n++; }
     if (n) this.geluid?.("schrik"); return n; }
 
+  /** (Bob 7-12) Een knal op p (de cobra, src/cobra.js): wie binnen straal staat, fladdert de lucht in, weg van de knal; tot schrik meter rennen ze
+   *  fladderend weg. Niemand raakt gewond. Geeft het aantal kippen dat schrok. */
+  knal(p, straal = 3.5, schrik = 14) { let n = 0;
+    for (const k of this.lijst) { if (k.vlucht || k.nat || k.actie) continue; const q = k.g.position, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d > schrik) continue;
+      const ux = d > 1e-3 ? dx / d : Math.random() - 0.5, uz = d > 1e-3 ? dz / d : Math.random() - 0.5, f = 1 - d / schrik;
+      if (d < straal) k.vlucht = { v: V(ux * tussen(2.5, 4), tussen(3.5, 5.5) * (0.6 + 0.4 * f), uz * tussen(2.5, 4)), spin: tussen(-10, 10), t: 0 };
+      else { const ver = tussen(4, 7), x = q.x + ux * ver, z = q.z + uz * ver; k.doel = this.mag(x, z) ? { x, z } : this.plek(); }
+      k.ren = 1; k.fladder = 1.5 + f * 2; k.wacht = 0; k.lok = false; n++; }
+    if (n) this.geluid?.("schrik"); return n; }
+
   // ---------- een kip in het water (S8, lokaal 1-12) ----------
   // Een kip die je het water in trapt of slaat, drijft: hij dobbert, spartelt en kakelt, drijft af met de stroom en peddelt intussen naar de kant.
   // Zwemt er een grote meerval in de buurt, dan kan die van onderen komen en hem weghappen (plons, veren op het water); anders kan er een beverrat

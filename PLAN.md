@@ -154,3 +154,17 @@ Navionics mag niet overgenomen worden (licentie). Wel: Bobs eigen Garmin Quickdr
 of gesynchroniseerd via ActiveCaptain). Volgende keer aan de Lot: Quickdraw-opname aan; daarna exporteren en de rivierbodem
 (wereld.js, hoogteUit) erop zetten. Tot die tijd: een schermafbeelding van de dieptekaart rond het huis als controle, en de
 dieptewaarden uit Bobs livescope-opnames.
+
+## Volgende fase: alles gericht op het vissen, zo echt mogelijk (Bob 7-12-2026)
+Zodra de basis staat (duiventil af, keuken, badkamer, kerst, cobra's), verbeteren we het plan en richten we alles op het vissen. Doel: zo echt mogelijk.
+Werkwijze zoals altijd: eerst een voorstel met onderzoek naar echte bronnen (video's van Bob, echte sonarbeelden, echte drilgegevens), dan bouwen na akkoord.
+
+1. **Goede LiveScope.** Het Garmin LiveScope-beeld zoals op het echte scherm: echte kleuren en ruis, bodem en structuur, vis als echte "kikkervisjes"/bogen, scholen, meerval vs. karper op vorm, het aas dat je ziet zakken, de vis die erop afkomt. Transducer draaien zoals in het echt (vooruit/omlaag-stand). Echte opnames van Bobs eigen scherm als referentie.
+2. **Realistische beelden en vissen.** Echte, goed geanimeerde vismodellen (meerval, karper, snoekbaars, black bass, baars, witvis) op ware grootte en gewicht; water, bodem en onderwaterbeeld zoals de Lot; zwemgedrag per soort.
+3. **Echte aanbeten en aanslaan.** Hoe een aanbeet er echt uitziet per soort en methode (dobber, beetmelder, top van de hengel, voelen bij verticaal vissen); aanslaan op het juiste moment, te vroeg of te laat = mis.
+4. **Goede, realistische drils.** Slip, lijnspanning, hengelbuiging, vis die uitloopt, kopstoten (meerval), vluchten naar obstakels, uitgeput raken; lijnbreuk bij fouten; de molen/reel goed in beeld; landen met handschoen, net of onthaakmat.
+5. **Steigertalk met spontane aanbeten.** Tijdens de steigertalk bijten er zomaar vissen op de hengels in de steunen (beetmelder piept, hengel buigt), en iemand springt op om aan te slaan en te drillen — ook als je zit te kletsen.
+
+## Later: thema's (Bob 7-12-2026, nog niet uitwerken)
+Het kerstthema (kerstmuts voor iedereen, kerstboom vóór de buitentafel, slinger met lampjes langs het witte huis; nu aan/uit met assets/gedrag.json `kerst.aan`) wordt later één van meerdere thema's. Idee: een vaste plek per thema (welke spullen, waar, welke kleding/hoeden, eventueel geluid/muziek), en één instelling welk thema aan staat (of automatisch op datum).
+Thema's om later te maken: **Kerst** (bestaat), **Sinterklaas**, **Pasen**, **Halloween**, en meer. Eerst voorstel, dan bouwen na akkoord.
