@@ -53,3 +53,4 @@ Paul, 9-12: "maak maar een begin, zet hem op!" Doel: de stuw met centrale en slu
   - Schuiven: normaal dicht met een dun laagje erover; bij hoog water (als het spel dat kent) gaan ze één voor één open, eerst vak 2 en 3, langzaam (± 0,1 m/s), nooit alle vier tegelijk even ver.
   - Sluis bedienen: een boot die bij `sluis-boven` of `sluis-beneden` wacht, wordt geschut: deur aan de kant van de boot open, boot in de kolk, deur dicht, water vullen/legen (kolk-water tussen y 0 en −8,6 in ± 8 min, in het spel ingekort), andere deur open. De hefdeur gaat in ± 1 min omhoog.
   - Geluid: `geluid/stuw.mp3` als lus op de stuw (bron in het midden van de stuw, benedenstrooms), hoorbaar tot ± 250 m, vol binnen ± 40 m; luider als de schuiven verder open staan. Bij de sluis geen eigen geluid (geen vrije opname gevonden).
+- U Express: zie tools/uexpress/.

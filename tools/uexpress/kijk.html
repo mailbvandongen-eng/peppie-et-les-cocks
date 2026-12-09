@@ -1,0 +1,57 @@
+<!doctype html><html><body style="margin:0;background:#b9cfe0"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// Controlebeelden van de U Express (9-12), zie kijk.cjs. ?tel=1&alles=1&mens=paul@X,Z,ry (mens in model-assen van de winkel, op de vloer)&open=1 (deuren open)
+// Wereld = spelcoördinaten (x oost, z zuid), y = 0 = 30,60 m NGF (zelfde als tools/brug/kijk.html), zodat dam, brug en winkel op hun echte plek
+// en hoogte staan: de winkelvloer ligt op 41,50 m NGF → y 10,90. Plaatsing uit tools/uexpress/maten.py (OORSPRONG_SPEL, ROTATIE_Y).
+// Maaiveld: een schijf van 260 m rond de winkel 0,6 m onder de vloer (&landdiep=) (geen LiDAR: die is van vóór de bouw); verder water op y 0 (de Lot)
+// en het stuwmeer (y 8,6) bovenstrooms van de dam. window.beeld({oog, doel, fov} in wereld, of {boven, doel: [x, z], breed}, of {past: true}).
+import * as THREE from "three"; import { glbLader } from "../../src/lader.js";
+const WINKEL = { x: -860.9996, z: -2157.3731, ry: -2.87634, y: 41.5 - 30.6 };
+const BRUG = { x: -1302.15, z: -1524.07, ry: 1.2426 }, DAM = { x: -973.25, z: -1136.06, ry: 0.37, y: 8.6 };   // tools/brug/kijk.html
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true}); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#c9d8e4"); s.fog = new THREE.Fog("#c9d8e4", 900, 4000);
+s.add(new THREE.HemisphereLight("#e6f2ff", "#7a7a68", 1.4)); const zon = new THREE.DirectionalLight("#fff4e0", 2.6); s.add(zon); s.add(zon.target);
+zon.castShadow = true; zon.shadow.mapSize.set(4096, 4096); { const k = zon.shadow.camera; k.left = k.bottom = -90; k.right = k.top = 90; k.near = 10; k.far = 600; } zon.shadow.bias = -0.0005; zon.shadow.normalBias = 0.05;
+zon.position.set(WINKEL.x - 110, 200, WINKEL.z + 150); zon.target.position.set(WINKEL.x, WINKEL.y, WINKEL.z);
+{ const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.6; }
+const q = new URLSearchParams(location.search), tel = q.get("tel") === "1", info = { bestanden: [] };
+async function laad(pad, p) {
+  const g = (await glbLader.loadAsync("../../assets/" + (tel ? pad.replace(/\.glb$/, ".tel.glb") : pad))).scene; g.position.set(p.x, p.y ?? 0, p.z); g.rotation.y = p.ry; s.add(g);
+  let tri = 0, calls = 0; const tex = new Set(), knopen = [], mats = new Set();
+  g.traverse((o) => { if (o.name && !o.isMesh) knopen.push(o.name); if (!o.isMesh) return;
+    if ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker|loopvlak/.test(o.name)) { o.visible = false; return; }
+    o.castShadow = o.receiveShadow = true; calls++; tri += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
+    for (const m of [o.material].flat()) { mats.add(`${m.name}:${m.transparent ? "doorzichtig" : "dicht"}${m.side === 2 ? ",dubbelzijdig" : ""}`); if (m.map) tex.add(`${m.name}:${m.map.image?.width}x${m.map.image?.height}`); } });
+  info.bestanden.push({ pad, driehoeken: tri, tekenopdrachten: calls, texturen: [...tex], materialen: [...mats], knopen }); return g;
+}
+const winkel = await laad("winkels/uexpress-castelmoron.glb", WINKEL);
+if (q.get("open") === "1") { winkel.getObjectByName("deur-links").position.x -= 1.2; winkel.getObjectByName("deur-rechts").position.x += 1.2; }
+const alles = q.get("alles") === "1"; let brug, dam;
+if (alles) { brug = await laad("bruggen/castelmoron.glb", BRUG); dam = await laad("dam/dam.glb", DAM); }
+const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+const water = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), mat("#566f66")); water.rotation.x = -Math.PI / 2; water.position.set(-1100, 0, -1600); water.receiveShadow = true; s.add(water);
+if (alles) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), mat("#5f7a72")); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); m.position.set(0, 0, 708); g.position.set(DAM.x, DAM.y, DAM.z); g.rotation.y = DAM.ry; s.add(g); }
+const land = new THREE.Mesh(new THREE.CylinderGeometry(260, 300, WINKEL.y - +(q.get("landdiep") ?? 0.6), 48), new THREE.MeshStandardMaterial({ color: "#7d8f55", roughness: 1 }));   // 0,6 m onder de vloer: bij 0,15 m tekende de kijker het maaiveld door de binnenvloer heen (niet opgehelderd)
+land.position.set(WINKEL.x, (WINKEL.y - +(q.get("landdiep") ?? 0.6)) / 2, WINKEL.z); land.receiveShadow = true; if (q.get("land") !== "0") s.add(land);
+const mens = q.get("mens"); if (mens) { const [naam, w] = mens.split("@"), [x, z, ry = 0] = w.split(",").map(Number), m = (await glbLader.loadAsync(`../../assets/mensen/${naam}.glb`)).scene; m.position.set(x, 0, z); m.rotation.y = ry; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); winkel.add(m); }
+winkel.updateMatrixWorld(true);
+const c = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.3, 8000), co = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
+const Wm = (p) => winkel.localToWorld(new THREE.Vector3(...p));
+window.beeld = ({ oog, doel, fov = 40, boven = false, breed = 120, model = false, past = false }) => {
+  let k = c, inbeeld = null;
+  if (boven) { k = co; const h = breed / 2, a = innerHeight / innerWidth; co.left = -h; co.right = h; co.top = h * a; co.bottom = -h * a; co.position.set(doel[0], 1200, doel[1]); co.up.set(0, 0, -1); co.lookAt(doel[0], 0, doel[1]); co.updateProjectionMatrix(); }
+  else if (past) {   // dam, brug en winkel samen: kijk van achter de winkel (noorden) over de winkel naar brug en dam, afstand zo dat alle drie erin vallen
+    const P = [new THREE.Vector3(WINKEL.x, WINKEL.y, WINKEL.z), new THREE.Vector3(BRUG.x, 12, BRUG.z), new THREE.Vector3(DAM.x, 10, DAM.z)];
+    const m = P.reduce((a, b) => a.clone().add(b)).multiplyScalar(1 / 3); const dir = new THREE.Vector3(WINKEL.x - m.x, 0, WINKEL.z - m.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.35);
+    c.fov = fov; c.aspect = innerWidth / innerHeight; c.up.set(0, 1, 0);
+    for (let d = 500; d < 6000; d *= 1.08) { c.position.copy(m).addScaledVector(dir, d).setY(d * 0.45); c.lookAt(m); c.updateProjectionMatrix(); c.updateMatrixWorld();
+      inbeeld = P.map((p) => p.clone().project(c)); if (inbeeld.every((v) => Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.75 && v.z < 1)) break; }
+    inbeeld = Object.fromEntries(["winkel", "brug", "dam"].map((n, i) => [n, [+inbeeld[i].x.toFixed(2), +inbeeld[i].y.toFixed(2)]]));
+  }
+  else { c.fov = fov; c.aspect = innerWidth / innerHeight; c.position.copy(model ? Wm(oog) : new THREE.Vector3(...oog)); c.up.set(0, 1, 0); c.lookAt(model ? Wm(doel) : new THREE.Vector3(...doel)); c.updateProjectionMatrix(); }
+  const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0, -0.9), k);
+  const hit = rc.intersectObjects(s.children, true).filter((h) => h.object.visible).slice(0, 3).map((h) => `${h.object.name || h.object.type}@${h.point.y.toFixed(2)}`);
+  r.info.reset(); r.render(s, k); return { calls: r.info.render.calls, driehoeken: r.info.render.triangles, inbeeld, onder: hit };
+};
+window.KLAAR = JSON.stringify(info);
+</script></body></html>
