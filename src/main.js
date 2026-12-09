@@ -577,6 +577,14 @@ legCocks();
 // (Bob 5-12) de slaper wakker slaan of schoppen: schrikken, wild om zich heen slaan, uit bed vallen, opstaan, mopperen, terug in bed (src/wakker.js)
 W.wakker = maakWakker({ huis, bed: huis.bedDoos, slaper: () => (cocks !== peppie && !cocks.extern && !W.talk?.doetMee(cocks) && !cocks.inDeLot ? cocks : null), terugInBed: () => legCocks(false), speler: () => ({ w: peppie, loop }), geluid,
   vrij: (x, z, y) => !W.inMeubel(x, z, y, 0.15) && !W.inHuis(x, z, 0.12) && Math.abs(W.vloer(x, z, y + 0.1) - y) < 0.15 });
+// (Bob 9-12 "doe blikjes en flesjes in één opdracht") veel gelijke losse dingen (blikjes bij de tent, lege flesjes op de steiger) als instanties:
+// per onderdeel van het model één InstancedMesh, zodat 14 blikjes of 40 flesjes samen maar een paar tekenopdrachten kosten in plaats van tientallen.
+function maakStapel(model, max, materiaal = null) { const delen = [], o3 = new THREE.Object3D(), M = new THREE.Matrix4(); let n = 0;
+  const m0 = model.clone(true); m0.position.set(0, 0, 0); m0.rotation.set(0, 0, 0); m0.scale.setScalar(1); m0.updateMatrixWorld(true);
+  m0.traverse((o) => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, materiaal ?? o.material, max); im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); delen.push({ im, M: o.matrixWorld.clone() }); });
+  return { get count() { return n; }, delen,
+    /** een nieuw exemplaar op p (wereld), draaiing (x, y, z in radialen, volgorde XYZ) */
+    voegToe(p, rx = 0, ry = 0, rz = 0) { if (n >= max) return false; o3.position.copy(p); o3.rotation.set(rx, ry, rz); o3.updateMatrix(); for (const d of delen) { M.multiplyMatrices(o3.matrix, d.M); d.im.setMatrixAt(n, M); d.im.count = n + 1; d.im.instanceMatrix.needsUpdate = true; } n++; return true; } }; }
 // spullen in de tuin: twee campingstoeltjes, kratten en blikjes (Bob 8-12: "die moeten allemaal rondom deze tent staan", de karpertent bij de linker steiger)
 { const T = W.tent; T.updateMatrixWorld(true); const c = T.getWorldPosition(V()), F = T.localToWorld(V(0, 0, 1)).sub(c).setY(0).normalize(), R = V(F.z, 0, -F.x), m = new THREE.Box3().setFromObject(T).getSize(V()), r = Math.max(m.x, m.z) / 2;
   const zet = (o, f, s_, draai = 0) => { const p = c.clone().addScaledVector(F, f).addScaledVector(R, s_); o.position.set(p.x, W.hoogte(p.x, p.z), p.z); o.rotation.y = Math.atan2(F.x, F.z) + draai; o.userData.bijTent = true; scene.add(o); };
@@ -585,13 +593,15 @@ W.wakker = maakWakker({ huis, bed: huis.bedDoos, slaper: () => (cocks !== peppie
   const groen = new THREE.MeshStandardMaterial({ color: "#1b7a37", roughness: 0.55 });
   for (let i = 0; i < 3; i++) { const k = spul.vorm("krat"); k.traverse((o) => { if (o.isMesh) o.material = groen; }); zet(k, r * 0.2 + (i > 1 ? 0.6 : 0), r + 0.55, 0.1); if (i === 1) k.position.y += 0.29; }   // de kratten opgestapeld naast de tent
   const blikGroen = new THREE.MeshStandardMaterial({ color: "#16803a", roughness: 0.3, metalness: 0.55 }); W.blikGroen = blikGroen;
-  for (let i = 0; i < 14; i++) { const b = spul.vorm("blik"); b.traverse((o) => { if (o.isMesh) o.material = blikGroen; }); zet(b, r + tussen(0.3, 2.8), tussen(-2.2, 2.2), Math.random() * 6); if (i % 2) { b.rotation.z = Math.PI / 2; b.position.y += 0.035; } } }
+  const blikken = maakStapel(spul.vorm("blik"), 14, blikGroen); W.tentBlikjes = blikken;   // de 14 blikjes in één keer getekend
+  for (let i = 0; i < 14; i++) { const p = c.clone().addScaledVector(F, r + tussen(0.3, 2.8)).addScaledVector(R, tussen(-2.2, 2.2)); p.y = W.hoogte(p.x, p.z) + (i % 2 ? 0.035 : 0); blikken.voegToe(p, 0, Math.random() * 6.3, i % 2 ? Math.PI / 2 : 0); } }
 // (Bob 8-12 "naarmate de steigertalk vordert moeten er steeds meer lege blikjes bier verschijnen, net als bij de tent") tijdens de steigertalk valt er
 // om de zoveel tijd een leeg flesje bier (Bob 8-12: "op de steiger een flesje, geen blikje") bij de rij op de steiger neer (gedrag.json steigertalk.leeg_blik_s); ze blijven liggen tot je het spel opnieuw start.
 const legeBlikjes = []; let legeBlikT = 20;
 function stapLegeBlikjes(dt) { if (!W.talk?.aan || !W.talk.midden) return; if ((legeBlikT -= dt) > 0) return; const G = W.gedrag?.steigertalk ?? {}; { const r_ = G.leeg_blik_s ?? [35, 80]; legeBlikT = tussen(r_[0], r_[1]); } if (legeBlikjes.length >= (G.leeg_blik_max ?? 40)) return;
   const M = W.talk.midden; for (let k = 0; k < 8; k++) { const x = M.x + tussen(-2.6, 2.6), z = M.z + tussen(-2.6, 2.6); if (W.opSteiger(x, z) == null) continue;
-    const b = W.drankModel.fles.clone(true); b.visible = true; b.traverse((o) => { o.visible = true; if (o.isMesh) o.castShadow = true; }); b.position.set(x, W.vloer(x, z) + 0.032, z); b.rotation.set(0, Math.random() * 6.3, Math.PI / 2); scene.add(b); legeBlikjes.push(b); return; } }   /* (Bob 8-12) op de steiger lege flesjes, geen blikjes */
+    W.legeFlesStapel ??= (() => { const f = W.drankModel.fles.clone(true); f.visible = true; f.traverse((o) => { o.visible = true; }); return maakStapel(f, W.gedrag?.steigertalk?.leeg_blik_max ?? 40); })();   // alle lege flesjes samen in één keer getekend
+    const p = V(x, W.vloer(x, z) + 0.032, z); if (W.legeFlesStapel.voegToe(p, 0, Math.random() * 6.3, Math.PI / 2)) legeBlikjes.push({ position: p }); return; } }   /* (Bob 8-12) op de steiger lege flesjes, geen blikjes */
 W.legeBlikjes = legeBlikjes;
 
 
