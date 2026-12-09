@@ -338,7 +338,15 @@ function opHoofd(m, g, y, z) { let kop = null; m.object.traverse((b) => { if (b.
 /** (Bob 7-12) een kerstmuts op het hoofd (model: assets/kerst/kerstmuts.glb, in meters, de onderrand in de oorsprong): gepast zoals een pet
  *  (pasDeksel); een pet die al op het hoofd zit (Dave) gaat zolang af. Geeft de drager (m.muts). */
 export function zetMuts(m, model) { if (m.muts) return m.muts; const K = kopMaat(m); if (!K) return null; if (m.pet) m.pet.visible = false;
-  const g = new THREE.Group(); g.add(model.clone(true)); m.muts = drager(K, g); pasDeksel(K, g, 0.02, 0.008, true); return m.muts; }
+  // (Bob 9-12: "een kerstmuts trek je over je hoofd, nu schijnt je achterhoofd erdoor; de staart met balletje is een platte vlek") niet meer als pet
+  // passen (die drukte de hangende punt plat als "klep"): de muts heel laten, zo breed als het hoofd plus de bontrand, en over het hoofd getrokken:
+  // de rand vóór net boven de wenkbrauwen, achter laag in de nek (de muts kantelt naar achteren), de punt hangt naar achteren.
+  const g = new THREE.Group(), mm = model.clone(true); mm.rotation.y = Math.PI / 2; g.add(mm);   // het model hangt naar +x: draai de punt naar achteren
+  const band = K.alle.filter((p) => p.y > K.brauwY - 0.005 && p.y < K.brauwY + 0.045), ex = uitersten(band), breed = ex.hi.x - ex.lo.x, diep = ex.hi.z - ex.lo.z;
+  let top = -Infinity; for (const p of K.alle) top = Math.max(top, p.y);
+  const s = (Math.max(breed, diep * 0.92) + 0.055) / 0.21;   // 0,21 m = de buitenmaat van de bontrand van het model
+  mm.scale.setScalar(s); g.rotation.x = -0.32; g.position.set((ex.lo.x + ex.hi.x) / 2, K.brauwY + 0.012, (ex.lo.z + ex.hi.z) / 2 - 0.012);
+  m.muts = drager(K, g); return m.muts; }
 export function zetBril(m, soort = "zwart") { const g = new THREE.Group(), mont = new THREE.MeshToonMaterial({ color: soort === "zwart" ? "#141414" : "#b8a780", gradientMap: TOON }), glas = new THREE.MeshBasicMaterial({ color: soort === "zwart" ? "#9fb8c8" : "#3a2a1c", transparent: true, opacity: soort === "zwart" ? 0.25 : 0.85 });
   for (const k of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(soort === "zwart" ? 0.022 : 0.025, 0.0035, 4, soort === "zwart" ? 4 : 18), mont); r.geometry.rotateZ(Math.PI / 4); r.scale.set(1.25, soort === "zwart" ? 0.8 : 0.9, 1); r.position.set(k * 0.033, 0, 0); g.add(r);
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.022, soort === "zwart" ? 4 : 16), glas); gl.geometry.rotateZ(Math.PI / 4); gl.scale.set(1.25, 0.8, 1); gl.position.set(k * 0.033, 0, -0.001); g.add(gl);
