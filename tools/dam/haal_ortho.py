@@ -8,6 +8,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maten as M
 uit = sys.argv[1]; Z = 19; n = 2 ** Z
 LAT, LON = 44.39204, 0.49827
+# 9-12 (brug, tools/brug/): python -I tools/dam/haal_ortho.py <uitmap> <lat> <lon>  -> alleen het mozaïek ortho19.jpg rond dat punt
+# (noorden boven) en ortho19.txt met de lat/lon van het midden van het mozaïek; geen omzetting naar de dam-assen.
+ANDER = len(sys.argv) > 3
+if ANDER: LAT, LON = float(sys.argv[2]), float(sys.argv[3])
 tx = (LON + 180) / 360 * n; ty = (1 - math.asinh(math.tan(math.radians(LAT))) / math.pi) / 2 * n
 NX, NY = 5, 5
 X0, Y0 = int(tx) - NX // 2, int(ty) - NY // 2
@@ -21,6 +25,9 @@ if not os.path.exists(pad):
             beeld.paste(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGB"), (i * 256, j * 256))
             time.sleep(0.3)
     beeld.save(pad, quality=92)
+if ANDER:
+    mlon = (X0 + NX / 2) / n * 360 - 180; mlat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (Y0 + NY / 2) / n))))
+    open(os.path.join(uit, f'ortho{Z}.txt'), 'w').write(f'{mlat:.7f} {mlon:.7f} {156543.034 * math.cos(math.radians(mlat)) / n:.5f}' + chr(10)); sys.exit(0)
 img = np.asarray(Image.open(pad).convert("RGB"))
 LAT0, LON0 = 44.3835, 0.5085; kx = 111320 * math.cos(math.radians(LAT0)); ky = 110950; OX, OY = 160.0, -176.0
 C = 0.2; us = np.arange(-135, 145, C); vs = np.arange(60, -100, -C); U, V = np.meshgrid(us, vs)

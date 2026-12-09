@@ -1,0 +1,46 @@
+<!doctype html><html><body style="margin:0;background:#b9cfe0"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// Controlebeelden van de brug (9-12), zie kijk.cjs. ?tel=1&dam=1&mens=paul@X,y,Z,ry  (mens in model-assen van de brug)
+// Alles staat in spelcoördinaten (x oost, z zuid); y = 0 = benedenpeil 30,60 m (de Lot). De brug op zijn plek uit tools/brug/maten.py,
+// de dam (dam/dam.glb, tools/dam/maten.py) 8,60 m hoger op de zijne: zo is te zien of de onderlinge ligging klopt.
+// Water: de rivier als vlak op y 0; het stuwmeer (y 8,6) alleen bovenstrooms van de dam. Maaiveld rond de brug uit window.TERREIN (LiDAR, 2 m).
+// Hulpvormen (materiaal 'onzichtbaar', R5) blijven onzichtbaar. window.beeld({oog, doel, fov} in model-assen van de brug, of {boven, doel: [x, z] spel, breed}).
+import * as THREE from "three"; import { glbLader } from "../../src/lader.js";
+const BRUG = { x: -1302.15, z: -1524.07, ry: 1.2426 }, DAM = { x: -973.25, z: -1136.06, ry: 0.37, y: 8.6 };   // maten.py van brug en dam
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#c9d8e4"); s.fog = new THREE.Fog("#c9d8e4", 700, 3000);
+s.add(new THREE.HemisphereLight("#e6f2ff", "#7a7a68", 1.4)); const zon = new THREE.DirectionalLight("#fff4e0", 2.6); s.add(zon); s.add(zon.target);
+zon.castShadow = true; zon.shadow.mapSize.set(4096, 4096); { const k = zon.shadow.camera; k.left = k.bottom = -140; k.right = k.top = 140; k.near = 10; k.far = 700; } zon.shadow.bias = -0.0005; zon.shadow.normalBias = 0.05;
+zon.position.set(BRUG.x - 120, 220, BRUG.z + 160); zon.target.position.set(BRUG.x, 0, BRUG.z);
+{ const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.6; }
+const q = new URLSearchParams(location.search), tel = q.get("tel") === "1", info = { bestanden: [] };
+async function laad(pad, p) {
+  const g = (await glbLader.loadAsync("../../assets/" + (tel ? pad.replace(/\.glb$/, ".tel.glb") : pad))).scene; g.position.set(p.x, p.y ?? 0, p.z); g.rotation.y = p.ry; s.add(g);
+  let tri = 0, calls = 0; const tex = new Set(), knopen = [];
+  g.traverse((o) => { if (o.name && !o.isMesh) knopen.push(o.name); if (!o.isMesh) return;
+    if ([o.material].flat().some((m) => m?.name === "onzichtbaar") || /botsing|water-masker|loopvlak/.test(o.name)) { o.visible = false; return; }
+    o.castShadow = o.receiveShadow = true; calls++; tri += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
+    for (const m of [o.material].flat()) if (m.map) tex.add(`${m.name}:${m.map.image?.width}x${m.map.image?.height}`); });
+  info.bestanden.push({ pad, driehoeken: tri, tekenopdrachten: calls, texturen: [...tex], knopen }); return g;
+}
+const brug = await laad("bruggen/castelmoron.glb", BRUG);
+if (q.get("dam") === "1") await laad("dam/dam.glb", DAM);
+// rivier, stuwmeer (bovenstrooms van de dam), maaiveld
+const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+const rivier = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), mat("#566f66")); rivier.rotation.x = -Math.PI / 2; rivier.position.set(BRUG.x, 0, BRUG.z); rivier.receiveShadow = true; s.add(rivier);
+if (q.get("dam") === "1") { const m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), mat("#5f7a72")); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); m.position.set(0, 0, 700 + 8); g.position.set(DAM.x, DAM.y, DAM.z); g.rotation.y = DAM.ry; s.add(g); }
+const T = window.TERREIN; if (T) { const geo = new THREE.PlaneGeometry((T.nx - 1) * T.cel, (T.nz - 1) * T.cel, T.nx - 1, T.nz - 1); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position; for (let j = 0; j < T.nz; j++) for (let i = 0; i < T.nx; i++) pos.setY(j * T.nx + i, T.h[j * T.nx + i]); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#7d8f55", roughness: 1 })); m.position.set(T.x0 + (T.nx - 1) * T.cel / 2, 0, T.z0 + (T.nz - 1) * T.cel / 2); m.receiveShadow = true; s.add(m); }
+const mens = q.get("mens"); if (mens) { const [naam, w] = mens.split("@"), [x, y, z, ry = 0] = w.split(",").map(Number), m = (await glbLader.loadAsync(`../../assets/mensen/${naam}.glb`)).scene; m.position.set(x, y, z); m.rotation.y = ry; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); brug.add(m); }
+brug.updateMatrixWorld(true);
+const c = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.3, 5000), co = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
+const W = (p) => brug.localToWorld(new THREE.Vector3(...p));
+window.beeld = ({ oog, doel, fov = 40, boven = false, breed = 273 }) => {
+  let k = c;
+  if (boven) { k = co; const h = breed / 2, a = innerHeight / innerWidth; co.left = -h; co.right = h; co.top = h * a; co.bottom = -h * a; co.position.set(doel[0], 600, doel[1]); co.up.set(0, 0, -1); co.lookAt(doel[0], 0, doel[1]); co.updateProjectionMatrix(); }
+  else { c.fov = fov; c.aspect = innerWidth / innerHeight; c.position.copy(W(oog)); c.up.set(0, 1, 0); c.lookAt(W(doel)); c.updateProjectionMatrix(); }
+  r.info.reset(); r.render(s, k); return { calls: r.info.render.calls, driehoeken: r.info.render.triangles };
+};
+window.KLAAR = JSON.stringify(info);
+</script></body></html>

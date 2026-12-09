@@ -448,6 +448,7 @@ Opstarten (5-12, sneller laden):
 | `assets/bomen/` | populier, esdoorns, treurwilg |
 | `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
 | `assets/dam/` | de Barrage du Temple (stuw, centrale en sluis bij Le Temple-sur-Lot) op ware grootte, in één bestand `dam.glb` met één atlas en de knopen `stuw` (pijlers, torens, dienstbrug, `kraan` en `schuif-1..4`), `centrale`, `sluis` (`sluisdeur`, `bovendeur`, `sluis-boven`, `sluis-beneden`) en `oevers` (met de `drijflijn`), elk met `botsing-<deel>` en `water-masker-<deel>`; een lichte `dam.tel.glb` voor de telefoon en voor ver weg; y = 0 is het stuwpeil; geluid `geluid/stuw.mp3` (nog niet in het spel) |
+| `assets/bruggen/` | bruggen op ware grootte: `castelmoron.glb`, de Pont sur le Lot van Castelmoron-sur-Lot (D13, 1931-33, ± 500 m onder de Barrage du Temple): twee betonnen bogen met K-windverband, schuine hangstangen, dek met art-deco-balustrade, trottoirs en lantaarns, schuine poten, zijoverspanningen en landhoofden; knopen `brug-vast`, `balustrade`, `loopvlak`, `botsing`, `weg-zuid`, `weg-noord`, `uitzicht`; een lichte `castelmoron.tel.glb`; y = 0 is het benedenpeil (8,60 m onder het stuwmeer); nog niet in het spel |
 | `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (pakt een kip in het water, `src/beverrat.js`; knopen `bek` en `waterlijn`) |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
@@ -551,6 +552,7 @@ Per asset een map:
 | `tools/schermen/` | de Garmin-schermen van Paul, Bob en Dave (`schermen.py`) en Wims Lowrance Eagle 5 met SplitShot HD-transducer (`lowrance.py`) |
 | `tools/stalenbootje/` | het stalen bootje |
 | `tools/dam/` | de Barrage du Temple: ronde 1 opmeten (`maten.py` met alle maten en hun bron, `maatschets.md`, de meetscripts `haal_lidar.py`, `haal_ortho.py`, `raster.py`, `meet.py`, `beeld.py`, `torens.py`, `tekening.py`), ronde 2-4 bouwen (`dam.py` in Blender, atlasindeling `atlas.py`, beschildering `beschildering.py`, het stuwgeluid `geluid.py`, alles achter elkaar met KTX2 in `bouw.sh`), controle (`kijk.html` + `kijk.cjs`: renders vanaf de standpunten van de naslagfoto's; `vergelijk.py`: foto, oud en nieuw naast elkaar, alleen lokaal) en het plan in `plan.md` |
+| `tools/brug/` | de Pont sur le Lot van Castelmoron-sur-Lot: opmeten (`maten.py` met alle maten, ± en bron, `maatschets.md`, `meet.py` op de LiDAR-punten van `tools/dam/haal_lidar.py`, `terrein.py` maaiveld voor de controlebeelden), bouwen (`brug.py` in Blender met de vormfuncties van `tools/dam/dam.py`, atlasindeling `atlas_brug.py`, `beschildering.py` op het beton van de dam, `alfa.mjs` zet het alfa-masker van de balustrade, alles achter elkaar met KTX2 in `bouw.sh`) en controle (`kijk.html` + `kijk.cjs`: renders vanaf de standpunten van de foto's, bovenaanzicht naast de luchtfoto, Paul voor de schaal, dam en brug samen op hun plek) |
 | `tools/karperboot/` | de karperboot Alu Shark van Lot Experience: `karperboot.py` (Blender), `tex.py` (texturen op kleur), `licht.mjs` (telefoonversie), `bouw.sh` (alles achter elkaar, met KTX2), `render.cjs` (renders naast de foto's), bronnen en maten in `bronnen.md` |
 | `tools/tassen/` | de Trakker-vistassen |
 | `tools/teckel/` | vachtkleuren en varianten van de teckels |
@@ -645,7 +647,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (406 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (408 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (17)
 
@@ -761,6 +763,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `raptor.glb` **Raptor 180**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
 - `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
 - `vakantieboot.glb` **Vakantieboot AM 780**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`); texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010). *eigen werk; texturen CC0 (ambientCG)*
+
+#### `assets/bruggen/` (2)
+
+- `castelmoron.glb` **Pont sur le Lot de Castelmoron-sur-Lot op ware grootte: boogbrug met opgehangen dek**: zelf gemaakt (`tools/brug/brug.py`); vormen nagekeken op Commons-foto's (MOSSOT, CC BY-SA) en Panoramax-straatbeelden (CC BY-SA), alleen als referentie; Atlas met code (tools/brug/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A. *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: Christiani & Nielsen (1931-33), Patrimoine du XXe siècle. Foto's (Commons, MOSSOT, CC BY-SA; Panoramax, CC BY-SA) alleen als referentie bekeken, niet gebruikt*
+- `castelmoron.tel.glb` **Pont sur le Lot de Castelmoron-sur-Lot: lichte uitvoering voor de telefoon en voor ver weg**: zelf gemaakt (`tools/brug/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: Christiani & Nielsen (1931-33), Patrimoine du XXe siècle. Foto's (Commons, MOSSOT, CC BY-SA; Panoramax, CC BY-SA) alleen als referentie bekeken, niet gebruikt*
 
 #### `assets/dam/` (2)
 

@@ -3340,6 +3340,26 @@
    "waar": "telefoonversie van dam/dam.glb (zelfde botsing-knopen)"
   }
  },
+ "bruggen/castelmoron.glb": {
+  "naam": "Pont sur le Lot de Castelmoron-sur-Lot (D13) op ware grootte: boogbrug met opgehangen dek, twee betonnen bogen (120 m tussen de scharnieren, top 29,3 m boven de Lot) met K-windverband, schuine stalen hangstangen in V, randliggers met art-deco-balustrade (doorkijkboogjes), smalle trottoirs, lantaarns, schuine poten naar de oevers, zijoverspanningen op portalen (26 m zuid, 12 m noord) en landhoofden; knopen 'brug-vast', 'balustrade', 'loopvlak', 'botsing', 'weg-zuid', 'weg-noord', 'uitzicht'; y = 0 = benedenpeil 30,60 m",
+  "bron": "Zelf gebouwd in Blender (tools/brug/brug.py, bouw.sh) op ware grootte naar de maatschets tools/brug/maten.py: opgemeten uit IGN LiDAR HD, BD ORTHO en RGE ALTI (Etalab 2.0) en fr.wikipedia; vormen nagekeken op Commons-foto's (MOSSOT, CC BY-SA) en Panoramax-straatbeelden (CC BY-SA), alleen als referentie. Atlas met code (tools/brug/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A; KTX2 + meshopt",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: Christiani & Nielsen (1931-33), Patrimoine du XXe siècle. Foto's (Commons, MOSSOT, CC BY-SA; Panoramax, CC BY-SA) alleen als referentie bekeken, niet gebruikt",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de dozen in de knoop 'botsing' elk als een eigen blok registreren (balustrades per stuk van 6,5 m, de bogen waar ze over het trottoir lopen, poten, voeten, kolommen, landhoofden), niet één kader om de brug: boten varen eronder door; 'loopvlak' (rijbaan, trottoirs, landhoofden) is de vloer om over te lopen en te rijden. Plaatsen: spel-x -1302,15, spel-z -1524,07, rotation.y +1,2427, 8,60 m lager dan het stuwmeervlak van de dam"
+  }
+ },
+ "bruggen/castelmoron.tel.glb": {
+  "naam": "Pont sur le Lot de Castelmoron-sur-Lot: lichte uitvoering voor de telefoon en voor ver weg (zelfde maten en knopen; zonder lantaarns, balustradepalen en dwarsdragers, windverband met dunne schoren)",
+  "bron": "Zelfde bouwscript als bruggen/castelmoron.glb (tools/brug/bouw.sh, uitvoering 'tel'), atlas 512 x 256 (KTX2)",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: Christiani & Nielsen (1931-33), Patrimoine du XXe siècle. Foto's (Commons, MOSSOT, CC BY-SA; Panoramax, CC BY-SA) alleen als referentie bekeken, niet gebruikt",
+  "botsing": {
+   "soort": "blok",
+   "waar": "telefoonversie van bruggen/castelmoron.glb (zelfde botsing- en loopvlak-knopen)"
+  }
+ },
  "geluid/stuw.mp3": {
   "naam": "Water dat over een stuw valt (constant, naadloze lus van 12 s), voor de Barrage du Temple",
   "bron": "“Tellisford Weir Dec 2017” van fromesound — Freesound #413737 (69,1–82,1 s, lus met overvloei van 1 s, onder 40 Hz weg, boven 9 kHz −6 dB, −20 LUFS; mono 64 kbit/s; tools/dam/geluid.py)",

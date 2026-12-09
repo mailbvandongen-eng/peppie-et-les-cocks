@@ -39,6 +39,8 @@ Paul, 9-12: "maak maar een begin, zet hem op!" Doel: de stuw met centrale en slu
      textuurgeheugen (telefoonformaat) 2,7 → 0,67 MB en 0,7 → 0,17 MB. Driehoeken 10.463 → 10.409 (pc) en 2.693 → 2.667 (telefoon), tekenopdrachten 12 → 12.
    - Op de cargo-foto (± 2019) staat de kraan boven vak 4, in LiDAR 2021 boven vak 3: hij rijdt over de hele stuw (rails lopen door, top 49,9 onder het blok op 50,5).
 
+- brug: zie tools/brug/ (Pont sur le Lot de Castelmoron-sur-Lot, 9-12; `assets/bruggen/castelmoron.glb`).
+
 ## Voor de spelcode (later, samen met Bob)
 - Plaatsen: oorsprong op spel-x −973,25, spel-z −1136,06, `rotation.y = +0,3700`; y = 0 op het spelwater (het stuwpeil). Alle vier delen in dezelfde assen.
 - Water-masker: teken het **na** het model en vóór het water (renderOrder model 0, masker 1, water 2). Met renderOrder −1 (zoals in `src/blauweboot.js`)
