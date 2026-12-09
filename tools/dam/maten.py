@@ -64,7 +64,7 @@ OOSTMUUR_Z = -29.3             # oostpijler (toren 5) met geleidemuur naar de oe
 # ---------------------------------------------------------------- torens (alle 5 gelijk, LiDAR van 4 torens over elkaar)
 TOREN_SCHACHT = (4.95, 10.4)   # grondvlak schacht: X × Z, Z van −5,1 tot +5,3. LiDAR ± 0,3
 TOREN_SCHACHT_Z = (-5.1, 5.3)
-TOREN_ONDERBLOK_TOP = 50.5     # tot hier volle diepte (10,4); daarboven alleen de benedenstroomse helft (Z −5,1…+0,5)
+TOREN_ONDERBLOK_TOP = 50.5     # [ronde 4: boven de kruin maar tot Z +1,5, zie TOREN_VOOR_Z] tot hier volle diepte (10,4); daarboven alleen de benedenstroomse helft (Z −5,1…+0,5)
                                # tot onder de cabine. LiDAR (geen punten Z > 0,5 tussen 50 en 52,5) + FOTO, ± 0,5
 TOREN_CABINE = (7.8, 8.4)      # cabine X × Z (Z −5,1…+3,3): steekt langs de as 1,4 m uit aan beide kanten, benedenstrooms
 TOREN_CABINE_Z = (-5.1, 3.3)   # gelijk met de schacht, bovenstrooms 2,0 m terug. LiDAR ± 0,3
@@ -134,7 +134,7 @@ KOLK_WAND_TOP = 39.7           # kolkwanden en kades, 0,5 boven het stuwpeil. Li
 BOVENHOOFD_S = (0.0, 5.7)      # bovenhoofd met loopbrug (top 40,6) en drempel/klapdeur (onder water op 37,2). LiDAR ± 0,5
 BENEDENHOOFD_S = (37.0, 41.0)  # benedenhoofd met hefdeur; portaal/aandrijving tot 43,7 (4 m boven de kade). LiDAR ± 0,3
 HEFDEUR = (5.5, 10.5)          # breedte × hoogte (drempel ± 29 tot 39,7). GESCHAT ± 1
-HEFDEUR_OPEN_ONDERKANT_GESCHAT = 36.5   # boten varen eronderdoor; ± 5 m boven het benedenpeil. NIET GEMETEN (video
+HEFDEUR_OPEN_ONDERKANT_GESCHAT = 36.5   # boten varen eronderdoor; ± 5 m boven het benedenpeil. NIET GEMETEN (video   [ronde 2; vervangen door HEFDEUR_OPEN_ONDERKANT]
                                # TL0UUP_QrX0 11:15–14:10 nakijken), ± 1,5
 BENEDENHOOFD_KADE = ((41.0, 46.5), 39.7)  # platform na het benedenhoofd. LiDAR
 SLUIS_VERVAL = 8.6             # = VERVAL (lijst.md zegt 10 m: dat is de kolkdiepte, 39,7 − ± 29,5)
@@ -162,8 +162,8 @@ MAAIVELD_OOST = 39.7           # verhard terrein met lus-weg bij de sluis (X 100
 # Alles in m; hoogtes in m IGN69 (zoals hierboven), het script rekent met y().
 # --- stuw
 TOREN_AFSCHUINING = 0.15       # schuine kant op de staande hoeken van pijlers en torens (geen scherpe blokjes). FOTO cargo, GESCHAT
-TOREN_KIN = ((0.5, 2.3), 51.4) # smal blok onder de cabine aan de meerkant (Z, onderkant), zo breed als de schacht. FOTO cargo ± 0,5
-TOREN_SPLEETRAAM = (0.35, (46.8, 50.0), 3.4)   # smal hoog raampje in de zijwanden, bovenstrooms van de sponning: breed, (onder, boven), Z.
+TOREN_KIN = ((0.5, 2.3), 51.4) # smal blok onder de cabine aan de meerkant (Z, onderkant), zo breed als de schacht. FOTO cargo ± 0,5   [ronde 2; vervangen door TOREN_KIN_R4]
+TOREN_SPLEETRAAM = (0.35, (46.8, 50.0), 3.4)   # smal hoog raampje in de zijwanden, bovenstrooms van de sponning: breed, (onder, boven), Z.   [ronde 2; vervangen door TOREN_SPLEETRAAM_R4]
                                # FOTO cargo, GESCHAT
 TOREN_DAKRAND = (0.2, 0.15)    # dakrand: hoogte boven het dak (58,1 − 57,9, LiDAR) en overstek (GESCHAT)
 TOREN_RAAM_INSPRONG = 0.15     # de raamband ligt iets terug in de cabine. FOTO, GESCHAT
@@ -175,9 +175,9 @@ RAIL = (0.12, 0.15)            # kraanrail op elke langsligger: breed, hoog. GES
 LEUNING = (1.1, 0.05, 2.0)     # leuning: hoogte, dikte van de buis, afstand tussen de palen. (1,1 m: BRUG_LOOPPAD)
 LOOPPAD_DIKTE = 0.3            # dikte van het looppad (bovenkant BRUG_LOOPPAD). GESCHAT
 KRAAN_POOT = 0.4               # poten van de portaalkraan (vierkant). FOTO cargo, GESCHAT
-KRAAN_BORDES = 48.0            # bovenkant van het portaal (bordes onder de cabine). FOTO cargo (portaal ± 2/3 van de hoogte), ± 0,5
-KRAAN_CABINE = (3.4, 3.2)      # lichtgroene cabine op het bordes: X × Z; tot de top van de kraan (KRAAN, 49,9). FOTO cargo
-KRAAN_ARM = (1.2, 5.5)         # gele arm (mast + giek) aan de westkant: dikte, lengte giek. FOTO cargo, GESCHAT
+KRAAN_BORDES = 48.0            # bovenkant van het portaal (bordes onder de cabine). FOTO cargo (portaal ± 2/3 van de hoogte), ± 0,5   [ronde 2; vervangen door KRAAN_BORDES_R4]
+KRAAN_CABINE = (3.4, 3.2)      # lichtgroene cabine op het bordes: X × Z; tot de top van de kraan (KRAAN, 49,9). FOTO cargo   [ronde 2; vervangen door KRAAN_KAST]
+KRAAN_ARM = (1.2, 5.5)         # gele arm (mast + giek) aan de westkant: dikte, lengte giek. FOTO cargo, GESCHAT   [ronde 2; vervangen door KRAAN_MAST en KRAAN_GIEK]
 SCHUIF_DIKTE = 1.4             # dikte van de schuif (Z −0,6 … +0,8), het bovenste deel buigt als lip naar benedenstrooms. GESCHAT
 SCHUIF_IN_SPONNING = 0.4       # de schuif steekt aan beide kanten zover in de sponning van de toren. GESCHAT
 SCHUIF_OPEN_ONDERKANT = 40.0   # helemaal open: onderkant net boven het stuwpeil (schuif 10 m, sponning tot 50,0). GESCHAT
@@ -266,3 +266,45 @@ DETAIL = {                     # kleine onderdelen (m), GESCHAT naar de foto's
     'mast_schoor': 3.0, 'damwand_botsing': 1.0, 'land_breed': 34.0,
 }
 TOREN_SCHACHT_BOVEN_Z = 0.5    # boven TOREN_ONDERBLOK_TOP loopt de schacht alleen van Z −5,1 tot hier (zie de toelichting daar). LiDAR
+
+# ================================================================ ronde 4 (9-12): verbeteren naar de foto's en de video
+# --- portaalkraan (FOTO cargo-reddit-MG2208, uitsnede rond de kraan: ± 21 px/m op de kraan; LiDAR blijft leidend voor de buitenmaat KRAAN)
+# Het portaal (poten en balken) is lichtgroen-grijs geschilderd staal, niet geel; erop een roodbruine bordesplaat, daarop een lichtgroene
+# machinekast met een kleine raamkast aan de oostkant, een leuning rond het bordes, en alleen de arm is geel: een staande mast aan de westkant
+# met een liggende giek over het dak van de kast naar het oosten (niet schuin het meer op). Ronde 2 had alles geel en een schuine giek.
+KRAAN_BORDES_R4 = 47.0         # bovenkant bordes: 3,0 m boven de rails (foto 63 px). ± 0,3. (ronde 2: 48,0 GESCHAT)
+KRAAN_BORDES_DIKTE = 0.35      # roodbruine bordesplaat. FOTO ± 0,1
+KRAAN_KAST = (5.6, 4.2, 2.3, 0.5)   # lichtgroene machinekast: X × Z × hoog, afstand van de westkant van het portaal. FOTO (X, hoogte) ± 0,3; Z GESCHAT
+KRAAN_RAAMKAST = (1.2, 2.0)    # raamkast oost van de machinekast: X, hoog (glas rondom). FOTO ± 0,3
+KRAAN_MAST = (0.35, 0.3)       # gele mast aan de westkant: dikte, afstand van de westkant van het portaal; top = KRAAN (49,9). FOTO
+KRAAN_GIEK = (4.2, 0.3, 49.55) # gele giek: lengte naar het oosten, dikte, hoogte (net boven het dak van de kast). FOTO ± 0,3
+KRAAN_LIER = (0.5, 0.45)       # donker lierblok bovenaan de mast: maat, hoog. FOTO
+# Waarneming: op de cargo-foto (± 2019) staat de kraan voor toren 5, dus boven vak 4; LiDAR (2021) zag hem boven vak 3: hij rijdt langs de
+# hele stuw (zie TOREN_VOOR_Z).
+
+# --- torens (FOTO cargo, uitsnede toren 2: ± 33 px/m op de westgevel van de cabine). Hoogtes en buitenmaten: LiDAR, ongewijzigd.
+TOREN_KIN_R4 = ((-1.7, 3.3), 50.5, 6.4)   # blok onder de cabine: Z van … tot, onderkant, breedte (X). Op de foto 2,3 m hoog (50,5 → 52,8),
+                               # bijna zo diep als de cabine en breder dan de schacht. LiDAR kan onder de overstekende cabine niet kijken, dus de
+                               # foto beslist hier. (ronde 2: Z 0,5 … 2,3, onderkant 51,4, zo breed als de schacht.) ± 0,4
+TOREN_SPLEETRAAM_R4 = (0.3, (44.2, 50.2), 1.0)   # het smalle hoge raam in de zijwand loopt van net boven de brug tot onder het blok
+                               # (foto: 6 m hoog, 10 px breed); ronde 2 had 46,8 … 50,0. ± 0,3
+TOREN_RAAM_ZIJ = (4.6, 9, 3)   # cabineraam in de zijgevels (W/O, 5,9 m breed): breed, ruiten naast elkaar, ruiten boven elkaar;
+                               # crème stalen roeden, het beton loopt eromheen door. FOTO ± 0,3
+TOREN_RAAM_VOOR = (3.6, 4, 3, 1.0)   # meerkant (7,8 m breed): middenraam breed, ruiten, rijen; en een smal hoekraam (breed) aan beide hoeken. FOTO ± 0,5
+TOREN_BEKISTING = 1.2          # afdruk van de bekistingsplanken (liggende naden) op de schacht, h.o.h. FOTO ± 0,3
+
+TOREN_VOOR_Z = 1.5             # boven de kruin loopt de torenschacht maar tot Z +1,5 (niet tot +5,3): LiDAR ziet binnen de schachtbreedte bij
+                               # Z 2,0 … 5,3 alleen de brug en de rails (43,9-44,1), geen beton tot 50,5; op de cargo-foto loopt de brug vóór de
+                               # torenvoet langs. De pijler eronder (tot de kruin) blijft Z −5,1 … +5,3. Gevolg: de brugliggers en kraanrails lopen
+                               # door langs de torens, en de kraan (top 49,9) past onder het blok onder de cabine (50,5): hij kan over de hele stuw
+                               # rijden. Dat klopt met de cargo-foto (kraan boven vak 4) en LiDAR 2021 (boven vak 3). ± 0,5
+# --- sluis: hefdeur en bedieningshuisje (VIDEO TL0UUP_QrX0, storyboard-plaatjes 120 × 90 px om de 5 s, zonder inloggen bekeken)
+# 11:15-14:10: de hefdeur is een stalen deur van liggende kokerliggers (± 8 regels), donkerbruin en nat; open hangt hij boven de kolk en vaart
+# de boot (een kajuitboot, ± 3 m boven water) er ruim onderdoor. De vrije hoogte onder de open deur is ± 0,8 × de kolkbreedte (5,1 m) =
+# ± 4,1 m, plus wat het perspectief wegneemt: ± 4,6 m boven het benedenpeil. Open steekt de deur dus ± 2 m boven het portaal (43,7) uit.
+# 0:00-0:20: van bovenaf is het benedenhoofd laag: een donkere stalen bovenkant van de deur op kadehoogte met een smalle loopbrug erboven.
+HEFDEUR_OPEN_ONDERKANT = 35.2  # onderkant van de open deur. VIDEO ± 1,0 (ronde 1: 36,5 GESCHAT ± 1,5)
+HEFDEUR_REGELS = 8             # liggende liggers op de deur. VIDEO ± 1
+# 1:05-2:15: het bedieningshuisje heeft crème pleister, grote ramen met groene kozijnen en een donker blauwgrijs plaatdak (geen rode pannen),
+# een balkon met groen hek en de vakwerkmast ernaast. Hoogtes (goot 43,5, nok 44,9) blijven van LiDAR.
+HUISJE_RAAM = (2.6, 1.6, 0.9)  # raam per 4,5 m gevel: breed, hoog, borstwering. VIDEO ± 0,4

@@ -447,7 +447,7 @@ Opstarten (5-12, sneller laden):
 | `assets/autos/` | de RAV4 en de Vito |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
 | `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
-| `assets/dam/` | de Barrage du Temple (stuw, centrale en sluis bij Le Temple-sur-Lot) op ware grootte, in vier delen die los te laden zijn: `stuw.glb` (pijlers, torens, dienstbrug, knopen `kraan` en `schuif-1..4`), `centrale.glb`, `sluis.glb` (knopen `sluisdeur`, `bovendeur`, `sluis-boven`, `sluis-beneden`) en `oevers.glb` (met de `drijflijn`); elk met een lichte `.tel.glb` voor de telefoon en voor ver weg, een `botsing` en een `water-masker`; y = 0 is het stuwpeil (nog niet in het spel) |
+| `assets/dam/` | de Barrage du Temple (stuw, centrale en sluis bij Le Temple-sur-Lot) op ware grootte, in één bestand `dam.glb` met één atlas en de knopen `stuw` (pijlers, torens, dienstbrug, `kraan` en `schuif-1..4`), `centrale`, `sluis` (`sluisdeur`, `bovendeur`, `sluis-boven`, `sluis-beneden`) en `oevers` (met de `drijflijn`), elk met `botsing-<deel>` en `water-masker-<deel>`; een lichte `dam.tel.glb` voor de telefoon en voor ver weg; y = 0 is het stuwpeil; geluid `geluid/stuw.mp3` (nog niet in het spel) |
 | `assets/dieren/` | kip, de vijf teckels, de pad, de beverrat (pakt een kip in het water, `src/beverrat.js`; knopen `bek` en `waterlijn`) |
 | `assets/drank/` | Fristi, Heineken (fles, blik, krat), Kronenbourg, whisky en glaasje, bierblik en krat |
 | `assets/drone/` | de DJI Mini |
@@ -550,7 +550,7 @@ Per asset een map:
 | `tools/schepnet/` | het oude schepnetje van Nicole: `schepnet.py` (Blender), `schepnet-textuur.py` (verbleekt net met gaten, roest, verweerd hout), `masker.mjs` (net met gaten als alfamasker), `bouw.sh` |
 | `tools/schermen/` | de Garmin-schermen van Paul, Bob en Dave (`schermen.py`) en Wims Lowrance Eagle 5 met SplitShot HD-transducer (`lowrance.py`) |
 | `tools/stalenbootje/` | het stalen bootje |
-| `tools/dam/` | de Barrage du Temple: ronde 1 opmeten (`maten.py` met alle maten en hun bron, `maatschets.md`, de meetscripts `haal_lidar.py`, `haal_ortho.py`, `raster.py`, `meet.py`, `beeld.py`, `torens.py`, `tekening.py`), ronde 2-3 bouwen (`dam.py` in Blender, atlasindeling `atlas.py`, beschildering `beschildering.py`, alles achter elkaar met KTX2 in `bouw.sh`), controle (`kijk.html` + `kijk.cjs`: renders vanaf de standpunten van de naslagfoto's; `vergelijk.py`: foto en render naast elkaar, alleen lokaal) en het plan in `plan.md` |
+| `tools/dam/` | de Barrage du Temple: ronde 1 opmeten (`maten.py` met alle maten en hun bron, `maatschets.md`, de meetscripts `haal_lidar.py`, `haal_ortho.py`, `raster.py`, `meet.py`, `beeld.py`, `torens.py`, `tekening.py`), ronde 2-4 bouwen (`dam.py` in Blender, atlasindeling `atlas.py`, beschildering `beschildering.py`, het stuwgeluid `geluid.py`, alles achter elkaar met KTX2 in `bouw.sh`), controle (`kijk.html` + `kijk.cjs`: renders vanaf de standpunten van de naslagfoto's; `vergelijk.py`: foto, oud en nieuw naast elkaar, alleen lokaal) en het plan in `plan.md` |
 | `tools/karperboot/` | de karperboot Alu Shark van Lot Experience: `karperboot.py` (Blender), `tex.py` (texturen op kleur), `licht.mjs` (telefoonversie), `bouw.sh` (alles achter elkaar, met KTX2), `render.cjs` (renders naast de foto's), bronnen en maten in `bronnen.md` |
 | `tools/tassen/` | de Trakker-vistassen |
 | `tools/teckel/` | vachtkleuren en varianten van de teckels |
@@ -645,7 +645,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (411 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (406 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (17)
 
@@ -762,16 +762,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `stalen-bootje.glb` **Instabiel stalen roeibootje**: zelf gemaakt (`tools/stalenbootje/stalenbootje.py`). *Eigen werk*
 - `vakantieboot.glb` **Vakantieboot AM 780**: zelf gemaakt (`tools/vakantieboot/vakantieboot.py`); texturen uit ambientCG (Wood049, Wood092, Fabric030, Fabric082A, Leather035D, Plastic010). *eigen werk; texturen CC0 (ambientCG)*
 
-#### `assets/dam/` (8)
+#### `assets/dam/` (2)
 
-- `centrale.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/dam.py`); Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A. *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `centrale.tel.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `oevers.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/dam.py`); Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A. *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `oevers.tel.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `sluis.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/dam.py`); Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A. *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `sluis.tel.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `stuw.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/dam.py`); Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A. *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
-- `stuw.tel.glb` **Barrage du Temple**: zelf gemaakt (`tools/dam/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
+- `dam.glb` **Barrage du Temple op ware grootte**: zelf gemaakt (`tools/dam/dam.py`); Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A. *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
+- `dam.tel.glb` **Barrage du Temple: lichte uitvoering voor de telefoon en voor ver weg**: zelf gemaakt (`tools/dam/bouw.sh`). *Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)*
 
 #### `assets/dieren/` (9)
 
@@ -836,7 +830,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
-#### `assets/geluid/` (87)
+#### `assets/geluid/` (88)
 
 - `afstandsbediening.mp3` **Klik van de afstandsbediening**: “MECHClik_Plastic Button on off remote_SonicAgency.wav” van afectos.de.sonido — Freesound #615059. *CC0* — <https://freesound.org/s/615059/>
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
@@ -905,6 +899,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `moeder-halen-01.mp3` **Stem op de steiger: moeder-halen-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
 - `ongelooflijk-01.mp3` **Stem op de steiger: ongelooflijk-01**: zelf gemaakt. *toestemming Bob (4-12: 'voeg het lachen toe bij steigertalk')*
 - `wim-wil-wat-zeggen-01.mp3` **Stem op de steiger: wim-wil-wat-zeggen-01**: zelf gemaakt. *toestemming Bob (4-12)*
+- `stuw.mp3` **Water dat over een stuw valt**: “Tellisford Weir Dec 2017” van fromesound — Freesound #413737 (69,1–82,1 s, lus met overvloei van 1 s, onder 40 Hz weg, boven 9 kHz −6 dB, −20 LUFS; mono 64 kbit/s; tools/dam/geluid.py). *CC0* — <https://freesound.org/s/413737/>
 - `aansteker.mp3` **Aansteker: sigaret opsteken bij de steigertalk**: “lighter flick” van SamsterBirdies — Freesound #398977. *CC0* — <https://freesound.org/s/398977/>
 - `boer-1.mp3` **Boer bij de steigertalk**: “Burp.wav” van Pingel — Freesound #12730. *CC0* — <https://freesound.org/s/12730/>
 - `boer-2.mp3` **Boer bij de steigertalk**: “belch” van AlaskaRobotics — Freesound #221516. *CC0* — <https://freesound.org/s/221516/>

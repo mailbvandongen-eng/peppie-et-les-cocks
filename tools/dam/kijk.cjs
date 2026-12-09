@@ -5,7 +5,7 @@
 // Schrijft per standpunt <naam>.png en meet.json (driehoeken, tekenopdrachten, texturen, knopen per bestand).
 const { lanceer, serveer } = require("../omgeving.cjs"); const path = require("path"), fs = require("fs");
 const [uit, versie = "pc", alleen = ""] = process.argv.slice(2); fs.mkdirSync(uit, { recursive: true });
-const DELEN = ["dam/stuw.glb", "dam/centrale.glb", "dam/sluis.glb", "dam/oevers.glb"];
+const DELEN = (process.env.DAM_DELEN ?? "dam/dam.glb").split(",");   // ronde 4: één bestand; oude vier: DAM_DELEN=dam/stuw.glb,dam/centrale.glb,...
 // naam: [breed, hoog, { oog, doel, fov } of { boven, doel, breed }, extra adres]
 const ST = {
   "cargo-reddit-MG2208": [800, 600, { oog: [-55, 1.5, 62], doel: [-14, 8, 18], fov: 34 }],
@@ -19,6 +19,11 @@ const ST = {
   "boven-stuw": [800, 500, { boven: true, doel: [0, 0, -15], breed: 130, noord: false }],   // pijlerneuzen benedenstrooms zichtbaar = het water-masker werkt
   "toren-dichtbij": [800, 600, { oog: [-44, 3.5, 32], doel: [-24.9, 12, 0], fov: 42 }],
   "sluis": [800, 500, { oog: [110, 14, -70], doel: [82, -3, -20], fov: 45 }],
+  // ronde 4: standpunt van de cargo-foto teruggerekend uit de vier torens (torens 2-5; toren 1 en de centrale vallen links buiten beeld)
+  "cargo-nauwkeurig": [800, 600, { oog: [-91.9, 3.9, 61.3], doel: [-41.8, 9.3, 28.8], fov: 21.4 }],
+  "kraan-dichtbij": [800, 600, { oog: [-6, 9.5, 30], doel: [6.5, 7.5, 4], fov: 30 }],
+  "hefdeur-open": [800, 600, { oog: [70, -6.5, -84], doel: [79, -3, -36], fov: 40 }, "&zet=sluisdeur:y=6.0"],
+  "huisje": [800, 600, { oog: [118, 3, -18], doel: [94, 2.5, -23], fov: 45 }],
 };
 (async () => { const b = await lanceer(); try {
   const res = {};

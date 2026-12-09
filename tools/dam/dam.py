@@ -227,12 +227,12 @@ def stuw(wortel):
     for i, xc in enumerate(M.TOREN_X):
         # pijler + onderste deel van de toren, met de sponning (sleuf voor de schuif) in beide zijwanden op Z = 0
         for (za, zb) in ((ZS0, -sp_b / 2), (sp_b / 2, ZS1)):
-            doos(N, (xc - PB2, yF, za), (xc + PB2, yK, zb), 'pijler', boven=False, afs=afs)
-            doos(N, (xc - PB2, yK, za), (xc + PB2, yOB, zb), 'toren', boven=(za > 0), afs=afs)
+            doos(N, (xc - PB2, yF, za), (xc + PB2, yK, zb), 'pijler', boven=(za > 0), afs=afs)
+            doos(N, (xc - PB2, yK, za), (xc + PB2, yOB, min(zb, M.TOREN_VOOR_Z)), 'toren', boven=(za > 0), afs=afs)   # ronde 4: tot Z +1,5
         doos(N, (xc - PB2 + sp_d, yF, -sp_b / 2), (xc + PB2 - sp_d, ySp, sp_b / 2), 'kleur:donker', boven=False, zonder=('-z', '+z'))
         doos(N, (xc - PB2, ySp, -sp_b / 2), (xc + PB2, yOB, sp_b / 2), 'toren', boven=False, zonder=('-z', '+z'))
         # smal raampje in de zijwanden (bovenstrooms van de sponning)
-        rb, (r0, r1), rz = M.TOREN_SPLEETRAAM
+        rb, (r0, r1), rz = M.TOREN_SPLEETRAAM_R4
         for sg in (-1, 1): N.vlak([(xc + sg * (PB2 + OP), y(r0), rz - rb / 2), (xc + sg * (PB2 + OP), y(r0), rz + rb / 2), (xc + sg * (PB2 + OP), y(r1), rz + rb / 2), (xc + sg * (PB2 + OP), y(r1), rz - rb / 2)], 'spleet', (sg, 0, 0))
         # bovenstroomse pijlerkop (afgerond, smaller naar de punt)
         zb0, zb1 = M.PIJLER_BOVEN_Z; hp = M.PIJLER_BOVEN_PUNT / 2; kop = [(xc - PB2, ZS1), (xc + PB2, ZS1), (xc + PB2, zb0)]
@@ -255,26 +255,22 @@ def stuw(wortel):
         zb5 = M.TOREN_SCHACHT_BOVEN_Z; pr = [(ZS0, yOB), (zb5, yOB), (zb5, yD)] + [(ZS0 + R - R * math.sin(f * math.pi / 2), yD - R + R * math.cos(f * math.pi / 2)) for f in [k / BOOG for k in range(BOOG + 1)]]
         profiel(N, pr, xc - PB2, xc + PB2, 'toren')
         # cabine: onderdeel, raamband (iets terug), bovendeel met dakrand; kin eronder aan de meerkant; opbouwtje op het dak
-        (kz0, kz1), kh = M.TOREN_KIN; doos(N, (xc - PB2, y(kh), kz0), (xc + PB2, yC0, kz1), 'beton', boven=False, onder=True)
+        (kz0, kz1), kh, kb = M.TOREN_KIN_R4; doos(N, (xc - kb / 2, y(kh), kz0), (xc + kb / 2, yC0, kz1), 'beton', boven=False, onder=True, afs=afs)
         doos(N, (xc - cx2, yC0, zc0), (xc + cx2, yR0, zc1), 'beton', boven=False, onder=True, afs=afs)
-        rb_ = {'zij': 'raamband', '-z': 'beton'}
+        rb_ = {'-x': 'cabine-zij', '+x': 'cabine-zij', '+z': 'cabine-voor', '-z': 'beton'}   # ronde 4: één raam per gevel, het beton loopt eromheen
         doos(N, (xc - cx2 + ins, yR0, zc0), (xc + cx2 - ins, yR1, zc1 - ins), rb_, boven=False)
-        if not TEL:
-            k = M.TOREN_KOLOM
-            for sg in (-1, 1): doos(N, (xc + sg * (cx2 - ins) - (k if sg > 0 else 0), yR0, zc1 - ins - k), (xc + sg * (cx2 - ins) + (0 if sg > 0 else k), yR1, zc1), 'beton', boven=False)
         dr, do = M.TOREN_DAKRAND
         doos(N, (xc - cx2, yR1, zc0), (xc + cx2, yD, zc1), 'beton', boven=False, onder=True, afs=afs)
-        doos(N, (xc - cx2 - do, yD, zc0), (xc + cx2 + do, yD + dr, zc1 + do), 'beton', onder=True)
+        doos(N, (xc - cx2 - do, yD, zc0), (xc + cx2 + do, yD + dr, zc1 + do), {'zij': 'kleur:dakrand', 'boven': 'dak', 'onder': 'beton'}, onder=True)
         ob_x, ob_z, ob_t = M.TOREN_DAKOPBOUW; zm = (ZS0 + zc1) / 2
         doos(N, (xc - ob_x / 2, yD + dr, zm - ob_z / 2), (xc + ob_x / 2, y(ob_t), zm + ob_z / 2), 'beton', zonder=())
-        doos(B, (xc - cx2, yF, ZS0), (xc + cx2, yD, ZS1), 'kleur:zwart', onder=True)
+        doos(B, (xc - PB2, yF, ZS0), (xc + PB2, yK, ZS1), 'kleur:zwart', onder=True)              # pijler tot de kruin
+        doos(B, (xc - PB2, yK, ZS0), (xc + PB2, yD, M.TOREN_VOOR_Z), 'kleur:zwart')               # schacht erboven (ronde 4: brug en kraan erlangs)
     # dienstbrug: twee langsliggers per vak met de kraanrails, looppad over de hele lengte met leuning
     yBO, yBT = y(M.BRUG_ONDER), y(M.BRUG_TOP); rw, rh = M.RAIL
-    for i in range(4):
-        x0, x1 = M.TOREN_X[i] + PB2, M.TOREN_X[i + 1] - PB2
-        for za, zb in M.BRUG_BALK_Z:
-            doos(N, (x0, yBO, za), (x1, yBT, zb), 'beton', onder=True, zonder=('-x', '+x'))
-            doos(N, (x0, yBT, (za + zb) / 2 - rw / 2), (x1, yBT + rh, (za + zb) / 2 + rw / 2), 'kleur:rail', zonder=('-x', '+x'))
+    for za, zb in M.BRUG_BALK_Z:                                  # ronde 4: liggers en rails lopen door langs de torens (TOREN_VOOR_Z)
+        doos(N, (XW, yBO, za), (XO, yBT, zb), 'beton', onder=True)
+        doos(N, (XW, yBT, (za + zb) / 2 - rw / 2), (XO, yBT + rh, (za + zb) / 2 + rw / 2), 'kleur:rail', zonder=('-x', '+x'))
     (lz0, lz1), lt = M.BRUG_LOOPPAD; yL = y(lt)
     for xc in M.TOREN_X:                                          # pijlerblok onder het looppad (cargo-foto: het looppad rust op de pijlers)
         doos(N, (xc - PB2, y(M.PIJLER_BOVEN_TOP), ZS1), (xc + PB2, yL - M.LOOPPAD_DIKTE, lz1), 'pijler', boven=False, zonder=('-z',))
@@ -310,24 +306,31 @@ def stuw(wortel):
         S.object(f'schuif-{k + 1}-vorm', oorsprong=(xv, yT, 0), ouder=e)
     print('MAAT schuif-hef', round(y(M.SCHUIF_OPEN_ONDERKANT) - yb, 2))
 
-    # portaalkraan: lege knoop midden tussen de poten op de rails, vorm eronder
+    # portaalkraan (ronde 4, foto cargo): lichtgroen-grijs portaal, roodbruin bordes, lichtgroene machinekast met raamkast, gele mast + liggende giek
     kx0, kx1 = M.KRAAN_X; kz0, kz1 = M.KRAAN_Z; rails = [(za + zb) / 2 for za, zb in M.BRUG_BALK_Z]; yR = yBT + rh
     kc = ((kx0 + kx1) / 2, yR, (rails[0] + rails[1]) / 2); e = leeg('kraan', kc, ouder=wortel); K = Net(); p = M.KRAAN_POOT
-    yBor = y(M.KRAAN_BORDES); ytop = yBT + M.KRAAN[2]; wk_b, wk_h = M.DETAIL['kraan_wielkast']; kb_ = M.DETAIL['kraan_balk']
+    yBor = y(M.KRAAN_BORDES_R4); bd = M.KRAAN_BORDES_DIKTE; ytop = yBT + M.KRAAN[2]; wk_b, wk_h = M.DETAIL['kraan_wielkast']; kb_ = M.DETAIL['kraan_balk']
+    yBal = yBor - bd                                                     # onderkant bordesplaat = bovenkant van de portaalbalken
     for xs in (kx0 + p / 2, kx1 - p / 2):
-        for zr in rails: doos(K, (xs - p / 2, yR + wk_h, zr - p / 2), (xs + p / 2, yBor - kb_, zr + p / 2), 'kleur:geel')
-    for zr in rails: doos(K, (kx0, yR, zr - wk_b / 2), (kx1, yR + wk_h, zr + wk_b / 2), {'zij': 'kleur:geel', '-z': 'kleur:donker', '+z': 'kleur:donker'})
-    doos(K, (kx0, yBor - kb_, rails[0] - p), (kx1, yBor, rails[1] + p), 'kleur:geel', onder=True)
+        for zr in rails: doos(K, (xs - p / 2, yR + wk_h, zr - p / 2), (xs + p / 2, yBal - kb_, zr + p / 2), 'kleur:kraangrijs', boven=False)
+    for zr in rails:
+        doos(K, (kx0, yR, zr - wk_b / 2), (kx1, yR + wk_h, zr + wk_b / 2), {'zij': 'kleur:kraangrijs', '-x': 'kleur:donker', '+x': 'kleur:donker'})
+        if not TEL: doos(K, (kx0, yBal - kb_, zr - p / 2), (kx1, yBal, zr + p / 2), 'kleur:kraangrijs', boven=False, onder=True)
+    doos(K, (kx0, yBal, kz0), (kx1, yBor, kz1), {'zij': 'kleur:roodbruin', 'boven': 'kleur:roodbruin'}, onder='kleur:kraangrijs')
     if not TEL:
-        for zr in rails: balk(K, (kx0 + p, yR + wk_h, zr), (kx1 - p, yBor - kb_, zr), M.DETAIL['kraan_schoor'], 'kleur:geel')
-    cx_, cz_ = M.KRAAN_CABINE; cxm = (kx0 + kx1) / 2 + 0.8
-    doos(K, (cxm - cx_ / 2, yBor, kz1 - cz_), (cxm + cx_ / 2, ytop, kz1), {'zij': 'kleur:lichtgroen', '-x': 'raam'}, onder=True)
-    ad, al = M.KRAAN_ARM; ax = kx0 + ad / 2 + 0.2
-    doos(K, (ax - ad / 4, yBor, rails[0] - ad / 4), (ax + ad / 4, ytop + ad, rails[0] + ad / 4), 'kleur:geel')
-    balk(K, (ax, ytop + ad * 0.8, rails[0]), (ax + al * 0.25, ytop + ad * 1.6, rails[0] + al * 0.95), ad / 2.5, 'kleur:geel')   # giek schuin omhoog naar het meer
+        for zr in rails: balk(K, (kx0 + p, yR + wk_h, zr), (kx1 - p, yBal - kb_, zr), M.DETAIL['kraan_schoor'], 'kleur:kraangrijs')
+    kxw, kzw, kh_, koff = M.KRAAN_KAST; zm = (kz0 + kz1) / 2; xk0 = kx0 + koff
+    doos(K, (xk0, yBor, zm - kzw / 2), (xk0 + kxw, yBor + kh_, zm + kzw / 2), 'kleur:lichtgroen')
+    rkx, rkh = M.KRAAN_RAAMKAST
+    if not TEL: doos(K, (xk0 + kxw, yBor, zm - kzw / 4), (min(kx1, xk0 + kxw + rkx), yBor + rkh, zm + kzw / 4), {'zij': 'raam', 'boven': 'kleur:lichtgroen'})
+    md, moff = M.KRAAN_MAST; xm = kx0 + moff; zmst = kz1 - moff - md
+    doos(K, (xm - md / 2, yBor, zmst - md / 2), (xm + md / 2, ytop, zmst + md / 2), 'kleur:geel')
+    gl, gd, gh = M.KRAAN_GIEK; doos(K, (xm - md / 2, y(gh) - gd, zmst - gd / 2), (xm + gl, y(gh), zmst + gd / 2), 'kleur:geel', onder=True)
+    lm, lh = M.KRAAN_LIER
+    if not TEL: doos(K, (xm + md / 2, ytop - lh, zmst - lm / 2), (xm + md / 2 + lm, ytop, zmst + lm / 2), 'kleur:donker', onder=True)
     K.object('kraan-vorm', oorsprong=kc, ouder=e)
-    vak3 = (M.TOREN_X[2] + PB2 + (kx1 - kx0) / 2, M.TOREN_X[3] - PB2 - (kx1 - kx0) / 2)
-    print('MAAT kraan-x', round(kc[0], 2), 'bereik in vak 3', [round(v, 2) for v in vak3])
+    bereik = (XW + (kx1 - kx0) / 2, XO - (kx1 - kx0) / 2)              # ronde 4: over de hele stuw (de kraan past onder het blok onder de cabine)
+    print('MAAT kraan-x', round(kc[0], 2), 'bereik', [round(v, 2) for v in bereik], 'speling onder het blok', round(M.TOREN_KIN_R4[1] - (M.BRUG_TOP + M.KRAAN[2]), 2))
     leeg('uitzicht', (M.UITZICHT_X, yL, (max(lz0, ZS1) + lz1) / 2), ouder=wortel, rot_y=math.pi)
     leeg('benedenpeil', (0, y(M.BENEDENPEIL), (M.WOELBAK[0][0] + M.WOELBAK[0][1]) / 2), ouder=wortel)
 
@@ -344,10 +347,10 @@ def centrale(wortel):
     naden = (hx0 - ko,) + M.HAL_DAKDELEN_X + (hx1 + ko,)
     for a, b in zip(naden, naden[1:]): N.vlak([(a, yH, hz0 - ko), (b, yH, hz0 - ko), (b, yH, hz1 + ko), (a, yH, hz1 + ko)], 'dak', (0, 1, 0))
     ob, oh = M.HAL_OPSTAND
-    for X in M.HAL_DAKDELEN_X: doos(N, (X - ob / 2, yH, hz0 - ko), (X + ob / 2, yH + oh, hz1 + ko), 'beton', zonder=('-z', '+z') if TEL else ())
+    for X in M.HAL_DAKDELEN_X: doos(N, (X - ob / 2, yH, hz0 - ko), (X + ob / 2, yH + oh, hz1 + ko), 'kleur:dakrand', zonder=('-z', '+z') if TEL else ())
     if not TEL:
-        for (a, b) in (((hx0 - ko, hz0 - ko), (hx1 + ko, hz0 - ko + ob)), ((hx0 - ko, hz1 + ko - ob), (hx1 + ko, hz1 + ko))): doos(N, (a[0], yH, a[1]), (b[0], yH + oh, b[1]), 'beton')
-        for x0_, x1_ in ((hx0 - ko, hx0 - ko + ob), (hx1 + ko - ob, hx1 + ko)): doos(N, (x0_, yH, hz0 - ko), (x1_, yH + oh, hz1 + ko), 'beton')
+        for (a, b) in (((hx0 - ko, hz0 - ko), (hx1 + ko, hz0 - ko + ob)), ((hx0 - ko, hz1 + ko - ob), (hx1 + ko, hz1 + ko))): doos(N, (a[0], yH, a[1]), (b[0], yH + oh, b[1]), 'kleur:dakrand')
+        for x0_, x1_ in ((hx0 - ko, hx0 - ko + ob), (hx1 + ko - ob, hx1 + ko)): doos(N, (x0_, yH, hz0 - ko), (x1_, yH + oh, hz1 + ko), 'kleur:dakrand')
         # lisenen en penanten op de bovenstroomse gevel (relief bij de geschilderde raamstroken)
         sw, sh, steek = M.HAL_RAAMSTROOK; ond = M.HAL_RAAMSTROOK_ONDER; paar = 2 * sw + M.HAL_PENANT; ld = M.HAL_LISENE_DIEPTE
         lm, lg = M.DETAIL['lisene_marge']; paren = M.hal_paren(); y0_, y1_ = y(ond) - lm, y(ond + sh) + lm
@@ -427,10 +430,10 @@ def sluis(wortel):
         N.vlak([(sg * (kb - OP), yBo, -(hs - hd / 2 - sm_)), (sg * (kb - OP), yBo, -(hs + hd / 2 + sm_)), (sg * (kb - OP), yW, -(hs + hd / 2 + sm_)), (sg * (kb - OP), yW, -(hs - hd / 2 - sm_))], 'kleur:donker', (-sg, 0, 0))
     for s_ in (hs - hd / 2 - pd, hs + hd / 2): doos(N, (-kb - 0.2 - pd / 2, yPt - pbh, -(s_ + pd)), (kb + lo_ + pd / 2, yPt, -s_), 'beton', onder=True)
     hb, hh = M.HEFDEUR; yDt = yW; e = leeg('sluisdeur', L(hs, 0, yDt), ouder=ax); D = Net(); Bd = Net()
-    doos(D, (-hb / 2, yDt - hh, -(hs + hd / 2)), (hb / 2, yDt, -(hs - hd / 2)), {'zij': 'schuif', '-x': 'kleur:staal', '+x': 'kleur:staal'}, onder=True)
+    doos(D, (-hb / 2, yDt - hh, -(hs + hd / 2)), (hb / 2, yDt, -(hs - hd / 2)), {'zij': 'hefdeur', '-x': 'kleur:staal', '+x': 'kleur:staal', 'boven': 'kleur:donker'}, onder=True)
     doos(Bd, (-hb / 2, yDt - hh, -(hs + hd / 2)), (hb / 2, yDt, -(hs - hd / 2)), 'kleur:zwart', onder=True)
     D.object('sluisdeur-vorm', oorsprong=L(hs, 0, yDt), ouder=e); Bd.object('botsing-sluisdeur', oorsprong=L(hs, 0, yDt), ouder=e, materiaal=M_ONZ)
-    print('MAAT sluisdeur-hef', round(y(M.HEFDEUR_OPEN_ONDERKANT_GESCHAT) - (yDt - hh), 2))
+    print('MAAT sluisdeur-hef', round(y(M.HEFDEUR_OPEN_ONDERKANT) - (yDt - hh), 2))
     # remmingpalen bovenstrooms
     ms, mt_, (md, mtop) = M.MEERPALEN
     for s_ in ms: doos(N, (mt_ - md / 2, y(M.BENEDENPEIL), -s_ - md / 2), (mt_ + md / 2, y(mtop), -s_ + md / 2), 'pijler', afs=M.TOREN_AFSCHUINING); doos(B, (mt_ - md / 2, yF, -s_ - md / 2), (mt_ + md / 2, y(mtop), -s_ + md / 2), 'kleur:zwart')
@@ -439,7 +442,7 @@ def sluis(wortel):
     yv, yg, yn = y(hv), y(M.HUISJE_GOOT), y(hn); so, ov = M.DETAIL['huisje_sokkel'], M.DETAIL['huisje_overstek']; dw, dh = M.DETAIL['huisje_deur']
     doos(N, (th_ - hbx, yv - so, -sh_ - hbz), (th_ + hbx, yg, -sh_ + hbz), {'zij': 'huisje'}, boven=False)
     for sg in (-1, 1):                                            # twee dakschilden (nok langs s)
-        N.vlak([(th_ + sg * (hbx + ov), yg, -sh_ - hbz - ov), (th_ + sg * (hbx + ov), yg, -sh_ + hbz + ov), (th_, yn, -sh_ + hbz + ov), (th_, yn, -sh_ - hbz - ov)], 'pannen', (sg, 1, 0))
+        N.vlak([(th_ + sg * (hbx + ov), yg, -sh_ - hbz - ov), (th_ + sg * (hbx + ov), yg, -sh_ + hbz + ov), (th_, yn, -sh_ + hbz + ov), (th_, yn, -sh_ - hbz - ov)], 'dakplaat', (sg, 1, 0))
     for sg in (-1, 1): N.vlak([(th_ - hbx, yg, -sh_ + sg * hbz), (th_ + hbx, yg, -sh_ + sg * hbz), (th_, yn, -sh_ + sg * hbz)], 'huisje', (0, 0, sg))
     N.vlak([(th_ - hbx - OP, yv, -sh_ + dw), (th_ - hbx - OP, yv, -sh_), (th_ - hbx - OP, yv + dh, -sh_), (th_ - hbx - OP, yv + dh, -sh_ + dw)], 'kleur:deur', (-1, 0, 0))
     doos(B, (th_ - hbx, yv - so, -sh_ - hbz), (th_ + hbx, yn, -sh_ + hbz), 'kleur:zwart')
@@ -513,8 +516,17 @@ def oevers(wortel):
     N.object('oevers-vast', ouder=wortel); B.object('botsing', ouder=wortel, materiaal=M_ONZ); W.object('water-masker', ouder=wortel, materiaal=M_ONZ)
 
 # ---------------------------------------------------------------- bouwen en wegschrijven
-wortel = bpy.data.objects.new(DEEL, None); bpy.context.scene.collection.objects.link(wortel)
-{'stuw': stuw, 'centrale': centrale, 'sluis': sluis, 'oevers': oevers}[DEEL](wortel)
+DELEN = {'stuw': stuw, 'centrale': centrale, 'sluis': sluis, 'oevers': oevers}
+if DEEL == 'dam':                       # ronde 4: de vier delen als knopen in één bestand, met één atlas (zie plan.md, 'zuiniger')
+    top = bpy.data.objects.new('dam', None); bpy.context.scene.collection.objects.link(top)
+    for d, f in DELEN.items():
+        wortel = bpy.data.objects.new(d, None); bpy.context.scene.collection.objects.link(wortel); wortel.parent = top; f(wortel)
+        for o in list(bpy.context.scene.objects):
+            if o.name in ('botsing', 'water-masker'): o.name = f'{o.name}-{d}'
+        dz = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.materials[0] is M_DAM and (o.parent is wortel or (o.parent and (o.parent.parent is wortel or (o.parent.parent and o.parent.parent.parent is wortel))))]
+        print('MAAT deel', d, 'driehoeken', sum(len(p.vertices) - 2 for o in dz for p in o.data.polygons), 'tekenopdrachten', len(dz))
+else:
+    wortel = bpy.data.objects.new(DEEL, None); bpy.context.scene.collection.objects.link(wortel); DELEN[DEEL](wortel)
 bpy.context.view_layer.update()
 zicht = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.materials[0] is M_DAM]
 tri = sum(len(p.vertices) - 2 for o in zicht for p in o.data.polygons)

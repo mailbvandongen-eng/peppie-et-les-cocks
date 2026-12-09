@@ -9,13 +9,14 @@ ATLAS = 1024
 REGIO = {
     'beton':         ((0, 0, 512, 384), 'tegel', 8.0),
     'pijler':        ((512, 0, 768, 384), 'band', (-11.0, 5.0, 10.7)),
-    'toren':         ((768, 0, 1024, 384), 'vlak', None),
+    'toren':         ((768, 0, 1024, 384), 'band', (0.0, 19.2, 10.5)),   # ronde 4: band (bekisting en vuil op vaste hoogte)
     'gevel-boven':   ((0, 384, 1024, 560), 'vlak', None),
     'gevel-beneden': ((0, 560, 1024, 736), 'vlak', None),
-    'raamband':      ((0, 736, 256, 800), 'tegel', (8.0, 2.0)),
+    'cabine-zij':    ((0, 736, 128, 800), 'vlak', None),      # ronde 4: één raam per gevel (was 'raamband', tegel 8 m)
+    'cabine-voor':   ((128, 736, 256, 800), 'vlak', None),
     'aanbouw':       ((0, 800, 256, 928), 'vlak', None),
     'huisje':        ((0, 928, 128, 1024), 'tegel', 4.5),
-    'pannen':        ((128, 928, 256, 1024), 'tegel', 4.0),
+    'dakplaat':      ((128, 928, 256, 1024), 'tegel', 4.0),   # ronde 4: blauwgrijs plaatdak (video), was 'pannen'
     'wit':           ((256, 736, 384, 864), 'tegel', 6.0),
     'dak':           ((384, 736, 512, 864), 'tegel', 18.0),
     'roest':         ((256, 864, 384, 1024), 'tegel', 4.0),
@@ -25,6 +26,7 @@ REGIO = {
     'schuif':        ((512, 864, 640, 1024), 'vlak', None),
     'raam':          ((640, 864, 704, 928), 'vlak', None),
     'spleet':        ((704, 864, 736, 1024), 'vlak', None),
+    'hefdeur':       ((640, 928, 704, 1024), 'vlak', None),   # ronde 4: stalen hefdeur met liggers (video)
 }
 KLEUR_VAK = (768, 736, 1024, 1024)       # effen kleuren in vakjes van 32 px, 8 per rij
 KLEUREN = {
@@ -32,6 +34,7 @@ KLEUREN = {
     'glas': (44, 58, 72), 'wit': (232, 232, 226), 'oranje': (226, 108, 32), 'rood': (176, 42, 32), 'zwart': (22, 22, 22),
     'trafo': (96, 110, 102), 'leuning': (156, 160, 160), 'alu': (192, 194, 196), 'boei': (236, 236, 230), 'deur': (72, 82, 92),
     'mast': (132, 136, 140), 'beton-licht': (178, 175, 166), 'beton-nat': (92, 92, 84), 'kozijn': (222, 216, 200), 'onderwater': (58, 62, 52),
+    'kraangrijs': (178, 190, 178), 'roodbruin': (118, 58, 44), 'dakrand': (112, 104, 92), 'kozijn-groen': (86, 132, 104),
 }
 RAND = 2                                  # zoveel px blijven de uv's binnen de rand van een vak (geen kleur van de buren in de mipmaps)
 

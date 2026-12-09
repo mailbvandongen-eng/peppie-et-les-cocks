@@ -63,7 +63,7 @@ De lengte van 105 m klopt precies: van de buitenkant van pijler 1 tot de buitenk
 
 | onderdeel | waarde | bron |
 |---|---|---|
-| torenschacht | 4,95 (X) × 10,4 (Z, −5,1 … +5,3), van de kruin 43,95 tot 50,5 vol; daarboven alleen de benedenstroomse helft (Z −5,1 … +0,5) tot onder de cabine | LiDAR + foto |
+| torenschacht | 4,95 (X) × 10,4 (Z, −5,1 … +5,3) tot de kruin; *ronde 4: boven de kruin maar tot Z +1,5 (`TOREN_VOOR_Z`), de brug loopt ervoor langs*; tot 50,5 vol; daarboven alleen de benedenstroomse helft (Z −5,1 … +0,5) tot onder de cabine | LiDAR + foto |
 | afgeronde hoek | benedenstroomse bovenhoek van de schacht, straal ± 1,5, loopt door tot het dak | LiDAR/foto |
 | cabine | 7,8 (X) × 8,4 (Z −5,1 … +3,3), onderkant 52,8, dak 57,9, overstek 1,4 m aan beide kanten langs de as; benedenstrooms gelijk met de schacht | LiDAR |
 | raamband | 54,4 … 56,4 (2 m), stalen roedenramen; aan de zijkanten (W en O) en bovenstrooms, met een smal hoekraam | foto cargo (32 px/m) |
@@ -128,7 +128,7 @@ python -I tools/dam/tekening.py <meetmap> <uit> # de maatschetsen
 
 ## Open voor ronde 2
 
-1. **Hefdeur sluis**: hoe hoog hij opengaat is niet gemeten (LiDAR zag hem dicht). Video TL0UUP_QrX0 11:15–14:10 nakijken; tot dan onderkant open ± 36,5.
+1. **Hefdeur sluis**: hoe hoog hij opengaat is niet gemeten (LiDAR zag hem dicht). *Ronde 4: op de video (storyboard) nagekeken: onderkant open ± 35,2 (± 1,0), zie `HEFDEUR_OPEN_ONDERKANT`.*
 2. **Raamritme centrale** komt uit twee schuine foto's (± 20 %). *Ronde 2, nageteld op sudouest-2025 en ladepeche-crues: 22 raamstroken in 11 paren (4 + 4 + 3 per dakdeel) en 11 liggende ramen erboven, niet 15 (zie `HAL_PAREN` in maten.py).*
 3. **Westelijke toren (1)** is met LiDAR gemeten als gelijk aan de andere; hoe hij precies aan de centrale vastzit (tussenstuk op 57,3) is ± 0,5.
 4. **Schuifhoogte en alles onder water** (drempel, woelbak, onderkant schuiven) is geschat; in het spel niet zichtbaar.
