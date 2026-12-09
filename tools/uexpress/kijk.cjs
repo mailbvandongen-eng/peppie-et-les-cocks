@@ -21,6 +21,10 @@ const ST = {
   "foto-sv": [1024, 512, { model: true, oog: [14, 2.4, 52], doel: [2, 3, 17], fov: 31 }],                        // Street View vanaf de RD 225
   "foto-laverie": [600, 800, { model: true, oog: [-8.2, 1.5, 26], doel: [-9.2, 3.6, 17.3], fov: 62 }],           // close-up laverie en pakketkluis
   "foto-bulletin": [1000, 420, { model: true, oog: [-27, 1.7, 42], doel: [6, 3.0, 17], fov: 26 }],              // gemeentebulletin vanaf de parking
+  "binnen-foto": [600, 800, { model: true, oog: [3.8, 1.55, -13.9], doel: [2.5, 1.35, -11.2], fov: 66 }, "&land=0"],      // binnenfoto: kopstelling sterkedrank
+  "binnen-ingang": [900, 500, { model: true, oog: [20.5, 1.7, 15.5], doel: [8, 1.0, -8], fov: 70 }, "&land=0"],      // net binnen, naar groente en gondels
+  "binnen-vers": [900, 500, { model: true, oog: [10, 1.7, -7], doel: [10, 1.0, -17], fov: 75 }, "&land=0"],           // achtergang met de toonbanken
+  "binnen-kassa": [900, 500, { model: true, oog: [16.3, 1.7, 10.8], doel: [5, 0.9, 15], fov: 70 }, "&land=0"],             // kassa's en uitbouw
   "overzicht": [1000, 600, { past: true, fov: 45 }, "&alles=1"],
   "overzicht-boven": [900, 900, { boven: true, doel: [-1060, -1640], breed: 1300 }, "&alles=1"],
 };

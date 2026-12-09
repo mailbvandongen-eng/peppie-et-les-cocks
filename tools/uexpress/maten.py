@@ -122,21 +122,45 @@ HEK = dict(in_=0.8, y=(5.2, 6.85), paal=3.0)   # dakhekwerk rondom (zonnepanelen
                         # bovenkant 0,85 m boven de dakrand (FOTO bouwfoto ± 0,2), palen om de 3 m met een schoor (FOTO close-up)
 LOGO_H = 1.1            # (oud: woordmerk boven de pui; vervangen door LOGO)
 
-# ---------------------------------------------------------------- binnen (voorbereiding interieur; 9-12, Paul: "de volledige binnenkant komt later")
-# Er is GEEN binnenfoto en geen plattegrond gevonden (zie maatschets.md). Alles hieronder is GESCHAT naar wat bij een nieuwe U Express van
-# deze maat gangbaar is, behalve de verkoopvloer (DREAL 884,69 m²) en de gebouwomtrek (BDTOPO).
+# ---------------------------------------------------------------- binnen (ronde 4: interieur)
+# Bronnen: verkoopvloer 884,69 m² (DREAL); de enige binnenfoto (kopstelling met lokale sterkedrank, lokaal in E:/games/reserve, alleen referentie)
+# = BINNENFOTO; nadruk op vers met een grote toonbank slagerij/charcuterie/traiteur en een kleine vistoonbank (projectplan 2021, lijst.md) = PLAN;
+# rayon boulangerie/viennoiserie (etiket, lijst.md) = ETIKET. De indeling zelf is NIET bekend (geen plattegrond): GESCHAT naar een gewone
+# U Express van ± 900 m² (ingang -> groente en fruit, vers achterin, koelwand langs een zijgevel, droge kruidenier in gondels in het midden,
+# drank langs de tussenwand, 3 kassa's + zelfscan bij de uitgang, reserve erachter). Uitleg en tekening: maatschets.md.
 WAND = 0.30             # wanddikte: sandwichpanelen op een stalen skelet (GESCHAT ± 0,1)
 VLOER_BINNEN = 0.0      # binnenvloer = y 0 (drempelloos bij de schuifdeuren); het parkeerterrein ligt PARKEER_Y lager met een stoeprand
 PARKEER_Y = -0.12       # GESCHAT ± 0,05 (gewone stoephoogte bij een winkelentree, toegankelijk)
 DAKVLOER = HOOGTE - ACROTERE   # 5,2: bovenkant dakpakket (plat dak met bitumen/kunststof)
 PLAFOND = 4.5           # vrije hoogte binnen onder de spanten/het plafond (GESCHAT ± 0,5: dakpakket + liggers ± 0,7 m)
 VOORBOUW_PLAFOND = 3.9  # vrije hoogte in de uitbouw voor de ingang, net boven de pui (GESCHAT ± 0,3)
-SPANTEN = 'onbekend'    # geen kolommen gebouwd: een stalen portaal kan 34,6 m (Z) zonder middenkolommen overspannen; waarschijnlijk spanten
-                        # om de ± 6-7 m langs X. Interieurronde: navragen of op een binnenfoto tellen.
-VERKOOP = dict(x=(-1.3, 23.42), z=(-17.02, 17.02))   # verkoopvloer 24,7 × 34,0 = 841 m² + voorbouw 71 m² ≈ 885 m² (DREAL 884,69) — GESCHAT:
-                        # de verkoop aan de kant van de ingang (west/noord), de reserve, koelcellen en kantoor aan de oostkant bij de laadkant
-RESERVE = dict(x=(-23.42, -1.3), z=(-17.02, 17.02))  # reserve, koelcellen, kantoor, sociale ruimte (GESCHAT)
-KASSA = dict(x=(12.0, 22.5), z=(10.0, 16.0))         # kassa's vlak achter de ingang in de noordwesthoek (GESCHAT; gangbaar 3-4 kassa's)
+SPANTEN_X = (20.25, 13.75, 7.25, 0.75, -5.75, -12.25, -18.75)   # stalen liggers dwars over de hal (langs Z), zichtbaar onder het dak
+                        # (BINNENFOTO: open plafond, donkere stalen liggers); h.o.h. 6,5 m GESCHAT ± 1, hoogte van de ligger 0,65 GESCHAT
+SPANT_H = 0.65
+TUSSENWAND_X = -0.5     # wand tussen verkoop en reserve (GESCHAT): verkoop X -0,5..23,6 × Z -17,0..17,0 = 820 m² + uitbouw 67 m² = 887 m²
+                        # (DREAL 884,69). Reserve, koelcellen, labo's, kantoor en personeelsruimte aan de oostkant bij de laadkant.
+VERKOOP = dict(x=(TUSSENWAND_X, 23.42), z=(-17.02, 17.02))
+RESERVE = dict(x=(-23.42, TUSSENWAND_X), z=(-17.02, 17.02))
+GONDEL = dict(x=(2.7, 5.7, 8.7, 11.7, 14.7), diep=1.0, h=2.0, kop=0.6,      # dubbele gondels in het midden, gangen langs Z van 2,0 m
+              z=((-11.0, -1.6), (1.6, 9.0)))   # twee blokken met een dwarsgang van 2 m; kopstellingen van 0,6 m aan elke kant (GESCHAT);
+                        # hoogte ± 2 m, ± 7 legborden, antraciet met witte prijsrails (BINNENFOTO)
+GONDEL_MODULE = 1.33    # breedte van één stellingvak (gangbaar 1,25-1,33) GESCHAT
+DRANKWAND = dict(x=(TUSSENWAND_X + 0.1, 0.2), z=(-12.0, 9.6), h=2.0)    # wandstelling drank/wijn langs de tussenwand (GESCHAT)
+KOELWAND = dict(x=(22.2, 23.4), z=(-12.5, 7.5), h=2.1)                  # open koelmeubels (zuivel, kaas, vleeswaren) langs de westgevel (GESCHAT)
+GROENTEWAND = dict(x=(22.4, 23.4), z=(8.5, 15.5), h=1.5)                # groente- en fruitrek langs de westgevel bij de ingang (GESCHAT)
+GROENTE_EILAND = [dict(x=(17.0, 19.4), z=(3.0, 6.0)), dict(x=(17.0, 19.4), z=(7.5, 10.5))]   # groente-eilanden, 0,85 hoog (GESCHAT)
+DIEPVRIES = [dict(x=(17.0, 19.0), z=(-10.5, -6.0)), dict(x=(17.0, 19.0), z=(-5.0, -0.5))]   # diepvrieskisten, 0,9 hoog (GESCHAT)
+TOONBANK_Z = (-15.2, -14.1); TOONBANK_H = 1.25   # vers-toonbanken langs de achtergevel (zuid), personeel erachter (GESCHAT)
+SLAGER = dict(x=(0.6, 11.6))   # grote toonbank slagerij / charcuterie / traiteur, 11 m (PLAN: 'grote toonbank'; lengte GESCHAT ± 3)
+VIS = dict(x=(12.4, 15.4))     # kleine vistoonbank, 3 m (PLAN: 'kleine'; lengte GESCHAT ± 1)
+BROODREK = dict(x=(17.0, 21.0), z=(-17.0, -16.4), h=2.0)                # broodrek tegen de achtergevel (ETIKET; plek GESCHAT)
+VIENNOISERIE = dict(x=(17.2, 19.2), z=(-15.4, -14.4), h=1.3)            # zelfbediening viennoiserie (ETIKET; plek GESCHAT)
+KASSA_X = (3.0, 5.6, 8.2); KASSA_Z = (12.4, 16.0); KASSA_H = 0.9; KASSA_B = 0.9   # 3 kassa's, band langs Z, kassière aan de +X-kant (GESCHAT)
+ZELFSCAN_X = (10.6, 12.0); ZELFSCAN_Z = (14.5, 15.1); ZELFSCAN_H = 1.2  # 2 zelfscan-zuilen (GESCHAT)
+LED_Y = 3.4; LED_Z = (-13.0, -9.5, -6.0, -2.5, 1.0, 4.5, 8.0, 11.5, 15.0)   # lange LED-lijnen langs X, dwars op de gangen (BINNENFOTO; h.o.h. GESCHAT)
+RAYONBORD = dict(b=0.55, y=(1.9, 3.0))   # hangende blauwe rayonbordzuil aan de kopstelling (BINNENFOTO; maat GESCHAT ± 0,2)
+WANDBORD_Y = (2.7, 3.3)                  # opschriften boven de afdelingen op de wand (GESCHAT)
+RESERVEDEUR_Z = (-16.9, -15.3)           # klapdeuren in de tussenwand naar de labo's achter de toonbank (GESCHAT)
 INGANG_DEUREN = dict(x=(DEUR_MIDDEN_X - 1.2, DEUR_MIDDEN_X + 1.2), z=NOORD_Z, breed=2.4, hoog=2.5)   # schuifdeuren in de nis: 2 vleugels van 1,2 m
                         # (GESCHAT, gangbaar), met een vaste ruit van 1,2 m aan elke kant: de pui vult de nis onder de luifel (X 16,8..21,6)
 LAADPERRON = dict(x=-16.25, z=(4.0, 10.0), deur=(3.0, 3.5))   # laaddeur in de oostgevel onder de luifel, midden Z 7 (GESCHAT ± 4 m)

@@ -1,6 +1,6 @@
 #!/bin/sh
 # sh tools/uexpress/bouw.sh <werkmap> <node_modules met @gltf-transform, meshoptimizer en sharp> <meetmap met ortho19.jpg/.txt>
-# U Express Castelmoron-sur-Lot (9-12): atlas + glas.png (beschildering.py: ambientCG CC0 CorrugatedSteel005, Asphalt012, Concrete034, Grass001;
+# U Express Castelmoron-sur-Lot (9-12): atlas + glas.png + binnen.png (interieur-atlas voor de knoop 'binnen-vast', ronde 4) (beschildering.py: ambientCG CC0 CorrugatedSteel005, Asphalt012, Concrete034, Grass001;
 # het dak uit de IGN-luchtfoto), Blender (winkel.py) als pc- en telefoonuitvoering, meshopt (tools/portofoon/optimaliseer.mjs: lege knopen
 # blijven) en KTX2 (tools/ktx2/omzetten.mjs) -> assets/winkels/uexpress-castelmoron.glb (pc, atlas 1024) en .tel.glb (atlas 512).
 # Meetmap: python -I tools/dam/haal_ortho.py <meetmap> 44.40140 0.49965. Blender op lage prioriteit (nice), één tegelijk.

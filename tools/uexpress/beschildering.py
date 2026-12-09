@@ -10,12 +10,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HIER, '..', 'dam'))
 import beschildering as DB                     # tools/dam/beschildering.py (laad, ruis, strepen)
 sys.path.insert(0, HIER)
-from atlas_winkel import ATLAS, ATLAS_H, REGIO, KLEUREN, kleur_px
+from atlas_winkel import ATLAS, ATLAS_H, REGIO, REGIO_B, KLEUREN, kleur_px, kleur_px_b, BORDEN, WANDBORDEN
 import importlib.util as _iu                   # maten.py van de winkel onder een eigen naam ('maten' is in DB al die van de dam)
 _sp = _iu.spec_from_file_location('winkelmaten', os.path.join(HIER, 'maten.py')); M = _iu.module_from_spec(_sp); _sp.loader.exec_module(M)
 rng = np.random.default_rng(2021)
 
-def grootte(naam): x0, y0, x1, y1 = REGIO[naam][0]; return x1 - x0, y1 - y0
+def grootte(naam): x0, y0, x1, y1 = (REGIO.get(naam) or REGIO_B[naam])[0]; return x1 - x0, y1 - y0
 def font(px, vet=True):
     for f in (('arialbd.ttf' if vet else 'arial.ttf'), ('DejaVuSans-Bold.ttf' if vet else 'DejaVuSans.ttf')):
         for d in ('C:/Windows/Fonts', '/usr/share/fonts/truetype/dejavu', ''):
@@ -45,32 +45,6 @@ def bardage(map_):
     a *= (1 + 0.10 * np.where(xs < 0.05, 1, np.where(xs < 0.09, -1, 0)))[None, :, None]
     return DB.strepen(a, 12, 0.5, 0.06)
 
-def pui():
-    """Glazen pui, 6 m × 3 m per vak: vier ruiten van 1,5 m met aluminium stijlen, onder een dorpel, boven een kozijn; donker glas
-    met een schuine lichte spiegeling (lucht), zodat je niet in een leeg gebouw kijkt."""
-    w, h = grootte('pui'); im = Image.new('RGB', (w, h)); d = ImageDraw.Draw(im)
-    yy = np.linspace(0, 1, h)[:, None]; xx = np.linspace(0, 1, w)[None, :]
-    glas = np.zeros((h, w, 3), np.float32) + np.array((34, 44, 52), np.float32)
-    glas += (np.clip(1 - np.abs((xx * 1.6 + yy * 0.9) % 1.0 - 0.5) * 4, 0, 1) ** 2 * 55)[..., None] * np.array((0.8, 0.9, 1.0))   # spiegeling
-    glas += (1 - yy)[..., None] * np.array((40, 50, 60), np.float32)                                                        # lucht boven
-    im = Image.fromarray(np.clip(glas, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); al = KLEUREN['staal']
-    pm = w / 6.0
-    for i in range(5): x = int(i * 1.5 * pm); d.rectangle((x - 3, 0, x + 3, h), fill=al)
-    d.rectangle((0, 0, w, 5), fill=al); d.rectangle((0, h - int(0.15 * h / 3 * 3), w, h), fill=(120, 124, 128))     # kozijn boven, dorpel
-    return np.asarray(im).astype(np.float32)
-
-def deuren():
-    """Schuifdeuren: glaspui 4,8 m × 3 m met in het midden twee schuivende vleugels (samen 2,4 m, 2,5 m hoog) en 'Entrée'-strook."""
-    w, h = grootte('deuren'); a = pui_vak(w, h); im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im); al = KLEUREN['staal']
-    pm = w / 4.8; dh = int(2.5 / 3.0 * h)
-    x0, x1 = int(1.2 * pm), int(3.6 * pm); d.rectangle((x0 - 4, h - dh - 4, x1 + 4, h), outline=al, width=5)
-    d.rectangle((w // 2 - 2, h - dh, w // 2 + 2, h), fill=al)
-    for x in (x0, w // 2): d.rectangle((x + 10, h - dh // 2 - 3, x + int(1.2 * pm) - 10, h - dh // 2 + 3), fill=(220, 222, 224))   # stootband
-    d.rectangle((x0, h - dh - 26, x1, h - dh - 6), fill=KLEUREN['blauw'])
-    t = 'Entrée'; f = font(16); tw = d.textlength(t, font=f); d.text(((x0 + x1 - tw) / 2, h - dh - 26), t, font=f, fill=(255, 255, 255))
-    for x in (int(0.6 * pm), int(4.2 * pm)): d.rectangle((x - 2, 0, x + 2, h), fill=al)
-    return np.asarray(im).astype(np.float32)
-
 def pui_vak(w, h):
     yy = np.linspace(0, 1, h)[:, None]; xx = np.linspace(0, 1, w)[None, :]
     glas = np.zeros((h, w, 3), np.float32) + np.array((34, 44, 52), np.float32)
@@ -84,13 +58,6 @@ def logo_u(d, x, y, s):
     d.rectangle((l, t, l + b, o - (r - l) / 2), fill=(255, 255, 255)); d.rectangle((r - b, t, r, o - (r - l) / 2), fill=(255, 255, 255))
     d.pieslice((l, o - (r - l), r, o), 0, 180, fill=(255, 255, 255)); d.pieslice((l + b, o - (r - l) + b, r - b, o - b), 0, 180, fill=KLEUREN['blauw'])
     d.arc((x + s * 0.14, y + s * 0.70, x + s * 0.86, y + s * 0.92), 20, 160, fill=KLEUREN['rood'], width=max(3, int(s * 0.06)))
-
-def logo():
-    """Woordmerk 'U express' op een witte strook (4 : 1): het U-logo links, 'express' in rode kleine letters."""
-    w, h = grootte('logo'); im = Image.new('RGB', (w, h), KLEUREN['wit']); d = ImageDraw.Draw(im)
-    s = int(h * 0.80); logo_u(d, int(h * 0.25), (h - s) // 2, s)
-    f = font(int(h * 0.62)); d.text((int(h * 0.25) + s + int(h * 0.18), h * 0.06), 'express', font=f, fill=KLEUREN['rood'])
-    d.rectangle((0, 0, w - 1, h - 1), outline=(200, 200, 196), width=3); return np.asarray(im).astype(np.float32)
 
 def koelgroep():
     w, h = grootte('koelgroep'); im = Image.new('RGB', (w, h), (222, 224, 222)); d = ImageDraw.Draw(im)
@@ -208,6 +175,194 @@ def paneel():
     w, h = grootte('paneel'); a = np.ones((h, w, 3), np.float32) * np.array((62, 65, 70), np.float32); pm = w / 2.0
     a[:, ::int(pm)] *= 0.75; a[:, 1::int(pm)] *= 0.85; a *= 1 + DB.ruis(w, h, 20, 0.03)[..., None]; return a
 
+# ---------------------------------------------------------------- interieur (ronde 4): producten als beschilderde stroken, met code
+PALET = {
+    'snack': [(214, 30, 36), (246, 196, 20), (236, 120, 20), (30, 80, 170), (200, 40, 120), (60, 150, 60), (240, 230, 210), (150, 40, 30)],
+    'drank': [(200, 30, 30), (240, 140, 20), (40, 140, 60), (230, 230, 230), (60, 60, 160), (250, 210, 40), (120, 40, 20), (170, 210, 230)],
+    'kruid': [(180, 40, 40), (220, 190, 120), (60, 90, 150), (230, 210, 60), (90, 120, 60), (240, 240, 236), (140, 90, 50), (200, 120, 40)],
+    'huis':  [(240, 240, 244), (40, 110, 200), (220, 120, 170), (90, 180, 120), (250, 220, 80), (130, 70, 160), (60, 180, 200), (230, 90, 40)],
+    'wijn':  [(60, 20, 30), (40, 60, 30), (110, 30, 40), (200, 170, 90), (230, 220, 180), (60, 40, 20), (150, 100, 40), (30, 30, 30)],
+    'koel':  [(246, 246, 240), (40, 90, 170), (250, 220, 60), (210, 40, 40), (120, 180, 70), (240, 160, 40), (200, 200, 210), (110, 70, 40)],
+}
+PM_I = 192.0   # pixels per meter in de stellingvakken (256 px = 1,33 m, 384 px = 2,0 m)
+def _product(d, soort, x0, x1, yb, yt, kl, r):
+    """Eén facing van x0 tot x1 (px), van yb (onder) tot yt (boven): zak, fles, doos, flacon, potje."""
+    if soort == 'snack':
+        d.rounded_rectangle((x0, yt, x1, yb), radius=max(2, (x1 - x0) // 4), fill=kl); d.rectangle((x0 + 1, yt, x1 - 1, yt + 3), fill=tuple(min(255, c + 50) for c in kl))
+        d.ellipse((x0 + (x1 - x0) * 0.25, yt + (yb - yt) * 0.35, x1 - (x1 - x0) * 0.25, yt + (yb - yt) * 0.6), fill=(250, 240, 200))
+    elif soort in ('drank', 'wijn'):
+        m = (x0 + x1) / 2; bw = (x1 - x0) * 0.42; hals = yt + (yb - yt) * 0.35
+        d.rectangle((m - bw / 3, yt, m + bw / 3, hals), fill=kl); d.rounded_rectangle((m - bw, hals, m + bw, yb), radius=3, fill=kl)
+        d.rectangle((m - bw / 3, yt, m + bw / 3, yt + 3), fill=(230, 230, 230) if soort == 'drank' else (150, 30, 30))
+        lab = (250, 246, 230) if soort == 'wijn' else tuple(255 - c // 2 for c in kl); d.rectangle((m - bw, hals + (yb - hals) * 0.3, m + bw, hals + (yb - hals) * 0.65), fill=lab)
+    elif soort == 'huis':
+        m = (x0 + x1) / 2; d.rounded_rectangle((x0 + 1, yt + (yb - yt) * 0.12, x1 - 1, yb), radius=4, fill=kl); d.rectangle((m - 3, yt, m + 3, yt + (yb - yt) * 0.14), fill=(250, 250, 250))
+    elif soort == 'koel':
+        d.rectangle((x0 + 1, yt + (yb - yt) * 0.45, x1 - 1, yb), fill=kl); d.rectangle((x0 + 1, yt + (yb - yt) * 0.45, x1 - 1, yt + (yb - yt) * 0.52), fill=(255, 255, 255))
+    else:   # kruidenier: dozen, pakken en blikken
+        if r.random() < 0.3: d.rectangle((x0 + 1, yt + (yb - yt) * 0.45, x1 - 1, yb), fill=kl); d.line((x0 + 1, yt + (yb - yt) * 0.5, x1 - 1, yt + (yb - yt) * 0.5), fill=(200, 200, 200))
+        else: d.rectangle((x0 + 1, yt + r.uniform(0, 0.25) * (yb - yt), x1 - 1, yb), fill=kl); d.rectangle((x0 + 3, yb - (yb - yt) * 0.6, x1 - 3, yb - (yb - yt) * 0.35), fill=tuple(min(255, c + 70) for c in kl))
+
+def schap(w, h, soort, zaad, borden=7, top=2.0):
+    """Gondelvak (BINNENFOTO): antraciet achterwand, ± 7 legborden, witte prijsrails met elektronische etiketten, producten in facings."""
+    import random; r = random.Random(zaad); im = Image.new('RGB', (w, h), (40, 42, 46)); d = ImageDraw.Draw(im); pm = h / top
+    for x in range(0, w, 6): d.line((x, 0, x, h), fill=(46, 48, 52))
+    d.rectangle((0, h - int(0.12 * pm), w, h), fill=(34, 35, 38))                                   # sokkel
+    lv = [0.12 + i * (top - 0.30) / borden for i in range(borden + 1)]
+    for i in range(borden):
+        yb, yt = h - lv[i] * pm, h - (lv[i + 1] - 0.04) * pm; x = 2
+        while x < w - 4:
+            kl = r.choice(PALET[soort]); fw = {'snack': r.uniform(0.16, 0.26), 'drank': r.uniform(0.08, 0.11), 'wijn': 0.085, 'huis': r.uniform(0.08, 0.13),
+                                              'koel': r.uniform(0.07, 0.12)}.get(soort, r.uniform(0.07, 0.18)) * pm
+            n = r.randint(2, 6 if soort != 'snack' else 3); hh = yt + (yb - yt) * r.uniform(0.0, 0.25)
+            for k in range(n):
+                if x + fw > w - 3: break
+                _product(d, soort, int(x), int(x + fw) - 1, int(yb), int(hh), kl, r); x += fw
+            x += r.uniform(0, 0.02) * pm
+        ry = int(yb); d.rectangle((0, ry - 2, w, ry + 5), fill=(214, 216, 218))                          # prijsrail
+        for ex in range(8, w - 12, int(0.3 * pm)): d.rectangle((ex, ry - 1, ex + 14, ry + 4), fill=(246, 246, 246)); d.line((ex + 2, ry + 1, ex + 8, ry + 1), fill=(20, 20, 20))
+    d.rectangle((0, 0, 3, h), fill=(30, 31, 34)); d.rectangle((w - 4, 0, w, h), fill=(30, 31, 34))      # staanders
+    a = np.asarray(im).astype(np.float32); return a * (0.86 + 0.14 * np.linspace(1, 0.7, h)[:, None, None] ** 0.5)
+
+def koel():
+    """Open koelmeubel 1,4 × 2,1 m: wit kader, verlichte legborden met zuivel, frontje met licht boven, schopplint onder."""
+    w, h = grootte('koel'); a = schap(w, h, 'koel', 7, borden=5, top=2.1); im = Image.fromarray(np.clip(a * 1.25 + 10, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); pm = h / 2.1
+    d.rectangle((0, 0, w, int(0.22 * pm)), fill=(236, 238, 240)); d.rectangle((0, int(0.18 * pm), w, int(0.22 * pm)), fill=(40, 110, 190))
+    d.rectangle((0, h - int(0.35 * pm), w, h), fill=(226, 228, 230)); d.rectangle((0, 0, 5, h), fill=(220, 222, 224)); d.rectangle((w - 5, 0, w, h), fill=(220, 222, 224))
+    return np.asarray(im).astype(np.float32)
+
+def kop_sterk():
+    """Kopstelling lokale sterkedrank (BINNENFOTO, nagetekend): boven 5 houten kistjes met 3 flessen en een vlagstrikje, daaronder legborden met
+    groene likeur, amber, heldere gin met rood etiket en witte flessen; prijsrails met etiketten."""
+    w, h = grootte('kop-sterk'); a = schap(w, h, 'wijn', 11, borden=6); im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im); pm = h / 2.0
+    import random; r = random.Random(5)
+    lv = [0.12 + i * 1.70 / 6 for i in range(7)]; soorten = [(40, 110, 50), (150, 80, 20), (232, 236, 236), (222, 226, 228), (170, 90, 30), (60, 120, 40)]
+    for i in range(6):
+        yb, yt = h - lv[i] * pm - 3, h - (lv[i + 1] - 0.05) * pm; d.rectangle((4, yt - 4, w - 4, yb), fill=(36, 38, 42)); n = 7; fw = (w - 8) / n
+        for k in range(n): _product(d, 'wijn', int(4 + k * fw), int(4 + (k + 1) * fw) - 1, int(yb), int(yt), soorten[i], r)
+        if i in (2, 3): [d.rectangle((int(4 + k * fw + fw * 0.3), int(yb - (yb - yt) * 0.45), int(4 + k * fw + fw * 0.7), int(yb - (yb - yt) * 0.25)), fill=(190, 40, 40)) for k in range(n)]
+        d.rectangle((0, int(yb), w, int(yb) + 6), fill=(214, 216, 218))
+    for k in range(5):                                                                              # kistjes bovenop (boven 1,82 m)
+        x0 = 4 + k * (w - 8) / 5; x1 = x0 + (w - 8) / 5 - 3; y0 = 0; y1 = int(0.2 * pm)
+        d.rectangle((x0, y0, x1, y1), fill=(176, 130, 86)); d.rectangle((x0 + 3, y0 + 4, x1 - 3, y1 - 3), fill=(60, 44, 32))
+        for j, c in enumerate(((40, 140, 50), (210, 40, 40), (240, 210, 40))): xm = x0 + 6 + j * (x1 - x0 - 10) / 3; d.rectangle((xm, y0 + 8, xm + 5, y1 - 4), fill=c)
+        d.line((x0, y0 + 2, x0 + 10, y0 + 10), fill=(30, 60, 160), width=2); d.line((x0 + 2, y0 + 2, x0 + 12, y0 + 10), fill=(230, 30, 30), width=2)
+    return np.asarray(im).astype(np.float32)
+
+def kop_a():
+    w, h = grootte('kop-a'); a = schap(w, h, 'kruid', 23, borden=5); im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im); pm = h / 2.0
+    d.rectangle((10, int(0.05 * pm), w - 10, int(0.3 * pm)), fill=(226, 0, 26)); f = font(int(0.13 * pm)); t = 'PROMO'; tw = d.textlength(t, font=f)
+    d.text(((w - tw) / 2, int(0.08 * pm)), t, font=f, fill=(255, 255, 255)); return np.asarray(im).astype(np.float32)
+
+def hout_arr(w, h, licht=1.0):
+    a = np.ones((h, w, 3), np.float32) * np.array((184, 140, 98), np.float32) * licht
+    a *= 1 + DB.ruis(w, h, 4, 0.06)[..., None] + 0.05 * np.sin(np.arange(w)[None, :, None] * 0.9 + DB.ruis(w, h, 30, 3)[..., None]); return a
+
+def hout_u():
+    """Houten zijpaneel van de kopstelling (BINNENFOTO, nagetekend): U-rondje en 'CASTELMORON SUR LOT' in wit."""
+    w, h = grootte('hout-u'); im = Image.fromarray(np.clip(hout_arr(w, h), 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    r = w * 0.26; u_rond(d, w / 2, h * 0.42, r); f = font(int(w * 0.13))
+    for j, t in enumerate(('CASTELMORON', 'SUR LOT')): tw = d.textlength(t, font=f); d.text(((w - tw) / 2, h * 0.42 + r * 1.3 + j * w * 0.16), t, font=f, fill=(250, 250, 250))
+    return np.asarray(im).astype(np.float32)
+
+def tegelvloer():
+    w, h = grootte('tegelvloer'); pm = w / 4.8; a = np.ones((h, w, 3), np.float32) * np.array((224, 216, 198), np.float32)
+    import random; r = random.Random(3); t = int(round(0.6 * pm))
+    for i in range(0, w, t):
+        for j in range(0, h, t): a[j:j + t, i:i + t] *= r.uniform(0.97, 1.03)
+    a *= 1 + DB.ruis(w, h, 24, 0.025)[..., None]; a[::t, :] = (196, 188, 172); a[:, ::t] = (196, 188, 172); return a
+
+def dakplaat():
+    w, h = grootte('dakplaat'); pm = w / 6.0; a = np.ones((h, w, 3), np.float32) * np.array((200, 203, 206), np.float32)
+    xs = (np.arange(w) / pm) % 0.333; a *= (1 - 0.10 * (xs < 0.06) + 0.06 * ((xs > 0.06) & (xs < 0.1)))[None, :, None]
+    g = int(0.2 * pm); a[:g] = (120, 124, 128); a[g:g + 2] = (90, 92, 96); return a                    # gording langs X
+
+def groente():
+    """Bovenkant groente-eiland (2,4 × 1,2 m): kratten van 0,6 × 0,6 met fruit en groente."""
+    w, h = grootte('groente'); im = Image.new('RGB', (w, h), (150, 110, 70)); d = ImageDraw.Draw(im); pm = w / 2.4
+    import random; r = random.Random(9); vul = [(230, 120, 20), (200, 30, 30), (120, 180, 40), (240, 210, 50), (170, 120, 70), (230, 100, 40), (80, 140, 50), (140, 30, 60)]
+    for i in range(4):
+        for j in range(2):
+            x0, y0 = i * 0.6 * pm, j * 0.6 * pm; d.rectangle((x0 + 2, y0 + 2, x0 + 0.6 * pm - 2, y0 + 0.6 * pm - 2), fill=(120, 86, 54)); kl = vul[(i + 4 * j) % len(vul)]
+            for _ in range(70):
+                cx, cy = x0 + r.uniform(8, 0.6 * pm - 8), y0 + r.uniform(8, 0.6 * pm - 8); rr = r.uniform(4, 7)
+                d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=tuple(int(c * r.uniform(0.8, 1.1)) for c in kl))
+    return np.asarray(im).astype(np.float32)
+
+def groente_wand():
+    w, h = grootte('groente-wand'); a = groente(); im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((w, h)); d = ImageDraw.Draw(im)
+    for k in (h // 3, 2 * h // 3): d.rectangle((0, k - 2, w, k + 1), fill=(110, 80, 50))
+    d.rectangle((0, h - 6, w, h), fill=(80, 60, 40)); return np.asarray(im).astype(np.float32)
+
+def toonbank(w, h, lengte, vis=False):
+    """Voorkant vers-toonbank (1,25 m hoog): onder een paneel, boven de glazen vitrine met de waar (vlees/charcuterie/traiteur of vis op ijs)."""
+    im = Image.new('RGB', (w, h), (60, 46, 36) if not vis else (60, 80, 100)); d = ImageDraw.Draw(im); pm = w / lengte
+    yv = int(h * (1 - 0.85 / 1.25)); d.rectangle((0, yv, w, yv + 2), fill=(220, 220, 220)); d.rectangle((0, h - 4, w, h), fill=(30, 30, 30))
+    d.rectangle((0, 0, w, yv), fill=(236, 240, 242) if vis else (226, 222, 214))
+    import random; r = random.Random(13 if vis else 17); x = 2
+    while x < w - 4:
+        bw = r.uniform(0.35, 0.6) * pm; kl = r.choice([(170, 140, 150), (240, 130, 90), (230, 230, 225)] if vis else [(170, 40, 40), (200, 70, 70), (220, 150, 120), (150, 90, 60), (230, 200, 120), (120, 160, 70), (240, 220, 200)])
+        d.rounded_rectangle((x, 2, x + bw - 2, yv - 2), radius=3, fill=kl); x += bw
+    if not vis:
+        for k in range(1, int(lengte / 2.0)): d.line((k * 2.0 * pm, yv, k * 2.0 * pm, h), fill=(40, 30, 24), width=2)
+    return np.asarray(im).astype(np.float32)
+
+def brood():
+    w, h = grootte('brood'); im = Image.fromarray(np.clip(hout_arr(w, h, 0.8), 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); pm = w / 4.0
+    import random; r = random.Random(21)
+    for i, yy in enumerate((0.25, 0.75, 1.25, 1.75)):
+        yb = h - yy * pm * 0.95; d.rectangle((0, yb, w, yb + 3), fill=(110, 80, 50))
+        for k in range(26 if i < 2 else 14):
+            x = r.uniform(2, w - 12); kl = (int(r.uniform(190, 220)), int(r.uniform(140, 160)), int(r.uniform(70, 90)))
+            if i < 2: d.line((x, yb - 2, x + r.uniform(3, 10), yb - 0.4 * pm), fill=kl, width=4)
+            else: d.ellipse((x, yb - 0.18 * pm, x + 0.25 * pm, yb - 1), fill=kl)
+    return np.asarray(im).astype(np.float32)
+
+def vien():
+    w, h = grootte('vien'); a = toonbank(w, h, 2.0); im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im)
+    import random; r = random.Random(31); yv = int(h * (1 - 0.85 / 1.25))
+    d.rectangle((2, 2, w - 2, yv - 2), fill=(236, 226, 206))
+    for k in range(40): x, y = r.uniform(4, w - 20), r.uniform(6, yv - 14); d.chord((x, y, x + 16, y + 10), 180, 360, fill=(214, 150, 60))
+    return np.asarray(im).astype(np.float32)
+
+def kassa():
+    w, h = grootte('kassa'); im = Image.new('RGB', (w, h), (226, 228, 230)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 6), fill=(30, 30, 32)); d.rectangle((0, h // 2 - 2, w, h // 2 + 2), fill=(0, 70, 152)); d.rectangle((0, h - 6, w, h), fill=(80, 82, 86))
+    u_rond(d, w * 0.85, h * 0.62, h * 0.22); return np.asarray(im).astype(np.float32)
+
+def zelfscan():
+    w, h = grootte('zelfscan'); im = Image.new('RGB', (w, h), (238, 238, 240)); d = ImageDraw.Draw(im)
+    d.rectangle((8, 12, w - 8, 52), fill=(20, 40, 90)); d.rectangle((12, 60, w - 12, 72), fill=(40, 40, 44)); u_rond(d, w / 2, 96, 10); return np.asarray(im).astype(np.float32)
+
+def diepvries():
+    w, h = grootte('diepvries'); im = Image.new('RGB', (w, h), (234, 236, 238)); d = ImageDraw.Draw(im)
+    import random; r = random.Random(41)
+    for j in range(3):
+        y0, y1 = 6 + j * (h - 12) / 3, 6 + (j + 1) * (h - 12) / 3 - 4; d.rectangle((6, y0, w - 6, y1), fill=(150, 180, 200))
+        for _ in range(30): x, y = r.uniform(8, w - 30), r.uniform(y0 + 2, y1 - 18); d.rectangle((x, y, x + 22, y + 16), fill=r.choice(PALET['koel']))
+    a = np.asarray(im).astype(np.float32); return a * 0.85 + np.array((180, 210, 230), np.float32) * 0.15
+
+def deur_reserve():
+    w, h = grootte('deur-reserve'); im = Image.new('RGB', (w, h), KLEUREN['binnenwand']); d = ImageDraw.Draw(im); pm = w / 1.6
+    for x0 in (0, w // 2):
+        d.rectangle((x0 + 3, int(h - 2.1 / 2.2 * h), x0 + w // 2 - 3, h), fill=(170, 174, 178)); c = (x0 + w // 4, int(h - 1.5 / 2.2 * h))
+        d.ellipse((c[0] - 12, c[1] - 12, c[0] + 12, c[1] + 12), fill=(40, 50, 60), outline=(90, 90, 90), width=2); d.rectangle((x0 + 5, h - 24, x0 + w // 2 - 5, h - 2), fill=(200, 202, 206))
+    return np.asarray(im).astype(np.float32)
+
+def bord(tekst):
+    """Hangend rayonbord (BINNENFOTO): donkerblauw met witte tekst, regels onder elkaar."""
+    w, h = 64, 128; im = Image.new('RGB', (w, h), (22, 46, 98)); d = ImageDraw.Draw(im); regels = tekst.split('|'); f = font(10)
+    for j, t in enumerate(regels):
+        while d.textlength(t, font=f) > w - 6 and f.size > 7: f = font(f.size - 1)
+        d.text((4, 8 + j * (h - 16) / max(5, len(regels))), t, font=f, fill=(255, 255, 255))
+    return np.asarray(im).astype(np.float32)
+
+def wandbord(tekst):
+    w, h = 256, 40; im = Image.new('RGB', (w, h), KLEUREN['binnenwand']); d = ImageDraw.Draw(im); f = font(24)
+    while d.textlength(tekst, font=f) > w - 10: f = font(f.size - 1)
+    tw = d.textlength(tekst, font=f); d.text(((w - tw) / 2, 4), tekst, font=f, fill=(255, 255, 255)); d.rectangle(((w - tw) / 2, h - 6, (w + tw) / 2, h - 4), fill=(226, 0, 26))
+    return np.asarray(im).astype(np.float32)
+
 def hekwerk(a, y0, y1):
     """Dakhekwerk in rijen y0..y1 van glas.png (u = één paalafstand van 3 m, v = 5,2..6,85 m): leuning, knieregel, voetregel boven de dakrand,
     paal met schoor. Alleen het hek is dekkend, de rest doorzichtig."""
@@ -216,6 +371,22 @@ def hekwerk(a, y0, y1):
     for y in (M.HEK['y'][1] - 0.03, 6.42, 6.05): a[max(y0, Y(y) - 2):Y(y) + 2] = kl
     a[Y(M.HEK['y'][1]):y1, 0:5] = kl                                              # paal
     for i in range(0, 70): yy = Y(M.HEK['y'][1] - 0.1) + int(i * (y1 - 2 - Y(M.HEK['y'][1] - 0.1)) / 70); xx = 5 + i; a[yy:yy + 3, xx:xx + 3] = kl   # schoor
+
+def binnen(uit):
+    """binnen.png: de atlas van het interieur (REGIO_B), voor de knoop 'binnen-vast'."""
+    a = np.zeros((1024, 1024, 3), np.float32)
+    def zet(naam, b):
+        x0, y0, x1, y1 = REGIO_B[naam][0]; a[y0:y1, x0:x1] = b[:y1 - y0, :x1 - x0]
+    for naam, soort, zaad in (('schap-snack', 'snack', 1), ('schap-drank', 'drank', 2), ('schap-kruid', 'kruid', 3), ('schap-huis', 'huis', 4), ('wijn', 'wijn', 5)):
+        w, h = grootte(naam); zet(naam, schap(w, h, soort, zaad))
+    zet('koel', koel()); zet('kop-sterk', kop_sterk()); zet('kop-a', kop_a()); zet('hout-u', hout_u())
+    zet('groente', groente()); zet('groente-wand', groente_wand()); w, h = grootte('slager'); zet('slager', toonbank(w, h, 11.0)); w, h = grootte('vis'); zet('vis', toonbank(w, h, 3.0, True))
+    zet('brood', brood()); zet('vien', vien()); zet('kassa', kassa()); zet('zelfscan', zelfscan()); zet('diepvries', diepvries())
+    for i, t in enumerate(BORDEN): zet(f'bord-{i}', bord(t))
+    for n, t in WANDBORDEN.items(): zet(n, wandbord(t))
+    for naam, rgb in KLEUREN.items():
+        x0, y0, x1, y1 = kleur_px_b(naam); a[y0:y1, x0:x1] = rgb
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(uit); print('binnen', uit, file=sys.stderr)
 
 def glas(uit):
     """glas.png met alfa (eigen materiaal 'glas', BLEND): links een schuifdeurvleugel 1,2 × 2,5 m (aluminium kader, stootband, glas),
@@ -234,13 +405,15 @@ def main(uit, map_, meet):
     a = np.zeros((ATLAS_H, ATLAS, 3), np.float32)
     def zet(naam, b):
         x0, y0, x1, y1 = REGIO[naam][0]; a[y0:y1, x0:x1] = b[:y1 - y0, :x1 - x0]
-    zet('dak', dak(meet)); zet('bardage', bardage(map_)); zet('pui', pui()); zet('deuren', deuren()); zet('logo', logo())
+    zet('dak', dak(meet)); zet('bardage', bardage(map_))
     zet('koelgroep', koelgroep()); zet('laaddeur', laaddeur()); zet('acrotere', acrotere()); zet('asfalt', asfalt(map_)); zet('beton', beton(map_))
     zet('gras', gras(map_)); zet('wagenhok', wagenhok()); zet('zebra', zebra(map_))
     zet('gevel-oost', gevel_oost()); zet('lamellen', lamellen()); zet('laverie', laverie()); zet('kluis', kluis()); zet('paneel', paneel())
+    zet('tegelvloer', tegelvloer()); zet('dakplaat', dakplaat()); zet('deur-reserve', deur_reserve())
     for naam, rgb in KLEUREN.items():
         x0, y0, x1, y1 = kleur_px(naam); a[y0:y1, x0:x1] = rgb
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(uit); print('atlas', uit, file=sys.stderr)
+    binnen(os.path.join(os.path.dirname(os.path.abspath(uit)), 'binnen.png'))
     glas(os.path.join(os.path.dirname(os.path.abspath(uit)), 'glas.png'))
 
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3])

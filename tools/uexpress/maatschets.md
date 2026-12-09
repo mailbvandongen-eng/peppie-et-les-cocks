@@ -72,19 +72,61 @@ Rondom op het dak een hekwerk (0,8 m binnen de rand, 0,85 m boven de dakrand, pa
 staalplaat (kopgevel op het bulletin; west en zuid niet gezien, geschat). Niet gebouwd: de roze fotokiosk en de blauwe automaat bij de ingang,
 bomen en plantvakken (geen deel van het gebouw).
 
-## Binnen (voorbereiding interieur)
+## Binnen (ronde 4: interieur)
 
-Geen binnenfoto en geen plattegrond gevonden (zie scratchpad `uexpress/binnen/lijst.md`). Gebouwd: schil met wanden van 0,30 m,
-binnenvloer op y 0, plafond op 4,5 m (uitbouw 3,6 m), plat dak erboven, echt glas. Geschat (in `maten.py`): verkoop aan de westkant
-(X -1,3..23,4, ± 841 m² + uitbouw ≈ 885 m², past bij DREAL), reserve/koelcellen/kantoor aan de oostkant bij de laadkant, kassa's direct
-achter de ingang (noordwesthoek), geen kolommen (spanten onbekend).
+Eén binnenfoto (kopstelling met lokale sterkedrank, lokaal in `E:/games/reserve/uexpress-castelmoron/binnen`, alleen referentie), het
+projectplan (grote toonbank slagerij/charcuterie/traiteur, kleine vistoonbank), een etiket (rayon boulangerie/viennoiserie) en de DREAL-
+oppervlakte. **Geen plattegrond**: de indeling is een aanname naar een gewone U Express van ± 900 m².
+
+| | gedocumenteerd | aangenomen |
+|---|---|---|
+| verkoopvloer | 884,69 m² (DREAL) | tussenwand op X -0,5: 24,1 × 34,0 + uitbouw = 887 m²; reserve, labo's, koelcellen, kantoor aan de oostkant bij de laadkant |
+| plafond | open, stalen liggers, lichtgrijs geprofileerd dak, lange LED-lijnen dwars op de gangen (foto) | liggers om de 6,5 m langs X, 0,65 hoog, onderkant 3,85; LED-lijnen op 3,4 m om de 3,5 m |
+| vloer, wanden | lichte crème tegels ± 60 × 60; donkerblauwe/antraciet wanden (foto) | — |
+| stellingen | antraciet gondels ± 2 m, ± 7 legborden, witte prijsrails, elektronische etiketten; hangende blauwe rayonbordzuil (foto) | 5 rijen dubbele gondels langs Z (gangen 2 m), twee blokken met een dwarsgang, kopstellingen van 0,6 m |
+| kopstelling | lokale sterkedrank met houten kistjes, houten zijpaneel 'U Castelmoron sur Lot', bord 'Chips / Biscuit apéritif …'; links chips/apéro, rechts frisdrank (foto) | zuidkant van rij 0 aan de achtergang (punt `kopstelling-lokaal`) |
+| vers | grote toonbank slagerij/charcuterie/traiteur, kleine vistoonbank (plan); boulangerie/viennoiserie (etiket) | langs de achtergevel: slager 11 m, vis 3 m, broodrek en viennoiserie in de zuidwesthoek |
+| rest | — | koelwand (zuivel, kaas) langs de westgevel, groenterek + 2 eilanden bij de ingang, 2 diepvrieskisten, drankwand langs de tussenwand, 3 kassa's + 2 zelfscan voor de uitbouw (uitgang via de uitbouw naar de schuifdeuren) |
+
+```
+   (van boven, noorden boven: west links, zoals de plattegrond hierboven)
+          deuren (nis)          uitbouw (glas): uitgang langs de pui naar de deuren
+   X=23,5 +------+---------------------------------------------------------+  Z = 17
+          | groen|<- ingang                    zelfscan  K3 K2 K1  deur  |
+          | rek  |                                                       | drank-
+          | koel |      eiland eiland    [r4] [r3] [r2] [r1] [r0]        | wand
+          | wand |                       ----- dwarsgang (Z -1..1) ----- |
+          | (W)  |   diepvries x2        [r4] [r3] [r2] [r1] [r0]        |
+          |      |                         kopstelling sterkedrank ^     |
+          | [brood/viennoiserie] [vis 3 m] [ slager / charcuterie / traiteur 11 m ]
+          +------+---------------------------------------------------------+ X=-0,5  Z = -17 (achtergevel)
+                                                                    reserve ->
+```
+
+Knopen: `binnen-vast` (alles binnen behalve wanden, vloer en dak: verbergen als je buiten bent), punten `kassa-1..3` (de kassière, kijkt naar de
+band), `zelfscan`, `toonbank-slager`, `toonbank-vis`, `bakkerij` (klant voor de toonbank, kijkt ernaar), `groente`, `kopstelling-lokaal`, `binnen`.
+Botsing: elke stelling, toonbank, kist, kassa en de tussenwand een eigen doos in `botsing`; de vloer blijft `loopvlak`.
+
+Zuinig: geen losse producten, alleen beschilderde stroken per stellingvak (gondelzijde = één vlak per vak van 1,33 m; telefoon 2,66 m). Het interieur
+heeft een eigen atlas `binnen.png` (1024², telefoon 512²): de buitenatlas mag niet boven 1024 (optimaliseer.mjs schaalt terug) en had geen plek.
+Omdat `binnen-vast` toch een eigen mesh is, kost dat geen extra tekenopdracht. Telefoon: geen aparte `.binnen.tel`, maar een vereenvoudigd
+interieur in dezelfde `.tel.glb` (geen naamborden behalve de gedocumenteerde, geen kassapalen/schermen, geen werkbank, LED-lijnen als één vlak,
+effen vloer en dak): + 570 driehoeken en + 0,1 MB textuurgeheugen; een apart bestand zou een extra download en laadcode in `src/` vragen.
+
+| | pc vóór (e8785c9) | pc nu | telefoon vóór | telefoon nu |
+|---|---|---|---|---|
+| driehoeken (zichtbaar) | 1.048 | 2.134 (binnen 894) | 510 | 1.080 (binnen 558) |
+| tekenopdrachten | 4 | 5 | 4 | 5 |
+| texturen | 1024² + glas 256² | 1024² + binnen 1024² + glas 256² | 512² + 128² | 512² + 512² + 128² |
+| GPU-geheugen texturen (schatting omzetten.mjs) | 0,75 MB | 1,41 MB | 0,19 MB | 0,35 MB |
+| bestand | 136 kB | 231 kB | 61 kB | 108 kB |
 
 ## Bouwen en kijken
 
 ```
 python -I tools/dam/haal_ortho.py <meet> 44.40140 0.49965                    # luchtfoto
 MODEL=1 python -I tools/uexpress/ortho_spel.py <meet> -40 75 -25 60 0.125    # luchtfoto in model-assen met omtrek en delen erop
-sh tools/uexpress/bouw.sh <werk> <node_modules> <meet>                       # atlas, Blender pc + tel, meshopt, KTX2
+sh tools/uexpress/bouw.sh <werk> <node_modules> <meet>                       # atlas + binnen.png, Blender pc + tel, meshopt, KTX2
 node E:/games/slot.cjs uexpress -- node tools/uexpress/kijk.cjs <uit> [pc|tel]
 python -I tools/dam/vergelijk.py <uit> <blad.jpg> <ref>                        # ref/fotos/boven.jpg = ortho_spel.py met het kader van 'boven'
 ```
