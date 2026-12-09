@@ -6,7 +6,7 @@ Paul, 9-12: "maak maar een begin, zet hem op!" Doel: de stuw met centrale en slu
 ## Wat het is
 - EDF, in bedrijf sinds 1951; stuw 105 m lang, 15,09 m hoog (CFBR; Mérimée zegt 10 m: meten beslist), "barrage mobile".
 - Plek 44.39204 N, 0.49827 O, ± 1,5 km ten noordwesten van het huis in het spel (spelcoördinaten ± x −974, z −1124).
-- Het water bij het huis (± 40 m) is het stuwmeer; onder de dam ± 31 m (RGE ALTI). Stroming hier van zuid naar noord.
+- Het water bij het huis is het stuwmeer (stuwpeil 39,2 m, LiDAR 2021); onder de dam ± 30,6 m. Stroming hier van zuid naar noord.
 - Stuw: 4 vakken met hefschuiven (recht op en neer) tussen pijlers met vier hoge betonnen torens met een glazen bedieningscabine; dienstbrug met rails en een portaalkraan.
 - Westoever: de centrale (wit blok, plat dak in drie delen, hoge ramen) met schakelstation; oostoever: sluis (1996) met hefdeur benedenstrooms, kolk, bedieningshuisje, gebogen voorhaven.
 - Drijflijn aan de meerkant, dijken met stortsteen, EDF-woningen langs de toegangsweg.
