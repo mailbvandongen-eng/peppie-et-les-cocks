@@ -3307,5 +3307,85 @@
    "soort": "geen",
    "reden": "fles: in de hand of op de tafel"
   }
+ },
+ "dam/stuw.glb": {
+  "naam": "Barrage du Temple (Le Temple-sur-Lot), de stuw: 5 pijlers met puntige neuzen, 5 torens met glazen cabine, dienstbrug met kraanrails en looppad, gele portaalkraan (knoop 'kraan', schuift langs X), 4 hefschuiven met overstortlip (knopen 'schuif-1..4', open = position.y + 10,98 m), woelbak, landhoofd oost; 105 m lang, y = 0 = stuwpeil 39,20 m; knopen 'uitzicht', 'benedenpeil', 'botsing', 'water-masker'",
+  "bron": "Zelf gebouwd in Blender (tools/dam/dam.py, bouw.sh) op ware grootte naar de maatschets tools/dam/maten.py: opgemeten uit IGN LiDAR HD, BD ORTHO en RGE ALTI (Etalab 2.0) en naslagfoto's (alleen lokaal bekeken). Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A; KTX2 + meshopt",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de dozen in de knoop 'botsing' (pijlers met torens, neuzen, muren, dienstbrug, de dichte stuw) elk als een eigen blok registreren, niet één kader om alles: boten varen tussen de pijlers tot tegen de schuiven"
+  }
+ },
+ "dam/stuw.tel.glb": {
+  "naam": "Barrage du Temple, de stuw: lichte uitvoering voor de telefoon en voor ver weg (zelfde maten en knopen)",
+  "bron": "Zelfde bouwscript als dam/stuw.glb (tools/dam/bouw.sh, uitvoering 'tel'): zonder afschuiningen, lisenen, leuningen en vakwerk, atlas 512 px (KTX2)",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "telefoonversie van dam/stuw.glb (zelfde 'botsing')"
+  }
+ },
+ "dam/centrale.glb": {
+  "naam": "Barrage du Temple, de waterkrachtcentrale (westoever): machinehal 54,5 x 17,6 m met plat dak in drie delen, 22 hoge raamstroken in 11 paren bovenstrooms, aanbouw, tussenstuk naar toren 1, inlaatdek met roosterreiniger en roestige damwand, benedenstrooms dek met drie uitlaten, schakelstation met portalen en trafo's, vakwerkmast; knopen 'botsing', 'water-masker'",
+  "bron": "Zelf gebouwd in Blender (tools/dam/dam.py, bouw.sh) op ware grootte naar de maatschets tools/dam/maten.py: opgemeten uit IGN LiDAR HD, BD ORTHO en RGE ALTI (Etalab 2.0) en naslagfoto's (alleen lokaal bekeken). Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A; KTX2 + meshopt",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de dozen in de knoop 'botsing' (hal, aanbouw, inlaatdek, dek, schakelstation) elk als een eigen blok"
+  }
+ },
+ "dam/centrale.tel.glb": {
+  "naam": "Barrage du Temple, de centrale: lichte uitvoering voor de telefoon en voor ver weg",
+  "bron": "Zelfde bouwscript als dam/centrale.glb (tools/dam/bouw.sh, uitvoering 'tel'): zonder afschuiningen, lisenen, leuningen en vakwerk, atlas 512 px (KTX2)",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "telefoonversie van dam/centrale.glb (zelfde 'botsing')"
+  }
+ },
+ "dam/sluis.glb": {
+  "naam": "Barrage du Temple, de sluis (oostoever, 1996): kolk 30 x 5,10 m met wanden, nissen en leuningen, bovenhoofd met loopbrug en klapdeur (knoop 'bovendeur', open = rotation.x +pi/2), benedenhoofd met portaal en hefdeur (knoop 'sluisdeur', open = position.y + 7,3 m, geschat), bedieningshuisje met vakwerkmast, remmingpalen; alles in de knoop 'sluis-as' (gedraaid langs de kolk); wachtplekken 'sluis-boven' en 'sluis-beneden'",
+  "bron": "Zelf gebouwd in Blender (tools/dam/dam.py, bouw.sh) op ware grootte naar de maatschets tools/dam/maten.py: opgemeten uit IGN LiDAR HD, BD ORTHO en RGE ALTI (Etalab 2.0) en naslagfoto's (alleen lokaal bekeken). Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A; KTX2 + meshopt",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de dozen in de knoop 'botsing' (kolkwanden, portaal, huisje, remmingpalen) elk als een eigen blok; 'botsing-sluisdeur' hangt onder de knoop 'sluisdeur' en gaat mee omhoog"
+  }
+ },
+ "dam/sluis.tel.glb": {
+  "naam": "Barrage du Temple, de sluis: lichte uitvoering voor de telefoon en voor ver weg",
+  "bron": "Zelfde bouwscript als dam/sluis.glb (tools/dam/bouw.sh, uitvoering 'tel'): zonder afschuiningen, lisenen, leuningen en vakwerk, atlas 512 px (KTX2)",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "telefoonversie van dam/sluis.glb (zelfde 'botsing')"
+  }
+ },
+ "dam/oevers.glb": {
+  "naam": "Barrage du Temple, de oevers rond de stuw: kade met damwand en gras west bovenstrooms, parkeerplaats, beklede helling met voetpad west benedenstrooms, landtong (scheidingsdam) tussen meer en voorhaven, landtong tussen rivier en sluis, terrein oost, stortsteen; drijflijn van 125 m met 57 drijvers (knoop 'drijflijn'); knopen 'botsing', 'water-masker'",
+  "bron": "Zelf gebouwd in Blender (tools/dam/dam.py, bouw.sh) op ware grootte naar de maatschets tools/dam/maten.py: opgemeten uit IGN LiDAR HD, BD ORTHO en RGE ALTI (Etalab 2.0) en naslagfoto's (alleen lokaal bekeken). Atlas met code (tools/dam/beschildering.py) op ambientCG-beton (CC0) Concrete034 en Concrete043A; KTX2 + meshopt",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "de dozen in de knoop 'botsing' (kade, landtongen, drijflijn in 8 stukken) elk als een eigen blok; het spelterrein sluit op de oevers aan"
+  }
+ },
+ "dam/oevers.tel.glb": {
+  "naam": "Barrage du Temple, de oevers: lichte uitvoering voor de telefoon en voor ver weg (drijflijn als één buis)",
+  "bron": "Zelfde bouwscript als dam/oevers.glb (tools/dam/bouw.sh, uitvoering 'tel'): zonder afschuiningen, lisenen, leuningen en vakwerk, atlas 512 px (KTX2)",
+  "maker": "eigen werk (texturen: ambientCG, Lennart Demes; maten: IGN)",
+  "licentie": "Eigen werk; texturen CC0 (ambientCG); maten uit IGN-gegevens (Licence Ouverte / Etalab 2.0). Bouwwerk: EDF (Barrage du Temple, 1951)",
+  "botsing": {
+   "soort": "blok",
+   "waar": "telefoonversie van dam/oevers.glb (zelfde 'botsing')"
+  }
  }
 }

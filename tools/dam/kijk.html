@@ -1,0 +1,40 @@
+<!doctype html><html><body style="margin:0;background:#b9cfe0"><script type="importmap">{"imports":{"three":"../../lib/three.module.js"}}</script>
+<script type="module">
+// Controlebeelden van de dam (9-12), zie kijk.cjs. ?m=dam/stuw.glb,dam/centrale.glb,...&tel=1&mens=paul@x,y,z,ry
+// Model-assen (tools/dam/maten.py): y = 0 = stuwpeil, +Z bovenstrooms. Water zoals in het spel: één vlak op y = 0 (het meer), met de
+// water-maskers van de modellen als dieptemasker ervoor (zoals src/blauweboot.js, maar getekend ná het model: renderOrder model 0, masker 1, meer 2); benedenstrooms een tweede vlak op het benedenpeil.
+// Hulpvormen (materiaal 'onzichtbaar', botsing) blijven onzichtbaar (R5). window.beeld({oog, doel, fov, boven, breed, noord}) tekent één beeld.
+import * as THREE from "three"; import { glbLader } from "../../src/lader.js";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color("#c4d6e6"); s.fog = new THREE.Fog("#c4d6e6", 600, 2500);
+s.add(new THREE.HemisphereLight("#e6f2ff", "#7a7a68", 1.4)); const zon = new THREE.DirectionalLight("#fff4e0", 2.6); zon.position.set(-120, 220, 160); zon.castShadow = true;
+zon.shadow.mapSize.set(4096, 4096); { const k = zon.shadow.camera; k.left = k.bottom = -230; k.right = k.top = 230; k.near = 10; k.far = 700; } zon.shadow.bias = -0.0005; zon.shadow.normalBias = 0.05; s.add(zon);
+{ const t = await new THREE.TextureLoader().loadAsync("../../assets/lucht.jpg"); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; s.environment = new THREE.PMREMGenerator(r).fromEquirectangular(t).texture; s.environmentIntensity = 0.6; }
+const q = new URLSearchParams(location.search), tel = q.get("tel") === "1", info = { bestanden: [] };
+for (const pad of (q.get("m") || "").split(",").filter(Boolean)) {
+  const p = tel ? pad.replace(/\.glb$/, ".tel.glb") : pad, g = (await glbLader.loadAsync("../../assets/" + p)).scene; s.add(g); let tri = 0, calls = 0; const tex = new Set();
+  g.traverse((o) => { if (!o.isMesh) return; const onz = [o.material].flat().some((m) => m?.name === "onzichtbaar");
+    if (/water-masker/.test(o.name)) { o.visible = true; o.material = new THREE.MeshBasicMaterial({ colorWrite: false }); o.renderOrder = 1; return; }   // NA het model (anders verdwijnt alles onder y 0, zoals de pijlerneuzen), vóór het meer
+    if (onz || /botsing/.test(o.name)) { o.visible = false; return; }
+    o.castShadow = o.receiveShadow = true; calls++; tri += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; for (const m of [o.material].flat()) if (m.map) tex.add(m.map.image?.width + "x" + m.map.image?.height); });
+  const knopen = []; g.traverse((o) => { if (o.name && !o.isMesh) knopen.push(o.name); });
+  info.bestanden.push({ pad: p, driehoeken: tri, tekenopdrachten: calls, texturen: [...tex], knopen });
+}
+const zet = q.get("zet"); if (zet) for (const z of zet.split(";")) { const [n, kv] = z.split(":"), o = s.getObjectByName(n), [k, v] = kv.split("="); if (!o) continue; if (k === "y") o.position.y += +v; else if (k === "x") o.position.x += +v; else if (k === "rx") o.rotation.x = +v; }
+// water: meer (y 0, renderOrder na de maskers) en de rivier onder de stuw (benedenpeil), plus een rivierbodem
+const waterMat = (c) => new THREE.MeshLambertMaterial({ color: c });   // ondoorzichtig en dof (geen spiegelende lucht)
+const meer = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), waterMat("#5f7a72")); meer.rotation.x = -Math.PI / 2; meer.renderOrder = 2; meer.receiveShadow = true; s.add(meer);
+const rivier = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), waterMat("#566f66")); rivier.rotation.x = -Math.PI / 2; rivier.position.y = +(q.get("beneden") ?? -8.6); rivier.renderOrder = -2; s.add(rivier);   // vóór de maskers, anders wist het masker ook de rivier
+const bodem = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: "#5a5446", roughness: 1 })); bodem.rotation.x = -Math.PI / 2; bodem.position.y = -10.6; s.add(bodem);
+const land = new THREE.Mesh(new THREE.RingGeometry(260, 900, 48), new THREE.MeshStandardMaterial({ color: "#7d8f55", roughness: 1 })); land.rotation.x = -Math.PI / 2; land.position.y = 1.0; land.receiveShadow = true; if (q.get("land") !== "0") s.add(land);
+const mens = q.get("mens"); if (mens) { const [naam, w] = mens.split("@"), [x, y, z, ry = 0] = w.split(",").map(Number), m = (await glbLader.loadAsync(`../../assets/mensen/${naam}.glb`)).scene; m.position.set(x, y, z); m.rotation.y = ry; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.add(m); }
+const c = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.5, 4000), co = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
+window.beeld = ({ oog, doel, fov = 40, boven = false, breed = 272, noord = true }) => {
+  let k = c;
+  if (boven) { k = co; const h = breed / 2, a = innerHeight / innerWidth; co.left = -h; co.right = h; co.top = h * a; co.bottom = -h * a; co.position.set(doel[0], 500, doel[2]);
+    co.up.set(noord ? Math.sin(0.37) : 0, 0, noord ? -Math.cos(0.37) : -1); co.lookAt(doel[0], 0, doel[2]); co.updateProjectionMatrix(); }
+  else { c.fov = fov; c.aspect = innerWidth / innerHeight; c.position.set(...oog); c.lookAt(...doel); c.updateProjectionMatrix(); }
+  r.info.reset(); r.render(s, k); return { calls: r.info.render.calls, driehoeken: r.info.render.triangles };
+};
+window.KLAAR = JSON.stringify(info);
+</script></body></html>

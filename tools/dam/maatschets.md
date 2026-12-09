@@ -81,7 +81,7 @@ De lengte van 105 m klopt precies: van de buitenkant van pijler 1 tot de buitenk
 |---|---|---|
 | machinehal | 54,5 × 17,6, plat dak 57,85 (16,7 boven het inlaatdek, 17,25 boven het benedenstroomse dek) | zeker |
 | dak | drie gelijke delen (± 18,2), lage opstand op de naden; dakrand ± 0,2 hoger | luchtfoto |
-| bovenstroomse gevel | ± 15 hoge verticale raamstroken (± 1,4 × 7, h.o.h. ± 3,6) tussen lisenen; daarboven een rij liggende ramen (3 per dakdeel) onder de kroonlijst; rode roestige damwand van inlaatdek tot water | foto ladepeche-crues, geschat ± 20 % |
+| bovenstroomse gevel | 22 hoge raamstroken (1,0 × 11,3) in 11 paren (4 + 4 + 3 per dakdeel, h.o.h. 4,3) tussen lisenen; daarboven 11 liggende ramen onder de kroonlijst; rode roestige damwand van inlaatdek tot water (ronde 2 nageteld) | foto ladepeche-crues en sudouest-2025, ± 15 % |
 | benedenstroomse gevel | bovenste rij 12 liggende ramen (4 per dakdeel), middenrij ± 8 kleinere; doorlopende richel op 46,3 (Z −17 … −15); twee regenpijpen op de dakdelennaden | foto centerblog, geschat |
 | aanbouw | 18 × 13,5, dak 49,0, twee rijen ramen | LiDAR + foto |
 | schakelstation | op het dek 40,6: portalen, schakelaars, trafo's; vakwerkmast voor de gevel (zie foto centerblog) | kader zeker, rest geschat |
@@ -129,7 +129,7 @@ python -I tools/dam/tekening.py <meetmap> <uit> # de maatschetsen
 ## Open voor ronde 2
 
 1. **Hefdeur sluis**: hoe hoog hij opengaat is niet gemeten (LiDAR zag hem dicht). Video TL0UUP_QrX0 11:15–14:10 nakijken; tot dan onderkant open ± 36,5.
-2. **Raamritme centrale** komt uit twee schuine foto's (± 20 %). Het aantal raamstroken bovenstrooms (± 15) even natellen op ladepeche-crues bij het bouwen.
+2. **Raamritme centrale** komt uit twee schuine foto's (± 20 %). *Ronde 2, nageteld op sudouest-2025 en ladepeche-crues: 22 raamstroken in 11 paren (4 + 4 + 3 per dakdeel) en 11 liggende ramen erboven, niet 15 (zie `HAL_PAREN` in maten.py).*
 3. **Westelijke toren (1)** is met LiDAR gemeten als gelijk aan de andere; hoe hij precies aan de centrale vastzit (tussenstuk op 57,3) is ± 0,5.
 4. **Schuifhoogte en alles onder water** (drempel, woelbak, onderkant schuiven) is geschat; in het spel niet zichtbaar.
 5. **Stuwpeil**: het officiële normale peil van EDF niet gevonden; 39,2 is de meting van 10-08-2021 en RGE ALTI geeft hetzelfde. Het spel gebruikt bij het huis mogelijk een andere waterhoogte: bij het plaatsen model-y 0 op het spelwater zetten.

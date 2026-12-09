@@ -100,9 +100,13 @@ HAL_Z = (-15.0, 2.6)           # 17,6 breed. LiDAR ± 0,3
 HAL_DAK = 57.85                # plat dak, dakrand 58,0–58,1. LiDAR ± 0,05. Hoogte boven het benedenstroomse dek 17,25
 HAL_DAKDELEN_X = (-91.8, -73.7)  # dak in drie gelijke delen van ± 18,2 (naden met lage opstand). ORTHO ± 0,5
 HAL_TUSSENSTUK = ((-55.5, -52.5), 57.3)  # lager verbindingsstuk tussen hal en toren 1. LiDAR ± 0,5
-HAL_RAMEN_BOVENSTR = 15        # bovenstroomse gevel: hoge verticale raamstroken tussen lisenen, ritme ± 3,6, strook ± 1,4
-HAL_RAAMSTROOK = (1.4, 7.0, 3.6)  # breed × hoog, h.o.h.; onderkant ± 1,5 boven het dek; daarboven een rij liggende ramen
-                               # (3 per dakdeel) onder de kroonlijst. FOTO ladepeche-crues, GESCHAT ± 20 %
+HAL_RAMEN_BOVENSTR = 22        # ronde 2 nageteld (sudouest-2025 en ladepeche-crues): 22 hoge verticale raamstroken in 11 PAREN,
+HAL_PAREN = (4, 4, 3)          # per dakdeel van west naar oost (4 + 4 + 3); het oostelijke dakdeel heeft een dichte strook aan de oostkant.
+HAL_RAAMSTROOK = (1.0, 11.3, 4.3)  # strook breed × hoog, h.o.h. van de paren; tussen de twee stroken van een paar een smalle penant (0,6),
+HAL_RAAMSTROOK_ONDER = 42.4    # tussen de paren een brede lisene. Onderkant ± 1,25 boven het inlaatdek. FOTO ladepeche-crues (34 px/m), ± 15 %
+HAL_PENANT = 0.6               # smalle penant binnen een paar. FOTO, ± 0,2
+HAL_LIGGEND_BOVEN = (3.2, 2.0, 54.6)   # rij liggende ramen onder de kroonlijst, één boven elk paar (11): breed × hoog, onderkant. FOTO ± 20 %
+                               # (ronde 1 zei 15 stroken en 3 liggende ramen per dakdeel: dat was te grof geteld)
 HAL_RAMEN_BENEDENSTR = (12, 8) # benedenstroomse gevel: bovenste rij 12 liggende ramen (4 per dakdeel, ± 2,2 × 1,6), middenrij
                                # ± 8 kleinere. FOTO centerblog-a826490b, GESCHAT ± 20 %
 HAL_LUIFEL = ((-17.0, -15.0), 46.3)   # doorlopende richel/luifel langs de benedenstroomse gevel. LiDAR ± 0,3
@@ -152,3 +156,113 @@ DRIJFLIJN = ((-25.7, 7.0), (-50.0, 47.1), (-87.0, 116.0))   # (X, Z): van de bov
                                # naar de westoever; ± 125 m lang, licht gebogen, drijvers ± 0,4 hoog. ORTHO/LiDAR ± 2
 MAAIVELD_WEST = 40.5           # parkeerplaats/terrein west van de centrale (X −135 … −112, Z −26 … +12). LiDAR ± 0,1
 MAAIVELD_OOST = 39.7           # verhard terrein met lus-weg bij de sluis (X 100 … 135, Z −40 … +40). LiDAR ± 0,1
+
+# ================================================================ ronde 2: bouwmaten (9-12)
+# Wat het bouwscript (dam.py) nog nodig had en niet in ronde 1 gemeten is: details van de foto's (FOTO, ± 20 %) of GESCHAT.
+# Alles in m; hoogtes in m IGN69 (zoals hierboven), het script rekent met y().
+# --- stuw
+TOREN_AFSCHUINING = 0.15       # schuine kant op de staande hoeken van pijlers en torens (geen scherpe blokjes). FOTO cargo, GESCHAT
+TOREN_KIN = ((0.5, 2.3), 51.4) # smal blok onder de cabine aan de meerkant (Z, onderkant), zo breed als de schacht. FOTO cargo ± 0,5
+TOREN_SPLEETRAAM = (0.35, (46.8, 50.0), 3.4)   # smal hoog raampje in de zijwanden, bovenstrooms van de sponning: breed, (onder, boven), Z.
+                               # FOTO cargo, GESCHAT
+TOREN_DAKRAND = (0.2, 0.15)    # dakrand: hoogte boven het dak (58,1 − 57,9, LiDAR) en overstek (GESCHAT)
+TOREN_RAAM_INSPRONG = 0.15     # de raamband ligt iets terug in de cabine. FOTO, GESCHAT
+TOREN_KOLOM = 0.35             # de hoek van de cabine tussen de ramen is een smalle betonkolom. FOTO cargo
+PIJLER_BOVEN_PUNT = 1.5        # breedte aan de punt van de bovenstroomse pijlerkop (zie PIJLER_BOVEN_Z). FOTO cargo, GESCHAT
+OOSTMUUR_DIKTE = 2.5           # geleidemuur van pijler 5 naar de oever (OOSTMUUR_Z, top 37,9). GESCHAT (ORTHO: smalle muur)
+LANDHOOFD_OOST = ((52.3, 57.0), (-5.1, 10.5))   # betonnen landhoofd oost van pijler 5 (X, Z), tot KRUIN. ORTHO ± 1
+RAIL = (0.12, 0.15)            # kraanrail op elke langsligger: breed, hoog. GESCHAT
+LEUNING = (1.1, 0.05, 2.0)     # leuning: hoogte, dikte van de buis, afstand tussen de palen. (1,1 m: BRUG_LOOPPAD)
+LOOPPAD_DIKTE = 0.3            # dikte van het looppad (bovenkant BRUG_LOOPPAD). GESCHAT
+KRAAN_POOT = 0.4               # poten van de portaalkraan (vierkant). FOTO cargo, GESCHAT
+KRAAN_BORDES = 48.0            # bovenkant van het portaal (bordes onder de cabine). FOTO cargo (portaal ± 2/3 van de hoogte), ± 0,5
+KRAAN_CABINE = (3.4, 3.2)      # lichtgroene cabine op het bordes: X × Z; tot de top van de kraan (KRAAN, 49,9). FOTO cargo
+KRAAN_ARM = (1.2, 5.5)         # gele arm (mast + giek) aan de westkant: dikte, lengte giek. FOTO cargo, GESCHAT
+SCHUIF_DIKTE = 1.4             # dikte van de schuif (Z −0,6 … +0,8), het bovenste deel buigt als lip naar benedenstrooms. GESCHAT
+SCHUIF_IN_SPONNING = 0.4       # de schuif steekt aan beide kanten zover in de sponning van de toren. GESCHAT
+SCHUIF_OPEN_ONDERKANT = 40.0   # helemaal open: onderkant net boven het stuwpeil (schuif 10 m, sponning tot 50,0). GESCHAT
+SCHUIF_RIBBEN = 4              # staande verstijvingen op de benedenstroomse kant van elke schuif. FOTO zonderzorg-54
+WOELBAK = ((-2.2, -22.0), 30.0)   # vloer benedenstrooms (Z van … tot) op FUNDERING_GESCHAT, met een drempel tot 30,0 aan het eind. GESCHAT
+# --- centrale
+HAL_KROONLIJST = (0.5, 0.6)    # kroonlijst bovenaan de hal: overstek, hoogte. FOTO ladepeche-crues
+HAL_LISENE_DIEPTE = 0.25       # lisenen en penanten steken zover uit de bovenstroomse gevel. FOTO, GESCHAT
+HAL_OPSTAND = (0.3, 0.4)       # lage opstand op de dakdelennaden en de dakrand: breed, hoog. ORTHO/FOTO
+HAL_BENEDEN_RIJEN = ((54.6, 1.6, 2.2), (49.8, 1.1, 1.4))   # benedenstroomse gevel: (onderkant, hoog, breed) van de bovenste en de middenrij. FOTO centerblog
+AANBOUW_RAMEN = (7, (43.0, 46.6), (1.3, 1.4))   # aanbouw: ramen per rij, onderkanten van de twee rijen, breed × hoog. FOTO centerblog
+REGENPIJP = 0.2                # regenpijpen op de dakdelennaden (beide gevels). FOTO
+UITLAAT = (3, 9.0, 6.5)        # uitlaat in de gevel onder het benedenstroomse dek (Z = DEK_BENEDEN_Z[0]): aantal openingen (1 per groep),
+                               # breed, hoog boven de fundering. GESCHAT (onder het dek, grotendeels onder water)
+INLAAT_DAMWAND_ONDER = 35.0    # roestige damwand voor het inlaatdek tot onder water. FOTO ladepeche-crues
+ROOSTERREINIGER_BALK = 1.0     # bovenbalk van het portaal op het inlaatdek. GESCHAT
+SCHAKEL_PORTALEN = ((-88.0, -76.0, -64.0), (-27.0, -18.0), 0.5)   # portalen van het schakelstation: X, (Z-poten), dikte; top SCHAKELSTATION_TOP. FOTO centerblog, GESCHAT
+SCHAKEL_TRAFO = (((-84.0, -22.5), (-70.0, -22.5), (-58.0, -22.5)), (3.5, 2.6, 3.4))   # trafo's/schakelkasten: midden (X, Z), X × Z × hoog. GESCHAT
+VAKWERKMAST = ((-75.0, -33.0), 60.0, (3.0, 0.6))   # vakwerkmast voor de benedenstroomse gevel: (X, Z), top, (voet breed, top breed). FOTO centerblog
+# --- sluis
+KOLK_WAND_DIKTE = 2.5          # kolkwanden (beton). GESCHAT
+KOLK_BODEM = 29.5              # kolkbodem (maatschets: 39,7 − ± 29,5). ± 1
+KOLK_EIND = 46.5               # wanden lopen door tot het eind van het platform na het benedenhoofd (BENEDENHOOFD_KADE)
+BOVENHOOFD_LOOPBRUG = ((1.5, 3.0), 40.6, 0.5)   # loopbrug over het bovenhoofd: s, bovenkant, dikte. LiDAR (top) + GESCHAT
+BOVENDEUR = (37.2, 2.5, 4.6, 0.4)   # klapdeur in het bovenhoofd: scharnier op de drempel (h), hoogte, s, dikte. Dicht = rechtop (top 39,7),
+                               # open = plat op de drempel (rotation.x, top naar benedenstrooms). GESCHAT ± 0,5
+HEFDEUR_S = 39.0               # hart van de hefdeur in het benedenhoofd (s). LiDAR ± 0,5
+HEFDEUR_DIKTE = 0.8            # GESCHAT
+BENEDENHOOFD_PORTAAL = (1.2, 43.7, 1.0)   # twee betonpoten per kant + balk erover: dikte poot, top, balkhoogte. LiDAR (top) + GESCHAT
+HUISJE_GOOT = 43.5             # goot van het zadeldak (HUISJE: vloer, nok). ± 0,5
+HUISJE_MAST = (2.0, 15.0)      # vakwerkmast naast het huisje (video): afstand oost van het huisje, hoogte boven de vloer. GESCHAT
+MEERPALEN = ((-14.0, -27.0, -40.0), 4.0, (1.2, 41.5))   # remmingpalen bovenstrooms langs de kolk-as: s, t (opzij), (dikte, top). FOTO zonderzorg-56, GESCHAT
+SLUIS_WACHT = (-30.0, 60.0)    # waar een boot wacht: s bovenstrooms (sluis-boven) en benedenstrooms (sluis-beneden), op de kolk-as. GESCHAT
+# --- oevers
+DIJK_TALUD = 1.5               # helling van de stortsteen (1 : 1,5) waar niet gemeten. GESCHAT
+WESTOEVER_BOVEN = ((-112.8, 13.7), (-101.0, 60.0), (-87.0, 116.0))   # damwand/kade-lijn west bovenstrooms (X, Z): inlaatdek → eind drijflijn. ORTHO ± 2
+SCHEIDINGSDAM = ((54.0, 2.0), (75.0, 62.0), (84.0, 62.0), (84.0, 5.0))   # landtong tussen meer en voorhaven (X, Z), kruin SCHEIDINGSDAM_BOVEN. ORTHO ± 2
+LANDTONG_BENEDEN = ((54.8, -5.1), (56.0, -29.3), (68.0, -48.0), (77.0, -45.0), (77.0, -5.1))   # land tussen rivier en sluis benedenstrooms (X, Z),
+                               # op MAAIVELD_OOST, met stortsteen naar de rivier. ORTHO ± 2
+OEVER_BEREIK = 130.0           # hoe ver de oevers benedenstrooms en bovenstrooms doorlopen (Z); het spel sluit erop aan. GESCHAT
+DRIJVER = (1.5, 0.4, 2.2)      # drijvers van de drijflijn: lengte, middellijn, h.o.h. FOTO cargo/ORTHO
+# --- benoemde punten
+UITZICHT_X = 12.45             # 'uitzicht': op het looppad boven vak 3 (VAK_X[2]), kijkt naar benedenstrooms over de stuw
+TOREN_CABINE_Z_ZIJ = -2.6      # de overstekende zijkanten van de cabine (X ± 3,9) beginnen hier; benedenstrooms daarvan loopt alleen de schacht
+                               # (met de afgeronde hoek) door tot het dak. FOTO cargo: ± 2,5 m schacht naast de cabine; het LiDAR-dak (Z −5,1 …)
+                               # ligt over schacht én cabine. ± 0,5
+
+# ---------------------------------------------------------------- gedeelde sommen (beschildering.py en dam.py gebruiken dezelfde)
+def hal_paren():
+    """Westkant (X) van elk paar raamstroken in de bovenstroomse gevel: per dakdeel even ver van de westnaad, HAL_PAREN per deel."""
+    naden = (HAL_X[0],) + HAL_DAKDELEN_X + (HAL_X[1],); steek = HAL_RAAMSTROOK[2]; paar = 2 * HAL_RAAMSTROOK[0] + HAL_PENANT; uit = []
+    for (a, b), n in zip(zip(naden, naden[1:]), HAL_PAREN):
+        marge = (b - a - 4 * steek) / 2 + (steek - paar) / 2
+        uit += [a + marge + k * steek for k in range(n)]
+    return uit
+
+_s = math.radians(SLUIS_HOEK)
+def sluis_punt(s, t):
+    """Sluis-assen (s langs de kolk-as, + = benedenstrooms; t opzij, + = oostkant) → model (X, Z)."""
+    return (SLUIS_S0[0] - s * math.sin(_s) + t * math.cos(_s), SLUIS_S0[1] - s * math.cos(_s) - t * math.sin(_s))
+def sluis_assen(X, Z):
+    """Model (X, Z) → sluis-assen (s, t)."""
+    dx, dz = X - SLUIS_S0[0], Z - SLUIS_S0[1]
+    return (-dx * math.sin(_s) - dz * math.cos(_s), dx * math.cos(_s) - dz * math.sin(_s))
+
+# ---------------------------------------------------------------- kleine bouwmaten (ronde 2): alles GESCHAT naar de foto's, tenzij anders vermeld
+WESTPIJLER_BREEDTE = 4.8       # pijler 1 als scheidingsmuur (zie WESTPIJLER_Z). LiDAR
+OOSTMUUR_TOP = 37.9            # bovenkant geleidemuur pijler 5 (zie OOSTMUUR_Z). LiDAR
+SCHUIF_LIP_ONDER = 38.2        # uiteinde van de overstortlip (zie SCHUIF_Z). LiDAR
+INLAAT_X = (-112.8, -48.9)     # inlaatdek (X); oost houdt het op tegen toren 1. LiDAR
+DEK_BENEDEN_X = (-124.0, -48.0)   # benedenstrooms dek (X). LiDAR
+UITLAAT_KANAAL_Z = -60.0       # tot hier loopt het afvoerkanaal van de centrale benedenstrooms (water-masker). ORTHO ± 5
+KOLK_BEGIN = -8.0              # de kolkwanden beginnen al zo ver bovenstrooms van de stuwas (geleidewand van de voorhaven). ORTHO ± 2
+WESTKADE_BREEDTE = 6.0         # betonnen kade langs het meer west bovenstrooms; daarachter gras. ORTHO
+DAMWAND_ONDER = 35.2           # damwand van de westkade tot onder water. FOTO cfbr-01
+PARKEER_X = -160.0             # westrand van parkeerplaats en oever west in het model (verder = terrein van het spel). GESCHAT
+TERREIN_OOST = (55.0, 25.0)    # terrein oost van de sluis: tot t = 55 opzij van de kolk-as en 25 m voorbij het eind van de kolk. GESCHAT
+TALUD_VOET = 33.2              # stortsteen van de landtong bovenstrooms loopt tot hier onder water. GESCHAT
+DETAIL = {                     # kleine onderdelen (m), GESCHAT naar de foto's
+    'dek_dikte': 1.0, 'drempel_dikte': 1.0, 'schuif_rib': (0.3, 0.35), 'lip_dikte': 0.25,
+    'kraan_wielkast': (0.6, 0.5), 'kraan_balk': 0.6, 'kraan_schoor': 0.18,
+    'lisene_marge': (0.3, 0.05), 'regenpijp_voet': 0.2, 'luifel_dikte': 0.3,
+    'portaal_balk': (0.3, 1.2), 'rail_schakel': (6.0, 0.08), 'schakelaar': (2.0, 2.5, 4.0, 0.35),
+    'nis': 0.6, 'leuning_kolk': 0.3, 'loopbrug_over': 0.2, 'sleuf_marge': 0.1,
+    'huisje_sokkel': 0.6, 'huisje_overstek': 0.4, 'huisje_deur': (1.0, 2.1), 'huisje_mast': ((1.4, 0.4), 0.12),
+    'mast_schoor': 3.0, 'damwand_botsing': 1.0, 'land_breed': 34.0,
+}
+TOREN_SCHACHT_BOVEN_Z = 0.5    # boven TOREN_ONDERBLOK_TOP loopt de schacht alleen van Z −5,1 tot hier (zie de toelichting daar). LiDAR
