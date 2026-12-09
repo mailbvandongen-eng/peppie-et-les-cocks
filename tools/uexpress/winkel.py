@@ -16,7 +16,7 @@ import bpy, bmesh, math, sys, os
 from mathutils import Vector
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 import maten as M
-from atlas_winkel import ATLAS, REGIO, RAND, kleur_px, uv_px, GLAS_DEUR, GLAS_HELDER
+from atlas_winkel import ATLAS, REGIO, RAND, kleur_px, uv_px, GLAS_DEUR, GLAS_HELDER, GLAS_V, HEK_V
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 UIT, ATLASPNG, GLASPNG = argv[0], argv[1], argv[2]; TEL = len(argv) > 3 and argv[3] == 'tel'
@@ -34,7 +34,7 @@ wortel = bpy.data.objects.new('uexpress', None); bpy.context.scene.collection.ob
 N = Net(); GL = Net(); B = Net(); L = Net()      # zichtbaar, glas, botsing, loopvlak
 
 def glas_uv(vak, u, v):
-    u0, u1 = vak; return ((u0 + 0.01 + u * (u1 - u0 - 0.02)), 0.02 + v * 0.96)
+    u0, u1 = vak; return ((u0 + 0.01 + u * (u1 - u0 - 0.02)), GLAS_V[0] + v * (GLAS_V[1] - GLAS_V[0]))
 
 def ruit(net, a, b, y0, y1, vak=GLAS_HELDER):
     """Glazen ruit van a naar b (punten (x, z)), van y0 tot y1; uv over het hele vak van glas.png."""
@@ -60,10 +60,13 @@ def s_op(i, X):               # s waar de wand i (bijna evenwijdig aan X) door X
     a, b = Vector(O[i]), Vector(O[(i + 1) % n]); return (X - a.x) / (b.x - a.x) * (b - a).length
 D = M.INGANG_DEUREN; DX0, DX1 = sum(D['x']) / 2 - 2.4, sum(D['x']) / 2 + 2.4      # glaspui met deuren: 1,2 vast + 2 × 1,2 deur + 1,2 vast
 OPEN = {
-    7: [(0.6, (Vector(O[8]) - Vector(O[7])).length - 0.6, 0.0, 3.0, 'pui')],         # noordgevel van de uitbouw: glas over bijna de hele breedte
-    8: [(0.5, (Vector(O[9]) - Vector(O[8])).length - 0.5, 0.0, 3.0, 'pui')],         # zijkant van de uitbouw aan de nis: glas
+    7: [(0.6, (Vector(O[8]) - Vector(O[7])).length - 0.6, 0.0, M.PUI_H, 'pui')],     # noordgevel van de uitbouw: glas over bijna de hele breedte
+    8: [(0.5, (Vector(O[9]) - Vector(O[8])).length - 0.5, 0.0, M.PUI_H, 'pui')],     # zijkant van de uitbouw aan de nis: glas
     9: [(s_op(9, DX0), s_op(9, DX1), 0.0, 3.0, 'deur')],                              # nis: schuifdeuren met vaste ruiten
 }
+# Buitenkant per wand (ronde 4, foto's): voorgevel lamellen (het oostelijke stuk met logo, raam, deur en plaatvlak als één beschilderd vlak),
+# de uitbouw donker (het luifelkader boven de pui), zij- en achtergevels donkergrijze staalplaat.
+BUITEN = {5: 'gevel-oost', 9: 'lamellen', 6: 'kleur:luifel', 7: 'kleur:luifel', 8: 'kleur:luifel'}
 
 def wand(i):
     a2, b2 = Vector(O[i]), Vector(O[(i + 1) % n]); ai, bi = OI[i], OI[(i + 1) % n]; L_ = (b2 - a2).length; d = (b2 - a2) / L_; nm = binnen_normaal(O[i], O[(i + 1) % n])
@@ -78,24 +81,25 @@ def wand(i):
         N.vlak([V(p0, y0), V(p1, y0), V(p1, y1), V(p0, y1)], regio, inw if binnenkant else uit)
     for k in range(len(grenzen) - 1):                 # dichte stukken en de stukken boven/onder een opening
         s0, s1 = grenzen[k], grenzen[k + 1]
+        bu = BUITEN.get(i, 'bardage')
         if k % 2 == 0:
-            vlak2(s0, s1, PY - 0.05, top, False, 'bardage'); vlak2(s0, s1, 0, plaf, True, 'kleur:binnenwand')
+            vlak2(s0, s1, PY - 0.05, top, False, bu); vlak2(s0, s1, 0, plaf, True, 'kleur:binnenwand')
         else:
-            o = ops[k // 2]; vlak2(s0, s1, o[3], top, False, 'bardage'); vlak2(s0, s1, o[3], plaf, True, 'kleur:binnenwand')
+            o = ops[k // 2]; vlak2(s0, s1, o[3], top, False, bu); vlak2(s0, s1, o[3], plaf, True, 'kleur:binnenwand')
             if not TEL:                               # dagkanten (zijkanten en bovenkant van de opening)
-                for s in (s0, s1): N.vlak([V(P(s), o[2]), V(Q(s), o[2]), V(Q(s), o[3]), V(P(s), o[3])], 'kleur:staal', (d.x * (1 if s == s0 else -1), 0, d.y * (1 if s == s0 else -1)))
-                N.vlak([V(P(s0), o[3]), V(P(s1), o[3]), V(Q(s1), o[3]), V(Q(s0), o[3])], 'kleur:staal', (0, -1, 0))
+                for s in (s0, s1): N.vlak([V(P(s), o[2]), V(Q(s), o[2]), V(Q(s), o[3]), V(P(s), o[3])], 'kleur:kozijn', (d.x * (1 if s == s0 else -1), 0, d.y * (1 if s == s0 else -1)))
+                N.vlak([V(P(s0), o[3]), V(P(s1), o[3]), V(Q(s1), o[3]), V(Q(s0), o[3])], 'kleur:kozijn', (0, -1, 0))
             mid = lambda s: P(s) + nm * (W / 2)
             if o[4] == 'pui':
                 ruit(GL, mid(s0), mid(s1), o[2], o[3])
                 if not TEL:
                     m = max(1, round((s1 - s0) / 1.5))
-                    for j in range(1, m): s = s0 + (s1 - s0) * j / m; balk(N, V(mid(s), o[2]), V(mid(s), o[3]), 0.07, 'kleur:staal')
-                    balk(N, V(mid(s0), o[2] + 0.06), V(mid(s1), o[2] + 0.06), 0.1, 'kleur:staal')
+                    for j in range(1, m): s = s0 + (s1 - s0) * j / m; balk(N, V(mid(s), o[2]), V(mid(s), o[3]), 0.07, 'kleur:kozijn')
+                    balk(N, V(mid(s0), o[2] + 0.06), V(mid(s1), o[2] + 0.06), 0.1, 'kleur:kozijn')
             else:                                     # vaste ruiten links en rechts, bovenlicht, de twee vleugels als eigen knopen
                 ruit(GL, mid(s0), mid(s0 + 1.2), o[2], o[3]); ruit(GL, mid(s1 - 1.2), mid(s1), o[2], o[3]); ruit(GL, mid(s0 + 1.2), mid(s1 - 1.2), 2.5, o[3])
-                for s in (s0 + 1.2, s1 - 1.2): balk(N, V(mid(s), 0), V(mid(s), o[3]), 0.08, 'kleur:staal')
-                balk(N, V(mid(s0 + 1.2), 2.5), V(mid(s1 - 1.2), 2.5), 0.1, 'kleur:staal')
+                for s in (s0 + 1.2, s1 - 1.2): balk(N, V(mid(s), 0), V(mid(s), o[3]), 0.08, 'kleur:kozijn')
+                balk(N, V(mid(s0 + 1.2), 2.5), V(mid(s1 - 1.2), 2.5), 0.1, 'kleur:kozijn')
                 for naam, sa in (('deur-links', s0 + 1.2), ('deur-rechts', s0 + 2.4)):
                     DN = Net(); c = P(sa + 0.6) + nm * (W / 2 + 0.06); a_, b_ = c - d * 0.6, c + d * 0.6
                     ruit(DN, a_, b_, 0.0, 2.5, GLAS_DEUR); DN.object(naam, V(c, 0), wortel, M_GLAS)
@@ -130,14 +134,17 @@ x0, x1, z0, z1 = R_VOOR
 rh(N, x0, x1, z0, z1, 0.0, 'kleur:vloer'); rh(N, x0, x1, z0, z1, VPL, 'kleur:plafond', False); dakvlak(x0, x1, z0, z1, VH - 0.3); rh(L, x0, x1, z0, z1, 0.0, 'kleur:wit')
 # balk tussen hoofddeel en uitbouw (de noordgevel boven het dak van de uitbouw, binnen de overgang van plafond 4,5 naar 3,6)
 zb = OI[10].y
-doos(N, (x0, VPL, zb), (x1, H, R_VOOR[2]), {'+z': 'bardage', '-z': 'kleur:binnenwand', 'zij': 'kleur:binnenwand', 'boven': 'kleur:staal', 'onder': 'kleur:plafond'}, onder=True)
+doos(N, (x0, VPL, zb), (x1, H, R_VOOR[2]), {'+z': 'lamellen', '-z': 'kleur:binnenwand', 'zij': 'kleur:binnenwand', 'boven': 'kleur:staal', 'onder': 'kleur:plafond'}, onder=True)
 
 # ---------------------------------------------------------------- logo, laaddeur, luifels, koelgroep
 def gevelbord(i, sa, sb, y0, y1, regio, uitsteek=0.03):
     a2, b2 = Vector(O[i]), Vector(O[(i + 1) % n]); d = (b2 - a2).normalized(); nm = binnen_normaal(O[i], O[(i + 1) % n]); u = -nm * uitsteek
     p0, p1 = a2 + d * sa + u, a2 + d * sb + u; N.vlak([(p0.x, y0, p0.y), (p1.x, y0, p1.y), (p1.x, y1, p1.y), (p0.x, y1, p0.y)], regio, (-nm.x, 0, -nm.y))
-Lv = (Vector(O[8]) - Vector(O[7])).length
-gevelbord(7, Lv / 2 - 2.2 * M.LOGO_H, Lv / 2 + 2.2 * M.LOGO_H, 3.25, 3.25 + M.LOGO_H, 'logo')        # "U express" boven de pui (4 : 1)
+# het logo zit sinds ronde 4 in het beschilderde vlak 'gevel-oost' (wit op de lamellen, links, zoals op de foto's)
+for kast, regio, zij in ((M.LAVERIE, 'laverie', 'kleur:kozijn'), (M.KLUIS, 'kluis', 'kleur:wit')):   # laverie-unit en pakketkluis tegen de gevel
+    (kx0, kx1), (kz0, kz1) = kast['x'], kast['z']
+    doos(N, (kx0, PY, kz0), (kx1, kast['h'], kz1), {'+z': regio, 'zij': zij, 'boven': 'kleur:kozijn'}, zonder=('-z',))
+    doos(B, (kx0, 0, kz0), (kx1, kast['h'], kz1), 'kleur:wit')
 LP = M.LAADPERRON; s_l = (sum(LP['z']) / 2 - O[4][1]); gevelbord(4, s_l - 3.0, s_l + 3.0, 0.0, 4.2, 'laaddeur', 0.02)
 def luifel(x0, x1, z0, z1, y, dik, palen):
     doos(N, (x0, y - dik, z0), (x1, y, z1), {'zij': 'kleur:antraciet', 'boven': 'kleur:staal', 'onder': 'kleur:wit'}, onder=True)
@@ -145,7 +152,24 @@ def luifel(x0, x1, z0, z1, y, dik, palen):
         doos(N, (px - 0.08, 0, pz - 0.08), (px + 0.08, y - dik, pz + 0.08), 'kleur:antraciet', boven=False)
         doos(B, (px - 0.1, 0, pz - 0.1), (px + 0.1, y, pz + 0.1), 'kleur:wit')
 LO = M.LUIFEL_OOST; luifel(LO['x'][0], LO['x'][1], LO['z'][0], LO['z'][1], LO['h'], 0.35, [(LO['x'][0] + 0.2, LO['z'][0] + 0.2), (LO['x'][0] + 0.2, LO['z'][1] - 0.2)] + ([] if TEL else [(LO['x'][0] + 0.2, sum(LO['z']) / 2)]))
-LI = M.LUIFEL_INGANG; luifel(LI['x'][0], LI['x'][1], LI['z'][0], LI['z'][1], LI['h'], 0.3, [(LI['x'][1] - 0.2, LI['z'][1] - 0.2)])
+LI = M.LUIFEL_INGANG   # het donkere luifelkader loopt van de uitbouw door over de nis, met één paal op de buitenhoek
+doos(N, (LI['x'][0], LI['h'] - LI['dik'], LI['z'][0]), (LI['x'][1], LI['h'], LI['z'][1]), {'zij': 'kleur:luifel', 'boven': 'kleur:staal', 'onder': 'kleur:luifel'}, onder=True, zonder=('-x', '-z'))
+_px, _pz = LI['x'][1] - 0.15, LI['z'][1] - 0.15
+doos(N, (_px - 0.1, 0, _pz - 0.1), (_px + 0.1, LI['h'] - LI['dik'], _pz + 0.1), 'kleur:luifel', boven=False); doos(B, (_px - 0.12, 0, _pz - 0.12), (_px + 0.12, LI['h'], _pz + 0.12), 'kleur:wit')
+# dakhekwerk rondom het hoofddak (op het dak, M.HEK['in_'] binnen de rand): één vlak per zijde in het glasmateriaal (alfa, dubbelzijdig)
+HO = [O[i] for i in (0, 1, 2, 3, 4, 5)] + [O[10]]
+def _binnenlijn(P, w):
+    m = len(P); R = []
+    for i in range(m):
+        a, b, c = Vector(P[i - 1]), Vector(P[i]), Vector(P[(i + 1) % m])
+        R.append(snij(a + binnen_normaal(a, b) * w, (b - a).normalized(), b + binnen_normaal(b, c) * w, (c - b).normalized()))
+    return R
+_hk = _binnenlijn(HO, M.HEK['in_']); _s = 0.0
+for i in range(len(_hk)):
+    a, b = _hk[i], _hk[(i + 1) % len(_hk)]; L_ = (b - a).length
+    if L_ < 1.0: _s += L_; continue
+    (ya, yb), u0, u1 = M.HEK['y'], _s / M.HEK['paal'], (_s + L_) / M.HEK['paal']
+    GL._zet([Vector((a.x, ya, a.y)), Vector((b.x, ya, b.y)), Vector((b.x, yb, b.y)), Vector((a.x, yb, a.y))], [(u0, HEK_V[0]), (u1, HEK_V[0]), (u1, HEK_V[1]), (u0, HEK_V[1])]); _s += L_
 KG = M.KOELGROEP; doos(N, (KG['x'][0], PY, KG['z'][0]), (KG['x'][1], KG['h'], KG['z'][1]), {'zij': 'koelgroep', 'boven': 'kleur:staal'}, zonder=('+x',))
 doos(B, (KG['x'][0], 0, KG['z'][0]), (KG['x'][1], KG['h'], KG['z'][1]), 'kleur:wit')
 
@@ -173,7 +197,7 @@ for mx, mz in M.MASTEN:                                # lichtmast met dubbele L
         for s in (-1, 1): doos(N, (mx - 0.16, M.MAST_H - 0.1, mz + s * 0.9 - 0.3), (mx + 0.16, M.MAST_H + 0.02, mz + s * 0.9 + 0.3), 'kleur:mast', onder='kleur:led')
     doos(B, (mx - 0.12, 0, mz - 0.12), (mx + 0.12, M.MAST_H, mz + 0.12), 'kleur:wit')
 WH = M.WAGENHOK; (wx0, wx1), (wz0, wz1), wh = WH['x'], WH['z'], WH['h']
-doos(N, (wx0 - 0.1, wh, wz0 - 0.1), (wx1 + 0.1, wh + 0.12, wz1 + 0.1), {'zij': 'kleur:staal', 'boven': 'kleur:glasdak'}, onder='kleur:glasdak')
+doos(N, (wx0 - 0.1, wh, wz0 - 0.1), (wx1 + 0.1, wh + 0.12, wz1 + 0.1), {'zij': 'kleur:hokdak', 'boven': 'kleur:hokdak'}, onder='kleur:hokdak')   # blauw dak (Street View)
 N.vlak([(wx1, 0, wz0), (wx1, 0, wz1), (wx1, wh, wz1), (wx1, wh, wz0)], 'wagenhok', (1, 0, 0))            # achterwand (west)
 N.vlak([(wx1, 0, wz0), (wx1, 0, wz1), (wx1, wh, wz1), (wx1, wh, wz0)], 'wagenhok', (-1, 0, 0))
 for z in (wz0, wz1):

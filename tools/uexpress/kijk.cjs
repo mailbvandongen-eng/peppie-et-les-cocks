@@ -16,6 +16,11 @@ const ST = {
   "binnen-uit": [800, 500, { model: true, oog: [12, 1.6, -2], doel: [16, 1.6, 22], fov: 70 }, "&land=0"],   // zonder maaiveld: dat tekende de kijker door de binnenvloer heen (zie kijk.html)
   "schaal-paul": [800, 500, { model: true, oog: [25.5, 1.7, 27], doel: [20.3, 1.3, 19.5], fov: 45 }, "&mens=paul@20.3,20.2,0"],
   "boven": [800, 600, { boven: true, doel: [-883.97, -2165.64], breed: 130 }],   // midden = model (20, 14); luchtfoto: ortho_spel.py met hetzelfde kader
+  // ronde 4: standpunten van de referentiefoto's (E:/games/reserve/uexpress-castelmoron/gevel, alleen lokaal; geschat uit de foto's)
+  "foto-bouw": [800, 600, { model: true, oog: [4, 1.6, 62], doel: [4, 3.2, 17], fov: 40 }, "&land=0"],          // bouwfoto recht van voren (2022)
+  "foto-sv": [1024, 512, { model: true, oog: [14, 2.4, 52], doel: [2, 3, 17], fov: 31 }],                        // Street View vanaf de RD 225
+  "foto-laverie": [600, 800, { model: true, oog: [-8.2, 1.5, 26], doel: [-9.2, 3.6, 17.3], fov: 62 }],           // close-up laverie en pakketkluis
+  "foto-bulletin": [1000, 420, { model: true, oog: [-27, 1.7, 42], doel: [6, 3.0, 17], fov: 26 }],              // gemeentebulletin vanaf de parking
   "overzicht": [1000, 600, { past: true, fov: 45 }, "&alles=1"],
   "overzicht-boven": [900, 900, { boven: true, doel: [-1060, -1640], breed: 1300 }, "&alles=1"],
 };

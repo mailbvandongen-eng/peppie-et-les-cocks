@@ -16,16 +16,26 @@ REGIO = {
     'gras':       ((384, 512, 512, 640), 'tegel', 4.0),      # middenberm (ambientCG Grass001)
     'wagenhok':   ((512, 512, 640, 640), 'vlak', None),      # zijwand winkelwagenhok: stalen frame met glas
     'zebra':      ((256, 640, 512, 768), 'tegel', (6.0, 2.8)),   # gearceerd voetpad: witte banen van 0,5 m op asfalt
+    # ronde 4 (voorgevel naar de foto's)
+    'gevel-oost': ((0, 768, 512, 960), 'vlak', None),        # noordgevel X -15,55..0,71 (16,26 × 6,17 m): lamellen, logo, raam, dienstdeur, plaatvlak
+    'lamellen':   ((512, 768, 768, 1024), 'tegel', (4.0, 4.0)),  # horizontale lamellen brons/bruin, steek 10 cm
+    'laverie':    ((768, 768, 1024, 960), 'vlak', None),     # voorkant laverie-unit 3,6 × 2,5 m
+    'kluis':      ((640, 576, 896, 704), 'vlak', None),      # witte pakketkluis 4,7 × 2,2 m
+    'paneel':     ((896, 576, 1024, 704), 'tegel', (2.0, 2.0)),  # antraciet plaatvlak met naden
 }
 KLEUR_VAK = (640, 512, 1024, 576)        # effen kleuren in vakjes van 32 px, 12 per rij
 KLEUREN = {
     'wit': (232, 232, 226), 'rood': (226, 0, 26), 'blauw': (0, 70, 152), 'donker': (38, 40, 44), 'staal': (150, 154, 158),
     'glasdak': (176, 206, 218), 'mast': (110, 114, 118), 'led': (250, 248, 236), 'antraciet': (84, 87, 92), 'binnen': (20, 22, 26),
-    'binnenwand': (214, 212, 204), 'vloer': (178, 174, 166), 'plafond': (226, 226, 222),   # binnen neutraal (interieur volgt later)
+    'binnenwand': (46, 54, 72), 'vloer': (214, 206, 188), 'plafond': (198, 201, 204),   # binnen (binnenfoto): donkerblauwe/antraciet wanden,
+    # lichte crème tegelvloer, lichtgrijs dak van geprofileerde plaat
+    'luifel': (40, 46, 60), 'hokdak': (44, 124, 196), 'kozijn': (56, 60, 66), 'hek': (196, 200, 204),
 }
 RAND = 2
-GLAS_PX = (256, 128)                     # eigen kleine textuur met alfa (glas.png): links een schuifdeurvleugel (kader + glas), rechts helder glas.
-GLAS_DEUR = (0.0, 0.5); GLAS_HELDER = (0.5, 1.0)   # u-bereik van de twee vakken in glas.png
+GLAS_PX = (256, 256)                     # eigen kleine textuur met alfa (glas.png): boven links een schuifdeurvleugel (kader + glas), boven rechts helder
+                                         # glas; onder het dakhekwerk (één paalafstand van 3 m over de hele breedte, herhaalt in u).
+GLAS_DEUR = (0.0, 0.5); GLAS_HELDER = (0.5, 1.0)   # u-bereik van de twee vakken in glas.png (v 0,5..1)
+GLAS_V = (0.51, 0.99); HEK_V = (0.01, 0.49)          # v-bereik: glas boven, hekwerk onder
 
 def kleur_px(naam):
     i = list(KLEUREN).index(naam); x0, y0, _, _ = KLEUR_VAK

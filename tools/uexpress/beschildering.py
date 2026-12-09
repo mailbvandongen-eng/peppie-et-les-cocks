@@ -133,16 +133,101 @@ def zebra(map_):
     for i in range(6): x = int((i + 0.25) * pm); a[int(0.1 * h):int(0.9 * h), x:x + int(0.5 * pm)] = (226, 226, 220)
     return a
 
+# ---------------------------------------------------------------- ronde 4: voorgevel naar de foto's (alleen referentie, niets overgenomen)
+LAMEL_LICHT = np.array((122, 102, 82), np.float32); LAMEL_DONKER = np.array((46, 41, 37), np.float32)
+def lamellen_arr(w, h, pm, x0=0.0):
+    """Horizontale lamellen (steek maten.LAMEL): bovenkant van elke lamel iets lichter (licht van boven), smalle donkere voeg, houtnerf
+    in de lengte. pm = pixels per meter."""
+    yy = (np.arange(h)[:, None] / pm) / M.LAMEL % 1.0; a = np.zeros((h, w, 3), np.float32)
+    lamel = yy < 0.72
+    a[:] = LAMEL_DONKER; tint = 1.0 + 0.18 * (0.72 - yy) / 0.72
+    a = np.where(lamel[..., None] * np.ones((1, w, 1), bool), LAMEL_LICHT * tint[..., None], a)
+    nerf = DB.ruis(w, h, 6, 0.05)[..., None]; rij = (np.arange(h)[:, None] / pm / M.LAMEL).astype(int)
+    a *= 1 + nerf + 0.05 * np.sin(rij * 12.9898 % 6.28)[..., None]
+    return a
+
+def lamellen():
+    w, h = grootte('lamellen'); return lamellen_arr(w, h, w / REGIO['lamellen'][2][0])
+
+def u_rond(d, cx, cy, r):
+    """Het U-logo zoals op de gevel (nagetekend, benadering): wit rondje met een blauwgroene rand en een rode U."""
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 150, 176)); r2 = r * 0.86; d.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), fill=(250, 250, 250))
+    b = r * 0.30; l, rr, t, o = cx - r * 0.48, cx + r * 0.48, cy - r * 0.52, cy + r * 0.52; rood = (222, 0, 30)
+    d.rectangle((l, t, l + b, o - (rr - l) / 2), fill=rood); d.rectangle((rr - b, t, rr, o - (rr - l) / 2), fill=rood)
+    d.pieslice((l, o - (rr - l), rr, o), 0, 180, fill=rood); d.pieslice((l + b, o - (rr - l) + b, rr - b, o - b), 0, 180, fill=(250, 250, 250))
+
+def gevel_oost():
+    """Noordgevel X -15,55..0,71 van y -0,17 tot 6,0 (vak 'vlak', u = X, v = y): lamellen, het logo in wit, getralied raam, dienstdeur,
+    antraciet plaatvlak (maten.LOGO, RAAM_DIENST, DEUR_DIENST, PANEEL). Laverie en pakketkluis zijn eigen dozen ervoor."""
+    w, h = grootte('gevel-oost'); X0, X1 = M.OMTREK[5][0], M.OMTREK[6][0]; Y0, Y1 = M.PARKEER_Y - 0.05, M.HOOGTE
+    px = lambda X: (X - X0) / (X1 - X0) * w; py = lambda y: h - (y - Y0) / (Y1 - Y0) * h; pm = w / (X1 - X0)
+    im = Image.fromarray(np.clip(lamellen_arr(w, h, h / (Y1 - Y0)), 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    P = M.PANEEL; d.rectangle((px(P['x'][0]), py(P['y'][1]), w, h), fill=(62, 65, 70))
+    for k in range(1, 7): x = px(P['x'][0]) + k * pm; d.line((x, py(P['y'][1]), x, h), fill=(48, 50, 54), width=1)
+    d.line((px(P['x'][0]), py(P['y'][1]), w, py(P['y'][1])), fill=(90, 94, 98), width=1)
+    R = M.RAAM_DIENST; d.rectangle((px(R['x'][0]), py(R['y'][1]), px(R['x'][1]), py(R['y'][0])), fill=(36, 40, 44), outline=(70, 72, 74))
+    for k in range(1, 8): x = px(R['x'][0]) + k * (px(R['x'][1]) - px(R['x'][0])) / 8; d.line((x, py(R['y'][1]), x, py(R['y'][0])), fill=(88, 90, 92))
+    D = M.DEUR_DIENST; d.rectangle((px(D['x'][0]), py(D['y'][1]), px(D['x'][1]), py(D['y'][0])), fill=(74, 72, 70), outline=(50, 50, 50))
+    d.rectangle((px(D['x'][1]) - 6, py(1.05), px(D['x'][1]) - 3, py(1.0)), fill=(30, 30, 30))
+    L = M.LOGO; r = (L['y'][1] - L['y'][0]) * 0.45 * pm; cx = px(L['x'][0]) + r; cy = py(L['y'][1]) + r
+    u_rond(d, cx, cy, r)
+    f = ImageFont.truetype('C:/Windows/Fonts/ariblk.ttf', int(r * 1.25)) if os.path.exists('C:/Windows/Fonts/ariblk.ttf') else font(int(r * 1.2))
+    d.text((cx + r * 1.25, cy - r * 1.05), 'express', font=f, fill=(250, 250, 250))
+    f2 = font(int(r * 0.55)); t = 'Castelmoron sur Lot'; tw = d.textlength(t, font=f2)
+    d.text((px(L['x'][1]) - tw, py(L['y'][0]) - r * 0.55), t, font=f2, fill=(250, 250, 250))
+    return np.asarray(im).astype(np.float32)
+
+def laverie():
+    """Laverie-unit 3,6 × 2,5 m: blauwe band 'LAVERIE AUTOMATIQUE', drie machines met patrijspoort, betaalzuil, zijpaneel '20 KG'."""
+    w, h = grootte('laverie'); im = Image.new('RGB', (w, h), (206, 204, 196)); d = ImageDraw.Draw(im); pm = w / 3.6
+    d.rectangle((0, 0, w, int(0.28 * pm)), fill=(92, 172, 222)); f = font(int(0.16 * pm)); t = 'LAVERIE AUTOMATIQUE'
+    d.text((int(0.1 * pm), int(0.05 * pm)), t, font=f, fill=(255, 255, 255))
+    for k, lab in enumerate(('SÈCHE 20', 'LAVE 20', 'LAVE 9')):
+        x0 = int((0.05 + k * 0.82) * pm); x1 = int(x0 + 0.78 * pm); d.rectangle((x0, int(0.32 * pm), x1, h - 4), fill=(214, 212, 204), outline=(160, 160, 156))
+        d.rectangle((x0 + 8, int(0.4 * pm), x1 - 8, int(0.56 * pm)), fill=(48, 50, 54)); d.text((x0 + 12, int(0.42 * pm)), lab, font=font(int(0.09 * pm)), fill=(255, 255, 255))
+        c = ((x0 + x1) / 2, int(1.25 * pm)); r = 0.27 * pm
+        d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=(150, 154, 158)); r *= 0.72; d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=(60, 96, 120))
+    x0 = int(2.52 * pm); d.rectangle((x0, int(0.32 * pm), int(3.0 * pm), h - 4), fill=(236, 238, 240)); d.rectangle((x0 + 10, int(0.7 * pm), int(3.0 * pm) - 10, int(1.0 * pm)), fill=(40, 120, 190))
+    x0 = int(3.04 * pm); d.rectangle((x0, int(0.28 * pm), w, h), fill=(58, 60, 64))
+    f3 = font(int(0.26 * pm)); d.text((x0 + 6, int(0.5 * pm)), '20', font=f3, fill=(255, 255, 255)); d.text((x0 + 6, int(0.85 * pm)), 'KG', font=f3, fill=(255, 255, 255))
+    for x in (int(0.4 * pm), int(2.4 * pm)): d.rectangle((x, h - int(0.9 * pm), x + 5, h), fill=(230, 40, 40))     # paaltjes
+    return np.asarray(im).astype(np.float32)
+
+def kluis():
+    """Witte pakketkluis 4,7 × 2,2 m: vakjes in drie maten met grijze naden, donkere sokkel, scherm in het midden."""
+    w, h = grootte('kluis'); im = Image.new('RGB', (w, h), (238, 238, 234)); d = ImageDraw.Draw(im); pm = w / 4.7
+    d.rectangle((0, h - int(0.12 * pm), w, h), fill=(70, 72, 76))
+    for k in range(9):
+        x0 = int(k * 4.7 / 9 * pm); d.line((x0, 0, x0, h), fill=(170, 172, 170), width=2)
+        rijen = (4, 6, 8)[k % 3]
+        for j in range(1, rijen): y = int(j * (2.08 / rijen) * pm); d.line((x0, y, x0 + int(4.7 / 9 * pm), y), fill=(190, 190, 188), width=1)
+    x0 = int(2.1 * pm); d.rectangle((x0, int(0.7 * pm), x0 + int(0.5 * pm), int(1.4 * pm)), fill=(40, 44, 52))
+    d.rectangle((0, 0, w - 1, h - 1), outline=(150, 150, 150), width=2); return np.asarray(im).astype(np.float32)
+
+def paneel():
+    w, h = grootte('paneel'); a = np.ones((h, w, 3), np.float32) * np.array((62, 65, 70), np.float32); pm = w / 2.0
+    a[:, ::int(pm)] *= 0.75; a[:, 1::int(pm)] *= 0.85; a *= 1 + DB.ruis(w, h, 20, 0.03)[..., None]; return a
+
+def hekwerk(a, y0, y1):
+    """Dakhekwerk in rijen y0..y1 van glas.png (u = één paalafstand van 3 m, v = 5,2..6,85 m): leuning, knieregel, voetregel boven de dakrand,
+    paal met schoor. Alleen het hek is dekkend, de rest doorzichtig."""
+    w = a.shape[1]; hh = y1 - y0; Y = lambda y: int(y0 + (1 - (y - M.HEK['y'][0]) / (M.HEK['y'][1] - M.HEK['y'][0])) * hh)
+    a[y0:y1] = 0; kl = np.array(KLEUREN['hek'] + (255,), np.float32)
+    for y in (M.HEK['y'][1] - 0.03, 6.42, 6.05): a[max(y0, Y(y) - 2):Y(y) + 2] = kl
+    a[Y(M.HEK['y'][1]):y1, 0:5] = kl                                              # paal
+    for i in range(0, 70): yy = Y(M.HEK['y'][1] - 0.1) + int(i * (y1 - 2 - Y(M.HEK['y'][1] - 0.1)) / 70); xx = 5 + i; a[yy:yy + 3, xx:xx + 3] = kl   # schoor
+
 def glas(uit):
     """glas.png met alfa (eigen materiaal 'glas', BLEND): links een schuifdeurvleugel 1,2 × 2,5 m (aluminium kader, stootband, glas),
     rechts helder glas voor de pui en de vaste ruiten (licht blauwgroen, 28 % dekkend, met een zachte spiegeling)."""
     from atlas_winkel import GLAS_PX
-    w, h = GLAS_PX; a = np.zeros((h, w, 4), np.float32)
+    w, H2 = GLAS_PX; h = H2 // 2; a = np.zeros((h, w, 4), np.float32)
     yy = np.linspace(0, 1, h)[:, None]; xx = np.linspace(0, 1, w)[None, :]
-    a[..., :3] = np.array((196, 214, 222), np.float32); a[..., 3] = 72 + 40 * np.clip(1 - np.abs((xx * 2.2 + yy) % 1.0 - 0.5) * 5, 0, 1)
+    a[..., :3] = np.array((120, 140, 150), np.float32); a[..., 3] = 96 + 40 * np.clip(1 - np.abs((xx * 2.2 + yy) % 1.0 - 0.5) * 5, 0, 1)
     hw = w // 2; st = np.array(KLEUREN['staal'] + (255,), np.float32)
     k = 7; a[:, :k] = st; a[:, hw - k:hw] = st; a[:k, :hw] = st; a[h - 2 * k:, :hw] = st          # kader van de vleugel (onder breder)
     a[h // 2 - 3:h // 2 + 3, k:hw - k] = (226, 228, 230, 255)                                       # stootband op handhoogte
+    a = np.concatenate([a, np.zeros((H2 - h, w, 4), np.float32)]); hekwerk(a, h, H2)
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA').save(uit); print('glas', uit, file=sys.stderr)
 
 def main(uit, map_, meet):
@@ -152,6 +237,7 @@ def main(uit, map_, meet):
     zet('dak', dak(meet)); zet('bardage', bardage(map_)); zet('pui', pui()); zet('deuren', deuren()); zet('logo', logo())
     zet('koelgroep', koelgroep()); zet('laaddeur', laaddeur()); zet('acrotere', acrotere()); zet('asfalt', asfalt(map_)); zet('beton', beton(map_))
     zet('gras', gras(map_)); zet('wagenhok', wagenhok()); zet('zebra', zebra(map_))
+    zet('gevel-oost', gevel_oost()); zet('lamellen', lamellen()); zet('laverie', laverie()); zet('kluis', kluis()); zet('paneel', paneel())
     for naam, rgb in KLEUREN.items():
         x0, y0, x1, y1 = kleur_px(naam); a[y0:y1, x0:x1] = rgb
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(uit); print('atlas', uit, file=sys.stderr)
