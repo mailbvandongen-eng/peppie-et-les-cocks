@@ -461,7 +461,15 @@ if (W.gedrag?.kerst?.aan !== false) { try {
   const PK = dom.picknick.position, p = dom.wereld(PK.x, 0, PK.z - 5.5), b = boom.scene; b.position.set(p.x, W.vloer(p.x, p.z), p.z); b.rotation.y = 0.4;
   // (Bob 8-12 "die boom moet groen met knipperende lampjes") de lichtjes (het materiaal "lichter" van de boom) knipperen in twee groepen om en om
   const lampen = []; b.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material?.transparent) { o.material.transparent = false; o.material.alphaTest = 0.45; o.material.depthWrite = true; }   /* de naalden scherp afgesneden in plaats van gemengd: anders werd de boom bleek */ if (/lichter|light/i.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.emissive = new THREE.Color("#ffffff"); o.material.emissiveMap = o.material.map; o.material.toneMapped = false; lampen.push(o.material); } } });
-  W.kerstKnipper = (t) => { const aan = Math.floor(t * 1.6) % 2; lampen.forEach((m, i) => { m.emissiveIntensity = (i + aan) % 2 ? 1.8 : 0.35; }); };
+  // (Bob 9-12 "daar moeten lampjes branden en knipperen") 90 lichtjes in een spiraal rond de boom, vijf kleuren, in drie groepen die om de beurt
+  // fel branden; per groep één InstancedMesh (drie tekenopdrachten). De kerstverlichting van het model zelf ("lichter") knippert mee.
+  { b.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(b), H = bb.max.y - bb.min.y, R0 = Math.min(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, geo = new THREE.SphereGeometry(0.022, 8, 6);
+    const KL = ["#ff3b30", "#ffd60a", "#34c759", "#0a84ff", "#fff4d6"], groepen = [0, 1, 2].map(() => []), N = 90;
+    for (let i = 0; i < N; i++) { const f = i / N, y = 0.3 + f * (H - 0.55), r = R0 * 0.82 * (1 - (y / H) ** 0.95) + 0.05, a = f * Math.PI * 2 * 7.5 + Math.sin(i * 7.3) * 0.2;
+      groepen[i % 3].push({ p: new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r), k: KL[(i * 2) % KL.length] }); }
+    const mats = groepen.map((lijst) => { const mat = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), im = new THREE.InstancedMesh(geo, mat, lijst.length), M = new THREE.Matrix4(), c = new THREE.Color();
+      lijst.forEach((l, j) => { M.makeTranslation(l.p.x, l.p.y, l.p.z); im.setMatrixAt(j, M); im.setColorAt(j, c.set(l.k)); }); im.frustumCulled = false; b.add(im); return mat; });
+    W.kerstKnipper = (t) => { const fase = Math.floor(t * 1.6) % 3; mats.forEach((m, i) => { const aan = i === fase || (i + 1) % 3 === fase; m.color.setScalar(aan ? 1.6 : 0.25); }); lampen.forEach((m, i) => { m.emissiveIntensity = (i + fase) % 2 ? 1.8 : 0.35; }); }; }
   scene.add(b); W.kerstboom = b; W.blokNeem?.(b);
   // (Bob 7-12 "hang kerstversiering langs de muur") een groene slinger met lichtjes onder de dakrand, langs de lange gevel van het witte huis aan het
   // gazon (domein x -12,7…-0,5, z = 0: de kant van de buitentafel). Modellen: "A Christmas Garland L" (stefanorivera) en "Garland_light bulb" (denhard), CC BY.
