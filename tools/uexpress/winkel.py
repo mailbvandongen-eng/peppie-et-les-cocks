@@ -12,6 +12,7 @@
 #   ze schuiven langs de gevel opzij) · botsing (dozen, materiaal 'onzichtbaar') · loopvlak (vloer binnen, looppaden, parkeerterrein)
 #   · ingang (voor de schuifdeuren, +Z van de knoop kijkt naar buiten) · parkeren-1..4 (midden van een vak, +Z = rijrichting erin)
 #   · winkelwagens (in het wagenhok) · binnen (midden van de verkoopvloer, voor het interieur later)
+#   · tankstation (ronde 6, tankstation.py: mesh 'tankstation-vast' en de punten pomp-1..4 en wasstraat) · busje-1..3 (verhuurbusjes)
 import bpy, bmesh, math, sys, os
 from mathutils import Vector
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
@@ -211,15 +212,7 @@ for mx, mz in M.MASTEN:                                # lichtmast met dubbele L
         balk(N, (mx, M.MAST_H, mz - 0.9), (mx, M.MAST_H, mz + 0.9), 0.08, 'kleur:mast')
         for s in (-1, 1): doos(N, (mx - 0.16, M.MAST_H - 0.1, mz + s * 0.9 - 0.3), (mx + 0.16, M.MAST_H + 0.02, mz + s * 0.9 + 0.3), 'kleur:mast', onder='kleur:led')
     doos(B, (mx - 0.12, 0, mz - 0.12), (mx + 0.12, M.MAST_H, mz + 0.12), 'kleur:wit')
-WH = M.WAGENHOK; (wx0, wx1), (wz0, wz1), wh = WH['x'], WH['z'], WH['h']
-doos(N, (wx0 - 0.1, wh, wz0 - 0.1), (wx1 + 0.1, wh + 0.12, wz1 + 0.1), {'zij': 'kleur:hokdak', 'boven': 'kleur:hokdak'}, onder='kleur:hokdak')   # blauw dak (Street View)
-N.vlak([(wx1, 0, wz0), (wx1, 0, wz1), (wx1, wh, wz1), (wx1, wh, wz0)], 'wagenhok', (1, 0, 0))            # achterwand (west)
-N.vlak([(wx1, 0, wz0), (wx1, 0, wz1), (wx1, wh, wz1), (wx1, wh, wz0)], 'wagenhok', (-1, 0, 0))
-for z in (wz0, wz1):
-    N.vlak([(wx0, 0, z), (wx1, 0, z), (wx1, wh, z), (wx0, wh, z)], 'wagenhok', (0, 0, 1)); N.vlak([(wx0, 0, z), (wx1, 0, z), (wx1, wh, z), (wx0, wh, z)], 'wagenhok', (0, 0, -1))
-for z in (wz0, wz1): doos(N, (wx0 - 0.05, 0, z - 0.05), (wx0 + 0.05, wh, z + 0.05), 'kleur:staal', boven=False)
-for x0, x1, z0, z1 in ((wx1 - 0.05, wx1 + 0.05, wz0, wz1), (wx0, wx1, wz0 - 0.05, wz0 + 0.05), (wx0, wx1, wz1 - 0.05, wz1 + 0.05)):
-    doos(B, (x0, 0, z0), (x1, wh, z1), 'kleur:wit')
+exec(open(os.path.join(HIER, 'wagenhok.py'), encoding='utf8').read())       # ronde 6b: echt winkelwagenhok met karren
 
 # ---------------------------------------------------------------- interieur (ronde 4): eigen knoop 'binnen-vast' (verbergen als je buiten bent)
 # Indeling en bronnen: maten.py (blok 'binnen') en maatschets.md. Alles in de atlas; producten zijn beschilderde stroken per stellingvak.
@@ -426,6 +419,9 @@ for sx in M.ZELFSCAN_X: blok((sx - 0.3, 0, M.ZELFSCAN_Z[0]), (sx + 0.3, M.ZELFSC
 BW.append(('zelfscan', (sum(M.ZELFSCAN_X) / 2, 0, M.ZELFSCAN_Z[0] - 0.7), 0.0))
 atlas_binnen(False)
 
+# ---------------------------------------------------------------- tankstation en wasplaats (ronde 6): eigen knoop, zie tankstation.py
+exec(open(os.path.join(HIER, 'tankstation.py'), encoding='utf8').read())
+
 # ---------------------------------------------------------------- objecten en knopen
 N.object('winkel-vast', (0, 0, 0), wortel); GL.object('glas', (0, 0, 0), wortel, M_GLAS); _bv = BI.object('binnen-vast', (0, 0, 0), wortel, M_BINNEN)
 LI.object('binnen-licht', (0, 0, 0), _bv, M_LICHT); GB.object('binnen-glas', (0, 0, 0), _bv, M_GLAS)
@@ -436,6 +432,8 @@ for k, (x, z) in enumerate([(1.25 + 2.5 * j, 35.9) for j in (0, 4)] + [(1.25 + 2
     leeg(f'parkeren-{k + 1}', (x, 0.0 + PY, z), wortel, rot_y=0.0 if z > 33 else math.pi)
 leeg('winkelwagens', ((wx0 + wx1) / 2, 0.0, (wz0 + wz1) / 2), wortel)
 leeg('binnen', (sum(M.VERKOOP['x']) / 2, 0.0, sum(M.VERKOOP['z']) / 2), wortel)
+for k, (x, z) in enumerate(M.BUSJES):                 # ronde 6: verhuurbusjes (los model assets/autos/busje-u-location.glb), +Z = neus
+    leeg(f'busje-{k + 1}', (x, M.STATION_Y, z), wortel)
 tri = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name not in ('botsing', 'loopvlak'))
 _dr = lambda nm: sum(len(p.vertices) - 2 for p in bpy.data.objects[nm].data.polygons) if nm in bpy.data.objects else 0
 print(f"MAAT binnen: driehoeken binnen-vast {_dr('binnen-vast')}, licht {_dr('binnen-licht')}, glas {_dr('binnen-glas')}, botsdozen {len(B.f) // 6}")

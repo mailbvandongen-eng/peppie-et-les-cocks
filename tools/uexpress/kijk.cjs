@@ -19,6 +19,15 @@ const ST = {
   // ronde 4: standpunten van de referentiefoto's (E:/games/reserve/uexpress-castelmoron/gevel, alleen lokaal; geschat uit de foto's)
   "foto-bouw": [800, 600, { model: true, oog: [4, 1.6, 62], doel: [4, 3.2, 17], fov: 40 }, "&land=0"],          // bouwfoto recht van voren (2022)
   "foto-sv": [1024, 512, { model: true, oog: [14, 2.4, 52], doel: [2, 3, 17], fov: 31 }],                        // Street View vanaf de RD 225
+  // ronde 6: tankstation en wasplaats (oostelijk van de winkel)
+  "station-sv": [1024, 512, { model: true, oog: [14, 2.4, 52], doel: [-33, 2.6, 43], fov: 40 }],                 // Street View yaw 85 (zelfde standpunt)
+  "station-schuin": [900, 560, { model: true, oog: [-8, 20, 68], doel: [-36, 0, 26], fov: 50 }],
+  "station-pomp": [900, 560, { model: true, oog: [-24, 1.7, 35.5], doel: [-33, 1.4, 43], fov: 60 }],
+  "station-was": [900, 560, { model: true, oog: [-36, 2.0, -5], doel: [-44, 1.4, 12], fov: 60 }],
+  "wagenhok": [900, 560, { model: true, oog: [26.5, 1.8, 29.5], doel: [31.6, 1.0, 20.5], fov: 55 }],               // ronde 6b: winkelwagenhok
+  "karren": [800, 500, { model: true, oog: [28.3, 1.4, 23.5], doel: [31.0, 0.7, 20.0], fov: 55 }],
+  "foto-karren": [1024, 512, { model: true, oog: [14, 2.4, 52], doel: [24, 2.4, 17], fov: 55 }],                  // Street View yaw 160 (benadering)
+  "station-boven": [800, 800, { boven: true, doel: [-833.07, -2191.9], breed: 70 }],
   "foto-laverie": [600, 800, { model: true, oog: [-8.2, 1.5, 26], doel: [-9.2, 3.6, 17.3], fov: 62 }],           // close-up laverie en pakketkluis
   "foto-bulletin": [1000, 420, { model: true, oog: [-27, 1.7, 42], doel: [6, 3.0, 17], fov: 26 }],              // gemeentebulletin vanaf de parking
   "binnen-foto": [600, 800, { model: true, oog: [3.8, 1.55, -13.9], doel: [2.5, 1.35, -11.2], fov: 66 }, "&land=0"],      // binnenfoto: kopstelling sterkedrank

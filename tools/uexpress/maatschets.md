@@ -139,3 +139,26 @@ node E:/games/slot.cjs uexpress -- node tools/uexpress/kijk.cjs <uit> [pc|tel]
 python -I tools/dam/vergelijk.py <uit> <blad.jpg> <ref>                        # ref/fotos/boven.jpg = ortho_spel.py met het kader van 'boven'
 ```
 LiDAR (alleen oud maaiveld): `python -I tools/dam/haal_lidar.py <meet> 500816 500967 6370040 6370181 winkel 0500_6371`.
+
+## Ronde 6 (10-12): tankstation, wasplaats, winkelwagenhok, verhuurbusjes
+
+Correctie: het tankstation ligt **oost** van de winkel (model -X, aan de inrit van de RD 225), niet west. Gemeten op de IGN-luchtfoto
+(zoom 19, in model-assen) en vergeleken met Street View vanaf de RD 225 (zie de referentielijst, map `tankstation/`).
+
+| onderdeel | waarde | bron |
+|---|---|---|
+| luifel | X -37,6..-28,0, Z 37,6..48,0 (9,6 × 10,4 m), band 0,9 m, onderkant 4,0 m | ORTHO (wit dak); hoogte GESCHAT |
+| luifelband | donker bruingrijs, 'La station' · U-rondje · '24/24' met rode streepjes | FOTO |
+| palen | twee donkere palen op één lijn (X -32,8), één per eiland | FOTO |
+| pompeilanden | twee eilanden langs X (Z 41,0 en 44,6) -> drie stroken | DREAL (3 stroken); ligging GESCHAT |
+| pompen | vier (twee per eiland, dubbelzijdig), punten pomp-1..4 in de strook ernaast | GESCHAT (op foto en luchtfoto niet te tellen) |
+| automaat 24/24 | witte zuil aan de westkop van het zuidelijke eiland | FOTO (witte zuil bij een paal); plek ± 1 m |
+| prijszuil | X -23,6, Z 53,0 op het bloemeneiland aan de inrit, 1,3 × 4 m, beeld naar ±X | FOTO; plek ± 2 m; prijzen verzonnen |
+| grasbermen | middeneiland Z 30,4..39,4, smal eiland bij de wasplaats, bloemeneiland | ORTHO |
+| wasplaats | robotbaan X -48,2..-42,0, Z 6..19,8 (open, techniekruimte 3,2 m aan de noordkop), hogedrukbaan X -42..-38,4 | ORTHO; Veilleco (portaal + karcherbaan); kleuren, band 'LAVAGE' en hoogtes GESCHAT |
+| uitrit wasplaats | gearceerde strook Z -1,2..2 | ORTHO |
+| busjes | rij van drie plekken X -24,8, Z 13,0 / 6,6 / 0,4 langs de oostgevel | ORTHO (voertuigen van ± 2 × 6 m); dat het de verhuurbusjes zijn: GESCHAT |
+| winkelwagenhok | 3,6 × 6 m (ongewijzigd), gebogen blauw dak (pijl 0,35 m) met lichtere rand en twee goten, bord 'BIENVENUE' aan de parkeerkant, donker paneel aan de winkelkant, leuningen op 0,45 en 0,95 m, blauwgroene vloer, twee geleiders, drie rijen blauwe kunststof karren (11, 8, 13) | FOTO Street View (dakvorm, bord, kleur karren en vloer, drie rijen); aantallen en maten GESCHAT |
+
+Busje (assets/autos/busje-u-location.glb): algemene hoge bestelwagen L2H2 (5,56 × 2,02 × 2,50 m, wielbasis 3,68 m), geen automerk;
+belettering naar Panoramax (5-5-2025): wit, U-rondje met 'location', grijsblauwe zwiep, 'ulocation.com' achter.

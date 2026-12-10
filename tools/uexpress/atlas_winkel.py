@@ -23,6 +23,21 @@ REGIO = {
     'kluis':      ((640, 576, 896, 704), 'vlak', None),      # witte pakketkluis 4,7 × 2,2 m
     'paneel':     ((896, 576, 1024, 704), 'tegel', (2.0, 2.0)),  # antraciet plaatvlak met naden
     'deur-reserve': ((512, 640, 640, 768), 'vlak', None),    # klapdeuren met patrijspoorten in de tussenwand (1,6 × 2,2 m)
+    # ronde 6: tankstation en wasplaats (knoop 'tankstation'), in de vrijgekomen vakken
+    'station-band': ((0, 960, 512, 1024), 'vlak', None),     # luifelband kopse kant: 'La station' · U-logo · '24/24' (FOTO Street View)
+    'station-zij':  ((768, 960, 1024, 1024), 'vlak', None),  # luifelband lange kant (zelfde band, U-logo in het midden)
+    'totem':        ((768, 0, 896, 256), 'vlak', None),      # prijszuil 1,3 × 3,85 m: U-logo, vier brandstoffen met LED-prijzen (FOTO)
+    'pomp':         ((896, 0, 960, 128), 'vlak', None),      # pomp voorkant (scherm, slangen, pistolen) 0,9 × 1,85 m
+    'pomp-zij':     ((960, 0, 1024, 128), 'vlak', None),     # pomp zijkant 0,5 × 1,85 m
+    'automaat':     ((896, 128, 960, 256), 'vlak', None),    # betaalautomaat 24/24 (FOTO: witte zuil), 0,7 × 1,85 m
+    'jet':          ((960, 128, 1024, 256), 'vlak', None),   # bedieningskast hogedrukbaan 0,7 × 1,3 m
+    'was-band':     ((512, 256, 1024, 320), 'vlak', None),   # band boven de wasplaats 'LAVAGE' (GESCHAT: kleur en tekst)
+    'borstel':      ((512, 320, 640, 384), 'vlak', None),    # borstels van het portaal (blauw/rood/wit, verticale vezels)
+    # ronde 6b: winkelwagenhok. FOTO Street View: blauwe kunststof manden (geen draadmanden), dus geen alfa nodig
+    'kar-zij':      ((640, 320, 768, 384), 'vlak', None),    # zijkant mand: blauw kunststof met sleuven, U-blauwe rand (0,8 × 0,45 m)
+    'kar-kop':      ((768, 320, 832, 384), 'vlak', None),    # kopse kant / bodem mand (0,5 × 0,45 m)
+    'kar-rij':      ((832, 320, 1024, 384), 'vlak', None),
+    'hok-bord':     ((768, 704, 1024, 768), 'vlak', None),   # bord 'BIENVENUE' aan de voorkant van het winkelwagenhok (FOTO) 3,5 × 0,35 m   # telefoon: zijkant van een hele rij in elkaar geschoven karren
 }
 # ---- interieur (ronde 4): eigen atlas binnen.png (1024 x 1024; telefoon 512), alleen voor de knoop 'binnen-vast' (eigen mesh: dus geen extra
 # tekenopdracht). De buitenatlas mag niet groter dan 1024 (optimaliseer.mjs schaalt alles terug), en er is geen plek voor het interieur zonder
@@ -69,6 +84,7 @@ KLEUREN = {
     # lichte crème tegelvloer, lichtgrijs dak van geprofileerde plaat
     'luifel': (40, 46, 60), 'hokdak': (44, 124, 196), 'kozijn': (56, 60, 66), 'hek': (196, 200, 204),
     'hout': (170, 128, 88), 'schaptop': (52, 54, 58), 'koelwit': (232, 234, 236), 'band': (28, 28, 30),
+    'gras': (88, 116, 60), 'stationband': (74, 66, 62), 'karvloer': (70, 160, 150), 'hokrand': (60, 160, 215),     # ronde 6: grasbermen tankstation, donkerbruingrijze luifelband (FOTO)
 }
 RAND = 2
 GLAS_PX = (256, 256)                     # eigen kleine textuur met alfa (glas.png): boven links een schuifdeurvleugel (kader + glas), boven rechts helder
@@ -78,6 +94,7 @@ GLAS_V = (0.51, 0.99); HEK_V = (0.01, 0.49)          # v-bereik: glas boven, hek
 
 def kleur_px(naam, vak=None):
     i = list(KLEUREN).index(naam); x0, y0, _, _ = vak or KLEUR_VAK
+    if i >= 24 and vak is None: x0, y0, i = 640, 704, i - 24         # ronde 6: derde rij in het vrije vak (640, 704)-(1024, 768)
     return (x0 + 32 * (i % 12), y0 + 32 * (i // 12), x0 + 32 * (i % 12) + 32, y0 + 32 * (i // 12) + 32)
 
 def uv_px(px, py):

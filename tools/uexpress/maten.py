@@ -164,3 +164,28 @@ RESERVEDEUR_Z = (-16.9, -15.3)           # klapdeuren in de tussenwand naar de l
 INGANG_DEUREN = dict(x=(DEUR_MIDDEN_X - 1.2, DEUR_MIDDEN_X + 1.2), z=NOORD_Z, breed=2.4, hoog=2.5)   # schuifdeuren in de nis: 2 vleugels van 1,2 m
                         # (GESCHAT, gangbaar), met een vaste ruit van 1,2 m aan elke kant: de pui vult de nis onder de luifel (X 16,8..21,6)
 LAADPERRON = dict(x=-16.25, z=(4.0, 10.0), deur=(3.0, 3.5))   # laaddeur in de oostgevel onder de luifel, midden Z 7 (GESCHAT ± 4 m)
+
+# ---------------------------------------------------------------- tankstation en wasplaats (ronde 6, knoop 'tankstation')
+# Ligt OOST van de winkel (-X, aan de inrit van de RD 225), niet west: ORTHO (IGN zoom 19, overzicht in model-assen) en Street View vanaf de
+# RD 225 (kijkrichting ongeveer -X): luifel met dunne donkere band 'La station · U · 24/24', twee donkere palen op één lijn, witte automaat
+# 24/24 aan de kop van een pompeiland, wit prijsbord met U-logo en vier prijsregels aan de inrit. DREAL: 3 pompstroken + wasplaats;
+# Veilleco: robotportaal + karcherbaan. ORTHO ± 0,5 m tenzij GESCHAT.
+STATION_Y = PARKEER_Y                                 # zelfde asfalthoogte als het parkeerterrein
+LUIFEL_STATION = dict(x=(-37.6, -28.0), z=(37.6, 48.0), h=4.9, band=0.9)   # ORTHO: wit dak 9,6 × 10,4 m; hoogte en band GESCHAT (foto)
+POMPEILANDEN_Z = (41.0, 44.6)                         # twee eilanden langs X -> drie stroken (DREAL) van ± 2,7 m; ligging GESCHAT
+POMPEILAND = dict(x=(-36.2, -29.4), b=1.0, h=0.15)    # eiland 6,8 × 1,0 m, band 15 cm (GESCHAT, gangbaar)
+POMP_X = (-31.0, -34.6)                               # per eiland twee pompen (dubbelzijdig) met de luifelpaal ertussen: GESCHAT
+LUIFELPAAL_X = -32.8                                  # FOTO: twee palen op één lijn, één per eiland
+AUTOMAAT = dict(x=-29.0, eiland=0)                    # automaat 24/24 aan de westkop van het zuidelijke eiland (FOTO: witte zuil bij een paal)
+PRIJSBORD = dict(x=-23.6, z=53.0, b=1.3, h=4.0)       # prijszuil aan de inrit op het bloemeneiland (FOTO; plek ± 2 m)
+BLOEMENEILAND = [(-21.8, 50.2), (-33.5, 50.2), (-34.5, 52.2), (-33.0, 55.6), (-21.8, 55.6)]   # ORTHO: beplant eiland tussen inrit en weg
+STATION_ASFALT = [(-15.6, -5.4, -22.0, 17.4), (-22.0, -3.0, -50.0, 50.2), (-33.5, 50.2, -48.0, 57.0)]  # (x0, z0, x1, z1): laadplaats onder de
+                        # oostluifel, forecourt en inrit (ORTHO, vereenvoudigd; sluit aan op het parkeerterrein bij X -22)
+MIDDENEILAND = [(-25.0, 32.0), (-26.5, 30.4), (-46.5, 30.4), (-48.6, 32.2), (-48.6, 37.6), (-46.5, 39.4), (-26.5, 39.4), (-25.0, 37.8)]  # ORTHO: gras
+WASEILAND = [(-33.4, 6.0), (-34.4, 5.0), (-36.2, 5.0), (-37.2, 6.0), (-37.2, 17.0), (-36.2, 18.0), (-34.4, 18.0), (-33.4, 17.0)]   # ORTHO: smal eiland
+WASPORTAAL = dict(x=(-48.2, -42.0), z=(6.0, 19.8), techniek=(16.6, 19.8), h=3.4)   # robotbaan (ORTHO: auto zichtbaar, open); techniekruimte
+                        # aan de noordkop (ORTHO: donker dak 3 m); hoogte GESCHAT
+KARCHER = dict(x=(-42.0, -38.4), z=(9.0, 18.6), h=3.2)                  # hogedrukbaan naast het portaal (ORTHO: smalle strook met toestellen)
+WAS_ZEBRA = dict(x=(-46.2, -33.0), z=(-1.2, 2.0))                       # ORTHO: gearceerde strook aan de uitrit van de wasplaats
+BUSJES = [(-24.8, 13.0), (-24.8, 6.6), (-24.8, 0.4)]                    # ORTHO: rij voertuigen van 2 × 6 m langs de oostgevel; dat het de
+                        # verhuurbusjes zijn is GESCHAT (Panoramax 2025: U Location-busjes in de buurt geparkeerd)

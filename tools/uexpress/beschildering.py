@@ -397,6 +397,122 @@ def hekwerk(a, y0, y1):
     a[Y(M.HEK['y'][1]):y1, 0:5] = kl                                              # paal
     for i in range(0, 70): yy = Y(M.HEK['y'][1] - 0.1) + int(i * (y1 - 2 - Y(M.HEK['y'][1] - 0.1)) / 70); xx = 5 + i; a[yy:yy + 3, xx:xx + 3] = kl   # schoor
 
+# ---------------------------------------------------------------- ronde 6: tankstation en wasplaats (nagetekend naar Street View; U is een merk)
+def _pas(im, naam):
+    """Teken op ware verhouding en schaal naar het vak (de uv's rekken het vak over het hele vlak)."""
+    return np.asarray(im.convert('RGB').resize(grootte(naam), Image.LANCZOS)).astype(np.float32)
+
+def _band(w, h, tekst):
+    im = Image.new('RGB', (w, h), KLEUREN['stationband']); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 3), fill=(200, 200, 196)); d.rectangle((0, h - 4, w, h), fill=(40, 36, 34))
+    r = h * 0.40; u_rond(d, w / 2, h / 2, r)
+    if tekst:
+        f = font(int(h * 0.46)); t = 'La station'; d.text((w / 2 - r * 1.6 - d.textlength(t, font=f), h * 0.22), t, font=f, fill=(246, 246, 246))
+        t = '24/24'; x = w / 2 + r * 1.6; d.text((x, h * 0.22), t, font=f, fill=(246, 246, 246)); x += d.textlength(t, font=f) + 8
+        for k in range(3): d.rectangle((x + k * 10, h * 0.30, x + k * 10 + 5, h * 0.70), fill=KLEUREN['rood'])
+    else:
+        for x in (w * 0.08, w * 0.92 - 30):
+            for k in range(3): d.rectangle((x + k * 10, h * 0.30, x + k * 10 + 5, h * 0.70), fill=KLEUREN['rood'])
+    return im
+
+def station_band():
+    return _pas(_band(9 * 64, 64, True), 'station-band')      # 9,6 m × 0,9 m
+
+def station_zij():
+    return _pas(_band(10 * 64, 56, False), 'station-zij')
+
+def totem():
+    """Prijszuil (FOTO: wit kader, U-logo boven, vier regels met gekleurde naamplaat en rode LED-cijfers). Prijzen verzonnen."""
+    w, h = 130, 385; im = Image.new('RGB', (w, h), (236, 238, 238)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w - 1, h - 1), outline=(200, 202, 204), width=4)
+    u_rond(d, w / 2, 26, 20)
+    rijen = (('SP95-E10', (0, 150, 70), '1,789'), ('SP98', (0, 120, 60), '1,869'), ('GAZOLE', (240, 190, 0), '1,689'), ('E85', (0, 90, 170), '0,799'))
+    for i, (n, kl, prijs) in enumerate(rijen):
+        y = 56 + i * 44; d.rectangle((8, y, w - 8, y + 38), fill=(26, 26, 28)); d.rectangle((10, y + 2, 52, y + 36), fill=kl)
+        d.text((12, y + 12), n, font=font(9), fill=(255, 255, 255)); d.text((56, y + 4), prijs, font=font(24), fill=(255, 40, 20))
+    d.rectangle((8, 236, w - 8, 262), fill=(26, 26, 28)); t = '24/24 CB'; f = font(16); d.text(((w - d.textlength(t, font=f)) / 2, 240), t, font=f, fill=(255, 255, 255))
+    d.rectangle((14, 272, w - 14, h - 6), fill=(214, 216, 218))                               # voet
+    return _pas(im, 'totem')
+
+def pomp():
+    """Pomp voorkant: wit, blauwe kop met U, scherm met prijs, drie pistolen in houders met slang (gekleurde knoppen per brandstof)."""
+    w, h = 90, 185; im = Image.new('RGB', (w, h), (234, 236, 238)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 26), fill=KLEUREN['blauw']); u_rond(d, w / 2, 13, 10)
+    d.rectangle((14, 34, w - 14, 62), fill=(20, 24, 28)); d.text((20, 40), '1,789', font=font(14), fill=(250, 250, 250))
+    d.rectangle((24, 66, w - 24, 76), fill=(60, 64, 70))                                       # betaalknoppen
+    for k, kl in enumerate(((0, 150, 70), (240, 190, 0), (0, 90, 170))):
+        x = 12 + k * 25; d.rectangle((x, 84, x + 16, 112), fill=(40, 42, 46)); d.rectangle((x + 2, 86, x + 14, 92), fill=kl)
+        d.line((x + 8, 112, x + 8 + (k - 1) * 4, 170), fill=(30, 30, 32), width=3)               # slang
+    d.rectangle((0, 170, w, h), fill=(150, 154, 158))
+    return _pas(im, 'pomp')
+
+def pomp_zij():
+    w, h = 50, 185; im = Image.new('RGB', (w, h), (226, 228, 230)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 26), fill=KLEUREN['blauw']); d.rectangle((0, 120, w, 126), fill=KLEUREN['rood'])
+    d.rectangle((0, 170, w, h), fill=(150, 154, 158)); d.line((w / 2, 30, w / 2, 168), fill=(200, 202, 206), width=1)
+    return _pas(im, 'pomp-zij')
+
+def automaat():
+    """Betaalautomaat 24/24 (FOTO: witte zuil met rood opschrift): scherm, toetsenbord, kaartgleuf, bonnetje."""
+    w, h = 70, 185; im = Image.new('RGB', (w, h), (240, 240, 238)); d = ImageDraw.Draw(im)
+    d.rectangle((6, 8, w - 6, 30), fill=KLEUREN['rood']); f = font(14); d.text(((w - d.textlength('24/24', font=f)) / 2, 11), '24/24', font=f, fill=(255, 255, 255))
+    d.rectangle((12, 44, w - 12, 76), fill=(18, 30, 44)); d.rectangle((14, 46, w - 14, 52), fill=(60, 120, 200))
+    for r in range(4):
+        for c in range(3): d.rectangle((18 + c * 12, 86 + r * 9, 26 + c * 12, 92 + r * 9), fill=(70, 72, 76))
+    d.rectangle((20, 126, w - 20, 130), fill=(20, 20, 20)); d.rectangle((22, 138, w - 22, 142), fill=(90, 90, 90))
+    d.rectangle((0, 172, w, h), fill=(150, 154, 158))
+    return _pas(im, 'automaat')
+
+def jet():
+    """Bedieningskast hogedrukbaan (GESCHAT): programmakeuze, munt/jeton/kaart, lanshouder."""
+    w, h = 70, 130; im = Image.new('RGB', (w, h), (210, 212, 214)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 18), fill=KLEUREN['blauw']); d.text((6, 3), 'LAVAGE', font=font(11), fill=(255, 255, 255))
+    for k, kl in enumerate(((0, 150, 220), (240, 190, 0), (226, 0, 26), (0, 160, 80), (230, 230, 230))):
+        d.ellipse((8, 26 + k * 15, 20, 38 + k * 15), fill=kl); d.rectangle((24, 30 + k * 15, w - 10, 34 + k * 15), fill=(60, 60, 64))
+    d.rectangle((18, 106, 34, 112), fill=(20, 20, 20)); d.rectangle((40, 104, 58, 116), fill=(30, 30, 30))
+    return _pas(im, 'jet')
+
+def was_band():
+    w, h = 620, 64; im = Image.new('RGB', (w, h), KLEUREN['blauw']); d = ImageDraw.Draw(im)
+    d.rectangle((0, h - 6, w, h), fill=KLEUREN['rood']); u_rond(d, 40, h / 2 - 2, 24)
+    f = font(34); d.text((80, 10), 'LAVAGE', font=f, fill=(255, 255, 255)); f2 = font(20); t = 'portique · haute pression'
+    d.text((w - 20 - d.textlength(t, font=f2), 20), t, font=f2, fill=(220, 230, 245))
+    return _pas(im, 'was-band')
+
+def borstel():
+    w, h = grootte('borstel'); a = np.zeros((h, w, 3), np.float32)
+    kl = [np.array(c, np.float32) for c in ((30, 90, 200), (40, 110, 220), (200, 40, 40), (230, 230, 230))]
+    for x in range(w): a[:, x] = kl[(x // 6) % 4] * (0.75 + 0.25 * rng.random())
+    return a * (0.85 + 0.15 * rng.random((h, w, 1)))
+
+def kar_zij():
+    """Zijkant van een kunststof mand (FOTO: blauwe karren), 0,8 × 0,45 m: sleuven, dikkere bovenrand, kleine U."""
+    w, h = 160, 90; im = Image.new('RGB', (w, h), (18, 92, 170)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 10), fill=(12, 70, 140))
+    for x in range(10, w - 8, 12): d.rectangle((x, 18, x + 4, h - 10), fill=(14, 76, 146))
+    d.rectangle((0, h - 6, w, h), fill=(12, 70, 140)); u_rond(d, w - 22, 26, 9)
+    return _pas(im, 'kar-zij')
+
+def kar_kop():
+    w, h = 100, 90; im = Image.new('RGB', (w, h), (18, 92, 170)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, w, 10), fill=(12, 70, 140))
+    for y in range(18, h - 8, 12): d.rectangle((8, y, w - 8, y + 4), fill=(14, 76, 146))
+    return _pas(im, 'kar-kop')
+
+def hok_bord():
+    w, h = 700, 70; im = Image.new('RGB', (w, h), (44, 50, 58)); d = ImageDraw.Draw(im); u_rond(d, 40, h / 2, 24)
+    f = font(40); t = 'BIENVENUE'; d.text(((w - d.textlength(t, font=f)) / 2, 12), t, font=f, fill=(250, 250, 250))
+    return _pas(im, 'hok-bord')
+
+def kar_rij():
+    """Telefoon: een rij in elkaar geschoven karren van opzij (manden, grepen, onderstel)."""
+    w, h = 384, 128; im = Image.new('RGB', (w, h), (60, 64, 70)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 40, w, 92), fill=(18, 92, 170)); d.rectangle((0, 40, w, 46), fill=(12, 70, 140))
+    for x in range(0, w, 16): d.line((x, 30, x + 6, 92), fill=(10, 52, 104), width=3); d.rectangle((x, 26, x + 4, 32), fill=(0, 70, 152))
+    d.rectangle((0, 108, w, 113), fill=(150, 154, 158))
+    for x in range(4, w, 32): d.ellipse((x, 114, x + 12, 126), fill=(20, 20, 22))
+    return _pas(im, 'kar-rij')
+
 def binnen(uit):
     """binnen.png (RGBA): de atlas van het interieur (REGIO_B), voor de knoop 'binnen-vast'. Alfa alleen in de productstroken en kistjes."""
     a = np.zeros((1024, 1024, 4), np.float32); a[..., 3] = 255
@@ -438,6 +554,9 @@ def main(uit, map_, meet):
     zet('gras', gras(map_)); zet('wagenhok', wagenhok()); zet('zebra', zebra(map_))
     zet('gevel-oost', gevel_oost()); zet('lamellen', lamellen()); zet('laverie', laverie()); zet('kluis', kluis()); zet('paneel', paneel())
     zet('tegelvloer', tegelvloer()); zet('dakplaat', dakplaat()); zet('deur-reserve', deur_reserve())
+    for n, f in (('station-band', station_band), ('station-zij', station_zij), ('totem', totem), ('pomp', pomp), ('pomp-zij', pomp_zij),
+                 ('automaat', automaat), ('jet', jet), ('was-band', was_band), ('borstel', borstel), ('kar-zij', kar_zij), ('kar-kop', kar_kop),
+                 ('kar-rij', kar_rij), ('hok-bord', hok_bord)): zet(n, f())
     for naam, rgb in KLEUREN.items():
         x0, y0, x1, y1 = kleur_px(naam); a[y0:y1, x0:x1] = rgb
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(uit); print('atlas', uit, file=sys.stderr)
