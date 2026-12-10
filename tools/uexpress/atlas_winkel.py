@@ -28,33 +28,38 @@ REGIO = {
 # tekenopdracht). De buitenatlas mag niet groter dan 1024 (optimaliseer.mjs schaalt alles terug), en er is geen plek voor het interieur zonder
 # de gevel waziger te maken. Producten zijn beschilderde stroken per stellingvak (144 px/m), geen losse vormen.
 REGIO_B = {
-    'schap-snack': ((0, 0, 192, 288), 'tegel', (1.33, 2.0)),       # gondelvak chips en apéro (zakken)
-    'schap-drank': ((192, 0, 384, 288), 'tegel', (1.33, 2.0)),     # frisdrank, water, siroop (flessen)
-    'schap-kruid': ((384, 0, 576, 288), 'tegel', (1.33, 2.0)),     # kruidenier (dozen, blikken, pakken)
-    'schap-huis':  ((576, 0, 768, 288), 'tegel', (1.33, 2.0)),     # huishouden en verzorging (flacons, rollen)
-    'koel':        ((768, 0, 960, 288), 'tegel', (1.4, 2.1)),      # open koelmeubel (zuivel, kaas, vleeswaren)
-    'zelfscan':    ((960, 0, 1024, 128), 'vlak', None),            # zelfscan-zuil 0,6 × 1,2 m
-    'wijn':        ((0, 288, 192, 576), 'tegel', (1.33, 2.0)),     # wandstelling wijn en bier
-    'kop-sterk':   ((192, 288, 336, 576), 'vlak', None),           # kopstelling lokale sterkedrank met houten kistjes (binnenfoto)
-    'kop-a':       ((336, 288, 480, 576), 'vlak', None),           # kopstelling actie (dozen, prijskaart)
-    'hout-u':      ((480, 288, 576, 576), 'vlak', None),           # houten zijpaneel met U-logo en 'CASTELMORON SUR LOT' (binnenfoto)
-    'diepvries':   ((576, 288, 704, 544), 'vlak', None),           # bovenkant diepvrieskist 2 × 4,5 m (glazen schuifdeksels)
-    'slager':      ((0, 576, 512, 640), 'vlak', None),             # voorkant toonbank slagerij/charcuterie/traiteur 11 × 1,25 m
-    'kassa':       ((512, 576, 768, 640), 'vlak', None),           # zijkant kassameubel 3,6 × 0,9 m
-    'vis':         ((768, 576, 896, 640), 'vlak', None),           # voorkant vistoonbank 3 × 1,25 m
-    'groente-wand': ((0, 640, 256, 704), 'tegel', (3.5, 1.5)),     # groente- en fruitrek (schuine kratten)
-    'brood':       ((640, 640, 832, 768), 'vlak', None),           # broodrek 4 × 2 m
-    'vien':        ((832, 640, 1024, 768), 'vlak', None),          # viennoiserie-vitrine 2 × 1,3 m
-    'groente':     ((0, 704, 256, 832), 'tegel', (2.4, 1.2)),      # bovenkant groente-eiland (kratten)
+    # ronde 5: echte stellingen. Productstroken (links, 512 × 64 per rij, 2 rijen per familie): een rij facings van 2,67 m met alfa boven de
+    # producten (silhouet van flessen, zakken, dozen); een productblok neemt er een stuk uit met een eigen u-verschuiving.
+    **{f'p-{f}-{r}': ((0, 128 * i + 64 * r, 512, 128 * i + 64 * r + 64), 'vlak', None) for i, f in enumerate(('zak', 'fles', 'doos', 'blik', 'flacon', 'zuivel', 'wijn', 'sterk')) for r in (0, 1)},
+    'plank':       ((512, 0, 576, 64), 'vlak', None),              # bovenkant legbord (licht voor, donkerder achter)
+    'rail':        ((576, 0, 704, 32), 'vlak', None),              # witte prijsrail met elektronische etiketten (1,33 m)
+    'staander':    ((576, 32, 640, 64), 'vlak', None),             # staander / schopplint antraciet
+    'p-top':       ((704, 0, 768, 64), 'vlak', None),              # bovenkant van een rij producten (donker, gemengd)
+    'koel-kap':    ((768, 0, 1024, 64), 'vlak', None),             # kap van het koelmeubel met merkstrook (2,5 × 0,3 m)
+    'achterwand':  ((512, 64, 640, 320), 'vlak', None),            # achterwand van een vak (1,33 × 2,0 m) met schaduw onder elk legbord
+    'koel-achter': ((640, 64, 768, 320), 'vlak', None),            # verlichte achterwand van het koelmeubel
+    'hout-u':      ((768, 64, 864, 352), 'vlak', None),            # houten zijpaneel met U-logo en 'CASTELMORON SUR LOT' (binnenfoto)
+    'zelfscan':    ((864, 64, 928, 192), 'vlak', None),            # zelfscan-zuil 0,6 × 1,2 m
+    'diepvries':   ((928, 64, 1024, 256), 'vlak', None),           # inhoud diepvrieskist van boven
+    'kop-header':  ((512, 352, 768, 416), 'vlak', None),           # kopbord boven een kopstelling ('PROMO')
+    'kassa':       ((768, 352, 1024, 416), 'vlak', None),          # zijkant kassameubel 3,6 × 0,9 m
+    'groente':     ((512, 416, 768, 544), 'vlak', None),           # bergen fruit en groente (8 kisten naast elkaar)
+    'brood':       ((768, 416, 960, 544), 'vlak', None),           # broodrek 4 × 2 m
+    'vien':        ((512, 544, 704, 672), 'vlak', None),           # viennoiserie-vitrine 2 × 1,3 m
+    'slager-waar': ((704, 544, 960, 608), 'vlak', None),           # schalen vlees/charcuterie/traiteur van boven (achter het glas)
+    'slager-voor': ((704, 608, 960, 672), 'vlak', None),           # onderpaneel toonbank
+    'vis-waar':    ((960, 544, 1024, 608), 'vlak', None),          # vis op ijs van boven
+    'vis-voor':    ((960, 608, 1024, 672), 'vlak', None),          # onderpaneel vistoonbank
+    'kop-kist':    ((896, 928, 1024, 992), 'vlak', None),          # 5 houten kistjes met 3 flessen (bovenop de kopstelling, binnenfoto)
 }
-KLEUR_VAK_B = (256, 640, 640, 704)       # dezelfde effen kleuren als buiten, op hun plek in binnen.png
+KLEUR_VAK_B = (512, 928, 896, 992)       # dezelfde effen kleuren als buiten, op hun plek in binnen.png
 # rayonborden (8 × 64 × 128) en wandborden (6 × 256 × 40)
 BORDEN = ['Chips|Biscuit apéritif|Noix de cajou|Cacahuètes|Pistaches', 'Eaux|Sodas|Sirops|Jus de fruits', 'Café|Thé|Biscuits|Céréales',
           'Conserves|Pâtes|Riz|Sauces', 'Hygiène|Beauté|Entretien', 'Confiserie|Chocolat|Épicerie sucrée', 'Vins|Bières|Spiritueux', 'Surgelés|Glaces']
-for _i in range(len(BORDEN)): REGIO_B[f'bord-{_i}'] = ((704 + 64 * (_i % 5), 288 + 128 * (_i // 5), 768 + 64 * (_i % 5), 416 + 128 * (_i // 5)), 'vlak', None)
+for _i in range(len(BORDEN)): REGIO_B[f'bord-{_i}'] = ((768 + 64 * (_i % 4), 672 + 128 * (_i // 4), 832 + 64 * (_i % 4), 800 + 128 * (_i // 4)), 'vlak', None)
 WANDBORDEN = {'muur-slager': 'BOUCHERIE · CHARCUTERIE · TRAITEUR', 'muur-vis': 'POISSONNERIE', 'muur-brood': 'BOULANGERIE · VIENNOISERIE',
               'muur-koel': 'CRÈMERIE · FROMAGES · FRAIS', 'muur-groente': 'FRUITS & LÉGUMES', 'muur-drank': 'BOISSONS · CAVE'}
-for _i, _n in enumerate(WANDBORDEN): REGIO_B[_n] = ((256, 704 + 40 * _i, 512, 744 + 40 * _i), 'vlak', None)
+for _i, _n in enumerate(WANDBORDEN): REGIO_B[_n] = ((512, 672 + 40 * _i, 768, 712 + 40 * _i), 'vlak', None)
 
 KLEUR_VAK = (640, 512, 1024, 576)        # effen kleuren in vakjes van 32 px, 12 per rij
 KLEUREN = {

@@ -28,6 +28,12 @@ exec(_bron[_bron.index('# ------------------------------------------------------
 M_WINKEL = M_DAM; M_WINKEL.name = 'winkel'
 M_GLAS = materiaal('glas', (1, 1, 1), GLASPNG); M_GLAS.use_backface_culling = False
 M_BINNEN = materiaal('binnen', (1, 1, 1), os.path.join(os.path.dirname(os.path.abspath(ATLASPNG)), 'binnen.png'))   # interieur-atlas (ronde 4)
+# ronde 5: alfa-uitsnede (MASK) voor de silhouetten van flessen en zakken in de productstroken: alfa via een Math 'Round' (drempel 0,5)
+_b = M_BINNEN.node_tree.nodes['Principled BSDF']; _im = [n for n in M_BINNEN.node_tree.nodes if n.type == 'TEX_IMAGE'][0]
+_r = M_BINNEN.node_tree.nodes.new('ShaderNodeMath'); _r.operation = 'ROUND'
+M_BINNEN.node_tree.links.new(_im.outputs['Alpha'], _r.inputs[0]); M_BINNEN.node_tree.links.new(_r.outputs[0], _b.inputs['Alpha'])
+M_LICHT = materiaal('licht', (1, 1, 1)); _l = M_LICHT.node_tree.nodes['Principled BSDF']                     # LED-lijnen en koellicht: zelflichtend
+_l.inputs['Emission Color'].default_value = (1.0, 0.98, 0.92, 1); _l.inputs['Emission Strength'].default_value = 1.0
 def atlas_binnen(aan):
     """Wissel de regio's en kleurvakjes die Net.vlak gebruikt tussen de buitenatlas en binnen.png (beide 1024 x 1024)."""
     global REGIO, kleur_px
@@ -245,12 +251,63 @@ atlas_binnen(True)                                  # vanaf hier tot de knopen: 
 # spanten en LED-lijnen onder het dak (alleen boven de verkoop: de reserve zie je niet)
 for sx in M.SPANTEN_X:
     if sx > TW: doos(BI, (sx - 0.1, PL - M.SPANT_H, z_s), (sx + 0.1, PL, z_n), 'kleur:kozijn', boven=False, onder=True, zonder=('-z', '+z'))
+LI = Net(); GB = Net()                              # pc: zelflichtend (LED, koellicht) en glas (diepvriesdeksels, toonbankruiten) onder binnen-vast
+import random as _rnd
+RND = _rnd.Random(2022)
 for lz in M.LED_Z:
     if TEL: BI.vlak([(TW + 0.8, M.LED_Y, lz - 0.06), (22.0, M.LED_Y, lz - 0.06), (22.0, M.LED_Y, lz + 0.06), (TW + 0.8, M.LED_Y, lz + 0.06)], 'kleur:led', (0, -1, 0))
-    else: doos(BI, (TW + 0.8, M.LED_Y, lz - 0.06), (22.0, M.LED_Y + 0.07, lz + 0.06), {'zij': 'kleur:hek', 'onder': 'kleur:led'}, boven=False, onder=True, zonder=('-x', '+x'))
-# drankwand langs de tussenwand
-DW = M.DRANKWAND; blok((DW['x'][0], 0, DW['z'][0]), (DW['x'][1], DW['h'], DW['z'][1]), {'zij': 'kleur:schaptop', 'boven': 'kleur:schaptop'}, zonder=('-x', '+x'))
-strook(BI, (DW['x'][1], DW['z'][0]), (DW['x'][1], DW['z'][1]), 0, DW['h'], 'wijn', M.GONDEL_MODULE * MOD, (1, 0, 0))
+    else:
+        doos(BI, (TW + 0.8, M.LED_Y, lz - 0.06), (22.0, M.LED_Y + 0.07, lz + 0.06), 'kleur:hek', boven=False, zonder=('-x', '+x'))
+        LI.vlak([(TW + 0.8, M.LED_Y - 0.001, lz - 0.05), (22.0, M.LED_Y - 0.001, lz - 0.05), (22.0, M.LED_Y - 0.001, lz + 0.05), (TW + 0.8, M.LED_Y - 0.001, lz + 0.05)], 'kleur:led', (0, -1, 0))
+
+# ---- ronde 5: echte stellingen. Eén vak (1,33 m; telefoon 2,66 m) = achterwand, schopplint, 6 legborden met prijsrail, en per legbord
+# een rij productblokken (kaart voor met alfa-silhouet uit een productstrook met eigen u-verschuiving, op de pc ook een tweede kaart
+# 22 cm erachter en een bovenvlak ertussen). Assen per vak: p0 = linksachter (x, z), u = naar rechts voor wie ervoor staat, n = naar de gang.
+def q4(net, P, UV, uit):
+    if (P[1] - P[0]).cross(P[3] - P[0]).dot(Vector(uit)) < 0: P = P[::-1]; UV = UV[::-1]
+    net._zet(P, UV)
+def ruv(regio, u0, u1, v0=0.0, v1=1.0):
+    if regio.startswith('kleur:'): return [kleur_uv(regio[6:])] * 4
+    return [regio_uv(regio, u0, v0), regio_uv(regio, u1, v0), regio_uv(regio, u1, v1), regio_uv(regio, u0, v1)]
+def W3(p0, u, n, s_, t, y): return Vector((p0.x + u.x * s_ + n.x * t, y, p0.y + u.y * s_ + n.y * t))
+def kaart(net, p0, u, n, s0, s1, t, y0, y1, regio, u0=0.0, u1=1.0, v0=0.0, v1=1.0):
+    q4(net, [W3(p0, u, n, s0, t, y0), W3(p0, u, n, s1, t, y0), W3(p0, u, n, s1, t, y1), W3(p0, u, n, s0, t, y1)], ruv(regio, u0, u1, v0, v1), (n.x, 0, n.y))
+def plat(net, p0, u, n, s0, s1, t0, t1, y, regio, op=True, uv=None):
+    q4(net, [W3(p0, u, n, s0, t1, y), W3(p0, u, n, s1, t1, y), W3(p0, u, n, s1, t0, y), W3(p0, u, n, s0, t0, y)], uv or ruv(regio, 0, 1), (0, 1 if op else -1, 0))
+NIVEAUS = (0.12, 0.46, 0.80, 1.14, 1.48, 1.82); KOEL_NIVEAUS = (0.45, 0.82, 1.14, 1.46, 1.78)
+def vak(p0, u, n, b, d, fams, niveaus=NIVEAUS, top=2.0, achter='achterwand', plint='staander', trap=0.0):
+    p0, u, n = Vector(p0), Vector(u), Vector(n)
+    kaart(BI, p0, u, n, 0, b, 0.0, niveaus[0], top, achter, 0, 1, niveaus[0] / 2.0, top / 2.0)
+    kaart(BI, p0, u, n, 0, b, d, 0.0, niveaus[0], plint)
+    for i, lv in enumerate(niveaus):
+        tb = d - i * trap - (0 if i == 0 else 0.03)
+        plat(BI, p0, u, n, 0, b, 0.0, tb, lv, 'plank')
+        if i > 0:
+            kaart(BI, p0, u, n, 0, b, tb, lv - 0.045, lv + 0.004, 'rail', 0, min(1.0, b / 1.33))
+            if not TEL and lv > 1.3: plat(BI, p0, u, n, 0, b, 0.0, tb, lv - 0.045, 'staander', op=False)
+        nxt = niveaus[i + 1] if i + 1 < len(niveaus) else top + 0.25
+        H = min(0.333, nxt - lv - 0.06); tf = tb - 0.03; s_ = 0.015
+        while s_ < b - 0.06:
+            gw = min(b / 2 if TEL else RND.uniform(0.22, 0.55), b - 0.015 - s_)
+            fam = RND.choice(fams); uw = gw / 2.67; hc = H * RND.uniform(0.88, 1.0)
+            u0 = RND.uniform(0, 1 - uw); kaart(BI, p0, u, n, s_, s_ + gw, tf, lv, lv + hc, f'p-{fam}-{RND.randint(0, 1)}', u0, u0 + uw)
+            if not TEL and tf > 0.3:
+                tb2 = tf - 0.22; u0 = RND.uniform(0, 1 - uw)
+                kaart(BI, p0, u, n, s_ + 0.01, s_ + gw - 0.01, tb2, lv, lv + hc * 0.95, f'p-{fam}-{RND.randint(0, 1)}', u0, u0 + uw)
+                plat(BI, p0, u, n, s_ + 0.01, s_ + gw - 0.01, tb2, tf, lv + hc * RND.uniform(0.45, 0.6), 'p-top')
+            s_ += gw + RND.uniform(0.005, 0.03)
+def vakken(p0, u, n, L, d, fams, module=None, **kw):
+    """Een rij vakken over lengte L (gelijk verdeeld, ± 1,33 m; telefoon ± 2,66 m)."""
+    p0, u = Vector(p0), Vector(u); k = max(1, round(L / (module or M.GONDEL_MODULE * MOD))); b = L / k
+    for j in range(k): vak(p0 + u * (b * j), u, n, b, d, fams, **kw)
+    return k, b
+FAM = {'schap-drank': ['fles', 'fles', 'blik'], 'schap-snack': ['zak'], 'schap-kruid': ['doos', 'blik', 'doos'], 'schap-huis': ['flacon', 'flacon', 'doos']}
+
+# drankwand langs de tussenwand (enkelzijdig, achterwand tegen de wand)
+DW = M.DRANKWAND; dx0 = DW['x'][0]; dd = DW['x'][1] - dx0
+doos(B, (dx0, 0, DW['z'][0]), (DW['x'][1], DW['h'], DW['z'][1]), 'kleur:wit')
+k, b = vakken((dx0, DW['z'][1]), (0, -1), (1, 0), DW['z'][1] - DW['z'][0], dd, ['wijn', 'wijn', 'fles', 'blik'])
+for j in range(k + 1): z = DW['z'][1] - b * j; doos(BI, (dx0, 0, z - 0.015), (DW['x'][1] + 0.01, DW['h'] + 0.02, z + 0.015), 'kleur:schaptop', zonder=('-x',))
 # gondels met kopstellingen en rayonborden (gang k ligt aan de -X-kant van rij k; gang 5 aan de +X-kant van de laatste rij)
 G_ = M.GONDEL; hd = G_['diep'] / 2; kp = G_['kop']; gh = G_['h']
 GANG = [(['schap-drank', 'schap-snack', 'schap-kruid', 'schap-huis', 'schap-kruid', 'schap-snack'], [1, 0, 2, 4, 3, 5]),     # zuidblok
@@ -261,32 +318,89 @@ def rayonbord(x0, x1, z, buiten, nr):
 for bi, (z0, z1) in enumerate(G_['z']):
     fam, borden = GANG[bi]
     for r, cx in enumerate(G_['x']):
-        xa, xb = cx - hd, cx + hd
+        xa, xb = cx - hd, cx + hd; Lg = z1 - z0
         doos(B, (xa, 0, z0 - kp), (xb, gh, z1 + kp), 'kleur:wit')
-        doos(BI, (xa, 0, z0), (xb, gh, z1), {'zij': 'kleur:schaptop', 'boven': 'kleur:schaptop'}, zonder=('-x', '+x', '-z', '+z'))
-        strook(BI, (xa, z0), (xa, z1), 0, gh, fam[r], M.GONDEL_MODULE * MOD, (-1, 0, 0)); strook(BI, (xb, z0), (xb, z1), 0, gh, fam[r + 1], M.GONDEL_MODULE * MOD, (1, 0, 0))
+        k, b = vakken((cx - 0.03, z0), (0, 1), (-1, 0), Lg, hd - 0.03, FAM[fam[r]])
+        vakken((cx + 0.03, z1), (0, -1), (1, 0), Lg, hd - 0.03, FAM[fam[r + 1]])
+        for j in range(k + 1): z = z0 + b * j; doos(BI, (xa, 0, z - 0.015), (xb, gh + 0.03, z + 0.015), 'kleur:schaptop')      # staanders
         for buiten, za, zb in ((-1, z0 - kp, z0), (1, z1, z1 + kp)):
             lokaal = bi == 0 and r == 0 and buiten == -1                     # de kopstelling van de binnenfoto: zuidkant van rij 0, aan de achtergang
-            kop = 'kop-sterk' if lokaal else 'kop-a'
-            doos(BI, (xa, 0, za), (xb, gh, zb), {'-z' if buiten < 0 else '+z': kop, '+x': 'hout-u' if lokaal else 'kleur:hout', 'zij': 'kleur:hout', 'boven': 'kleur:schaptop'},
-                 zonder=('+z',) if buiten < 0 else ('-z',))
+            zr = z0 if buiten < 0 else z1                                    # achterkant van de kopstelling = kopse kant van de gondel
+            p0, u = ((xb, zr), (-1, 0)) if buiten < 0 else ((xa, zr), (1, 0))
+            vak(p0, u, (0, buiten), 1.0, kp - 0.03, ['sterk'] if lokaal else RND.choice([['doos', 'blik'], ['fles'], ['zak'], ['flacon']]))
+            for x_, uit in ((xa, -1), (xb, 1)):                              # zijpanelen (hout; bij de binnenfoto met U-logo aan de chipskant)
+                regio = 'hout-u' if (lokaal and uit > 0) else 'kleur:hout'
+                BI.vlak([(x_ + uit * 0.002, 0, za), (x_ + uit * 0.002, 0, zb), (x_ + uit * 0.002, gh + 0.03, zb), (x_ + uit * 0.002, gh + 0.03, za)], regio, (uit, 0, 0))
+            zf = za if buiten < 0 else zb
+            if lokaal: kaart(BI, Vector(p0), Vector(u), Vector((0, buiten)), 0.02, 0.98, kp - 0.12, gh, gh + 0.22, 'kop-kist')
+            else: kaart(BI, Vector(p0), Vector(u), Vector((0, buiten)), 0.0, 1.0, kp - 0.01, gh + 0.03, gh + 0.3, 'kop-header')
             if (bi == 0 and buiten < 0) or (bi == 1 and buiten > 0):          # rayonborden aan de buitenkant van elk blok
-                zb_ = (za if buiten < 0 else zb) + buiten * 0.03; b_ = M.RAYONBORD['b']
+                zb_ = zf + buiten * 0.03; b_ = M.RAYONBORD['b']
                 if not TEL or lokaal: rayonbord(xb - 0.25, xb - 0.25 + b_, zb_, buiten, borden[r + 1])
                 if r == 0 and not TEL: rayonbord(xa + 0.25 - b_, xa + 0.25, zb_, buiten, borden[0])
         if bi == 0 and r == 0: BW.append(('kopstelling-lokaal', (cx, 0, z0 - kp - 1.4), 0.0))
-# koelwand en groenterek langs de westgevel, groente-eilanden, diepvrieskisten
-KW = M.KOELWAND; blok((KW['x'][0], 0, KW['z'][0]), (KW['x'][1], KW['h'], KW['z'][1]), {'zij': 'kleur:koelwit', 'boven': 'kleur:koelwit'}, zonder=('-x', '+x'))
-strook(BI, (KW['x'][0], KW['z'][0]), (KW['x'][0], KW['z'][1]), 0, KW['h'], 'koel', 1.4 * MOD, (-1, 0, 0))
-GW = M.GROENTEWAND; blok((GW['x'][0], 0, GW['z'][0]), (GW['x'][1], GW['h'], GW['z'][1]), {'zij': 'kleur:hout', 'boven': 'kleur:hout'}, zonder=('-x', '+x'))
-strook(BI, (GW['x'][0], GW['z'][0]), (GW['x'][0], GW['z'][1]), 0, GW['h'], 'groente-wand', 3.5, (-1, 0, 0))
-for e in M.GROENTE_EILAND: blok((e['x'][0], 0, e['z'][0]), (e['x'][1], 0.85, e['z'][1]), {'zij': 'kleur:hout', 'boven': 'groente'})
-for e in M.DIEPVRIES: blok((e['x'][0], 0, e['z'][0]), (e['x'][1], 0.9, e['z'][1]), {'zij': 'kleur:koelwit', 'boven': 'diepvries'})
+# koelwand langs de westgevel: open koelmeubels (trapsgewijze legborden, verlichte achterwand, kap met lichtstrook)
+KW = M.KOELWAND; kxa, kxb = KW['x']; kd = kxb - kxa - 0.05; kL = KW['z'][1] - KW['z'][0]
+doos(B, (kxa, 0, KW['z'][0]), (kxb, KW['h'], KW['z'][1]), 'kleur:wit')
+k, b = vakken((kxb - 0.05, KW['z'][0]), (0, 1), (-1, 0), kL, kd, ['zuivel', 'zuivel', 'doos', 'blik'], module=1.25 * MOD, niveaus=KOEL_NIVEAUS, top=1.95,
+              achter='koel-achter', plint='kleur:koelwit', trap=0.1)
+for j in range(k + 1):                                                   # zijwanden tussen de meubels
+    z = KW['z'][0] + b * j; doos(BI, (kxa + 0.05, 0, z - 0.02), (kxb, 2.25, z + 0.02), 'kleur:koelwit', zonder=('+x',))
+doos(BI, (kxa + 0.25, 1.95, KW['z'][0]), (kxb, 2.25, KW['z'][1]), {'-x': 'kleur:koelwit', 'boven': 'kleur:koelwit', 'onder': 'kleur:koelwit'}, onder=True, zonder=('+x', '-z', '+z'))
+for j in range(k): kaart(BI, Vector((kxb, KW['z'][0] + b * j)), Vector((0, 1)), Vector((-1, 0)), 0, b, kxb - kxa - 0.25 + 0.002, 1.95, 2.25, 'koel-kap')
+(LI if not TEL else BI).vlak([(kxa + 0.3, 1.949, KW['z'][0]), (kxa + 0.3, 1.949, KW['z'][1]), (kxa + 0.4, 1.949, KW['z'][1]), (kxa + 0.4, 1.949, KW['z'][0])], 'kleur:led', (0, -1, 0))
+# groente: kratten schuin op eilanden en een rek langs de westgevel, met hobbelige bergen (raster 3 × 3, de binnenste punten omhoog)
+def krat(xf, rich, diep, za, zb, yf, yb, cel):
+    n_ = 1 if TEL else 3; u0, v0 = (cel % 4) / 4, 0.5 if cel < 4 else 0.0
+    def P(i, j):
+        h = 0.0 if TEL or i in (0, n_) or j in (0, n_) else RND.uniform(0.04, 0.1)
+        return Vector((xf + rich * diep * i / n_, yf + (yb - yf) * i / n_ + h, za + (zb - za) * j / n_))
+    def UV(i, j): return regio_uv('groente', u0 + 0.25 * (0.08 + 0.84 * j / n_), v0 + 0.5 * (0.08 + 0.84 * i / n_))
+    for i in range(n_):
+        for j in range(n_):
+            q4(BI, [P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j)], [UV(i, j), UV(i, j + 1), UV(i + 1, j + 1), UV(i + 1, j)], (0, 1, 0))
+    if not TEL: BI.vlak([(xf, yf - 0.1, za), (xf, yf - 0.1, zb), (xf, yf + 0.06, zb), (xf, yf + 0.06, za)], 'kleur:hout', (-rich, 0, 0))
+for e in M.GROENTE_EILAND:
+    (x0, x1), (z0, z1) = e['x'], e['z']; xm = (x0 + x1) / 2
+    blok((x0, 0, z0), (x1, 0.6, z1), 'kleur:hout', boven=False)
+    BI.vlak([(xm - 0.05, 0.6, z0), (xm + 0.05, 0.6, z0), (xm + 0.05, 0.6, z1), (xm - 0.05, 0.6, z1)], 'kleur:hout', (0, 1, 0))
+    nk = round((z1 - z0) / 0.75)
+    for side, xf in ((1, x0), (-1, x1)):
+        for j in range(nk): krat(xf, side, (x1 - x0) / 2 - 0.05, z0 + (z1 - z0) * j / nk, z0 + (z1 - z0) * (j + 1) / nk, 0.66, 0.98, RND.randrange(8))
+GW = M.GROENTEWAND; gx0, gx1 = GW['x']; gz0, gz1 = GW['z']; nk = round((gz1 - gz0) / 0.7)
+blok((gx0, 0, gz0), (gx1, 0.55, gz1), 'kleur:hout', boven=False); doos(B, (gx0, 0, gz0), (gx1, GW['h'], gz1), 'kleur:wit')
+BI.vlak([(gx0 + 0.45, 0.8, gz0), (gx0 + 0.45, 0.8, gz1), (gx0 + 0.45, 1.06, gz1), (gx0 + 0.45, 1.06, gz0)], 'kleur:hout', (-1, 0, 0))
+for j in range(nk):
+    za, zb = gz0 + (gz1 - gz0) * j / nk, gz0 + (gz1 - gz0) * (j + 1) / nk
+    krat(gx0, 1, 0.5, za, zb, 0.6, 0.82, RND.randrange(8)); krat(gx0 + 0.47, 1, 0.5, za, zb, 1.12, 1.38, RND.randrange(8))
 BW.append(('groente', (19.6, 0, 8.6), -math.pi / 2))
-# vers langs de achtergevel: slagerij/charcuterie/traiteur, vis, brood en viennoiserie
+# diepvrieskisten: witte bak, inhoud op 0,5 m, glazen deksel (pc)
+for e in M.DIEPVRIES:
+    (x0, x1), (z0, z1) = e['x'], e['z']; r_ = 0.08
+    blok((x0, 0, z0), (x1, 0.9, z1), 'kleur:koelwit', boven=False)
+    BI.vlak([(x0 + r_, 0.5 if not TEL else 0.85, z0 + r_), (x1 - r_, 0.5 if not TEL else 0.85, z0 + r_), (x1 - r_, 0.5 if not TEL else 0.85, z1 - r_), (x0 + r_, 0.5 if not TEL else 0.85, z1 - r_)], 'diepvries', (0, 1, 0))
+    if not TEL:
+        for (ax, az), (bx, bz), uit in (((x0 + r_, z0 + r_), (x1 - r_, z0 + r_), (0, 0, 1)), ((x1 - r_, z0 + r_), (x1 - r_, z1 - r_), (-1, 0, 0)),
+                                        ((x1 - r_, z1 - r_), (x0 + r_, z1 - r_), (0, 0, -1)), ((x0 + r_, z1 - r_), (x0 + r_, z0 + r_), (1, 0, 0))):
+            BI.vlak([(ax, 0.5, az), (bx, 0.5, bz), (bx, 0.9, bz), (ax, 0.9, az)], 'kleur:koelwit', uit)
+        for xa_, xb_, za_, zb_ in ((x0, x1, z0, z0 + r_), (x0, x1, z1 - r_, z1), (x0, x0 + r_, z0 + r_, z1 - r_), (x1 - r_, x1, z0 + r_, z1 - r_)):
+            BI.vlak([(xa_, 0.9, za_), (xb_, 0.9, za_), (xb_, 0.9, zb_), (xa_, 0.9, zb_)], 'kleur:koelwit', (0, 1, 0))
+        GB._zet([Vector((x0 + r_, 0.88, z0 + r_)), Vector((x1 - r_, 0.88, z0 + r_)), Vector((x1 - r_, 0.88, z1 - r_)), Vector((x0 + r_, 0.88, z1 - r_))],
+                [glas_uv(GLAS_HELDER, 0, 0), glas_uv(GLAS_HELDER, 1, 0), glas_uv(GLAS_HELDER, 1, 1), glas_uv(GLAS_HELDER, 0, 1)])
+# vers langs de achtergevel: toonbanken met onderpaneel, schalen achter een schuin glas (pc) en een glazen legplank
 tz0, tz1 = M.TOONBANK_Z
 for naam, t, regio in (('toonbank-slager', M.SLAGER, 'slager'), ('toonbank-vis', M.VIS, 'vis')):
-    blok((t['x'][0], 0, tz0), (t['x'][1], M.TOONBANK_H, tz1), {'+z': regio, 'zij': 'kleur:koelwit', 'boven': 'kleur:koelwit'})
+    (x0, x1) = t['x']; blok((x0, 0, tz0), (x1, 0.9, tz1), {'zij': 'kleur:koelwit', 'boven': 'kleur:koelwit'}, zonder=('+z',))
+    doos(B, (x0, 0, tz0), (x1, M.TOONBANK_H, tz1), 'kleur:wit')
+    nm = max(1, round((x1 - x0) / 2.75)); bm = (x1 - x0) / nm; p0 = Vector((x0, tz1)); u = Vector((1, 0)); n = Vector((0, 1))
+    for j in range(nm):
+        kaart(BI, p0, u, n, j * bm, (j + 1) * bm, 0.0, 0.0, 0.9, regio + '-voor')
+        plat(BI, p0, u, n, j * bm, (j + 1) * bm, -0.75, -0.04, 0.93, regio + '-waar')
+    plat(BI, p0, u, n, 0, x1 - x0, -1.1, -0.75, 1.0, 'kleur:koelwit')
+    for x_, uit in ((x0, -1), (x1, 1)): BI.vlak([(x_, 0.9, tz0), (x_, 0.9, tz1), (x_, 1.0, tz1 - 0.35), (x_, 1.0, tz0)], 'kleur:koelwit', (uit, 0, 0))
+    if not TEL:
+        for P in ([(x0, 0.93, tz1 - 0.02), (x1, 0.93, tz1 - 0.02), (x1, 1.38, tz1 - 0.36), (x0, 1.38, tz1 - 0.36)], [(x0, 1.38, tz1 - 0.36), (x1, 1.38, tz1 - 0.36), (x1, 1.38, tz1 - 0.8), (x0, 1.38, tz1 - 0.8)]):
+            GB._zet([Vector(p) for p in P], [glas_uv(GLAS_HELDER, 0, 0), glas_uv(GLAS_HELDER, 1, 0), glas_uv(GLAS_HELDER, 1, 1), glas_uv(GLAS_HELDER, 0, 1)])
     BW.append((naam, (sum(t['x']) / 2, 0, tz1 + 0.8), math.pi))
 if not TEL: blok((M.SLAGER['x'][0], 0, z_s), (M.VIS['x'][1], 0.95, z_s + 0.6), {'zij': 'kleur:koelwit', 'boven': 'kleur:staal'}, zonder=('-z',))   # werkbank personeel
 BR = M.BROODREK; blok((BR['x'][0], 0, BR['z'][0]), (BR['x'][1], BR['h'], BR['z'][1]), {'+z': 'brood', 'zij': 'kleur:hout', 'boven': 'kleur:hout'}, zonder=('-z',))
@@ -313,7 +427,8 @@ BW.append(('zelfscan', (sum(M.ZELFSCAN_X) / 2, 0, M.ZELFSCAN_Z[0] - 0.7), 0.0))
 atlas_binnen(False)
 
 # ---------------------------------------------------------------- objecten en knopen
-N.object('winkel-vast', (0, 0, 0), wortel); GL.object('glas', (0, 0, 0), wortel, M_GLAS); BI.object('binnen-vast', (0, 0, 0), wortel, M_BINNEN)
+N.object('winkel-vast', (0, 0, 0), wortel); GL.object('glas', (0, 0, 0), wortel, M_GLAS); _bv = BI.object('binnen-vast', (0, 0, 0), wortel, M_BINNEN)
+LI.object('binnen-licht', (0, 0, 0), _bv, M_LICHT); GB.object('binnen-glas', (0, 0, 0), _bv, M_GLAS)
 for naam, p_, ry in BW: leeg(naam, p_, wortel, rot_y=ry)
 bo = B.object('botsing', (0, 0, 0), wortel, M_ONZ); lo = L.object('loopvlak', (0, 0, 0), wortel, M_ONZ)
 leeg('ingang', (sum(D['x']) / 2, 0.0, O[9][1] + 1.5), wortel)
@@ -322,7 +437,8 @@ for k, (x, z) in enumerate([(1.25 + 2.5 * j, 35.9) for j in (0, 4)] + [(1.25 + 2
 leeg('winkelwagens', ((wx0 + wx1) / 2, 0.0, (wz0 + wz1) / 2), wortel)
 leeg('binnen', (sum(M.VERKOOP['x']) / 2, 0.0, sum(M.VERKOOP['z']) / 2), wortel)
 tri = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name not in ('botsing', 'loopvlak'))
-print(f"MAAT binnen-vast: vlakken {len(bpy.data.objects['binnen-vast'].data.polygons)}, botsdozen {len(B.f) // 6}")
+_dr = lambda nm: sum(len(p.vertices) - 2 for p in bpy.data.objects[nm].data.polygons) if nm in bpy.data.objects else 0
+print(f"MAAT binnen: driehoeken binnen-vast {_dr('binnen-vast')}, licht {_dr('binnen-licht')}, glas {_dr('binnen-glas')}, botsdozen {len(B.f) // 6}")
 xs = [v[0] for v in N.v]; zs = [v[2] for v in N.v]
 print(f"MAAT {'tel' if TEL else 'pc'}: vlakken {tri}, X {min(xs):.2f}..{max(xs):.2f}, Z {min(zs):.2f}..{max(zs):.2f}, deuren {DEUR_S}")
 bpy.ops.export_scene.gltf(filepath=UIT, export_format='GLB', export_yup=True, export_apply=True, export_texcoords=True, export_normals=True,

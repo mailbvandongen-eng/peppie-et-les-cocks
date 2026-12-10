@@ -107,19 +107,27 @@ Knopen: `binnen-vast` (alles binnen behalve wanden, vloer en dak: verbergen als 
 band), `zelfscan`, `toonbank-slager`, `toonbank-vis`, `bakkerij` (klant voor de toonbank, kijkt ernaar), `groente`, `kopstelling-lokaal`, `binnen`.
 Botsing: elke stelling, toonbank, kist, kassa en de tussenwand een eigen doos in `botsing`; de vloer blijft `loopvlak`.
 
-Zuinig: geen losse producten, alleen beschilderde stroken per stellingvak (gondelzijde = één vlak per vak van 1,33 m; telefoon 2,66 m). Het interieur
-heeft een eigen atlas `binnen.png` (1024², telefoon 512²): de buitenatlas mag niet boven 1024 (optimaliseer.mjs schaalt terug) en had geen plek.
-Omdat `binnen-vast` toch een eigen mesh is, kost dat geen extra tekenopdracht. Telefoon: geen aparte `.binnen.tel`, maar een vereenvoudigd
-interieur in dezelfde `.tel.glb` (geen naamborden behalve de gedocumenteerde, geen kassapalen/schermen, geen werkbank, LED-lijnen als één vlak,
-effen vloer en dak): + 570 driehoeken en + 0,1 MB textuurgeheugen; een apart bestand zou een extra download en laadcode in `src/` vragen.
+Stellingen (ronde 5, Paul: "platte beschilderde dozen"): elke stelling is nu echt gebouwd uit één vak dat herhaald wordt (`vak()` in
+winkel.py; gondelvak 1,33 m, telefoon 2,66 m): achterwand met gebakken schaduw onder elk legbord, schopplint, 6 legborden die 0,47 m uitsteken
+met een witte prijsrail (etiketten in de textuur), onderkant van de hoge borden donker, staanders tussen de vakken. Per legbord een rij
+productblokken met wisselende breedte en hoogte: een kaart vooraan met alfa-silhouet (flessen, zakken, dozen, blikken, flacons, zuivel, wijn,
+sterkedrank: 8 families × 2 stroken van 2,67 m in `binnen.png`, elk blok een eigen u-verschuiving), op de pc een tweede kaart 22 cm erachter
+en een bovenvlak ertussen. Koelwand: open koelmeubels met trapsgewijze borden, verlichte achterwand, kap met zelflichtende strook. Kopstellingen:
+zelfde vak (0,6 m diep) met houten zijpanelen en een kopbord; die van de binnenfoto met de kistjes erop. Groente: schuine kratten met
+hobbelige bergen (raster 3 × 3). Diepvrieskisten en toonbanken met glas (pc). Materiaal 'binnen' is alfa-uitsnede (MASK) voor de silhouetten.
 
-| | pc vóór (e8785c9) | pc nu | telefoon vóór | telefoon nu |
+Telefoon: geen aparte `.binnen.tel`, maar een eenvoudiger interieur in dezelfde `.tel.glb`: zelfde legborden en prijsrails, per legbord twee
+productkaarten zonder diepte, kratten plat, geen glas en geen zelflichtend materiaal. Een near/far-splitsing is niet nodig voor de driehoeken
+(30k op de pc is weinig), wel voorgesteld voor de spelcode: `binnen-vast` alleen tonen als de speler binnen is of vlak bij de pui staat.
+
+| | pc vóór (f247660) | pc nu | telefoon vóór | telefoon nu |
 |---|---|---|---|---|
-| driehoeken (zichtbaar) | 1.048 | 2.134 (binnen 894) | 510 | 1.080 (binnen 558) |
-| tekenopdrachten | 4 | 5 | 4 | 5 |
-| texturen | 1024² + glas 256² | 1024² + binnen 1024² + glas 256² | 512² + 128² | 512² + 512² + 128² |
-| GPU-geheugen texturen (schatting omzetten.mjs) | 0,75 MB | 1,41 MB | 0,19 MB | 0,35 MB |
-| bestand | 136 kB | 231 kB | 61 kB | 108 kB |
+| driehoeken interieur (binnen-vast + licht + glas) | 894 | 29.950 | 558 | 6.270 |
+| driehoeken hele asset (kijker) | 2.134 | ± 31.200 | 1.080 | ± 6.800 |
+| tekenopdrachten | 5 | 7 (binnen-vast, binnen-licht, binnen-glas) | 5 | 5 |
+| texturen | 1024² + binnen 1024² + glas 256² | idem, binnen met alfa | 512² + 512² + 128² | idem |
+| GPU-geheugen texturen (schatting omzetten.mjs) | 1,41 MB | 2,08 MB | 0,35 MB | 0,52 MB |
+| bestand | 231 kB | 783 kB | 108 kB | 222 kB |
 
 ## Bouwen en kijken
 

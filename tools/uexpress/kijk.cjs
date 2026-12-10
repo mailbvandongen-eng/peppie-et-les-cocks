@@ -25,6 +25,7 @@ const ST = {
   "binnen-ingang": [900, 500, { model: true, oog: [20.5, 1.7, 15.5], doel: [8, 1.0, -8], fov: 70 }, "&land=0"],      // net binnen, naar groente en gondels
   "binnen-vers": [900, 500, { model: true, oog: [10, 1.7, -7], doel: [10, 1.0, -17], fov: 75 }, "&land=0"],           // achtergang met de toonbanken
   "binnen-kassa": [900, 500, { model: true, oog: [16.3, 1.7, 10.8], doel: [5, 0.9, 15], fov: 70 }, "&land=0"],             // kassa's en uitbouw
+  "binnen-schap": [900, 500, { model: true, oog: [6.7, 1.6, -3.6], doel: [8.2, 1.15, -5.6], fov: 60 }, "&land=0"],      // close-up stelling op ooghoogte
   "overzicht": [1000, 600, { past: true, fov: 45 }, "&alles=1"],
   "overzicht-boven": [900, 900, { boven: true, doel: [-1060, -1640], breed: 1300 }, "&alles=1"],
 };
