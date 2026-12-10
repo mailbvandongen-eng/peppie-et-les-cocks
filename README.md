@@ -444,7 +444,7 @@ Opstarten (5-12, sneller laden):
 | Map of bestand | Wat erin staat |
 |---|---|
 | `assets/aas/` | aas en voer: dauwwormen, madendoos en maden, zakken witvisvoer, pellets, halibut |
-| `assets/autos/` | de RAV4 en de Vito |
+| `assets/autos/` | de RAV4, de Vito, de zitmaaier en het verhuurbusje 'U Location' (`busje-u-location.glb` + `.tel.glb`, eigen werk, losse wielen; staat op de punten `busje-1..3` van de U Express) |
 | `assets/bomen/` | populier, esdoorns, treurwilg |
 | `assets/boten/` | de drie bellyboten, de vakantieboot, het stalen bootje, de karperboot van Lot Experience (`karperboot.glb` en de lichte `karperboot.tel.glb`; nog niet in het spel) |
 | `assets/dam/` | de Barrage du Temple (stuw, centrale en sluis bij Le Temple-sur-Lot) op ware grootte, in één bestand `dam.glb` met één atlas en de knopen `stuw` (pijlers, torens, dienstbrug, `kraan` en `schuif-1..4`), `centrale`, `sluis` (`sluisdeur`, `bovendeur`, `sluis-boven`, `sluis-beneden`) en `oevers` (met de `drijflijn`), elk met `botsing-<deel>` en `water-masker-<deel>`; een lichte `dam.tel.glb` voor de telefoon en voor ver weg; y = 0 is het stuwpeil; geluid `geluid/stuw.mp3` (nog niet in het spel) |
@@ -554,7 +554,7 @@ Per asset een map:
 | `tools/stalenbootje/` | het stalen bootje |
 | `tools/dam/` | de Barrage du Temple: ronde 1 opmeten (`maten.py` met alle maten en hun bron, `maatschets.md`, de meetscripts `haal_lidar.py`, `haal_ortho.py`, `raster.py`, `meet.py`, `beeld.py`, `torens.py`, `tekening.py`), ronde 2-4 bouwen (`dam.py` in Blender, atlasindeling `atlas.py`, beschildering `beschildering.py`, het stuwgeluid `geluid.py`, alles achter elkaar met KTX2 in `bouw.sh`), controle (`kijk.html` + `kijk.cjs`: renders vanaf de standpunten van de naslagfoto's; `vergelijk.py`: foto, oud en nieuw naast elkaar, alleen lokaal) en het plan in `plan.md` |
 | `tools/brug/` | de Pont sur le Lot van Castelmoron-sur-Lot: opmeten (`maten.py` met alle maten, ± en bron, `maatschets.md`, `meet.py` op de LiDAR-punten van `tools/dam/haal_lidar.py`, `terrein.py` maaiveld voor de controlebeelden), bouwen (`brug.py` in Blender met de vormfuncties van `tools/dam/dam.py`, atlasindeling `atlas_brug.py`, `beschildering.py` op het beton van de dam, `alfa.mjs` zet het alfa-masker van de balustrade, alles achter elkaar met KTX2 in `bouw.sh`) en controle (`kijk.html` + `kijk.cjs`: renders vanaf de standpunten van de foto's, bovenaanzicht naast de luchtfoto, Paul voor de schaal, dam en brug samen op hun plek) |
-| `tools/uexpress/` | de U Express van Castelmoron-sur-Lot: opmeten (`maten.py` met alle maten, ± en bron, ook de binnenmaten voor een later interieur; `maatschets.md`; `ortho_spel.py` zet de IGN-luchtfoto om naar spel- of modelassen met een raster om maten af te lezen), bouwen (`winkel.py` in Blender met de vormfuncties van `tools/dam/dam.py`, atlasindeling `atlas_winkel.py`, `beschildering.py` met het dak uit de luchtfoto en het nagetekende woordmerk, `tankstation.py` (tankstation en wasplaats in de knoop `tankstation`, punten `pomp-1..4` en `wasstraat`), `wagenhok.py` (winkelwagenhok met karren), alles achter elkaar met KTX2 in `bouw.sh`) en controle (`kijk.html` + `kijk.cjs`: renders vanaf de Panoramax-standpunten, voor, achter, binnen, bovenaanzicht naast de luchtfoto, Paul voor de schaal, dam + brug + winkel samen op hun plek) |
+| `tools/uexpress/` | de U Express van Castelmoron-sur-Lot: opmeten (`maten.py` met alle maten, ± en bron, ook de binnenmaten voor een later interieur; `maatschets.md`; `ortho_spel.py` zet de IGN-luchtfoto om naar spel- of modelassen met een raster om maten af te lezen), bouwen (`winkel.py` in Blender met de vormfuncties van `tools/dam/dam.py`, atlasindeling `atlas_winkel.py`, `beschildering.py` met het dak uit de luchtfoto en het nagetekende woordmerk, `tankstation.py` (tankstation en wasplaats in de knoop `tankstation`, punten `pomp-1..4` en `wasstraat`), `wagenhok.py` (winkelwagenhok met karren), het verhuurbusje met `busje.py`, `busje_atlas.py` en `busje_beschildering.py`, alles achter elkaar met KTX2 in `bouw.sh`) en controle (`kijk.html` + `kijk.cjs`: renders vanaf de Panoramax-standpunten, voor, achter, binnen, bovenaanzicht naast de luchtfoto, Paul voor de schaal, dam + brug + winkel samen op hun plek) |
 | `tools/karperboot/` | de karperboot Alu Shark van Lot Experience: `karperboot.py` (Blender), `tex.py` (texturen op kleur), `licht.mjs` (telefoonversie), `bouw.sh` (alles achter elkaar, met KTX2), `render.cjs` (renders naast de foto's), bronnen en maten in `bronnen.md` |
 | `tools/tassen/` | de Trakker-vistassen |
 | `tools/teckel/` | vachtkleuren en varianten van de teckels |
@@ -649,7 +649,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (410 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (412 regels). Niet met de hand aanpassen. -->
 
 #### `assets/aas/` (17)
 
@@ -671,8 +671,10 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `witvisvoer-sensas.glb` **Zak witvisvoer Sensas 3000 Gros Gardons 1 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 - `witvisvoer-vandeneynde.glb` **Zak witvisvoer Van den Eynde Turbo Black 2 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 
-#### `assets/autos/` (4)
+#### `assets/autos/` (6)
 
+- `busje-u-location.glb` **Verhuurbusje 'U Location': algemene witte hoge bestelwagen zonder automerk of embleem**: zelf gemaakt (`tools/uexpress/busje.py`). *Eigen werk (U is een merk van Système U / Coopérative U; belettering met code nagetekend). Panoramax-straatbeelden (CC BY-SA, 5-5-2025) alleen als referentie bekeken, niet gebruikt*
+- `busje-u-location.tel.glb` **Verhuurbusje 'U Location': lichte uitvoering voor de telefoon**: zelf gemaakt. *Eigen werk (U is een merk van Système U / Coopérative U; belettering met code nagetekend). Panoramax-straatbeelden (CC BY-SA, 5-5-2025) alleen als referentie bekeken, niet gebruikt*
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*

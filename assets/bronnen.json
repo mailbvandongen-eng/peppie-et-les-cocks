@@ -3385,5 +3385,25 @@
    "soort": "blok",
    "waar": "telefoonversie van winkels/uexpress-castelmoron.glb (zelfde botsing- en loopvlak-knopen)"
   }
+ },
+ "autos/busje-u-location.glb": {
+  "naam": "Verhuurbusje 'U Location': algemene witte hoge bestelwagen (klasse 12-14 m³, L2H2; 5,56 × 2,02 × 2,50 m) zonder automerk of embleem, met de U Location-belettering (U-rondje, 'location', grijsblauwe zwiep, 'ulocation.com' achter); losse wielen 'wiel-lv', 'wiel-rv', 'wiel-la', 'wiel-ra' (zoals autos/vito.glb), knoop 'carrosserie' en 'botsing'; +Z = neus, oorsprong op de grond midden tussen de assen. Staat op de punten busje-1..3 van winkels/uexpress-castelmoron.glb",
+  "bron": "Eigen werk: tools/uexpress/busje.py (Blender) en busje_beschildering.py (textuur 512 x 512, KTX2), gebouwd door tools/uexpress/bouw.sh",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (U is een merk van Système U / Coopérative U; belettering met code nagetekend). Panoramax-straatbeelden (CC BY-SA, 5-5-2025) alleen als referentie bekeken, niet gebruikt",
+  "botsing": {
+   "soort": "blok",
+   "waar": "knoop 'botsing': één doos om de hele wagen (geparkeerd busje); rijden kan het niet"
+  }
+ },
+ "autos/busje-u-location.tel.glb": {
+  "naam": "Verhuurbusje 'U Location': lichte uitvoering voor de telefoon (zonder spiegels, wielen met 8 kanten, textuur 256)",
+  "bron": "Zelfde bouwscript als autos/busje-u-location.glb (uitvoering tel)",
+  "maker": "eigen werk",
+  "licentie": "Eigen werk (U is een merk van Système U / Coopérative U; belettering met code nagetekend). Panoramax-straatbeelden (CC BY-SA, 5-5-2025) alleen als referentie bekeken, niet gebruikt",
+  "botsing": {
+   "soort": "blok",
+   "waar": "telefoonversie van autos/busje-u-location.glb (zelfde botsing-knoop)"
+  }
  }
 }

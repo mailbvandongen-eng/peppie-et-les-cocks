@@ -18,4 +18,13 @@ GLTF_NM="$NM" node tools/portofoon/optimaliseer.mjs "$W/winkel-pc-ruw.glb" asset
 GLTF_NM="$NM" node tools/portofoon/optimaliseer.mjs "$W/winkel-tel-ruw.glb" assets/winkels/uexpress-castelmoron.tel.glb | grep -v -E "prune|quantize"
 GLTF_TRANSFORM="$NM" node tools/ktx2/omzetten.mjs --opnieuw assets/winkels/uexpress-castelmoron.glb | tail -2
 KTX2_SCHAAL_KLEUR=0.5 GLTF_TRANSFORM="$NM" node tools/ktx2/omzetten.mjs --opnieuw assets/winkels/uexpress-castelmoron.tel.glb | tail -2
-ls -la assets/winkels/
+# ronde 6: verhuurbusje 'U Location' (los model in assets/autos/, staat op de punten busje-1..3 van de winkel)
+python -I tools/uexpress/busje_beschildering.py "$W/busje.png"
+for v in pc tel; do
+  nice -n 10 "$BLENDER" -b --factory-startup -P tools/uexpress/busje.py -- "$W/busje-$v-ruw.glb" "$W/busje.png" $v 2>&1 | grep -E "MAAT|Error|Traceback|rror:|line [0-9]" || true
+done
+GLTF_NM="$NM" node tools/portofoon/optimaliseer.mjs "$W/busje-pc-ruw.glb" assets/autos/busje-u-location.glb | grep -v -E "prune|quantize"
+GLTF_NM="$NM" node tools/portofoon/optimaliseer.mjs "$W/busje-tel-ruw.glb" assets/autos/busje-u-location.tel.glb | grep -v -E "prune|quantize"
+GLTF_TRANSFORM="$NM" node tools/ktx2/omzetten.mjs --opnieuw assets/autos/busje-u-location.glb | tail -2
+KTX2_SCHAAL_KLEUR=0.5 GLTF_TRANSFORM="$NM" node tools/ktx2/omzetten.mjs --opnieuw assets/autos/busje-u-location.tel.glb | tail -2
+ls -la assets/winkels/ assets/autos/busje-u-location*
