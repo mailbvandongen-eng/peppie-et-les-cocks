@@ -82,7 +82,7 @@ const MEET = async ({ plekken, echt, alleenPlekken, richtingen, beelden }) => {
   if (alleenPlekken) return { plekken: lijst, steigers: W.steigers.map((st, i) => `${i}: ${st.naam} x=${st.x}`), huis: d.lokaal(W.huis.pos.clone()).toArray().map((v) => +v.toFixed(1)) };
 
   // (13-12) eerst wachten tot de bundel klaar is (src/bundel.js wacht tot alles 2 s stilstaat): anders werden de eerste plekken ongebundeld gemeten
-  for (let i = 0; i < 300 && (W.bundel?.rapport?.().wachtend ?? 0) > 0; i++) await wacht(2);
+  for (let i = 0; i < 300 && ((W.bundel?.rapport?.().wachtend ?? 0) > 0 || (W.bundel?.rapport?.().terug ?? 0) > 0); i++) await wacht(2);   // ook de stijve dingen die pas zichtbaar werden (na ± 8 s)
   const uit = { telefoonstand: matchMedia("(pointer: coarse)").matches, schaduw: R.shadowMap.enabled, pixelratio: R.getPixelRatio() };
   // download: alles wat tot nu toe binnenkwam (zonder cache: een verse browser)
   uit.downloadMB = +(performance.getEntriesByType("resource").reduce((a, r) => a + (r.encodedBodySize || r.transferSize || 0), 0) / 1048576).toFixed(2);
