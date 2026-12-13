@@ -427,6 +427,24 @@
   "voorbeeld": "assets/_voorbeeld/autos_vito.glb.jpg"
  },
  {
+  "bestand": "autos/vito.ver.glb",
+  "map": "autos",
+  "naam": "Mercedes Vito, lichte versie voor op afstand (27 % van de driehoeken, zonder texturen)",
+  "bron": "Zelfde als autos/vito.glb; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), materialen uit het volle model",
+  "licentie": "CC BY 4.0",
+  "kb": 444,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen het beeld op afstand; de botsing komt van autos/vito.glb"
+  },
+  "driehoeken": 42650,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/autos_vito.ver.glb.jpg"
+ },
+ {
   "bestand": "autos/zitmaaier.glb",
   "map": "autos",
   "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
@@ -443,6 +461,24 @@
   "texturen": 5,
   "maxpx": 1024,
   "voorbeeld": "assets/_voorbeeld/autos_zitmaaier.glb.jpg"
+ },
+ {
+  "bestand": "autos/zitmaaier.ver.glb",
+  "map": "autos",
+  "naam": "Jans zitmaaier, lichte versie voor op afstand (20 % van de driehoeken, zonder texturen)",
+  "bron": "Zelfde als autos/zitmaaier.glb; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), materialen uit het volle model",
+  "licentie": "CC BY 4.0",
+  "kb": 344,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen het beeld op afstand; de botsing komt van autos/zitmaaier.glb"
+  },
+  "driehoeken": 25290,
+  "texturen": 0,
+  "maxpx": 0,
+  "voorbeeld": "assets/_voorbeeld/autos_zitmaaier.ver.glb.jpg"
  },
  {
   "bestand": "baksteen-normaal.jpg",
@@ -5139,7 +5175,7 @@
   "oud": false,
   "botsing": {
    "soort": "geen",
-   "waarom": "op het hoofd"
+   "reden": "op het hoofd"
   },
   "driehoeken": 7248,
   "texturen": 3,
@@ -5157,7 +5193,7 @@
   "oud": false,
   "botsing": {
    "soort": "geen",
-   "waarom": "hangt aan de muur"
+   "reden": "hangt aan de muur"
   },
   "driehoeken": 10948,
   "texturen": 0,
@@ -5175,7 +5211,7 @@
   "oud": false,
   "botsing": {
    "soort": "geen",
-   "waarom": "hangt aan de muur"
+   "reden": "hangt aan de muur"
   },
   "driehoeken": 8779,
   "texturen": 1,
@@ -6019,18 +6055,18 @@
   "bestand": "meubels/plant-groot.ver.glb",
   "map": "meubels",
   "naam": "Potplant (groot), lichte versie voor op afstand (15 % van de driehoeken)",
-  "bron": "“Potted Plant 01” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "bron": "“Potted Plant 01” — Poly Haven; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), zonder texturen: de materialen komen uit het volle model",
   "licentie": "CC0",
-  "kb": 420,
+  "kb": 148,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "alleen het beeld op afstand; de botsing komt van meubels/plant-groot.glb"
   },
-  "driehoeken": 13027,
-  "texturen": 4,
-  "maxpx": 512,
+  "driehoeken": 13080,
+  "texturen": 0,
+  "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/meubels_plant-groot.ver.glb.jpg"
  },
  {
@@ -6065,18 +6101,18 @@
   "bestand": "meubels/plant-pot.ver.glb",
   "map": "meubels",
   "naam": "Potplant, lichte versie voor op afstand (15 % van de driehoeken)",
-  "bron": "“Potted Plant 02” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "bron": "“Potted Plant 02” — Poly Haven; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), zonder texturen: de materialen komen uit het volle model",
   "licentie": "CC0",
-  "kb": 299,
+  "kb": 83,
   "nieuw": true,
   "oud": false,
   "botsing": {
    "soort": "geen",
    "reden": "alleen het beeld op afstand; de botsing komt van meubels/plant-pot.glb"
   },
-  "driehoeken": 6836,
-  "texturen": 4,
-  "maxpx": 512,
+  "driehoeken": 6814,
+  "texturen": 0,
+  "maxpx": 0,
   "voorbeeld": "assets/_voorbeeld/meubels_plant-pot.ver.glb.jpg"
  },
  {
@@ -6801,7 +6837,7 @@
   "oud": false,
   "botsing": {
    "soort": "geen",
-   "waarom": "hangt aan de hand"
+   "reden": "hangt aan de hand"
   },
   "driehoeken": 1647,
   "texturen": 1,
@@ -6915,7 +6951,7 @@
   "oud": false,
   "botsing": {
    "soort": "geen",
-   "waarom": "zit in de hand"
+   "reden": "zit in de hand"
   },
   "driehoeken": 6326,
   "texturen": 0,
