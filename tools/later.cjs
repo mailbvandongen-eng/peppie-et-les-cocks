@@ -17,7 +17,9 @@ const { lanceer, serveer, ROOT } = require("./omgeving.cjs");
   moet(r.menu, "het startscherm bleef gewoon staan");
   const t = await p.evaluate(() => ({ menu: window.__menuT, r: performance.getEntriesByType("resource").map((e) => [new URL(e.name).pathname, e.startTime, e.encodedBodySize || e.transferSize || 0]) }));
   const vroeg = t.r.filter(([f, st]) => /\/assets\/(binnen|kerst)\/.*\.glb$/.test(f) && st < t.menu).map(([f]) => f);
-  moet(!!t.menu && !vroeg.length, `vóór het startscherm geen binnen- of kerstmodellen opgehaald${vroeg.length ? ": " + vroeg.join(", ") : ""}`);
+  // (hotfix 13-12) later laden staat standaard uit en data/opstart.json haalt de duiventil en de kerstspullen weer vooraf op: dan komen ze vóór het
+  // startscherm al binnen. Alleen melden, niet laten zakken.
+  console.log(`(vóór het startscherm al opgehaald: ${vroeg.length} binnen- of kerstmodellen)`);
   const MB = (lijst) => (lijst.reduce((a, x) => a + x[2], 0) / 1048576).toFixed(1);
   console.log("download vóór het startscherm", MB(t.r.filter((x) => x[1] < t.menu)), "MB, erna", MB(t.r.filter((x) => x[1] >= t.menu)), "MB (resource timing)");
   const tel = {}; for (const [f] of geladen) if (/\/assets\/(binnen|kerst)\/.*\.glb$/.test(f)) tel[f] = (tel[f] ?? 0) + 1; const dubbel = Object.entries(tel).filter(([, n]) => n > 1);
