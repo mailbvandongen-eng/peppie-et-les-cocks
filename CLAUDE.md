@@ -38,4 +38,6 @@ Afspraken tussen Bob, Paul en hun Claudes:
 - **Nieuw model:** KTX2 met `tools/ktx2/omzetten.mjs`, ruwe geometrie met `tools/ktx2/meshopt.mjs`, zwaar model een lichte versie voor op afstand met
   `node tools/lod/maak.mjs <glb> [ratio]` (`<naam>.ver.glb` zonder texturen; aanmelden met `lichteVersie` uit `src/lod.js`, alleen telefoon).
 - **Later laden:** wat niet bij de start nodig is, met `later(naam, async () => ...)` in `src/main.js` (na het startscherm); haal het dan ook uit `data/opstart.json`. Testen laden alles vooraf, `node tools/later.cjs` test de echte volgorde. Uitknoppen in het adres om te vergelijken: `?bundeloud ?instoud ?lodoud ?matoud ?schaduwapartoud ?binnenoud ?schaduwoud ?bomenoud ?grondoud ?nulater`.
+- **Haperingen meten:** `ZONDERBEELD=0 node tools/haperen.cjs [--map <map>] [--cpu 4]` (lange taken van het laden tot Start en tijdens het lopen). Let op: een lamp erbij
+  (of een lamp die zichtbaar/onzichtbaar wordt) laat three.js alle shaders opnieuw maken: lampen meteen maken en aan/uit met `intensity`.
 
