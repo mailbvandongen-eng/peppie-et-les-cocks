@@ -87,11 +87,13 @@ export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {
     const fl = Math.hypot(kijk.x, kijk.z), alles = OUD || fl < 0.5, kx = kijk.x / (fl || 1), kz = kijk.z / (fl || 1);
     const half = camera.isPerspectiveCamera ? Math.atan(Math.tan((camera.fov * Math.PI) / 360) * Math.max(camera.aspect, 1)) : Math.PI, grens = Math.cos(Math.min(Math.PI, half + 0.61));
     const sg = !OUD && schaduw ? schaduw() : null;
+    // valt de schaduw van een boom achter je (zijn top: sx, sz meter per meter hoogte, van de zon af) wel in beeld? Zo niet, dan hoeft hij niet in de schaduwkaart
+    const zieSchaduw = (x, z) => { const dx = x - cp.x, dz = z - cp.z, dd = dx * dx + dz * dz; return dd < 225 || (dx * kx + dz * kz) / Math.sqrt(dd) > grens; };
     for (const g of groepen) { let nd = 0, ns = 0, nv = 0; const d2 = g.dichtbij * g.dichtbij;
       for (let i = 0; i < g.bomen.length; i++) { const b = g.bomen[i], dx = b.x - cp.x, dz = b.z - cp.z, dd = dx * dx + dz * dz, d = Math.sqrt(dd);
         const inBeeld = alles || dd < 225 || (dx * kx + dz * kz) / d > grens;
         if (dd < d2) { if (inBeeld) { for (const m of g.dm) m.setMatrixAt(nd, g.mats[i]); nd++; }
-          else if (sg && Math.hypot(b.x - sg.x, b.z - sg.z) < sg.r + b.h * 1.2) { for (const m of g.ds) m.setMatrixAt(ns, g.mats[i]); ns++; } }
+          else if (sg && Math.hypot(b.x - sg.x, b.z - sg.z) < sg.r + b.h * 1.2 && (sg.sx === undefined || zieSchaduw(b.x + sg.sx * b.h, b.z + sg.sz * b.h) || zieSchaduw(b.x + sg.sx * b.h * 0.5, b.z + sg.sz * b.h * 0.5))) { for (const m of g.ds) m.setMatrixAt(ns, g.mats[i]); ns++; } }
         else if (inBeeld) g.vm.setMatrixAt(nv++, g.mats[i]); }
       for (const m of g.dm) { m.count = nd; m.instanceMatrix.needsUpdate = true; } for (const m of g.ds) { m.count = ns; m.instanceMatrix.needsUpdate = true; m.layers.mask = 1 << 5; } g.vm.count = nv; g.vm.instanceMatrix.needsUpdate = true; } }
   /** De plek van je figuur (of null): wat ertussen staat wordt doorzichtig. */
