@@ -155,6 +155,9 @@ export function maakKeukenDoen({ W, scene, dom, geluid, speler, stil = () => {},
   };
   const handA = () => { if (!hand) return null; if (hand.soort === "bord") return hand.happen < 3 ? { tekst: "Eten", doe: doe.eet } : null; return { tekst: hand.soort === "mok" ? "Drink" : "Slok", doe: doe.slok }; };
 
+  // (hotfix 13-12) het tv-scherm en zijn lamp meteen maken, niet pas als je in de buurt komt: een lamp erbij laat three.js ALLE shaders opnieuw maken
+  // (het aantal lampen zit in elke shader). Dat gebeurde bij Start, als je in de tuin bij de duiventil begint: seconden lang niets.
+  try { maakScherm(); } catch (e) { console.warn("tv-scherm:", e.message); }
   return {
     /** De knoppen in de keuken (en bij de afstandsbediening): { A, B, doel } of null. maat/proost: een maat naast je (proosten met je biertje). */
     acties(pos, yaw, { maat = null, proost = null } = {}) {
