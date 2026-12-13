@@ -315,6 +315,15 @@
    "waarom": "auto: zie rav4"
   }
  },
+ "autos/vito.ver.glb": {
+  "naam": "Mercedes Vito, lichte versie voor op afstand (27 % van de driehoeken, zonder texturen)",
+  "bron": "Zelfde als autos/vito.glb; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), materialen uit het volle model",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen het beeld op afstand; de botsing komt van autos/vito.glb"
+  }
+ },
  "grind.jpg": {
   "naam": "Grind (parkeerplaats)",
   "bron": "“gravel_floor_02” — Poly Haven",
@@ -847,7 +856,7 @@
  },
  "meubels/plant-groot.ver.glb": {
   "naam": "Potplant (groot), lichte versie voor op afstand (15 % van de driehoeken)",
-  "bron": "“Potted Plant 01” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "bron": "“Potted Plant 01” — Poly Haven; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), zonder texturen: de materialen komen uit het volle model",
   "licentie": "CC0",
   "botsing": {
    "soort": "geen",
@@ -865,7 +874,7 @@
  },
  "meubels/plant-pot.ver.glb": {
   "naam": "Potplant, lichte versie voor op afstand (15 % van de driehoeken)",
-  "bron": "“Potted Plant 02” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "bron": "“Potted Plant 02” — Poly Haven; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), zonder texturen: de materialen komen uit het volle model",
   "licentie": "CC0",
   "botsing": {
    "soort": "geen",
@@ -2595,6 +2604,15 @@
   "botsing": {
    "soort": "?",
    "waarom": "voertuig: botst als draaiende rechthoek in src/maaier.js (zoals de auto's), past in geen van de vier soorten"
+  }
+ },
+ "autos/zitmaaier.ver.glb": {
+  "naam": "Jans zitmaaier, lichte versie voor op afstand (20 % van de driehoeken, zonder texturen)",
+  "bron": "Zelfde als autos/zitmaaier.glb; vereenvoudigd met tools/lod/maak.mjs (meshopt simplify), materialen uit het volle model",
+  "licentie": "CC BY 4.0",
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen het beeld op afstand; de botsing komt van autos/zitmaaier.glb"
   }
  },
  "geluid/maaier.mp3": {
