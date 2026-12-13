@@ -59,7 +59,9 @@ const telefoon = matchMedia("(pointer: coarse)").matches;
 // (13-12, snelheidsronde 2) Later laden: wat je bij de start niet nodig hebt (de inrichting van de duiventil en de keuken, de kerstspullen), komt pas
 // na het startscherm binnen, één ding tegelijk, zodat het startscherm eerder verschijnt en er bij de start minder te downloaden is.
 // Testen (Playwright: navigator.webdriver) laden alles vooraf zoals eerst, tenzij ?later; ?nulater laadt altijd alles vooraf.
-const LATER = [], laterAan = !new URLSearchParams(location.search).has("nulater") && (!navigator.webdriver || new URLSearchParams(location.search).has("later"));
+// (hotfix 13-12, Bob: "het bevriest af en toe, alsof hij laadt") Standaard UIT: het laden en bundelen na het startscherm gaf haperingen tijdens het
+// spelen (gemeten met tools/haperen.cjs). Alleen nog met ?later, om verder aan te werken.
+const LATER = [], laterAan = new URLSearchParams(location.search).has("later");
 const later = (naam, f) => (laterAan ? (LATER.push([naam, f]), null) : f());
 
 // ---------- beeld ----------
