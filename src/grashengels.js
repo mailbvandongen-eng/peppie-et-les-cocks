@@ -32,7 +32,7 @@ export async function maakGrasHengels({ scene, dom, W, geluid, maakHengel, laad 
       const doel = new THREE.Matrix4().makeBasis(x, boven, richting).setPosition(kolf.clone().addScaledVector(richting, MELDER));
       new THREE.Matrix4().multiplyMatrices(doel, opM).decompose(melder.position, melder.quaternion, melder.scale); scene.add(melder); melder.updateMatrixWorld(true); h.g.attach(melder); }
     // de bellen 40 cm onder de top, zoals op de meervalhengels van de groene boot (src/groeneboot.js)
-    const b = belG.scene.clone(true); zicht(b); b.traverse((m) => { if (m.isMesh) m.frustumCulled = false; }); b.position.copy(b.getObjectByName("klem").position).negate();
+    const b = belG.scene.clone(true); zicht(b);  b.position.copy(b.getObjectByName("klem").position).negate();
     const bel = new THREE.Group(); bel.add(b); h.g.add(bel); const bellen = ["bel-1", "bel-2"].map((n) => b.getObjectByName(n));
     // de lijn: van de top naar een plek 25-35 m het water in, en daar de bodem in
     // opzij = van het midden naar déze hengel (lokaal 2-12: eerst V(-z, 0, x) * k, en die wees de andere kant op: de lijnen kruisten elkaar)

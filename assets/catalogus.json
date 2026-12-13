@@ -432,7 +432,7 @@
   "naam": "Jans zitmaaier (oude Sears-tuintrekker)",
   "bron": "“Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd); stukken per materiaal samengevoegd, wielen los (wiel_vl/vr/al/ar), meshopt en WebP-texturen met tools/maaier/maak.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 1972,
+  "kb": 2177,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -492,7 +492,7 @@
   "naam": "Afstandsbediening van de tv",
   "bron": "“Samsung TV Remote Control” — tidominer, Sketchfab (uid f1bbc61a42b94ee9a2976ca744f8962e); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 21 cm lang",
   "licentie": "CC BY 4.0",
-  "kb": 71,
+  "kb": 72,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -620,7 +620,7 @@
   "naam": "Wit bord (26 cm)",
   "bron": "“CC0 - Plate” — plaggy, Sketchfab (uid 7965e92e55174bfbb3ad92eed25d863b); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC BY 4.0 (op Sketchfab; door de maker CC0 genoemd)",
-  "kb": 34,
+  "kb": 39,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -638,7 +638,7 @@
   "naam": "Broodmand (rieten mand)",
   "bron": "“Wicker Basket 01” — Poly Haven (polyhaven.com/a/wicker_basket_01), 1k; afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC0",
-  "kb": 246,
+  "kb": 241,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -656,7 +656,7 @@
   "naam": "Broodrooster",
   "bron": "“Toaster” — temp0.crazy, Sketchfab (uid 0dd620043178479db6752ab103b1e04e); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC BY 4.0",
-  "kb": 142,
+  "kb": 153,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -674,7 +674,7 @@
   "naam": "Buffetkast met open planken (wit in het spel)",
   "bron": "“Kitchen Dresser” — rjducats, Sketchfab (uid cec9f1f712ae4d6193c5df4d85c0c011); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2 m hoog",
   "licentie": "CC BY 4.0",
-  "kb": 356,
+  "kb": 225,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -702,7 +702,7 @@
   "naam": "Geschilderd kastje (in het spel uitgerekt tot het grijsblauwe bureautje)",
   "bron": "“Painted Wooden Nightstand” — Poly Haven (polyhaven.com/a/painted_wooden_nightstand), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs)",
   "licentie": "CC0",
-  "kb": 106,
+  "kb": 140,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -748,7 +748,7 @@
   "naam": "Douchecabine met glazen deur (badkamer van de duiventil)",
   "bron": "“Shower Cabin” — Heliona, Sketchfab (uid e2c6a8dd490e4e4398378e1f6c9121a8); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd (30 000 → 8 000 driehoeken, FOUT=0.005), 2,10 m hoog, 1,22 × 0,98 m",
   "licentie": "CC BY 4.0",
-  "kb": 267,
+  "kb": 363,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -804,7 +804,7 @@
   "naam": "Doosje met zes eieren",
   "bron": "“Egg box” — adresen, Sketchfab (uid 39fcb564613c45c1a2689410fb49c6f0); afbeeldingen webp 256 px (tools/binnen/maak.mjs), vereenvoudigd (39 000 → 2 100 driehoeken, FOUT=0.01), 15,5 × 10,7 × 7 cm",
   "licentie": "CC BY 4.0",
-  "kb": 114,
+  "kb": 110,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -840,7 +840,7 @@
   "naam": "Vier wijnflessen (op de wandplank en groen op de koelkast)",
   "bron": "“Wine Bottles 01” — Poly Haven (polyhaven.com/a/wine_bottles_01), 1k; afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC0",
-  "kb": 214,
+  "kb": 246,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -858,7 +858,7 @@
   "naam": "Gebakken ei",
   "bron": "“FRIED EGG PBR | GAME ASSET” — ancapassets3d, Sketchfab (uid 8de2390c67b84532bd2b25318f656b99); afbeeldingen webp 256 px (tools/binnen/maak.mjs), 14 cm breed",
   "licentie": "CC BY 4.0",
-  "kb": 18,
+  "kb": 32,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -996,7 +996,7 @@
   "naam": "Antieke houten kledingkast met twee deuren (slaapkamer achter de keuken)",
   "bron": "“Antique Wooden Wardrobe” — kuuttisiitonen, Sketchfab (uid a3c221e5504d40a8ba019f8f1bf5ab0e); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 2,05 m hoog",
   "licentie": "CC BY 4.0",
-  "kb": 152,
+  "kb": 182,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1060,7 +1060,7 @@
   "naam": "Koekenpan (op de inductieplaat)",
   "bron": "“CC0 - Pan 3” — plaggy, Sketchfab (uid cba4bcda468540c7a3ff843b08f22412); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC BY 4.0",
-  "kb": 34,
+  "kb": 43,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1078,7 +1078,7 @@
   "naam": "Koel-vriescombinatie met losse deuren (wit in het spel; de deuren hangen aan de nodes \"deur\" en \"vriesdeur\" en kunnen open)",
   "bron": "“Refrigerator” — patrakeevasveta, Sketchfab (uid 38a739d5361547b7b8b7d87ab73c9fa3); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de dichte koelkast; scharnier-nodes en ware grootte 1,80 m met tools/binnen/koelkast.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 89,
+  "kb": 102,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1106,7 +1106,7 @@
   "naam": "Koffiezetapparaat (zwart in het spel)",
   "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen het koffiezetapparaat",
   "licentie": "CC BY 4.0",
-  "kb": 118,
+  "kb": 146,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1124,7 +1124,7 @@
   "naam": "Kookpan met deksel",
   "bron": "“Kitchen props 001” — stylo0, Sketchfab (uid 1130d0b35efc40efaf527e193e06decd); afbeeldingen webp 256 px (tools/binnen/maak.mjs), alleen de pan cookingpot_8 met zijn deksel (tools/binnen/deel.mjs), 17 cm hoog",
   "licentie": "CC BY 4.0",
-  "kb": 73,
+  "kb": 54,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1259,7 +1259,7 @@
   "naam": "Magnetron (zwart)",
   "bron": "“Microwave Oven” — Mustafa97, Sketchfab (uid 3421e492257f40959859104f46128304); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 30 cm hoog",
   "licentie": "CC BY 4.0",
-  "kb": 77,
+  "kb": 110,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1306,7 +1306,7 @@
   "naam": "Nachtkastje van donker hout",
   "bron": "“Classic Nightstand 01” — Poly Haven (polyhaven.com/a/ClassicNightstand_01), 1k; afbeeldingen webp 512 px (tools/binnen/maak.mjs), 55 cm hoog",
   "licentie": "CC0",
-  "kb": 88,
+  "kb": 130,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1334,7 +1334,7 @@
   "naam": "Inbouwoven (zwart glas met rvs)",
   "bron": "“Wall_Oven_Whirlpool” — ale45br, Sketchfab (uid a933c6f150b844399024dbbef70b01d4); afbeeldingen webp 512 px (tools/binnen/maak.mjs), 60 × 55 cm",
   "licentie": "CC BY 4.0",
-  "kb": 32,
+  "kb": 44,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1435,7 +1435,7 @@
   "naam": "Spoelbak met afdruip en kraan (in het aanrecht)",
   "bron": "“Kitchen Appliances” — nkilstrup, Sketchfab (uid 0b01a398fe1649aaacd6ebdf85bf5d6c); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de spoelbak",
   "licentie": "CC BY 4.0",
-  "kb": 73,
+  "kb": 126,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1471,7 +1471,7 @@
   "naam": "Stoel met ladderrug (wit met een biezen zitting in het spel)",
   "bron": "“French Ladder Back Chair” — Average3DmodelEnjoyer, Sketchfab (uid 39a05a5dd79f4d34b42e89b59033dd12); afbeeldingen webp 512 px (tools/binnen/maak.mjs), vereenvoudigd",
   "licentie": "CC BY 4.0",
-  "kb": 267,
+  "kb": 248,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1564,7 +1564,7 @@
   "naam": "Plafondventilator met lange donkere houten bladen en lamp (de bladen draaien)",
   "bron": "“Ceiling Fan” — lucaboechat, Sketchfab (uid 7fe2a7dd27b2467da79c935a32de0eb2); afbeeldingen webp 512 px (tools/binnen/maak.mjs), niet samengeperst (uv's)",
   "licentie": "CC BY 4.0",
-  "kb": 297,
+  "kb": 221,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1610,7 +1610,7 @@
   "naam": "Waterkoker (wit in het spel)",
   "bron": "“Electric kettle” — Annelida, Sketchfab (uid e1737b646f8947eda4786fab40d41f9a); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC BY 4.0",
-  "kb": 239,
+  "kb": 251,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -1628,7 +1628,7 @@
   "naam": "Zonneklok (goud in het spel, boven de koelkast)",
   "bron": "“Clock sun” — TomiokaSan, Sketchfab (uid 1b5610232e7c4cea8e51a08ee9b98690); afbeeldingen webp 256 px (tools/binnen/maak.mjs)",
   "licentie": "CC BY 4.0",
-  "kb": 112,
+  "kb": 113,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -2851,7 +2851,7 @@
   "naam": "Fristi Rood Fruit, blikje 250 ml (Wim)",
   "bron": "“Soda Can 250ml” — sebastian204, Sketchfab; etiket van de productfoto Fristi Rood Fruit 250 ml (FrieslandCampina, via PS in foodservice)",
   "licentie": "CC BY 4.0",
-  "kb": 277,
+  "kb": 144,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -3008,7 +3008,7 @@
   "naam": "Pakje Marlboro, open met 20 sigaretten, 5,5 cm breed",
   "bron": "“Marlboro Pack of 20 Cigarettes” — vmek3d, Sketchfab (4eb251a5b2874b3ea329da82db428a5d); tools/rook-wijn/maak.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 223,
+  "kb": 199,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -3026,7 +3026,7 @@
   "naam": "Sigaret van 84 mm, Ø 7,8 mm; het filter op z = 0, brandt korter tijdens het roken",
   "bron": "“Cigarette - daily3D” — RomanMaksy, Sketchfab (eff40b1550e0466a9c3273a519139143); geschaald, gedraaid en texturen verkleind met tools/rook-wijn/maak.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 46,
+  "kb": 53,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -3044,7 +3044,7 @@
   "naam": "Klein whiskyglaasje (shotglas 5,7 cm, ± 53 ml), met een vinger whisky",
   "bron": "Zelf gebouwd in Blender (tools/whisky-glas/whisky-glas.py), op de maat van het Jack Daniel's Cameo-shotglas van Licensed Barware (2 oz, 2 1/4 inch hoog, walmart.com/ip/596444940); zonder opdruk",
   "licentie": "Eigen werk",
-  "kb": 66,
+  "kb": 35,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -3080,7 +3080,7 @@
   "naam": "Fles rode wijn van Jan, 75 cl, 30 cm",
   "bron": "de fles uit “Wine Bottle and Glass” — JoeDev, Sketchfab (13027525814d4c4ea07d4e12549cb9ef); spec/gloss naar metal/rough, tools/rook-wijn/maak.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 83,
+  "kb": 87,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -3098,7 +3098,7 @@
   "naam": "Fles witte wijn van Nicole, 75 cl, 30 cm, groen glas",
   "bron": "“Classic wine bottle with label” — ilya.terekhin, Sketchfab (7ce93c8c3db74d3eb6421b5579717938); tools/rook-wijn/maak.mjs",
   "licentie": "CC BY 4.0",
-  "kb": 71,
+  "kb": 70,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -5030,7 +5030,7 @@
   "naam": "Karakterplaatje Bob (startscherm, sprekende kop)",
   "bron": "eigen render van assets/mensen/bob.glb met tools/karakterportret.cjs (kop en schouders, doorzichtig)",
   "licentie": "eigen werk",
-  "kb": 118,
+  "kb": 132,
   "nieuw": true,
   "oud": false,
   "voorbeeld": "assets/karakter/bob.png"
@@ -5106,7 +5106,7 @@
   "naam": "Kerstboom",
   "bron": "“Christmas Tree” — julialemke, Sketchfab (uid f1c1e890de674fccabcad59e16e8e4d5); groen met rode slinger en lichtjes (de vorige had in het bestand geen kleuren); grondschijf eraf, 2,3 m hoog, WebP 1024 px",
   "licentie": "CC BY 4.0",
-  "kb": 1107,
+  "kb": 1144,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -5134,7 +5134,7 @@
   "naam": "Kerstmuts",
   "bron": "“Santa Hat” — 3d-Pauer, Sketchfab (uid 73e47e8d858f4d5992508da5987951b2), met hangende punt en bolletje (Bob 8-12); 21 cm breed, onderrand (bont) in de oorsprong, WebP 512 px, meshopt; op het hoofd gepast met pasDeksel zonder plat te drukken (src/mensen.js)",
   "licentie": "CC BY 4.0",
-  "kb": 142,
+  "kb": 206,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -5170,7 +5170,7 @@
   "naam": "Kerstslinger (groen met besjes)",
   "bron": "“A Christmas Garland L” — stefanorivera, Sketchfab (uid c15c73cf67704dcba1226db3b96e4f48); half zoveel driehoeken, WebP 512 px; in het spel op halve maat in een rij onder de dakrand",
   "licentie": "CC BY 4.0",
-  "kb": 279,
+  "kb": 291,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -5551,7 +5551,7 @@
   "naam": "Nicole",
   "bron": "Universal Base Characters (Quaternius, CC0; Regular Female, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); kleren, haar en vorm in tools/ubc; sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), licht gemaakt",
   "licentie": "CC0",
-  "kb": 404,
+  "kb": 595,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -5847,7 +5847,7 @@
   "naam": "Groene kunststof kuipfauteuil (zwembad, Pauls foto)",
   "bron": "Zelf gebouwd in Blender naar Pauls foto voorbeeld/zwembad.JPEG (tools/meubels/kuipfauteuil.py); merk en model onbekend, de leboncoin-advertentie 3210261537 was niet te openen (403)",
   "licentie": "Eigen werk",
-  "kb": 60,
+  "kb": 46,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -6016,6 +6016,24 @@
   "voorbeeld": "assets/_voorbeeld/meubels_plant-groot.glb.jpg"
  },
  {
+  "bestand": "meubels/plant-groot.ver.glb",
+  "map": "meubels",
+  "naam": "Potplant (groot), lichte versie voor op afstand (15 % van de driehoeken)",
+  "bron": "“Potted Plant 01” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "licentie": "CC0",
+  "kb": 420,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen het beeld op afstand; de botsing komt van meubels/plant-groot.glb"
+  },
+  "driehoeken": 13027,
+  "texturen": 4,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/meubels_plant-groot.ver.glb.jpg"
+ },
+ {
   "bestand": "meubels/plant-pot.glb",
   "map": "meubels",
   "naam": "Potplant",
@@ -6042,6 +6060,24 @@
   "texturen": 4,
   "maxpx": 512,
   "voorbeeld": "assets/_voorbeeld/meubels_plant-pot.glb.jpg"
+ },
+ {
+  "bestand": "meubels/plant-pot.ver.glb",
+  "map": "meubels",
+  "naam": "Potplant, lichte versie voor op afstand (15 % van de driehoeken)",
+  "bron": "“Potted Plant 02” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "licentie": "CC0",
+  "kb": 299,
+  "nieuw": true,
+  "oud": false,
+  "botsing": {
+   "soort": "geen",
+   "reden": "alleen het beeld op afstand; de botsing komt van meubels/plant-pot.glb"
+  },
+  "driehoeken": 6836,
+  "texturen": 4,
+  "maxpx": 512,
+  "voorbeeld": "assets/_voorbeeld/meubels_plant-pot.ver.glb.jpg"
  },
  {
   "bestand": "meubels/prullenbak.glb",
@@ -6450,7 +6486,7 @@
   "naam": "Cobra (vuurwerk, koker 10 cm met lontje)",
   "bron": "“Dynamite stick” van bumstrum — Sketchfab, https://sketchfab.com/3d-models/e245f8dd8c3342b594ed12aded20052e (via Fatbike Sniper assets/wapens/cobra.glb; op ware grootte gezet met tools/cobra/bouw.sh: koker 10 cm, doorsnede 2 cm)",
   "licentie": "CC BY 4.0",
-  "kb": 55,
+  "kb": 114,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -6724,7 +6760,7 @@
   "naam": "Onthaakmat 2,60 x 1,25 m, donker en glanzend, met meetlint langs de lange rand (rolt op en uit in het spel)",
   "bron": "Zelf gebouwd in Blender naar Bobs foto's (ref/onthaakmat-1..4.jpg): tools/mat/onthaakmat.py (stofsimulatie voor de kreukels) en tools/mat/textuur.py (opdruk van het lint, kreukels); weefseltextuur uit ambientCG Fabric014",
   "licentie": "eigen werk; textuur CC0 (ambientCG); geen merklogo's",
-  "kb": 434,
+  "kb": 390,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -6742,7 +6778,7 @@
   "naam": "Lange onthaaktang (bektang), 30 cm, zwart staal met rode handgrepen, zoals in Bobs video ref/meerval-landen.mp4; oorsprong in de handgreep, punt naar +z, scharnier langs +y",
   "bron": "“Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db); geschaald naar 30 cm, metaal donkerder gemaakt, texturen 512 webp (tools/tang/bouw.sh)",
   "licentie": "CC BY 4.0",
-  "kb": 306,
+  "kb": 223,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -6760,7 +6796,7 @@
   "naam": "Nicoles poepzakje",
   "bron": "“plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836); ± 28 cm, knoop in de oorsprong, WebP 512 px, meshopt",
   "licentie": "CC BY 4.0",
-  "kb": 22,
+  "kb": 28,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -7429,7 +7465,7 @@
   "naam": "Badmeesterfluitje: rood plastic fluitje (met balletje) aan een oranje koordje, 5,0 x 2,1 x 2,4 cm, ± 10 g; knopen 'greep' (bol, duim en wijsvinger), 'mond' (mondstuk), 'koord'",
   "bron": "“Metal Whistle” — Criistinaa, Sketchfab (uid 2260d671e4694af59b02827213bb0d94); verdund van 117.554 naar 3.000 driehoeken, op ware grootte, rood plastic in plaats van metaal (tools/badmeester/fluitje.py)",
   "licentie": "CC BY 4.0",
-  "kb": 94,
+  "kb": 59,
   "nieuw": true,
   "oud": false,
   "botsing": {
@@ -7465,7 +7501,7 @@
   "naam": "Reddingsboei: oranje ringboei met vier witte banden, 60 cm buiten, 40 cm binnen, buis 10 cm; knopen 'greep-rechts' en 'greep-links'",
   "bron": "Uit de vakantieboot geknipt (knoop reddingsboei-ring van boten/vakantieboot.glb, tools/vakantieboot/vakantieboot.py), zelfde vorm en materialen; de ring van 53 naar 60 cm (de buis blijft 10 cm), plat gelegd (tools/badmeester/reddingsboei.mjs). De boot zelf is niet veranderd",
   "licentie": "Eigen werk",
-  "kb": 23,
+  "kb": 18,
   "nieuw": true,
   "oud": false,
   "botsing": {

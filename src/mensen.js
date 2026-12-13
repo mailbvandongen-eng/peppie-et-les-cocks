@@ -72,7 +72,9 @@ export async function laadModel(n, pad = null) {
       c.getContext("2d").drawImage(m.map.image, 0, 0, 512, 512);
       m.map.image = c; m.map.userData.klein = true; m.map.needsUpdate = true;
     }
-    o.frustumCulled = false;
+    // (13-12) niet meer altijd tekenen: een gebonden mesh (lijf, kleren) krijgt een ruime bol om de rusthouding (1,8 × zo groot: ook liggen,
+    // zwemmen en een uitgestoken arm vallen erbinnen), zodat iemand achter je of ver buiten de schaduwkaart niet getekend wordt
+    if (o.isSkinnedMesh) { o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere; o.boundingSphere = new THREE.Sphere(b.center.clone(), b.radius * 1.8); }
   });
   for (const [m, l] of spiegel) if (l.some(([, k]) => k > 0) && l.some(([, k]) => k < 0)) { const m2 = m.clone(); m2.normalScale.x *= -1; for (const [o, k] of l) if (k < 0) o.material = m2; }   // zie hierboven
   modellen[n] = g.scene;

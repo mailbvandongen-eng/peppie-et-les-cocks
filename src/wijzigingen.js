@@ -6,6 +6,12 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "13-12", titel: "Soepeler op de telefoon", punten: [
+    "Het spel hoeft per beeld veel minder te tekenen. Op de telefoon loopt het daardoor soepeler.",
+    "Wat dichtbij is, ziet er precies hetzelfde uit: even scherp en even mooi.",
+    "Spullen binnen in de huizen worden pas getekend als je in de buurt komt.",
+    "Planten ver weg zijn lichter gemaakt. Van dichtbij zie je de gewone plant.",
+  ] },
   { wanneer: "9-12", titel: "Bob in zijn hoodie", punten: [
     "Bob draagt nu zijn olijfgroene hoodie met rits, zoals op zijn foto met de meerval.",
   ] },

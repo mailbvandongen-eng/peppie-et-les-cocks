@@ -110,7 +110,7 @@ export async function laadSpullen({ scene, dom, W, kippen, geluid, blok, mixers 
 
   // ---------- 4. de zwembadrobot: rijdt in banen over de bodem, gaat de wand op tot de waterlijn, keert ----------
   const ZB = dom.zwembad, bodem = ZB.y - 1.5, waterY = ZB.y - 0.12;
-  const robot = robotG.scene; schaduw(robot); D.add(robot);
+  const robot = robotG.scene; schaduw(robot); D.add(robot); robot.userData.clips = robotG.animations;   /* src/main.js: wat beweegt, blijft apart in de bundel */
   const rm = new THREE.AnimationMixer(robot), rc = robotG.animations.find((a) => a.name === "rijden"); if (rc) { const a = rm.clipAction(rc); a.play(); } mixers.push(rm);
   const SNEL = 0.229, kop = robot.getObjectByName("kabel-aansluiting");
   // De koel-vriescombinatie rechts tegen de muur van het lage bakstenen gebouw aan de zwembadkant (gezien vanaf het zwembad), en de voeding van de

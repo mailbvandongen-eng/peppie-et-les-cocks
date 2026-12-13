@@ -41,7 +41,7 @@ window.KLAAR = JSON.stringify({ maat: m.toArray().map((v) => +v.toFixed(2)), a: 
     p.on("pageerror", (e) => console.log("FOUT", e.message)); p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("console:", m.text().slice(0, 200)); });
     await p.route(BASIS + "/__f/**", (r) => { const n = new URL(r.request().url()).pathname.endsWith("a.glb") ? A : B; r.fulfill({ body: fs.readFileSync(n), contentType: "model/gltf-binary" }); });
     await p.route(BASIS + "/__kijk.html**", (r) => r.fulfill({ body: pagina, contentType: "text/html" }));
-    await p.goto(`${BASIS}/__kijk.html?zoom=${zoom}&doel=${doel}&richting=${richting}&mat=${encodeURIComponent(mat)}&verberg=${encodeURIComponent(verberg)}`); await p.waitForFunction(() => window.KLAAR, null, { timeout: 300000 });
+    await p.goto(`${BASIS}/__kijk.html?zoom=${zoom}&doel=${doel}&richting=${richting}&mat=${encodeURIComponent(mat)}&verberg=${encodeURIComponent(verberg)}`, { timeout: 300000 }); await p.waitForFunction(() => window.KLAAR, null, { timeout: 300000 });
     console.log(await p.evaluate(() => window.KLAAR)); await p.screenshot({ path: UIT });
   } finally { await br.close(); }
 })();
