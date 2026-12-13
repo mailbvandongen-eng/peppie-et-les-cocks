@@ -101,8 +101,13 @@ function schaduwVoorBeeld() { if (SCHADUW_OUD) return; const t = zon.target.posi
   beeldNr++; const spiegelt = renderer.info.render.frame !== renderTel; if (spiegelt) spiegelLaatst = beeldNr;   // het water rendert vóór het gewone beeld
   const nu = !telefoon || schaduwSinds >= 3 || (!spiegelt && (beeldNr - spiegelLaatst <= 2 || schaduwSinds >= 2));
   zon.shadow.needsUpdate = nu; schaduwSinds = nu ? 1 : schaduwSinds + 1; }
-function pasAan() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-addEventListener("resize", pasAan); pasAan();
+// (hotfix 13-12, Bob: liggend vulde het beeld maar de linkerhelft) iOS geeft bij het draaien soms een resize-gebeurtenis terwijl innerWidth nog de oude
+// maat heeft, of helemaal geen (beginscherm-app). Daarom ook bij orientationchange en visualViewport, en elk beeld een goedkope controle (maatKlopt).
+let maatB = 0, maatH = 0;
+function pasAan() { maatB = innerWidth; maatH = innerHeight; renderer.setSize(maatB, maatH); camera.aspect = maatB / maatH; camera.updateProjectionMatrix(); }
+addEventListener("resize", pasAan); addEventListener("orientationchange", () => setTimeout(() => dispatchEvent(new Event("resize")), 250)); window.visualViewport?.addEventListener("resize", pasAan); pasAan();
+/** Elk beeld: is het venster anders dan het beeld? Dan alles opnieuw op maat (ook de spiegeling en wie verder naar resize luistert). */
+function maatKlopt() { if (innerWidth !== maatB || innerHeight !== maatH) { pasAan(); dispatchEvent(new Event("resize")); } }
 
 // ---------- geluid: een paar eenvoudige klanken ----------
 const geluid = { ctx: null,
@@ -1498,6 +1503,7 @@ W.meldFout = meldFout;
 addEventListener("error", (e) => meldFout(e.error ?? e.message, "window")); addEventListener("unhandledrejection", (e) => meldFout(e.reason, "belofte"));
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
   if (t !== "test") requestAnimationFrame(lus);   // eerst: een fout in dit beeld mag het spel niet stilzetten
+  maatKlopt();
   try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; } }
 function lusBeeld(t) {
   const echt = spel.vasteDt == null ? klok.getDelta() : 0, dt = spel.vasteDt ?? Math.min(echt, 0.05); beeld.stap(echt, spel.modus !== "menu"); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
