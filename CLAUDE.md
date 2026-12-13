@@ -36,5 +36,6 @@ Afspraken tussen Bob, Paul en hun Claudes:
 - **Voor/na-beelden** (telefoonformaat, dag en nacht): `ZONDERBEELD=0 node tools/snelbeeld.cjs <uit> [--map <andere map>] [--plek ...]`, daarna
   `node tools/snelverschil.cjs <voor> <na> <uit>`. Langzaam (SwiftShader): ± 15 min per beeld.
 - **Nieuw model:** KTX2 met `tools/ktx2/omzetten.mjs`, ruwe geometrie met `tools/ktx2/meshopt.mjs`, zwaar model een lichte versie voor op afstand met
-  `tools/lod/maak.sh` (`<naam>.ver.glb`). Uitknoppen in het adres om te vergelijken: `?bundeloud ?instoud ?lodoud ?matoud ?schaduwapartoud ?binnenoud ?schaduwoud`.
+  `node tools/lod/maak.mjs <glb> [ratio]` (`<naam>.ver.glb` zonder texturen; aanmelden met `lichteVersie` uit `src/lod.js`, alleen telefoon).
+- **Later laden:** wat niet bij de start nodig is, met `later(naam, async () => ...)` in `src/main.js` (na het startscherm); haal het dan ook uit `data/opstart.json`. Testen laden alles vooraf, `node tools/later.cjs` test de echte volgorde. Uitknoppen in het adres om te vergelijken: `?bundeloud ?instoud ?lodoud ?matoud ?schaduwapartoud ?binnenoud ?schaduwoud ?bomenoud ?grondoud ?nulater`.
 

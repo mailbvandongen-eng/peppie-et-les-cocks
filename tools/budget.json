@@ -26,315 +26,315 @@
  ],
  "beelden": { "telefoon": 12, "pc": 6 },
  "basis": {
-  "tijd": "2026-12-13T05:02:38.511Z",
+  "tijd": "2026-12-13T08:24:02.991Z",
   "adres": "http://spel.test/?kamer=budget",
   "standen": {
    "telefoon": {
-    "mediaan": 366,
-    "hoogste": 947,
-    "totaal": { "opdrachten": 28328, "driehoeken": 142024519 },
-    "textuurMB": 242,
-    "downloadMB": 63.59,
-    "heapMB": 402,
-    "rekenMs": 9.3,
+    "mediaan": 387,
+    "hoogste": 932,
+    "totaal": { "opdrachten": 29486, "driehoeken": 98424790 },
+    "textuurMB": 238,
+    "downloadMB": 62.85,
+    "heapMB": 401,
+    "rekenMs": 6,
     "plekken": [
      {
       "naam": "start (tuin)",
       "richtingen": {
-       "0": { "opdrachten": 349, "piek": 377, "driehoeken": 2329218 },
-       "90": { "opdrachten": 340, "piek": 390, "driehoeken": 2207931 },
-       "180": { "opdrachten": 473, "piek": 548, "driehoeken": 2541203 },
-       "270": { "opdrachten": 574, "piek": 595, "driehoeken": 2508862 }
+       "0": { "opdrachten": 392, "piek": 421, "driehoeken": 1458127 },
+       "90": { "opdrachten": 337, "piek": 390, "driehoeken": 1489028 },
+       "180": { "opdrachten": 518, "piek": 595, "driehoeken": 1799989 },
+       "270": { "opdrachten": 574, "piek": 607, "driehoeken": 1727196 }
       }
      },
      {
       "naam": "oost toren (36, 10)",
       "richtingen": {
-       "0": { "opdrachten": 289, "piek": 311, "driehoeken": 1540649 },
-       "90": { "opdrachten": 863, "piek": 878, "driehoeken": 2732473 },
-       "180": { "opdrachten": 256, "piek": 281, "driehoeken": 1594196 },
-       "270": { "opdrachten": 201, "piek": 207, "driehoeken": 1481235 }
+       "0": { "opdrachten": 310, "piek": 320, "driehoeken": 1198553 },
+       "90": { "opdrachten": 870, "piek": 890, "driehoeken": 2328413 },
+       "180": { "opdrachten": 255, "piek": 285, "driehoeken": 1088849 },
+       "270": { "opdrachten": 217, "piek": 224, "driehoeken": 1085171 }
       }
      },
      {
       "naam": "oost (36, 0)",
       "richtingen": {
-       "0": { "opdrachten": 239, "piek": 253, "driehoeken": 1617095 },
-       "90": { "opdrachten": 864, "piek": 918, "driehoeken": 2708334 },
-       "180": { "opdrachten": 281, "piek": 319, "driehoeken": 1740175 },
-       "270": { "opdrachten": 210, "piek": 211, "driehoeken": 1506425 }
+       "0": { "opdrachten": 266, "piek": 292, "driehoeken": 1132933 },
+       "90": { "opdrachten": 825, "piek": 869, "driehoeken": 2218095 },
+       "180": { "opdrachten": 286, "piek": 323, "driehoeken": 1186001 },
+       "270": { "opdrachten": 229, "piek": 233, "driehoeken": 1052400 }
       }
      },
      {
       "naam": "oost zwembad (24, 20)",
       "richtingen": {
-       "0": { "opdrachten": 617, "piek": 640, "driehoeken": 2636240 },
-       "90": { "opdrachten": 772, "piek": 790, "driehoeken": 2471915 },
-       "180": { "opdrachten": 294, "piek": 325, "driehoeken": 1656244 },
-       "270": { "opdrachten": 277, "piek": 316, "driehoeken": 1626197 }
+       "0": { "opdrachten": 712, "piek": 743, "driehoeken": 2011319 },
+       "90": { "opdrachten": 796, "piek": 809, "driehoeken": 2121967 },
+       "180": { "opdrachten": 274, "piek": 310, "driehoeken": 1101339 },
+       "270": { "opdrachten": 286, "piek": 325, "driehoeken": 1238964 }
       }
      },
      {
       "naam": "oost (24, 10)",
       "richtingen": {
-       "0": { "opdrachten": 366, "piek": 378, "driehoeken": 2111371 },
-       "90": { "opdrachten": 711, "piek": 763, "driehoeken": 2528507 },
-       "180": { "opdrachten": 345, "piek": 385, "driehoeken": 1927501 },
-       "270": { "opdrachten": 284, "piek": 318, "driehoeken": 1813369 }
+       "0": { "opdrachten": 389, "piek": 401, "driehoeken": 1393847 },
+       "90": { "opdrachten": 708, "piek": 756, "driehoeken": 2143044 },
+       "180": { "opdrachten": 343, "piek": 395, "driehoeken": 1390464 },
+       "270": { "opdrachten": 298, "piek": 331, "driehoeken": 1356811 }
       }
      },
      {
       "naam": "oost (12, 10)",
       "richtingen": {
-       "0": { "opdrachten": 545, "piek": 566, "driehoeken": 2620773 },
-       "90": { "opdrachten": 642, "piek": 684, "driehoeken": 2534617 },
-       "180": { "opdrachten": 618, "piek": 662, "driehoeken": 2391132 },
-       "270": { "opdrachten": 411, "piek": 482, "driehoeken": 2265302 }
+       "0": { "opdrachten": 632, "piek": 651, "driehoeken": 1768189 },
+       "90": { "opdrachten": 625, "piek": 672, "driehoeken": 1945150 },
+       "180": { "opdrachten": 609, "piek": 658, "driehoeken": 1652719 },
+       "270": { "opdrachten": 426, "piek": 494, "driehoeken": 1661160 }
       }
      },
      {
       "naam": "noord huis (0, -20)",
       "richtingen": {
-       "0": { "opdrachten": 232, "piek": 246, "driehoeken": 2156582 },
-       "90": { "opdrachten": 256, "piek": 283, "driehoeken": 2054712 },
-       "180": { "opdrachten": 842, "piek": 952, "driehoeken": 3030051 },
-       "270": { "opdrachten": 245, "piek": 256, "driehoeken": 2023815 }
+       "0": { "opdrachten": 246, "piek": 263, "driehoeken": 1431438 },
+       "90": { "opdrachten": 267, "piek": 297, "driehoeken": 1351831 },
+       "180": { "opdrachten": 820, "piek": 866, "driehoeken": 2263272 },
+       "270": { "opdrachten": 245, "piek": 259, "driehoeken": 1174529 }
       }
      },
      {
       "naam": "noord oprit (-12, -30)",
       "richtingen": {
-       "0": { "opdrachten": 215, "piek": 215, "driehoeken": 1986258 },
-       "90": { "opdrachten": 292, "piek": 307, "driehoeken": 2441981 },
-       "180": { "opdrachten": 947, "piek": 1019, "driehoeken": 3744065 },
-       "270": { "opdrachten": 238, "piek": 243, "driehoeken": 2689587 }
+       "0": { "opdrachten": 232, "piek": 237, "driehoeken": 1348179 },
+       "90": { "opdrachten": 300, "piek": 309, "driehoeken": 1226959 },
+       "180": { "opdrachten": 916, "piek": 961, "driehoeken": 2355328 },
+       "270": { "opdrachten": 233, "piek": 240, "driehoeken": 1262731 }
       }
      },
      {
       "naam": "noord (0, -10)",
       "richtingen": {
-       "0": { "opdrachten": 282, "piek": 322, "driehoeken": 2442542 },
-       "90": { "opdrachten": 286, "piek": 305, "driehoeken": 2028339 },
-       "180": { "opdrachten": 810, "piek": 831, "driehoeken": 2676708 },
-       "270": { "opdrachten": 324, "piek": 334, "driehoeken": 2201001 }
+       "0": { "opdrachten": 418, "piek": 466, "driehoeken": 1315111 },
+       "90": { "opdrachten": 298, "piek": 320, "driehoeken": 1385785 },
+       "180": { "opdrachten": 806, "piek": 829, "driehoeken": 1986109 },
+       "270": { "opdrachten": 387, "piek": 420, "driehoeken": 1265661 }
       }
      },
      {
       "naam": "noord-oost (12, -10)",
       "richtingen": {
-       "0": { "opdrachten": 316, "piek": 335, "driehoeken": 2304158 },
-       "90": { "opdrachten": 584, "piek": 599, "driehoeken": 2532719 },
-       "180": { "opdrachten": 802, "piek": 809, "driehoeken": 2800293 },
-       "270": { "opdrachten": 348, "piek": 368, "driehoeken": 2082350 }
+       "0": { "opdrachten": 387, "piek": 431, "driehoeken": 1383458 },
+       "90": { "opdrachten": 616, "piek": 621, "driehoeken": 1777129 },
+       "180": { "opdrachten": 802, "piek": 811, "driehoeken": 2187435 },
+       "270": { "opdrachten": 370, "piek": 393, "driehoeken": 1415371 }
       }
      },
      {
       "naam": "midden (-12, 0)",
       "richtingen": {
-       "0": { "opdrachten": 274, "piek": 298, "driehoeken": 2070259 },
-       "90": { "opdrachten": 289, "piek": 321, "driehoeken": 2045322 },
-       "180": { "opdrachten": 572, "piek": 602, "driehoeken": 2740907 },
-       "270": { "opdrachten": 566, "piek": 639, "driehoeken": 2668389 }
+       "0": { "opdrachten": 315, "piek": 344, "driehoeken": 1297799 },
+       "90": { "opdrachten": 303, "piek": 333, "driehoeken": 1445959 },
+       "180": { "opdrachten": 591, "piek": 617, "driehoeken": 1968162 },
+       "270": { "opdrachten": 582, "piek": 668, "driehoeken": 1718464 }
       }
      },
      {
       "naam": "west (-24, 0)",
       "richtingen": {
-       "0": { "opdrachten": 244, "piek": 252, "driehoeken": 1737552 },
-       "90": { "opdrachten": 216, "piek": 224, "driehoeken": 1766927 },
-       "180": { "opdrachten": 385, "piek": 406, "driehoeken": 2210139 },
-       "270": { "opdrachten": 530, "piek": 601, "driehoeken": 2510575 }
+       "0": { "opdrachten": 261, "piek": 274, "driehoeken": 1110966 },
+       "90": { "opdrachten": 227, "piek": 240, "driehoeken": 1192699 },
+       "180": { "opdrachten": 379, "piek": 399, "driehoeken": 1386921 },
+       "270": { "opdrachten": 555, "piek": 615, "driehoeken": 1570223 }
       }
      },
      {
       "naam": "west (-36, -20)",
       "richtingen": {
-       "0": { "opdrachten": 205, "piek": 213, "driehoeken": 1698700 },
-       "90": { "opdrachten": 239, "piek": 250, "driehoeken": 1944493 },
-       "180": { "opdrachten": 364, "piek": 366, "driehoeken": 2392915 },
-       "270": { "opdrachten": 256, "piek": 270, "driehoeken": 2137851 }
+       "0": { "opdrachten": 222, "piek": 235, "driehoeken": 914571 },
+       "90": { "opdrachten": 241, "piek": 252, "driehoeken": 1097221 },
+       "180": { "opdrachten": 344, "piek": 350, "driehoeken": 1260878 },
+       "270": { "opdrachten": 379, "piek": 417, "driehoeken": 1067976 }
       }
      },
      {
       "naam": "steiger links",
       "richtingen": {
-       "0": { "opdrachten": 717, "piek": 733, "driehoeken": 2652027 },
-       "90": { "opdrachten": 643, "piek": 665, "driehoeken": 2305186 },
-       "180": { "opdrachten": 368, "piek": 399, "driehoeken": 1843575 },
-       "270": { "opdrachten": 388, "piek": 426, "driehoeken": 2003202 }
+       "0": { "opdrachten": 818, "piek": 838, "driehoeken": 2000957 },
+       "90": { "opdrachten": 686, "piek": 703, "driehoeken": 1897564 },
+       "180": { "opdrachten": 364, "piek": 395, "driehoeken": 1197855 },
+       "270": { "opdrachten": 404, "piek": 441, "driehoeken": 1610795 }
       }
      },
      {
       "naam": "steiger midden",
       "richtingen": {
-       "0": { "opdrachten": 568, "piek": 599, "driehoeken": 2298761 },
-       "90": { "opdrachten": 448, "piek": 464, "driehoeken": 2129331 },
-       "180": { "opdrachten": 399, "piek": 443, "driehoeken": 2080445 },
-       "270": { "opdrachten": 681, "piek": 724, "driehoeken": 2669918 }
+       "0": { "opdrachten": 535, "piek": 571, "driehoeken": 1832951 },
+       "90": { "opdrachten": 469, "piek": 493, "driehoeken": 1644751 },
+       "180": { "opdrachten": 384, "piek": 436, "driehoeken": 1330595 },
+       "270": { "opdrachten": 717, "piek": 758, "driehoeken": 2239671 }
       }
      },
      {
       "naam": "steiger rechts",
       "richtingen": {
-       "0": { "opdrachten": 421, "piek": 465, "driehoeken": 1664818 },
-       "90": { "opdrachten": 364, "piek": 387, "driehoeken": 1560208 },
-       "180": { "opdrachten": 447, "piek": 480, "driehoeken": 1757048 },
-       "270": { "opdrachten": 904, "piek": 913, "driehoeken": 2849846 }
+       "0": { "opdrachten": 430, "piek": 473, "driehoeken": 1366488 },
+       "90": { "opdrachten": 379, "piek": 406, "driehoeken": 1179267 },
+       "180": { "opdrachten": 449, "piek": 492, "driehoeken": 1039569 },
+       "270": { "opdrachten": 932, "piek": 940, "driehoeken": 2372434 }
       }
      }
     ]
    },
    "pc": {
-    "mediaan": 1510,
-    "hoogste": 4011,
-    "totaal": { "opdrachten": 117760, "driehoeken": 646954203 },
+    "mediaan": 1537,
+    "hoogste": 4063,
+    "totaal": { "opdrachten": 119509, "driehoeken": 468482816 },
     "textuurMB": 279,
-    "downloadMB": 63.18,
+    "downloadMB": 63.42,
     "heapMB": 422,
-    "rekenMs": 14.5,
+    "rekenMs": 10,
     "plekken": [
      {
       "naam": "start (tuin)",
       "richtingen": {
-       "0": { "opdrachten": 1469, "piek": 1471, "driehoeken": 9710819 },
-       "90": { "opdrachten": 1603, "piek": 1604, "driehoeken": 10873087 },
-       "180": { "opdrachten": 2285, "piek": 2286, "driehoeken": 13435951 },
-       "270": { "opdrachten": 2245, "piek": 2247, "driehoeken": 11377465 }
+       "0": { "opdrachten": 1537, "piek": 1537, "driehoeken": 8284594 },
+       "90": { "opdrachten": 1597, "piek": 1597, "driehoeken": 6453650 },
+       "180": { "opdrachten": 2336, "piek": 2336, "driehoeken": 8201279 },
+       "270": { "opdrachten": 2331, "piek": 2331, "driehoeken": 8702767 }
       }
      },
      {
       "naam": "oost toren (36, 10)",
       "richtingen": {
-       "0": { "opdrachten": 1769, "piek": 1769, "driehoeken": 9567519 },
-       "90": { "opdrachten": 3519, "piek": 3519, "driehoeken": 13356440 },
-       "180": { "opdrachten": 866, "piek": 866, "driehoeken": 7019043 },
-       "270": { "opdrachten": 803, "piek": 803, "driehoeken": 7122197 }
+       "0": { "opdrachten": 1780, "piek": 1780, "driehoeken": 7426473 },
+       "90": { "opdrachten": 3622, "piek": 3622, "driehoeken": 10235025 },
+       "180": { "opdrachten": 841, "piek": 841, "driehoeken": 4178734 },
+       "270": { "opdrachten": 844, "piek": 844, "driehoeken": 5435526 }
       }
      },
      {
       "naam": "oost (36, 0)",
       "richtingen": {
-       "0": { "opdrachten": 1135, "piek": 1135, "driehoeken": 7852780 },
-       "90": { "opdrachten": 4011, "piek": 4013, "driehoeken": 14605641 },
-       "180": { "opdrachten": 1076, "piek": 1076, "driehoeken": 7781249 },
-       "270": { "opdrachten": 823, "piek": 823, "driehoeken": 7786307 }
+       "0": { "opdrachten": 1145, "piek": 1145, "driehoeken": 6559322 },
+       "90": { "opdrachten": 4063, "piek": 4063, "driehoeken": 11446982 },
+       "180": { "opdrachten": 1062, "piek": 1062, "driehoeken": 4662724 },
+       "270": { "opdrachten": 864, "piek": 864, "driehoeken": 5518341 }
       }
      },
      {
       "naam": "oost zwembad (24, 20)",
       "richtingen": {
-       "0": { "opdrachten": 2458, "piek": 2471, "driehoeken": 10977672 },
-       "90": { "opdrachten": 2592, "piek": 2618, "driehoeken": 10679753 },
-       "180": { "opdrachten": 1102, "piek": 1102, "driehoeken": 6932536 },
-       "270": { "opdrachten": 958, "piek": 964, "driehoeken": 7080102 }
+       "0": { "opdrachten": 2498, "piek": 2498, "driehoeken": 8256129 },
+       "90": { "opdrachten": 2613, "piek": 2613, "driehoeken": 8787945 },
+       "180": { "opdrachten": 1080, "piek": 1080, "driehoeken": 4550675 },
+       "270": { "opdrachten": 987, "piek": 987, "driehoeken": 4689158 }
       }
      },
      {
       "naam": "oost (24, 10)",
       "richtingen": {
-       "0": { "opdrachten": 1968, "piek": 1998, "driehoeken": 7820286 },
-       "90": { "opdrachten": 3152, "piek": 3154, "driehoeken": 13100439 },
-       "180": { "opdrachten": 1346, "piek": 1347, "driehoeken": 8169858 },
-       "270": { "opdrachten": 976, "piek": 976, "driehoeken": 7836835 }
+       "0": { "opdrachten": 2013, "piek": 2013, "driehoeken": 7723291 },
+       "90": { "opdrachten": 3215, "piek": 3216, "driehoeken": 9748527 },
+       "180": { "opdrachten": 1377, "piek": 1377, "driehoeken": 5146477 },
+       "270": { "opdrachten": 1017, "piek": 1017, "driehoeken": 5553906 }
       }
      },
      {
       "naam": "oost (12, 10)",
       "richtingen": {
-       "0": { "opdrachten": 2039, "piek": 2039, "driehoeken": 9787243 },
-       "90": { "opdrachten": 2098, "piek": 2099, "driehoeken": 11140336 },
-       "180": { "opdrachten": 1557, "piek": 1558, "driehoeken": 9205750 },
-       "270": { "opdrachten": 1362, "piek": 1364, "driehoeken": 9359485 }
+       "0": { "opdrachten": 2105, "piek": 2105, "driehoeken": 8472529 },
+       "90": { "opdrachten": 2047, "piek": 2047, "driehoeken": 7616467 },
+       "180": { "opdrachten": 1514, "piek": 1514, "driehoeken": 5617430 },
+       "270": { "opdrachten": 1429, "piek": 1429, "driehoeken": 6554509 }
       }
      },
      {
       "naam": "noord huis (0, -20)",
       "richtingen": {
-       "0": { "opdrachten": 900, "piek": 900, "driehoeken": 8166329 },
-       "90": { "opdrachten": 1400, "piek": 1400, "driehoeken": 10907610 },
-       "180": { "opdrachten": 3958, "piek": 3959, "driehoeken": 16465823 },
-       "270": { "opdrachten": 1007, "piek": 1007, "driehoeken": 8958357 }
+       "0": { "opdrachten": 891, "piek": 891, "driehoeken": 7102118 },
+       "90": { "opdrachten": 1473, "piek": 1473, "driehoeken": 6794633 },
+       "180": { "opdrachten": 3937, "piek": 3937, "driehoeken": 11734672 },
+       "270": { "opdrachten": 1057, "piek": 1057, "driehoeken": 6247488 }
       }
      },
      {
       "naam": "noord oprit (-12, -30)",
       "richtingen": {
-       "0": { "opdrachten": 784, "piek": 784, "driehoeken": 8235967 },
-       "90": { "opdrachten": 878, "piek": 878, "driehoeken": 8264203 },
-       "180": { "opdrachten": 3896, "piek": 3896, "driehoeken": 16698827 },
-       "270": { "opdrachten": 817, "piek": 819, "driehoeken": 8864489 }
+       "0": { "opdrachten": 783, "piek": 783, "driehoeken": 6075636 },
+       "90": { "opdrachten": 948, "piek": 948, "driehoeken": 4906981 },
+       "180": { "opdrachten": 3902, "piek": 3902, "driehoeken": 12275848 },
+       "270": { "opdrachten": 885, "piek": 885, "driehoeken": 5980246 }
       }
      },
      {
       "naam": "noord (0, -10)",
       "richtingen": {
-       "0": { "opdrachten": 961, "piek": 961, "driehoeken": 8926007 },
-       "90": { "opdrachten": 1572, "piek": 1572, "driehoeken": 11147702 },
-       "180": { "opdrachten": 3640, "piek": 3641, "driehoeken": 15673517 },
-       "270": { "opdrachten": 1737, "piek": 1737, "driehoeken": 9821916 }
+       "0": { "opdrachten": 960, "piek": 960, "driehoeken": 7264556 },
+       "90": { "opdrachten": 1707, "piek": 1707, "driehoeken": 6701195 },
+       "180": { "opdrachten": 3608, "piek": 3608, "driehoeken": 10689535 },
+       "270": { "opdrachten": 1787, "piek": 1787, "driehoeken": 7140603 }
       }
      },
      {
       "naam": "noord-oost (12, -10)",
       "richtingen": {
-       "0": { "opdrachten": 1216, "piek": 1216, "driehoeken": 9549792 },
-       "90": { "opdrachten": 2842, "piek": 2854, "driehoeken": 13781011 },
-       "180": { "opdrachten": 3226, "piek": 3227, "driehoeken": 14793938 },
-       "270": { "opdrachten": 1331, "piek": 1331, "driehoeken": 9205349 }
+       "0": { "opdrachten": 1214, "piek": 1214, "driehoeken": 7781621 },
+       "90": { "opdrachten": 2897, "piek": 2897, "driehoeken": 9669578 },
+       "180": { "opdrachten": 3222, "piek": 3222, "driehoeken": 9960732 },
+       "270": { "opdrachten": 1378, "piek": 1378, "driehoeken": 6246645 }
       }
      },
      {
       "naam": "midden (-12, 0)",
       "richtingen": {
-       "0": { "opdrachten": 1067, "piek": 1069, "driehoeken": 9047847 },
-       "90": { "opdrachten": 1230, "piek": 1231, "driehoeken": 10339282 },
-       "180": { "opdrachten": 2747, "piek": 2747, "driehoeken": 14441400 },
-       "270": { "opdrachten": 2254, "piek": 2256, "driehoeken": 11532783 }
+       "0": { "opdrachten": 1118, "piek": 1118, "driehoeken": 7323252 },
+       "90": { "opdrachten": 1248, "piek": 1248, "driehoeken": 5932535 },
+       "180": { "opdrachten": 2727, "piek": 2727, "driehoeken": 9323109 },
+       "270": { "opdrachten": 2364, "piek": 2364, "driehoeken": 8890257 }
       }
      },
      {
       "naam": "west (-24, 0)",
       "richtingen": {
-       "0": { "opdrachten": 991, "piek": 991, "driehoeken": 8429213 },
-       "90": { "opdrachten": 869, "piek": 869, "driehoeken": 7892120 },
-       "180": { "opdrachten": 2408, "piek": 2409, "driehoeken": 12614322 },
-       "270": { "opdrachten": 2668, "piek": 2670, "driehoeken": 12199953 }
+       "0": { "opdrachten": 1040, "piek": 1040, "driehoeken": 6760799 },
+       "90": { "opdrachten": 866, "piek": 866, "driehoeken": 4556061 },
+       "180": { "opdrachten": 2324, "piek": 2324, "driehoeken": 7867367 },
+       "270": { "opdrachten": 2732, "piek": 2732, "driehoeken": 9954167 }
       }
      },
      {
       "naam": "west (-36, -20)",
       "richtingen": {
-       "0": { "opdrachten": 746, "piek": 755, "driehoeken": 7405540 },
-       "90": { "opdrachten": 781, "piek": 781, "driehoeken": 7535790 },
-       "180": { "opdrachten": 2901, "piek": 2902, "driehoeken": 13918547 },
-       "270": { "opdrachten": 1946, "piek": 1948, "driehoeken": 9488241 }
+       "0": { "opdrachten": 838, "piek": 838, "driehoeken": 5903145 },
+       "90": { "opdrachten": 829, "piek": 829, "driehoeken": 4229020 },
+       "180": { "opdrachten": 2932, "piek": 2934, "driehoeken": 9697460 },
+       "270": { "opdrachten": 2014, "piek": 2014, "driehoeken": 7813874 }
       }
      },
      {
       "naam": "steiger links",
       "richtingen": {
-       "0": { "opdrachten": 2829, "piek": 2837, "driehoeken": 11679374 },
-       "90": { "opdrachten": 2181, "piek": 2218, "driehoeken": 9148846 },
-       "180": { "opdrachten": 1320, "piek": 1322, "driehoeken": 6649341 },
-       "270": { "opdrachten": 1412, "piek": 1418, "driehoeken": 7625779 }
+       "0": { "opdrachten": 2806, "piek": 2808, "driehoeken": 8933626 },
+       "90": { "opdrachten": 2149, "piek": 2149, "driehoeken": 7344179 },
+       "180": { "opdrachten": 1269, "piek": 1272, "driehoeken": 4588591 },
+       "270": { "opdrachten": 1394, "piek": 1394, "driehoeken": 5394228 }
       }
      },
      {
       "naam": "steiger midden",
       "richtingen": {
-       "0": { "opdrachten": 2725, "piek": 2725, "driehoeken": 10603507 },
-       "90": { "opdrachten": 1510, "piek": 1547, "driehoeken": 8074027 },
-       "180": { "opdrachten": 1277, "piek": 1277, "driehoeken": 7987665 },
-       "270": { "opdrachten": 3014, "piek": 3015, "driehoeken": 12040652 }
+       "0": { "opdrachten": 2816, "piek": 2816, "driehoeken": 9633773 },
+       "90": { "opdrachten": 1573, "piek": 1573, "driehoeken": 6311348 },
+       "180": { "opdrachten": 1239, "piek": 1239, "driehoeken": 5114184 },
+       "270": { "opdrachten": 3047, "piek": 3047, "driehoeken": 9521585 }
       }
      },
      {
       "naam": "steiger rechts",
       "richtingen": {
-       "0": { "opdrachten": 1475, "piek": 1483, "driehoeken": 7866835 },
-       "90": { "opdrachten": 1045, "piek": 1082, "driehoeken": 6989079 },
-       "180": { "opdrachten": 1152, "piek": 1152, "driehoeken": 7636015 },
-       "270": { "opdrachten": 3835, "piek": 3842, "driehoeken": 13768415 }
+       "0": { "opdrachten": 1524, "piek": 1525, "driehoeken": 6384942 },
+       "90": { "opdrachten": 1110, "piek": 1110, "driehoeken": 5139564 },
+       "180": { "opdrachten": 1133, "piek": 1133, "driehoeken": 4656681 },
+       "270": { "opdrachten": 3851, "piek": 3852, "driehoeken": 10814522 }
       }
      }
     ]
