@@ -1,5 +1,18 @@
 # Wijzigingen
 
+## 13-12-2026 · Hotfix na Bobs proef op de iPhone
+
+- **Na Start een minuut niets:** de lamp van de tv in de duiventil werd pas bij Start gemaakt; een lamp erbij laat three.js alle 135 shaders
+  opnieuw maken. Nu meteen bij het maken van de keuken, en alle shaders vooraf achter het laadscherm (`renderer.compileAsync`). Ronde 1 maakte het
+  erger: wat op het startscherm verborgen werd (inrichting, schaduwmeshes, lichte versies), kreeg zijn shader pas bij Start.
+- **Haperingen tijdens het spelen:** later laden (ronde 2) staat uit (`?later` om aan te zetten); wat telkens weer beweegt wordt hooguit twee keer
+  opnieuw gebundeld.
+- **Liggend maar half beeld:** ook `orientationchange` en `visualViewport`, en elk beeld een controle of de maat klopt.
+- **Spullen in de Lot:** één plons, en na 6 s weer op hun eigen plek (niet in het zwembad, niet een stoel met iemand erin).
+- **Gemeten** (`tools/haperen.cjs`, CPU ×4, leeg getekend): Start → spelen: main vóór ronde 1 15,5 s, na ronde 1 16,3 s, na ronde 2 16,5 s,
+  nu 4,4 s; langste taak bij Start 5,9 / 8,6 / 8,0 → 1,2 s; langste hapering tijdens 45 s lopen 5,3 / 3,3 / 7,9 (met later laden) → 2,1 s.
+- **Getest:** `draaien.cjs`, `waterterug.cjs` (nieuw), `test.cjs` en de buurtests. Niet getest: een echte iPhone.
+
 ## 13-12-2026 · Snelheid, ronde 2: bomen, grond, lichte versies, later laden
 
 - **Bomen:** alleen wat in beeld is naar het beeld; bomen achter je alleen naar de schaduwkaart als hun schaduw in beeld valt (`?bomenoud`).

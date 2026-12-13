@@ -131,6 +131,8 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
     get bezig() { return P.size > 0; },
     /** Is w nu met stoel en al in de Lot (of eruit aan het klimmen, druipen, teruglopen)? Dan doet niemand anders iets met hem. */
     heeft: (w) => P.has(w),
+    /** (hotfix 13-12) Zit er iemand met deze stoel (W.fys.dingen) in de Lot? Dan zet src/fysica.js hem niet terug op zijn plek. */
+    stoelBezig: (d) => { for (const x of P.values()) if (x.d === d) return true; return false; },
     /** De fase van w (voor de tests en main.js), of null. */
     fase: (w) => P.get(w)?.fase ?? null,
     toestand: (w) => P.get(w) ?? null,

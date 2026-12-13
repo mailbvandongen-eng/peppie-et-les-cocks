@@ -59,7 +59,9 @@ const telefoon = matchMedia("(pointer: coarse)").matches;
 // (13-12, snelheidsronde 2) Later laden: wat je bij de start niet nodig hebt (de inrichting van de duiventil en de keuken, de kerstspullen), komt pas
 // na het startscherm binnen, één ding tegelijk, zodat het startscherm eerder verschijnt en er bij de start minder te downloaden is.
 // Testen (Playwright: navigator.webdriver) laden alles vooraf zoals eerst, tenzij ?later; ?nulater laadt altijd alles vooraf.
-const LATER = [], laterAan = !new URLSearchParams(location.search).has("nulater") && (!navigator.webdriver || new URLSearchParams(location.search).has("later"));
+// (hotfix 13-12, Bob: "het bevriest af en toe, alsof hij laadt") Standaard UIT: het laden en bundelen na het startscherm gaf haperingen tijdens het
+// spelen (gemeten met tools/haperen.cjs). Alleen nog met ?later, om verder aan te werken.
+const LATER = [], laterAan = new URLSearchParams(location.search).has("later");
 const later = (naam, f) => (laterAan ? (LATER.push([naam, f]), null) : f());
 
 // ---------- beeld ----------
@@ -99,8 +101,13 @@ function schaduwVoorBeeld() { if (SCHADUW_OUD) return; const t = zon.target.posi
   beeldNr++; const spiegelt = renderer.info.render.frame !== renderTel; if (spiegelt) spiegelLaatst = beeldNr;   // het water rendert vóór het gewone beeld
   const nu = !telefoon || schaduwSinds >= 3 || (!spiegelt && (beeldNr - spiegelLaatst <= 2 || schaduwSinds >= 2));
   zon.shadow.needsUpdate = nu; schaduwSinds = nu ? 1 : schaduwSinds + 1; }
-function pasAan() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-addEventListener("resize", pasAan); pasAan();
+// (hotfix 13-12, Bob: liggend vulde het beeld maar de linkerhelft) iOS geeft bij het draaien soms een resize-gebeurtenis terwijl innerWidth nog de oude
+// maat heeft, of helemaal geen (beginscherm-app). Daarom ook bij orientationchange en visualViewport, en elk beeld een goedkope controle (maatKlopt).
+let maatB = 0, maatH = 0;
+function pasAan() { maatB = innerWidth; maatH = innerHeight; renderer.setSize(maatB, maatH); camera.aspect = maatB / maatH; camera.updateProjectionMatrix(); }
+addEventListener("resize", pasAan); addEventListener("orientationchange", () => setTimeout(() => dispatchEvent(new Event("resize")), 250)); window.visualViewport?.addEventListener("resize", pasAan); pasAan();
+/** Elk beeld: is het venster anders dan het beeld? Dan alles opnieuw op maat (ook de spiegeling en wie verder naar resize luistert). */
+function maatKlopt() { if (innerWidth !== maatB || innerHeight !== maatH) { pasAan(); dispatchEvent(new Event("resize")); } }
 
 // ---------- geluid: een paar eenvoudige klanken ----------
 const geluid = { ctx: null,
@@ -1496,6 +1503,7 @@ W.meldFout = meldFout;
 addEventListener("error", (e) => meldFout(e.error ?? e.message, "window")); addEventListener("unhandledrejection", (e) => meldFout(e.reason, "belofte"));
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
   if (t !== "test") requestAnimationFrame(lus);   // eerst: een fout in dit beeld mag het spel niet stilzetten
+  maatKlopt();
   try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; } }
 function lusBeeld(t) {
   const echt = spel.vasteDt == null ? klok.getDelta() : 0, dt = spel.vasteDt ?? Math.min(echt, 0.05); beeld.stap(echt, spel.modus !== "menu"); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
@@ -1611,6 +1619,10 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
       if (samen) { const anim = new Set((robot.userData.clips ?? []).flatMap((c) => c.tracks.map((t) => t.name.split(".")[0]))); robot.traverse((o) => { if (o !== robot && anim.has(o.name)) registreer(o, { soort: "stijf" }); }); }
       if (samen) registreer(robot, ver ? { soort: "stijf", af: 30 } : { soort: "stijf" }); else if (ver) registreer(robot, { soort: "ver", af: 30 }); if (ver) robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
     W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, zelfdeMat: !q.has("matoud") /* (13-12) kopieën van hetzelfde materiaal samen */, schaduwApart: !q.has("schaduwapartoud") /* (13-12) per vak één mesh alleen voor de schaduw */, binnen: telefoon && lod && !q.has("binnenoud") ? { test: (p) => dom.binnen(p), af: 16, maat: 3 } : null /* (13-12) inrichting pas binnen 16 m */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
+// (hotfix 13-12, Bob: "na Start een minuut niets") Alle shaders vooraf maken, nog achter het laadscherm. Wat op het startscherm niet in beeld was
+// (de inrichting binnen, lichte versies, schaduwmeshes, wat de bundel verbergt) werd anders pas bij Start gemaakt, allemaal tegelijk.
+// compileAsync wacht op KHR_parallel_shader_compile als de browser dat kan; anders gebeurt het hier in één keer. ?geenvooraf_shaders: zonder (meten).
+if (!new URLSearchParams(location.search).has("geenvooraf_shaders") && !window.__zonderBeeld) { const t0 = performance.now(); try { scene.updateMatrixWorld(true); await renderer.compileAsync(scene, camera); } catch (e) { console.warn("shaders vooraf:", e.message); } W.shaderMs = Math.round(performance.now() - t0); }
 $("#laden").hidden = true; $("#menu").hidden = false;
 // (13-12) nu pas wat later mocht: één tegelijk, met even rust ertussen, zodat het startscherm soepel blijft (W.laterKlaar = true als alles er is)
 (async () => { for (const [naam, f] of LATER) { await new Promise((ok) => setTimeout(ok, 400)); try { await f(); } catch (e) { console.warn("later:", naam, e.message); } } W.laterKlaar = true; })();
