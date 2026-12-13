@@ -122,7 +122,7 @@ const MEET = async ({ plekken, echt, alleenPlekken, richtingen, beelden }) => {
       rij.richtingen[r] = { opdrachten: gem("opdrachten"), piek: max("opdrachten"), driehoeken: gem("driehoeken"), driehoekenPiek: max("driehoeken"), beelden: m.map((b) => b.opdrachten) };
       if (echt === "beide") { stil(false); await wacht(2); B.beelden = []; B.meet = true; await wacht(beelden); B.meet = false; stil(true); rij.richtingen[r].echt = B.beelden.map((b) => [b.opdrachten, b.driehoeken]); rij.richtingen[r].leeg = m.map((b) => [b.opdrachten, b.driehoeken]); } }
     uit.plekken.push(rij); }
-  uit.rondlopenS = +((performance.now() - t0) / 1000).toFixed(1);
+  uit.rondlopenS = +((performance.now() - t0) / 1000).toFixed(1); uit.modusNa = s.spel.modus;
   R.info.autoReset = true; if (echt !== true) stil(false);
   return uit;
 };
@@ -152,6 +152,12 @@ const mln = (n) => (n / 1e6).toLocaleString("nl-NL", { maximumFractionDigits: 2 
       const r = await p.evaluate(MEET, { plekken: CONF.plekken, echt: ECHT, alleenPlekken: ALLEEN_PLEKKEN, richtingen: RICHTING, beelden: aantalBeelden(stand) });
       if (ALLEEN_PLEKKEN) { console.log(); console.log(JSON.stringify(r, null, 1)); await ctx.close(); break; }
       r.laadS = +laadS.toFixed(0); r.duurS = +((Date.now() - ts) / 1000).toFixed(0); r.paginafouten = fouten; meting.standen[stand] = r;
+      // (13-12, regressie) de meting zelf nalopen: overal 0 opdrachten (er werd niets getekend, zoals sinds de tests zonder beeld van 4-12), of een
+      // reeks plekken met precies dezelfde getallen (de camera volgde de speler niet meer, zoals na het zwembad), dan klopt de meting niet
+      { const rij = r.plekken.filter((x) => x.richtingen).map((x) => RICHTING.map((d) => x.richtingen[d]?.opdrachten ?? 0).join(","));
+        if (rij.length && rij.every((x) => /^0(,0)*$/.test(x))) throw new Error(`${stand}: overal 0 tekenopdrachten, er wordt niet getekend (staat het spel zonder beeld?)`);
+        let zelfde = 0; for (let i = 1; i < rij.length; i++) if (rij[i] === rij[i - 1]) zelfde++;
+        if (zelfde >= 3) throw new Error(`${stand}: ${zelfde} plekken met precies dezelfde getallen als de plek ervoor: de speler is waarschijnlijk niet verplaatst (modus ${r.modusNa ?? "?"})`); }
       console.log(`${r.duurS} s (laden ${r.laadS} s, rondlopen ${r.rondlopenS} s)`);
       await ctx.close();
     }
