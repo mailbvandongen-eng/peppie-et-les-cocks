@@ -72,11 +72,17 @@ const MEET = async ({ plekken, echt, alleenPlekken, richtingen, beelden }) => {
   const waar = (p) => { const v = new THREE.Vector3();
     if (p[1] === "start") return W.tuin.clone();
     if (p[1] === "steiger") { const st = W.steigers[p[2]]; if (!st) return null; let best = null, opp = -1; for (const k of st.stukken) { const b = k.children[0].geometry.parameters; if (b.width * b.depth > opp) { opp = b.width * b.depth; best = k; } } best.updateWorldMatrix(true, false); return best.getWorldPosition(v); }
-    return d.wereld(p[1], 0, p[2]); };
+    const w = d.wereld(p[1], 0, p[2]);
+    // (13-12) ligt de plek in het zwembad (oost (12, 10) sinds het bad er ligt), dan schuift hij naar de dichtstbijzijnde plek op de kant:
+    // anders gaat het spel zwemmen, volgt de camera de speler niet meer en gaven alle plekken daarna hetzelfde getal
+    if (W.zwem?.inBad?.(w, -0.6)) for (let r = 0.5; r < 15; r += 0.5) { let goed = null; for (let a = 0; a < 6.28 && !goed; a += 0.2) { const q = w.clone().add(new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r)); if (!W.zwem.inBad(q, -0.6) && !W.inHuis?.(q.x, q.z, 0.3)) goed = q; } if (goed) return goed; }
+    return w; };
   const lijst = plekken.map((p) => { const w = waar(p); if (!w) return { naam: p[0], fout: "plek bestaat niet" }; const l = d.lokaal(w.clone());
     return { naam: p[0], x: +w.x.toFixed(2), z: +w.z.toFixed(2), lx: +l.x.toFixed(1), lz: +l.z.toFixed(1), inHuis: !!W.inHuis?.(w.x, w.z) }; });
   if (alleenPlekken) return { plekken: lijst, steigers: W.steigers.map((st, i) => `${i}: ${st.naam} x=${st.x}`), huis: d.lokaal(W.huis.pos.clone()).toArray().map((v) => +v.toFixed(1)) };
 
+  // (13-12) eerst wachten tot de bundel klaar is (src/bundel.js wacht tot alles 2 s stilstaat): anders werden de eerste plekken ongebundeld gemeten
+  for (let i = 0; i < 300 && (W.bundel?.rapport?.().wachtend ?? 0) > 0; i++) await wacht(2);
   const uit = { telefoonstand: matchMedia("(pointer: coarse)").matches, schaduw: R.shadowMap.enabled, pixelratio: R.getPixelRatio() };
   // download: alles wat tot nu toe binnenkwam (zonder cache: een verse browser)
   uit.downloadMB = +(performance.getEntriesByType("resource").reduce((a, r) => a + (r.encodedBodySize || r.transferSize || 0), 0) / 1048576).toFixed(2);
