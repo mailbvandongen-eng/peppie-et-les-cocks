@@ -318,7 +318,7 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
   W.autos = { rav4: await zet("rav4.glb", -6.4, -27.0, 0.35, { re: /Silver_Sky/, kleur: "#0e0f11" }), vito: await zet("vito.glb", -3.0, -29.6, 0.35 + Math.PI) }; }   // op de parkeerplek aan het begin van de oprit
 // de kippen lopen over het gras tussen het huis en de oever, en soms over de steigers
 await Kippen.laad();
-await plaatsMeubels(dom.meubels);   // echte stoelen, tafeltjes, parasols, potten, banden (src/meubels.js)
+await plaatsMeubels(dom.meubels, { licht: telefoon && !new URLSearchParams(location.search).has("lodoud") });   // echte stoelen, tafeltjes, parasols, potten, banden (src/meubels.js)
 W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
 // (lokaal 2-12, Paul 1-12) de lange hengels van de middelste steiger staan nu in twee Sand Spikes in het gras achter die steiger, met beetmelder en bellen (src/grashengels.js)
 { W.grasHengels = await (await import("./grashengels.js")).maakGrasHengels({ scene, dom, W, geluid, maakHengel: () => spul.maakHengel(), laad: laadGlb });
@@ -1593,6 +1593,7 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
         if (o.isObject3D) { if (o !== dom.groep && o !== scene) registreer(o, { soort: "los" }); return; } if (o.isMaterial || o.isTexture || o.isBufferGeometry || ArrayBuffer.isView(o) || typeof o === "function") return;
         for (const k of Object.keys(o)) { try { zoek(o[k], diep + 1); } catch {} } }; zoek(W.spullen, 0); }
     for (const h of W.steunHengels ?? []) { registreer(h, { soort: "statisch" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); } for (const o of W.grasHengels?.steunen ?? []) registreer(o, { soort: "statisch" }); for (const o of W.grasHengels?.los ?? []) registreer(o, { soort: "los" });   /* (lokaal 2-12) de Sand Spikes mee, melder en bellen los */   // de stok zelf kan buigen (hengel.buig): los
+    if (telefoon && lod) for (const { g } of dom.meubels) for (const m of g.children) if (m.userData.lodVer) registreer(m, { soort: "ver", af: Infinity, licht: { obj: m.userData.lodVer, af: 8 } });   // (13-12) potplanten: verder dan 8 m de lichte versie
     const binnen = telefoon && lod ? W.vakantieboot?.getObjectByName("binnen") : null; if (binnen) registreer(binnen, { soort: "ver", af: 15 });
     // de zwembadrobot (56 losse onderdelen die bewegen): op de telefoon pas binnen 30 m, en niet in de spiegeling van de rivier (hij ligt onder water in het zwembad)
     // (13-12) en de ± 50 onderdelen die niet zelf bewegen (huis, lamellen) samen als één stijf ding; wat de animatie draait (borstels, wielen, rupsen) elk apart stijf

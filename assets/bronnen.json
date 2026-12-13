@@ -845,6 +845,15 @@
    "waar": "meubel van het domein: W.blokken (src/main.js)"
   }
  },
+ "meubels/plant-groot.ver.glb": {
+  "naam": "Potplant (groot), lichte versie voor op afstand (15 % van de driehoeken)",
+  "bron": "“Potted Plant 01” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "waarom": "alleen het beeld op afstand; de botsing komt van meubels/plant-groot.glb"
+  }
+ },
  "meubels/plant-pot.glb": {
   "naam": "Potplant",
   "bron": "“Potted Plant 02” — Poly Haven",
@@ -852,6 +861,15 @@
   "botsing": {
    "soort": "blok",
    "waar": "meubel van het domein: W.blokken (src/main.js)"
+  }
+ },
+ "meubels/plant-pot.ver.glb": {
+  "naam": "Potplant, lichte versie voor op afstand (15 % van de driehoeken)",
+  "bron": "“Potted Plant 02” — Poly Haven; vereenvoudigd met tools/lod/maak.sh (meshopt simplify), texturen gelijk",
+  "licentie": "CC0",
+  "botsing": {
+   "soort": "geen",
+   "waarom": "alleen het beeld op afstand; de botsing komt van meubels/plant-pot.glb"
   }
  },
  "meubels/ligbed.glb": {
