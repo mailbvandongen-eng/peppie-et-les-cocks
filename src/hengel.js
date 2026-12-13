@@ -39,7 +39,7 @@ export async function laadVisspullen(scene) {
   await Promise.all(Object.entries(PAD).map(async ([n, pad]) => { M[n] = await laadGlb(pad); }));
   // de nieuwe molen voor onder de hengel (lokaal 30-11); op de telefoon de lichte uitvoering (regel R17)
   M.penn = await laadGlb("hengels/penn-spinfisher.glb", { tel: matchMedia("(pointer: coarse)").matches });
-  for (const g of Object.values(M)) g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  for (const g of Object.values(M)) g.scene.traverse((o) => { if (o.isMesh) o.castShadow = true; });   // (13-12) niet meer altijd tekenen (frustumCulled stond uit): molen, stoel, blik en krat buigen niet, dus wat buiten beeld is, hoeft niet
   const HENGEL = 3.3;
   const molenVorm = M.molen.scene; // de reel bovenop: hengels/molen.glb, ± 17 cm, lengte langs +z, onderkant op 0 (maat en stand in het bestand, lokaal 1-12)
   /** lengte in meters; boven = reel bovenop (een werpmolen/baitcaster, zoals Bob en de anderen gebruiken); links = voor een linkshandige (Wim): de slinger van de molen eronder aan de andere kant (lokaal 30-11).
@@ -53,7 +53,9 @@ export async function laadVisspullen(scene) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setIndex(mesh.geometry.index);
     if (mesh.geometry.attributes.uv) geo.setAttribute("uv", mesh.geometry.attributes.uv);
     geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, mesh.material); m.castShadow = true; m.frustumCulled = false;
+    // (13-12) de stok buigt (buig), dus een ruime bol die elke bocht omvat: dan mag hij buiten beeld wegvallen (eerst werd hij altijd getekend, ook in de schaduw)
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -0.3 * LENGTE, 0.5 * LENGTE), 0.9 * LENGTE);
+    const m = new THREE.Mesh(geo, mesh.material); m.castShadow = true;
     const g = new THREE.Group(); g.add(m); scene.add(g);
     // een echte molen onder het handvat (die van het hengelmodel is na het versmallen te klein om te zien)
     const onder = new THREE.Object3D(); onder.position.set(0, -0.1, 0.88 * (LENGTE / HENGEL)); g.add(onder);   // een punt onder de hengel: daar moet de molen hangen
