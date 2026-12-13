@@ -28,3 +28,13 @@ Afspraken tussen Bob, Paul en hun Claudes:
 - **Bij elke live-zetting met iets nieuws voor de spelers:** zet bovenaan `src/wijzigingen.js` een nieuw blok `{ wanneer: "<dag-maand>", titel: "<paar woorden>", punten: ["korte zin", …] }`. Nederlands op B1, korte zinnen, geen bestandsnamen of vaktaal. De nieuwste staat altijd bovenaan. `tools/versie.mjs` meldt het als het bovenste blok niet van vandaag is. Een kleine reparatie zonder nieuws: geen blok nodig.
 - **Wat de speler ziet** (`src/bijwerken.js`): na een update verschijnt "Wat is er nieuw" één keer vanzelf op het startscherm (zodra het bovenste blok anders is dan wat hij al zag), met "Niet meer tonen". Staat er online een andere `versie.json` (kijken bij openen, bij terugkomen in de app en elk halfuur), dan een oranje bolletje op de menuknop, bovenaan het startscherm "Nieuwe versie · bijwerken" en een eerste tegel in het controllermenu. Niet terwijl de chat open is. Nooit vanzelf herladen: pas na een tik wordt de wachtende service worker actief (`nuBijwerken` → `skipWaiting` in `sw.js`) en laadt de pagina opnieuw. localStorage blijft staan.
 - **Testen:** `node tools/update.cjs` (regressietest, echte server met service worker); `BEELD=1 node tools/update.cjs` maakt schermafbeeldingen (iPhone liggend en staand, donker en licht) in `/tmp/lot/update`.
+
+## Snelheid (telefoon eerst, pc vol)
+
+- **Meten:** `node tools/budget.cjs` (budget in `tools/budget.json`, `--rapport <map>`, `--basis` na een PR die het lichter maakt); waar de opdrachten
+  heen gaan: `node tools/tekenpas.cjs`; echt textuurgeheugen: `node tools/ktx2/geheugen.cjs <url> --iphone`. Plan en metingen: `tools/basis/plan-snelheid.md`.
+- **Voor/na-beelden** (telefoonformaat, dag en nacht): `ZONDERBEELD=0 node tools/snelbeeld.cjs <uit> [--map <andere map>] [--plek ...]`, daarna
+  `node tools/snelverschil.cjs <voor> <na> <uit>`. Langzaam (SwiftShader): ± 15 min per beeld.
+- **Nieuw model:** KTX2 met `tools/ktx2/omzetten.mjs`, ruwe geometrie met `tools/ktx2/meshopt.mjs`, zwaar model een lichte versie voor op afstand met
+  `tools/lod/maak.sh` (`<naam>.ver.glb`). Uitknoppen in het adres om te vergelijken: `?bundeloud ?instoud ?lodoud ?matoud ?schaduwapartoud ?binnenoud ?schaduwoud`.
+

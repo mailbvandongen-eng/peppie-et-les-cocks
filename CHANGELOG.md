@@ -1,5 +1,25 @@
 # Wijzigingen
 
+## 13-12-2026 · Snelheid: het plan doorgevoerd (Bob: "voer snelheidsplan door")
+
+- **Waarom:** het spel moet op Bobs iPhone net zo soepel lopen als zijn andere spel. Op de telefoon tekende het per beeld 600 à 1.400 keer
+  (budget: streef 300, hard 600); de pc houdt zijn volle kwaliteit. Niets wat je dichtbij ziet is minder scherp geworden.
+- **Budgettest gerepareerd:** tekende sinds 4-12 niets meer (0 opdrachten) en bleef na het zwembad op één plek hangen; nu ook een controle
+  die zakt als de meting zelf niet klopt (regressie).
+- **Bundelen:** kopieën van hetzelfde materiaal tellen als één (`?matoud`); de zwembadrobot als één stijf ding; per vak één mesh alleen voor
+  de schaduwkaart (`?schaduwapartoud`, zelfde schaduw).
+- **Buiten beeld niet tekenen:** hengels, molens, mensen en kippen werden altijd getekend, ook achter je; nu met een ruime bol.
+- **Telefoon:** de inrichting in de kamers en de toren pas binnen 16 m (`?binnenoud`); potplanten verder dan 8 m als lichte versie (`?lodoud`,
+  `tools/lod/maak.sh`).
+- **KTX2** voor de laatste 36 modellen (textuurgeheugen telefoon 194,6 → 107,2 MB); maten naar boven op een macht van twee, nooit kleiner;
+  verliesloze meshopt op 8 modellen.
+- **Gemeten** (budgettest, per beeld): telefoon mediaan 613 → 366, zwaarste plek 1.374 → 947, zwaarste beeld 1.459 → 1.019, driehoeken
+  3,95 → 3,74 M; pc mediaan 2.150 → 1.510, zwaarste plek 4.748 → 4.011. Download 62,1 → 63,6 MB. Alles in `tools/basis/plan-snelheid.md` §8.
+- **Getest:** `test.cjs`, de buurtests (fysica, alleshard, hard, stoelweg, stoelwater, tentblik, kerst, intro, keuken, keukendoen, duiventil,
+  duiventilbeneden, laadcheck, samen, samen-spullen, zwemmen, lusfout, update, spullen), voor/na-beelden op telefoonformaat dag en nacht
+  (`tools/snelbeeld.cjs`, `tools/snelverschil.cjs`): op normale afstand geen verschil. Nieuw meetgereedschap: `tools/tekenpas.cjs`
+  (waar gaan de tekenopdrachten heen, per pas). Niet getest: op een echte iPhone.
+
 ## 7-12-2026 · Cobra's (alleen Bob)
 
 - **Een knop met een staaf vuurwerk** (game-icons.net "dynamite", Delapouite, CC BY 3.0) als je Bob speelt en vrij rondloopt; ook met R1 op de
