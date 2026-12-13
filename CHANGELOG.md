@@ -1,5 +1,17 @@
 # Wijzigingen
 
+## 13-12-2026 · Snelheid, ronde 2: bomen, grond, lichte versies, later laden
+
+- **Bomen:** alleen wat in beeld is naar het beeld; bomen achter je alleen naar de schaduwkaart als hun schaduw in beeld valt (`?bomenoud`).
+- **Grond** in 6 × 6 tegels, wat buiten beeld ligt valt weg (`?grondoud`).
+- **Telefoon:** Vito (> 20 m), zitmaaier (> 12 m) en potplanten (> 8 m) als lichte versie zonder eigen texturen (`?lodoud`, `src/lod.js`, `tools/lod/maak.mjs`).
+- **Later laden:** de inrichting van de duiventil, de keuken en de kerstspullen komen pas na het startscherm binnen (`?nulater`; test `tools/later.cjs`).
+- **Bronnen:** vijf modellen kregen hun botsingsreden; `node tools/assets.cjs` zonder fouten.
+- **Gemeten:** telefoon driehoeken 2,21 → 1,39 M (mediaan), 3,74 → 2,37 M (hoogste); opdrachten 366 → 387 (mediaan, de grondtegels ± 8);
+  download vóór het startscherm 58,2 → 50,1 MB. Pc driehoeken 9,5 → 7,1 M. Zie `tools/basis/plan-snelheid.md` §9.
+- **Getest:** `test.cjs`, `later.cjs` en de buurtests, voor/na-beelden op telefoonformaat (`tools/snelbeeld.cjs`): hetzelfde beeld (alleen kippen,
+  mensen en de dakpannen, die bij elke start een andere toevallige tekening krijgen, verschillen). Niet getest: een echte iPhone.
+
 ## 13-12-2026 · Snelheid: het plan doorgevoerd (Bob: "voer snelheidsplan door")
 
 - **Waarom:** het spel moet op Bobs iPhone net zo soepel lopen als zijn andere spel. Op de telefoon tekende het per beeld 600 à 1.400 keer

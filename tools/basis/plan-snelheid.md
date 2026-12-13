@@ -268,3 +268,40 @@ Op normale afstand geen verschil te zien; alleen kippen, honden en mensen staan 
 800–950), de driehoeken zitten nog boven 1,5 M (de bomen ± 1 M, het terrein 260.000 in één stuk), de download (63,6 MB) blijft ver boven 25 MB
 (alles laadt nog bij de start). Volgende stappen: het terrein in tegels (wegsnijden), texturen in een atlas zodat vakken minder materialen
 hebben, de rest van de inrichting pas laden als je binnenkomt, en een echte meting op Bobs iPhone.
+
+## 9. Ronde 2 (13-12, Bob: het hele plan door)
+
+| Stap | Wat | Uitknop |
+|---|---|---|
+| bomen | alleen de bomen in beeld (35° marge, alles binnen 15 m) naar het beeld; een boom achter je alleen naar de schaduwkaart (laag 5) als zijn schaduw in beeld kan vallen; de plaatjes ver weg ook alleen in beeld | `?bomenoud` |
+| grond | 6 × 6 tegels van 180 m (gedeelde punten, dus dezelfde naden): wat buiten beeld ligt valt weg | `?grondoud` |
+| afstand (telefoon) | de Vito verder dan 20 m, de zitmaaier verder dan 12 m, potplanten verder dan 8 m als lichte versie zonder eigen texturen (`tools/lod/maak.mjs`, `src/lod.js`: materialen van het volle model, wisselen alleen tijdens het tekenen) | `?lodoud` |
+| later laden | de inrichting van de duiventil en de keuken en de kerstspullen pas na het startscherm, één tegelijk; niet meer vooraf opgehaald (`data/opstart.json`); daarna alsnog hard en gebundeld. Testen laden alles vooraf, tenzij `?later` (`tools/later.cjs`) | `?nulater` |
+| bronnen | vijf modellen met botsing "geen" kregen hun reden: `node tools/assets.cjs` zonder fouten | — |
+
+**Gemeten** (`node tools/budget.cjs`, per beeld):
+
+| telefoon | na ronde 1 | na ronde 2 |
+|---|---|---|
+| driehoeken mediaan / hoogste | 2,21 M / 3,74 M | **1,39 M / 2,37 M** |
+| tekenopdrachten mediaan / hoogste plek / zwaarste beeld | 366 / 947 / 1.019 | 387 / 932 / 961 |
+| plek-richtingen boven 600 / boven 300 (van 64) | 15 / 40 | 17 / 45 |
+| download vóór het startscherm (testtelling, `tools/later.cjs`) | 58,2 MB | 50,1 MB |
+
+| pc | na ronde 1 | na ronde 2 |
+|---|---|---|
+| driehoeken mediaan / hoogste | 9,5 M / 16,7 M | **7,1 M / 12,3 M** |
+| tekenopdrachten mediaan / hoogste | 1.510 / 4.011 | 1.537 / 4.063 |
+
+De grondtegels kosten ± 8 opdrachten per beeld (gemeten met `?grondoud`), de bomen niets extra (`?bomenoud`).
+
+**Geprobeerd en niet gedaan:**
+- *Grote vakken (48 m) voor ver weg* (alle kleine vakken van één materiaal samen): won 1 opdracht op de zwaarste plek, omdat bijna elk materiaal maar
+  in één klein vak per groot vak voorkomt. Teruggedraaid (kostte alleen geheugen). Minder opdrachten vraagt minder materialen: een textuuratlas per
+  soort (hout, steen, metaal), met de modellen zelf; dat is werk per model en is niet gedaan.
+- *De molens als één stijf ding:* gaf meer opdrachten (de draaiende delen gingen telkens weer uit de bundel). Teruggedraaid.
+- *Elk model maar één keer downloaden:* in de test kwamen sommige modellen twee keer binnen, maar een echte browser haalt die uit zijn cache. Niet gedaan.
+- *Download ≤ 25 MB bij de start:* niet gehaald (50 MB). Wat overblijft is wat je bij de start ziet: mensen en hun bewegingen (± 6 MB), bomen (± 4 MB),
+  vissen, boten, auto's, dieren. Verder omlaag kan alleen als het startscherm al verschijnt vóór die geladen zijn (een eenvoudiger startbeeld), of
+  met lichtere mensen en bomen; dat verandert wat je ziet en is een keuze voor Bob.
+

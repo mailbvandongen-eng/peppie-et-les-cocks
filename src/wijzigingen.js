@@ -6,6 +6,11 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "13-12", titel: "Nog soepeler en sneller starten", punten: [
+    "Bomen en grond die je niet ziet, worden niet meer getekend.",
+    "Auto's, de zitmaaier en planten ver weg zijn lichter. Van dichtbij zie je ze zoals altijd.",
+    "Het startscherm komt eerder. De kamers van de duiventil en de kerstspullen komen daarna vanzelf.",
+  ] },
   { wanneer: "13-12", titel: "Soepeler op de telefoon", punten: [
     "Het spel hoeft per beeld veel minder te tekenen. Op de telefoon loopt het daardoor soepeler.",
     "Wat dichtbij is, ziet er precies hetzelfde uit: even scherp en even mooi.",
