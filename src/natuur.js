@@ -69,15 +69,31 @@ export async function laadBomen(renderer, scene, lijst, { telefoon = false } = {
       const vm = new THREE.InstancedMesh(ver.geo, ver.mat, n); vm.count = 0; vm.frustumCulled = false; vm.castShadow = false; scene.add(vm);
       // de vaste matrix per boom (plek, draai, maat; de populieren iets in de grond, want hun wortels steken uit)
       const mats = mijn.map((bm) => { const zak = soortNaam === "populier" ? 0.025 * bm.h : 0.01 * bm.h; return new THREE.Matrix4().compose(v.set(bm.x, bm.y - zak, bm.z), q.setFromAxisAngle(Y, hash(bm.z, bm.x) * 6.28), s3.setScalar(bm.h * (0.92 + hash(bm.x + 1, bm.z) * 0.16))); });
-      groepen.push({ soort: soortNaam, dichtbij: S.dichtbij * (telefoon ? 0.7 : 1), dm, vm, bomen: mijn, mats });
+      // (13-12, snelheidsronde 2) de bomen buiten beeld die wel schaduw in beeld kunnen werpen: dezelfde meshes, maar alleen op laag 5
+      // (alleen de schaduwcamera ziet die, zie src/bundel.js "schaduw apart"), dus niet in het beeld en niet in de spiegeling
+      const ds = dicht.map((d, k) => { const m = new THREE.InstancedMesh(d.geo, d.mat, n); m.castShadow = true; m.receiveShadow = false; m.count = 0; m.frustumCulled = false; m.layers.set(5); m.userData.bundelEigen = true; scene.add(m); return m; });
+      groepen.push({ soort: soortNaam, dichtbij: S.dichtbij * (telefoon ? 0.7 : 1), dm, ds, vm, bomen: mijn, mats, h: maat.max.y - maat.min.y });
     });
   }
-  let wacht = 0; const cp = new THREE.Vector3();
-  /** Elke paar tienden van een seconde: welke bomen staan dichtbij (vol model) en welke ver weg (plaatje)? */
-  function stap(dt, camera) { if ((wacht -= dt) > 0) return; wacht = 0.35; cp.setFromMatrixPosition(camera.matrixWorld);
-    for (const g of groepen) { let nd = 0, nv = 0; const d2 = g.dichtbij * g.dichtbij;
-      for (let i = 0; i < g.bomen.length; i++) { const b = g.bomen[i], dx = b.x - cp.x, dz = b.z - cp.z; if (dx * dx + dz * dz < d2) { for (const m of g.dm) m.setMatrixAt(nd, g.mats[i]); nd++; } else g.vm.setMatrixAt(nv++, g.mats[i]); }
-      for (const m of g.dm) { m.count = nd; m.instanceMatrix.needsUpdate = true; } g.vm.count = nv; g.vm.instanceMatrix.needsUpdate = true; } }
+  let wacht = 0; const cp = new THREE.Vector3(), kijk = new THREE.Vector3(), vorigP = new THREE.Vector3(1e9, 0, 0), vorigK = new THREE.Vector3();
+  // (13-12, snelheidsronde 2) Alleen de bomen in beeld (plus een ruime marge van 35° naast het beeld en alles binnen 15 m) gaan naar het
+  // beeld; een boom achter je die schaduw in beeld kan werpen (binnen het schaduwgebied plus zijn eigen hoogte) alleen naar de schaduwkaart.
+  // Eerst werden alle bomen binnen de afstand getekend, ook achter je, en allemaal ook in de schaduwkaart. Wat je ziet blijft hetzelfde.
+  // Opnieuw gekozen zodra de camera 5° draait of 1 m verplaatst, en anders elke 0,35 s. ?bomenoud zet het uit.
+  const OUD = typeof location !== "undefined" && location.search.includes("bomenoud");
+  /** camera: de camera van het beeld; schaduw: () => { x, z, r } het gebied van de schaduwkaart (of null). */
+  function stap(dt, camera, schaduw = null) { wacht -= dt; cp.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(kijk);
+    if (wacht > 0 && (OUD || (cp.distanceToSquared(vorigP) < 1 && kijk.dot(vorigK) > Math.cos(0.087)))) return; wacht = 0.35; vorigP.copy(cp); vorigK.copy(kijk);
+    const fl = Math.hypot(kijk.x, kijk.z), alles = OUD || fl < 0.5, kx = kijk.x / (fl || 1), kz = kijk.z / (fl || 1);
+    const half = camera.isPerspectiveCamera ? Math.atan(Math.tan((camera.fov * Math.PI) / 360) * Math.max(camera.aspect, 1)) : Math.PI, grens = Math.cos(Math.min(Math.PI, half + 0.61));
+    const sg = !OUD && schaduw ? schaduw() : null;
+    for (const g of groepen) { let nd = 0, ns = 0, nv = 0; const d2 = g.dichtbij * g.dichtbij;
+      for (let i = 0; i < g.bomen.length; i++) { const b = g.bomen[i], dx = b.x - cp.x, dz = b.z - cp.z, dd = dx * dx + dz * dz, d = Math.sqrt(dd);
+        const inBeeld = alles || dd < 225 || (dx * kx + dz * kz) / d > grens;
+        if (dd < d2) { if (inBeeld) { for (const m of g.dm) m.setMatrixAt(nd, g.mats[i]); nd++; }
+          else if (sg && Math.hypot(b.x - sg.x, b.z - sg.z) < sg.r + b.h * 1.2) { for (const m of g.ds) m.setMatrixAt(ns, g.mats[i]); ns++; } }
+        else if (inBeeld) g.vm.setMatrixAt(nv++, g.mats[i]); }
+      for (const m of g.dm) { m.count = nd; m.instanceMatrix.needsUpdate = true; } for (const m of g.ds) { m.count = ns; m.instanceMatrix.needsUpdate = true; m.layers.mask = 1 << 5; } g.vm.count = nv; g.vm.instanceMatrix.needsUpdate = true; } }
   /** De plek van je figuur (of null): wat ertussen staat wordt doorzichtig. */
   const zicht = (p) => { if (p) ZICHT.uSpeler.value.copy(p); else ZICHT.uSpeler.value.set(0, -999, 0); };
   return { stap, groepen, zicht };
