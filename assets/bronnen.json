@@ -851,7 +851,7 @@
   "licentie": "CC0",
   "botsing": {
    "soort": "geen",
-   "waarom": "alleen het beeld op afstand; de botsing komt van meubels/plant-groot.glb"
+   "reden": "alleen het beeld op afstand; de botsing komt van meubels/plant-groot.glb"
   }
  },
  "meubels/plant-pot.glb": {
@@ -869,7 +869,7 @@
   "licentie": "CC0",
   "botsing": {
    "soort": "geen",
-   "waarom": "alleen het beeld op afstand; de botsing komt van meubels/plant-pot.glb"
+   "reden": "alleen het beeld op afstand; de botsing komt van meubels/plant-pot.glb"
   }
  },
  "meubels/ligbed.glb": {
