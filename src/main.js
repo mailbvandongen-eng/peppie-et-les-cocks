@@ -56,6 +56,11 @@ import { maakHanden, houd, visGreep, zetVis } from "./grepen.js";   /* visGreep,
 
 const $ = (q) => document.querySelector(q);
 const telefoon = matchMedia("(pointer: coarse)").matches;
+// (13-12, snelheidsronde 2) Later laden: wat je bij de start niet nodig hebt (de inrichting van de duiventil en de keuken, de kerstspullen), komt pas
+// na het startscherm binnen, één ding tegelijk, zodat het startscherm eerder verschijnt en er bij de start minder te downloaden is.
+// Testen (Playwright: navigator.webdriver) laden alles vooraf zoals eerst, tenzij ?later; ?nulater laadt altijd alles vooraf.
+const LATER = [], laterAan = !new URLSearchParams(location.search).has("nulater") && (!navigator.webdriver || new URLSearchParams(location.search).has("later"));
+const later = (naam, f) => (laterAan ? (LATER.push([naam, f]), null) : f());
 
 // ---------- beeld ----------
 const renderer = new THREE.WebGLRenderer({ antialias: !telefoon, powerPreference: "high-performance" });
@@ -456,7 +461,7 @@ W.naTalk = naTalk;
 { const jan = mens("jan"), nicole = mens("nicole"); zetBril(nicole.m, "zwart"); W.bewonersLijst = [jan, nicole]; for (const w of W.bewonersLijst) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };
 // (Bob 7-12 "spoedje": kerstmuts en kerstboom) iedereen een kerstmuts op, en een kerstboom midden op het veld vóór de buitentafel.
 // Modellen: "Santa's Hat" (oscarherry3d) en "Christmas Tree 2" (rhcreations), Sketchfab CC BY 4.0. Uit te zetten met assets/gedrag.json kerst.aan = false.
-if (W.gedrag?.kerst?.aan !== false) { try {
+await later("kerst", async () => { if (W.gedrag?.kerst?.aan !== false) { try {   /* (13-12) na het startscherm (later) */
   const [muts, boom] = await Promise.all([laadGlb("kerst/kerstmuts.glb"), laadGlb("kerst/kerstboom.glb")]);
   W.kerstMuts = muts.scene; for (const w of [...Object.values(C), ...(W.bewonersLijst ?? [])]) zetMuts(w.m, W.kerstMuts);
   const PK = dom.picknick.position, p = dom.wereld(PK.x, 0, PK.z - 5.5), b = boom.scene; b.position.set(p.x, W.vloer(p.x, p.z), p.z); b.rotation.y = 0.4;
@@ -480,15 +485,17 @@ if (W.gedrag?.kerst?.aan !== false) { try {
     for (let x = -0.9; x > -12.3; x -= 5.4) { const o = lj.scene.clone(true); const p_ = dom.wereld(x, y - 0.12, lz + 0.12); o.position.copy(p_); o.rotation.y = dom.yaw; g.add(o); }
     g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; if (/red|green|yellow|blue|geel|rood/i.test(o.material?.name ?? "")) { o.material = o.material.clone(); o.material.emissive = o.material.color.clone(); o.material.emissiveIntensity = 0.8; } } });   // de lampjes geven licht
     scene.add(g); W.kerstVersiering = g; }
-} catch (e) { console.warn("kerst:", e.message); } }
+} catch (e) { console.warn("kerst:", e.message); } } });
   W.bewoners = maakBewoners({ jan, nicole, teckels: W.teckels, grond: (x, z, yaw = null) => W.vloerLoper(x, z, null, yaw == null ? 0.22 : 0.25, yaw), vlak: (p) => { let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.785) { const h = W.vloer(p.x + Math.sin(a) * 0.3, p.z + Math.cos(a) * 0.3); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 0.08; }, mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.3), plek: kippen.plek }); }   // met de randen, zoals jij (lokaal 1-12)
 W.stront = await (await import("./strontgerei.js")).maakStrontgerei({ scene, W, laad: laadGlb }).catch((e) => { console.warn("strontgerei:", e.message); return null; });   // (Bob 5-12) Nicoles schep en zakje
 { W.stemmen = (await import("./stemmen.js")).maakStemmen({ W, geluid, camera });   // echte stemmen uit Bobs video's en het wiebelende blauwe bootje (Bob 1-12)
   W.chez = await (await import("./chezjan.js")).maakChezJan({ scene, W, geluid, wim: () => C.wim, speler: () => peppie, laad: laadGlb }); }   // Chez Jan et Nicole (Bob 1-12)
 // (Bob 1-12) de duiventil van binnen: de kamer uit Bobs video's (src/binnen.js; muren, trap en vloeren in src/domein.js)
-{ W.binnen = await (await import("./binnen.js")).maakBinnen({ scene, dom, W, geluid, camera, wim: () => C.wim, speler: () => peppie, laad: laadGlb }); }
+await later("binnen", async () => { W.binnen = await (await import("./binnen.js")).maakBinnen({ scene, dom, W, geluid, camera, wim: () => C.wim, speler: () => peppie, laad: laadGlb });
 // (Bob 5-12) spelen in de keuken: koelkast open, biertje pakken, eieren bakken, koffie zetten, de tv aan (src/keukendoen.js)
 try { W.keukenDoen = (await import("./keukendoen.js")).maakKeukenDoen({ W, scene, dom, geluid, speler: () => peppie, stil: (t) => { loop.wankel = Math.max(loop.wankel ?? 0, t); }, modus: () => spel.modus, ogen: () => !!cam.fp }); } catch (e) { console.warn("keuken:", e.message); }
+  if (laterAan) await W.hardUitCatalogus?.();   // de meubels binnen hard maken (de rest gebeurde al vóór het bundelen)
+  if (W.bundel) { W.bundel.registreer(dom.torenBinnen.groep, { soort: "statisch" }); for (const d of W.fys?.dingen ?? []) W.bundel.registreer(d.g, { soort: "los" }); } });   // later geladen: alsnog bundelen (wat je kunt pakken blijft los)
 // (Bob 1-12) de schapenweide naast de oprit met drie schapen en een bok, de ezel met zijn deken, de kippenren en het schuurtje (src/weide.js)
 { W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: laadGlb }); }
 W.nicoleNet = await maakNicoleNet({ scene, dom, W, nicole: W.bewonersLijst[1], kippen, geluid }).catch((e) => { console.warn("schepnet:", e.message); return null; });   // ziet ze vissen in het zwembad, dan probeert ze die te scheppen (src/nicolenet.js, lokaal 2-12)
@@ -1605,5 +1612,7 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
       if (samen) registreer(robot, ver ? { soort: "stijf", af: 30 } : { soort: "stijf" }); else if (ver) registreer(robot, { soort: "ver", af: 30 }); if (ver) robot.traverse((o) => o.layers.disable(3 /* SPIEGEL, src/water.js */)); }
     W.bundel = bundel(scene, { telefoon, wortels: [dom.groep, W.tafel].filter(Boolean), camera, samen, herhaling: inst ? 12 : Infinity, afKlein: telefoon && lod ? 60 : Infinity, af: telefoon && lod ? 200 : Infinity /* grote dingen (huizen) in een 5× grotere wereld */, zelfdeMat: !q.has("matoud") /* (13-12) kopieën van hetzelfde materiaal samen */, schaduwApart: !q.has("schaduwapartoud") /* (13-12) per vak één mesh alleen voor de schaduw */, binnen: telefoon && lod && !q.has("binnenoud") ? { test: (p) => dom.binnen(p), af: 16, maat: 3 } : null /* (13-12) inrichting pas binnen 16 m */, spiegelAf: lod, geenTransmissie: telefoon && lod }); } }
 $("#laden").hidden = true; $("#menu").hidden = false;
+// (13-12) nu pas wat later mocht: één tegelijk, met even rust ertussen, zodat het startscherm soepel blijft (W.laterKlaar = true als alles er is)
+(async () => { for (const [naam, f] of LATER) { await new Promise((ok) => setTimeout(ok, 400)); try { await f(); } catch (e) { console.warn("later:", naam, e.message); } } W.laterKlaar = true; })();
 window.__spel = { hoofdlampBelly, beeld, hengelTop: () => { hengel.g.updateMatrixWorld(true); return hengel.g.visible && kant.top ? [hengel.g.position.clone(), kant.top.clone()] : null; }, scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, get rest() { return rest; }, get spelerNaam() { return spelerNaam; }, scope, camera, stapDril, MISSIES };
 requestAnimationFrame(lus);
