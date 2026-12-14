@@ -205,7 +205,7 @@ export function bundel(scene, opties = {}) {
     if (spiegelReden) spiegelReden.set(mesh, (l.mask & (1 << SPIEGEL)) ? null : "bundel");   // src/water.js: de spiegelkeuze van de originelen houden, niet opnieuw laten kiezen
     ouder.add(mesh); }
 
-  function bouw(gr) {
+  function bouw(gr) { tel.bouwTel = (tel.bouwTel ?? 0) + 1;   // (14-12) voor de meting: hoe vaak er (opnieuw) samengevoegd wordt
     if (gr.mesh) { gr.mesh.removeFromParent(); if (gr.soort === "herhaling") gr.mesh.dispose(); else gr.mesh.geometry.dispose(); gr.mesh = null; }
     const lijst = [...gr.leden]; for (const l of lijst) toon(l);
     if (lijst.length < 2) { gr.vuil = false; schaduwKoppel(gr); return; }   // één ding: het origineel is net zo goed

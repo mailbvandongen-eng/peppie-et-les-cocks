@@ -45,6 +45,7 @@ import { Kippen } from "./kippen.js";
 import { maakBellyboat2 as maakBellyboat, laadBoten } from "./bellyboat.js";
 import { maakWater } from "./water.js";
 import { laadBomen } from "./natuur.js";
+import { fase as meetFase, beeld as meetBeeld, bezig as meetBezig, startscherm as meetStartscherm, gebeurtenis as meetGebeurtenis } from "./meting.js";   // (Bob 14-12) stille meting op het echte toestel
 import { lodVoor, lodNa } from "./lod.js";   // (13-12) lichte versies op afstand, alleen tijdens het tekenen
 import { maakVisbestand } from "./vissen.js";
 import { maakWaterplanten } from "./planten.js";
@@ -173,7 +174,7 @@ const geluid = { ctx: null,
 };
 
 // ---------- laden ----------
-const data = await (await fetch(`data/lot.json?v=${window.VERSIE ?? ""}`)).json();
+meetFase("modules"); const data = await (await fetch(`data/lot.json?v=${window.VERSIE ?? ""}`)).json();
 const W = bouwWereld(data, scene);
 const kipRust = { kip: 0, haan: 0 };   // wanneer een kip / de haan uit zichzelf weer geluid mag maken (Bob 5-12)
 // de lucht: een echte foto-lucht (Poly Haven, CC0), ook als licht en weerkaatsing voor alles in de wereld
@@ -188,14 +189,14 @@ const kipRust = { kip: 0, haan: 0 };   // wanneer een kip / de haan uit zichzelf
   else { scene.background = lucht; scene.environment = pm.fromEquirectangular(lucht).texture; }   // pc: volle kwaliteit
   pm.dispose(); }
 W.water.visible = false;
-await maakVerte({ scene, W });   // de echte overkant en heuvels (IGN-luchtfoto en hoogtes)
+await maakVerte({ scene, W }); meetFase("verte");   // de echte overkant en heuvels (IGN-luchtfoto en hoogtes)
 const water = maakWater(renderer, scene, camera, W, { telefoon }); water.zonderBeeld = () => spel.geenBeeld || (window.__zonderBeeld && !spel.tekenNu);   /* geen spiegelpas als dit keer niet getekend wordt */
 for (const b of W.bomenLijst) b.y = W.hoogte(b.x, b.z);
-const bomen = await laadBomen(renderer, scene, W.bomenLijst, { telefoon });
+const bomen = await laadBomen(renderer, scene, W.bomenLijst, { telefoon }); meetFase("bomen");
 const planten = maakWaterplanten(scene, W, { telefoon });
-await laadMensen((v) => $("#laden").style.setProperty("--v", v));
-await laadKarate();   // stoten en trappen (motion capture), voor het vechten
-const spul = await laadVisspullen(scene);
+await laadMensen((v) => $("#laden").style.setProperty("--v", v)); meetFase("mensen");
+await laadKarate(); meetFase("karate");   // stoten en trappen (motion capture), voor het vechten
+const spul = await laadVisspullen(scene); meetFase("visspullen");
 const fx = new Effecten(scene);
 bouwStructuur(scene, W, { start: W.steiger.eind.clone().addScaledVector(W.huis.u, 32), u: W.huis.u, t: W.huis.t });
 const vb = await maakVisbestand(scene, W, { telefoon, fx: (p, n) => spetter(p, n, 0.7), geluid: (afst) => { if (afst < 60) geluid.plons(Math.max(0.1, 0.6 - afst / 100)); } });
@@ -330,7 +331,7 @@ const plekken = (() => { const zet = (w, lx, lz, rot, houding, zit) => { const p
     const pa = vlak.geometry.attributes.position; vlak.position.set(p.x, 0, p.z); vlak.rotation.y = huis.yaw + 0.35; vlak.updateMatrixWorld(true); for (let i = 0; i < pa.count; i++) { const w = new THREE.Vector3(pa.getX(i), 0, pa.getZ(i)).applyMatrix4(vlak.matrixWorld); pa.setY(i, W.hoogte(w.x, w.z) + 0.035); } pa.needsUpdate = true; vlak.geometry.computeVertexNormals(); vlak.receiveShadow = true; scene.add(vlak); W.verhard.push(vlak); }
   W.autos = { rav4: await zet("rav4.glb", -6.4, -27.0, 0.35, { re: /Silver_Sky/, kleur: "#0e0f11" }), vito: await zet("vito.glb", -3.0, -29.6, 0.35 + Math.PI) }; }   // op de parkeerplek aan het begin van de oprit
 // de kippen lopen over het gras tussen het huis en de oever, en soms over de steigers
-await Kippen.laad();
+await Kippen.laad(); meetFase("kippen");
 await plaatsMeubels(dom.meubels, { licht: telefoon && !new URLSearchParams(location.search).has("lodoud") });   // echte stoelen, tafeltjes, parasols, potten, banden (src/meubels.js)
 W.fys = maakFysica({ meubels: dom.meubels, W, dom, scene, geluid });   // losse spullen: oppakken, gooien, stapelen, drijven (src/fysica.js)
 // (lokaal 2-12, Paul 1-12) de lange hengels van de middelste steiger staan nu in twee Sand Spikes in het gras achter die steiger, met beetmelder en bellen (src/grashengels.js)
@@ -432,7 +433,7 @@ W.houd = (m, item, pad, handeling, opt = {}) => { const vw = GREPEN_AAN && W.gre
 W.houdVis = (m, item, soort, lengte, opt = {}) => { const k = visGreep(W.grepen, soort, lengte), vw = k && GREPEN_AAN && W.grepen?.voorwerpen?.[k.pad]; if (!vw?.grepen?.length || !m || !item) return false;
   try { m.H ??= maakHanden(m); const hz = W.grepen.vissen?.houdingen?.[k.handeling], gr = zetVis(m, item, vw, k.handeling, opt.zit && hz?.zittend ? { ...hz, ...hz.zittend } : hz);   /* zittend (in de bellyboat): hoger en meer opzij */ return houd(m.H, item, vw, k.handeling, { modus: "wereld", trek: false, volg: false, grepen: gr }).grepen.length > 0; }   /* geen trek: dan trok houd de vis tegen de schouder (waakhond: tot 8 cm door het lijf) */
   catch (e) { if (!W.visFout) { W.visFout = true; console.warn("visgreep:", soort, e.message); } return false; } };
-W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
+meetFase("meubels"); W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
 W.maten = () => rest; W.mat = await (await import("./onthaakmat.js")).maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeeld: () => !!spel.geenBeeld, fx, spetter: (...a) => spetter(...a) }).catch((e) => { console.warn("onthaakmat:", e.message); return null; });   // de onthaakmat (Bob 4-12)
 W.fys.opVerplaatst = (id, w) => W.samen?.spul(id, w); if (W.spullen.voeren) W.spullen.voeren.opVerplaatst = (id, w) => W.samen?.spul(id, w);   // samen spelen: wat jij verplaatst, zien de anderen ook (Bob 1-12)
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
@@ -913,7 +914,7 @@ function helpBijReus(dt) {
 // de transducer rond en op het scherm zie je wat er voor de bundel zwemt — scholen witvis, meervalletjes (kikkervisjes: dikke
 // kop, pens, dunne staart), bolle karpers en in de diepe kolken de reuzen. Dan vaar je erheen tot de vis onder je hengeltop
 // hangt, laat je het aas zakken tot zijn diepte en tik je tot hij pakt.
-await laadBoten();
+await laadBoten(); meetFase("boten");
 const scopeTex = new THREE.CanvasTexture(hud.scope); scopeTex.colorSpace = THREE.SRGBColorSpace;
 // ieder zijn eigen bellyboat: Paul en Bob zwart met de Garmin, Wim kaki, Dave gifgroen; wie niet vaart ligt aangemeerd bij de linker steiger
 const BB = Object.fromEntries(["paul", "bob", "wim", "dave"].map((n) => { const b = maakBellyboat(n, { scherm: scopeTex }); b.g.visible = false; scene.add(b.g); return [n, b]; }));
@@ -1482,13 +1483,13 @@ function stapZwem(dt) {
   cam.sleep = Math.max(0, cam.sleep - dt * 0.5); cam.afstand += (4.2 - cam.afstand) * Math.min(1, dt * 2); volg((r.hoofd ?? peppie.g.position).clone().add(V(0, 0.2, 0)));
   const ow = $("#onderwater"); if (ow) ow.hidden = !(camera.position.y < W.domein.zwembad.y - 0.12 && W.zwem.inBad(camera.position)); }
 const MISSIES = { rivier: [beginRivier, stapRivier], blauw: [beginBlauw, stapBlauw], zwem: [beginZwem, stapZwem], vrij: [beginVrij, stapVrij], kant: [beginKant, stapKant], belly: [beginBelly, stapBelly], drone: [beginDrone, stapDrone], rat: [beginRat, stapRat], talk: [beginTalk, stapTalk], zit: [beginZit, stapZit], rij: [beginRij, stapRij], maai: [beginMaai, stapMaai], groen: [beginGroen, stapGroen] };
-function start(modus, opties = {}) { if (modus !== "menu") W.intro?.stop();   /* (Bob 7-12) de intro zachtjes weg zodra je gaat spelen */ if (W.talk?.aan && !["vrij", "talk", "rivier"].includes(modus)) talkKlaar();   /* (Bob 6-12) de steigertalk liep nog door zonder jou */ if (W.hengelsLos?.inHand && modus !== "kant") W.hengelsLos.legNeer(loop.pos, loop.yaw);   /* (Bob 3-12) stoppen met vissen: de hengel ligt waar jij staat */ markeer(null); if (cam.fp) { cam.fp = false; peppie.g.visible = true; eigenHoofd(false); }   /* de camera door je ogen hoort bij lopen binnen */ geluid.start(); hengel.g.scale.z = 1; kant.gebroken = false; W.samen?.als(spelerNaam);   /* aanmelden: vanaf nu speel jij deze figuur, ook bij de anderen */ $("#vecht").hidden = true; $("#schop").hidden = false; $("#sla").setAttribute("aria-label", "Slaan"); /* na de steigertalk (Mep) */ const vanVrij = spel.vrij && (opties.boot || opties.hier || modus === "vrij" || modus === "talk" || modus === "zit" || modus === "rij" || modus === "maai" || modus === "groen" || modus === "blauw"); spel.vrij = vanVrij || modus === "vrij"; spel.opties = opties; Object.assign(spel, { modus, klaar: false, t: 0 }); $("#menu").hidden = $("#uitslag").hidden = true; $("#hud").hidden = false;
+function start(modus, opties = {}) { if (modus !== "menu") { meetFase("start"); meetBezig("spelen"); } else meetBezig("menu"); if (modus !== "menu") W.intro?.stop();   /* (Bob 7-12) de intro zachtjes weg zodra je gaat spelen */ if (W.talk?.aan && !["vrij", "talk", "rivier"].includes(modus)) talkKlaar();   /* (Bob 6-12) de steigertalk liep nog door zonder jou */ if (W.hengelsLos?.inHand && modus !== "kant") W.hengelsLos.legNeer(loop.pos, loop.yaw);   /* (Bob 3-12) stoppen met vissen: de hengel ligt waar jij staat */ markeer(null); if (cam.fp) { cam.fp = false; peppie.g.visible = true; eigenHoofd(false); }   /* de camera door je ogen hoort bij lopen binnen */ geluid.start(); hengel.g.scale.z = 1; kant.gebroken = false; W.samen?.als(spelerNaam);   /* aanmelden: vanaf nu speel jij deze figuur, ook bij de anderen */ $("#vecht").hidden = true; $("#schop").hidden = false; $("#sla").setAttribute("aria-label", "Slaan"); /* na de steigertalk (Mep) */ const vanVrij = spel.vrij && (opties.boot || opties.hier || modus === "vrij" || modus === "talk" || modus === "zit" || modus === "rij" || modus === "maai" || modus === "groen" || modus === "blauw"); spel.vrij = vanVrij || modus === "vrij"; spel.opties = opties; Object.assign(spel, { modus, klaar: false, t: 0 }); $("#menu").hidden = $("#uitslag").hidden = true; $("#hud").hidden = false;
   boot.visible = bbAas.visible = drone.visible = glas.visible = net.visible = kooi.visible = dobber.visible = lijn.visible = hengel.g.visible = mhR.g.visible = mhL.g.visible = false; for (const h of wimHengels) h.g.visible = false; if (bodycam.aan) zetBodycam(false); drilB = null; geluid.zet("slip", 0); geluid.zet("reel", 0); hud.scope.hidden = true; hud.span.hidden = hud.meter.hidden = true; dril.aan = false; ab.visible = false; $("#pip").hidden = modus !== "drone"; for (const w of Object.values(C)) { w.g.rotation.x = w.g.rotation.z = 0; if (w.blik) w.blik.visible = false; } if (modus !== "drone" && !opties.boot && !opties.hier) { kiesSpeler(spelerNaam); legCocks(false); } for (const r of rat.lijst) r.m.visible = false;
   hud.melding.hidden = true; meldT = 0; hud.missie.style.opacity = 1; clearTimeout(start.vervaag); start.vervaag = setTimeout(() => { hud.missie.style.opacity = 0; }, 6000);
   // met de livescope in beeld schuift het beeld naar rechtsonder, zodat de belly boat naast het scherm te zien is
   camera.clearViewOffset(); $("#stick").hidden = false; $("#weergave").hidden = modus !== "belly" && modus !== "vrij"; toonWeergave();   /* (Bob 5-12) lopend: van achter of door je ogen */
   MISSIES[modus][0](); if (spel.vrij && modus !== "vrij") hud.missie.style.opacity = 0; }
-function naarMenu() { if (W.intro) { W.intro.gespeeld = false; if (geluid.ctx) setTimeout(() => W.intro.speel(), 300); }   /* (Bob 7-12) terug naar het startscherm: de intro speelt opnieuw */ talkKlaar(); if (loop.tafel?.g) { const g = loop.tafel.g; loop.tafel.g = null; W.tafelDragen.zet(g, loop.pos.x, loop.pos.z, loop.yaw).finally(() => { loop.tafel = null; }); }   /* (Bob 5-12) het gedragen tafeltje: neer waar je staat */ if (W.hengelsLos?.inHand) W.hengelsLos.legNeer(loop.pos, loop.yaw); if (W.maaier?.aan) { W.maaier.stop(); peppie.m.zet("staan"); peppie.g.rotation.set(0, peppie.g.rotation.y, 0); }   /* (Bob 5-12) van de zitmaaier naar het menu */ spel.vrij = false; W.samen?.af(); $("#vecht").hidden = true; camera.clearViewOffset(); if (bodycam.aan) zetBodycam(false); drilB = null; geluid.zet("slip", 0); geluid.zet("reel", 0); mhR.g.visible = mhL.g.visible = false; for (const h of wimHengels) h.g.visible = false; ab.visible = false; $("#pip").hidden = true; for (const w of Object.values(C)) { w.g.rotation.x = w.g.rotation.z = 0; if (w.blik) w.blik.visible = false; } kiesSpeler(spelerNaam); spel.modus = "menu"; $("#menu").hidden = false; $("#uitslag").hidden = true; $("#hud").hidden = true; }
+function naarMenu() { if (W.intro) { W.intro.gespeeld = false; if (geluid.ctx) setTimeout(() => W.intro.speel(), 300); }   /* (Bob 7-12) terug naar het startscherm: de intro speelt opnieuw */ talkKlaar(); if (loop.tafel?.g) { const g = loop.tafel.g; loop.tafel.g = null; W.tafelDragen.zet(g, loop.pos.x, loop.pos.z, loop.yaw).finally(() => { loop.tafel = null; }); }   /* (Bob 5-12) het gedragen tafeltje: neer waar je staat */ if (W.hengelsLos?.inHand) W.hengelsLos.legNeer(loop.pos, loop.yaw); if (W.maaier?.aan) { W.maaier.stop(); peppie.m.zet("staan"); peppie.g.rotation.set(0, peppie.g.rotation.y, 0); }   /* (Bob 5-12) van de zitmaaier naar het menu */ spel.vrij = false; W.samen?.af(); $("#vecht").hidden = true; camera.clearViewOffset(); if (bodycam.aan) zetBodycam(false); drilB = null; geluid.zet("slip", 0); geluid.zet("reel", 0); mhR.g.visible = mhL.g.visible = false; for (const h of wimHengels) h.g.visible = false; ab.visible = false; $("#pip").hidden = true; for (const w of Object.values(C)) { w.g.rotation.x = w.g.rotation.z = 0; if (w.blik) w.blik.visible = false; } kiesSpeler(spelerNaam); spel.modus = "menu"; meetBezig("menu"); $("#menu").hidden = false; $("#uitslag").hidden = true; $("#hud").hidden = true; }
 for (const k of document.querySelectorAll("#menu [data-missie]")) k.addEventListener("click", () => start(k.dataset.missie));
 $("#opnieuw").addEventListener("click", () => start(spel.modus)); for (const k of document.querySelectorAll("#weergave button")) k.addEventListener("click", () => { if (spel.modus === "vrij") zetOgen(k.dataset.w === "zelf" ? "ogen" : "achter"); else zetWeergave(k.dataset.w); });
 for (const [id, d] of [["#slipMin", -0.1], ["#slipPlus", 0.1]]) $(id).addEventListener("pointerdown", (e) => { e.preventDefault(); belly.slip = klem(belly.slip + d, 0.2, 1); $("#slip").style.setProperty("--slip", belly.slip.toFixed(2)); }); $("#terug").addEventListener("click", naarMenu); $("#stop").addEventListener("click", naarMenu);
@@ -1502,7 +1503,7 @@ function meldFout(e, waar = "lus") { console.error(e); const sleutel = waar + ":
 W.meldFout = meldFout;
 addEventListener("error", (e) => meldFout(e.error ?? e.message, "window")); addEventListener("unhandledrejection", (e) => meldFout(e.reason, "belofte"));
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
-  if (t !== "test") requestAnimationFrame(lus);   // eerst: een fout in dit beeld mag het spel niet stilzetten
+  if (t !== "test") { requestAnimationFrame(lus); meetBeeld(t); }   // eerst: een fout in dit beeld mag het spel niet stilzetten
   maatKlopt();
   try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; } }
 function lusBeeld(t) {
@@ -1559,7 +1560,7 @@ function lusBeeld(t) {
   W.maaier?.altijd(dt, peppie.g.position);   // het gras groeit aan, de sprieten rond jou (src/maaier.js, Bob 5-12)
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ if (spel.modus === "belly" && boot.visible) W.nacht.richt(hoofdlampBelly()); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.thermometer?.stap(dt); /* (Bob 6-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); W.cobra?.stap(dt); /* (Bob 7-12) de cobra */ W.wakker.stap(dt); /* (Bob 5-12) */ /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
   invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera, () => { const t = zon.target.position, h = Math.max(0.2, zon.position.y - t.y); return { x: t.x, z: t.z, r: zon.shadow.camera.right * 1.42, sx: (t.x - zon.position.x) / h, sz: (t.z - zon.position.z) / h }; }); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) water.stap(dt);   /* (6-12) tests zonder beeld: ook de spiegeling niet (die render kostte in SwiftShader soms 10 minuten voor één beeld) */ vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
-  W.bundel?.stap(dt, camera); /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) { spel.tekenNu = false; schaduwVoorBeeld(); W.bundel?.voor?.(); lodVoor(camera); renderer.render(scene, camera); lodNa(); W.bundel?.na?.(); }   /* tests zonder beeld (tools/omgeving.cjs, Bob 4-12): niet tekenen, tenzij spel.teken() */ if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
+  { const n0 = W.bundel?.tel.bouwTel; W.bundel?.stap(dt, camera); if (W.bundel && W.bundel.tel.bouwTel !== n0) meetGebeurtenis(`bundel ${W.bundel.tel.bouwTel - (n0 ?? 0)}`); }   /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) { spel.tekenNu = false; schaduwVoorBeeld(); W.bundel?.voor?.(); lodVoor(camera); renderer.render(scene, camera); lodNa(); W.bundel?.na?.(); }   /* tests zonder beeld (tools/omgeving.cjs, Bob 4-12): niet tekenen, tenzij spel.teken() */ if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
   if (spel.modus === "drone" && piloot.lijst.length) { const el = $("#pip"), r = el.getBoundingClientRect(), H = renderer.domElement.clientHeight;
     const a = piloot.lijst[0].basis, b = piloot.lijst[1].basis, mid = a.clone().lerp(b, 0.5); pipCam.position.copy(mid).addScaledVector(u, -3.3).add(V(0, 2.1, 0)); pipCam.lookAt(mid.x, mid.y + 0.95, mid.z); pipCam.aspect = r.width / r.height; pipCam.updateProjectionMatrix();
@@ -1590,7 +1591,7 @@ async function kijkWieSpeelt() { if ($("#menu").hidden) return; const wie = awai
   if (wie.includes(spelerNaam)) { const vrij = KARAKTERS.map((k) => k.naam).find((n) => !wie.includes(n)); if (vrij) kiesSpeler(vrij); } }
 setInterval(kijkWieSpeelt, 4000); kijkWieSpeelt();
 kiesSpeler((() => { try { return localStorage.getItem("peppie-speler"); } catch { return null; } })() || "paul");
-await W.hardUitCatalogus?.();   // (issue #44) wat in de catalogus "blok" is, wordt hard; vóór het bundelen, dan staat alles nog los
+meetFase("alles geladen"); await W.hardUitCatalogus?.();   // (issue #44) wat in de catalogus "blok" is, wordt hard; vóór het bundelen, dan staat alles nog los
 water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuze === "laag" ? STANDEN.laag.spiegelElke : 0; };   /* alleen als je zelf Laag kiest, niet bij Vanzelf */ beeld.opVerandering(zetSpiegel); zetSpiegel(beeld.nu); }   // (Bob 6-12) Beeld "Laag": de spiegeling maar af en toe   // de spiegeling tekent alleen wat je in het water ziet (src/water.js, lokaal 1-12)
 // (lokaal 2-12, plan-snelheid stap 4-6) Bundelen: wat stilstaat in het domein (huis, steigers, terras, meubels die je niet kunt oppakken, de vakantieboot,
 // de hengels op de steunen) wordt per vak van 12 m en per materiaal één mesh (src/bundel.js); herhalingen worden een InstancedMesh; op de telefoon
@@ -1622,8 +1623,8 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
 // (hotfix 13-12, Bob: "na Start een minuut niets") Alle shaders vooraf maken, nog achter het laadscherm. Wat op het startscherm niet in beeld was
 // (de inrichting binnen, lichte versies, schaduwmeshes, wat de bundel verbergt) werd anders pas bij Start gemaakt, allemaal tegelijk.
 // compileAsync wacht op KHR_parallel_shader_compile als de browser dat kan; anders gebeurt het hier in één keer. ?geenvooraf_shaders: zonder (meten).
-if (!new URLSearchParams(location.search).has("geenvooraf_shaders") && !window.__zonderBeeld) { const t0 = performance.now(); try { scene.updateMatrixWorld(true); await renderer.compileAsync(scene, camera); } catch (e) { console.warn("shaders vooraf:", e.message); } W.shaderMs = Math.round(performance.now() - t0); }
-$("#laden").hidden = true; $("#menu").hidden = false;
+meetFase("bundel"); if (!new URLSearchParams(location.search).has("geenvooraf_shaders") && !window.__zonderBeeld) { const t0 = performance.now(); try { scene.updateMatrixWorld(true); await renderer.compileAsync(scene, camera); } catch (e) { console.warn("shaders vooraf:", e.message); } W.shaderMs = Math.round(performance.now() - t0); }
+meetFase("shaders"); $("#laden").hidden = true; $("#menu").hidden = false; meetStartscherm(renderer, { shaderMs: W.shaderMs ?? null, beeld: beeld.keuze ?? null, telefoon });
 // (13-12) nu pas wat later mocht: één tegelijk, met even rust ertussen, zodat het startscherm soepel blijft (W.laterKlaar = true als alles er is)
 (async () => { for (const [naam, f] of LATER) { await new Promise((ok) => setTimeout(ok, 400)); try { await f(); } catch (e) { console.warn("later:", naam, e.message); } } W.laterKlaar = true; })();
 window.__spel = { hoofdlampBelly, beeld, hengelTop: () => { hengel.g.updateMatrixWorld(true); return hengel.g.visible && kant.top ? [hengel.g.position.clone(), kant.top.clone()] : null; }, scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, get rest() { return rest; }, get spelerNaam() { return spelerNaam; }, scope, camera, stapDril, MISSIES };

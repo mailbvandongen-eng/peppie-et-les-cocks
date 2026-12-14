@@ -40,4 +40,5 @@ Afspraken tussen Bob, Paul en hun Claudes:
 - **Later laden:** wat niet bij de start nodig is, met `later(naam, async () => ...)` in `src/main.js` (na het startscherm); haal het dan ook uit `data/opstart.json`. Testen laden alles vooraf, `node tools/later.cjs` test de echte volgorde. Uitknoppen in het adres om te vergelijken: `?bundeloud ?instoud ?lodoud ?matoud ?schaduwapartoud ?binnenoud ?schaduwoud ?bomenoud ?grondoud ?nulater`.
 - **Haperingen meten:** `ZONDERBEELD=0 node tools/haperen.cjs [--map <map>] [--cpu 4]` (lange taken van het laden tot Start en tijdens het lopen). Let op: een lamp erbij
   (of een lamp die zichtbaar/onzichtbaar wordt) laat three.js alle shaders opnieuw maken: lampen meteen maken en aan/uit met `intensity`.
+- **Meting van echte toestellen:** `node tools/meting-lees.mjs [--laatste n] [--sessie id]` leest /root/apps/steigertalk/meting.log (laadtijdlijn, fps, haperingen per sessie). Nieuwe fase: `meetFase("naam")` in `src/main.js`.
 
