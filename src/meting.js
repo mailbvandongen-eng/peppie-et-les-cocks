@@ -1,0 +1,64 @@
+// Stille meting op het echte toestel (Bob 14-12: "meten in plaats van gissen"). Niets in beeld. Verzamelt: het toestel (browser, scherm,
+// pixelverhouding, videokaart), de laadtijdlijn (fasen in src/main.js, en per map hoeveel er binnenkwam en hoe lang dat duurde), en tijdens het
+// spelen elke 10 s: beelden per seconde (gemiddeld en de 1 % traagste), een verdeling van de beeldtijden, de langste haperingen met wat er
+// toen gebeurde, tekenopdrachten en driehoeken, geheugen, verborgen pagina, draaien. Geen persoonsgegevens: alleen een willekeurige sessie-id.
+// Verstuurd naar talk.bobvindt.nl/meting (de steigertalk-server, /root/apps/steigertalk/meting.log), in pakketjes: bij het startscherm, daarna
+// elke 30 s, en bij het sluiten (sendBeacon). Een paar kB per minuut. Lezen: node tools/meting-lees.mjs.
+// Niet in de tests (Playwright), tenzij ?meting; nooit met ?geenmeting. ?metingurl=<adres> stuurt ergens anders heen (tests).
+const q = new URLSearchParams(location.search);
+const AAN = !q.has("geenmeting") && (!navigator.webdriver || q.has("meting"));
+const URL_ = q.get("metingurl") || "https://talk.bobvindt.nl/meting";
+const T0 = performance.now(), sessie = (() => { const a = new Uint8Array(6); crypto.getRandomValues(a); return [...a].map((x) => x.toString(36).padStart(2, "0")).join("").slice(0, 10); })();
+const wacht = [], fasen = [], gebeurd = [];   // wacht: nog te versturen records
+let renderer = null, versie = window.VERSIE ?? null, nu = "laden", startT = null, eersteBeeld = null;
+const r1 = (x) => Math.round(x * 10) / 10;
+
+/** Een fase in het laden of spelen (tijd sinds het openen van de pagina, ms). */
+export function fase(naam) { if (!AAN) return; const t = Math.round(performance.now()); fasen.push([naam, t]); if (naam === "start" && startT == null) startT = t; }
+/** Wat er nu gebeurt (komt bij een hapering in het verslag): "laden", "menu", "spelen", "bundel", … */
+export function bezig(wat) { nu = wat; }
+/** Iets gebeurde (draaien, verborgen, geheugen): komt in het volgende 10-s-record. */
+export function gebeurtenis(wat) { if (AAN && gebeurd.length < 30) gebeurd.push([wat, Math.round(performance.now())]); }
+
+let vorig = 0, n = 0, som = 0, lijst = [], erg = [], vensterT = 0; const HIST = [17, 25, 34, 50, 100, 250, 1000], hist = new Array(HIST.length + 1).fill(0);
+/** Elk beeld aanroepen (rAF-tijd). Goedkoop: een paar optellingen. */
+export function beeld(t) { if (!AAN) return;
+  if (vorig) { const d = t - vorig; n++; som += d; if (lijst.length < 1200) lijst.push(d); let i = 0; while (i < HIST.length && d >= HIST[i]) i++; hist[i]++;
+    if (d > 100) { erg.push([Math.round(d), nu, Math.round(t)]); if (erg.length > 12) { erg.sort((a, b) => b[0] - a[0]); erg.length = 6; } }
+    if (eersteBeeld == null && startT != null && nu === "spelen") { eersteBeeld = Math.round(t); fase("eerste beeld"); } }
+  vorig = t; if (!vensterT) vensterT = t; if (t - vensterT >= 10000) { venster(t); vensterT = t; } }
+
+function venster(t) { const s = [...lijst].sort((a, b) => a - b), laag = s.length ? s.slice(Math.floor(s.length * 0.99)) : [];
+  const i = renderer?.info?.render, m = performance.memory;
+  wacht.push({ soort: "10s", t: Math.round(t), nu, fps: n ? r1(1000 / (som / n)) : 0, laag1: laag.length ? r1(1000 / (laag.reduce((a, b) => a + b, 0) / laag.length)) : 0, beelden: n,
+    hist: hist.join(","), erg: erg.sort((a, b) => b[0] - a[0]).slice(0, 5), opdrachten: i?.calls ?? null, driehoeken: i?.triangles ?? null,
+    heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, gebeurd: gebeurd.splice(0) });
+  n = 0; som = 0; lijst = []; erg = []; hist.fill(0); }
+
+function toestel() { let gpu = null; try { const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch {}
+  return { ua: navigator.userAgent.slice(0, 200), scherm: `${screen.width}x${screen.height}`, venster: `${innerWidth}x${innerHeight}`, dpr: devicePixelRatio, pixelratio: renderer?.getPixelRatio?.() ?? null, gpu,
+    kernen: navigator.hardwareConcurrency ?? null, geheugenGB: navigator.deviceMemory ?? null, standalone: !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches), sw: !!navigator.serviceWorker?.controller }; }
+/** Per map onder assets/ (en lib/src/data): hoeveel bestanden, kB over de lijn, langste en laatste einde (ms sinds openen). */
+function bronnen() { const per = {}; for (const e of performance.getEntriesByType("resource")) { let p; try { p = new URL(e.name).pathname; } catch { continue; }
+    const m = p.match(/\/(assets\/[^/]+)\//) ?? p.match(/\/(assets|lib|src|data)\//); const k = m ? m[1] : "anders"; const x = (per[k] ??= { n: 0, kB: 0, max: 0, eind: 0 });
+    x.n++; x.kB += (e.transferSize || e.encodedBodySize || 0) / 1024; x.max = Math.max(x.max, e.duration); x.eind = Math.max(x.eind, e.responseEnd); }
+  for (const x of Object.values(per)) { x.kB = Math.round(x.kB); x.max = Math.round(x.max); x.eind = Math.round(x.eind); } return per; }
+
+function stuur(beacon = false) { if (!AAN || !wacht.length) return; const body = JSON.stringify({ sessie, versie, stuk: wacht.splice(0, 20) });
+  try { if (beacon && navigator.sendBeacon) navigator.sendBeacon(URL_, body); else fetch(URL_, { method: "POST", headers: { "content-type": "text/plain" }, body, keepalive: true }).catch(() => {}); } catch {} }
+
+/** Bij het startscherm: het toestel, de laadtijdlijn en wat er binnenkwam; daarna elke 30 s versturen. */
+export function startscherm(r, extra = {}) { if (!AAN) return; renderer = r; fase("startscherm"); bezig("menu");
+  const nav = performance.getEntriesByType("navigation")[0];
+  wacht.push({ soort: "laden", toestel: toestel(), html: nav ? { klaar: Math.round(nav.domContentLoadedEventEnd), geladen: Math.round(nav.loadEventEnd), kB: Math.round((nav.transferSize || 0) / 1024) } : null,
+    fasen: fasen.splice(0), bronnen: bronnen(), ...extra });
+  stuur(); setInterval(() => { if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(); }, 30000); }
+
+if (AAN) {
+  addEventListener("pagehide", () => { venster(performance.now()); if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(true); });
+  document.addEventListener("visibilitychange", () => { gebeurtenis(document.hidden ? "verborgen" : "zichtbaar"); if (document.hidden) { if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(true); } });
+  addEventListener("orientationchange", () => gebeurtenis(`draai ${innerWidth}x${innerHeight}`)); addEventListener("resize", () => gebeurtenis(`maat ${innerWidth}x${innerHeight}`));
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 200) gebeurtenis(`lang ${Math.round(e.duration)} ${nu}`); }).observe({ type: "longtask" }); } catch {}
+  addEventListener("error", () => gebeurtenis("fout"));
+}
+export const metingInfo = () => ({ AAN, sessie, wacht: wacht.length });

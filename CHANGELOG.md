@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 14-12-2026 · Stille meting op het echte toestel (Bob: meten in plaats van gissen)
+
+- `src/meting.js`: toestel (browser, scherm, pixelverhouding, videokaart), de laadtijdlijn (fasen in `src/main.js`, per map wat er binnenkwam),
+  en tijdens het spelen per 10 s: fps (gemiddeld en 1 %-laag), verdeling van beeldtijden, ergste haperingen met wat er gebeurde, opdrachten,
+  driehoeken, geheugen, bundelen, draaien, verborgen. Alleen een willekeurige sessie-id. Naar talk.bobvindt.nl/meting (nieuwe route in de
+  steigertalk-server, `meting.log`), ± 3 kB per 15 s, met sendBeacon bij het sluiten. Niet in de tests (tenzij `?meting`); `?geenmeting` zet uit.
+- Lezen: `node tools/meting-lees.mjs` (per sessie). Test: `node tools/meting.cjs` (en `--live`): komt aan, niets in beeld, 0,0002 ms per beeld.
+
 ## 13-12-2026 · Hotfix na Bobs proef op de iPhone
 
 - **Na Start een minuut niets:** de lamp van de tv in de duiventil werd pas bij Start gemaakt; een lamp erbij laat three.js alle 135 shaders
