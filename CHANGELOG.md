@@ -1,5 +1,19 @@
 # Wijzigingen
 
+## 15-12-2026 · Minder haperen (na de meting op Bobs iPhone)
+
+- **Meting (15-12, iPhone, iOS 18.7, beginscherm-app):** koude start: shaders vooraf 5,0 s, daarna in het startscherm bevroren 25,3 s en 17,4 s;
+  warme start: Start → eerste beeld 6,1 s, hapering 5,1 s bij "bundel 548" in het spel, telkens "bundel 23", spelen ± 33 fps (1 %-laag ± 20).
+- **Bundelen helemaal tijdens het laden:** eerst 2,8 s spel-tijd stil vooruitrekenen, dan bundelt hij achter het laadscherm; wat daarna toch
+  beweegt, gaat één keer uit de bundel en blijft los (geen "bundel 23" meer). De motor van een aangemeerde bellyboot is een eigen stijf ding.
+- **Alles één keer tekenen achter het laadscherm** (ook verborgen, ver weg, schaduw en spiegeling) in een vak van 1 pixel: op de iPhone maakt de
+  browser dan de pipelines en zet hij de texturen op de videokaart vóór het startscherm (`?geenwarm` zet uit).
+- **Meting uitgebreid:** per hapering de plek en wat er net gebeurde, cpu-tijd per beeld (reken, teken, spiegel), nieuwe shaders/texturen,
+  context kwijt; "start" telt maar één keer.
+- **Gemeten** (`tools/haperen.cjs`, CPU ×4): langste hapering tijdens 45 s lopen 2,1 → 0,4 s. Het laden duurt langer (het werk gebeurt nu daar).
+- **Getest:** test, meting, keukendoen, fysica, stoelwater, samen-spullen, draaien, waterterug, laadcheck, intro, kerst, alleshard, stoelweg.
+  `update.cjs` zakt op één punt, ook op main (niet door deze wijziging). Niet getest: de echte iPhone (dat doet de meting bij Bobs volgende rit).
+
 ## 14-12-2026 · Stille meting op het echte toestel (Bob: meten in plaats van gissen)
 
 - `src/meting.js`: toestel (browser, scherm, pixelverhouding, videokaart), de laadtijdlijn (fasen in `src/main.js`, per map wat er binnenkwam),
