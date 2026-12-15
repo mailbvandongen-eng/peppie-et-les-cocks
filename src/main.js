@@ -643,8 +643,11 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
   vlak.addEventListener("pointerup", los); vlak.addEventListener("pointercancel", los);
   const sc = $("#scope");
   let sc0 = 0, sct = 0;
-  sc.addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); scid = e.pointerId; scx = sc0 = e.clientX; sct = e.clientY; sc.setPointerCapture(scid); });
-  sc.addEventListener("pointermove", (e) => { if (e.pointerId === scid) { invoer.sonarSleep += (e.clientX - scx) / sc.clientWidth; scx = e.clientX; } });
+  // slepen in het menu van het toestel schuift de lijst; anders draait slepen de transducer
+  const inCanvas = (e) => { const r = sc.getBoundingClientRect(); return [((e.clientX - r.left) * sc.width) / r.width, ((e.clientY - r.top) * sc.height) / r.height]; };
+  let scVast = false, scy = 0;
+  sc.addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); scid = e.pointerId; scx = sc0 = e.clientX; scy = sct = e.clientY; sc.setPointerCapture(scid); scVast = !strepen() && !!scope.vast?.(...inCanvas(e)); });
+  sc.addEventListener("pointermove", (e) => { if (e.pointerId !== scid) return; if (scVast) { scope.sleep((e.clientX - scx) * sc.width / sc.clientWidth, (e.clientY - scy) * sc.height / sc.clientHeight); scx = e.clientX; scy = e.clientY; return; } invoer.sonarSleep += (e.clientX - scx) / sc.clientWidth; scx = e.clientX; });
   // een korte tik (zonder vegen) bedient de knoppen van het toestel: bereik, gevoeligheid, pauze
   sc.addEventListener("pointerup", (e) => { if (e.pointerId !== scid) return; scid = null; if (Math.abs(e.clientX - sc0) < 8 && Math.abs(e.clientY - sct) < 8) { const r = sc.getBoundingClientRect(); if ((strepen() ? chirp : scope).tik(((e.clientX - r.left) * sc.width) / r.width, ((e.clientY - r.top) * sc.height) / r.height)) { geluid.toon({ freq: 1400, duur: 0.04, gain: 0.03 }); belly.scopeT = 0; } } });
   sc.addEventListener("pointercancel", (e) => { if (e.pointerId === scid) scid = null; });
@@ -990,7 +993,7 @@ function kiesSpeler(naam) { if (cam.fp) { eigenHoofd(false); cam.fp = false; }  
   W.keuze?.toon(naam); try { localStorage.setItem("peppie-speler", naam); } catch {}
 }
 const belly = { wolk: null, pos: V(0, 0, 0), yaw: 0, sonar: 0, aas: 1, vis: null, klok: 0, scopeT: 0, top: V(0, 0, 0), slip: 0.75, vastTak: 0 };
-const scope = new Livescope(hud.scope), chirp = new Chirp(hud.scope); scope.vooruit = 20;
+const scope = new Livescope(hud.scope), chirp = new Chirp(hud.scope);   // het bereik (standaard 20 m) en de andere instellingen bewaart de livescope zelf (src/livescope.js)
 let spelerNaam = "paul"; const strepen = () => spelerNaam === "wim"; // Wim heeft geen livescope, alleen zijn strepenkijker
 const aasgedrag = new Aasgedrag(); let drilB = null; // de dril vanuit de bellyboat (src/meerval.js)
 function beginBelly() {
