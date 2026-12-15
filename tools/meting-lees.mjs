@@ -18,14 +18,14 @@ for (const s of lijst) {
   console.log(`         scherm ${t.scherm} venster ${t.venster} dpr ${t.dpr} (beeld ${t.pixelratio}) · gpu ${t.gpu} · beginscherm-app ${t.standalone} · service worker ${t.sw} · beeldstand ${laden?.beeld ?? "?"}`);
   if (laden?.html) console.log(`html: klaar ${sec(laden.html.klaar)} s, geladen ${sec(laden.html.geladen)} s, ${laden.html.kB} kB`);
   let vorig = 0; console.log("laden (s sinds openen, + duur):"); for (const [n, ms] of fasen) { console.log(`  ${sec(ms).padStart(6)}  +${sec(ms - vorig).padStart(5)}  ${n}`); vorig = ms; }
-  if (laden?.shaderMs != null) console.log(`  shaders vooraf: ${sec(laden.shaderMs)} s`);
+  if (laden?.shaderMs != null) console.log(`  shaders vooraf: ${sec(laden.shaderMs)} s${laden.warmMs != null ? ", alles één keer tekenen: " + sec(laden.warmMs) + " s" : ""}${laden.bundel != null ? ", nog te bundelen bij het startscherm: " + laden.bundel : ""}`);
   const br = Object.entries(laden?.bronnen ?? {}).sort((a, b) => b[1].eind - a[1].eind).slice(0, 8);
   if (br.length) console.log("binnengekomen (per map: bestanden, kB, langste, klaar op):\n" + br.map(([k, x]) => `  ${k.padEnd(18)} ${String(x.n).padStart(4)} ${String(x.kB).padStart(7)} kB  ${sec(x.max).padStart(5)} s  ${sec(x.eind).padStart(6)} s`).join("\n"));
   const tien = s.recs.filter((r) => r.soort === "10s");
   if (tien.length) { console.log("spelen (per 10 s: wat, fps gem / 1 %-laag, beelden >34 ms, opdrachten, driehoeken, heap):");
     for (const r of tien) { const h = r.hist.split(",").map(Number), traag = h.slice(3).reduce((a, b) => a + b, 0);
-      console.log(`  ${sec(r.t).padStart(6)} s ${String(r.nu).padEnd(7)} ${String(r.fps).padStart(5)} / ${String(r.laag1).padStart(5)} fps  ${String(traag).padStart(3)} traag  ${r.opdrachten ?? "?"} opdr  ${r.driehoeken ? (r.driehoeken / 1e6).toFixed(2) + " M" : "?"}${r.heapMB ? "  " + r.heapMB + " MB" : ""}${r.gebeurd?.length ? "  · " + r.gebeurd.map((g) => g[0]).join(", ") : ""}`); }
-    const erg = tien.flatMap((r) => r.erg ?? []).sort((a, b) => b[0] - a[0]).slice(0, 8); if (erg.length) console.log("ergste haperingen: " + erg.map(([ms, wat, op]) => `${ms} ms (${wat}, ${sec(op)} s)`).join(", "));
+      console.log(`  ${sec(r.t).padStart(6)} s ${String(r.nu).padEnd(7)} ${String(r.fps).padStart(5)} / ${String(r.laag1).padStart(5)} fps  ${String(traag).padStart(3)} traag  ${r.opdrachten ?? "?"} opdr  ${r.driehoeken ? (r.driehoeken / 1e6).toFixed(2) + " M" : "?"}${r.heapMB ? "  " + r.heapMB + " MB" : ""}${r.ms ? `  cpu reken ${r.ms.reken} / teken ${r.ms.teken} / spiegel ${r.ms.spiegel} ms` : ""}${r.shaders ? "  " + r.shaders + " shaders" : ""}${r.gebeurd?.length ? "  · " + r.gebeurd.map((g) => g[0]).join(", ") : ""}`); }
+    const erg = tien.flatMap((r) => r.erg ?? []).sort((a, b) => b[0] - a[0]).slice(0, 8); if (erg.length) console.log("ergste haperingen:\n  " + erg.map(([ms, wat, op, plek, voor]) => `${ms} ms (${wat}, ${sec(op)} s${plek ? ", " + plek : ""}${voor ? ", na: " + voor : ""})`).join("\n  "));
     const alle = tien.filter((r) => r.nu === "spelen"); if (alle.length) console.log(`gemiddeld tijdens spelen: ${(alle.reduce((a, r) => a + r.fps, 0) / alle.length).toFixed(1)} fps, 1 %-laag ${(alle.reduce((a, r) => a + r.laag1, 0) / alle.length).toFixed(1)} fps`); }
 }
 if (!lijst.length) console.log("nog geen metingen in", BESTAND);
