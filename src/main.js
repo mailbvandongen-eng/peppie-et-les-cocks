@@ -1601,7 +1601,7 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
   if (samen || inst || lod) { const { bundel, registreer } = await import("./bundel.js");
     for (const d of W.fys.dingen) registreer(d.g, { soort: "los" });   // oppakken, gooien, zitten, drijven
     // stijf: bewegen als één geheel, de onderdelen per materiaal samen en als kind eraan (rijden: draaien de wielen, dan gaat de auto uit de bundel)
-    if (samen) { for (const a of Object.values(W.autos ?? {})) if (a) registreer(a, { soort: "stijf" }); for (const a of aangemeerd) registreer(a.b, { soort: "stijf" });
+    if (samen) { for (const a of Object.values(W.autos ?? {})) if (a) registreer(a, { soort: "stijf" }); for (const a of aangemeerd) { const m = a.b.getObjectByName("motor"); if (m) registreer(m, { soort: "stijf" }); registreer(a.b, { soort: "stijf" }); }   /* (Bob 15-12) de motor apart: die beweegt soms los van de boot ("beugel: verplaatst" in de meting) */
       // de andere hengels (in de handen, in de boten): de molen (± 16 onderdelen) beweegt met de hengel mee; de stok zelf kan buigen (hengel.buig), die blijft los
       const steun = new Set(W.steunHengels ?? []), hengels = new Set(); scene.traverse((o) => { if (o.name === "molen" && o.parent && !steun.has(o.parent)) hengels.add(o.parent); });
       for (const h of hengels) { registreer(h, { soort: "stijf" }); for (const o of h.children) if (o.isMesh) registreer(o, { soort: "los" }); } }
@@ -1623,6 +1623,9 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
 // (hotfix 13-12, Bob: "na Start een minuut niets") Alle shaders vooraf maken, nog achter het laadscherm. Wat op het startscherm niet in beeld was
 // (de inrichting binnen, lichte versies, schaduwmeshes, wat de bundel verbergt) werd anders pas bij Start gemaakt, allemaal tegelijk.
 // compileAsync wacht op KHR_parallel_shader_compile als de browser dat kan; anders gebeurt het hier in één keer. ?geenvooraf_shaders: zonder (meten).
+// (Bob 15-12, meting op zijn iPhone: "bundel 548" gaf in het spel een hapering van 5 s) Eerst 2,8 s spel-tijd stil vooruitrekenen, zonder beeld:
+// dan staat alles wat stil staat stil (de bundel wacht 2 s op stilstand) en wordt er nog achter het laadscherm in één keer gebundeld.
+{ const oud = [spel.vasteDt, spel.geenBeeld]; spel.vasteDt = 0.05; spel.geenBeeld = true; for (let i = 0; i < 56; i++) { try { lusBeeld("test"); } catch (e) { console.warn("vooruit:", e.message); break; } } spel.vasteDt = oud[0]; spel.geenBeeld = oud[1]; }
 meetFase("bundel"); if (!new URLSearchParams(location.search).has("geenvooraf_shaders") && !window.__zonderBeeld) { const t0 = performance.now(); try { scene.updateMatrixWorld(true); await renderer.compileAsync(scene, camera); } catch (e) { console.warn("shaders vooraf:", e.message); } W.shaderMs = Math.round(performance.now() - t0); }
 meetFase("shaders"); $("#laden").hidden = true; $("#menu").hidden = false; meetStartscherm(renderer, { shaderMs: W.shaderMs ?? null, beeld: beeld.keuze ?? null, telefoon });
 // (13-12) nu pas wat later mocht: één tegelijk, met even rust ertussen, zodat het startscherm soepel blijft (W.laterKlaar = true als alles er is)

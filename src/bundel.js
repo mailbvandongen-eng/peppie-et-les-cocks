@@ -339,7 +339,7 @@ export function bundel(scene, opties = {}) {
     for (let n = 0; n < K.kijk && kijkI < dingLijst.length; n++, kijkI++) { const di = dingLijst[kijkI]; let weg = false;
       for (const l of di.leden) { const r = veranderd(l); if (r) { weg = true; tel.redenen[r] = (tel.redenen[r] ?? 0) + 1; tel.laatste = (l.o.name || l.ding.name || l.o.type) + ": " + r + (r === "ouder" ? " (" + (() => { for (let x = l.o.parent; x; x = x.parent) if (!x.visible) return x.name || x.type; return l.o.parent ? "niet in de scene" : "geen ouder"; })() + ")" : ""); break; } }
       if (weg) { const st = [...di.leden][0]?.stijf; for (const l of [...di.leden]) laatGaan(l); dingen.delete(di.root); tel.wachter++;
-        if (st && (st.userData.bundelTerug = (st.userData.bundelTerug ?? 0) + 1) <= 2) terug.push({ root: st, t: tijd + K.terug }); } }   // (hotfix 13-12) hooguit twee keer opnieuw: wat telkens weer beweegt (een dobberende motor), blijft daarna los; elk opnieuw samenvoegen gaf een hapering   // een stijf ding (de molen in een hand die even draait): later opnieuw proberen
+        } }   // (Bob 15-12) wat eenmaal bewoog, blijft voortaan los: niet opnieuw samenvoegen (dat gaf telkens een hapering, "bundel 23" in de meting)   // een stijf ding (de molen in een hand die even draait): later opnieuw proberen
     for (let i = terug.length - 1; i >= 0; i--) if (tijd >= terug[i].t) { const { root } = terug.splice(i, 1)[0]; if (root.parent && root.userData.bundel?.soort === "stijf") { if (!root.visible || !zichtbaarBoven(root)) terug.push({ root, t: tijd + K.terug }); else { verzamel(root, true); rondAfNa = tijd + 1; } } }
     for (const gr of groepen.values()) if (gr.vuil) bouw(gr); schaduwBouw(); }
 
