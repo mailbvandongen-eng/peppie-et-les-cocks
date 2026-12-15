@@ -1627,7 +1627,18 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
 // dan staat alles wat stil staat stil (de bundel wacht 2 s op stilstand) en wordt er nog achter het laadscherm in één keer gebundeld.
 { const oud = [spel.vasteDt, spel.geenBeeld]; spel.vasteDt = 0.05; spel.geenBeeld = true; for (let i = 0; i < 56; i++) { try { lusBeeld("test"); } catch (e) { console.warn("vooruit:", e.message); break; } } spel.vasteDt = oud[0]; spel.geenBeeld = oud[1]; }
 meetFase("bundel"); if (!new URLSearchParams(location.search).has("geenvooraf_shaders") && !window.__zonderBeeld) { const t0 = performance.now(); try { scene.updateMatrixWorld(true); await renderer.compileAsync(scene, camera); } catch (e) { console.warn("shaders vooraf:", e.message); } W.shaderMs = Math.round(performance.now() - t0); }
-meetFase("shaders"); $("#laden").hidden = true; $("#menu").hidden = false; meetStartscherm(renderer, { shaderMs: W.shaderMs ?? null, beeld: beeld.keuze ?? null, telefoon });
+meetFase("shaders");
+// (Bob 15-12) Op de iPhone (Metal) maakt de browser per shader ook nog een "pipeline" bij de eerste keer TEKENEN, en gaan texturen pas bij de eerste
+// keer tekenen naar de videokaart: in het startscherm bevroor het 25 s, en Start duurde 6 s. Daarom hier één keer alles tekenen (ook wat verborgen,
+// ver weg of buiten beeld is), met de schaduwkaart en de spiegeling erbij, maar in een vak van 1 pixel (dus bijna geen werk voor de pixels).
+if (!new URLSearchParams(location.search).has("geenwarm") && !window.__zonderBeeld) { const t0 = performance.now(); const terug = [];
+  try { scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { terug.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
+    renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); zon.shadow.needsUpdate = true; renderer.render(scene, camera);
+    for (let i = 0; i < 3; i++) water.stap(0); renderer.setRenderTarget(null); }
+  catch (e) { console.warn("warm tekenen:", e.message); }
+  finally { for (const [o, v, f] of terug) { o.visible = v; o.frustumCulled = f; } renderer.setScissorTest(false); renderer.setScissor(0, 0, innerWidth, innerHeight); }
+  W.warmMs = Math.round(performance.now() - t0); }
+$("#laden").hidden = true; $("#menu").hidden = false; meetStartscherm(renderer, { shaderMs: W.shaderMs ?? null, warmMs: W.warmMs ?? null, bundel: W.bundel?.rapport?.().wachtend ?? null, beeld: beeld.keuze ?? null, telefoon });
 // (13-12) nu pas wat later mocht: één tegelijk, met even rust ertussen, zodat het startscherm soepel blijft (W.laterKlaar = true als alles er is)
 (async () => { for (const [naam, f] of LATER) { await new Promise((ok) => setTimeout(ok, 400)); try { await f(); } catch (e) { console.warn("later:", naam, e.message); } } W.laterKlaar = true; })();
 window.__spel = { hoofdlampBelly, beeld, hengelTop: () => { hengel.g.updateMatrixWorld(true); return hengel.g.visible && kant.top ? [hengel.g.position.clone(), kant.top.clone()] : null; }, scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, get rest() { return rest; }, get spelerNaam() { return spelerNaam; }, scope, camera, stapDril, MISSIES };
