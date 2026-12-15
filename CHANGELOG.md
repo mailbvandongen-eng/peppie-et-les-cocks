@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## 16-12-2026 · Meting meteen, bijwerken robuuster, gpu-proef
+
+- **Meting:** meteen bij het openen een klein bericht (toestel, soort opening) en elke laadfase meteen; stopte de vorige keer vóór het einde,
+  dan meldt de volgende opening "vorige keer gestopt bij fase X na Y s"; ook "context kwijt". Test: `tools/meting.cjs`.
+- **Bijwerken:** de nieuwe service worker wordt al opgehaald zodra er een nieuwe versie online staat; ruimere wachttijd bij de tik (`tools/update.cjs` weer groen).
+- **Bundel:** de geometrie van stijve dingen blijft op de videokaart (een bellyboot die in de steigertalk uit de bundel gaat, gaf 268 ms).
+- **`?gpu-proef`:** na Start telkens 10 s een variant (geen spiegeling, schaduwkaart stil, geen water, geen bomen, geen grond, pixelverhouding 1)
+  met de fps in de meting, om te zien waar de videokaart vol zit. Test: `tools/gpuproef.cjs`.
+- Getest: test, meting, update, gpuproef, keukendoen, laadcheck, draaien.
+
 ## 15-12-2026 · Minder haperen (na de meting op Bobs iPhone)
 
 - **Meting (15-12, iPhone, iOS 18.7, beginscherm-app):** koude start: shaders vooraf 5,0 s, daarna in het startscherm bevroren 25,3 s en 17,4 s;
