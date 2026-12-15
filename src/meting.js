@@ -17,22 +17,30 @@ const r1 = (x) => Math.round(x * 10) / 10;
 export function fase(naam) { if (!AAN) return; const t = Math.round(performance.now()); fasen.push([naam, t]); if (naam === "start" && startT == null) startT = t; }
 /** Wat er nu gebeurt (komt bij een hapering in het verslag): "laden", "menu", "spelen", "bundel", … */
 export function bezig(wat) { nu = wat; }
+let plekFn = null; const tijd = { reken: 0, teken: 0, spiegel: 0 };
+/** Wie de meting een plek kan geven (bij een hapering): () => "modus x,z". */
+export function zetPlek(f) { plekFn = f; }
+/** CPU-tijd per onderdeel optellen (ms), per 10 s gemiddeld per beeld in het verslag: reken (spelregels), teken (renderer.render), spiegel. */
+export function tijdVoor(wat, ms) { if (AAN) tijd[wat] += ms; }
 /** Iets gebeurde (draaien, verborgen, geheugen): komt in het volgende 10-s-record. */
 export function gebeurtenis(wat) { if (AAN && gebeurd.length < 30) gebeurd.push([wat, Math.round(performance.now())]); }
 
-let vorig = 0, n = 0, som = 0, lijst = [], erg = [], vensterT = 0; const HIST = [17, 25, 34, 50, 100, 250, 1000], hist = new Array(HIST.length + 1).fill(0);
+let laatsteP = 0, laatsteT = 0, vorig = 0, n = 0, som = 0, lijst = [], erg = [], vensterT = 0; const HIST = [17, 25, 34, 50, 100, 250, 1000], hist = new Array(HIST.length + 1).fill(0);
 /** Elk beeld aanroepen (rAF-tijd). Goedkoop: een paar optellingen. */
 export function beeld(t) { if (!AAN) return;
   if (vorig) { const d = t - vorig; n++; som += d; if (lijst.length < 1200) lijst.push(d); let i = 0; while (i < HIST.length && d >= HIST[i]) i++; hist[i]++;
-    if (d > 100) { erg.push([Math.round(d), nu, Math.round(t)]); if (erg.length > 12) { erg.sort((a, b) => b[0] - a[0]); erg.length = 6; } }
+    if (d > 100) { let w = ""; try { w = plekFn?.() ?? ""; } catch {} erg.push([Math.round(d), nu, Math.round(t), w, gebeurd.slice(-3).map((g) => g[0]).join("|")]); if (erg.length > 12) { erg.sort((a, b) => b[0] - a[0]); erg.length = 6; } }
     if (eersteBeeld == null && startT != null && nu === "spelen") { eersteBeeld = Math.round(t); fase("eerste beeld"); } }
+  if (renderer) { const np = renderer.info.programs?.length ?? 0, nt = renderer.info.memory.textures; if (laatsteP && np > laatsteP) gebeurtenis(`shaders +${np - laatsteP}`); if (laatsteT && nt > laatsteT + 4) gebeurtenis(`texturen +${nt - laatsteT}`); if (np) laatsteP = np; if (nt && (nt > laatsteT + 4 || nt < laatsteT)) laatsteT = nt; }
   vorig = t; if (!vensterT) vensterT = t; if (t - vensterT >= 10000) { venster(t); vensterT = t; } }
 
 function venster(t) { const s = [...lijst].sort((a, b) => a - b), laag = s.length ? s.slice(Math.floor(s.length * 0.99)) : [];
   const i = renderer?.info?.render, m = performance.memory;
   wacht.push({ soort: "10s", t: Math.round(t), nu, fps: n ? r1(1000 / (som / n)) : 0, laag1: laag.length ? r1(1000 / (laag.reduce((a, b) => a + b, 0) / laag.length)) : 0, beelden: n,
     hist: hist.join(","), erg: erg.sort((a, b) => b[0] - a[0]).slice(0, 5), opdrachten: i?.calls ?? null, driehoeken: i?.triangles ?? null,
-    heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, gebeurd: gebeurd.splice(0) });
+    heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, ms: n ? { reken: r1(tijd.reken / n), teken: r1(tijd.teken / n), spiegel: r1(tijd.spiegel / n) } : null,
+    shaders: renderer?.info?.programs?.length ?? null, texturen: renderer?.info?.memory?.textures ?? null, gebeurd: gebeurd.splice(0) });
+  tijd.reken = tijd.teken = tijd.spiegel = 0;
   n = 0; som = 0; lijst = []; erg = []; hist.fill(0); }
 
 function toestel() { let gpu = null; try { const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch {}
@@ -48,7 +56,8 @@ function stuur(beacon = false) { if (!AAN || !wacht.length) return; const body =
   try { if (beacon && navigator.sendBeacon) navigator.sendBeacon(URL_, body); else fetch(URL_, { method: "POST", headers: { "content-type": "text/plain" }, body, keepalive: true }).catch(() => {}); } catch {} }
 
 /** Bij het startscherm: het toestel, de laadtijdlijn en wat er binnenkwam; daarna elke 30 s versturen. */
-export function startscherm(r, extra = {}) { if (!AAN) return; renderer = r; fase("startscherm"); bezig("menu");
+export function startscherm(r, extra = {}) { if (!AAN) return; renderer = r;
+  r.domElement.addEventListener("webglcontextlost", () => gebeurtenis("context kwijt")); r.domElement.addEventListener("webglcontextrestored", () => gebeurtenis("context terug")); fase("startscherm"); bezig("menu");
   const nav = performance.getEntriesByType("navigation")[0];
   wacht.push({ soort: "laden", toestel: toestel(), html: nav ? { klaar: Math.round(nav.domContentLoadedEventEnd), geladen: Math.round(nav.loadEventEnd), kB: Math.round((nav.transferSize || 0) / 1024) } : null,
     fasen: fasen.splice(0), bronnen: bronnen(), ...extra });

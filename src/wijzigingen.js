@@ -6,6 +6,9 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "15-12", titel: "Minder haperen", punten: [
+    "Het spel doet het zware werk nu tijdens het laden. Daarna hapert het startscherm niet meer en ben je na Start sneller in het spel.",
+  ] },
   { wanneer: "14-12", titel: "Meten hoe snel het loopt", punten: [
     "Het spel meet stil hoe snel het loopt, zodat we het beter kunnen maken. Je ziet er niets van.",
   ] },
