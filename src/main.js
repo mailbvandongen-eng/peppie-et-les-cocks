@@ -45,7 +45,7 @@ import { Kippen } from "./kippen.js";
 import { maakBellyboat2 as maakBellyboat, laadBoten } from "./bellyboat.js";
 import { maakWater } from "./water.js";
 import { laadBomen } from "./natuur.js";
-import { fase as meetFase, beeld as meetBeeld, bezig as meetBezig, startscherm as meetStartscherm, gebeurtenis as meetGebeurtenis, zetPlek as meetPlek, tijdVoor as meetTijd } from "./meting.js";   // (Bob 14-12) stille meting op het echte toestel
+import { fase as meetFase, beeld as meetBeeld, bezig as meetBezig, startscherm as meetStartscherm, gebeurtenis as meetGebeurtenis, zetPlek as meetPlek, tijdVoor as meetTijd, zetRenderer as meetRenderer, meld as meetMeld } from "./meting.js";   // (Bob 14-12) stille meting op het echte toestel
 import { lodVoor, lodNa } from "./lod.js";   // (13-12) lichte versies op afstand, alleen tijdens het tekenen
 import { maakVisbestand } from "./vissen.js";
 import { maakWaterplanten } from "./planten.js";
@@ -66,7 +66,7 @@ const LATER = [], laterAan = new URLSearchParams(location.search).has("later");
 const later = (naam, f) => (laterAan ? (LATER.push([naam, f]), null) : f());
 
 // ---------- beeld ----------
-const renderer = new THREE.WebGLRenderer({ antialias: !telefoon, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: !telefoon, powerPreference: "high-performance" }); meetRenderer(renderer);
 // ?snel: een lichte stand voor de tests op de server (geen videokaart): lage resolutie, geen schaduwen. Het spel zelf is hetzelfde.
 const SNEL = new URLSearchParams(location.search).has("snel");
 renderer.setPixelRatio(SNEL ? 0.5 : Math.min(devicePixelRatio, telefoon ? 1.5 : 2)); renderer.shadowMap.enabled = !SNEL; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -101,7 +101,7 @@ function schaduwVoorBeeld() { if (SCHADUW_OUD) return; const t = zon.target.posi
   t.copy(zonX).multiplyScalar(a).addScaledVector(zonY, b).addScaledVector(zonZ, c); zonGezet.copy(t); zon.position.copy(t).add(zonAf);
   beeldNr++; const spiegelt = renderer.info.render.frame !== renderTel; if (spiegelt) spiegelLaatst = beeldNr;   // het water rendert vóór het gewone beeld
   const nu = !telefoon || schaduwSinds >= 3 || (!spiegelt && (beeldNr - spiegelLaatst <= 2 || schaduwSinds >= 2));
-  zon.shadow.needsUpdate = nu; schaduwSinds = nu ? 1 : schaduwSinds + 1; }
+  zon.shadow.needsUpdate = nu && !W.gpuUit?.schaduw; schaduwSinds = nu ? 1 : schaduwSinds + 1; }
 // (hotfix 13-12, Bob: liggend vulde het beeld maar de linkerhelft) iOS geeft bij het draaien soms een resize-gebeurtenis terwijl innerWidth nog de oude
 // maat heeft, of helemaal geen (beginscherm-app). Daarom ook bij orientationchange en visualViewport, en elk beeld een goedkope controle (maatKlopt).
 let maatB = 0, maatH = 0;
@@ -1503,12 +1503,12 @@ function meldFout(e, waar = "lus") { console.error(e); const sleutel = waar + ":
 W.meldFout = meldFout;
 addEventListener("error", (e) => meldFout(e.error ?? e.message, "window")); addEventListener("unhandledrejection", (e) => meldFout(e.reason, "belofte"));
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
-  if (t !== "test") { requestAnimationFrame(lus); meetBeeld(t); }   // eerst: een fout in dit beeld mag het spel niet stilzetten
+  if (t !== "test") { requestAnimationFrame(lus); meetBeeld(t); gpuProef?.stap(t, spel.modus !== "menu"); }   // eerst: een fout in dit beeld mag het spel niet stilzetten
   const meetA = performance.now(); meetTeken = meetSpiegel = 0;
   maatKlopt();
   try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; }
   if (t !== "test") { meetTijd("teken", meetTeken); meetTijd("spiegel", meetSpiegel); meetTijd("reken", performance.now() - meetA - meetTeken - meetSpiegel); } }
-let meetTeken = 0, meetSpiegel = 0;   // (Bob 15-12) CPU-tijd per beeld voor de meting (src/meting.js)
+let meetTeken = 0, meetSpiegel = 0, gpuProef = null;   // (Bob 15-12) CPU-tijd per beeld voor de meting (src/meting.js)
 meetPlek(() => { const l = W.domein?.lokaal?.(loop.pos.clone()); return `${spel.modus} ${l ? Math.round(l.x) + "," + Math.round(l.z) : ""}${W.bundel?.tel?.laatste ? " · " + W.bundel.tel.laatste : ""}`; });
 function lusBeeld(t) {
   const echt = spel.vasteDt == null ? klok.getDelta() : 0, dt = spel.vasteDt ?? Math.min(echt, 0.05); beeld.stap(echt, spel.modus !== "menu"); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
@@ -1563,7 +1563,7 @@ function lusBeeld(t) {
   W.badmeester?.stap(dt); stapLegeBlikjes(dt); W.kerstKnipper?.(spel.t);   // (Bob 8-12) de lampjes van de kerstboom knipperen   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
   W.maaier?.altijd(dt, peppie.g.position);   // het gras groeit aan, de sprieten rond jou (src/maaier.js, Bob 5-12)
   const sp_ = spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? { x: loop.pos.x, z: loop.pos.z, v: loop.v } : null; kippen.stap(dt, sp_); W.stemmen?.stap(dt, sp_); if (spel.modus !== "blauw") W.blauw?.stap(dt, peppie, { x: 0, y: 0 });   /* na het uitstappen schommelt hij nog na */ W.zoek?.stap(dt); W.binnen?.stap(dt); W.weide?.stap(dt, sp_); W.madentafel?.stap(dt, sp_); /* madentafel, krabbelen, stofbad (lokaal 2-12) */ W.teckels.stap(dt, sp_); W.chez?.stap(dt); W.bewoners.stap(dt, (w) => W.vecht.stapMaat(w, dt) || !!W.nicoleNet?.heeft(w)); W.nicoleNet?.stap(dt); /* Nicole met het netje (lokaal 2-12) */ if (spel.modus === "belly" && boot.visible) W.nacht.richt(hoofdlampBelly()); W.nacht.stap(dt); W.pad?.stap(dt); /* de pad (lokaal 1-12) */ W.thermometer?.stap(dt); /* (Bob 6-12) */ W.grasHengels?.stap(dt); W.hengelsLos?.stap(dt); /* beetmelder en bellen in het gras (lokaal 2-12) */ W.daveRaam.stap(dt); W.davePlas.stap(dt); W.cobra?.stap(dt); /* (Bob 7-12) de cobra */ W.wakker.stap(dt); /* (Bob 5-12) */ /* S19 (lokaal 1-12) */ if (spel.modus !== "groen") W.groen.stap(dt, peppie, { x: 0, y: 0 });
-  invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera, () => { const t = zon.target.position, h = Math.max(0.2, zon.position.y - t.y); return { x: t.x, z: t.z, r: zon.shadow.camera.right * 1.42, sx: (t.x - zon.position.x) / h, sz: (t.z - zon.position.z) / h }; }); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) { const a = performance.now(); water.stap(dt); meetSpiegel = performance.now() - a; }   /* (6-12) tests zonder beeld: ook de spiegeling niet (die render kostte in SwiftShader soms 10 minuten voor één beeld) */ vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
+  invoer.Atik = invoer.Btik = invoer.slaTik = invoer.schopTik = invoer.opstaanTik = false; fx.stap(dt); bomen.stap(dt, camera, () => { const t = zon.target.position, h = Math.max(0.2, zon.position.y - t.y); return { x: t.x, z: t.z, r: zon.shadow.camera.right * 1.42, sx: (t.x - zon.position.x) / h, sz: (t.z - zon.position.z) / h }; }); bomen.zicht?.(peppie.g.visible && (spel.modus === "vrij" || spel.modus === "kant" || spel.modus === "talk") ? peppie.g.position : null); if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) if (!W.gpuUit?.spiegel) { const a = performance.now(); water.stap(dt); meetSpiegel = performance.now() - a; }   /* (6-12) tests zonder beeld: ook de spiegeling niet (die render kostte in SwiftShader soms 10 minuten voor één beeld) */ vb.stap(dt, spel.modus === "belly" ? belly.pos : spel.modus === "kant" || spel.modus === "rat" || spel.modus === "vrij" ? loop.pos.clone().addScaledVector(u, 20) : W.steiger.eind.clone().addScaledVector(u, 25), camera);
   { const n0 = W.bundel?.tel.bouwTel; W.bundel?.stap(dt, camera); if (W.bundel && W.bundel.tel.bouwTel !== n0) meetGebeurtenis(`bundel ${W.bundel.tel.bouwTel - (n0 ?? 0)}`); }   /* bundel: wachter, afstand (src/bundel.js, lokaal 2-12) */ if (!spel.geenBeeld && (!window.__zonderBeeld || spel.tekenNu)) { spel.tekenNu = false; schaduwVoorBeeld(); W.bundel?.voor?.(); lodVoor(camera); { const a = performance.now(); renderer.render(scene, camera); meetTeken = performance.now() - a; } lodNa(); W.bundel?.na?.(); }   /* tests zonder beeld (tools/omgeving.cjs, Bob 4-12): niet tekenen, tenzij spel.teken() */ if (!SCHADUW_OUD && (schaduwWacht -= dt) <= 0) { schaduwWacht = 1; schaduwRegel(); }   // wie werpt schaduw (lokaal 1-12)
   // in de drone-missie rechtsboven een tweede beeld: Paul en Bob op het gras, zodat je ze altijd ziet
   if (spel.modus === "drone" && piloot.lijst.length) { const el = $("#pip"), r = el.getBoundingClientRect(), H = renderer.domElement.clientHeight;
@@ -1635,7 +1635,7 @@ meetFase("shaders");
 // (Bob 15-12) Op de iPhone (Metal) maakt de browser per shader ook nog een "pipeline" bij de eerste keer TEKENEN, en gaan texturen pas bij de eerste
 // keer tekenen naar de videokaart: in het startscherm bevroor het 25 s, en Start duurde 6 s. Daarom hier één keer alles tekenen (ook wat verborgen,
 // ver weg of buiten beeld is), met de schaduwkaart en de spiegeling erbij, maar in een vak van 1 pixel (dus bijna geen werk voor de pixels).
-if (!new URLSearchParams(location.search).has("geenwarm") && !window.__zonderBeeld) { const t0 = performance.now(); const terug = [];
+if (!new URLSearchParams(location.search).has("geenwarm") && !window.__zonderBeeld) { meetFase("warm"); const t0 = performance.now(); const terug = [];
   try { scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { terug.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
     renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); zon.shadow.needsUpdate = true; renderer.render(scene, camera);
     for (let i = 0; i < 3; i++) water.stap(0); renderer.setRenderTarget(null); }
@@ -1646,4 +1646,5 @@ $("#laden").hidden = true; $("#menu").hidden = false; meetStartscherm(renderer, 
 // (13-12) nu pas wat later mocht: één tegelijk, met even rust ertussen, zodat het startscherm soepel blijft (W.laterKlaar = true als alles er is)
 (async () => { for (const [naam, f] of LATER) { await new Promise((ok) => setTimeout(ok, 400)); try { await f(); } catch (e) { console.warn("later:", naam, e.message); } } W.laterKlaar = true; })();
 window.__spel = { hoofdlampBelly, beeld, hengelTop: () => { hengel.g.updateMatrixWorld(true); return hengel.g.visible && kant.top ? [hengel.g.position.clone(), kant.top.clone()] : null; }, scene, geluid, knoppen, ring, lus, wimH, wimHengels, C, renderer, uitstappen, eigenBoot, mhR, mhL, aasgedrag, get drilB() { return drilB; }, bodycam, piloot, chirp, kiesSpeler, get dave() { return C.dave; }, get wim() { return C.wim; }, vb, kippen, zon, THREE, spel, W, start, belly, dr, rat, kant, loop, cam, invoer, dril, get peppie() { return peppie; }, get cocks() { return cocks; }, get rest() { return rest; }, get spelerNaam() { return spelerNaam; }, scope, camera, stapDril, MISSIES };
+if (new URLSearchParams(location.search).has("gpu-proef")) gpuProef = (await import("./gpuproef.js")).maakGpuProef({ renderer, water, bomen, W, meld: meetMeld, fase: meetFase });   // (Bob 16-12) waar zit de videokaart vol?
 requestAnimationFrame(lus);

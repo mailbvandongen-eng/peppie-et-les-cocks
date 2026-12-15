@@ -281,7 +281,7 @@ export function bundel(scene, opties = {}) {
     schaduwBouw(); schaduwLagen();
     if (K.vrijGeven) geefVrij(); tel.bouwMs = Math.round(performance.now() - t0); tel.samen = [...groepen.values()].filter((g) => g.mesh && g.soort === "samen").length; tel.herhaling = [...groepen.values()].filter((g) => g.mesh && g.soort === "herhaling").length; tel.stijf = [...groepen.values()].filter((g) => g.mesh && g.soort === "stijf").length; }
   /** Originele geometrie die alleen nog door onzichtbare gebundelde meshes gebruikt wordt: de GPU-kopie mag weg (de CPU-kopie blijft voor raycast en botsen). */
-  function geefVrij() { const gebruikt = new Set(); scene.traverse((o) => { if (!o.isMesh || !o.geometry) return; const l = leden.get(o); if (!l || !l.groep.mesh || l.groep.soort === "herhaling") gebruikt.add(o.geometry); });
+  function geefVrij() { const gebruikt = new Set(); scene.traverse((o) => { if (!o.isMesh || !o.geometry) return; const l = leden.get(o); if (!l || !l.groep.mesh || l.groep.soort === "herhaling" || l.groep.soort === "stijf") gebruikt.add(o.geometry); });   // (16-12) stijf: kan later uit de bundel (een bellyboot in de steigertalk, "naad: verplaatst"); dan zou de geometrie opnieuw naar de videokaart moeten (hapering)
     for (const l of leden.values()) if (!gebruikt.has(l.geo)) l.geo.dispose(); }
 
   // ---------- herhaling van dingen die bewegen of later bijkomen ----------

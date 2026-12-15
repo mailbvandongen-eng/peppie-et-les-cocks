@@ -112,7 +112,10 @@ setInterval(() => { if (nieuweVersie && !getoond) toon(); }, 2000);   // wachten
 export async function kijk() {
   if (document.visibilityState === "hidden" || navigator.onLine === false || !window.VERSIE) return nieuweVersie;
   try { const r = await fetch(new URL("versie.json", location.href).href, { cache: "no-store" }); if (!r.ok) return nieuweVersie;
-    const j = await r.json(); if (j?.versie && j.versie !== window.VERSIE) { nieuweVersie = j; toon(); } } catch {}
+    const j = await r.json(); if (j?.versie && j.versie !== window.VERSIE) { nieuweVersie = j; toon();
+      // (16-12) de nieuwe sw.js meteen al laten ophalen en installeren (hij wacht dan), zodat hij bij de tik op "bijwerken" klaarstaat;
+      // eerst gebeurde dat pas bij de tik, en op een trage telefoon was de tijd daarvoor (2 + 5 s) soms te kort
+      navigator.serviceWorker?.getRegistration().then((reg) => reg?.update()).catch(() => {}); } } catch {}
   return nieuweVersie;
 }
 /** Bijwerken (alleen na een tik): de wachtende service worker actief maken, dan opnieuw laden. Raakt localStorage niet aan. */
@@ -120,9 +123,9 @@ export async function bijwerken() {
   const k = $("#bijwerkKnop"); if (k) { k.disabled = true; k.textContent = "Bijwerken…"; }
   const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
-    const sw = navigator.serviceWorker, reg = sw && (await Promise.race([sw.getRegistration(), wacht(2000)]));
+    const sw = navigator.serviceWorker, reg = sw && (await Promise.race([sw.getRegistration(), wacht(6000)]));
     if (reg) {
-      await Promise.race([reg.update().catch(() => {}), wacht(5000)]);
+      await Promise.race([reg.update().catch(() => {}), wacht(10000)]);
       // een nieuwe sw.js die nog installeert: even op hem wachten
       if (reg.installing) await Promise.race([new Promise((r) => reg.installing.addEventListener("statechange", function f() { if (this.state !== "installing") { this.removeEventListener("statechange", f); r(); } })), wacht(8000)]);
       if (reg.waiting && sw.controller) {
