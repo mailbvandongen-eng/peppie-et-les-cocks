@@ -66,7 +66,7 @@ const LATER = [], laterAan = new URLSearchParams(location.search).has("later");
 const later = (naam, f) => (laterAan ? (LATER.push([naam, f]), null) : f());
 
 // ---------- beeld ----------
-const renderer = new THREE.WebGLRenderer({ antialias: !telefoon, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: !telefoon, powerPreference: "high-performance" }); meetRenderer(renderer);
 // ?snel: een lichte stand voor de tests op de server (geen videokaart): lage resolutie, geen schaduwen. Het spel zelf is hetzelfde.
 const SNEL = new URLSearchParams(location.search).has("snel");
 renderer.setPixelRatio(SNEL ? 0.5 : Math.min(devicePixelRatio, telefoon ? 1.5 : 2)); renderer.shadowMap.enabled = !SNEL; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1635,7 +1635,7 @@ meetFase("shaders");
 // (Bob 15-12) Op de iPhone (Metal) maakt de browser per shader ook nog een "pipeline" bij de eerste keer TEKENEN, en gaan texturen pas bij de eerste
 // keer tekenen naar de videokaart: in het startscherm bevroor het 25 s, en Start duurde 6 s. Daarom hier één keer alles tekenen (ook wat verborgen,
 // ver weg of buiten beeld is), met de schaduwkaart en de spiegeling erbij, maar in een vak van 1 pixel (dus bijna geen werk voor de pixels).
-if (!new URLSearchParams(location.search).has("geenwarm") && !window.__zonderBeeld) { const t0 = performance.now(); const terug = [];
+if (!new URLSearchParams(location.search).has("geenwarm") && !window.__zonderBeeld) { meetFase("warm"); const t0 = performance.now(); const terug = [];
   try { scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { terug.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
     renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); zon.shadow.needsUpdate = true; renderer.render(scene, camera);
     for (let i = 0; i < 3; i++) water.stap(0); renderer.setRenderTarget(null); }

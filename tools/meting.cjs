@@ -24,7 +24,15 @@ const LIVE = process.argv.includes("--live");
     moet(tien.length >= 1 && tien.every((r) => typeof r.fps === "number" && r.hist), `10-s-records: ${tien.length} (fps ${tien.map((r) => r.fps).join(", ")})`);
     const kB = JSON.stringify(pak).length / 1024; moet(kB < 12, `grootte ${kB.toFixed(1)} kB voor ± 15 s spelen`);
     moet(!JSON.stringify(pak).match(/speler|naam|paul|bob|dave|wim/i), "geen namen of spelersgegevens in de meting");
+    const begin = recs.find((r) => r.soort === "begin"), vroeg = pak.filter((x) => x.stuk?.some((r) => r.soort === "fasen" && r.fasen.some((f) => f[0] === "bomen")));
+    moet(!!begin && begin.opening && pak[0]?.stuk?.[0]?.soort === "begin", `meteen bij het openen een begin-bericht (opening ${begin?.opening})`);
+    moet(vroeg.length >= 1, "laadfasen gaan meteen weg (niet pas bij het startscherm)");
     const fs_ = recs.filter((r) => r.soort === "fasen").flatMap((r) => r.fasen.map((f) => f[0])); moet(fs_.includes("start") && fs_.includes("eerste beeld"), `fasen na het startscherm: ${fs_.join(", ")}`); }
+  // vorige keer niet netjes gestopt (bv. iOS sloot de pagina tijdens het laden): de volgende opening meldt dat
+  if (!LIVE) { pak.length = 0; await p.addInitScript(() => { if (!sessionStorage.getItem("nep")) { sessionStorage.setItem("nep", "1"); localStorage.setItem("peppie-meting-voortgang", JSON.stringify({ sessie: "oud123", versie: "x", fase: "shaders", t: 9000, startscherm: false, spelen: false, netjes: false })); } });
+    await p.reload({ timeout: 900000 }); await p.waitForTimeout(3000);
+    const b2 = pak.flatMap((x) => x.stuk ?? []).find((r) => r.soort === "begin");
+    moet(b2?.vorige?.fase === "shaders" && b2.vorige.sessie === "oud123" && b2.opening === "reload", `na een vastloper: "vorige keer gestopt bij ${b2?.vorige?.fase} na ${b2?.vorige?.s} s" (opening ${b2?.opening})`); }
   // de kosten per beeld van de meting zelf (na het versturen, met verzonnen beeldtijden)
   { const kost = await p.evaluate(async () => { const { beeld } = await import("./src/meting.js"); let t = 1e6; const a = performance.now(); for (let i = 0; i < 20000; i++) beeld((t += 16.7)); return (performance.now() - a) / 20000; });
   moet(kost < 0.3, `kosten per beeld ${kost.toFixed(4)} ms (< 0,3 ms)`); }

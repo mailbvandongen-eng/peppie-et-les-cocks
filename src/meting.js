@@ -13,8 +13,15 @@ const wacht = [], fasen = [], gebeurd = [];   // wacht: nog te versturen records
 let renderer = null, versie = window.VERSIE ?? null, nu = "laden", startT = null, eersteBeeld = null;
 const r1 = (x) => Math.round(x * 10) / 10;
 
-/** Een fase in het laden of spelen (tijd sinds het openen van de pagina, ms). */
-export function fase(naam) { if (!AAN) return; const t = Math.round(performance.now()); fasen.push([naam, t]); if (naam === "start" && startT == null) startT = t; }
+// (Bob 16-12) Een rit van Bob kwam nooit aan: de pagina stierf vóór het startscherm (daar werd pas verstuurd). Nu: meteen bij het openen een
+// klein bericht (toestel, soort opening, en hoe de vorige keer eindigde), en elke fase meteen. De voortgang staat ook in localStorage: kwam de
+// vorige keer niet netjes tot het einde (pagehide), dan meldt de volgende opening "vorige keer gestopt bij fase X na Y s".
+const VOORTGANG = "peppie-meting-voortgang", ls = { lees() { try { return JSON.parse(localStorage.getItem(VOORTGANG) ?? "null"); } catch { return null; } }, zet(v) { try { localStorage.setItem(VOORTGANG, JSON.stringify(v)); } catch {} } };
+let voortgang = { sessie, versie, fase: "begin", t: 0, startscherm: false, spelen: false, netjes: false };
+/** Een fase in het laden of spelen (tijd sinds het openen van de pagina, ms). Gaat meteen weg (klein), en staat in localStorage. */
+export function fase(naam) { if (!AAN) return; const t = Math.round(performance.now()); if (naam === "start" && startT == null) startT = t;
+  voortgang.fase = naam; voortgang.t = t; if (naam === "startscherm") voortgang.startscherm = true; if (naam === "eerste beeld") voortgang.spelen = true; ls.zet(voortgang);
+  if (renderer || naam === "startscherm") fasen.push([naam, t]); else { wacht.push({ soort: "fasen", fasen: [[naam, t]] }); stuur(); } }
 /** Wat er nu gebeurt (komt bij een hapering in het verslag): "laden", "menu", "spelen", "bundel", … */
 export function bezig(wat) { nu = wat; }
 let plekFn = null; const tijd = { reken: 0, teken: 0, spiegel: 0 };
@@ -56,18 +63,29 @@ function stuur(beacon = false) { if (!AAN || !wacht.length) return; const body =
   try { if (beacon && navigator.sendBeacon) navigator.sendBeacon(URL_, body); else fetch(URL_, { method: "POST", headers: { "content-type": "text/plain" }, body, keepalive: true }).catch(() => {}); } catch {} }
 
 /** Bij het startscherm: het toestel, de laadtijdlijn en wat er binnenkwam; daarna elke 30 s versturen. */
-export function startscherm(r, extra = {}) { if (!AAN) return; renderer = r;
-  r.domElement.addEventListener("webglcontextlost", () => gebeurtenis("context kwijt")); r.domElement.addEventListener("webglcontextrestored", () => gebeurtenis("context terug")); fase("startscherm"); bezig("menu");
+export function startscherm(r, extra = {}) { if (!AAN) return; renderer = r; fase("startscherm"); bezig("menu");
   const nav = performance.getEntriesByType("navigation")[0];
   wacht.push({ soort: "laden", toestel: toestel(), html: nav ? { klaar: Math.round(nav.domContentLoadedEventEnd), geladen: Math.round(nav.loadEventEnd), kB: Math.round((nav.transferSize || 0) / 1024) } : null,
     fasen: fasen.splice(0), bronnen: bronnen(), ...extra });
   stuur(); setInterval(() => { if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(); }, 30000); }
 
+/** Zo vroeg mogelijk (src/main.js direct na het maken van de renderer): de videokaart erbij, en melden als de WebGL-context wegvalt. */
+export function zetRenderer(r) { if (!AAN || !r) return; r.domElement.addEventListener("webglcontextlost", () => { gebeurtenis("context kwijt"); voortgang.fase += " · context kwijt"; ls.zet(voortgang); wacht.push({ soort: "fasen", fasen: [["context kwijt", Math.round(performance.now())]] }); stuur(true); });
+  let gpu = null; try { const gl = r.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch {}
+  wacht.push({ soort: "videokaart", gpu, max: (() => { try { const gl = r.getContext(); return gl.getParameter(gl.MAX_TEXTURE_SIZE); } catch { return null; } })() }); stuur(); }
+
 if (AAN) {
-  addEventListener("pagehide", () => { venster(performance.now()); if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(true); });
-  document.addEventListener("visibilitychange", () => { gebeurtenis(document.hidden ? "verborgen" : "zichtbaar"); if (document.hidden) { if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(true); } });
+  { const vorige = ls.lees(), nav = performance.getEntriesByType("navigation")[0];
+    wacht.push({ soort: "begin", opening: nav?.type ?? null, ua: navigator.userAgent.slice(0, 200), scherm: `${screen.width}x${screen.height}`, dpr: devicePixelRatio,
+      standalone: !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches), sw: !!navigator.serviceWorker?.controller,
+      vorige: vorige && !vorige.netjes ? { sessie: vorige.sessie, versie: vorige.versie, fase: vorige.fase, s: Math.round(vorige.t / 100) / 10, startscherm: vorige.startscherm, spelen: vorige.spelen, verborgen: !!vorige.verborgen } : null });
+    ls.zet(voortgang); stuur(); }
+  addEventListener("pagehide", () => { voortgang.netjes = true; ls.zet(voortgang); venster(performance.now()); if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(true); });
+  document.addEventListener("visibilitychange", () => { gebeurtenis(document.hidden ? "verborgen" : "zichtbaar"); voortgang.verborgen = document.hidden; ls.zet(voortgang); if (document.hidden) { if (fasen.length) wacht.push({ soort: "fasen", fasen: fasen.splice(0) }); stuur(true); } });
   addEventListener("orientationchange", () => gebeurtenis(`draai ${innerWidth}x${innerHeight}`)); addEventListener("resize", () => gebeurtenis(`maat ${innerWidth}x${innerHeight}`));
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration > 200) gebeurtenis(`lang ${Math.round(e.duration)} ${nu}`); }).observe({ type: "longtask" }); } catch {}
   addEventListener("error", () => gebeurtenis("fout"));
 }
+/** Een eigen record meteen versturen (bv. src/gpuproef.js). */
+export function meld(r) { if (!AAN) return; wacht.push(r); stuur(); }
 export const metingInfo = () => ({ AAN, sessie, wacht: wacht.length });

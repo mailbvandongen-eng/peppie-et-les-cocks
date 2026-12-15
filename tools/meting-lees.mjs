@@ -11,10 +11,12 @@ for (const r of fs.readFileSync(BESTAND, "utf8").split("\n")) { if (!r.trim()) c
 const lijst = [...per.values()].filter((s) => !SES || s.sessie === SES).sort((a, b) => a.eerst.localeCompare(b.eerst)).slice(-LAATSTE);
 const sec = (ms) => (ms / 1000).toFixed(1).replace(".", ",");
 for (const s of lijst) {
-  const laden = s.recs.find((r) => r.soort === "laden"), fasen = [...(laden?.fasen ?? []), ...s.recs.filter((r) => r.soort === "fasen").flatMap((r) => r.fasen)];
-  const t = laden?.toestel ?? {};
+  const laden = s.recs.find((r) => r.soort === "laden"), fasen = [...(laden?.fasen ?? []), ...s.recs.filter((r) => r.soort === "fasen").flatMap((r) => r.fasen)].sort((a, b) => a[1] - b[1]);
+  const t = laden?.toestel ?? {}, begin = s.recs.find((r) => r.soort === "begin"), gpu = s.recs.find((r) => r.soort === "videokaart");
   console.log(`\n=== sessie ${s.sessie} · versie ${s.versie} · ${s.eerst.slice(0, 16).replace("T", " ")} → ${s.laatst.slice(11, 16)} (UTC)`);
-  console.log(`toestel: ${(t.ua ?? "?").replace(/Mozilla\/5.0 /, "").slice(0, 110)}`);
+  if (begin) console.log(`opening: ${begin.opening} · ${begin.standalone ? "beginscherm-app" : "browser"} · service worker ${begin.sw}${begin.vorige ? ` · VORIGE KEER NIET NETJES GESTOPT: sessie ${begin.vorige.sessie} (versie ${begin.vorige.versie}) bij fase "${begin.vorige.fase}" na ${begin.vorige.s} s, startscherm ${begin.vorige.startscherm}, gespeeld ${begin.vorige.spelen}, verborgen ${begin.vorige.verborgen}` : ""}`);
+  if (gpu) console.log(`gpu: ${gpu.gpu} (max textuur ${gpu.max})`);
+  console.log(`toestel: ${(t.ua ?? begin?.ua ?? "?").replace(/Mozilla\/5.0 /, "").slice(0, 110)}`);
   console.log(`         scherm ${t.scherm} venster ${t.venster} dpr ${t.dpr} (beeld ${t.pixelratio}) · gpu ${t.gpu} · beginscherm-app ${t.standalone} · service worker ${t.sw} · beeldstand ${laden?.beeld ?? "?"}`);
   if (laden?.html) console.log(`html: klaar ${sec(laden.html.klaar)} s, geladen ${sec(laden.html.geladen)} s, ${laden.html.kB} kB`);
   let vorig = 0; console.log("laden (s sinds openen, + duur):"); for (const [n, ms] of fasen) { console.log(`  ${sec(ms).padStart(6)}  +${sec(ms - vorig).padStart(5)}  ${n}`); vorig = ms; }
