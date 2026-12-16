@@ -1,5 +1,15 @@
 # Wijzigingen
 
+## 16-12-2026 · LiveScope: Vol zonder spelknoppen, transducer draait mee, rodere bodem
+
+- **Vol (alleen de livescope):** de stuurknop, A/B, op/neer, links/rechts, weg, cobra en opstaan zijn weg (klasse `scopeVol` op body), zodat de
+  schermknoppen van het toestel vrij zijn, zoals op het echte scherm. Hoog/Zelf, de bodycam (dril), het menu en andere modi: weer terug.
+  De controller werkt gewoon.
+- **De transducer aan de stang** (`src/bellyboat.js`, `stand()`) staat zoals de Oriëntatie: Vooruit (zoals het was), Omlaag (recht naar beneden),
+  Perspectief (± 18° omlaag en een kwartslag gerold, de brede waaier plat). Automatisch = de stand waarin hij aan de stang zit (Vooruit).
+- **Bodem:** grote rode vlekken in de kern, iets meer schuine strepen en een rafeliger onderkant, naast Bobs opname gelegd.
+- **Getest:** `tools/livescope923.cjs` (uitgebreid: Vol zonder knoppen, Hoog met knoppen, transducer draait mee en terug).
+
 ## 16-12-2026 · De meter van Wim (Bob: "een signature move van Wim, de rest doet het soms na")
 
 - **Nieuw `src/meter.js`:** een houding over elke beweging heen (ná alle mixers, vlak voor het tekenen): bovenarmen langs het lijf met de

@@ -63,9 +63,10 @@ void main() {
     float streep = vruis(vec2((I * 0.9 - J * 1.6) * 0.09, (I * 0.3 + J * 0.9) * 0.6)) * 0.6 + vruis(vec2(I * 0.05 + 7.0, J * 0.12)) * 0.4;
     float fijn = vruis(vec2((I * 1.4 - J * 2.2) * 0.25, (I + J) * 0.9)), fijner = vruis(vec2((I * 3.1 - J * 4.4) * 0.35, (I + J) * 2.2));
     float dikte = (0.65 + vruis(vec2(I * 0.018 + 3.0, 1.7)) * 0.55) * (1.0 - abs(v) / 50.0);
-    s = 0.36 + kern * 0.62 * dikte + (streep - 0.5) * 0.38 + (fijn - 0.5) * 0.16 + (fijner - 0.5) * 0.06 + (grof - 0.5) * 0.08 - (1.0 - kern) * 0.12;
+    float vlek = vruis(vec2(I * 0.11 + 5.0, J * 0.3)) * 0.6 + vruis(vec2(I * 0.32, J * 0.7)) * 0.4;   // grote rode vlekken in de kern (Bobs opname)
+    s = 0.42 + kern * (0.64 + (vlek - 0.45) * 0.6) * dikte + (streep - 0.5) * 0.38 + (fijn - 0.5) * 0.12 + (fijner - 0.5) * 0.04 + (grof - 0.5) * 0.04 - (1.0 - kern) * 0.17;
     if (x_ < 0.12) s *= smoothstep(-0.05, 0.12, x_ + (fijner - 0.5) * 0.12);
-    s = mix(s, 0.05 + grof * 0.04, smoothstep(0.72, 1.0, x_ + (streep - 0.5) * 0.35));   // de onderkant loopt rafelig uit
+    s = mix(s, 0.05 + grof * 0.04, smoothstep(0.66, 1.0, x_ + (streep - 0.5) * 0.5));   // de onderkant loopt rafelig uit
   } else {
     // onder de bodem: donker met schuine vegen, en "spoken" (schuine strepen) door de harde bodem; Ghost afwijzen dempt ze
     float veeg = vruis(vec2((I * 0.35 + J * 0.15) * 0.12, (J * 0.35 - I * 0.12) * 0.05)) * vruis(vec2(I * 0.6 - J * 0.3, J * 0.25)), diep = d - b - BAND; onder = 1.0;
