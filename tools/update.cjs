@@ -56,7 +56,7 @@ const zichtbaar = (p, sel) => p.evaluate((s) => { const e = document.querySelect
   moet(await p.evaluate(() => localStorage.getItem("peppie-wijzigingen-gezien")) === id, "het nieuwste blok staat als gezien bewaard");
   moet(!(await zichtbaar(p, "#bijwerkKnop")), "geen bijwerkknop zolang versie.json gelijk is");
   await p.click("#wzOk"); moet(!(await zichtbaar(p, "#wijzigingen")), "Sluiten sluit het scherm");
-  await p.click("#versie"); moet(await zichtbaar(p, "#wijzigingen") && !(await zichtbaar(p, "#wzNooit")), "tik op het versienummer opent het scherm (zonder 'Niet meer tonen')");
+  await p.click("#versie"); await wacht(900); /* (16-12) het scherm opent 600 ms na de tik (5 snelle tikken: gpu-proef) */ moet(await zichtbaar(p, "#wijzigingen") && !(await zichtbaar(p, "#wzNooit")), "tik op het versienummer opent het scherm (zonder 'Niet meer tonen')");
   const tekst = await p.$eval("#wijzigingen .lijst", (e) => e.textContent); moet(tekst.includes("Met stoel en al het water in") && tekst.includes("Kies je karakter"), "de lijst toont de versies");
   await p.keyboard.press("Escape"); moet(!(await zichtbaar(p, "#wijzigingen")), "Escape sluit het scherm");
   // de service worker heeft de pagina overgenomen (eerste start: clients.claim)
@@ -76,6 +76,7 @@ const zichtbaar = (p, sel) => p.evaluate((s) => { const e = document.querySelect
   await p.evaluate(async () => { const s = window.__spel; document.querySelector("#menu").hidden = true; await s.start("vrij"); });
   const ladingenVoor = ladingen;
   versieJson = { versie: "nieuw-test", datum: "7-12, 09:00" };
+  swExtra = `\nself.addEventListener("message", (e) => { if (e.data === "welke") e.source.postMessage("v2"); });\n`;   // (16-12) een echte uitrol: nieuwe sw.js en versie.json tegelijk (het spel haalt de sw.js al op zodra het de nieuwe versie ziet)
   const r3 = await p.evaluate(async () => { const B = window.__bijwerken, chat = document.querySelector("#chatInvoer"); chat.hidden = false; chat.querySelector("input").focus();
     await B.kijk(); await new Promise((r) => setTimeout(r, 4500)); const tijdensChat = { gevonden: !!B.staat().nieuweVersie, bolletje: document.querySelector("#stop").classList.contains("nieuw"), knop: !!document.querySelector("#bijwerkKnop") };
     chat.hidden = true; chat.querySelector("input").blur(); await new Promise((r) => setTimeout(r, 3000));
@@ -93,7 +94,7 @@ const zichtbaar = (p, sel) => p.evaluate((s) => { const e = document.querySelect
 
   // ---------- 4. bijwerken ----------
   const voor = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
-  swExtra = `\nself.addEventListener("message", (e) => { if (e.data === "welke") e.source.postMessage("v2"); });\n`; const swVoor = swGehaald;
+  const swVoor = swGehaald;
   versieJson = null;   // na het herladen is de pagina zelf de nieuwste
   const ladingenVoor4 = ladingen;
   await p.click("#bijwerkKnop");
