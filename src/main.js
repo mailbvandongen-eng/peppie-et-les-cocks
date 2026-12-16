@@ -643,10 +643,20 @@ const cam = { yaw: huis.yaw + Math.PI, pitch: 0.28, afstand: 5, sleep: 0, zYaw: 
   vlak.addEventListener("pointerup", los); vlak.addEventListener("pointercancel", los);
   const sc = $("#scope");
   let sc0 = 0, sct = 0;
-  sc.addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); scid = e.pointerId; scx = sc0 = e.clientX; sct = e.clientY; sc.setPointerCapture(scid); });
-  sc.addEventListener("pointermove", (e) => { if (e.pointerId === scid) { invoer.sonarSleep += (e.clientX - scx) / sc.clientWidth; scx = e.clientX; } });
+  // slepen in het menu van het toestel schuift de lijst; anders draait slepen de transducer
+  const inCanvas = (e) => { const r = sc.getBoundingClientRect(); return [((e.clientX - r.left) * sc.width) / r.width, ((e.clientY - r.top) * sc.height) / r.height]; };
+  let scVast = false, scy = 0;
+  // twee vingers: knijpen of spreiden = in- en uitzoomen (handleiding: Inzoomen), dan draait de transducer niet en telt het niet als tik
+  const vingers = new Map(); let knijpD = 0;
+  const knijpStap = () => { const [p, q] = [...vingers.values()], dd = Math.hypot(p.x - q.x, p.y - q.y), r = sc.getBoundingClientRect(); if (knijpD > 0 && !strepen()) scope.knijp(dd / knijpD, (((p.x + q.x) / 2 - r.left) * sc.width) / r.width, (((p.y + q.y) / 2 - r.top) * sc.height) / r.height); knijpD = dd; };
+  sc.addEventListener("pointerdown", (e) => { vingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (vingers.size === 2) { knijpD = 0; knijpStap(); scid = null; belly.scopeT = 0; return; } });
+  sc.addEventListener("pointermove", (e) => { if (!vingers.has(e.pointerId)) return; vingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (vingers.size === 2) { knijpStap(); belly.scopeT = 0; } });
+  for (const ev of ["pointerup", "pointercancel"]) sc.addEventListener(ev, (e) => { vingers.delete(e.pointerId); knijpD = 0; });
+  sc.addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); if (vingers.size > 1) return; scid = e.pointerId; scx = sc0 = e.clientX; scy = sct = e.clientY; sc.setPointerCapture(scid); scVast = !strepen() && !!scope.vast?.(...inCanvas(e)); });
+  sc.addEventListener("pointermove", (e) => { if (e.pointerId !== scid || vingers.size > 1) return; if (scVast) { scope.sleep((e.clientX - scx) * sc.width / sc.clientWidth, (e.clientY - scy) * sc.height / sc.clientHeight); scx = e.clientX; scy = e.clientY; return; } invoer.sonarSleep += (e.clientX - scx) / sc.clientWidth; scx = e.clientX; });
   // een korte tik (zonder vegen) bedient de knoppen van het toestel: bereik, gevoeligheid, pauze
-  sc.addEventListener("pointerup", (e) => { if (e.pointerId !== scid) return; scid = null; if (Math.abs(e.clientX - sc0) < 8 && Math.abs(e.clientY - sct) < 8) { const r = sc.getBoundingClientRect(); if ((strepen() ? chirp : scope).tik(((e.clientX - r.left) * sc.width) / r.width, ((e.clientY - r.top) * sc.height) / r.height)) { geluid.toon({ freq: 1400, duur: 0.04, gain: 0.03 }); belly.scopeT = 0; } } });
+  sc.addEventListener("pointerup", (e) => { if (e.pointerId !== scid) return; scid = null; if (Math.abs(e.clientX - sc0) < 8 && Math.abs(e.clientY - sct) < 8) { const r = sc.getBoundingClientRect(); if ((strepen() ? chirp : scope).tik(((e.clientX - r.left) * sc.width) / r.width, ((e.clientY - r.top) * sc.height) / r.height)) { geluid.toon({ freq: 1400, duur: 0.04, gain: 0.03 }); belly.scopeT = 0; } }
+    sc.style.zIndex = !strepen() && (scope.menu || scope.balk) ? "4" : ""; });   // het menu van het toestel open: het scherm ligt boven de spelknoppen (anders tik je op de A-knop in plaats van op Menu)
   sc.addEventListener("pointercancel", (e) => { if (e.pointerId === scid) scid = null; });
   for (const [id, naam] of [["#knopA", "A"], ["#knopB", "B"], ["#knopOp", "op"], ["#knopNeer", "neer"], ["#knopLinks", "links"], ["#knopRechts", "rechts"]]) { const k = $(id);
     k.addEventListener("pointerdown", (e) => { e.preventDefault(); geluid.start(); const n = knopNaar(naam); invoer[n] = true; if (n === "A") invoer.Atik = true; if (n === "B") invoer.Btik = true; k.dataset.n = n; k.classList.add("in"); });
@@ -990,7 +1000,7 @@ function kiesSpeler(naam) { if (cam.fp) { eigenHoofd(false); cam.fp = false; }  
   W.keuze?.toon(naam); try { localStorage.setItem("peppie-speler", naam); } catch {}
 }
 const belly = { wolk: null, pos: V(0, 0, 0), yaw: 0, sonar: 0, aas: 1, vis: null, klok: 0, scopeT: 0, top: V(0, 0, 0), slip: 0.75, vastTak: 0 };
-const scope = new Livescope(hud.scope), chirp = new Chirp(hud.scope); scope.vooruit = 20;
+const scope = new Livescope(hud.scope), chirp = new Chirp(hud.scope);   // het bereik (standaard 20 m) en de andere instellingen bewaart de livescope zelf (src/livescope.js)
 let spelerNaam = "paul"; const strepen = () => spelerNaam === "wim"; // Wim heeft geen livescope, alleen zijn strepenkijker
 const aasgedrag = new Aasgedrag(); let drilB = null; // de dril vanuit de bellyboat (src/meerval.js)
 function beginBelly() {
@@ -1080,7 +1090,7 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
   if (b.wolk && (b.wolk.t += dt) > 3) b.wolk = null;
   // het scherm: tien keer per seconde een nieuw beeld, ook op het toestel op de arm
   if ((b.scopeT -= dt) <= 0) { b.scopeT = 0.1; const nu = new Date(), av = zie(top.x, top.z, b.aas), tijd = `${String(nu.getHours()).padStart(2, "0")}:${String(nu.getMinutes()).padStart(2, "0")}`;
-    const inBeeld = []; for (const v of vb.alle()) { const a = zie(v.x, v.z, v.d); if (a === null) continue; inBeeld.push({ v: a, d: v.d, lengte: v.lengte, hoek: v.h - sy, soort: v.soort, buig: Math.max(-1, Math.min(1, (v.draai ?? 0) * 2)), staand: v === b.vis && v.lengte >= 1.8 && drilB?.fase !== "omhoog", vis: v }); }
+    const inBeeld = []; for (const v of vb.alle()) { const a = zie(v.x, v.z, v.d); if (a === null) continue; inBeeld.push({ v: a, d: v.d, lengte: v.lengte, hoek: v.h - sy, soort: v.soort, zij: (v.x - bron.x) * rb.x + (v.z - bron.z) * rb.z, buig: Math.max(-1, Math.min(1, (v.draai ?? 0) * 2)), staand: v === b.vis && v.lengte >= 1.8 && drilB?.fase !== "omhoog", vis: v }); }
     if (strepen() && W.kabel?.kwijt) { const c = hud.scope.getContext("2d"); c.fillStyle = "#040506"; c.fillRect(0, 0, hud.scope.width, hud.scope.height); }   // Wims kabeltje ligt nog ergens: het scherm blijft zwart (src/kabel.js)
     else if (strepen()) { const r = (x, z) => Math.hypot(x - bron.x, z - bron.z);
       chirp.stap(0.1, { onder: W.diepte(bron.x, bron.z), vissen: vb.alle().map((v) => ({ r: r(v.x, v.z), d: v.d, lengte: v.lengte })).filter((q) => q.r < 8),
@@ -1090,6 +1100,8 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
     } else scope.teken({ bodem: (v) => W.diepte(bron.x + fb.x * v, bron.z + fb.z * v), vissen: inBeeld, aas: drilB || av === null ? null : { v: av, d: b.aas }, wolk: b.wolk ? (() => { const wv = zie(b.wolk.x, b.wolk.z); return wv === null ? null : { v: wv, d: b.wolk.d, t: b.wolk.t }; })() : null,
       school: vb.scholen.flatMap((q) => { const out = []; for (let i = 0; i < q.n; i++) { const o = vb.schoolPunt(q, i), v = zie(o.x, o.z); if (v !== null) out.push({ v, d: o.d }); } return out; }), planten: planten.inBundel(zie),
       takken: (W.takLijnen?.() ?? []).map((t_) => { const va = zie(t_.a[0], t_.a[2]), vb_ = zie(t_.b[0], t_.b[2]); return va === null && vb_ === null ? null : { v0: va ?? vb_, d0: t_.a[1], v1: vb_ ?? va, d1: t_.b[1] }; }).filter(Boolean),
+      ...(scope.stand() === "perspectief" ? { bodemXY: (l, f_) => W.diepte(bron.x + fb.x * f_ + rb.x * l, bron.z + fb.z * f_ + rb.z * l),   // Perspectief: de bodem en de vissen om de boot, van boven
+        rond: vb.alle().map((v) => { const rx = v.x - bron.x, rz = v.z - bron.z; return { f: rx * fb.x + rz * fb.z, l: rx * rb.x + rz * rb.z, d: v.d, lengte: v.lengte, hoek: v.h - sy, soort: v.soort }; }).filter((q) => q.f > 0 && q.f < 70) } : {}),
       richting: kortsteHoek(sy - huis.yaw), boot: kortsteHoek(b.yaw - huis.yaw) /* (Bob 3-12) als een kaartje met de overkant boven: draai je de boot, dan draaien de boot en de bundel mee */, onder: W.diepte(bron.x, bron.z), snelheid: Math.abs(b.v) * 1.944, volt: 12.5, temp: 14.78 + Math.sin(b.klok * 0.4) * 0.02, tijd });
     scopeTex.needsUpdate = true; }
   // de camera: tijdens de dril door je eigen ogen (bodycam); anders volgt hij de boot (tenzij je net zelf rondkeek)
@@ -1643,7 +1655,7 @@ meetFase("shaders");
 if (!new URLSearchParams(location.search).has("geenwarm") && !window.__zonderBeeld) { meetFase("warm"); const t0 = performance.now(); const terug = [];
   try { scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { terug.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
     renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); zon.shadow.needsUpdate = true; renderer.render(scene, camera);
-    for (let i = 0; i < 3; i++) water.stap(0); renderer.setRenderTarget(null); }
+    for (let i = 0; i < 3; i++) water.stap(0); renderer.setRenderTarget(null); scope.opwarmen(); }   // ook de shaders van de livescope (src/livescope-gl.js)
   catch (e) { console.warn("warm tekenen:", e.message); }
   finally { for (const [o, v, f] of terug) { o.visible = v; o.frustumCulled = f; } renderer.setScissorTest(false); renderer.setScissor(0, 0, innerWidth, innerHeight); }
   W.warmMs = Math.round(performance.now() - t0); }
