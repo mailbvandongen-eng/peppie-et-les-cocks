@@ -1,5 +1,20 @@
 # Wijzigingen
 
+## 16-12-2026 · De meter van Wim (Bob: "een signature move van Wim, de rest doet het soms na")
+
+- **Nieuw `src/meter.js`:** een houding over elke beweging heen (ná alle mixers, vlak voor het tekenen): bovenarmen langs het lijf met de
+  ellebogen tegen de heupen, bovenlijf iets achterover (staand 0,24 rad over drie rugbotten, zittend 0,12; de nek houdt de blik recht),
+  onderarmen naar voren en 25° naar buiten, handen plat met de duim omhoog (onderarm en pols gedraaid), vingers gestrekt en tegen elkaar.
+  In 0,35 s erin, ± 1,9 s vasthouden met twee knikjes van de onderarmen, in 0,45 s terug. Zittend: alleen armen en leunen, onderarmen iets hoger
+  (boven de dijen). Een drank in de rechterhand gaat mee met de hand; Wim legt bij de steigertalk de hengel even op de steun.
+- **Alleen Wim:** knop `#meterKnop` (twee handen met een vis; game-icons.net "palm" van Lorc en "double-fish" van Delapouite, CC BY 3.0,
+  samengevoegd) boven de vuist, bij vrij rondlopen en de steigertalk; controller L1, toets M, en in het controllermenu. Lopen breekt hem af.
+- **Nadoen:** wie binnen 8 m staat of zit, Wim kan zien en niets anders doet (alleen in een rusthouding: niet lopen, drinken, vechten,
+  zwemmen, dragen of rijden), doet het met kans 0,3 na, na 0,5–2 s. Nooit de speler. Bij de steigertalk doet iemand het af en toe uit zichzelf,
+  en na een vangst vanaf 0,8 m soms ook. Getallen: `assets/gedrag.json` "meter".
+- **Samen spelen:** de stand stuurt een teller `meter` mee (`src/samen.js`, steigertalk-server stuurt hem door); de anderen zien de beweging
+  bij jouw figuur.
+- **Test:** `node tools/wimmove.cjs` (met `BEELD=1` beelden op telefoonformaat).
 ## 16-12-2026 · Laadbalk, groei-onderzoek, gpu-proef met 5 tikken
 
 - **Na 30–60 s van 55 naar 25 fps (Bobs meting):** `tools/groei.cjs` (5 min vrij en steigertalk, CPU ×4) vindt niets dat groeit: objecten, meshes,

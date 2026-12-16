@@ -6,6 +6,9 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "16-12", titel: "De meter van Wim", punten: [
+    "Speel je Wim, dan laat hij met een knop zien hoe groot die vis was. Soms doen de anderen het na.",
+  ] },
   { wanneer: "16-12", titel: "Bobs hoodie met capuchon", punten: [
     "Bobs hoodie lijkt nu echt op zijn foto: grijsgroen en ruim, en dicht tot tegen de nek.",
     "De capuchon ligt dik in zijn nek en op zijn rug, en beweegt mee als hij loopt of gooit.",

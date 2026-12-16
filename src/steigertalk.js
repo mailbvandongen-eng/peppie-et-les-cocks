@@ -211,7 +211,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
       // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),
       // de hand via de greep uit de greepbank (W.houd). Zit hij er niet (of speelt iemand anders hem over het net), dan ligt de hengel op de steun.
-      const bocht = melder.aan ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && w.mep?.hand !== "L");   // mept hij links: de hengel even op de steun (rechts mept hij met zijn Fristi)
+      const bocht = melder.aan ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && w.mep?.hand !== "L" && !W.meter?.doet(w));   /* (Bob 16-12) de meter: de hengel even op de steun */   // mept hij links: de hengel even op de steun (rechts mept hij met zijn Fristi)
       let top; hengel.links?.(!!wim);   // Wims molen: de slinger rechts
       if (wim) { top = legInHand(hengel, wim.m, yawWater, { ...HOUDING.zitten, bocht }, true); W.houd(wim.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: true, buig: elleboogHengel(yawWater, true) }); }
       else { const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
