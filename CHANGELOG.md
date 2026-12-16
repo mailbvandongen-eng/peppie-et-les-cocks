@@ -1,5 +1,26 @@
 # Wijzigingen
 
+## 16-12-2026 · De LiveScope als Bobs Garmin GPSMAP 923 (LiveScope Plus, LVS34 + GLS 10)
+
+- **Bron:** de officiële Garmin-webhandleiding GPSMAP 7x3/9x3/12x3 (Engels en Nederlands) en de installatiehandleiding LiveScope Plus;
+  samenvatting met links in `/root/wt/livescope-923-handleiding.md`. Labels zoals op het toestel in het Nederlands (Bobs opname: "Ver. 68%").
+- **Stap 1 (los terug te draaien):** de balk onderin (streepje, zoals op Bobs opname) met Menu. Menu: Versterking (met Auto), Dieptebereik,
+  Voorwaarts bereik, (Perspectief: Bereik), Zenden, Echoloodinstelling > Presentatie (Kleurenschema, Kleurversterking, Sporen, Bodem vullen),
+  Lay-out (Grid overlay Grid/Radiaal/Uit, Schermbediening), Ruisonderdrukking, Ghost afwijzen (alleen Vooruit), TVG, Installatie (Oriëntatie,
+  Herstel sonarstandaarden). Drie kleurenschema's, gemeten op echte schermen (Bobs scherm, blauw-wit en amber uit de handleiding); de
+  handleiding noemt geen namen, dus het menu toont kleurstalen. Bewaard in localStorage `peppie-livescope` (een update wist niets; een kapotte
+  waarde valt terug op de standaard). Alle tikvlakken minstens 44 CSS-pixels (schermknoppen: de dichtstbijzijnde binnen 44 px).
+- **Stap 2 (los terug te draaien):** het beeld op de grafische kaart (`src/livescope-gl.js`, WebGL2, eigen klein canvas op de maat van het
+  scherm, alleen 10 × per seconde en alleen in de bellyboat; zonder WebGL2 blijft de oude CPU-tekening). Echo's per soort als rafelige vlakjes:
+  meerval kikkervisje met buigende staart, karper/brasem bol en fel, andere vissen een liggende streep; verder weg breder en vager, opzij
+  zwemmend langer, uit de 20°-bundel vervagend. Bodem dikker met rafelige onderkant, "spoken" en wolken onder de bodem (Ghost afwijzen dempt ze),
+  golfjes onder het oppervlak (TVG dempt ze). Sporen (nagloeien), Bodem vullen (bruin). Standen Vooruit, Omlaag en Perspectief (van boven:
+  de bodem licht op waar de bundel hem raakt). Inzoomen met twee vingers met het kleine venster rechtsboven, Terug in de balk.
+  De shaders worden achter het laadscherm al één keer gebruikt (`scope.opwarmen()`), zodat het openen niet hapert.
+- **Bewust niet:** Scrollgeschiedenis (slepen draait in het spel de transducer), Achteruit- en Compressiebereik, Bundelpictogram-keuze,
+  Overlays wijzigen, Installatiediepte/Boegcorrectie/AHRS/Focus (geen effect in het spel), gesplitst scherm met de kaart.
+- **Getest:** `tools/livescope923.cjs` (nieuw), `tools/scope.cjs` naast Bobs opname, `laadcheck.cjs`, `kabel.cjs`, `hengelsneer.cjs`.
+
 ## 16-12-2026 · Laadbalk, groei-onderzoek, gpu-proef met 5 tikken
 
 - **Na 30–60 s van 55 naar 25 fps (Bobs meting):** `tools/groei.cjs` (5 min vrij en steigertalk, CPU ×4) vindt niets dat groeit: objecten, meshes,

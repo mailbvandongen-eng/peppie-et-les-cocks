@@ -42,3 +42,11 @@ Afspraken tussen Bob, Paul en hun Claudes:
   (of een lamp die zichtbaar/onzichtbaar wordt) laat three.js alle shaders opnieuw maken: lampen meteen maken en aan/uit met `intensity`.
 - **Meting van echte toestellen:** `node tools/meting-lees.mjs [--laatste n] [--sessie id]` leest /root/apps/steigertalk/meting.log (laadtijdlijn, fps, haperingen per sessie). Nieuwe fase: `meetFase("naam")` in `src/main.js`.
 
+
+## LiveScope (Bobs Garmin GPSMAP 923 + LiveScope Plus)
+
+- Gebouwd naar de officiële handleiding (samenvatting met links: `/root/wt/livescope-923-handleiding.md`) en Bobs opnames in `ref/`.
+  Menu- en knopnamen in het Nederlands zoals op Bobs toestel. Geen eigen uitlegtekst in beeld.
+- `src/livescope.js`: instellingen (localStorage `peppie-livescope`), menu, kaart, schermtekst; `src/livescope-gl.js`: het beeld op de
+  grafische kaart (WebGL2). Zonder WebGL2 tekent `beeldCPU` het oude beeld. De shaders worden in de opwarmstap van `main.js` gebruikt.
+- Testen: `node tools/livescope923.cjs` (BEELD=1 voor schermafbeeldingen) en `node tools/scope.cjs` (naast Bobs opname).
