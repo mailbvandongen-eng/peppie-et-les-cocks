@@ -1,8 +1,9 @@
 // Het sonarbeeld van de livescope op de grafische kaart (WebGL2), op volle schermresolutie: scherp en snel op de iPhone.
 // Drie stappen per beeld:
 //   1. echo: per pixel het water, de bodem en wat eronder zit (een shader), daarna elke echo (vis, school, plant, tak, aas, wolk)
-//      als een rafelig vlekje (instanced quads, optellend). De vorm hangt af van de soort: een meerval is een kikkervisje (dikke kop,
-//      pens, dunne staart die meebuigt), karper en brasem zijn bol en fel (de zwemblaas), andere vissen een liggende streep.
+//      als een rafelig vlekje (instanced quads, optellend). Een meerval is een kikkervisje naar het gemiddelde van Bobs opnames (stompe kop
+//      met een kleine felle kern, lange staart die meeslaat; /root/wt/livescope-analyse.md); andere vissen alleen een vage vlek (Bob 16-12);
+//      de wolken van een aanbeet en een dril wazig of korrelig.
 //   2. sporen: het nieuwe beeld of het oude (iets uitgedoofd), wat het felst is (Sporen in het menu: hoe lang een echo nagloeit).
 //   3. kleur: versterking, kleurversterking (contrast), het palet, bodem vullen (bruin), buiten de bundel zwart.
 // De bundel van de LVS34 (135° voor-achter, 20° opzij) zit in de kaart (src/livescope.js) en in hoe sterk en breed een echo is.
@@ -93,27 +94,47 @@ in vec2 vL; flat in vec4 vB; flat in vec4 vC; out vec4 o;
 uniform float uT;
 ${RUIS}
 void main() {
-  int soort = int(vB.y + 0.5); float sterk = vB.z, zaad = vB.w, buig = vC.x, t = uT;
-  vec2 p = vL * 1.4; if (vC.y < 0.0) p.x = -p.x; // de kop naar +x
+  int soort = int(vB.y + 0.5); float sterk = vB.z, zaad = vB.w, buig = vC.x, t = uT, ping = floor(t * 10.0);
+  vec2 p = vL * 1.35; if (vC.y < 0.0) p.x = -p.x; // de kop naar +x; de vis loopt van p.x = -1 (staart) tot +1 (neus)
   float rafel = 1.0, dicht;
-  if (soort == 1) { // meerval: dikke kop en pens voorin, daarachter een lange dunne staart die meebuigt
-    float kop = 1.0 - length((p - vec2(0.5, 0.0)) / vec2(0.52, 0.95));
-    float sy = p.y - buig * pow(max(0.0, 0.15 - p.x), 2.0) * 0.9 - sin(t * 1.7 + zaad * 9.0 + p.x * 3.0) * 0.08 * max(0.0, -p.x);
-    float dikte = mix(0.5, 0.12, clamp((0.15 - p.x) / 1.15, 0.0, 1.0)), staart = (1.0 - abs(sy) / dikte) * 0.78 * smoothstep(-1.05, -0.75, p.x) * step(p.x, 0.5);
-    dicht = max(kop, staart);
-  } else if (soort == 2) { // karper, brasem: bol en hoog, fel door de zwemblaas, een kort staartje
-    dicht = max(1.0 - length(p / vec2(0.82, 0.95)) + 0.25 * max(0.0, 1.0 - length((p - vec2(0.1, 0.0)) / vec2(0.4, 0.35))), (1.0 - length((p - vec2(-0.9, 0.0)) / vec2(0.22, 0.3))) * 0.6);
-  } else if (soort == 3) { dicht = 1.0 - length(p); rafel = 0.35; } // stip: visje, school, plant, aas, wolk
+  // de rand golft mee met de tijd (op Bobs opname verandert de vorm per 0,3 s: oppervlak ± 15–25 %), en per ping een beetje
+  float n = vruis(p * vec2(4.0, 2.6) + zaad * 17.0 + vec2(t * 2.6, t * 1.7)), nf = vruis(p * vec2(9.0, 6.0) + zaad * 5.0 + ping * vec2(3.7, 1.3));
+  if (soort == 1) { // meerval, naar het gemiddelde van 203 echo's uit ref/livescope-echt.mp4 (/root/wt/livescope-analyse.md): een stompe kop met een kleine
+    // felle kern op 25–35 % van de neus, het dikst op 30–40 % van voren, daarachter een lange staart (geel-groen-cyaan) die dunner en zwakker wordt
+    float u = p.x;
+    float sy = p.y - buig * pow(max(0.0, 0.2 - u), 2.0) * 0.2 - sin(t * 2.4 + zaad * 9.0 + u * 2.2) * 0.07 * max(0.0, -u);
+    float w = u > 0.32 ? sqrt(max(0.0, 1.0 - pow((u - 0.32) / 0.7, 2.0))) : mix(1.0, 0.36, smoothstep(0.32, -1.0, u));
+    float vorm = (1.0 - abs(sy) / max(0.05, w)) * smoothstep(-1.12, -0.88, u) * (0.8 + 0.2 * smoothstep(-1.0, 0.0, u));
+    float e = vorm + (n - 0.5) * 0.6 + (nf - 0.5) * 0.45;
+    // de kern valt soms in twee, drie vlekken uiteen; hoe fel hij is, wisselt per 0,3 s (oppervlak ± 15–25 % op de opname)
+    float binnen = vruis(p * vec2(3.4, 2.2) + zaad * 3.0 + vec2(t * 1.8, -t * 1.2)), kernU = exp(-pow((u - 0.38) / 0.26, 2.0)) * (0.55 + 0.6 * binnen);
+    float niveau = min(0.92, 0.44 + 0.1 * smoothstep(-0.9, 0.3, u) + 0.38 * kernU * smoothstep(0.15, 0.6, e) + 0.06 * (nf - 0.5));
+    // de aanbeet: hij slaat om zich heen, een dikke, ronde, felle vlek
+    if (vC.z > 0.0) { float r = 1.0 - length(p / vec2(0.85, 0.95)) + (n - 0.5) * 0.5; e = mix(e, r * 1.3, vC.z); niveau = mix(niveau, 0.62 + 0.4 * smoothstep(0.1, 0.6, r) * binnen, vC.z); }
+    float rand = 1.0 - smoothstep(0.75, 1.0, max(abs(vL.x), abs(vL.y))), dek = smoothstep(0.0, 0.12, e), gloed = exp(-max(0.0, -e) * 6.0) * 0.26 * rand;
+    o = vec4((dek * niveau + gloed * (1.0 - dek)) * sterk * rand, 0.0, 0.0, 0.0); return;
+  } else if (soort == 5) { // een wolk: na de aanbeet wazig met streepjes naar beneden (vC.w = 0), boven bij de dril korrelig (vC.w = korrels per eenheid)
+    vec2 q = p * vec2(1.0, vC.z), r1 = mat2(0.8, -0.6, 0.6, 0.8) * q, r2 = mat2(0.6, 0.8, -0.8, 0.6) * q;   // vC.z = hoogte/breedte: ronde korrels
+    float vorm = 1.0 - length(p) + (vruis(r1 * 1.7 + zaad) * 0.6 + vruis(r2 * 3.1 + zaad * 2.0 + t * 0.15) * 0.4 - 0.5) * 1.1;
+    float dek = smoothstep(-0.05, 0.55, vorm);
+    if (vC.w > 0.5) { // korrelig: losse, ronde korrels (op de opname 30–80 % gevuld), die langzaam rondwiegen
+      vec2 g = r1 * vC.w, i = floor(g), f = fract(g); float sp = 0.0;
+      for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { vec2 c = vec2(float(a), float(b)), h = vec2(hash(i + c + zaad), hash(i + c + zaad + 3.1)), off = h + 0.22 * sin(t * 0.7 + 6.28 * h.yx);
+        vec2 dd = (c + off - f) * vec2(0.8, 1.25); sp += smoothstep(0.62, 0.1, length(dd) + (vruis(g * 3.0 + h * 9.0) - 0.5) * 0.35) * step(0.15, hash(i + c + 7.7)) * (0.45 + 0.55 * h.x); }
+      o = vec4(smoothstep(0.0, 0.35, vorm) * (0.2 + min(1.0, sp) * 0.75) * sterk, 0.0, 0.0, 0.0); }
+    else { float streep = vruis(vec2(p.x * 7.0 + zaad, p.y * 0.9 - t * 0.15)), korrel = hash(floor(gl_FragCoord.xy * 0.5) + vec2(ping * 7.0, zaad)), fijn = vruis(r1 * 9.0 + zaad + vec2(0.0, t * 0.4));
+      o = vec4(dek * (0.5 + 0.18 * streep + 0.25 * fijn + 0.3 * (korrel - 0.5)) * sterk * 0.9, 0.0, 0.0, 0.0); }
+    return;
+  } else if (soort == 3) { dicht = 1.0 - length(p); rafel = 0.35; } // stip: visje, school, plant, aas
   else if (soort == 4) { dicht = (1.0 - abs(p.y) / 0.6) * smoothstep(1.4, 1.0, abs(p.x)); rafel = 0.6; } // tak: een harde, dunne lijn
-  else { // andere vissen: een liggende streep met een dikker voorlijf
-    float th = p.x > 0.0 ? sqrt(max(0.0, 1.0 - p.x * p.x)) : (1.0 + p.x * 0.4) * sqrt(max(0.0, 1.0 - p.x * p.x * 0.7));
-    dicht = max(1.0 - abs(p.y) / max(0.05, th * 0.85), (1.0 - length((p - vec2(-0.95, 0.0)) / vec2(0.3, 0.3))) * 0.5);
+  else { // andere vis: op de livescope een vage spoel, het dikst in het midden (ref/livescope-muur.mp4, ref/livescope-meerval-aanbeet.mp4)
+    float w = sqrt(max(0.0, 1.0 - p.x * p.x)); dicht = (1.0 - abs(p.y) / max(0.05, w)) * smoothstep(1.05, 0.6, abs(p.x)) * 0.85 + 0.15 * (1.0 - length(p));
   }
-  float n = vruis(p * vec2(5.0, 3.0) + zaad * 17.0 + t * vec2(0.8, 0.5)), n2 = vruis(gl_FragCoord.xy * 0.45 + vec2(zaad * 31.0, floor(t * 10.0) * 7.1));
-  float e = dicht + (n - 0.5) * 0.6 * rafel;
-  // de kern (rood), een rafelige rand (geel-groen) en een zachte gloed (lichtblauw) die naar de rand van het vlakje uitdooft
-  float rand = 1.0 - smoothstep(0.7, 1.0, length(vL)), kern = smoothstep(0.0, 0.55, e), gloed = exp(-max(0.0, -e) * 4.0) * 0.32 * rand;
-  o = vec4((kern * 0.95 + gloed * (1.0 - kern)) * sterk * (0.86 + 0.28 * n2), 0.0, 0.0, 0.0);
+  float e = dicht + (n - 0.5) * 0.55 * rafel + (nf - 0.5) * 0.18 * rafel;
+  // de kern (rood) met vlekken, een rafelige rand (geel-groen) en een zachte gloed (lichtblauw) die naar de rand van het vlakje uitdooft
+  float rand = 1.0 - smoothstep(0.75, 1.0, max(abs(vL.x), abs(vL.y))), kern = smoothstep(0.0, 0.5, e), gloed = exp(-max(0.0, -e) * 5.0) * 0.3 * rand;
+  float vlek = 1.0;
+  o = vec4((kern * 0.95 * vlek + gloed * (1.0 - kern)) * sterk * (0.88 + 0.24 * nf) * rand, 0.0, 0.0, 0.0);
 }`;
 
 // stap 2: sporen (nagloeien)
@@ -122,15 +143,17 @@ precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uE, uOud; unif
 void main() { vec4 e = texture(uE, vec2(vUv.x, 1.0 - vUv.y)); float oud = texture(uOud, vec2(vUv.x, 1.0 - vUv.y)).r * uDoof; o = vec4(max(e.r, oud), e.g, e.b, 1.0); }`;
 // stap 3: kleur
 const FS_KLEUR = `#version 300 es
-precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uS, uPal; uniform float uVersterk, uCg, uSchema, uSchemas, uVullen;
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uS, uPal; uniform float uVersterk, uCg, uSchema, uSchemas, uVullen, uNacht;
 void main() { vec4 e = texture(uS, vec2(vUv.x, 1.0 - vUv.y));
   if (e.b > 0.5) { o = vec4(vec3(6.0 / 255.0), 1.0); return; }   // buiten de bundel: zwart
   float s = e.r; if (s > 0.08) s *= uVersterk; s = clamp(0.04 + (s - 0.04) * uCg, 0.0, 1.0);
   vec3 c = texture(uPal, vec2(s * 255.0 / 256.0 + 0.5 / 256.0, (uSchema + 0.5) / uSchemas)).rgb;
+  // 's nachts (Bobs nachtopname, 21:42): het water is donker marineblauw (RGB 2, 1, 70 tot 6, 15, 190), de echo's houden hun kleur
+  if (uNacht > 0.0 && uSchema < 0.5) c = mix(c, mix(vec3(2.0, 1.0, 62.0) / 255.0, c, smoothstep(0.0, 0.16, s)), uNacht);
   if (uVullen > 0.5 && e.g > 0.5) c = mix(vec3(70.0, 42.0, 18.0) / 255.0, vec3(160.0, 97.0, 43.0) / 255.0, s);   // Bodem vullen: bruin
   o = vec4(c, 1.0); }`;
 
-export const VELDEN = 12;   // getallen per echo: cx, cy, hx, hy | hoek, soort, sterkte, zaad | buig, kop, 0, 0
+export const VELDEN = 12;   // getallen per echo: cx, cy, hx, hy | hoek, soort, sterkte, zaad | buig, kop, schud (meerval) of 0, korrels (wolk) of 0
 
 export class EchoGL {
   constructor(paletten) { const c = (this.c = document.createElement("canvas")); c.width = c.height = 4;
@@ -185,6 +208,6 @@ export class EchoGL {
     // 3: kleur, naar het canvas
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, this.c.height - h, w, h); const K = this.pKleur; gl.useProgram(K.p); gl.bindVertexArray(this.vao);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bron.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tPal); gl.uniform1i(K.u.uS, 0); gl.uniform1i(K.u.uPal, 1);
-    gl.uniform1f(K.u.uVersterk, p.versterk); gl.uniform1f(K.u.uCg, p.cg); gl.uniform1f(K.u.uSchema, p.schema); gl.uniform1f(K.u.uSchemas, this.nPal); gl.uniform1f(K.u.uVullen, p.vullen ? 1 : 0);
+    gl.uniform1f(K.u.uVersterk, p.versterk); gl.uniform1f(K.u.uNacht, p.nacht ?? 0); gl.uniform1f(K.u.uCg, p.cg); gl.uniform1f(K.u.uSchema, p.schema); gl.uniform1f(K.u.uSchemas, this.nPal); gl.uniform1f(K.u.uVullen, p.vullen ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null); }
 }

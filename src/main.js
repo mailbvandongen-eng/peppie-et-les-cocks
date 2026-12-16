@@ -50,7 +50,7 @@ import { lodVoor, lodNa } from "./lod.js";   // (13-12) lichte versies op afstan
 import { maakVisbestand } from "./vissen.js";
 import { maakWaterplanten } from "./planten.js";
 import { bouwStructuur } from "./structuur.js";
-import { Aasgedrag, Dril, DodeDril /* rommel aan de haak (S15, lokaal 1-12) */ } from "./meerval.js";
+import { Aasgedrag, Dril, DodeDril /* rommel aan de haak (S15, lokaal 1-12) */, Wolken, jaagAchter, drilPlek } from "./meerval.js";
 import { maakMeervalhengel } from "./meervalhengel.js";
 import { laadGlb } from "./lader.js";
 import { maakHanden, houd, visGreep, zetVis } from "./grepen.js";   /* visGreep, zetVis: lokaal 2-12 (R29) */
@@ -1005,7 +1005,7 @@ function kiesSpeler(naam) { if (cam.fp) { eigenHoofd(false); cam.fp = false; }  
 const belly = { wolk: null, pos: V(0, 0, 0), yaw: 0, sonar: 0, aas: 1, vis: null, klok: 0, scopeT: 0, top: V(0, 0, 0), slip: 0.75, vastTak: 0 };
 const scope = new Livescope(hud.scope), chirp = new Chirp(hud.scope);   // het bereik (standaard 20 m) en de andere instellingen bewaart de livescope zelf (src/livescope.js)
 let spelerNaam = "paul"; const strepen = () => spelerNaam === "wim"; // Wim heeft geen livescope, alleen zijn strepenkijker
-const aasgedrag = new Aasgedrag(); let drilB = null; // de dril vanuit de bellyboat (src/meerval.js)
+const aasgedrag = new Aasgedrag(), wolken = new Wolken(), jacht = {}; let drilB = null; // de dril vanuit de bellyboat (src/meerval.js)
 function beginBelly() {
   const vb_ = spel.opties?.boot; belly.pos.copy(W.steiger.eind).addScaledVector(u, 32); belly.yaw = huis.yaw; if (vb_) { belly.pos.set(vb_.b.position.x, 0, vb_.b.position.z); belly.yaw = vb_.b.rotation.y; vb_.b.visible = false; } belly.sonar = 0; belly.aas = 1; belly.vis = null; belly.v = 0; belly.w = 0; drilB = null; cam.yaw = huis.yaw + Math.PI; cam.afstand = 6.5; cam.pitch = 0.3; zetWeergave("hoog");
   hud.missie.textContent = "" /* geen uitlegtekst (Bob, 29-11) */; hud.tel.textContent = "";
@@ -1062,7 +1062,7 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
     const pakt = r.pakt, tril = pakt ? 0.06 + Math.sin(b.klok * 30) * 0.03 : r.pluk * (0.02 + Math.sin(b.klok * 22) * 0.015);
     top = bellyHengel(b, f, 0.02, 0.05 + tril * 2); b.top.copy(top);
     if (invoer.Atik) { // aanslaan
-      if (pakt) { const v = pakt; if (v.lengte >= 1.6) b.wolk = { x: b.top.x, z: b.top.z, d: b.aas, t: 0 }; aasgedrag.pakt = null; v.nieuws = false; v.lok = null; v.vast = true; b.vis = v; drilB = new Dril(v, b.aas); geluid.stem(v.lengte >= 1.5 ? "groot" : "beet"); spetter(top.clone().setY(0), 12, 0.5); zetBodycam(true); hud.missie.style.opacity = 0; meld(v.soort === "Meerval" ? "Vast! Draai in (rode knop), pomp met ▲ ▼" : "Vast!", 2.5); }
+      if (pakt) { const v = pakt; wolken.aanbeet(v, b.top.x, b.top.z, b.aas); /* (16-12) de aanbeet: hij slaat om zich heen, dan een wolk (src/meerval.js Wolken) */ aasgedrag.pakt = null; v.nieuws = false; v.lok = null; v.vast = true; b.vis = v; drilB = new Dril(v, b.aas); geluid.stem(v.lengte >= 1.5 ? "groot" : "beet"); spetter(top.clone().setY(0), 12, 0.5); zetBodycam(true); hud.missie.style.opacity = 0; meld(v.soort === "Meerval" ? "Vast! Draai in (rode knop), pomp met ▲ ▼" : "Vast!", 2.5); }
       else if (bodemTop - b.aas < 0.4 && (b.vis = rommel("belly"))) { drilB = new DodeDril(b.vis, b.aas); meld("Vast… maar er zit geen leven in.", 2.5); }   // aanslaan met het aas op de bodem: soms rommel (S15, lokaal 1-12)
       else { aasgedrag.mis(vb.alle(), b.top); b.aas = Math.max(0.3, b.aas - 0.7); } }
     const bijKant = spel.vrij && W.oever(b.pos.x, b.pos.z) < 7; knoppen({ A: " ", B: bijKant ? "Uitstappen" : strepen() ? "Hengel" : null, hoogte: true }); hud.A.classList.add("rood"); if (bijKant && invoer.Btik) { uitstappen(); return; } if (!bijKant && strepen() && invoer.Btik) wisselHengel();
@@ -1074,7 +1074,7 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
     const duik = d.fase === "duik" ? Math.min(1, d.trek * 1.2) : 0;
     top = bellyHengel(b, f, 0.45 + d.op * 0.55, 0.32 + d.trek * 0.5 + duik * 0.15, duik * (b.slip > 0.6 ? 1 : 0.4)); b.top.copy(top); if (invoer.A && d.af === 0) hengelKort.draai(dt, 1.2);
     // de vis: onder de top, op de lengte van de lijn; hij zwerft heen en weer en sleept de boot mee als hij duikt
-    v.h += Math.sin(b.klok * 0.7) * 0.6 * dt; const ver = v.rommel ? 0.15 : Math.min(4, d.lijn * 0.35);   /* rommel hangt recht onder de top (S15, lokaal 1-12) */ v.x = top.x + Math.sin(v.h) * ver; v.z = top.z + Math.cos(v.h) * ver; v.d = klem(Math.sqrt(Math.max(0, d.lijn ** 2 - ver ** 2)), 0.3, W.diepte(v.x, v.z) - 0.2);
+    drilPlek(v, d, top, dt, W.diepte);   /* (16-12) vloeiend, schuin omhoog zoals op Bobs opname; rommel hangt recht onder de top (S15, lokaal 1-12) */
     if (d.fase === "duik" && b.slip > 0.5) { const nx = b.pos.x + Math.sin(v.h) * 0.25 * d.trek * dt, nz = b.pos.z + Math.cos(v.h) * 0.25 * d.trek * dt; if (W.diepte(nx, nz) > 1) b.pos.set(nx, 0, nz); }
     let dy = kortsteHoek(v.h - b.yaw); if (!v.rommel) b.yaw += dy * Math.min(1, dt * 0.4);
     zetLijn(top, V(v.x, -v.d, v.z), 0); if (v.rommel) { if (v.d < 2.5 && !aanLijn.g) toonRommel(v); if (aanLijn.g) stapRommel(dt, top, V(v.x, -v.d, v.z)); } else if (v.d < 0.8 && Math.random() < dt * 3) spetter(V(v.x, 0, v.z), 6, 0.6);
@@ -1092,19 +1092,19 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
     hud.tel.textContent = `${bodem.toFixed(1)} m diep`;
   }
   if (aanLijn.g && !drilB) stapRommel(dt, top, null, 0.25);   // binnengehaalde rommel aan de lijn (S15, lokaal 1-12)
-  if (b.wolk && (b.wolk.t += dt) > 3) b.wolk = null;
+  wolken.stap(dt, drilB && !b.vis?.rommel ? b.vis : null, drilB?.fase); jaagAchter(dt, vb.alle(), drilB && !b.vis?.rommel ? b.vis : null, jacht);   // (16-12) wolken en een jager achter de gehaakte vis
   // het scherm: tien keer per seconde een nieuw beeld, ook op het toestel op de arm
   { const z = !strepen() && (scope.menu || scope.balk) ? "4" : ""; if (hud.scope.style.zIndex !== z) hud.scope.style.zIndex = z; }   // het menu van het toestel open: boven de spelknoppen
   bb.stand?.(scope.stand());   // (16-12) de transducer aan de stang staat zoals de livescope: Vooruit, Omlaag of Perspectief
   if ((b.scopeT -= dt) <= 0) { b.scopeT = 0.1; const nu = new Date(), av = zie(top.x, top.z, b.aas), tijd = `${String(nu.getHours()).padStart(2, "0")}:${String(nu.getMinutes()).padStart(2, "0")}`;
-    const inBeeld = []; for (const v of vb.alle()) { const a = zie(v.x, v.z, v.d); if (a === null) continue; inBeeld.push({ v: a, d: v.d, lengte: v.lengte, hoek: v.h - sy, soort: v.soort, zij: (v.x - bron.x) * rb.x + (v.z - bron.z) * rb.z, buig: Math.max(-1, Math.min(1, (v.draai ?? 0) * 2)), staand: v === b.vis && v.lengte >= 1.8 && drilB?.fase !== "omhoog", vis: v }); }
+    const inBeeld = []; for (const v of vb.alle()) { const a = zie(v.x, v.z, v.d); if (a === null) continue; inBeeld.push({ v: a, d: v.d, lengte: v.lengte, hoek: v.h - sy, soort: v.soort, zij: (v.x - bron.x) * rb.x + (v.z - bron.z) * rb.z, buig: Math.max(-1, Math.min(1, (v.draai ?? 0) * 2)), helling: v.helling ?? 0, schud: v.schud ?? 0, staand: v === b.vis && v.lengte >= 1.8 && drilB?.fase !== "omhoog", vis: v }); }
     if (strepen() && W.kabel?.kwijt) { const c = hud.scope.getContext("2d"); c.fillStyle = "#040506"; c.fillRect(0, 0, hud.scope.width, hud.scope.height); }   // Wims kabeltje ligt nog ergens: het scherm blijft zwart (src/kabel.js)
     else if (strepen()) { const r = (x, z) => Math.hypot(x - bron.x, z - bron.z);
       chirp.stap(0.1, { onder: W.diepte(bron.x, bron.z), vissen: vb.alle().map((v) => ({ r: r(v.x, v.z), d: v.d, lengte: v.lengte })).filter((q) => q.r < 8),
         school: vb.scholen.flatMap((q) => { if (r(q.x, q.z) > 8) return []; const out = []; for (let i = 0; i < q.n; i++) { const o = vb.schoolPunt(q, i); out.push({ r: r(o.x, o.z), d: o.d }); } return out; }),
         aas: drilB ? null : { r: r(top.x, top.z), d: b.aas }, temp: 14.8 + Math.sin(b.klok * 0.4) * 0.05, snelheid: Math.abs(b.v) * 1.944, tijd,
         kabel: W.kabel ? W.gedrag?.["elektronica/lowrance-eagle-5.glb"]?.losse_kabel : null });   // het gevonden kabeltje zit los: het scherm hapert af en toe (src/chirp.js losseKabel, Paul 1-12)
-    } else scope.teken({ bodem: (v) => W.diepte(bron.x + fb.x * v, bron.z + fb.z * v), vissen: inBeeld, aas: drilB || av === null ? null : { v: av, d: b.aas }, wolk: b.wolk ? (() => { const wv = zie(b.wolk.x, b.wolk.z); return wv === null ? null : { v: wv, d: b.wolk.d, t: b.wolk.t }; })() : null,
+    } else scope.teken({ bodem: (v) => W.diepte(bron.x + fb.x * v, bron.z + fb.z * v), vissen: inBeeld, aas: drilB || av === null ? null : { v: av, d: b.aas }, wolken: wolken.inBeeld(zie), nacht: W.nacht?.mate ?? 0 /* 's nachts donkerder water, zoals op Bobs nachtopname */,
       school: vb.scholen.flatMap((q) => { const out = []; for (let i = 0; i < q.n; i++) { const o = vb.schoolPunt(q, i), v = zie(o.x, o.z); if (v !== null) out.push({ v, d: o.d }); } return out; }), planten: planten.inBundel(zie),
       takken: (W.takLijnen?.() ?? []).map((t_) => { const va = zie(t_.a[0], t_.a[2]), vb_ = zie(t_.b[0], t_.b[2]); return va === null && vb_ === null ? null : { v0: va ?? vb_, d0: t_.a[1], v1: vb_ ?? va, d1: t_.b[1] }; }).filter(Boolean),
       ...(scope.stand() === "perspectief" ? { bodemXY: (l, f_) => W.diepte(bron.x + fb.x * f_ + rb.x * l, bron.z + fb.z * f_ + rb.z * l),   // Perspectief: de bodem en de vissen om de boot, van boven
