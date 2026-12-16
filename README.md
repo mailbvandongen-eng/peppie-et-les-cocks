@@ -134,6 +134,15 @@ even, dan de knal met een dreun die over het water naklinkt, een flits en een st
 terug; wie vlakbij staat of zit, valt achterover en krabbelt weer op. Kippen, teckels en schapen rennen weg. Niemand raakt gewond.
 Getallen: `assets/gedrag.json` "cobra". Testen: `node tools/cobra.cjs` (met `BEELD=1` ook schermafbeeldingen).
 
+### De meter van Wim (alleen Wim)
+
+Speel je Wim, dan staat er bij vrij rondlopen en bij de steigertalk een knop met twee handen en een vis (ook L1 op de controller, of toets M).
+Wim zet zijn ellebogen tegen zijn heupen, leunt iets achterover en steekt zijn onderarmen met platte handen naar voren, iets naar buiten:
+zo groot was die vis. Twee korte knikjes, dan rustig terug. Wie dichtbij staat of zit en niets anders doet, doet het soms na; bij de
+steigertalk en na een grote vangst doet een van de anderen het af en toe uit zichzelf. Samen spelen: de anderen zien het ook.
+Getallen: `assets/gedrag.json` "meter". Testen: `node tools/wimmove.cjs` (met `BEELD=1` ook beelden). Icoon: twee keer "palm" (Lorc) en
+"double-fish" (Delapouite) van game-icons.net, CC BY 3.0, samengevoegd.
+
 ### Zitten
 
 Bij een losse stoel: **Zitten** (B). Je zit met je eigen drank, je hengel staat op een steun naast je met het aas op de bodem.
@@ -394,6 +403,7 @@ Opstarten (5-12, sneller laden):
 | `src/grepen.js` | hoe een hand een voorwerp vasthoudt, met de grepen uit `assets/grepen.json` (dezelfde code als de greepbank) |
 | `src/leven.js` | de anderen als bot: kijken, slokken nemen, proosten |
 | `src/cobra.js` | cobra's gooien (alleen Bob): aansteken, gooien, bukken, de knal; stoelen de lucht in, mensen achterover |
+| `src/meter.js` | de meter van Wim (alleen Wim): ellebogen tegen de heupen, onderarmen naar voren; de rest doet het soms na |
 | `src/vechten.js` | slaan, schoppen en terugvechten; `omver`: achterover door een knal |
 | `src/karate.js` | de karatebewegingen uit motion capture, omgezet naar animaties voor elk mensmodel |
 | `src/zitten.js` | zelf zitten op een stoel met drank en een hengel op een steun, wachten op een beet |

@@ -6,6 +6,9 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "16-12", titel: "De meter van Wim", punten: [
+    "Speel je Wim, dan laat hij met een knop zien hoe groot die vis was. Soms doen de anderen het na.",
+  ] },
   { wanneer: "16-12", titel: "De LiveScope als Bobs Garmin", punten: [
     "Het scherm van de LiveScope werkt nu zoals Bobs Garmin GPSMAP 923, volgens de handleiding.",
     "Tik op het streepje onderin het scherm en dan op Menu. Daar stel je de versterking, het bereik, de kleuren, de sporen, het raster en meer in.",
