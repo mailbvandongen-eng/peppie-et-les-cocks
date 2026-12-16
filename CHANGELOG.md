@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 16-12-2026 · Laadbalk, groei-onderzoek, gpu-proef met 5 tikken
+
+- **Na 30–60 s van 55 naar 25 fps (Bobs meting):** `tools/groei.cjs` (5 min vrij en steigertalk, CPU ×4) vindt niets dat groeit: objecten, meshes,
+  heap en tekenopdrachten blijven gelijk. In Bobs meting wordt de cpu-tijd per beeld bij gelijke opdrachten twee keer zo hoog: dat wijst op een
+  telefoon die warm wordt en zichzelf afremt. De meting meet dat nu per 10 s met een vaste rekenklus ("proefsom"), plus objecten, zichtbare
+  meshes, fysica, pixelverhouding en beeldstand.
+- **Laadbalk** loopt mee met de echte stappen (stond eerst na de mensen al vol); meer laadfasen in de meting.
+- **GPU-proef** ook met 5 keer snel tikken op het versienummer (dan na Start), zonder tekst in beeld.
+- Getest: test, meting, laadcheck, gpuproef (ook `--tik`), groei (vrij en talk).
 ## 16-12-2026 · Bobs hoodie met capuchon
 
 - **Wat:** Bobs hoodie (sinds 9-12) had geen capuchon en een diepe V-hals met blote borst. Nu, naar zijn foto: grijsgroen katoen

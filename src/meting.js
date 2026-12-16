@@ -27,6 +27,10 @@ export function bezig(wat) { nu = wat; }
 let plekFn = null; const tijd = { reken: 0, teken: 0, spiegel: 0 };
 /** Wie de meting een plek kan geven (bij een hapering): () => "modus x,z". */
 export function zetPlek(f) { plekFn = f; }
+/** (Bob 16-12) Wie per 10 s kan tellen wat er in de wereld is (objecten, zichtbare meshes, fysica wakker): () => ({ ... }). */
+let tellerFn = null; export function zetTeller(f) { tellerFn = f; }
+/** Een vaste rekenklus (± 1 ms): wordt die langzamer terwijl het spel hetzelfde doet, dan remt de telefoon zichzelf af (warm). */
+function proefsom() { const a = performance.now(); let x = 0; for (let i = 1; i < 300000; i++) x += Math.sqrt(i) * 1.0001; return [Math.round((performance.now() - a) * 100) / 100, x > 0]; }
 /** CPU-tijd per onderdeel optellen (ms), per 10 s gemiddeld per beeld in het verslag: reken (spelregels), teken (renderer.render), spiegel. */
 export function tijdVoor(wat, ms) { if (AAN) tijd[wat] += ms; }
 /** Iets gebeurde (draaien, verborgen, geheugen): komt in het volgende 10-s-record. */
@@ -46,7 +50,7 @@ function venster(t) { const s = [...lijst].sort((a, b) => a - b), laag = s.lengt
   wacht.push({ soort: "10s", t: Math.round(t), nu, fps: n ? r1(1000 / (som / n)) : 0, laag1: laag.length ? r1(1000 / (laag.reduce((a, b) => a + b, 0) / laag.length)) : 0, beelden: n,
     hist: hist.join(","), erg: erg.sort((a, b) => b[0] - a[0]).slice(0, 5), opdrachten: i?.calls ?? null, driehoeken: i?.triangles ?? null,
     heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, ms: n ? { reken: r1(tijd.reken / n), teken: r1(tijd.teken / n), spiegel: r1(tijd.spiegel / n) } : null,
-    shaders: renderer?.info?.programs?.length ?? null, texturen: renderer?.info?.memory?.textures ?? null, gebeurd: gebeurd.splice(0) });
+    shaders: renderer?.info?.programs?.length ?? null, texturen: renderer?.info?.memory?.textures ?? null, proefsom: proefsom()[0], tel: (() => { try { return tellerFn?.() ?? null; } catch { return null; } })(), gebeurd: gebeurd.splice(0) });
   tijd.reken = tijd.teken = tijd.spiegel = 0;
   n = 0; som = 0; lijst = []; erg = []; hist.fill(0); }
 
