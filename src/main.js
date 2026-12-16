@@ -45,7 +45,7 @@ import { Kippen } from "./kippen.js";
 import { maakBellyboat2 as maakBellyboat, laadBoten } from "./bellyboat.js";
 import { maakWater } from "./water.js";
 import { laadBomen } from "./natuur.js";
-import { fase as meetFase, beeld as meetBeeld, bezig as meetBezig, startscherm as meetStartscherm, gebeurtenis as meetGebeurtenis, zetPlek as meetPlek, tijdVoor as meetTijd, zetRenderer as meetRenderer, meld as meetMeld } from "./meting.js";   // (Bob 14-12) stille meting op het echte toestel
+import { fase as meetFaseEcht, beeld as meetBeeld, bezig as meetBezig, startscherm as meetStartscherm, gebeurtenis as meetGebeurtenis, zetPlek as meetPlek, tijdVoor as meetTijd, zetRenderer as meetRenderer, meld as meetMeld, zetTeller as meetTeller } from "./meting.js";   // (Bob 14-12) stille meting op het echte toestel
 import { lodVoor, lodNa } from "./lod.js";   // (13-12) lichte versies op afstand, alleen tijdens het tekenen
 import { maakVisbestand } from "./vissen.js";
 import { maakWaterplanten } from "./planten.js";
@@ -56,6 +56,10 @@ import { laadGlb } from "./lader.js";
 import { maakHanden, houd, visGreep, zetVis } from "./grepen.js";   /* visGreep, zetVis: lokaal 2-12 (R29) */
 
 const $ = (q) => document.querySelector(q);
+// (Bob 16-12) de laadbalk loopt nu mee met de echte stappen van het laden (eerst stond hij na de mensen al vol, en dan nog 10 s niets)
+const LAADSTAPPEN = ["modules", "verte", "bomen", "mensen", "karate", "visspullen", "kippen", "meubels", "spullen", "teckels", "weide", "maaier", "boten", "alles geladen", "bundel", "warm", "shaders"];
+const laadBalk = (v) => { const e = document.getElementById("laden"); if (e && !e.hidden) e.style.setProperty("--v", Math.max(+(e.style.getPropertyValue("--v") || 0), Math.min(1, v)).toFixed(3)); };
+const meetFase = (naam) => { meetFaseEcht(naam); const i = LAADSTAPPEN.indexOf(naam); if (i >= 0) laadBalk((i + 1) / LAADSTAPPEN.length); };
 const telefoon = matchMedia("(pointer: coarse)").matches;
 // (13-12, snelheidsronde 2) Later laden: wat je bij de start niet nodig hebt (de inrichting van de duiventil en de keuken, de kerstspullen), komt pas
 // na het startscherm binnen, één ding tegelijk, zodat het startscherm eerder verschijnt en er bij de start minder te downloaden is.
@@ -194,7 +198,7 @@ const water = maakWater(renderer, scene, camera, W, { telefoon }); water.zonderB
 for (const b of W.bomenLijst) b.y = W.hoogte(b.x, b.z);
 const bomen = await laadBomen(renderer, scene, W.bomenLijst, { telefoon }); meetFase("bomen");
 const planten = maakWaterplanten(scene, W, { telefoon });
-await laadMensen((v) => $("#laden").style.setProperty("--v", v)); meetFase("mensen");
+await laadMensen((v) => laadBalk((LAADSTAPPEN.indexOf("bomen") + 1 + v) / LAADSTAPPEN.length)); meetFase("mensen");
 await laadKarate(); meetFase("karate");   // stoten en trappen (motion capture), voor het vechten
 const spul = await laadVisspullen(scene); meetFase("visspullen");
 const fx = new Effecten(scene);
@@ -433,7 +437,7 @@ W.houd = (m, item, pad, handeling, opt = {}) => { const vw = GREPEN_AAN && W.gre
 W.houdVis = (m, item, soort, lengte, opt = {}) => { const k = visGreep(W.grepen, soort, lengte), vw = k && GREPEN_AAN && W.grepen?.voorwerpen?.[k.pad]; if (!vw?.grepen?.length || !m || !item) return false;
   try { m.H ??= maakHanden(m); const hz = W.grepen.vissen?.houdingen?.[k.handeling], gr = zetVis(m, item, vw, k.handeling, opt.zit && hz?.zittend ? { ...hz, ...hz.zittend } : hz);   /* zittend (in de bellyboat): hoger en meer opzij */ return houd(m.H, item, vw, k.handeling, { modus: "wereld", trek: false, volg: false, grepen: gr }).grepen.length > 0; }   /* geen trek: dan trok houd de vis tegen de schouder (waakhond: tot 8 cm door het lijf) */
   catch (e) { if (!W.visFout) { W.visFout = true; console.warn("visgreep:", soort, e.message); } return false; } };
-meetFase("meubels"); W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers });
+meetFase("meubels"); W.spullen = await laadSpullen({ scene, dom, W, kippen, geluid, blok: W.blokNeem, mixers: spulMixers }); meetFase("spullen");
 W.maten = () => rest; W.mat = await (await import("./onthaakmat.js")).maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeeld: () => !!spel.geenBeeld, fx, spetter: (...a) => spetter(...a) }).catch((e) => { console.warn("onthaakmat:", e.message); return null; });   // de onthaakmat (Bob 4-12)
 W.fys.opVerplaatst = (id, w) => W.samen?.spul(id, w); if (W.spullen.voeren) W.spullen.voeren.opVerplaatst = (id, w) => W.samen?.spul(id, w);   // samen spelen: wat jij verplaatst, zien de anderen ook (Bob 1-12)
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
@@ -463,7 +467,7 @@ function talkKlaar() { if (!W.talk?.aan) return; const wie = W.talk.wie.slice();
 function naTalk(w) { if (w === peppie || w.extern || W.stoelWater?.heeft(w)) return; if (rest.includes(w)) w.terug?.(); else if (w === cocks) legCocks(false); }
 W.naTalk = naTalk;
 // de Pleurisbeesten: vijf teckels die het terrein onderschijten en kippen pakken (src/teckels.js)
-{ W.teckels = await maakTeckels({ scene, kippen, grond: (x, z) => W.vloerLoper(x, z, null, 0.28), mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.28), vloer: W.vloer, plek: kippen.plek, fx, laad: laadGlb }); W.drollen = W.teckels.drollen;
+{ W.teckels = await maakTeckels({ scene, kippen, grond: (x, z) => W.vloerLoper(x, z, null, 0.28), mag: (x, z) => kippen.mag(x, z) && W.magLoper(x, z, null, 0.28), vloer: W.vloer, plek: kippen.plek, fx, laad: laadGlb }); W.drollen = W.teckels.drollen; meetFase("teckels");
   for (let i = 0; i < 10; i++) { const p = kippen.plek(); W.teckels.drolOp(p.x, p.z, tussen(0.85, 1.15)); } }   // (Bob 5-12) bij het begin liggen er al hoopjes verspreid op het terrein: werk voor Nicole   // grond en mag: voeten tot 28 cm van het midden, met de randen (lokaal 1-12)
 // Jan en Nicole, de bewoners: Jan loopt mank en staat met zijn hand in zijn rug of voorover; Nicole ruimt de hoopjes op (src/bewoners.js)
 { const jan = mens("jan"), nicole = mens("nicole"); zetBril(nicole.m, "zwart"); W.bewonersLijst = [jan, nicole]; for (const w of W.bewonersLijst) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };
@@ -505,7 +509,7 @@ try { W.keukenDoen = (await import("./keukendoen.js")).maakKeukenDoen({ W, scene
   if (laterAan) await W.hardUitCatalogus?.();   // de meubels binnen hard maken (de rest gebeurde al vóór het bundelen)
   if (W.bundel) { W.bundel.registreer(dom.torenBinnen.groep, { soort: "statisch" }); for (const d of W.fys?.dingen ?? []) W.bundel.registreer(d.g, { soort: "los" }); } });   // later geladen: alsnog bundelen (wat je kunt pakken blijft los)
 // (Bob 1-12) de schapenweide naast de oprit met drie schapen en een bok, de ezel met zijn deken, de kippenren en het schuurtje (src/weide.js)
-{ W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: laadGlb }); }
+{ W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: laadGlb }); } meetFase("weide");
 W.nicoleNet = await maakNicoleNet({ scene, dom, W, nicole: W.bewonersLijst[1], kippen, geluid }).catch((e) => { console.warn("schepnet:", e.message); return null; });   // ziet ze vissen in het zwembad, dan probeert ze die te scheppen (src/nicolenet.js, lokaal 2-12)
 // de nacht: maan, een groene lamp op de steiger, hoofdlampjes, verlichte ramen, krekels (src/nacht.js)
 W.nacht = maakNacht({ scene, renderer, zon, hemel, dom, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], speler: () => peppie, water });
@@ -568,7 +572,7 @@ W.langs = (await import("./langsvaart.js")).maakLangsvaart({ scene, W, geluid, f
 // rijden: de RAV4 en de Vito op de parkeerplaats (src/rijden.js)
 W.rij = maakRijden({ autos: W.autos, W, geluid, bomen: W.bomenLijst });
 // Jans zitmaaier (Bob 5-12): geparkeerd op het gras naast het grindpad; Jan rijdt ermee en maait het gazon (src/maaier.js)
-W.maaier = await maakMaaier({ scene, W, dom, geluid, fx, laad: laadGlb, plek: { x: 10.2, z: -11.2, r: Math.PI / 2 } }).catch((e) => { console.warn("maaier:", e.message); return null; });
+W.maaier = await maakMaaier({ scene, W, dom, geluid, fx, laad: laadGlb, plek: { x: 10.2, z: -11.2, r: Math.PI / 2 } }).catch((e) => { console.warn("maaier:", e.message); return null; }); meetFase("maaier");
 // zelf zitten: op een losse stoel, je hengel uit en wachten (src/zitten.js)
 W.zit = maakZitten({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel });
 W.breuk = maakStoelbreuk({ W, scene, geluid, fys: W.fys, zit: W.zit, speler: () => peppie, loop: () => loop /* loop bestaat hier nog niet */ });   // Wim zakt soms door een kunststof stoeltje (src/stoelbreuk.js, Paul 2-12)
