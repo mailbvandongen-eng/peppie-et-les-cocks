@@ -56,6 +56,10 @@ import { laadGlb } from "./lader.js";
 import { maakHanden, houd, visGreep, zetVis } from "./grepen.js";   /* visGreep, zetVis: lokaal 2-12 (R29) */
 
 const $ = (q) => document.querySelector(q);
+// (Bob 17-12, meting) De botten van elk geraamte (mensen, kippen, teckels, ...) gingen bij ELKE render-aanroep opnieuw naar de videokaart: het gewone
+// beeld, de spiegeling en de schaduwkaart, dus 2 à 3 keer per beeld, ± 130 uploads per beeld. Binnen één beeld bewegen de botten niet: nu één keer
+// per beeld (skelBeeld telt op in lus). Zelfde beeld, veel minder werk voor de telefoon. ?skeloud: zoals eerst.
+let skelBeeld = 0; if (!new URLSearchParams(location.search).has("skeloud")) { const bijwerken = THREE.Skeleton.prototype.update; THREE.Skeleton.prototype.update = function () { if (this.__beeld === skelBeeld) return; this.__beeld = skelBeeld; bijwerken.call(this); }; }
 // (Bob 16-12) de laadbalk loopt nu mee met de echte stappen van het laden (eerst stond hij na de mensen al vol, en dan nog 10 s niets)
 const LAADSTAPPEN = ["modules", "verte", "bomen", "mensen", "karate", "visspullen", "kippen", "meubels", "spullen", "teckels", "weide", "maaier", "boten", "alles geladen", "bundel", "warm", "shaders"];
 const laadBalk = (v) => { const e = document.getElementById("laden"); if (e && !e.hidden) e.style.setProperty("--v", Math.max(+(e.style.getPropertyValue("--v") || 0), Math.min(1, v)).toFixed(3)); };
@@ -441,7 +445,7 @@ meetFase("meubels"); W.spullen = await laadSpullen({ scene, dom, W, kippen, gelu
 W.maten = () => rest; W.mat = await (await import("./onthaakmat.js")).maakOnthaakmat({ scene, dom, W, geluid, renderer, geenBeeld: () => !!spel.geenBeeld, fx, spetter: (...a) => spetter(...a) }).catch((e) => { console.warn("onthaakmat:", e.message); return null; });   // de onthaakmat (Bob 4-12)
 W.fys.opVerplaatst = (id, w) => W.samen?.spul(id, w); if (W.spullen.voeren) W.spullen.voeren.opVerplaatst = (id, w) => W.samen?.spul(id, w);   // samen spelen: wat jij verplaatst, zien de anderen ook (Bob 1-12)
 // steigertalk: met z'n vieren op de steiger, met een hengel met levend aas, een Deeper en een iPad (src/steigertalk.js)
-{ W.talk = await maakSteigertalk({ dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim, ...(W.bewonersLijst ?? [])], kippen /* meppen (Paul 2-12) */, fx /* rook van de sigaret (Bob 5-12) */,
+{ W.talk = await maakSteigertalk({ camera, dom, W, scene, fys: W.fys, leven: W.leven, geluid, vb, maakHengel: () => spul.maakHengel(), drank: W.drankModel, mensen: () => [C.paul, C.dave, C.bob, C.wim, ...(W.bewonersLijst ?? [])], kippen /* meppen (Paul 2-12) */, fx /* rook van de sigaret (Bob 5-12) */,
     bewoner: { mag: (w) => w.g.visible && !w.helpt && !w.vecht && !W.nicoleNet?.heeft?.(w) && !(w === W.bewoners?.jan && W.bewoners?.bezig), terug: (w) => W.bewoners?.terug(w) },   /* (Bob 5-12) Jan en Nicole komen soms als bewoner bij de steigertalk zitten */
     laadModel: async (p) => (await laadGlb(p)).scene }); }
 // (Bob 6-12) met stoel en al het water in: wie op een stoel zit en een flinke schop krijgt bij de rand, vliegt mee de Lot in, zwemt naar een trapje
@@ -1485,7 +1489,7 @@ function stapZit(dt) {
   if (invoer.opstaanTik) { const p = W.zit.stop(); $("#opstaan").hidden = true; loop.pos.set(p.x, 0, p.z); start("vrij", { hier: true }); } }
 function beginTalk() { W.talk.begin(peppie); cam.yaw = 0; cam.pitch = 0.28; /* 360° rondkijken: cam.yaw = hoe ver om de rij, cam.pitch - 0.28 = blik omlaag (lokaal 2-12) */ hud.missie.textContent = ""; hud.tel.textContent = ""; $("#stick").hidden = true; $("#opstaan").hidden = false; }
 function stapTalk(dt) {
-  W.talk.stap(dt, peppie);
+  { const a = performance.now(); W.talk.stap(dt, peppie); meetTijd("talk", performance.now() - a); }   // (Bob 17-12) voor de meting: wat de steigertalk zelf kost
   { const s = stuur(); cam.yaw -= s.x * dt * 2.4; cam.pitch = klem(cam.pitch - s.y * dt * 1.4, -0.22, 0.73); }   // rondkijken: slepen over het beeld en de rechterstick (bediening hierboven) draaien cam.yaw/cam.pitch; WASD, pijltjes en de linkerstick ook. Loslaten = blijft staan (lokaal 2-12, Paul)
   W.talk.camera(camera, dt, cam.yaw, cam.pitch - 0.28);
   const beet = W.talk.beet; knoppen({ A: beet ? "Sla aan!" : "Slok", B: "Proost" }); hud.A.classList.toggle("rood", beet);
@@ -1529,7 +1533,7 @@ addEventListener("error", (e) => meldFout(e.error ?? e.message, "window")); addE
 function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieuwe beeldlus te starten */
   if (t !== "test") { requestAnimationFrame(lus); meetBeeld(t); gpuProef?.stap(t, spel.modus !== "menu"); }   // eerst: een fout in dit beeld mag het spel niet stilzetten
   const meetA = performance.now(); meetTeken = meetSpiegel = 0;
-  maatKlopt();
+  maatKlopt(); skelBeeld++;
   try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; }
   if (t !== "test") { meetTijd("teken", meetTeken); meetTijd("spiegel", meetSpiegel); meetTijd("reken", performance.now() - meetA - meetTeken - meetSpiegel); } }
 let meetTeken = 0, meetSpiegel = 0, gpuProef = null;   // (Bob 15-12) CPU-tijd per beeld voor de meting (src/meting.js)
@@ -1653,6 +1657,18 @@ water.spiegelLaag(scene); { const zetSpiegel = () => { water.dunner = beeld.keuz
 // (hotfix 13-12, Bob: "na Start een minuut niets") Alle shaders vooraf maken, nog achter het laadscherm. Wat op het startscherm niet in beeld was
 // (de inrichting binnen, lichte versies, schaduwmeshes, wat de bundel verbergt) werd anders pas bij Start gemaakt, allemaal tegelijk.
 // compileAsync wacht op KHR_parallel_shader_compile als de browser dat kan; anders gebeurt het hier in één keer. ?geenvooraf_shaders: zonder (meten).
+// (Bob 17-12, meting: steigertalk 50 -> 26 fps) Elk kledingstuk, haar en oog van een mens had een eigen geraamte (zo maakt de glTF-lader het),
+// terwijl ze dezelfde botten gebruiken: ± 85 geraamtes waarvan elk beeld de botmatrices berekend en naar de videokaart gestuurd werden. Nu delen
+// meshes met dezelfde botten en dezelfde rusthouding één geraamte. Zelfde beweging, ± 6 in plaats van 85. ?skeldeeloud: zoals eerst.
+if (!new URLSearchParams(location.search).has("skeldeeloud")) { const per = new Map(); let gedeeld = 0;
+  // Verschillen de rusthoudingen (boneInverses) alleen door één vaste verschuiving C (de mesh stond bij het maken ergens anders), dan kan het ook:
+  // de mesh krijgt bindMatrix' = C · bindMatrix, en de botten van het gedeelde geraamte (boneInverse_A · C = boneInverse_B voor elk bot).
+  const Mi = new THREE.Matrix4(), C = new THREE.Matrix4(), Ci = new THREE.Matrix4(), gelijk = (a, b, e = 1e-4) => a.elements.every((v, j) => Math.abs(v - b.elements[j]) < e * Math.max(1, Math.abs(v)));
+  const verschil = (A, B) => { C.copy(A.boneInverses[0]).invert().multiply(B.boneInverses[0]); for (let i = 1; i < A.bones.length; i++) { Ci.copy(A.boneInverses[i]).invert().multiply(B.boneInverses[i]); if (!gelijk(Ci, C)) return null; } return C.clone(); };
+  scene.traverse((o) => { if (!o.isSkinnedMesh || !o.skeleton?.bones.length) return; const k = o.skeleton.bones[0].uuid + ":" + o.skeleton.bones.length, l = per.get(k) ?? []; per.set(k, l);
+    let gevonden = null, D = null; for (const s of l) { if (!s.bones.every((b, i) => b === o.skeleton.bones[i])) continue; D = verschil(s, o.skeleton); if (D) { gevonden = s; break; } }
+    if (gevonden) { if (gevonden !== o.skeleton) { o.bind(gevonden, D.multiply(o.bindMatrix)); gedeeld++; } } else l.push(o.skeleton); });
+  W.gedeeldeGeraamtes = gedeeld; }
 // (Bob 15-12, meting op zijn iPhone: "bundel 548" gaf in het spel een hapering van 5 s) Eerst 2,8 s spel-tijd stil vooruitrekenen, zonder beeld:
 // dan staat alles wat stil staat stil (de bundel wacht 2 s op stilstand) en wordt er nog achter het laadscherm in één keer gebundeld.
 { const oud = [spel.vasteDt, spel.geenBeeld]; spel.vasteDt = 0.05; spel.geenBeeld = true; for (let i = 0; i < 56; i++) { try { lusBeeld("test"); } catch (e) { console.warn("vooruit:", e.message); break; } } spel.vasteDt = oud[0]; spel.geenBeeld = oud[1]; }

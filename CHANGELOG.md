@@ -1,5 +1,16 @@
 # Wijzigingen
 
+## 17-12-2026 · Steigertalk soepeler
+
+- **Meting (Bob 17-12):** de proefsom bleef gelijk (geen warmte); de val van ± 50 naar 26 fps begon bij de steigertalk, met dubbele cpu-tijd bij weinig opdrachten.
+- **Oorzaak 1, de botten:** elk kledingstuk, haar en oog had een eigen geraamte (85 voor 6 mensen), en elk geraamte ging bij elke render-aanroep
+  opnieuw naar de videokaart: 126 uploads per beeld. Nu delen ze één geraamte per mens (een verschil in rusthouding gaat in de bindMatrix) en
+  gaat elk geraamte één keer per beeld: 54 uploads (vrij), 48 (steigertalk). Mensen van dichtbij precies hetzelfde (beelden vergeleken).
+- **Oorzaak 2, het iPad-scherm:** de sonar (660 × 455 px) ging elk beeld naar de videokaart; nu dichtbij 15, verder weg 6 keer per seconde,
+  en niet buiten beeld.
+- Meting toont de cpu-tijd van de steigertalk apart. Test: `tools/talkkosten.cjs`. Getest: test, talk, talkjn, stoelwater, zit, meting,
+  laadcheck, kerst; `karakter.cjs` zakt op twee punten, ook op main.
+
 ## 16-12-2026 · LiveScope: wolken midden in het water, spikkels, ruwere rand
 
 - **Wolken** (`src/meerval.js`): de aanbeetwolk is hoger (1,3–1,6 m); korrelige wolken komen 1–2,5 m boven de vechtende vis (zoals op Bobs

@@ -32,7 +32,7 @@ let tellerFn = null; export function zetTeller(f) { tellerFn = f; }
 /** Een vaste rekenklus (± 1 ms): wordt die langzamer terwijl het spel hetzelfde doet, dan remt de telefoon zichzelf af (warm). */
 function proefsom() { const a = performance.now(); let x = 0; for (let i = 1; i < 300000; i++) x += Math.sqrt(i) * 1.0001; return [Math.round((performance.now() - a) * 100) / 100, x > 0]; }
 /** CPU-tijd per onderdeel optellen (ms), per 10 s gemiddeld per beeld in het verslag: reken (spelregels), teken (renderer.render), spiegel. */
-export function tijdVoor(wat, ms) { if (AAN) tijd[wat] += ms; }
+export function tijdVoor(wat, ms) { if (AAN) tijd[wat] = (tijd[wat] ?? 0) + ms; }
 /** Iets gebeurde (draaien, verborgen, geheugen): komt in het volgende 10-s-record. */
 export function gebeurtenis(wat) { if (AAN && gebeurd.length < 30) gebeurd.push([wat, Math.round(performance.now())]); }
 
@@ -49,9 +49,9 @@ function venster(t) { const s = [...lijst].sort((a, b) => a - b), laag = s.lengt
   const i = renderer?.info?.render, m = performance.memory;
   wacht.push({ soort: "10s", t: Math.round(t), nu, fps: n ? r1(1000 / (som / n)) : 0, laag1: laag.length ? r1(1000 / (laag.reduce((a, b) => a + b, 0) / laag.length)) : 0, beelden: n,
     hist: hist.join(","), erg: erg.sort((a, b) => b[0] - a[0]).slice(0, 5), opdrachten: i?.calls ?? null, driehoeken: i?.triangles ?? null,
-    heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, ms: n ? { reken: r1(tijd.reken / n), teken: r1(tijd.teken / n), spiegel: r1(tijd.spiegel / n) } : null,
+    heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, ms: n ? Object.fromEntries(Object.entries(tijd).map(([k, v]) => [k, r1(v / n)])) : null,
     shaders: renderer?.info?.programs?.length ?? null, texturen: renderer?.info?.memory?.textures ?? null, proefsom: proefsom()[0], tel: (() => { try { return tellerFn?.() ?? null; } catch { return null; } })(), gebeurd: gebeurd.splice(0) });
-  tijd.reken = tijd.teken = tijd.spiegel = 0;
+  for (const k in tijd) tijd[k] = 0;
   n = 0; som = 0; lijst = []; erg = []; hist.fill(0); }
 
 function toestel() { let gpu = null; try { const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch {}
