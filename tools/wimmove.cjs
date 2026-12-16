@@ -138,7 +138,10 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(r4.dij > 0.02, `de onderarmen boven de dijen (${r4.dij} m boven de knie)`);
   }
   // de anderen bij de steigertalk doen het na (zittend)
-  const r4b = await p.evaluate(() => { const s = window.__spel, W = s.W; window.__stap(80); W.meter.kans = () => 0; const n0 = W.meter.log.length; W.meter.knop(); const wacht = W.meter.wacht.map((x) => x.wie), fig = (n) => s.C[n] ?? s.W.bewonersLijst.find((w) => w.m.naam === n), zat = wacht.filter((n) => fig(n)?.zit); window.__stap(60);
+  const r4b = await p.evaluate(() => { const s = window.__spel, W = s.W; window.__stap(80); W.meter.kans = () => 0; const n0 = W.meter.log.length;
+    // even geen slokken, en wachten tot Wim mag en er iemand anders bij de steigertalk niets doet
+    const rust = () => { for (const w of W.talk.wie) { const st = W.leven.staat(w); if (st && st.slok < 0) st.slokT = 99; } };
+    for (let i = 0; i < 300 && !(W.meter.kan && W.talk.wie.some((w) => w !== s.peppie && W.meter.vrij(w))); i++) { rust(); window.__stap(1); } rust(); W.meter.knop(); const wacht = W.meter.wacht.map((x) => x.wie), fig = (n) => s.C[n] ?? s.W.bewonersLijst.find((w) => w.m.naam === n), zat = wacht.filter((n) => fig(n)?.zit); window.__stap(60);
     const wie = W.meter.log.slice(n0).filter((x) => !x.leider).map((x) => x.wie); return { wacht, wie, zat, zitten: wie.map((n) => !!fig(n)?.zit) }; });
   console.log("talk nadoen", JSON.stringify(r4b));
   moet(r4b.wie.length >= 1, `bij de steigertalk doen anderen het na (${r4b.wie}; zaten bij de knop: ${r4b.zat.join(",") || "niemand"}; zittend nadoen: zie Dave aan de picknicktafel in 3)`);
