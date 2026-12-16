@@ -212,7 +212,7 @@ export class Livescope {
     this.gl.rt = Object.fromEntries(Object.entries(this.gl.rt).filter(([, r]) => { if (r.w > 4) return true; this.gl.gl.deleteTexture(r.t); this.gl.gl.deleteFramebuffer(r.f); return false; })); }
   /** Het beeld op de grafische kaart (src/livescope-gl.js): eerst de lijst met echo's, dan tekenen en naar het scherm-canvas. */
   beeldGL(o, kaart) { const c = this.c, W = c.width, H = c.height, I = this.inst, st = { vooruit: 0, omlaag: 1, perspectief: 2 }[kaart.stand];
-    const p = { stand: st, wig: kaart.wig, t: this.t * 0.1, bereik: kaart.R, ruis: I.ruis, ghost: I.ghost, tvg: I.tvg, zenden: I.zenden, versterk: Math.max(0.15, this.gain / 68) ** 0.8, cg: 0.5 + I.kleurversterking / 100, schema: I.schema, vullen: I.bodemVullen && st !== 2 };
+    const p = { stand: st, wig: kaart.wig, t: this.t * 0.1, bereik: kaart.R, ruis: I.ruis, ghost: I.ghost, tvg: I.tvg, zenden: I.zenden, versterk: Math.max(0.15, this.gain / 68) ** 0.8, cg: 0.5 + I.kleurversterking / 100, schema: I.schema, vullen: I.bodemVullen && st !== 2, nacht: Math.max(0, Math.min(1, o.nacht ?? 0)) };
     const bodemen = (rect) => { if (st === 2) { const b2 = (this.b2 ??= new Float32Array(96 * 96)), [l0, l1, f0, f1] = rect, fy0 = Math.min(f0, f1), fy1 = Math.max(f0, f1), fn = o.bodemXY ?? ((l, f) => o.bodem(f));
         for (let j = 0; j < 96; j++) for (let i = 0; i < 96; i++) b2[j * 96 + i] = fn(l0 + ((l1 - l0) * i) / 95, fy0 + ((fy1 - fy0) * j) / 95); return { bodem2: b2, b2: [l0, l1, fy0, fy1] }; }
       const b = (this.b1 ??= new Float32Array(1024)), [a, z] = rect; for (let i = 0; i < 1024; i++) b[i] = o.bodem(a + ((z - a) * i) / 1023); return { bodem: b, bodemAB: [a, z] }; };
@@ -228,10 +228,10 @@ export class Livescope {
    * De echo's als vlakjes voor de shader (VELDEN getallen per stuk). Naar de bundel van de LVS34: hoe verder weg, hoe breder en vager;
    * een vis die opzij zwemt geeft een lange echo, een vis die op je af zwemt een korte; wie uit de 20°-bundel zwemt, vervaagt.
    */
-  echos(o, kaart, [x0, x1, y0, y1], W, H) { const { vissen = [], aas = null, school = [], planten = [], takken = [], wolk: turb = null, rond = [] } = o, t = this.t;
+  echos(o, kaart, [x0, x1, y0, y1], W, H) { const { vissen = [], aas = null, school = [], planten = [], takken = [], wolk: turb = null, wolken = [], rond = [] } = o, t = this.t;
     let e = this.echo; const ppx = W / Math.abs(x1 - x0), ppy = H / Math.abs(y1 - y0), mx = (px) => px / ppx, my = (px) => px / ppy; let n = 0;
-    const zet = (cx, cy, hx, hy, hoek, soort, sterk, zaad, buig = 0, kop = 1) => { if (sterk <= 0.01) return; if ((n + 1) * VELDEN > e.length) { const g = new Float32Array(e.length * 2); g.set(e); e = this.echo = g; }
-      e.set([cx, cy, hx, hy, hoek, soort, sterk, zaad, buig, kop, 0, 0], n * VELDEN); n++; };
+    const zet = (cx, cy, hx, hy, hoek, soort, sterk, zaad, buig = 0, kop = 1, c3 = 0, c4 = 0) => { if (sterk <= 0.01) return; if ((n + 1) * VELDEN > e.length) { const g = new Float32Array(e.length * 2); g.set(e); e = this.echo = g; }
+      e.set([cx, cy, hx, hy, hoek, soort, sterk, zaad, buig, kop, c3, c4], n * VELDEN); n++; };
     const lx = Math.min(x0, x1) - 2, hx_ = Math.max(x0, x1) + 2, ly = Math.min(y0, y1) - 2, hy_ = Math.max(y0, y1) + 2, binnen = (x, y) => x > lx && x < hx_ && y > ly && y < hy_;
     const stip = (x, y, rpx, s, zaad) => { if (binnen(x, y)) zet(x, y, mx(rpx) * 1.4, my(rpx) * 1.4, 0, 3, s, zaad); };
     if (!this.inst.zenden) return 0;
@@ -242,17 +242,20 @@ export class Livescope {
     for (const p of planten) { if (p.v < lx || p.v > hx_) continue; for (let d = p.bodem; d > p.top; d -= 0.22) stip(p.v + Math.sin(d * 5 + p.v) * 0.05, d, 1.8, 0.45 * (0.4 + 0.6 * (d - p.top) / (p.bodem - p.top + 0.01)), d * 3.1); }
     for (const tk of takken) { const dx = tk.v1 - tk.v0, dy = tk.d1 - tk.d0, L = Math.hypot(dx, dy); if (!binnen((tk.v0 + tk.v1) / 2, (tk.d0 + tk.d1) / 2)) continue; zet((tk.v0 + tk.v1) / 2, (tk.d0 + tk.d1) / 2, L / 2 + mx(2), Math.max(0.04, my(1.6)), Math.atan2(dy, dx), 4, 0.8, tk.v0 * 1.7); }
     school.forEach((s, i) => stip(s.v + Math.sin(t * 0.07 + s.d * 9) * 0.04, s.d + Math.cos(t * 0.05 + s.v * 7) * 0.03, 2.1, 0.7, i * 0.61));
+    // de wolken van een aanbeet en een dril (src/meerval.js Wolken): wazig of korrelig, achter de vissen
+    wolken.forEach((w) => { if (!binnen(w.v, w.d)) return; zet(w.v, w.d, (w.b / 2) * 1.35, (w.h / 2) * 1.35, 0, 5, w.sterk, w.zaad, 0, 1, w.h / w.b, w.soort === 1 ? w.b / 2 / 1.35 / 0.09 : 0); });
+    // (16-12) de vissen. Een meerval naar Bobs opnames (/root/wt/livescope-analyse.md): de echo is zo lang als de vis als hij dwars door het beeld
+    // zwemt (± 0,85–1,05 m voor een meerval van ± 1 m), 0,35 × zo lang als hij recht op je af zwemt, ± 0,27 m dik; de kop iets lager dan de staart (± 4°),
+    // en hij helt mee als hij stijgt of zakt. Andere vissen: alleen een vage vlek (Bob 16-12: op de livescope zie je geen soorten).
     vissen.forEach((f, i) => { if (!binnen(f.v, f.d)) return; const r = Math.hypot(f.v, f.d), ver = Math.min(0.45, (r / 30) * 0.45), half = 0.3 + r * 0.176, zij = f.zij == null ? 0 : Math.abs(f.zij) / half;
       const fade = 1 - Math.min(1, Math.max(0, (zij - 0.55) / 0.45)) ** 2, z = (f.sterk ?? 1) * (1 - ver) * fade, zaad = (f.vis?.id ?? i) * 0.731 + 0.13, cs = Math.cos(f.hoek ?? 0), kop = cs >= 0 ? 1 : -1;
-      if (f.lengte < 0.3) { stip(f.v, f.d, 2.6, 0.85 * fade, zaad); return; }
-      const T = 0.14 + f.lengte * 0.1 + r * 0.012, wijd = r * 0.03;   // de echo is dikker dan de vis, en verder weg breder (de bundel waaiert uit)
-      if (f.staand) { zet(f.v, f.d - f.lengte * 0.15, Math.max(f.lengte * 0.55, my(6)) * 1.4, Math.max(T * 0.45 + wijd * 0.3, mx(2.4)) * 1.4, Math.PI / 2, 0, z, zaad, 0, -1); return; }   // een reus aan de haak hangt rechtop
-      if (f.soort === "Meerval") { const L = f.lengte * 1.1 * (0.35 + 0.65 * Math.abs(cs)) + wijd; zet(f.v, f.d, Math.max(L * 0.5, mx(5)) * 1.4, Math.max(T * 0.62, my(2.6)) * 1.4, 0, 1, z, zaad, f.buig ?? 0, kop); return; }
-      const L = f.lengte * (0.45 + 0.55 * Math.abs(cs)) + wijd;
-      if (f.soort === "Karper" || f.soort === "Brasem") { zet(f.v, f.d, Math.max(L * 0.48, mx(4)) * 1.4, Math.max(T * 0.85, my(3)) * 1.4, 0, 2, z * 1.1, zaad, 0, kop); return; }
-      zet(f.v, f.d, Math.max(L * 0.5, mx(3.5)) * 1.4, Math.max(T * 0.55, my(2.4)) * 1.4, 0, 0, z * 0.92, zaad, 0, kop); });
-    // de aanbeet van een reus: hij schiet met het aas naar beneden en laat een wolk van turbulentie achter
-    if (turb) { const r = 0.4 + turb.t * 1.4; for (let i = 0; i < 60; i++) { const a = h2(i, 7) * 6.28, q = Math.sqrt(h2(i, 3)); stip(turb.v + Math.cos(a) * r * q, turb.d + Math.sin(a) * r * q * 0.8 + turb.t * 0.8, 1.6 + q, 0.6 * (1 - turb.t / 3), i * 0.17); } }
+      if (f.lengte < 0.3) { stip(f.v, f.d, 2.6, 0.7 * fade, zaad); return; }
+      const wijd = r * 0.025, helling = Math.max(-1.2, Math.min(1.2, f.helling ?? 0));   // verder weg breder (de bundel waaiert uit)
+      if (f.staand) { zet(f.v, f.d - f.lengte * 0.15, Math.max(f.lengte * 0.5, my(6)) * 1.35, Math.max(0.06 + f.lengte * 0.05 + wijd * 0.3, mx(2.4)) * 1.35, -Math.PI / 2 * kop, 1, z, zaad, 0, kop); return; }   // een reus aan de haak hangt rechtop
+      if (f.soort === "Meerval") { const L = f.lengte * 0.9 * (0.35 + 0.65 * Math.abs(cs)) + wijd, T = 0.08 + f.lengte * 0.12 + r * 0.008, sch = Math.max(0, Math.min(1, f.schud ?? 0));
+        zet(f.v, f.d, Math.max(L * 0.5, mx(5)) * 1.35 * (1 - sch * 0.35), Math.max(T * 0.5, my(2.6)) * 1.35 * (1 + sch * 1.1), kop * (helling * Math.min(1, Math.abs(cs) * 1.5 + 0.3) + 0.07), 1, z * (0.6 + 0.4 * Math.min(1, f.lengte / 1.1)) * (1 + sch * 0.25), zaad, f.buig ?? 0, kop, sch); return; }
+      const L = f.lengte * (0.45 + 0.55 * Math.abs(cs)) + wijd, T = 0.08 + f.lengte * 0.25 + r * 0.008;
+      zet(f.v, f.d, Math.max(L * 0.5, mx(3.5)) * 1.35, Math.max(T * 0.5, my(2.4)) * 1.35, kop * helling * 0.8, 0, z * 0.62, zaad, 0, kop); });
     if (aas && aas.v != null) { for (let i = 0; i < 4; i++) stip(aas.v, aas.d - i * 0.06, 1.6, 0.9 - i * 0.12, 5 + i); for (let d = aas.d - 0.4; d > 0.4; d -= 0.35) if (h2(d * 10, t >> 2) > 0.45) stip(aas.v + Math.sin(d * 3) * 0.02, d, 0.9, 0.25, d); }   // het aas: een streepje rechtop, met een vage lijn naar boven
     return n; }
   /** Het sonarbeeld op de CPU: per pixel water, bodem en onder de bodem, daarna de echo's als vlekken. */

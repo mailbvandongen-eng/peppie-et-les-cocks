@@ -6,6 +6,14 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "16-12", titel: "Echte meervallen op de LiveScope", punten: [
+    "De meervallen op de LiveScope zien eruit als op Bobs scherm: een felle kop en een lange staart.",
+    "Ze zwemmen vloeiend: ze draaien in een boog, glijden uit en schieten soms even weg.",
+    "Nieuwsgierige meervallen blijven vlak bij je aas hangen.",
+    "Bij een aanbeet slaat de vis om zich heen en blijft er een wolk in het water hangen.",
+    "Hangt er een meerval aan je lijn, dan komt er soms een tweede achteraan.",
+    "Andere vissen zijn alleen vage vlekjes. 's Nachts is het water op het scherm donkerder.",
+  ] },
   { wanneer: "16-12", titel: "LiveScope op het hele scherm", punten: [
     "Kijk je alleen naar de LiveScope, dan zijn de stuurknop en de spelknoppen weg. Zo kun je de knoppen van het toestel zelf gebruiken.",
     "Kies je Omlaag of Perspectief, dan draait de transducer aan de stang ook echt mee.",

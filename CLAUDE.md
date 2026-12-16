@@ -50,3 +50,10 @@ Afspraken tussen Bob, Paul en hun Claudes:
 - `src/livescope.js`: instellingen (localStorage `peppie-livescope`), menu, kaart, schermtekst; `src/livescope-gl.js`: het beeld op de
   grafische kaart (WebGL2). Zonder WebGL2 tekent `beeldCPU` het oude beeld. De shaders worden in de opwarmstap van `main.js` gebruikt.
 - Testen: `node tools/livescope923.cjs` (BEELD=1 voor schermafbeeldingen) en `node tools/scope.cjs` (naast Bobs opname).
+- **Meervallen op de livescope** (16-12): vorm, maat, kleur en zwemmen gemeten op Bobs opnames (verslag met getallen en beelden:
+  `/root/wt/livescope-analyse.md`). Het zwemmen zit in `src/viszwem.js` (vloeiend sturen: in de richting van de kop, draaien in een boog,
+  geleidelijk versnellen); aasgedrag, jager, wolken en de plek van de gehaakte vis in `src/meerval.js`. Andere vissen zijn op de livescope
+  alleen vage vlekken (Bob: de livescope is voor meervallen).
+- Vergelijken met Bobs opnames: `node tools/scopevis.cjs [dag12|nacht16]` (neemt de livescope ping voor ping op met echt zwemmende meervallen,
+  dan `tools/scopevis.py`: getallen naast elkaar, beeldstroken, filmpjes naast elkaar in `<tmp>/lot/scopevis`; Bobs opnames uit `ref/`
+  of `/root/apps/peppie-lot/ref`). Snelle test zonder browser: `node tools/viszwem.mjs` (geen sprongen, snelheden, aasgedrag, jager).
