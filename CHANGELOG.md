@@ -1,5 +1,24 @@
 # Wijzigingen
 
+## 16-12-2026 · LiveScope: echte, vloeiende meervallen (gemeten op Bobs opnames)
+
+- **Gemeten** (verslag met getallen en beelden: `/root/wt/livescope-analyse.md`): Bobs opnames beeld voor beeld (raster → meters, palet → sterkte,
+  echo's gevolgd van ping tot ping). Een meerval van ± 1 m: echo 0,85 m lang en 0,27 m dik, stompe felle kop (kern op 25–35 % van de neus),
+  lange staart; zwemt mediaan 0,13 m/s (90 % < 0,35), draait meestal 15–50°/s; nieuwsgierig 0,4–1,2 m van het aas, op dezelfde diepte.
+  Aanbeet 's nachts: ± 1,2 s een dikke felle vlek, dan een wolk van ± 1,0 × 1,3 m die minstens 16 s blijft en wegdrijft; een jager op ± 2 m.
+  Het toestel ververst ± 10 × per s (zoals het spel). `livescope-dril-meter.mp4` en `livescope-meerval-aanbeet.mp4` zijn dezelfde opname.
+- **Zwemmen** (`src/viszwem.js`, nieuw; gebruikt in `src/vissen.js`): in de richting van de kop, draaien in een boog (draaisnelheid begrensd
+  en geleidelijk), versnellen/remmen begrensd, glijden, af en toe een uitschieter, rustig op en neer; nieuwe doelen vóór de vis uit.
+  Geen sprongen meer (eerst schoof de vis direct naar zijn doel en sprong de richting om).
+- **Aasgedrag** (`src/meerval.js`): rondjes van 0,45–1,35 m om het aas in het tempo van een echte meerval (was tot 3,2 m en te snel);
+  `jaagAchter` (een tweede meerval volgt de gehaakte vis), `Wolken` (aanbeet, puffen tijdens de dril, korrelige wolken bij het oppervlak),
+  `drilPlek` (de gehaakte vis vloeiend onder de top, schuin omhoog, hooguit 0,8 m/s).
+- **LiveScope-beeld** (`src/livescope-gl.js`, `src/livescope.js`): meerval-echo naar het gemiddelde vormsjabloon van 203 echo's, met
+  golvende rafelrand, een kern die uiteenvalt en weer samenkomt, helling bij stijgen/zakken; andere vissen alleen een vage vlek (Bob);
+  wolken wazig of korrelig; 's nachts donker marineblauw water (Bobs nachtopname). Karper/brasem hebben geen eigen echo meer.
+- **Getest:** `node tools/viszwem.mjs` (nieuw, zonder browser: geen sprongen > 0,12 m per ping, draaien ≤ 52°/s, snelheden, aasgedrag, jager),
+  `node tools/scopevis.cjs` (nieuw: spel naast Bobs opnames, getallen, beeldstroken, filmpjes), `tools/livescope923.cjs`, `tools/test.cjs`.
+
 ## 16-12-2026 · LiveScope: Vol zonder spelknoppen, transducer draait mee, rodere bodem
 
 - **Vol (alleen de livescope):** de stuurknop, A/B, op/neer, links/rechts, weg, cobra en opstaan zijn weg (klasse `scopeVol` op body), zodat de
