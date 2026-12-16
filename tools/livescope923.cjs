@@ -67,6 +67,21 @@ const UIT = uitmap("livescope923"); let fout = 0; const moet = (ok, wat) => { co
     moet(!!m2, "in het spel: tik op het streepje → de balk met Menu"); if (m2) { await q.touchscreen.tap(m2.x, m2.y); await q.waitForFunction(() => !!window.__spel.scope.menu, null, { timeout: 120000 }).catch(() => {}); }
     moet(await q.evaluate(() => window.__spel.scope.menu?.[0]?.id === "menu"), "in het spel: Menu opent het menu");
     if (process.env.BEELD) for (const s of ["dark", "light"]) { await q.emulateMedia({ colorScheme: s }); await q.waitForTimeout(500); await q.screenshot({ path: `${UIT}/spel-menu-${s}.png`, timeout: 180000 }); }
+    // Vol: de stuurknop en de spelknoppen weg (de knoppen van het toestel zijn vrij); Hoog: weer terug
+    const zicht = () => q.evaluate(() => ["#stick", "#knopA"].map((k) => getComputedStyle(document.querySelector(k)).display !== "none"));
+    await q.evaluate(() => { const s = window.__spel.scope; s.menu = null; s.balk = false; s.herteken(); });
+    await q.waitForFunction(() => document.querySelector("#scope").style.zIndex === "", null, { timeout: 120000 }).catch(() => {});
+    moet(await q.evaluate(() => { const k = document.querySelector("#weergave [data-w=hoog]").getBoundingClientRect(); return !!document.elementFromPoint(k.x + k.width / 2, k.y + k.height / 2)?.closest("#weergave"); }), "Vol, menu dicht: de knoppen om van weergave te wisselen zijn te tikken");
+    const inVol = await zicht(); moet(inVol.every((v) => !v), `Vol: stuurknop en A-knop weg (${inVol})`);
+    // de transducer aan de stang draait mee met Oriëntatie (Omlaag, Perspectief, terug naar Automatisch)
+    const draai = () => q.evaluate(() => { const l = []; window.__spel.scene.traverse((o) => { if (o.name === "draaipunt") l.push(o.quaternion.toArray().map((v) => +v.toFixed(3)).join(",")); }); return l.join("|"); });
+    const q0 = await draai(); await q.evaluate(() => { window.__spel.scope.inst.orientatie = "perspectief"; window.__spel.belly.scopeT = 0; }); await q.waitForFunction((q0) => { const l = []; window.__spel.scene.traverse((o) => { if (o.name === "draaipunt") l.push(o.quaternion.toArray().map((v) => +v.toFixed(3)).join(",")); }); return l.join("|") !== q0; }, q0, { timeout: 120000 }).catch(() => {});
+    const q1 = await draai(); moet(q0 !== q1, "Perspectief: de transducer aan de stang draait mee");
+    if (process.env.BEELD) await q.screenshot({ path: `${UIT}/spel-perspectief.png`, timeout: 180000 });
+    await q.evaluate(() => { window.__spel.scope.inst.orientatie = "auto"; window.__spel.belly.scopeT = 0; }); await q.waitForFunction((q0) => { const l = []; window.__spel.scene.traverse((o) => { if (o.name === "draaipunt") l.push(o.quaternion.toArray().map((v) => +v.toFixed(3)).join(",")); }); return l.join("|") === q0; }, q0, { timeout: 120000 }).catch(() => {});
+    moet((await draai()) === q0, "Automatisch: de transducer weer in de stand Vooruit");
+    await q.evaluate(() => document.querySelector("#weergave [data-w=hoog]").click()); const inHoog = await zicht(); moet(inHoog.every(Boolean), `Hoog: stuurknop en A-knop weer terug (${inHoog})`);
+    await q.evaluate(() => document.querySelector("#weergave [data-w=vol]").click());
     await q.evaluate(() => { const s = window.__spel.scope; s.menu = null; s.herteken(); }); await q.waitForTimeout(600); if (process.env.BEELD) await q.screenshot({ path: `${UIT}/spel-vol.png`, timeout: 180000 });
     moet(f2.length === 0, `in het spel: geen fouten${f2.length ? ": " + f2.slice(0, 3).join(" | ") : ""}`); await c2.close(); }
   await b.close(); console.log(fout ? `${fout} FOUT(EN)` : "alles goed"); process.exit(fout ? 1 : 0); })();

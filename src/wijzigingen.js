@@ -6,6 +6,11 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "16-12", titel: "LiveScope op het hele scherm", punten: [
+    "Kijk je alleen naar de LiveScope, dan zijn de stuurknop en de spelknoppen weg. Zo kun je de knoppen van het toestel zelf gebruiken.",
+    "Kies je Omlaag of Perspectief, dan draait de transducer aan de stang ook echt mee.",
+    "De bodem op de LiveScope is roder en vlekkeriger, zoals op Bobs scherm.",
+  ] },
   { wanneer: "16-12", titel: "De meter van Wim", punten: [
     "Speel je Wim, dan laat hij met een knop zien hoe groot die vis was. Soms doen de anderen het na.",
   ] },
