@@ -77,6 +77,10 @@ export async function laadModel(n, pad = null) {
     if (o.isSkinnedMesh) { o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere; o.boundingSphere = new THREE.Sphere(b.center.clone(), b.radius * 1.8); }
   });
   for (const [m, l] of spiegel) if (l.some(([, k]) => k > 0) && l.some(([, k]) => k < 0)) { const m2 = m.clone(); m2.normalScale.x *= -1; for (const [o, k] of l) if (k < 0) o.material = m2; }   // zie hierboven
+  // (16-12) alle gebonden delen van één mens dezelfde bol (die van het lijf): een losse capuchon, koorden of schoenen hebben een kleine bol om
+  // hun rustplek, en vielen anders apart weg terwijl het lijf (dat bij liggen of zwemmen ergens anders is) nog getekend werd
+  { let groot = null; g.scene.traverse((o) => { if (o.isSkinnedMesh && (!groot || o.boundingSphere.radius > groot.radius)) groot = o.boundingSphere; });
+    if (groot) g.scene.traverse((o) => { if (o.isSkinnedMesh) o.boundingSphere = groot.clone(); }); }
   modellen[n] = g.scene;
 }
 export async function laadMensen(voortgang) {
