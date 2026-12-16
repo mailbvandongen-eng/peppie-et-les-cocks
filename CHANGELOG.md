@@ -19,7 +19,12 @@
   De shaders worden achter het laadscherm al één keer gebruikt (`scope.opwarmen()`), zodat het openen niet hapert.
 - **Bewust niet:** Scrollgeschiedenis (slepen draait in het spel de transducer), Achteruit- en Compressiebereik, Bundelpictogram-keuze,
   Overlays wijzigen, Installatiediepte/Boegcorrectie/AHRS/Focus (geen effect in het spel), gesplitst scherm met de kaart.
-- **Getest:** `tools/livescope923.cjs` (nieuw), `tools/scope.cjs` naast Bobs opname, `laadcheck.cjs`, `kabel.cjs`, `hengelsneer.cjs`.
+- **In het spel:** de knoppen van de uitgeklapte balk staan naast het streepje in het midden, en zolang de balk of het menu open is ligt het
+  scherm boven de spelknoppen (anders tikte je in Vol op de A-knop in plaats van op Menu; gevonden met de test).
+- **Getest:** `tools/livescope923.cjs` (nieuw, alles goed: 17 instellingen veranderen elk het beeld, Sporen, menu met tikken, vlakken ≥ 44 px,
+  zoom en Terug, bewaard na herladen, kapotte waarde → standaard, geen consolefouten, in het spel streepje → Menu → menu),
+  `tools/scope.cjs` naast Bobs opname (zelfde indeling), `laadcheck.cjs` (menu na 210 s, geen fouten), `hengelsneer.cjs` (livescope-delen goed;
+  één fout over de kuipfauteuils op het gras, los van de livescope). Rekenwerk per beeld 0,3–2 ms; de GPU-tijd op de iPhone is niet gemeten.
 
 ## 16-12-2026 · Laadbalk, groei-onderzoek, gpu-proef met 5 tikken
 

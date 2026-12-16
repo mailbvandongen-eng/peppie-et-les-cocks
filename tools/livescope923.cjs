@@ -43,7 +43,7 @@ const UIT = uitmap("livescope923"); let fout = 0; const moet = (ok, wat) => { co
   const kn = await p.evaluate(() => S.knoppen.map((q) => [q.id, (q.x1 - q.x0) / S.k, (q.y1 - q.y0) / S.k])); console.log("  schermknoppen (CSS px):", kn.map(([i, w, h]) => `${i} ${w.toFixed(0)}×${h.toFixed(0)}`).join(", "));
   // inzoomen met twee vingers, het kleine venster, Terug
   await p.evaluate(() => { S.knijp(2.5, 800, 300); S.teken(window.ARG); }); moet(await p.evaluate(() => !!S.zoom && !!S.inzetVak), "inzoomen: rechtsboven het hele beeld klein"); await foto("5-zoom");
-  await p.evaluate(() => { S.balk = true; S.herteken(); const t = S.balkVlakken.find((v) => v.x0 === 0); S.tik(t.x0 + 20, t.y0 + 20); }); moet(await p.evaluate(() => !S.zoom), "Terug: weer het hele beeld");
+  await p.evaluate(() => { S.balk = true; S.herteken(); const t = S.balkVlakken.find((v) => v.x1 < S.c.width / 2); S.tik(t.x0 + 20, t.y0 + 20); }); moet(await p.evaluate(() => !S.zoom), "Terug: weer het hele beeld");
   // bewaard na opnieuw laden (zoals na een update)
   await open("&bewaar"); const na = await p.evaluate(() => ({ ...S.inst })); moet(na.schema === 2 && na.versterking === 70 && na.voorwaarts === 11, "de instellingen blijven na opnieuw laden");
   await p.evaluate(() => localStorage.setItem("peppie-livescope", '{"schema":99,"grid":"raar","versterking":"x"}')); await open("&bewaar"); moet(await p.evaluate(() => S.inst.schema === 0 && S.inst.grid === "grid" && S.inst.versterking === 68), "een kapotte bewaarde waarde → de standaard");

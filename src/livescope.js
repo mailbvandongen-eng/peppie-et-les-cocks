@@ -372,6 +372,7 @@ export class Livescope {
     this.balkVlakken = []; if (!this.balk) return;
     const hh = Math.max(46 * k, F * 0.1); x.fillStyle = "rgba(20,22,26,0.96)"; x.fillRect(0, H - hh, W, hh); x.fillStyle = "#2f8fff"; x.fillRect(W / 2 - F * 0.025, H - hh + 2, F * 0.05, bh * 0.5);
     const kn = (tekst, x0_, x1_, actie) => { x.fillStyle = "#3a3e46"; x.fillRect(x0_ + 4, H - hh + 6, x1_ - x0_ - 8, hh - 10); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `${Math.round(hh * 0.36)}px ${FONT}`; x.fillText(tekst, (x0_ + x1_) / 2, H - hh / 2 + 1); this.balkVlakken.push({ x0: x0_, x1: x1_, y0: H - hh, y1: H, actie }); };
-    const bw = Math.max(110 * k, W * 0.14); kn("Menu", W - bw, W, () => this.open("menu"));
-    if (this.zoom) kn("Terug", 0, bw, () => { this.zoom = null; this.balk = false; }); }
+    // de knoppen naast het streepje in het midden (in het spel liggen links en rechts onderin de stuurknop en de A-knop)
+    const bw = Math.max(100 * k, W * 0.12), m = Math.max(gw / 2, W * 0.03); kn("Menu", W / 2 + m, W / 2 + m + bw, () => this.open("menu"));
+    if (this.zoom) kn("Terug", W / 2 - m - bw, W / 2 - m, () => { this.zoom = null; this.balk = false; }); }
 }
