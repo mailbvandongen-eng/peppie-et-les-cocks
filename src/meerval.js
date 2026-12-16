@@ -56,9 +56,12 @@ export class Aasgedrag {
       if (!f.nieuws) continue;
       if (++n > 4 || afst > 12) { this.laatGaan(f); continue; } // nooit meer dan een paar tegelijk
       // naar het aas toe, op dezelfde diepte, en dan rondjes (steeds kleiner als hij zin krijgt)
-      f.rondT += dt; f.fase += dt * (0.3 + f.zin * 0.5) / Math.max(0.6, f.lengte * 0.7);
-      const r = f.soort === "Brasem" ? 0.35 + (1 - f.zin) * 0.8 : 0.6 + (1 - f.zin) * 2.6;
-      f.tx = top.x + Math.cos(f.fase) * r; f.tz = top.z + Math.sin(f.fase) * r; f.x0 = f.tx; f.z0 = f.tz; f.straal = 0.2; f.lok = aas + Math.sin(f.fase * 0.7) * (0.25 + (1 - f.zin) * 0.4);
+      // (16-12, Bobs opname ref/livescope-echt.mp4) een nieuwsgierige meerval van ± 1 m bleef 30 s lang 0,4–1,2 m van het aas (meestal 0,85 m), op dezelfde
+      // diepte (± 0,25 m), zwom erlangs heen en weer met 0,1–0,35 m/s en keerde om de 4–5 s. Het doelpunt loopt in dat tempo over de cirkel; hij stuurt er vloeiend achteraan.
+      const r = f.soort === "Brasem" ? 0.35 + (1 - f.zin) * 0.8 : 0.45 + (1 - f.zin) * 0.9;
+      f.rondT += dt; f.fase += dt * (0.2 + f.zin * 0.12) / r * (f.draaiZin ??= Math.random() < 0.5 ? -1 : 1);
+      f.tx = top.x + Math.cos(f.fase) * r; f.tz = top.z + Math.sin(f.fase) * r; f.x0 = f.tx; f.z0 = f.tz; f.straal = 0.2; f.lok = aas + Math.sin(f.fase * 0.7) * (0.1 + (1 - f.zin) * 0.15);
+      f.haast = afst > r + 2 ? 0.32 : 0;   // nog ver weg: er vlot naartoe
       // zin opbouwen
       let groei;
       if (f.soort === "Meerval") groei = f.lengte < 1.1 ? 0.45 : f.lengte < 1.7 ? 0.07 + (lokt ? 0.25 : 0) - (this.beweging > 2 ? 0.08 : 0) : 0.01 + (lokt ? 0.2 : 0) - (this.beweging > 1.5 ? 0.06 : 0);
@@ -75,9 +78,70 @@ export class Aasgedrag {
     if (this.pakt) { if ((this.paktT -= dt) <= 0) { const f = this.pakt; this.pakt = null; f.zin = 0.4; } } // te laat: hij laat los
     return { pakt: this.pakt, pluk, aan: aanBij };
   }
-  laatGaan(f) { f.nieuws = false; f.lok = null; f.zin = 0; f.straal = f.soort === "Meerval" ? 8 : 14; f.negeer = tussen(30, 90); f.x0 = f.x + tussen(-8, 8); f.z0 = f.z + tussen(-8, 8); }
+  laatGaan(f) { f.nieuws = false; f.lok = null; f.zin = 0; f.haast = 0; f.straal = f.soort === "Meerval" ? 8 : 14; f.negeer = tussen(30, 90); f.x0 = f.x + tussen(-8, 8); f.z0 = f.z + tussen(-8, 8); }
   /** Aanslaan op niets: het aas springt omhoog en de vissen in de buurt schrikken. */
   mis(vissen, top) { for (const f of vissen) if (f.nieuws && afstandXZ(f, top) < 4) { f.zin = Math.max(0, f.zin - 0.5); if (Math.random() < 0.4) this.laatGaan(f); } }
+}
+
+/**
+ * De jager (Bob 16-12, ref/livescope-meerval-aanbeet.mp4, 27–30 s): hangt er een meerval aan de haak, dan komt er vaak een andere meerval
+ * achteraan, op 1–2 m (meestal 2 m) en ongeveer dezelfde diepte (± 0,3 m hoger), een paar seconden lang (op de opname 3 s in beeld, met 0,5 m/s).
+ * Liefst een kleinere en een die al nieuwsgierig was. vissen = alle vissen; vis = de gehaakte. Geeft de jager (of null).
+ */
+export function jaagAchter(dt, vissen, vis, st) {
+  if (!vis) { if (st.jager) { st.jager.jaagt = null; st.jager.haast = 0; st.jager.lok = null; st.jager = null; } st.wacht = 2 + Math.random() * 4; return null; }
+  let j = st.jager;
+  if (!j && (st.wacht = (st.wacht ?? 3) - dt) <= 0) { st.wacht = 6 + Math.random() * 10;
+    let best = null, bs = 1e9; for (const f of vissen) { if (f === vis || f.vast || f.soort !== "Meerval") continue; const a = afstandXZ(f, vis); if (a > 10) continue; const s = a + f.lengte * 3 - (f.nieuws ? 4 : 0); if (s < bs) { bs = s; best = f; } }
+    if (best && Math.random() < 0.7) { j = st.jager = best; j.jaagt = vis; j.jaagT = 3 + Math.random() * 9; j.jaagAfst = 1.1 + Math.random() * 1.1; } }
+  if (j) { j.jaagT -= dt; const h = Math.atan2(j.x - vis.x, j.z - vis.z);
+    j.tx = vis.x + Math.sin(h) * j.jaagAfst; j.tz = vis.z + Math.cos(h) * j.jaagAfst; j.x0 = j.tx; j.z0 = j.tz; j.lok = Math.max(0.4, vis.d - 0.3); j.haast = afstandXZ(j, vis) > j.jaagAfst + 0.8 ? 0.5 : 0;
+    if (j.jaagT <= 0) { j.jaagt = null; j.haast = 0; j.lok = null; j.nieuws = false; j.negeer = 40; j.x0 = j.x + tussen(-8, 8); j.z0 = j.z + tussen(-8, 8); st.jager = null; } }
+  return st.jager ?? null;
+}
+
+/**
+ * De wolken op de livescope bij een aanbeet en een dril (Bob 16-12, ref/livescope-meerval-aanbeet.mp4):
+ *  - de aanbeet (14–15 s): de meerval wordt ± 1,2 s een dikke felle vlek (hij slaat om zich heen), daarna waaiert er een wolk uit die in
+ *    ± 1,5 s groeit tot ± 1,0 × 1,3 m (breed × hoog). Licht en wazig (gemiddeld 0,30–0,36 op de kleurschaal: lichtblauw), met streepjes naar
+ *    beneden. Hij blijft minstens 16 s hangen en drijft rustig weg (0,07 m/s opzij, 0,06 m/s omhoog).
+ *  - tijdens de dril: rond de vechtende vis telkens een nieuwe wolk; komt hij boven (minder dan ± 1,5 m diep), dan blijven er korrelige
+ *    wolken van 1,5–3,5 × 0,5–1,7 m hangen (korrels van 7–11 cm², 30–80 % gevuld), meer dan 25 s lang.
+ * Elke wolk: { x, z, d, t, duur, b, h (eindmaat, m), groei (s), soort 0 = wazig, 1 = korrelig, dx, dz, dd (drift, m/s), zaad }.
+ */
+export class Wolken {
+  constructor() { this.lijst = []; this.puf = 2; this.boven = 0; }
+  nieuw(x, z, d, o = {}) { const a = Math.random() * 6.28, w = { x, z, d, t: 0, duur: o.duur ?? tussen(16, 24), b: o.b ?? tussen(0.9, 1.15), h: o.h ?? tussen(1.1, 1.4), groei: o.groei ?? 1.5, soort: o.soort ?? 0,
+      dx: Math.sin(a) * 0.07, dz: Math.cos(a) * 0.07, dd: o.dd ?? -0.06, zaad: Math.random() * 100 }; this.lijst.push(w); if (this.lijst.length > 8) this.lijst.shift(); return w; }
+  /** De aanbeet bij (x, z) op diepte d: de vis schudt eerst (vis.schud, s), daarna de wolk. */
+  aanbeet(vis, x, z, d) { if (vis) vis.schud = 1.2; this.nieuw(x, z, d, { wacht: 1.0 }).t = -1.0; }
+  /** vis = de gehaakte vis (of null), fase = de fase van de dril ("rust", "omhoog", "duik"). */
+  stap(dt, vis, fase) {
+    for (const w of this.lijst) { w.t += dt; if (w.t > 0) { w.x += w.dx * dt; w.z += w.dz * dt; w.d = Math.max(0.3, w.d + w.dd * dt); } }
+    this.lijst = this.lijst.filter((w) => w.t < w.duur);
+    if (vis?.schud > 0) vis.schud -= dt;
+    if (!vis) return;
+    if ((this.puf -= dt * (fase === "duik" ? 1.8 : 1)) <= 0) { this.puf = tussen(3, 6); this.nieuw(vis.x, vis.z, vis.d + 0.2, { b: tussen(0.6, 1.0), h: tussen(0.8, 1.3), duur: tussen(10, 16) }); }
+    if (vis.d < 1.6 && (this.boven -= dt) <= 0) { this.boven = tussen(4, 7); this.nieuw(vis.x, vis.z, tussen(0.9, 1.4), { soort: 1, b: tussen(1.5, 3.2), h: tussen(0.6, 1.5), duur: tussen(25, 40), groei: 2, dd: 0.015 }); }
+  }
+  /** De wolken in de bundel, voor de livescope: zie(x, z, d) geeft de afstand voor de transducer (of null). */
+  inBeeld(zie) { const uit = []; for (const w of this.lijst) { if (w.t <= 0) continue; const v = zie(w.x, w.z, w.d); if (v === null) continue;
+      const g = Math.min(1, w.t / w.groei), f = Math.min(1, (w.duur - w.t) / 5); uit.push({ v, d: w.d, b: w.b * (0.55 + 0.45 * g), h: w.h * (0.45 + 0.55 * g), sterk: (0.55 + 0.45 * (1 - g)) * f, soort: w.soort, zaad: w.zaad, oud: w.t }); }
+    return uit; }
+}
+
+/** Waar de gehaakte vis zwemt tijdens de dril: onder de top op de lengte van de lijn, vloeiend (geen sprongen als de top beweegt).
+ *  Op Bobs opname (27–39 s) hing de gehaakte meerval schuin omhoog (± 30°), zakte rustig (0,1–0,15 m/s) en kwam met 0,2 m/s dichterbij. */
+export function drilPlek(v, d, top, dt, bodem) {
+  v.h += Math.sin((v.drilK = (v.drilK ?? 0) + dt) * 0.7) * 0.6 * dt; const ver = v.rommel ? 0.15 : Math.min(4, d.lijn * 0.35);
+  const tx = top.x + Math.sin(v.h) * ver, tz = top.z + Math.cos(v.h) * ver, td = klem(Math.sqrt(Math.max(0, d.lijn ** 2 - ver ** 2)), 0.3, bodem(tx, tz) - 0.2);
+  if (!Number.isFinite(v.x) || !Number.isFinite(v.z) || !Number.isFinite(v.d)) { v.x = tx; v.z = tz; v.d = td; }
+  const k = v.rommel ? 1 : Math.min(1, dt * 1.5), od = v.d; let sx = (tx - v.x) * k, sz = (tz - v.z) * k, sd = (td - v.d) * k;
+  const m = v.rommel ? 1e9 : 0.8 * dt, l = Math.hypot(sx, sz, sd); if (l > m) { sx *= m / l; sz *= m / l; sd *= m / l; }   // hooguit 0,8 m/s: geen sprongen
+  v.x += sx; v.z += sz; v.d += sd;
+  v.vd = (v.d - od) / Math.max(dt, 1e-3); v.sp = 0.2;
+  // schuin omhoog tijdens het vechten (de livescope tekent de echo zo); duikt hij, dan de kop omlaag
+  v.helling = d.fase === "duik" ? 0.35 : d.fase === "omhoog" ? -0.8 : -0.5;
 }
 
 export class Dril {
