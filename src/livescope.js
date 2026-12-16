@@ -12,6 +12,8 @@
 // Ruisonderdrukking, Ghost afwijzen, TVG, Installatie (Oriëntatie, Herstel sonarstandaarden). De instellingen blijven bewaard
 // (localStorage "peppie-livescope"); een update van het spel raakt ze niet.
 
+import { EchoGL, VELDEN } from "./livescope-gl.js";
+
 /** Een kleurtabel (256 kleuren) uit stops [plek 0..1, r, g, b]. */
 const tabel = (stop) => { const t = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) { const v = i / 255; let k = 0; while (k < stop.length - 2 && v > stop[k + 1][0]) k++; const a = stop[k], b = stop[k + 1], f = Math.min(1, Math.max(0, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) t[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * f; }
@@ -39,7 +41,8 @@ const GELDIG = { versterking: [0, 100], voorwaarts: [2, 60], diepte: [2, 60], be
 
 export class Livescope {
   constructor(canvas) { this.c = canvas; this.x = canvas.getContext("2d"); this.klein = document.createElement("canvas"); this.kx = this.klein.getContext("2d"); this.t = 0; this.pauze = false; this.knoppen = [];
-    this.inst = { ...STANDAARD }; this.laad(); this.menu = null; this.balk = false; this.menuVlakken = []; this.balkVlakken = []; this.autoGain = 72; this.dieptePlot = this.inst.diepte; this.laatste = null; this.zoom = null; }
+    this.inst = { ...STANDAARD }; this.laad(); this.menu = null; this.balk = false; this.menuVlakken = []; this.balkVlakken = []; this.autoGain = 72; this.dieptePlot = this.inst.diepte; this.laatste = null; this.zoom = null;
+    this.echo = new Float32Array(VELDEN * 256); try { this.gl = new EchoGL(PALETTEN); } catch (e) { this.gl = null; console.warn("livescope: geen WebGL2, het beeld komt van de CPU:", e.message); } }
   // ---------- de instellingen ----------
   laad() { try { const b = JSON.parse(localStorage.getItem(BEWAAR) ?? "null"); if (!b || typeof b !== "object") return;
       for (const [k, v] of Object.entries(b)) { if (!(k in STANDAARD) || typeof v !== typeof STANDAARD[k]) continue; if (GELDIG[k] && (v < GELDIG[k][0] || v > GELDIG[k][1])) continue;
@@ -78,7 +81,8 @@ export class Livescope {
     if (id === "ver") this.open("versterking");
     if (id === "pauze") this.pauze = !this.pauze;
     if (id === "diep-" || id === "diep+") { if (I.diepteAuto) { I.diepte = this.dieptePlot; I.diepteAuto = false; } st("diepte", id === "diep+" ? 1 : -1, 2, 60); }
-    if (id === "auto") this.zet("diepteAuto", true); }
+    if (id === "auto") this.zet("diepteAuto", true);
+    if (id === "pbereik") this.zet("bereikAuto", true); }
   /** Begint een sleep op (px, py) bij het toestel zelf (het menu)? Dan draait hij de transducer niet. */
   vast(px, py) { return !!(this.menu && this.paneel && px >= this.paneel.x0); }
   /** Slepen (canvas-pixels): in het menu schuift de lijst mee. */
@@ -161,24 +165,96 @@ export class Livescope {
     x.restore(); }
 
   // ---------- het beeld ----------
-  /** De kaart van het beeld: welke meters waar op het scherm staan (Vooruit, zoals op Bobs opname). */
-  kaart(o) { const { bodem, onder = null } = o, W = this.c.width, H = this.c.height, I = this.inst;
+  /** De kaart van het beeld: welke meters waar op het scherm staan. rect = [x0, x1, y0, y1] van het hele beeld, zicht = wat er nu te zien is (ingezoomd: een stuk). */
+  kaart(o) { const { bodem, onder = null } = o, W = this.c.width, H = this.c.height, I = this.inst, stand = this.gl ? this.stand() : "vooruit";
     // het bereik: vooruit zoals ingesteld (Auto: mee met de diepte); diepte Auto = de bodem in beeld plus wat ruimte, in stappen van 6 m (12, 18, 24)
     const ref = onder ?? bodem(0), R = I.voorwaartsAuto ? Math.max(6, Math.min(60, Math.ceil(ref * 1.5))) : I.voorwaarts; this.voorPlot = R;
-    let maxB = ref; for (let v = 0; v <= R; v += R / 12) maxB = Math.max(maxB, bodem(v));
+    let maxB = ref; for (let v = stand === "omlaag" ? -R : 0; v <= R; v += R / 12) maxB = Math.max(maxB, bodem(v));
     this.dieptePlot = I.diepteAuto ? Math.min(60, Math.max(6, Math.ceil((maxB + 2.5) / 6) * 6)) : I.diepte;
+    // Perspectief, Bereik Auto: de bodem in het buitenste derde deel (handleiding); de bundel raakt de bodem vanaf ± 1,9 × de diepte
     this.bereikPlot = I.bereikAuto ? Math.min(60, Math.max(10, Math.ceil((ref * 2.8) / 5) * 5)) : I.bereik;
     // versterking Auto: het toestel kiest zelf (Bobs opname: 73 % bij 8 m); dieper water een tikje meer
     this.autoGain = Math.round(Math.max(55, Math.min(85, 70 + (ref - 6) * 0.6)));
-    const DA = this.dieptePlot, D1 = DA * 0.94 * Math.max(1, (H / W) * (16 / 9) * 0.85), X1 = R * 0.985, X0 = -0.4 * D1 * Math.min(1, (W / H) * (9 / 16));
-    return { stand: "vooruit", X0, X1, Y0: 0, Y1: D1, D1, wig: (-0.55 * D1) / X0, R, DA }; }
+    const DA = this.dieptePlot, D1 = DA * 0.94 * Math.max(1, (H / W) * (16 / 9) * 0.85);
+    let k;
+    if (stand === "perspectief") { const P = this.bereikPlot, mpp = (P * 1.06) / H, L = (W / 2) * mpp; k = { stand, rect: [-L, L, P * 1.03, P * 1.03 - H * mpp], R: P, DA }; }
+    else if (stand === "omlaag") { const XR = (W / 2) * (D1 / H) * 0.79; k = { stand, rect: [-XR, XR, 0, D1], R, DA }; }
+    else { const X1 = R * 0.985, X0 = -0.4 * D1 * Math.min(1, (W / H) * (9 / 16)); k = { stand, rect: [X0, X1, 0, D1], wig: (-0.55 * D1) / X0, R, DA }; }
+    if (stand === "perspectief") this.zoom = null;
+    k.zicht = this.zoom ? this.zoomRect(k.rect) : k.rect; return k; }
+  /** Ingezoomd: het stuk van het beeld rond het zoompunt (blijft binnen het hele beeld). */
+  zoomRect([x0, x1, y0, y1]) { const z = this.zoom, w = (x1 - x0) / z.z, h = (y1 - y0) / z.z;
+    const cx = Math.max(x0 + w / 2, Math.min(x1 - w / 2, z.cx)), cy = Math.max(Math.min(y0, y1) + Math.abs(h) / 2, Math.min(Math.max(y0, y1) - Math.abs(h) / 2, z.cy)); z.cx = cx; z.cy = cy;
+    return [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2]; }
+  /** Knijpen of spreiden met twee vingers (Vooruit en Omlaag): f > 1 = inzoomen, rond (px, py) in canvas-pixels. Rechtsboven verschijnt dan het hele beeld klein. */
+  knijp(f, px, py) { const k = this.laatste?.kaart; if (!k || k.stand === "perspectief") return false; const [a, b, c, d] = k.zicht, W = this.c.width, H = this.c.height;
+    const wx = a + (px / W) * (b - a), wy = c + (py / H) * (d - c), z0 = this.zoom?.z ?? 1, z = Math.max(1, Math.min(6, z0 * f));
+    if (z < 1.04) { this.zoom = null; this.herteken(); return true; }
+    const [x0, x1, y0, y1] = k.rect, w = (x1 - x0) / z, h = (y1 - y0) / z;   // het punt onder de vingers blijft onder de vingers
+    this.zoom = { z, cx: wx - (px / W - 0.5) * w, cy: wy - (py / H - 0.5) * h }; k.zicht = this.zoomRect(k.rect); this.herteken(); return true; }
+  /** Een tik in het kleine venster (ingezoomd): daarheen schuiven. */
+  tikExtra(px, py) { const v = this.inzetVak; if (!this.zoom || !v || px < v.x0 || px > v.x1 || py < v.y0 || py > v.y1) return false; const [x0, x1, y0, y1] = this.laatste.kaart.rect;
+    this.zoom.cx = x0 + ((px - v.x0) / (v.x1 - v.x0)) * (x1 - x0); this.zoom.cy = y0 + ((py - v.y0) / (v.y1 - v.y0)) * (y1 - y0); this.laatste.kaart.zicht = this.zoomRect(this.laatste.kaart.rect); return true; }
   /**
-   * bodem(v) = diepte op v meter voor de transducer (negatief = erachter); vissen = [{ v, d, lengte, hoek, soort }];
+   * bodem(v) = diepte op v meter voor de transducer (negatief = erachter); vissen = [{ v, d, lengte, hoek, soort, zij }];
    * school = [{ v, d }]; planten = [{ v, bodem, top }]; aas = { v, d } of null; onder = diepte onder de boot; richting = stand van de transducer.
+   * Voor Perspectief ook: bodemXY(opzij, vooruit) en rond = [{ f, l, d, lengte, hoek, soort }] (vissen om de boot).
    */
   teken(o) { this.t += 1; if (this.pauze && this.laatste) { this.overlay(this.laatste); return; } // stilgezet met de pauzeknop: het beeld staat stil, het menu werkt nog
-    const kaart = this.kaart(o); this.beeldCPU(o, kaart);
+    const kaart = this.kaart(o); const t0 = performance.now();
+    if (this.gl) { try { this.beeldGL(o, kaart); } catch (e) { console.warn("livescope GL:", e.message); this.gl = null; } }
+    if (!this.gl) this.beeldCPU(o, { X0: kaart.rect[0], X1: kaart.rect[1], D1: kaart.rect[3], wig: kaart.wig });
+    this.ms = performance.now() - t0;
     this.laatste = { o, kaart }; this.overlay(this.laatste); }
+  /** Een keer alles tekenen in een klein vak (achter het laadscherm), zodat de shaders klaar zijn als je de livescope opent. */
+  opwarmen() { if (!this.gl) return; const b = new Float32Array(1024).fill(5), b2 = new Float32Array(96 * 96).fill(5), e = new Float32Array(VELDEN).fill(0.5);
+    for (const stand of [0, 2]) for (const spoor of [false, true]) this.gl.teken(4, 4, { rect: [-1, 1, 0, 2], stand, wig: 1, t: 0, bodem: b, bodemAB: [-1, 1], bodem2: b2, b2: [-1, 1, 0, 2], bereik: 2, echo: e, n: 1, ruis: 1, ghost: 1, tvg: 1, zenden: true, versterk: 1, cg: 1, schema: 0, vullen: false, doof: 0.5, spoor });
+    this.gl.rt = Object.fromEntries(Object.entries(this.gl.rt).filter(([, r]) => { if (r.w > 4) return true; this.gl.gl.deleteTexture(r.t); this.gl.gl.deleteFramebuffer(r.f); return false; })); }
+  /** Het beeld op de grafische kaart (src/livescope-gl.js): eerst de lijst met echo's, dan tekenen en naar het scherm-canvas. */
+  beeldGL(o, kaart) { const c = this.c, W = c.width, H = c.height, I = this.inst, st = { vooruit: 0, omlaag: 1, perspectief: 2 }[kaart.stand];
+    const p = { stand: st, wig: kaart.wig, t: this.t * 0.1, bereik: kaart.R, ruis: I.ruis, ghost: I.ghost, tvg: I.tvg, zenden: I.zenden, versterk: Math.max(0.15, this.gain / 68) ** 0.8, cg: 0.5 + I.kleurversterking / 100, schema: I.schema, vullen: I.bodemVullen && st !== 2 };
+    const bodemen = (rect) => { if (st === 2) { const b2 = (this.b2 ??= new Float32Array(96 * 96)), [l0, l1, f0, f1] = rect, fy0 = Math.min(f0, f1), fy1 = Math.max(f0, f1), fn = o.bodemXY ?? ((l, f) => o.bodem(f));
+        for (let j = 0; j < 96; j++) for (let i = 0; i < 96; i++) b2[j * 96 + i] = fn(l0 + ((l1 - l0) * i) / 95, fy0 + ((fy1 - fy0) * j) / 95); return { bodem2: b2, b2: [l0, l1, fy0, fy1] }; }
+      const b = (this.b1 ??= new Float32Array(1024)), [a, z] = rect; for (let i = 0; i < 1024; i++) b[i] = o.bodem(a + ((z - a) * i) / 1023); return { bodem: b, bodemAB: [a, z] }; };
+    const n = this.echos(o, kaart, kaart.zicht, W, H);
+    this.gl.teken(W, H, { ...p, ...bodemen(kaart.zicht), rect: kaart.zicht, echo: this.echo, n, doof: I.sporen ? Math.exp(-0.1 / SPOOR_S[I.sporen]) : 0, spoor: I.sporen > 0 });
+    const B = (this.bronC ??= document.createElement("canvas")); if (B.width !== W || B.height !== H) { B.width = W; B.height = H; }
+    const bx = B.getContext("2d"); bx.drawImage(this.gl.c, 0, 0, W, H, 0, 0, W, H); this.bron = B;
+    if (this.zoom) { // het kleine venster rechtsboven: het hele beeld
+      const iw = Math.round(W * 0.3), ih = Math.round(H * 0.3), n2 = this.echos(o, kaart, kaart.rect, iw, ih);
+      this.gl.teken(iw, ih, { ...p, ...bodemen(kaart.rect), rect: kaart.rect, echo: this.echo, n: n2, doof: 0, spoor: false });
+      const Z = (this.inzetC ??= document.createElement("canvas")); if (Z.width !== iw || Z.height !== ih) { Z.width = iw; Z.height = ih; } Z.getContext("2d").drawImage(this.gl.c, 0, 0, iw, ih, 0, 0, iw, ih); } }
+  /**
+   * De echo's als vlakjes voor de shader (VELDEN getallen per stuk). Naar de bundel van de LVS34: hoe verder weg, hoe breder en vager;
+   * een vis die opzij zwemt geeft een lange echo, een vis die op je af zwemt een korte; wie uit de 20°-bundel zwemt, vervaagt.
+   */
+  echos(o, kaart, [x0, x1, y0, y1], W, H) { const { vissen = [], aas = null, school = [], planten = [], takken = [], wolk: turb = null, rond = [] } = o, t = this.t;
+    let e = this.echo; const ppx = W / Math.abs(x1 - x0), ppy = H / Math.abs(y1 - y0), mx = (px) => px / ppx, my = (px) => px / ppy; let n = 0;
+    const zet = (cx, cy, hx, hy, hoek, soort, sterk, zaad, buig = 0, kop = 1) => { if (sterk <= 0.01) return; if ((n + 1) * VELDEN > e.length) { const g = new Float32Array(e.length * 2); g.set(e); e = this.echo = g; }
+      e.set([cx, cy, hx, hy, hoek, soort, sterk, zaad, buig, kop, 0, 0], n * VELDEN); n++; };
+    const lx = Math.min(x0, x1) - 2, hx_ = Math.max(x0, x1) + 2, ly = Math.min(y0, y1) - 2, hy_ = Math.max(y0, y1) + 2, binnen = (x, y) => x > lx && x < hx_ && y > ly && y < hy_;
+    const stip = (x, y, rpx, s, zaad) => { if (binnen(x, y)) zet(x, y, mx(rpx) * 1.4, my(rpx) * 1.4, 0, 3, s, zaad); };
+    if (!this.inst.zenden) return 0;
+    if (kaart.stand === "perspectief") { // van boven: vissen in de platte bundel als ze op de goede diepte zwemmen (de bundel kijkt 8°–28° omlaag)
+      rond.forEach((f, i) => { const r = Math.hypot(f.f, f.l); if (!binnen(f.l, f.f) || r < 0.5) return; const inB = Math.min(1, Math.max(0, (f.d - r * 0.14 + 0.6) / 1.2)) * Math.min(1, Math.max(0, (r * 0.53 + 0.6 - f.d) / 1.2)); if (inB <= 0) return;
+        const a = f.hoek ?? 0, L = f.lengte * 0.5 + r * 0.02, T = f.lengte * 0.16 + r * 0.012; zet(f.l, f.f, Math.max(L, mx(3)) * 1.4, Math.max(T, my(2.4)) * 1.4, Math.atan2(Math.cos(a), Math.sin(a)), f.soort === "Meerval" ? 1 : f.soort === "Karper" || f.soort === "Brasem" ? 2 : 0, inB * (1 - r / 80), i * 0.37 + 0.1); });
+      return n; }
+    for (const p of planten) { if (p.v < lx || p.v > hx_) continue; for (let d = p.bodem; d > p.top; d -= 0.22) stip(p.v + Math.sin(d * 5 + p.v) * 0.05, d, 1.8, 0.45 * (0.4 + 0.6 * (d - p.top) / (p.bodem - p.top + 0.01)), d * 3.1); }
+    for (const tk of takken) { const dx = tk.v1 - tk.v0, dy = tk.d1 - tk.d0, L = Math.hypot(dx, dy); if (!binnen((tk.v0 + tk.v1) / 2, (tk.d0 + tk.d1) / 2)) continue; zet((tk.v0 + tk.v1) / 2, (tk.d0 + tk.d1) / 2, L / 2 + mx(2), Math.max(0.04, my(1.6)), Math.atan2(dy, dx), 4, 0.8, tk.v0 * 1.7); }
+    school.forEach((s, i) => stip(s.v + Math.sin(t * 0.07 + s.d * 9) * 0.04, s.d + Math.cos(t * 0.05 + s.v * 7) * 0.03, 2.1, 0.7, i * 0.61));
+    vissen.forEach((f, i) => { if (!binnen(f.v, f.d)) return; const r = Math.hypot(f.v, f.d), ver = Math.min(0.45, (r / 30) * 0.45), half = 0.3 + r * 0.176, zij = f.zij == null ? 0 : Math.abs(f.zij) / half;
+      const fade = 1 - Math.min(1, Math.max(0, (zij - 0.55) / 0.45)) ** 2, z = (f.sterk ?? 1) * (1 - ver) * fade, zaad = (f.vis?.id ?? i) * 0.731 + 0.13, cs = Math.cos(f.hoek ?? 0), kop = cs >= 0 ? 1 : -1;
+      if (f.lengte < 0.3) { stip(f.v, f.d, 2.6, 0.85 * fade, zaad); return; }
+      const T = 0.14 + f.lengte * 0.1 + r * 0.012, wijd = r * 0.03;   // de echo is dikker dan de vis, en verder weg breder (de bundel waaiert uit)
+      if (f.staand) { zet(f.v, f.d - f.lengte * 0.15, Math.max(f.lengte * 0.55, my(6)) * 1.4, Math.max(T * 0.45 + wijd * 0.3, mx(2.4)) * 1.4, Math.PI / 2, 0, z, zaad, 0, -1); return; }   // een reus aan de haak hangt rechtop
+      if (f.soort === "Meerval") { const L = f.lengte * 1.1 * (0.35 + 0.65 * Math.abs(cs)) + wijd; zet(f.v, f.d, Math.max(L * 0.5, mx(5)) * 1.4, Math.max(T * 0.62, my(2.6)) * 1.4, 0, 1, z, zaad, f.buig ?? 0, kop); return; }
+      const L = f.lengte * (0.45 + 0.55 * Math.abs(cs)) + wijd;
+      if (f.soort === "Karper" || f.soort === "Brasem") { zet(f.v, f.d, Math.max(L * 0.48, mx(4)) * 1.4, Math.max(T * 0.85, my(3)) * 1.4, 0, 2, z * 1.1, zaad, 0, kop); return; }
+      zet(f.v, f.d, Math.max(L * 0.5, mx(3.5)) * 1.4, Math.max(T * 0.55, my(2.4)) * 1.4, 0, 0, z * 0.92, zaad, 0, kop); });
+    // de aanbeet van een reus: hij schiet met het aas naar beneden en laat een wolk van turbulentie achter
+    if (turb) { const r = 0.4 + turb.t * 1.4; for (let i = 0; i < 60; i++) { const a = h2(i, 7) * 6.28, q = Math.sqrt(h2(i, 3)); stip(turb.v + Math.cos(a) * r * q, turb.d + Math.sin(a) * r * q * 0.8 + turb.t * 0.8, 1.6 + q, 0.6 * (1 - turb.t / 3), i * 0.17); } }
+    if (aas && aas.v != null) { for (let i = 0; i < 4; i++) stip(aas.v, aas.d - i * 0.06, 1.6, 0.9 - i * 0.12, 5 + i); for (let d = aas.d - 0.4; d > 0.4; d -= 0.35) if (h2(d * 10, t >> 2) > 0.45) stip(aas.v + Math.sin(d * 3) * 0.02, d, 0.9, 0.25, d); }   // het aas: een streepje rechtop, met een vage lijn naar boven
+    return n; }
   /** Het sonarbeeld op de CPU: per pixel water, bodem en onder de bodem, daarna de echo's als vlekken. */
   beeldCPU({ bodem, vissen = [], aas = null, school = [], planten = [], takken = [], wolk: turb = null }, { X0, X1, D1, wig }) {
     const t = this.t, c = this.c, W = c.width, H = c.height, I = this.inst, pal = PALETTEN[I.schema] ?? PALETTEN[0];
@@ -236,26 +312,42 @@ export class Livescope {
 
   /** Het sonarbeeld naar het scherm, met raster, cijfers, knoppen, balk en menu erover. */
   overlay({ o, kaart }) { const { richting = null, boot = null, onder = null, temp = 14.8, snelheid = 0, volt = 12.5, tijd = "12:50" } = o, I = this.inst;
-    const c = this.c, W = c.width, H = c.height, F = Math.min(H, (W * 9) / 16), x = this.x, { X0, X1, D1, wig, R, DA } = kaart;
+    const c = this.c, W = c.width, H = c.height, F = Math.min(H, (W * 9) / 16), x = this.x, { stand, wig, R, DA } = kaart, [a, b, c0, d] = kaart.zicht;
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(this.bron, 0, 0, W, H);
-    const sx = (v) => ((v - X0) / (X1 - X0)) * W, sy = (d) => (d / D1) * H, lijn = Math.max(1, F / 600), pxM = Math.min(W / (X1 - X0), H / D1), stapM = pxM < F * 0.075 ? 2 : 1; // worden de hokjes van 1 bij 1 m te klein, dan worden ze 2 bij 2 m (zoals op de livescope zelf)
-    x.strokeStyle = "rgba(255,255,255,0.33)"; x.lineWidth = lijn; x.fillStyle = "#fff";
-    // bovenaan de afstand achter (links van 0) en voor de transducer, links de diepte; Grid overlay: Grid = hokjes, Radiaal = cirkels met hoeklijnen
-    x.font = `${Math.round(F * 0.034)}px ${FONT}`; x.textAlign = "center"; x.textBaseline = "top";
-    for (let v = Math.ceil(X0 / stapM) * stapM; v <= X1; v += stapM) { if (I.grid === "grid") { x.beginPath(); x.moveTo(sx(v), 0); x.lineTo(sx(v), H); x.stroke(); } x.fillText(String(Math.abs(v)), sx(v), F * 0.004); }
-    x.textAlign = "left"; x.textBaseline = "middle"; for (let d = stapM; d < D1; d += stapM) { if (I.grid === "grid") { x.beginPath(); x.moveTo(0, sy(d)); x.lineTo(W, sy(d)); x.stroke(); } x.fillText(String(d), F * 0.006, sy(d)); }
-    if (I.grid === "radiaal") { const cx = sx(0), cy = sy(0), ex = W / (X1 - X0), ey = H / D1, st = stapM * 2, rm = Math.hypot(X1, D1); x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip();
-      for (let r = st; r < rm; r += st) { x.beginPath(); x.ellipse(cx, cy, r * ex, r * ey, 0, -0.03, Math.PI * 0.75); x.stroke(); }
-      for (let a = 0; a <= 135; a += 15) { const q = (a * Math.PI) / 180; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(q) * rm * 1.3 * ex, cy + Math.sin(q) * rm * 1.3 * ey); x.stroke(); } x.restore(); }
-    // de rand van de bundel en het oppervlak
-    x.strokeStyle = "#fff"; x.lineWidth = lijn * 2; x.beginPath(); x.moveTo(sx(X0), sy(-X0 * wig)); x.lineTo(sx(0), sy(0.02)); x.lineTo(sx(X1 * 0.3), 0); x.stroke();
+    const sx = (v) => ((v - a) / (b - a)) * W, sy = (y) => ((y - c0) / (d - c0)) * H, lijn = Math.max(1, F / 600), pxM = Math.min(W / Math.abs(b - a), H / Math.abs(d - c0));
+    // worden de hokjes van 1 bij 1 m te klein, dan 2 bij 2 m (zoals op de livescope zelf); bij een groot bereik 5 of 10 m, ingezoomd 0,5 m
+    const stapM = pxM > F * 0.3 ? 0.5 : pxM >= F * 0.075 ? 1 : pxM >= F * 0.0375 ? 2 : pxM >= F * 0.015 ? 5 : 10, elke = Math.max(1, Math.ceil((F * 0.055) / (pxM * stapM)));
+    const fmt = (v) => String(Math.round(Math.abs(v) * 10) / 10);
+    x.strokeStyle = "rgba(255,255,255,0.33)"; x.lineWidth = lijn; x.fillStyle = "#fff"; x.font = `${Math.round(F * 0.034)}px ${FONT}`;
+    // bovenaan de afstand (Vooruit: achter de transducer links van 0; Omlaag en Perspectief: opzij), links de diepte (Perspectief: vooruit)
+    const lo = Math.min(c0, d), hi = Math.max(c0, d);
+    x.textAlign = "center"; x.textBaseline = "top"; let i = 0;
+    for (let v = Math.ceil(a / stapM) * stapM; v <= b; v += stapM, i++) { if (I.grid === "grid") { x.beginPath(); x.moveTo(sx(v), 0); x.lineTo(sx(v), H); x.stroke(); } if (i % elke === 0) x.fillText(fmt(v), sx(v), F * 0.004); }
+    x.textAlign = "left"; x.textBaseline = "middle"; i = 0;
+    for (let y = Math.ceil(lo / stapM) * stapM; y <= hi; y += stapM, i++) { if (y <= 0.001 && stand !== "perspectief") continue; if (I.grid === "grid") { x.beginPath(); x.moveTo(0, sy(y)); x.lineTo(W, sy(y)); x.stroke(); } if (i % elke === 0 && sy(y) > F * 0.05 && sy(y) < H - F * 0.03) x.fillText(fmt(y), F * 0.006, sy(y)); }
+    // Radiaal: cirkels om de transducer met hoeklijnen om de 15° (binnen de bundel)
+    const [h0, h1] = stand === "vooruit" ? [-0.02, 135] : stand === "omlaag" ? [22.5, 157.5] : [-157.5, -22.5], pt = (r, gr) => { const q = (gr * Math.PI) / 180; return stand === "perspectief" ? [sx(Math.cos(q) * r), sy(-Math.sin(q) * r)] : [sx(Math.cos(q) * r), sy(Math.sin(q) * r)]; };
+    if (I.grid === "radiaal") { const st = stapM * 2, rm = Math.hypot(Math.max(Math.abs(a), Math.abs(b)), hi) * 1.2; x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip();
+      for (let r = st; r < rm; r += st) { x.beginPath(); for (let g = h0; g <= h1 + 0.01; g += 2.5) { const [px_, py_] = pt(r, g); g === h0 ? x.moveTo(px_, py_) : x.lineTo(px_, py_); } x.stroke(); }
+      for (let g = Math.ceil(h0 / 15) * 15; g <= h1; g += 15) { const [p0x, p0y] = pt(0, g), [p1x, p1y] = pt(rm, g); x.beginPath(); x.moveTo(p0x, p0y); x.lineTo(p1x, p1y); x.stroke(); } x.restore(); }
+    // de rand van de bundel (wit)
+    x.strokeStyle = "#fff"; x.lineWidth = lijn * 2; x.beginPath();
+    if (stand === "vooruit") { const X0 = kaart.rect[0], X1 = kaart.rect[1]; x.moveTo(sx(X0), sy(-X0 * wig)); x.lineTo(sx(0), sy(0.02)); x.lineTo(sx(X1 * 0.3), sy(0)); }
+    else if (stand === "omlaag") { const r = hi * 3; x.moveTo(...pt(r, 22.5)); x.lineTo(sx(0), sy(0)); x.lineTo(...pt(r, 157.5)); }
+    else { x.moveTo(...pt(R, -157.5)); x.lineTo(sx(0), sy(0)); x.lineTo(...pt(R, -22.5)); for (let g = -22.5; g >= -157.5; g -= 2.5) x.lineTo(...pt(R, g)); }
+    x.stroke();
     this.gegevens(x, F, { onder, temp, snelheid, volt, tijd });
-    this.bundelPict(x, W, F, richting, boot);
-    // de schermknoppen (Schermbediening), zoals op Bobs opname
+    if (!this.zoom) this.bundelPict(x, W, F, richting, boot);
+    // het kleine venster rechtsboven als je ingezoomd bent (handleiding: Inzoomen), met een kader waar je bent
+    this.inzetVak = null; if (this.zoom && this.inzetC) { const iw = this.inzetC.width, ih = this.inzetC.height, ix = W - iw - F * 0.02, iy = F * 0.02;
+      x.drawImage(this.inzetC, ix, iy); x.strokeStyle = "#fff"; x.lineWidth = lijn * 1.5; x.strokeRect(ix, iy, iw, ih); const [r0, r1, r2, r3] = kaart.rect, q = (v, m0, m1, s0, sw) => s0 + ((v - m0) / (m1 - m0)) * sw;
+      x.strokeRect(q(a, r0, r1, ix, iw), q(c0, r2, r3, iy, ih), ((b - a) / (r1 - r0)) * iw, ((d - c0) / (r3 - r2)) * ih); this.inzetVak = { x0: ix, x1: ix + iw, y0: iy, y1: iy + ih }; }
+    // de schermknoppen (Schermbediening), zoals op Bobs opname; Perspectief: alleen het bereik onderin het midden (zoals in de handleiding)
     const U = (F * 16) / 9; this.knoppen = [];
-    const knop = (kx_, ky, tekst, klein, b, h, id) => { const bw = U * b, bh = F * h; x.fillStyle = "rgba(58,62,70,0.85)"; x.fillRect(kx_ - bw / 2, ky - bh / 2, bw, bh); this.knoppen.push({ id, x0: kx_ - bw / 2, x1: kx_ + bw / 2, y0: ky - bh / 2, y1: ky + bh / 2 });
-      x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; const rg = tekst.split("\n"); x.font = `${Math.round(F * (klein ? 0.026 : 0.05))}px ${FONT}`; rg.forEach((r_, i) => x.fillText(r_, kx_, ky + (i - (rg.length - 1) / 2) * F * 0.03)); };
-    if (I.schermbediening) { const by = H - F * 0.086; knop(U * 0.08, by, "II", false, 0.074, 0.09, "pauze");
+    const knop = (kx_, ky, tekst, klein, bb, h, id) => { const bw = U * bb, bh = F * h; x.fillStyle = "rgba(58,62,70,0.85)"; x.fillRect(kx_ - bw / 2, ky - bh / 2, bw, bh); this.knoppen.push({ id, x0: kx_ - bw / 2, x1: kx_ + bw / 2, y0: ky - bh / 2, y1: ky + bh / 2 });
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; const rg = tekst.split("\n"); x.font = `${Math.round(F * (klein ? 0.026 : 0.05))}px ${FONT}`; rg.forEach((r_, j) => x.fillText(r_, kx_, ky + (j - (rg.length - 1) / 2) * F * 0.03)); };
+    if (I.schermbediening && stand === "perspectief") { const by = H - F * 0.086; for (const [dx, tk, kl, id] of [[-0.085, "–", false, "bereik-"], [0, I.bereikAuto ? `Auto\n${R}m` : `${R}m`, true, "pbereik"], [0.085, "+", false, "bereik+"]]) knop(W / 2 + U * dx, by, tk, kl, 0.074, 0.09, id); }
+    else if (I.schermbediening) { const by = H - F * 0.086; knop(U * 0.08, by, "II", false, 0.074, 0.09, "pauze");
       for (const [px_, tk, kl, id] of [[0.257, "–", false, "bereik-"], [0.342, `${R}m`, true, "bereik"], [0.427, "+", false, "bereik+"]]) knop(U * px_, by, tk, kl, 0.074, 0.09, id);
       for (const [px_, tk, kl, id] of [[0.794, "+", false, "ver+"], [0.709, I.versterkingAuto ? `Auto\n${this.autoGain}%` : `Ver.\n${I.versterking}%`, true, "ver"], [0.624, "–", false, "ver-"]]) knop(W - U * (1 - px_), by, tk, kl, 0.074, 0.09, id);
       const rx = W - U * 0.034; knop(rx, H - F * 0.355, "–", false, 0.05, 0.12, "diep-"); knop(rx, H - F * 0.222, I.diepteAuto ? `Auto\n${DA}m` : `${DA}m`, true, 0.05, 0.12, "auto"); knop(rx, H - F * 0.095, "+", false, 0.05, 0.12, "diep+");
