@@ -6,7 +6,7 @@
 # Omgeving: BLENDER (blender.exe), WERK (werkmap; standaard een tijdelijke map), GLTF_TRANSFORM en KTX zoals in tools/ktx2/omzetten.mjs.
 set -e; cd "$(dirname "$0")/../.."; n=$1; [ -n "$n" ] || { echo "gebruik: tools/ubc/omkleden.sh <naam>"; exit 2; }
 BL=${BLENDER:-"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"}; W=${WERK:-$(mktemp -d)}; mkdir -p "$W"; P=$(pwd -W 2>/dev/null || pwd)
-CFG=$(python -c "import json,sys;m=[m for m in json.load(open('tools/ubc/mensen.json',encoding='utf-8'))['mensen'] if m['naam']==sys.argv[1]][0];print(json.dumps(m['omkleden']))" "$n")
+CFG=$(${PYTHON:-$(command -v python || command -v python3)} -c "import json,sys;m=[m for m in json.load(open('tools/ubc/mensen.json',encoding='utf-8'))['mensen'] if m['naam']==sys.argv[1]][0];print(json.dumps(m['omkleden']))" "$n")
 git show "${VAN:-d5a2bbf}:assets/mensen/$n.glb" > "$W/$n.voor-omkleden.glb"   # altijd vanaf het model van vóór het omkleden (VAN = git-versie; d5a2bbf = main op 1-12)
 node tools/ubc/omkleden.mjs uit "$W/$n.voor-omkleden.glb" "$W/$n-werk.glb" "$W/tex-$n"
 "$BL" -b --factory-startup -P tools/ubc/omkleden.py -- "$W/$n-werk.glb" "$W/$n-blender.glb" "$CFG" 2>&1 | grep -E "OMKLEDEN|LANG|VEST|PRINT|SCHOEN|KLAAR|Error|line [0-9]"

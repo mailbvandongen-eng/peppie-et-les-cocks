@@ -9,6 +9,23 @@
 - **Laadbalk** loopt mee met de echte stappen (stond eerst na de mensen al vol); meer laadfasen in de meting.
 - **GPU-proef** ook met 5 keer snel tikken op het versienummer (dan na Start), zonder tekst in beeld.
 - Getest: test, meting, laadcheck, gpuproef (ook `--tik`), groei (vrij en talk).
+## 16-12-2026 · Bobs hoodie met capuchon
+
+- **Wat:** Bobs hoodie (sinds 9-12) had geen capuchon en een diepe V-hals met blote borst. Nu, naar zijn foto: grijsgroen katoen
+  (`#57584b`), de hals dicht tot tegen de nek, een dikke capuchon die in de nek ligt (rol om de hals, achter het dikst, vóór dun tot de
+  rits) met de zak plat op de rug, trekkoorden met metalen puntjes uit de capuchon over de borst, een smalle rits, en ruimer gesneden
+  (de stof valt over de spieren in plaats van strak erlangs).
+- **Hoe:** `tools/ubc/omkleden.py` kreeg de optie `vest.capuchon` (regel van Bob in `tools/ubc/mensen.json`): de huid wordt langs een schuin
+  vlak door keel en nek doorgesneden en eronder stof; de stof gaat 1,6 cm langs de normaal naar buiten en de holtes lopen vol (alleen naar
+  buiten gladstrijken, over de uv-naden heen); nieuwe normalen op de stof (de oude lieten de spieren zien). Capuchon, zak en koorden zijn losse
+  vormen op maat van het lijf (wat in het lijf zou steken gaat naar buiten), met de gewichten van het lijf eronder maar zonder het hoofdbot,
+  zodat de kerstmuts en de bril (gemeten aan wat aan het hoofd hangt) gewoon passen. Zonder `capuchon` (Dave) blijft alles zoals het was.
+  `omkleden.sh` werkt nu ook op Linux (python3). Nieuw kijkhulpmiddel: `node tools/kleren.cjs [wie]` (voor, opzij, achter, nacht, muts,
+  lopen, inwerpen, zitten). Startschermplaatje opnieuw (`tools/karakterportret.cjs bob`).
+- Ook: alle gebonden delen van een mens (capuchon, koorden, schoenen) krijgen de bol van het lijf (`src/mensen.js`), zodat ze niet apart
+  wegvallen als het lijf nog in beeld is.
+- Getest: `kleren.cjs`, schermafbeeldingen in het echte spel (iPhone staand, dag en nacht, voor/opzij/achter, met kerstmuts), `kerst.cjs`
+  (muts zit op ieders hoofd), `laadcheck.cjs`, `test.cjs` (geen fouten). Texturen van Bob bit voor bit de originele KTX2.
 
 ## 16-12-2026 · Meting meteen, bijwerken robuuster, gpu-proef
 

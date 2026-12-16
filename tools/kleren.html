@@ -1,0 +1,23 @@
+<!doctype html><html><head><base href="../"></head><body style="margin:0;background:#222"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+// De kleren van één figuur van dichtbij (tools/kleren.cjs): ?wie=bob&hoek=0 (graden; 0 = voor, 90 = zijn linkerkant, 180 = achter)
+// &houding=staan&t=0.6&muts=1&nacht=1&ver=1.1 (afstand in m)&hoog=0 (camera hoger/lager t.o.v. de kop, m).
+import * as THREE from "three"; import { laadMensen, maakMens, zetMuts } from "./src/mensen.js"; import { laadGlb } from "./src/lader.js";
+const q = new URLSearchParams(location.search), wie = q.get("wie") ?? "bob", hoek = +(q.get("hoek") ?? 0) * Math.PI / 180, nacht = q.get("nacht") === "1";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(nacht ? "#0c1220" : "#9fb6c8"); document.body.append(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(nacht ? "#2a3a5a" : "#e8f2ff", nacht ? "#10141c" : "#7a6f58", nacht ? 0.5 : 1.5));
+const zon = new THREE.DirectionalLight(nacht ? "#9fb4ff" : "#fff4e4", nacht ? 0.6 : 2.6); zon.position.set(1.6, 2.4, 2.2); s.add(zon); s.add(zon.target);
+if (nacht) { const lamp = new THREE.PointLight("#ffc88a", 3, 4, 1.5); lamp.position.set(-0.6, 2.2, 0.8); s.add(lamp); }
+const rand = new THREE.DirectionalLight("#cfe4ff", nacht ? 0.3 : 1.1); rand.position.set(-2, 1.5, -1.5); s.add(rand);
+await laadMensen();
+const m = maakMens(wie); s.add(m.object); m.detail?.(true, true);
+if (q.get("muts") === "1") zetMuts(m, (await laadGlb("kerst/kerstmuts.glb")).scene);
+m.zet(q.get("houding") ?? "staan", 1, 0, true); m.mixer.update(+(q.get("t") ?? 0.6)); m.object.updateMatrixWorld(true);
+const kop = m.object.getObjectByName("DEF-head").getWorldPosition(new THREE.Vector3());
+const ver = +(q.get("ver") ?? 1.1), doel = kop.clone().add(new THREE.Vector3(0, -0.12 + +(q.get("doelY") ?? 0), 0));
+const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 20);
+c.position.copy(doel).add(new THREE.Vector3(Math.sin(hoek) * ver, 0.06 + +(q.get("hoog") ?? 0), Math.cos(hoek) * ver)); c.lookAt(doel);
+zon.target.position.copy(doel);
+const t0 = performance.now(); (function teken() { r.render(s, c); if (performance.now() - t0 < 3000) requestAnimationFrame(teken); else window.KLAAR = "ok"; })();
+</script></body></html>
