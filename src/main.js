@@ -1513,6 +1513,7 @@ function lus(t) {   /* t === "test": één stap vanuit een test, zonder een nieu
   try { lusBeeld(t); } catch (e) { meldFout(e); if (t === "test") throw e; }
   if (t !== "test") { meetTijd("teken", meetTeken); meetTijd("spiegel", meetSpiegel); meetTijd("reken", performance.now() - meetA - meetTeken - meetSpiegel); } }
 let meetTeken = 0, meetSpiegel = 0, gpuProef = null;   // (Bob 15-12) CPU-tijd per beeld voor de meting (src/meting.js)
+meetTeller(() => { let obj = 0, zicht = 0; scene.traverse((o) => { obj++; if (o.isMesh && o.visible && o.layers.mask) zicht++; }); return { obj, zicht, wakker: (W.fys?.dingen ?? []).filter((d) => d.body.sleepState !== 2).length, pr: renderer.getPixelRatio(), beeld: beeld.nu ?? null }; });
 meetPlek(() => { const l = W.domein?.lokaal?.(loop.pos.clone()); return `${spel.modus} ${l ? Math.round(l.x) + "," + Math.round(l.z) : ""}${W.bundel?.tel?.laatste ? " · " + W.bundel.tel.laatste : ""}`; });
 function lusBeeld(t) {
   const echt = spel.vasteDt == null ? klok.getDelta() : 0, dt = spel.vasteDt ?? Math.min(echt, 0.05); beeld.stap(echt, spel.modus !== "menu"); spel.t += dt;   /* vasteDt: tests draaien de echte lus zelf (SwiftShader tekent te traag) */ W.controller.stap(dt);
