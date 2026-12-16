@@ -20,7 +20,7 @@ float vruis(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * 
 const FS_ACHTER = `#version 300 es
 precision highp float; precision highp int;
 in vec2 vUv; out vec4 o;
-uniform vec4 uRect; uniform int uStand; uniform float uWig, uT, uRuis, uGhost, uTvg, uZenden, uBereik;
+uniform vec4 uRect; uniform int uStand; uniform float uWig, uT, uRuis, uGhost, uTvg, uZenden, uBereik, uSpik;
 uniform sampler2D uBodem; uniform vec2 uBodemAB; uniform sampler2D uBodem2; uniform vec4 uB2;
 ${RUIS}
 float bodem1(float v) { float n = float(textureSize(uBodem, 0).x), u = clamp((v - uBodemAB.x) / (uBodemAB.y - uBodemAB.x), 0.0, 1.0) * (n - 1.0), i = floor(u);
@@ -52,6 +52,11 @@ void main() {
     float r = length(vec2(v, d * 0.9));
     if (d > b - 0.7) { float hr = hash(vec2(floor(I * 0.7), 91.0)); if (hr > 0.9) s += (0.2 + (hr - 0.82) * 2.0) * (1.0 - (b - d) / 0.7) * (0.6 + korrel * 0.4); }
     if (korrel > 0.9985 && uRuis < 2.0) s += 0.16;
+    // losse vage spikkels door het hele water (kleine visjes en ruis): op Bobs opnames overdag 0,03 en 's nachts 0,44 per m², ± 40 cm² elk,
+    // lichtblauw (0,3–0,42). Per cel van 0,6 × 0,6 m een kans; elke spikkel schiet wat heen en weer en verdwijnt na ± 1,5 s weer.
+    { vec2 cw = vec2(v, d) / 0.6, ci = floor(cw); float h = hash(ci + 17.0), ft = floor(uT * 0.65 + h * 7.0);
+      if (hash(ci + ft * 3.1) < uSpik * 0.36) { vec2 c = vec2(hash(ci + ft), hash(ci - ft + 5.0)) * 0.7 + 0.15 + 0.08 * vec2(sin(uT * 3.0 + h * 40.0), cos(uT * 2.3 + h * 20.0));
+        float r = length((cw - ci - c) * 0.6 * vec2(0.75, 1.3)); s += smoothstep(0.042, 0.012, r) * (0.33 + 0.14 * hash(ci + ft + 9.0)) * (1.0 - uRuis * 0.08); } }
     s += (vruis(vec2(I * 0.08 + t * 0.1, J * 0.1)) - 0.5) * 0.04 * ruisF;
     float a = atan(d, v);
     if (r < 2.2 && (uStand == 1 || v > -0.15)) { float ai = floor(a * 90.0 + 0.5), st = hash(vec2(ai, floor(r * 7.0 + hash(vec2(ai, 5.0)) * 7.0) + floor(t * 2.5)));
@@ -105,7 +110,8 @@ void main() {
     float sy = p.y - buig * pow(max(0.0, 0.2 - u), 2.0) * 0.2 - sin(t * 2.4 + zaad * 9.0 + u * 2.2) * 0.07 * max(0.0, -u);
     float w = u > 0.32 ? sqrt(max(0.0, 1.0 - pow((u - 0.32) / 0.7, 2.0))) : mix(1.0, 0.36, smoothstep(0.32, -1.0, u));
     float vorm = (1.0 - abs(sy) / max(0.05, w)) * smoothstep(-1.12, -0.88, u) * (0.8 + 0.2 * smoothstep(-1.0, 0.0, u));
-    float e = vorm + (n - 0.5) * 0.6 + (nf - 0.5) * 0.45;
+    float n3 = vruis(p * vec2(15.0, 9.0) + zaad * 11.0 + ping * vec2(1.7, 2.9));   // fijne rafels per ping (op de opname: omtrek 1,16 × een gladde ellips)
+    float e = vorm + (n - 0.5) * 0.75 + (nf - 0.5) * 0.5 + (n3 - 0.5) * 0.95;
     // de kern valt soms in twee, drie vlekken uiteen; hoe fel hij is, wisselt per 0,3 s (oppervlak ± 15–25 % op de opname)
     float binnen = vruis(p * vec2(3.4, 2.2) + zaad * 3.0 + vec2(t * 1.8, -t * 1.2)), kernU = exp(-pow((u - 0.38) / 0.26, 2.0)) * (0.55 + 0.6 * binnen);
     float niveau = min(0.92, 0.44 + 0.1 * smoothstep(-0.9, 0.3, u) + 0.38 * kernU * smoothstep(0.15, 0.6, e) + 0.06 * (nf - 0.5));
@@ -121,7 +127,7 @@ void main() {
       vec2 g = r1 * vC.w, i = floor(g), f = fract(g); float sp = 0.0;
       for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { vec2 c = vec2(float(a), float(b)), h = vec2(hash(i + c + zaad), hash(i + c + zaad + 3.1)), off = h + 0.22 * sin(t * 0.7 + 6.28 * h.yx);
         vec2 dd = (c + off - f) * vec2(0.8, 1.25); sp += smoothstep(0.62, 0.1, length(dd) + (vruis(g * 3.0 + h * 9.0) - 0.5) * 0.35) * step(0.15, hash(i + c + 7.7)) * (0.45 + 0.55 * h.x); }
-      o = vec4(smoothstep(0.0, 0.35, vorm) * (0.2 + min(1.0, sp) * 0.75) * sterk, 0.0, 0.0, 0.0); }
+      o = vec4(smoothstep(0.0, 0.35, vorm) * (0.18 + min(1.0, sp) * 0.5) * sterk, 0.0, 0.0, 0.0); }
     else { float streep = vruis(vec2(p.x * 7.0 + zaad, p.y * 0.9 - t * 0.15)), korrel = hash(floor(gl_FragCoord.xy * 0.5) + vec2(ping * 7.0, zaad)), fijn = vruis(r1 * 9.0 + zaad + vec2(0.0, t * 0.4));
       o = vec4(dek * (0.5 + 0.18 * streep + 0.25 * fijn + 0.3 * (korrel - 0.5)) * sterk * 0.9, 0.0, 0.0, 0.0); }
     return;
@@ -130,7 +136,8 @@ void main() {
   else { // andere vis: op de livescope een vage spoel, het dikst in het midden (ref/livescope-muur.mp4, ref/livescope-meerval-aanbeet.mp4)
     float w = sqrt(max(0.0, 1.0 - p.x * p.x)); dicht = (1.0 - abs(p.y) / max(0.05, w)) * smoothstep(1.05, 0.6, abs(p.x)) * 0.85 + 0.15 * (1.0 - length(p));
   }
-  float e = dicht + (n - 0.5) * 0.55 * rafel + (nf - 0.5) * 0.18 * rafel;
+  float n3 = vruis(p * vec2(15.0, 9.0) + zaad * 11.0 + ping * vec2(1.7, 2.9));
+  float e = dicht + (n - 0.5) * 0.6 * rafel + (nf - 0.5) * 0.3 * rafel + (n3 - 0.5) * 0.75 * rafel;
   // de kern (rood) met vlekken, een rafelige rand (geel-groen) en een zachte gloed (lichtblauw) die naar de rand van het vlakje uitdooft
   float rand = 1.0 - smoothstep(0.75, 1.0, max(abs(vL.x), abs(vL.y))), kern = smoothstep(0.0, 0.5, e), gloed = exp(-max(0.0, -e) * 5.0) * 0.3 * rand;
   float vlek = 1.0;
@@ -193,7 +200,7 @@ export class EchoGL {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tBodem2); if (p.bodem2) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 96, 96, gl.RED, gl.FLOAT, p.bodem2);
     gl.uniform1i(A.u.uBodem, 0); gl.uniform1i(A.u.uBodem2, 1);
     gl.uniform4f(A.u.uRect, ...p.rect); gl.uniform1i(A.u.uStand, p.stand); gl.uniform1f(A.u.uWig, p.wig ?? 1); gl.uniform1f(A.u.uT, p.t); gl.uniform1f(A.u.uRuis, p.ruis); gl.uniform1f(A.u.uGhost, p.ghost); gl.uniform1f(A.u.uTvg, p.tvg);
-    gl.uniform1f(A.u.uZenden, p.zenden ? 1 : 0); gl.uniform1f(A.u.uBereik, p.bereik ?? 1); gl.uniform2f(A.u.uBodemAB, ...(p.bodemAB ?? [0, 1])); gl.uniform4f(A.u.uB2, ...(p.b2 ?? [0, 1, 0, 1]));
+    gl.uniform1f(A.u.uZenden, p.zenden ? 1 : 0); gl.uniform1f(A.u.uSpik, 0.03 + 0.41 * (p.nacht ?? 0)); gl.uniform1f(A.u.uBereik, p.bereik ?? 1); gl.uniform2f(A.u.uBodemAB, ...(p.bodemAB ?? [0, 1])); gl.uniform4f(A.u.uB2, ...(p.b2 ?? [0, 1, 0, 1]));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // 1b: de echo's, optellend
     if (p.n > 0) { const P = this.pEcho; gl.useProgram(P.p); gl.uniform4f(P.u.uRect, ...p.rect); gl.uniform1f(P.u.uT, p.t); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.blendEquation(gl.FUNC_ADD);

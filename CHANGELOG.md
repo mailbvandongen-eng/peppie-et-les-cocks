@@ -1,5 +1,14 @@
 # Wijzigingen
 
+## 16-12-2026 · LiveScope: wolken midden in het water, spikkels, ruwere rand
+
+- **Wolken** (`src/meerval.js`): de aanbeetwolk is hoger (1,3–1,6 m); korrelige wolken komen 1–2,5 m boven de vechtende vis (zoals op Bobs
+  nachtopname), alleen vlak onder het oppervlak als de vis boven komt; korrelige wolken minder fel (lichtblauw-groen, niet rood).
+- **Spikkels** (`src/livescope-gl.js`): losse vage spikkels door het hele water, overdag 0,03 en 's nachts 0,44 per m² (gemeten), ± 40 cm²,
+  die even heen en weer schieten en na ± 1,5 s verdwijnen. Kleine vis schiet korter en scherper heen en weer (`src/viszwem.js`).
+- **Ruwere rand** van de echo's (fijne rafels per ping): omtrek 1,11 × een gladde ellips (Bob 1,16; was 1,05).
+- **Getest:** `tools/scopevis.cjs` (dag en nacht, de stroken naast elkaar bekeken), `tools/viszwem.mjs`, `tools/livescope923.cjs`.
+
 ## 16-12-2026 · LiveScope: echte, vloeiende meervallen (gemeten op Bobs opnames)
 
 - **Gemeten** (verslag met getallen en beelden: `/root/wt/livescope-analyse.md`): Bobs opnames beeld voor beeld (raster → meters, palet → sterkte,

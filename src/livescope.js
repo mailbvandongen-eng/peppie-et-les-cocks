@@ -208,7 +208,7 @@ export class Livescope {
     this.laatste = { o, kaart }; this.overlay(this.laatste); }
   /** Een keer alles tekenen in een klein vak (achter het laadscherm), zodat de shaders klaar zijn als je de livescope opent. */
   opwarmen() { if (!this.gl) return; const b = new Float32Array(1024).fill(5), b2 = new Float32Array(96 * 96).fill(5), e = new Float32Array(VELDEN).fill(0.5);
-    for (const stand of [0, 2]) for (const spoor of [false, true]) this.gl.teken(4, 4, { rect: [-1, 1, 0, 2], stand, wig: 1, t: 0, bodem: b, bodemAB: [-1, 1], bodem2: b2, b2: [-1, 1, 0, 2], bereik: 2, echo: e, n: 1, ruis: 1, ghost: 1, tvg: 1, zenden: true, versterk: 1, cg: 1, schema: 0, vullen: false, doof: 0.5, spoor });
+    for (const stand of [0, 2]) for (const spoor of [false, true]) this.gl.teken(4, 4, { nacht: 1, rect: [-1, 1, 0, 2], stand, wig: 1, t: 0, bodem: b, bodemAB: [-1, 1], bodem2: b2, b2: [-1, 1, 0, 2], bereik: 2, echo: e, n: 1, ruis: 1, ghost: 1, tvg: 1, zenden: true, versterk: 1, cg: 1, schema: 0, vullen: false, doof: 0.5, spoor });
     this.gl.rt = Object.fromEntries(Object.entries(this.gl.rt).filter(([, r]) => { if (r.w > 4) return true; this.gl.gl.deleteTexture(r.t); this.gl.gl.deleteFramebuffer(r.f); return false; })); }
   /** Het beeld op de grafische kaart (src/livescope-gl.js): eerst de lijst met echo's, dan tekenen en naar het scherm-canvas. */
   beeldGL(o, kaart) { const c = this.c, W = c.width, H = c.height, I = this.inst, st = { vooruit: 0, omlaag: 1, perspectief: 2 }[kaart.stand];
@@ -255,7 +255,8 @@ export class Livescope {
       if (f.soort === "Meerval") { const L = f.lengte * 0.9 * (0.35 + 0.65 * Math.abs(cs)) + wijd, T = 0.08 + f.lengte * 0.12 + r * 0.008, sch = Math.max(0, Math.min(1, f.schud ?? 0));
         zet(f.v, f.d, Math.max(L * 0.5, mx(5)) * 1.35 * (1 - sch * 0.35), Math.max(T * 0.5, my(2.6)) * 1.35 * (1 + sch * 1.1), kop * (helling * Math.min(1, Math.abs(cs) * 1.5 + 0.3) + 0.07), 1, z * (0.6 + 0.4 * Math.min(1, f.lengte / 1.1)) * (1 + sch * 0.25), zaad, f.buig ?? 0, kop, sch); return; }
       const L = f.lengte * (0.45 + 0.55 * Math.abs(cs)) + wijd, T = 0.08 + f.lengte * 0.25 + r * 0.008;
-      zet(f.v, f.d, Math.max(L * 0.5, mx(3.5)) * 1.35, Math.max(T * 0.5, my(2.4)) * 1.35, kop * helling * 0.8, 0, z * 0.62, zaad, 0, kop); });
+      const ts = t * 0.1, wx = Math.sin(ts * 11 + zaad * 7) * 0.035, wy = Math.cos(ts * 13 + zaad * 5) * 0.025;   // het visje schudt wat heen en weer (staartslag)
+      zet(f.v + wx, f.d + wy, Math.max(L * 0.5, mx(3.5)) * 1.35, Math.max(T * 0.5, my(2.4)) * 1.35, kop * helling * 0.8, 0, z * 0.62, zaad, 0, kop); });
     if (aas && aas.v != null) { for (let i = 0; i < 4; i++) stip(aas.v, aas.d - i * 0.06, 1.6, 0.9 - i * 0.12, 5 + i); for (let d = aas.d - 0.4; d > 0.4; d -= 0.35) if (h2(d * 10, t >> 2) > 0.45) stip(aas.v + Math.sin(d * 3) * 0.02, d, 0.9, 0.25, d); }   // het aas: een streepje rechtop, met een vage lijn naar boven
     return n; }
   /** Het sonarbeeld op de CPU: per pixel water, bodem en onder de bodem, daarna de echo's als vlekken. */

@@ -15,7 +15,7 @@
 export const ZWEM = {
   Meerval: { kruis: [0.1, 0.26], piek: 0.6, draai: 0.9, draaiV: 1.6, versn: 0.35, rem: 0.6, op: 0.18 },
   // de andere vissen: op de livescope alleen vage vlekjes (Bob 16-12); zelfde manier van zwemmen, iets vlotter (ref/livescope-muur.mp4)
-  anders: { kruis: [0.14, 0.4], piek: 0.9, draai: 2.2, draaiV: 4.0, versn: 0.8, rem: 1.0, op: 0.3 },
+  anders: { kruis: [0.14, 0.4], piek: 0.9, draai: 3.5, draaiV: 8.0, versn: 0.9, rem: 1.2, op: 0.3 },
 };
 const klem = (x, a, b) => Math.min(b, Math.max(a, x));
 const kort = (d) => Math.atan2(Math.sin(d), Math.cos(d));
@@ -53,7 +53,7 @@ export function zwem(v, dt, o) {
 /** Kies een nieuw zwerfdoel voor uit: hooguit ± 70° van de kop, 3–8 m verder, binnen `straal` van zijn plek (x0, z0); daarbuiten terug naar huis. */
 export function zwerfDoel(v, rnd = Math.random) {
   // een meerval zwerft in lange bochten; kleine vis schiet korter heen en weer (op de nachtopname draaien die mediaan 40°/s)
-  const thuis = Math.hypot(v.x - (v.x0 ?? v.x), v.z - (v.z0 ?? v.z)), r = v.soort === "Meerval" ? 3 + rnd() * 5 : 1 + rnd() * 2.5;
+  const thuis = Math.hypot(v.x - (v.x0 ?? v.x), v.z - (v.z0 ?? v.z)), r = v.soort === "Meerval" ? 3 + rnd() * 5 : 0.6 + rnd() * 1.8;
   let a = v.h + (rnd() - 0.5) * (v.soort === "Meerval" ? 2.4 : 3.6);
   if (thuis > (v.straal ?? 8)) a = Math.atan2((v.x0 ?? v.x) - v.x, (v.z0 ?? v.z) - v.z) + (rnd() - 0.5) * 0.8;
   v.tx = v.x + Math.sin(a) * r; v.tz = v.z + Math.cos(a) * r;
