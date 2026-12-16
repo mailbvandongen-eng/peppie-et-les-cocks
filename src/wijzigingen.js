@@ -9,6 +9,13 @@ export const WIJZIGINGEN = [
   { wanneer: "16-12", titel: "De meter van Wim", punten: [
     "Speel je Wim, dan laat hij met een knop zien hoe groot die vis was. Soms doen de anderen het na.",
   ] },
+  { wanneer: "16-12", titel: "De LiveScope als Bobs Garmin", punten: [
+    "Het scherm van de LiveScope werkt nu zoals Bobs Garmin GPSMAP 923, volgens de handleiding.",
+    "Tik op het streepje onderin het scherm en dan op Menu. Daar stel je de versterking, het bereik, de kleuren, de sporen, het raster en meer in.",
+    "Kies Vooruit, Omlaag of Perspectief (van boven) bij Installatie, Oriëntatie.",
+    "Zoom in met twee vingers. Rechtsboven zie je dan het hele beeld klein.",
+    "Het beeld is scherper en de vissen zien er rafeliger en echter uit. Je instellingen blijven bewaard.",
+  ] },
   { wanneer: "16-12", titel: "Bobs hoodie met capuchon", punten: [
     "Bobs hoodie lijkt nu echt op zijn foto: grijsgroen en ruim, en dicht tot tegen de nek.",
     "De capuchon ligt dik in zijn nek en op zijn rug, en beweegt mee als hij loopt of gooit.",
