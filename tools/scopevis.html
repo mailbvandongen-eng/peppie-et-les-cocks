@@ -16,7 +16,7 @@ const c = document.getElementById("c"), S = (window.S = new Livescope(c));
 const dag = SC === "dag12";
 S.vooruit = dag ? 12 : 16; if (!dag) S.inst.versterking = 75;
 const bodem = dag ? (x, z) => 8.1 + Math.max(0, x - 4) * 0.06 + Math.sin(x * 0.7 + z * 0.3) * 0.08 : (x, z) => Math.max(4.4, 7.8 - Math.max(0, x - 2) * 0.27) + Math.sin(x * 0.5 + z * 0.4) * 0.1;
-const AAS = dag ? { x: 1.35, z: 0, d: 3.47 } : { x: 1.7, z: 0, d: 5.6 }, top = { x: 0.6, z: 0 };
+const AAS = dag ? { x: 1.35, z: 0, d: 3.47 } : { x: 1.7, z: 0, d: 5.6 }, top = { x: dag ? 0.6 : 1.5, z: 0 };   // 's nachts hing de gehaakte vis op Bobs opname 0,4–2,6 m voor de transducer
 let id = 0;
 const vis = (soort, lengte, x, z, d, o = {}) => ({ id: id++, soort, lengte, x, z, d, h: Math.random() * 6.28, tx: x, tz: z, x0: x, z0: z, straal: 6, boven: Math.max(0.3, bodem(x, z) - d), zin: 0, ...o });
 const vissen = dag
@@ -32,9 +32,9 @@ const yaw = (t) => { for (const [a, b, h] of DRAAI) if (t > a && t < b) return h
 const stap1 = (dt) => { t += dt;
   const pr = aas.stap(dt, vissen.filter((v) => v.soort === "Meerval"), AAS, AAS.d, bodem(AAS.x, AAS.z));
   if (dag && pr.pakt) { pr.pakt.zin = 0.5; aas.pakt = null; }   // overdag: alleen nieuwsgierig (zoals op de opname)
-  if (!dag && !dril && t > 12.5 && !beet) { const v = vissen.filter((f) => f.nieuws).sort((a, b) => Math.hypot(a.x - AAS.x, a.z - AAS.z) - Math.hypot(b.x - AAS.x, b.z - AAS.z))[0];
+  if (!dag && !dril && t > 11 && !beet) { const v = vissen.filter((f) => f.nieuws).sort((a, b) => Math.hypot(a.x - AAS.x, a.z - AAS.z) - Math.hypot(b.x - AAS.x, b.z - AAS.z))[0];
     if (v && Math.hypot(v.x - AAS.x, v.z - AAS.z) < 1.5) { beet = true; aas.pakt = null; v.nieuws = false; v.lok = null; v.vast = true; gehaakt = v; dril = new Dril(v, AAS.d); wolken.aanbeet(v, AAS.x, AAS.z, AAS.d); } }
-  if (dril) { dril.stap(dt, { draait: (t % 4) < 3 && dril.lijn > (t < 36 ? 1.6 : 4), op: (t % 3) < 0.4 && dril.lijn > 2.5, neer: (t % 3) > 2.6 && (t % 3) < 2.8, slip: 0.6 }); drilPlek(gehaakt, dril, top, dt, bodem); }   // de speler drilt, maar haalt hem in de opname niet binnen
+  if (dril) { dril.stap(dt, { draait: (t % 4) < 3 && dril.lijn > 4.6 /* midden in het water, zoals op Bobs opname (27–39 s: 3,8–4,6 m diep) */, op: (t % 3) < 0.4 && dril.lijn > 4.6, neer: (t % 3) > 2.6 && (t % 3) < 2.8, slip: 0.6 }); dril.lijn = Math.max(dril.lijn, 4.4 + Math.sin(t * 0.3) * 0.4); drilPlek(gehaakt, dril, top, dt, bodem); }   // de speler drilt, maar haalt hem in de opname niet binnen
   for (const v of vissen) { if (v.vast) continue; if (!v.nieuws && !v.jaagt && Math.hypot(v.tx - v.x, v.tz - v.z) < 1.5) zwerfDoel(v); v.doelD = Math.max(0.4, bodem(v.x, v.z) - v.boven); zwem(v, dt, { bodem, sneller: dag || v.soort !== "Meerval" ? 1 : 1.2 /* 's nachts wat vlotter, zoals in het spel (assets/gedrag.json) */ }); }
   wolken.stap(dt, gehaakt, dril?.fase); jaagAchter(dt, vissen, gehaakt, jacht); };
 const beeld = () => { const sy = yaw(t), fx = Math.cos(sy), fz = Math.sin(sy);

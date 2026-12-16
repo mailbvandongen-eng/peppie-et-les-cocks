@@ -111,7 +111,7 @@ export function jaagAchter(dt, vissen, vis, st) {
  */
 export class Wolken {
   constructor() { this.lijst = []; this.puf = 2; this.boven = 0; }
-  nieuw(x, z, d, o = {}) { const a = Math.random() * 6.28, w = { x, z, d, t: 0, duur: o.duur ?? tussen(16, 24), b: o.b ?? tussen(0.9, 1.15), h: o.h ?? tussen(1.1, 1.4), groei: o.groei ?? 1.5, soort: o.soort ?? 0,
+  nieuw(x, z, d, o = {}) { const a = Math.random() * 6.28, w = { x, z, d, t: 0, duur: o.duur ?? tussen(16, 24), b: o.b ?? tussen(0.9, 1.15), h: o.h ?? tussen(1.3, 1.6), groei: o.groei ?? 1.5, soort: o.soort ?? 0,
       dx: Math.sin(a) * 0.07, dz: Math.cos(a) * 0.07, dd: o.dd ?? -0.06, zaad: Math.random() * 100 }; this.lijst.push(w); if (this.lijst.length > 8) this.lijst.shift(); return w; }
   /** De aanbeet bij (x, z) op diepte d: de vis schudt eerst (vis.schud, s), daarna de wolk. */
   aanbeet(vis, x, z, d) { if (vis) vis.schud = 1.2; this.nieuw(x, z, d, { wacht: 1.0 }).t = -1.0; }
@@ -122,7 +122,9 @@ export class Wolken {
     if (vis?.schud > 0) vis.schud -= dt;
     if (!vis) return;
     if ((this.puf -= dt * (fase === "duik" ? 1.8 : 1)) <= 0) { this.puf = tussen(3, 6); this.nieuw(vis.x, vis.z, vis.d + 0.2, { b: tussen(0.6, 1.0), h: tussen(0.8, 1.3), duur: tussen(10, 16) }); }
-    if (vis.d < 1.6 && (this.boven -= dt) <= 0) { this.boven = tussen(4, 7); this.nieuw(vis.x, vis.z, tussen(0.9, 1.4), { soort: 1, b: tussen(1.5, 3.2), h: tussen(0.6, 1.5), duur: tussen(25, 40), groei: 2, dd: 0.015 }); }
+    // korrelige wolken boven de vechtende vis (op de opname 1–2,5 m hoger, 1,5–4,5 × 0,5–1,7 m), en vlak onder het oppervlak als hij boven komt
+    if ((this.boven -= dt) <= 0) { this.boven = tussen(6, 11); const d = vis.d < 1.6 ? tussen(0.9, 1.4) : Math.max(0.8, vis.d - tussen(1, 2.5)), a = Math.random() * 6.28;
+      this.nieuw(vis.x + Math.sin(a) * 0.8, vis.z + Math.cos(a) * 0.8, d, { soort: 1, b: tussen(1.5, 3.5), h: tussen(0.6, 1.5), duur: tussen(25, 40), groei: 2, dd: -0.02 }); }
   }
   /** De wolken in de bundel, voor de livescope: zie(x, z, d) geeft de afstand voor de transducer (of null). */
   inBeeld(zie) { const uit = []; for (const w of this.lijst) { if (w.t <= 0) continue; const v = zie(w.x, w.z, w.d); if (v === null) continue;
