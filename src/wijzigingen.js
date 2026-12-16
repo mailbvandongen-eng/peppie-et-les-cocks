@@ -6,6 +6,9 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "17-12", titel: "Soepeler aan de steiger", punten: [
+    "Bij de steigertalk loopt het spel weer soepel. De mensen bewegen precies hetzelfde, maar de telefoon hoeft veel minder te doen.",
+  ] },
   { wanneer: "16-12", titel: "Echte meervallen op de LiveScope", punten: [
     "De meervallen op de LiveScope zien eruit als op Bobs scherm: een felle kop en een lange staart.",
     "Ze zwemmen vloeiend: ze draaien in een boog, glijden uit en schieten soms even weg.",
