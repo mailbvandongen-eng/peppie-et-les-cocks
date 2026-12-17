@@ -3,7 +3,7 @@
 //   kleur (baseColor, emissive, sheen...)  → ETC1S, sRGB          (telefoon: ETC1 0,5 B/px; met alfa ETC2 1 B/px; pc: BC7/DXT)
 //   normal maps                             → UASTC + RDO + zstd, lineair, mipmaps genormaliseerd (telefoon: ASTC 4×4, 1 B/px)
 //   ruwheid/metaal/occlusie (ORM)           → ETC1S, lineair
-// Altijd mipmaps (lanczos4). Maten die geen macht van twee zijn, gaan naar de dichtstbijzijnde macht van twee (blokken van 4 en oude telefoons).
+// Altijd mipmaps (lanczos4). Maten die geen macht van twee zijn, gaan naar de eerstvolgende grotere macht van twee (blokken van 4 en oude telefoons; sinds 13-12 naar boven, nooit kleiner).
 // Alfa alleen als het materiaal alfa gebruikt (BLEND/MASK) én de textuur echt doorzichtige pixels heeft; anders RGB (de helft van het geheugen).
 // Een .glb die al KTX2 is, wordt overgeslagen (tenzij --opnieuw). Geometrie blijft zoals hij was (meshopt opnieuw ingepakt, verliesloos).
 // --uit <map>: schrijf daarheen in plaats van over het origineel. --bewaar <map>: kopie van het origineel daar (aanbevolen; zo kan het terug).
@@ -43,7 +43,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const doelen = []; const loop = (p, zelf) => { const s = fs.statSync(p); if (s.isDirectory()) for (const f of fs.readdirSync(p)) loop(path.join(p, f), false); else if (p.endsWith(".glb") || (zelf && /\.(jpe?g|png)$/i.test(p))) doelen.push(p); };
 for (const a of arg) loop(path.resolve(a), true);
 fs.mkdirSync(path.join(KLAD, "ktx2"), { recursive: true }); const TMP = fs.mkdtempSync(path.join(KLAD, "ktx2/tmp-"));   // de werkmap bestaat niet overal (Linux, lokaal 2-12)
-const pot = (x) => 2 ** Math.round(Math.log2(x));
+const pot = (x) => 2 ** Math.ceil(Math.log2(x) - 1e-9);   // (13-12) naar boven: nooit minder scherp dan het origineel (Bob: geen resolutie inleveren)
 
 /** Eén plaatje naar KTX2: macht van twee, mipmaps, de instelling van zijn soort; onder MIN_PSNR nog eens met qlevel 255. */
 async function encodeer(bron, meta, soort, alfa, i, keer = false, niveaus = 0) {

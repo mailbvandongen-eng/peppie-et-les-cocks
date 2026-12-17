@@ -72,11 +72,17 @@ const MEET = async ({ plekken, echt, alleenPlekken, richtingen, beelden }) => {
   const waar = (p) => { const v = new THREE.Vector3();
     if (p[1] === "start") return W.tuin.clone();
     if (p[1] === "steiger") { const st = W.steigers[p[2]]; if (!st) return null; let best = null, opp = -1; for (const k of st.stukken) { const b = k.children[0].geometry.parameters; if (b.width * b.depth > opp) { opp = b.width * b.depth; best = k; } } best.updateWorldMatrix(true, false); return best.getWorldPosition(v); }
-    return d.wereld(p[1], 0, p[2]); };
+    const w = d.wereld(p[1], 0, p[2]);
+    // (13-12) ligt de plek in het zwembad (oost (12, 10) sinds het bad er ligt), dan schuift hij naar de dichtstbijzijnde plek op de kant:
+    // anders gaat het spel zwemmen, volgt de camera de speler niet meer en gaven alle plekken daarna hetzelfde getal
+    if (W.zwem?.inBad?.(w, -0.6)) for (let r = 0.5; r < 15; r += 0.5) { let goed = null; for (let a = 0; a < 6.28 && !goed; a += 0.2) { const q = w.clone().add(new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r)); if (!W.zwem.inBad(q, -0.6) && !W.inHuis?.(q.x, q.z, 0.3)) goed = q; } if (goed) return goed; }
+    return w; };
   const lijst = plekken.map((p) => { const w = waar(p); if (!w) return { naam: p[0], fout: "plek bestaat niet" }; const l = d.lokaal(w.clone());
     return { naam: p[0], x: +w.x.toFixed(2), z: +w.z.toFixed(2), lx: +l.x.toFixed(1), lz: +l.z.toFixed(1), inHuis: !!W.inHuis?.(w.x, w.z) }; });
   if (alleenPlekken) return { plekken: lijst, steigers: W.steigers.map((st, i) => `${i}: ${st.naam} x=${st.x}`), huis: d.lokaal(W.huis.pos.clone()).toArray().map((v) => +v.toFixed(1)) };
 
+  // (13-12) eerst wachten tot de bundel klaar is (src/bundel.js wacht tot alles 2 s stilstaat): anders werden de eerste plekken ongebundeld gemeten
+  for (let i = 0; i < 300 && ((W.bundel?.rapport?.().wachtend ?? 0) > 0 || (W.bundel?.rapport?.().terug ?? 0) > 0); i++) await wacht(2);   // ook de stijve dingen die pas zichtbaar werden (na ± 8 s)
   const uit = { telefoonstand: matchMedia("(pointer: coarse)").matches, schaduw: R.shadowMap.enabled, pixelratio: R.getPixelRatio() };
   // download: alles wat tot nu toe binnenkwam (zonder cache: een verse browser)
   uit.downloadMB = +(performance.getEntriesByType("resource").reduce((a, r) => a + (r.encodedBodySize || r.transferSize || 0), 0) / 1048576).toFixed(2);
@@ -116,7 +122,7 @@ const MEET = async ({ plekken, echt, alleenPlekken, richtingen, beelden }) => {
       rij.richtingen[r] = { opdrachten: gem("opdrachten"), piek: max("opdrachten"), driehoeken: gem("driehoeken"), driehoekenPiek: max("driehoeken"), beelden: m.map((b) => b.opdrachten) };
       if (echt === "beide") { stil(false); await wacht(2); B.beelden = []; B.meet = true; await wacht(beelden); B.meet = false; stil(true); rij.richtingen[r].echt = B.beelden.map((b) => [b.opdrachten, b.driehoeken]); rij.richtingen[r].leeg = m.map((b) => [b.opdrachten, b.driehoeken]); } }
     uit.plekken.push(rij); }
-  uit.rondlopenS = +((performance.now() - t0) / 1000).toFixed(1);
+  uit.rondlopenS = +((performance.now() - t0) / 1000).toFixed(1); uit.modusNa = s.spel.modus;
   R.info.autoReset = true; if (echt !== true) stil(false);
   return uit;
 };
@@ -146,6 +152,12 @@ const mln = (n) => (n / 1e6).toLocaleString("nl-NL", { maximumFractionDigits: 2 
       const r = await p.evaluate(MEET, { plekken: CONF.plekken, echt: ECHT, alleenPlekken: ALLEEN_PLEKKEN, richtingen: RICHTING, beelden: aantalBeelden(stand) });
       if (ALLEEN_PLEKKEN) { console.log(); console.log(JSON.stringify(r, null, 1)); await ctx.close(); break; }
       r.laadS = +laadS.toFixed(0); r.duurS = +((Date.now() - ts) / 1000).toFixed(0); r.paginafouten = fouten; meting.standen[stand] = r;
+      // (13-12, regressie) de meting zelf nalopen: overal 0 opdrachten (er werd niets getekend, zoals sinds de tests zonder beeld van 4-12), of een
+      // reeks plekken met precies dezelfde getallen (de camera volgde de speler niet meer, zoals na het zwembad), dan klopt de meting niet
+      { const rij = r.plekken.filter((x) => x.richtingen).map((x) => RICHTING.map((d) => x.richtingen[d]?.opdrachten ?? 0).join(","));
+        if (rij.length && rij.every((x) => /^0(,0)*$/.test(x))) throw new Error(`${stand}: overal 0 tekenopdrachten, er wordt niet getekend (staat het spel zonder beeld?)`);
+        let zelfde = 0; for (let i = 1; i < rij.length; i++) if (rij[i] === rij[i - 1]) zelfde++;
+        if (zelfde >= 3) throw new Error(`${stand}: ${zelfde} plekken met precies dezelfde getallen als de plek ervoor: de speler is waarschijnlijk niet verplaatst (modus ${r.modusNa ?? "?"})`); }
       console.log(`${r.duurS} s (laden ${r.laadS} s, rondlopen ${r.rondlopenS} s)`);
       await ctx.close();
     }

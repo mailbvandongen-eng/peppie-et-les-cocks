@@ -67,7 +67,7 @@ wss.on("connection", (ws, req) => {
   stuur(k, { soort: "binnen", naam }, ws);
   ws.on("message", (data) => {
     let b; try { b = JSON.parse(data); } catch { return; }
-    if (b.soort === "stand") stuur(k, { soort: "stand", naam, p: b.p, yaw: b.yaw, houding: b.houding, talk: !!b.talk }, ws);   // plek en houding: niet bewaren
+    if (b.soort === "stand") stuur(k, { soort: "stand", naam, p: b.p, yaw: b.yaw, houding: b.houding, talk: !!b.talk, meter: Number.isFinite(b.meter) ? b.meter : undefined }, ws);   // plek en houding: niet bewaren; meter: (Bob 16-12) de meter van Wim
     else if (b.soort === "chat" && typeof b.tekst === "string" && b.tekst.trim()) { const bericht = { t: nu(), naam, tekst: b.tekst.trim().slice(0, 300) }; k.sessie.berichten.push(bericht); k.sessie.eind = bericht.t; bewaar(k); stuur(k, { soort: "chat", ...bericht }); }
     else if (b.soort === "spul" && typeof b.id === "string" && /^[\w-]{1,40}$/.test(b.id) && Array.isArray(b.w) && b.w.length <= 8 && b.w.every((v) => typeof v === "number" && isFinite(v))) {   // een ding ligt ergens anders (Bob 1-12)
       if (!(b.id in k.spullen) && Object.keys(k.spullen).length >= 400) return; k.spullen[b.id] = { w: b.w, naam, t: nu() }; bewaarSpullen(k, kamerNaam); stuur(k, { soort: "spul", naam, id: b.id, w: b.w }, ws); }

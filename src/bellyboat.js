@@ -149,9 +149,15 @@ export function maakBellyboat2(soort = "paul", { scherm = null } = {}) {
     beeld = s.getObjectByName("beeld"); if (beeld) beeld.material = scherm ? (BEELD.aan ??= new THREE.MeshBasicMaterial({ map: scherm, toneMapped: false })) : (BEELD.uit ??= new THREE.MeshStandardMaterial({ color: "#04060a", roughness: 0.15 })); }
   // (lokaal 1-12) de eigen transducer aan de paal, op de plek van de nep-transducer: de as van de paal door de knoop "paal" van de LVS,
   // het zendvlak naar voren (+z van de stang, waar het spel de bundel heen richt) en zo gekanteld dat het midden van de bundel in de vooruit-stand staat
-  const xn = XDCR[soort], nep = vind("transducer");
+  const xn = XDCR[soort], nep = vind("transducer"); let zetStand = () => {};
   if (EL[xn] && nep && stang) { nep.parent.remove(nep); const t = EL[xn].clone(true), paal = t.getObjectByName("paal"), dp = t.getObjectByName("draaipunt"), bu = t.getObjectByName("bundel");
     t.position.set(0, nep.position.y - (paal ? paal.position.y : 0), 0); stang.add(t);
-    if (dp && bu) { g.updateMatrixWorld(true); const r = new THREE.Vector3(0, 0, 1).transformDirection(bu.matrixWorld).applyQuaternion(stang.getWorldQuaternion(new THREE.Quaternion()).invert()); dp.rotateX(VOORUIT - Math.atan2(-r.y, Math.hypot(r.x, r.z))); } }
-  return { g, stang, motor, schroef, scherm: beeld, zit: zit ? zit.position.clone() : new THREE.Vector3(0, 0.12, -0.18), hengelVoet: new THREE.Vector3(0, 0.4, 0.2) };
+    if (dp && bu) { g.updateMatrixWorld(true); const r = new THREE.Vector3(0, 0, 1).transformDirection(bu.matrixWorld).applyQuaternion(stang.getWorldQuaternion(new THREE.Quaternion()).invert()); dp.rotateX(VOORUIT - Math.atan2(-r.y, Math.hypot(r.x, r.z)));
+      // (16-12) de stand van de LiveScope (handleiding: je draait de transducer aan de beugel): Vooruit zoals hierboven, Omlaag recht naar beneden,
+      // Perspectief bijna plat (het midden van de bundel ± 18° omlaag) en een kwartslag om de as gerold, zodat de brede waaier (135°) plat ligt
+      const basis = dp.quaternion.clone(); g.updateMatrixWorld(true);
+      const as = new THREE.Vector3(0, 0, 1).transformDirection(bu.matrixWorld).transformDirection(dp.matrixWorld.clone().invert()).normalize();
+      let nu = "vooruit"; zetStand = (st) => { if (st === nu) return; nu = st; dp.quaternion.copy(basis);
+        if (st === "omlaag") dp.rotateX(Math.PI / 2 - VOORUIT); if (st === "perspectief") { dp.rotateX((18 * Math.PI) / 180 - VOORUIT); dp.rotateOnAxis(as, Math.PI / 2); } }; } }
+  return { g, stang, motor, schroef, scherm: beeld, zit: zit ? zit.position.clone() : new THREE.Vector3(0, 0.12, -0.18), hengelVoet: new THREE.Vector3(0, 0.4, 0.2), stand: (st) => zetStand(st) };
 }

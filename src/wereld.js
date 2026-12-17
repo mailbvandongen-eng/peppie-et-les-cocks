@@ -49,7 +49,19 @@ export function bouwWereld(d, scene) {
       if (s > 0) c.set("#5b5a44").lerp(new THREE.Color("#2a3328"), gladTussen(0, 5, -h)); else if (s > -1.2) c.set("#6d6a48"); else c.set("#6f9a4a").lerp(new THREE.Color("#8aa856"), ruis(Math.round(p.getX(k) / 9), Math.round(p.getZ(k) / 9)));
       kleur.set([c.r, c.g, c.b], k * 3); }
     g.setAttribute("color", new THREE.BufferAttribute(kleur, 3)); g.setAttribute("nat", new THREE.BufferAttribute(Float32Array.from(S, natUit), 1)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, null); m.receiveShadow = true; scene.add(m); W.grond = m; }
+    // (13-12, snelheidsronde 2) De grond in 6 × 6 tegels van 180 m: dezelfde punten (de tegels delen de attributen van één geometrie, dus ook dezelfde
+    // normalen en naden), maar wat buiten beeld ligt, valt weg. Eerst werd de hele grond (259.000 driehoeken) elk beeld getekend, ook in de spiegeling.
+    // W.grond is een groep; W.grond.material = ... zet het materiaal op alle tegels (src/domein.js). ?grondoud: één stuk zoals eerst.
+    const T = typeof location !== "undefined" && location.search.includes("grondoud") ? 1 : 6, per = N / T, ix = g.index.array, P = g.attributes.position, tegels = [], groep = new THREE.Group(); groep.name = "grond";
+    for (let ty = 0; ty < T; ty++) for (let tx = 0; tx < T; tx++) {
+      const idx = new Uint32Array(per * per * 6); let o = 0; const b = new THREE.Box3(), q = new THREE.Vector3();
+      for (let iy = ty * per; iy < (ty + 1) * per; iy++) { const k0 = (iy * N + tx * per) * 6; idx.set(ix.subarray(k0, k0 + per * 6), o); o += per * 6; }
+      for (let iy = ty * per; iy <= (ty + 1) * per; iy++) for (let i = tx * per; i <= (tx + 1) * per; i++) b.expandByPoint(q.fromBufferAttribute(P, iy * (N + 1) + i));
+      const tg = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(g.attributes)) tg.setAttribute(n, a); tg.setIndex(new THREE.BufferAttribute(idx, 1));
+      tg.boundingBox = b; tg.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(tg, null); m.receiveShadow = true; m.name = "grond-tegel"; groep.add(m); tegels.push(m); }
+    Object.defineProperty(groep, "material", { get: () => tegels[0].material, set: (mat) => { for (const t of tegels) t.material = mat; } });
+    scene.add(groep); W.grond = groep; }
   // het water: groenbruin en een beetje doorzichtig, zoals de Lot in de zomer
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(MAAT, MAAT).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#4d6f5e", roughness: 0.12, metalness: 0.3, transparent: true, opacity: 0.86 })); m.position.y = 0; scene.add(m); W.water = m; }
 

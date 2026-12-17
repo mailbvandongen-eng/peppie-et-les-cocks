@@ -43,7 +43,7 @@ function verenMat(kleur, gestreept) { const sleutel = kleur + (gestreept ? "s" :
 /** Eén kip: een kopie van het model met eigen bewegingen; ± 45 cm (de haan 55). */
 function maakKip(s) {
   const g = new THREE.Group(), o = MODEL.clone(MODEL.scene); if (s.haan) o.scale.setScalar(0.31 / 0.26); g.add(o);   // het bestand is een kip op ware grootte (± 46 cm); de haan is 19 % groter (lokaal 1-12)
-  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; if (s.kleur) m.material = verenMat(s.kleur, s.gestreept); } });
+  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; if (m.isSkinnedMesh) { m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; m.boundingSphere = new THREE.Sphere(b.center.clone(), b.radius * 1.8); }   /* (13-12) ruime bol in plaats van altijd tekenen */ if (s.kleur) m.material = verenMat(s.kleur, s.gestreept); } });
   if (s.kuif) { let kop = null; o.traverse((b) => { if (b.isBone && /head/i.test(b.name) && !kop) kop = b; }); const bol = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 1), new THREE.MeshStandardMaterial({ color: "#f5f2ea", roughness: 1, flatShading: true }));
     bol.scale.set(1.1, 0.85, 1.1); if (kop) { const w = new THREE.Vector3(); kop.getWorldScale(w); bol.scale.multiplyScalar(1 / w.x); bol.position.set(0, 0.06 / w.x, 0); kop.add(bol); } else { bol.position.set(0, 0.42, 0.12); g.add(bol); } }
   const mixer = new THREE.AnimationMixer(o), acties = {};

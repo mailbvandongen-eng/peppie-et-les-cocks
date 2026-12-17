@@ -10,7 +10,7 @@
 //                                                                                de sleutelmomenten van de handeling komen er altijd bij)
 //   --beeld <map>             beelden erbij: per personage × handeling elke hand van twee vrije kanten en het hele personage van voor en opzij
 //   --maak kern               eerst de grepen van de recepten (kern-grepen.js) opnieuw maken en in assets/grepen.json zetten
-//   --maak <pad,pad>          alleen die recepten            --json <bestand>    alle metingen als JSON
+//   --maak <pad,pad>          alleen die recepten (zonder recept: de automatische greep, zoals "Auto alles")            --json <bestand>    alle metingen als JSON
 //   --stil                    alleen de regels met fouten    --limiet 60         seconden per combinatie; erover = fout
 //   --dekking                 zonder browser: heeft alles wat je vasthoudt (elke vis) een greep? (R29)
 //   --vol                     de testbank zoals Paul hem ziet (alle personages, tekenlus) en gewone prioriteit; alleen om te vergelijken
@@ -74,7 +74,17 @@ alles wat je vasthoudt heeft een greep (${Object.keys(soorten).length} vissoorte
       const paden = opt.maak === "kern" ? KERN : opt.maak.split(",");
       // de recepten: kern-grepen.js plus elk ander bestand <groep>-grepen.js in deze map (dat zijn recepten bij RECEPTEN zet)
       const extra = fs.readdirSync(__dirname).filter((f) => /-grepen\.js$/.test(f) && f !== "kern-grepen.js");
-      const { nieuw, log } = await p.evaluate(async (paden, extra) => { const K = await import("/tools/greepbank/kern-grepen.js"); for (const f of extra) await import("/tools/greepbank/" + f); const gb = window.greepbank, log = [], n = await K.maakKern(gb, paden ?? Object.keys(K.RECEPTEN), "paul", (x) => log.push(x)); return { nieuw: n, log }; }, paden, extra);
+      const { nieuw, log } = await p.evaluate(async (paden, extra) => { const K = await import("/tools/greepbank/kern-grepen.js"); for (const f of extra) await import("/tools/greepbank/" + f); const gb = window.greepbank, log = [], met = (paden ?? Object.keys(K.RECEPTEN)).filter((p) => K.RECEPTEN[p]), n = await K.maakKern(gb, met, "paul", (x) => log.push(x));
+        // (8-12) zonder recept: de automatische grepen, zoals de knop "Auto alles" in de greepbank (auto.js maakGrepen), op Paul
+        const { maakGrepen } = await import("/tools/greepbank/auto.js");
+        for (const pad of (paden ?? []).filter((p) => !K.RECEPTEN[p])) {
+          const v = gb.voorwerpen().find((x) => x.pad === pad); if (!v) { log.push(`${pad}: niet in de greepbank (voorwerpen.js)`); continue; }
+          await gb.zetStand({ naam: "paul", pad, handeling: v.handelingen[0], t: 0 }); const F = gb.figuren.paul; F.m.object.updateMatrixWorld(true);
+          const l = [], k = maakGrepen(F.H, F.item, (x) => l.push(x));
+          n[pad] = { versie: 2, soort: k.soort, regel: "automatisch: " + k.regel, grepen: k.grepen, handelingen: k.handelingen };
+          log.push(`${pad}: automatisch (${k.soort}), ${k.grepen.length} grepen, handelingen ${Object.keys(k.handelingen).join(", ")}${l.length ? "; " + l.join("; ") : ""}`);
+        }
+        return { nieuw: n, log }; }, paden, extra);
       // alleen de gemaakte voorwerpen vervangen in het bestand zoals het NU op schijf staat (een ander kan intussen andere voorwerpen hebben opgeslagen)
       const schijf = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/grepen.json"), "utf8")); Object.assign((schijf.voorwerpen ??= {}), nieuw); schijf.versie = 2;
       const tekst = await p.evaluate((d) => { window.greepbank.zetData(d); return window.greepbank.alsTekst(); }, schijf);

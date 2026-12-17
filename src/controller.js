@@ -64,6 +64,7 @@ export function maakController({ invoer, cam, klem, acties, menuItems = () => []
       if (anders(5, 12)) invoer.op = knop(5) || knop(12); if (anders(4, 13)) invoer.neer = knop(4) || knop(13);          // R1 / ↑ = aas omhoog, L1 / ↓ = aas omlaag
       invoer.padRen = knop(6) || knop(10);                                         // L2 of L3 vasthouden = rennen
       if (druk(14)) acties.slip?.(-0.1); if (druk(15)) acties.slip?.(0.1);
+      if (druk(4)) acties.meter?.();                                               // (Bob 16-12) L1 = de meter van Wim (alleen Wim, vrij rondlopen en steigertalk; doet anders niets)
       if (druk(5)) acties.cobra?.();                                               // (Bob 7-12) R1 = een cobra gooien (alleen Bob, vrij rondlopen; doet anders niets)          // ← → = slip losser / vaster
       if (druk(8)) acties.weergave?.(); if (druk(9)) openMenu(); if (druk(16) || druk(17)) acties.talk?.();   // Share = weergave, Options = menu, PS/touchpad = steigertalk
       if (druk(11)) cam.pitch = 0.28;                                              // R3 = camera recht

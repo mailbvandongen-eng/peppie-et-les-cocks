@@ -78,6 +78,7 @@
    "buik": 0.1,
    "borst": 1.0,
    "wenkbrauw": "#6e5a48",
+   "omkleden": { "_uitleg": "Bob 8-12: olijfgroene hoodie met rits en trekkoorden (ref/bob-waadpak-meerval.jpg), dicht gedragen over het zwarte shirt. Bob 9-12 (foto): grijsgroen katoen, ruim, de hals dicht tot tegen de nek, de capuchon dik in de nek (capuchon). tools/ubc/omkleden.sh bob (VAN = het model van voor het omkleden)", "vest": { "kleur": "#57584b", "rand": "#45463c", "boord": "#505145", "open": 0.0, "rits": 0.006, "koord": "#5e5f50", "capuchon": { "ruim": 0.016, "mouw": 0.012, "glad": 120, "puntje": "#8c8b84" } } },
    "gewicht": 95,
    "lengte": 1.75
   },

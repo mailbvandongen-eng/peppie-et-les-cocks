@@ -14,7 +14,7 @@ export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, o
       if (b.soort === "welkom") { S.online.clear(); for (const n of b.wie) if (n !== S.naam) S.online.set(n, { naam: n }); for (const m of b.berichten ?? []) opChat?.(m, true); for (const [id, w] of Object.entries(b.spullen ?? {})) opSpul?.(id, w, null); opWelkom?.(b.spullen ?? {}); if (b.score) opScore?.(b.score, null); opWie?.(); }
       else if (b.soort === "binnen") { S.online.set(b.naam, { naam: b.naam }); opWie?.(); }
       else if (b.soort === "weg") { S.online.delete(b.naam); opWie?.(); }
-      else if (b.soort === "stand") { const o = S.online.get(b.naam) ?? { naam: b.naam }; Object.assign(o, { p: b.p, yaw: b.yaw, houding: b.houding, talk: b.talk, t: performance.now() }); S.online.set(b.naam, o); }
+      else if (b.soort === "stand") { const o = S.online.get(b.naam) ?? { naam: b.naam }; Object.assign(o, { p: b.p, yaw: b.yaw, houding: b.houding, talk: b.talk, meter: b.meter, t: performance.now() });   /* meter: (Bob 16-12) hoe vaak hij de meter van Wim deed */ S.online.set(b.naam, o); }
       else if (b.soort === "spul") opSpul?.(b.id, b.w, b.naam);   // een ander legde iets ergens neer (Bob 1-12)
       else if (b.soort === "chat") opChat?.(b, false);
       else if (b.soort === "score") opScore?.(b.score, b.naam);   // het scorebord van vandaag (Bob 4-12): naam = wie er net een grotere ving
@@ -42,6 +42,6 @@ export function maakSamen({ url = URL_STANDAARD, kamer = "lot", opChat, opWie, o
     /** Een ding ligt ergens anders: iedereen in de kamer ziet het daar (Bob 1-12). */
     spul(id, w) { zend({ soort: "spul", id, w: w.map((v) => +(+v).toFixed(3)) }); },
     /** Elke frame: stuur ± 6 keer per seconde je plek en houding. */
-    stap(dt, { p, yaw, houding, talk }) { S.standT -= dt; if (S.standT > 0) return; S.standT = 0.16; zend({ soort: "stand", p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], yaw: +yaw.toFixed(3), houding, talk }); },
+    stap(dt, { p, yaw, houding, talk, meter }) { S.standT -= dt; if (S.standT > 0) return; S.standT = 0.16; zend({ soort: "stand", p: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], yaw: +yaw.toFixed(3), houding, talk, meter }); },
   };
 }

@@ -28,3 +28,32 @@ Afspraken tussen Bob, Paul en hun Claudes:
 - **Bij elke live-zetting met iets nieuws voor de spelers:** zet bovenaan `src/wijzigingen.js` een nieuw blok `{ wanneer: "<dag-maand>", titel: "<paar woorden>", punten: ["korte zin", …] }`. Nederlands op B1, korte zinnen, geen bestandsnamen of vaktaal. De nieuwste staat altijd bovenaan. `tools/versie.mjs` meldt het als het bovenste blok niet van vandaag is. Een kleine reparatie zonder nieuws: geen blok nodig.
 - **Wat de speler ziet** (`src/bijwerken.js`): na een update verschijnt "Wat is er nieuw" één keer vanzelf op het startscherm (zodra het bovenste blok anders is dan wat hij al zag), met "Niet meer tonen". Staat er online een andere `versie.json` (kijken bij openen, bij terugkomen in de app en elk halfuur), dan een oranje bolletje op de menuknop, bovenaan het startscherm "Nieuwe versie · bijwerken" en een eerste tegel in het controllermenu. Niet terwijl de chat open is. Nooit vanzelf herladen: pas na een tik wordt de wachtende service worker actief (`nuBijwerken` → `skipWaiting` in `sw.js`) en laadt de pagina opnieuw. localStorage blijft staan.
 - **Testen:** `node tools/update.cjs` (regressietest, echte server met service worker); `BEELD=1 node tools/update.cjs` maakt schermafbeeldingen (iPhone liggend en staand, donker en licht) in `/tmp/lot/update`.
+
+## Snelheid (telefoon eerst, pc vol)
+
+- **Meten:** `node tools/budget.cjs` (budget in `tools/budget.json`, `--rapport <map>`, `--basis` na een PR die het lichter maakt); waar de opdrachten
+  heen gaan: `node tools/tekenpas.cjs`; echt textuurgeheugen: `node tools/ktx2/geheugen.cjs <url> --iphone`. Plan en metingen: `tools/basis/plan-snelheid.md`.
+- **Voor/na-beelden** (telefoonformaat, dag en nacht): `ZONDERBEELD=0 node tools/snelbeeld.cjs <uit> [--map <andere map>] [--plek ...]`, daarna
+  `node tools/snelverschil.cjs <voor> <na> <uit>`. Langzaam (SwiftShader): ± 15 min per beeld.
+- **Nieuw model:** KTX2 met `tools/ktx2/omzetten.mjs`, ruwe geometrie met `tools/ktx2/meshopt.mjs`, zwaar model een lichte versie voor op afstand met
+  `node tools/lod/maak.mjs <glb> [ratio]` (`<naam>.ver.glb` zonder texturen; aanmelden met `lichteVersie` uit `src/lod.js`, alleen telefoon).
+- **Later laden:** wat niet bij de start nodig is, met `later(naam, async () => ...)` in `src/main.js` (na het startscherm); haal het dan ook uit `data/opstart.json`. Testen laden alles vooraf, `node tools/later.cjs` test de echte volgorde. Uitknoppen in het adres om te vergelijken: `?bundeloud ?instoud ?lodoud ?matoud ?schaduwapartoud ?binnenoud ?schaduwoud ?bomenoud ?grondoud ?nulater`.
+- **Haperingen meten:** `ZONDERBEELD=0 node tools/haperen.cjs [--map <map>] [--cpu 4]` (lange taken van het laden tot Start en tijdens het lopen). Let op: een lamp erbij
+  (of een lamp die zichtbaar/onzichtbaar wordt) laat three.js alle shaders opnieuw maken: lampen meteen maken en aan/uit met `intensity`.
+- **Meting van echte toestellen:** `node tools/meting-lees.mjs [--laatste n] [--sessie id]` leest /root/apps/steigertalk/meting.log (laadtijdlijn, fps, haperingen per sessie). Nieuwe fase: `meetFase("naam")` in `src/main.js`.
+
+
+## LiveScope (Bobs Garmin GPSMAP 923 + LiveScope Plus)
+
+- Gebouwd naar de officiële handleiding (samenvatting met links: `/root/wt/livescope-923-handleiding.md`) en Bobs opnames in `ref/`.
+  Menu- en knopnamen in het Nederlands zoals op Bobs toestel. Geen eigen uitlegtekst in beeld.
+- `src/livescope.js`: instellingen (localStorage `peppie-livescope`), menu, kaart, schermtekst; `src/livescope-gl.js`: het beeld op de
+  grafische kaart (WebGL2). Zonder WebGL2 tekent `beeldCPU` het oude beeld. De shaders worden in de opwarmstap van `main.js` gebruikt.
+- Testen: `node tools/livescope923.cjs` (BEELD=1 voor schermafbeeldingen) en `node tools/scope.cjs` (naast Bobs opname).
+- **Meervallen op de livescope** (16-12): vorm, maat, kleur en zwemmen gemeten op Bobs opnames (verslag met getallen en beelden:
+  `/root/wt/livescope-analyse.md`). Het zwemmen zit in `src/viszwem.js` (vloeiend sturen: in de richting van de kop, draaien in een boog,
+  geleidelijk versnellen); aasgedrag, jager, wolken en de plek van de gehaakte vis in `src/meerval.js`. Andere vissen zijn op de livescope
+  alleen vage vlekken (Bob: de livescope is voor meervallen).
+- Vergelijken met Bobs opnames: `node tools/scopevis.cjs [dag12|nacht16]` (neemt de livescope ping voor ping op met echt zwemmende meervallen,
+  dan `tools/scopevis.py`: getallen naast elkaar, beeldstroken, filmpjes naast elkaar in `<tmp>/lot/scopevis`; Bobs opnames uit `ref/`
+  of `/root/apps/peppie-lot/ref`). Snelle test zonder browser: `node tools/viszwem.mjs` (geen sprongen, snelheden, aasgedrag, jager).

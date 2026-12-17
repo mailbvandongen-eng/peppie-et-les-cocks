@@ -1,5 +1,199 @@
 # Wijzigingen
 
+## 17-12-2026 · Steigertalk soepeler
+
+- **Meting (Bob 17-12):** de proefsom bleef gelijk (geen warmte); de val van ± 50 naar 26 fps begon bij de steigertalk, met dubbele cpu-tijd bij weinig opdrachten.
+- **Oorzaak 1, de botten:** elk kledingstuk, haar en oog had een eigen geraamte (85 voor 6 mensen), en elk geraamte ging bij elke render-aanroep
+  opnieuw naar de videokaart: 126 uploads per beeld. Nu delen ze één geraamte per mens (een verschil in rusthouding gaat in de bindMatrix) en
+  gaat elk geraamte één keer per beeld: 54 uploads (vrij), 48 (steigertalk). Mensen van dichtbij precies hetzelfde (beelden vergeleken).
+- **Oorzaak 2, het iPad-scherm:** de sonar (660 × 455 px) ging elk beeld naar de videokaart; nu dichtbij 15, verder weg 6 keer per seconde,
+  en niet buiten beeld.
+- Meting toont de cpu-tijd van de steigertalk apart. Test: `tools/talkkosten.cjs`. Getest: test, talk, talkjn, stoelwater, zit, meting,
+  laadcheck, kerst; `karakter.cjs` zakt op twee punten, ook op main.
+
+## 16-12-2026 · LiveScope: wolken midden in het water, spikkels, ruwere rand
+
+- **Wolken** (`src/meerval.js`): de aanbeetwolk is hoger (1,3–1,6 m); korrelige wolken komen 1–2,5 m boven de vechtende vis (zoals op Bobs
+  nachtopname), alleen vlak onder het oppervlak als de vis boven komt; korrelige wolken minder fel (lichtblauw-groen, niet rood).
+- **Spikkels** (`src/livescope-gl.js`): losse vage spikkels door het hele water, overdag 0,03 en 's nachts 0,44 per m² (gemeten), ± 40 cm²,
+  die even heen en weer schieten en na ± 1,5 s verdwijnen. Kleine vis schiet korter en scherper heen en weer (`src/viszwem.js`).
+- **Ruwere rand** van de echo's (fijne rafels per ping): omtrek 1,11 × een gladde ellips (Bob 1,16; was 1,05).
+- **Getest:** `tools/scopevis.cjs` (dag en nacht, de stroken naast elkaar bekeken), `tools/viszwem.mjs`, `tools/livescope923.cjs`.
+
+## 16-12-2026 · LiveScope: echte, vloeiende meervallen (gemeten op Bobs opnames)
+
+- **Gemeten** (verslag met getallen en beelden: `/root/wt/livescope-analyse.md`): Bobs opnames beeld voor beeld (raster → meters, palet → sterkte,
+  echo's gevolgd van ping tot ping). Een meerval van ± 1 m: echo 0,85 m lang en 0,27 m dik, stompe felle kop (kern op 25–35 % van de neus),
+  lange staart; zwemt mediaan 0,13 m/s (90 % < 0,35), draait meestal 15–50°/s; nieuwsgierig 0,4–1,2 m van het aas, op dezelfde diepte.
+  Aanbeet 's nachts: ± 1,2 s een dikke felle vlek, dan een wolk van ± 1,0 × 1,3 m die minstens 16 s blijft en wegdrijft; een jager op ± 2 m.
+  Het toestel ververst ± 10 × per s (zoals het spel). `livescope-dril-meter.mp4` en `livescope-meerval-aanbeet.mp4` zijn dezelfde opname.
+- **Zwemmen** (`src/viszwem.js`, nieuw; gebruikt in `src/vissen.js`): in de richting van de kop, draaien in een boog (draaisnelheid begrensd
+  en geleidelijk), versnellen/remmen begrensd, glijden, af en toe een uitschieter, rustig op en neer; nieuwe doelen vóór de vis uit.
+  Geen sprongen meer (eerst schoof de vis direct naar zijn doel en sprong de richting om).
+- **Aasgedrag** (`src/meerval.js`): rondjes van 0,45–1,35 m om het aas in het tempo van een echte meerval (was tot 3,2 m en te snel);
+  `jaagAchter` (een tweede meerval volgt de gehaakte vis), `Wolken` (aanbeet, puffen tijdens de dril, korrelige wolken bij het oppervlak),
+  `drilPlek` (de gehaakte vis vloeiend onder de top, schuin omhoog, hooguit 0,8 m/s).
+- **LiveScope-beeld** (`src/livescope-gl.js`, `src/livescope.js`): meerval-echo naar het gemiddelde vormsjabloon van 203 echo's, met
+  golvende rafelrand, een kern die uiteenvalt en weer samenkomt, helling bij stijgen/zakken; andere vissen alleen een vage vlek (Bob);
+  wolken wazig of korrelig; 's nachts donker marineblauw water (Bobs nachtopname). Karper/brasem hebben geen eigen echo meer.
+- **Getest:** `node tools/viszwem.mjs` (nieuw, zonder browser: geen sprongen > 0,12 m per ping, draaien ≤ 52°/s, snelheden, aasgedrag, jager),
+  `node tools/scopevis.cjs` (nieuw: spel naast Bobs opnames, getallen, beeldstroken, filmpjes), `tools/livescope923.cjs`, `tools/test.cjs`.
+
+## 16-12-2026 · LiveScope: Vol zonder spelknoppen, transducer draait mee, rodere bodem
+
+- **Vol (alleen de livescope):** de stuurknop, A/B, op/neer, links/rechts, weg, cobra en opstaan zijn weg (klasse `scopeVol` op body), zodat de
+  schermknoppen van het toestel vrij zijn, zoals op het echte scherm. Hoog/Zelf, de bodycam (dril), het menu en andere modi: weer terug.
+  De controller werkt gewoon.
+- **De transducer aan de stang** (`src/bellyboat.js`, `stand()`) staat zoals de Oriëntatie: Vooruit (zoals het was), Omlaag (recht naar beneden),
+  Perspectief (± 18° omlaag en een kwartslag gerold, de brede waaier plat). Automatisch = de stand waarin hij aan de stang zit (Vooruit).
+- **Bodem:** grote rode vlekken in de kern, iets meer schuine strepen en een rafeliger onderkant, naast Bobs opname gelegd.
+- **Getest:** `tools/livescope923.cjs` (uitgebreid: Vol zonder knoppen, Hoog met knoppen, transducer draait mee en terug).
+
+## 16-12-2026 · De meter van Wim (Bob: "een signature move van Wim, de rest doet het soms na")
+
+- **Nieuw `src/meter.js`:** een houding over elke beweging heen (ná alle mixers, vlak voor het tekenen): bovenarmen langs het lijf met de
+  ellebogen tegen de heupen, bovenlijf iets achterover (staand 0,24 rad over drie rugbotten, zittend 0,12; de nek houdt de blik recht),
+  onderarmen naar voren en 25° naar buiten, handen plat met de duim omhoog (onderarm en pols gedraaid), vingers gestrekt en tegen elkaar.
+  In 0,35 s erin, ± 1,9 s vasthouden met twee knikjes van de onderarmen, in 0,45 s terug. Zittend: alleen armen en leunen, onderarmen iets hoger
+  (boven de dijen). Een drank in de rechterhand gaat mee met de hand; Wim legt bij de steigertalk de hengel even op de steun.
+- **Alleen Wim:** knop `#meterKnop` (twee handen met een vis; game-icons.net "palm" van Lorc en "double-fish" van Delapouite, CC BY 3.0,
+  samengevoegd) boven de vuist, bij vrij rondlopen en de steigertalk; controller L1, toets M, en in het controllermenu. Lopen breekt hem af.
+- **Nadoen:** wie binnen 8 m staat of zit, Wim kan zien en niets anders doet (alleen in een rusthouding: niet lopen, drinken, vechten,
+  zwemmen, dragen of rijden), doet het met kans 0,3 na, na 0,5–2 s. Nooit de speler. Bij de steigertalk doet iemand het af en toe uit zichzelf,
+  en na een vangst vanaf 0,8 m soms ook. Getallen: `assets/gedrag.json` "meter".
+- **Samen spelen:** de stand stuurt een teller `meter` mee (`src/samen.js`, steigertalk-server stuurt hem door); de anderen zien de beweging
+  bij jouw figuur.
+- **Test:** `node tools/wimmove.cjs` (met `BEELD=1` beelden op telefoonformaat).
+## 16-12-2026 · De LiveScope als Bobs Garmin GPSMAP 923 (LiveScope Plus, LVS34 + GLS 10)
+
+- **Bron:** de officiële Garmin-webhandleiding GPSMAP 7x3/9x3/12x3 (Engels en Nederlands) en de installatiehandleiding LiveScope Plus;
+  samenvatting met links in `/root/wt/livescope-923-handleiding.md`. Labels zoals op het toestel in het Nederlands (Bobs opname: "Ver. 68%").
+- **Stap 1 (los terug te draaien):** de balk onderin (streepje, zoals op Bobs opname) met Menu. Menu: Versterking (met Auto), Dieptebereik,
+  Voorwaarts bereik, (Perspectief: Bereik), Zenden, Echoloodinstelling > Presentatie (Kleurenschema, Kleurversterking, Sporen, Bodem vullen),
+  Lay-out (Grid overlay Grid/Radiaal/Uit, Schermbediening), Ruisonderdrukking, Ghost afwijzen (alleen Vooruit), TVG, Installatie (Oriëntatie,
+  Herstel sonarstandaarden). Drie kleurenschema's, gemeten op echte schermen (Bobs scherm, blauw-wit en amber uit de handleiding); de
+  handleiding noemt geen namen, dus het menu toont kleurstalen. Bewaard in localStorage `peppie-livescope` (een update wist niets; een kapotte
+  waarde valt terug op de standaard). Alle tikvlakken minstens 44 CSS-pixels (schermknoppen: de dichtstbijzijnde binnen 44 px).
+- **Stap 2 (los terug te draaien):** het beeld op de grafische kaart (`src/livescope-gl.js`, WebGL2, eigen klein canvas op de maat van het
+  scherm, alleen 10 × per seconde en alleen in de bellyboat; zonder WebGL2 blijft de oude CPU-tekening). Echo's per soort als rafelige vlakjes:
+  meerval kikkervisje met buigende staart, karper/brasem bol en fel, andere vissen een liggende streep; verder weg breder en vager, opzij
+  zwemmend langer, uit de 20°-bundel vervagend. Bodem dikker met rafelige onderkant, "spoken" en wolken onder de bodem (Ghost afwijzen dempt ze),
+  golfjes onder het oppervlak (TVG dempt ze). Sporen (nagloeien), Bodem vullen (bruin). Standen Vooruit, Omlaag en Perspectief (van boven:
+  de bodem licht op waar de bundel hem raakt). Inzoomen met twee vingers met het kleine venster rechtsboven, Terug in de balk.
+  De shaders worden achter het laadscherm al één keer gebruikt (`scope.opwarmen()`), zodat het openen niet hapert.
+- **Bewust niet:** Scrollgeschiedenis (slepen draait in het spel de transducer), Achteruit- en Compressiebereik, Bundelpictogram-keuze,
+  Overlays wijzigen, Installatiediepte/Boegcorrectie/AHRS/Focus (geen effect in het spel), gesplitst scherm met de kaart.
+- **In het spel:** de knoppen van de uitgeklapte balk staan naast het streepje in het midden, en zolang de balk of het menu open is ligt het
+  scherm boven de spelknoppen (anders tikte je in Vol op de A-knop in plaats van op Menu; gevonden met de test).
+- **Getest:** `tools/livescope923.cjs` (nieuw, alles goed: 17 instellingen veranderen elk het beeld, Sporen, menu met tikken, vlakken ≥ 44 px,
+  zoom en Terug, bewaard na herladen, kapotte waarde → standaard, geen consolefouten, in het spel streepje → Menu → menu),
+  `tools/scope.cjs` naast Bobs opname (zelfde indeling), `laadcheck.cjs` (menu na 210 s, geen fouten), `hengelsneer.cjs` (livescope-delen goed;
+  één fout over de kuipfauteuils op het gras, los van de livescope). Rekenwerk per beeld 0,3–2 ms; de GPU-tijd op de iPhone is niet gemeten.
+
+## 16-12-2026 · Laadbalk, groei-onderzoek, gpu-proef met 5 tikken
+
+- **Na 30–60 s van 55 naar 25 fps (Bobs meting):** `tools/groei.cjs` (5 min vrij en steigertalk, CPU ×4) vindt niets dat groeit: objecten, meshes,
+  heap en tekenopdrachten blijven gelijk. In Bobs meting wordt de cpu-tijd per beeld bij gelijke opdrachten twee keer zo hoog: dat wijst op een
+  telefoon die warm wordt en zichzelf afremt. De meting meet dat nu per 10 s met een vaste rekenklus ("proefsom"), plus objecten, zichtbare
+  meshes, fysica, pixelverhouding en beeldstand.
+- **Laadbalk** loopt mee met de echte stappen (stond eerst na de mensen al vol); meer laadfasen in de meting.
+- **GPU-proef** ook met 5 keer snel tikken op het versienummer (dan na Start), zonder tekst in beeld.
+- Getest: test, meting, laadcheck, gpuproef (ook `--tik`), groei (vrij en talk).
+## 16-12-2026 · Bobs hoodie met capuchon
+
+- **Wat:** Bobs hoodie (sinds 9-12) had geen capuchon en een diepe V-hals met blote borst. Nu, naar zijn foto: grijsgroen katoen
+  (`#57584b`), de hals dicht tot tegen de nek, een dikke capuchon die in de nek ligt (rol om de hals, achter het dikst, vóór dun tot de
+  rits) met de zak plat op de rug, trekkoorden met metalen puntjes uit de capuchon over de borst, een smalle rits, en ruimer gesneden
+  (de stof valt over de spieren in plaats van strak erlangs).
+- **Hoe:** `tools/ubc/omkleden.py` kreeg de optie `vest.capuchon` (regel van Bob in `tools/ubc/mensen.json`): de huid wordt langs een schuin
+  vlak door keel en nek doorgesneden en eronder stof; de stof gaat 1,6 cm langs de normaal naar buiten en de holtes lopen vol (alleen naar
+  buiten gladstrijken, over de uv-naden heen); nieuwe normalen op de stof (de oude lieten de spieren zien). Capuchon, zak en koorden zijn losse
+  vormen op maat van het lijf (wat in het lijf zou steken gaat naar buiten), met de gewichten van het lijf eronder maar zonder het hoofdbot,
+  zodat de kerstmuts en de bril (gemeten aan wat aan het hoofd hangt) gewoon passen. Zonder `capuchon` (Dave) blijft alles zoals het was.
+  `omkleden.sh` werkt nu ook op Linux (python3). Nieuw kijkhulpmiddel: `node tools/kleren.cjs [wie]` (voor, opzij, achter, nacht, muts,
+  lopen, inwerpen, zitten). Startschermplaatje opnieuw (`tools/karakterportret.cjs bob`).
+- Ook: alle gebonden delen van een mens (capuchon, koorden, schoenen) krijgen de bol van het lijf (`src/mensen.js`), zodat ze niet apart
+  wegvallen als het lijf nog in beeld is.
+- Getest: `kleren.cjs`, schermafbeeldingen in het echte spel (iPhone staand, dag en nacht, voor/opzij/achter, met kerstmuts), `kerst.cjs`
+  (muts zit op ieders hoofd), `laadcheck.cjs`, `test.cjs` (geen fouten). Texturen van Bob bit voor bit de originele KTX2.
+
+## 16-12-2026 · Meting meteen, bijwerken robuuster, gpu-proef
+
+- **Meting:** meteen bij het openen een klein bericht (toestel, soort opening) en elke laadfase meteen; stopte de vorige keer vóór het einde,
+  dan meldt de volgende opening "vorige keer gestopt bij fase X na Y s"; ook "context kwijt". Test: `tools/meting.cjs`.
+- **Bijwerken:** de nieuwe service worker wordt al opgehaald zodra er een nieuwe versie online staat; ruimere wachttijd bij de tik (`tools/update.cjs` weer groen).
+- **Bundel:** de geometrie van stijve dingen blijft op de videokaart (een bellyboot die in de steigertalk uit de bundel gaat, gaf 268 ms).
+- **`?gpu-proef`:** na Start telkens 10 s een variant (geen spiegeling, schaduwkaart stil, geen water, geen bomen, geen grond, pixelverhouding 1)
+  met de fps in de meting, om te zien waar de videokaart vol zit. Test: `tools/gpuproef.cjs`.
+- Getest: test, meting, update, gpuproef, keukendoen, laadcheck, draaien.
+
+## 15-12-2026 · Minder haperen (na de meting op Bobs iPhone)
+
+- **Meting (15-12, iPhone, iOS 18.7, beginscherm-app):** koude start: shaders vooraf 5,0 s, daarna in het startscherm bevroren 25,3 s en 17,4 s;
+  warme start: Start → eerste beeld 6,1 s, hapering 5,1 s bij "bundel 548" in het spel, telkens "bundel 23", spelen ± 33 fps (1 %-laag ± 20).
+- **Bundelen helemaal tijdens het laden:** eerst 2,8 s spel-tijd stil vooruitrekenen, dan bundelt hij achter het laadscherm; wat daarna toch
+  beweegt, gaat één keer uit de bundel en blijft los (geen "bundel 23" meer). De motor van een aangemeerde bellyboot is een eigen stijf ding.
+- **Alles één keer tekenen achter het laadscherm** (ook verborgen, ver weg, schaduw en spiegeling) in een vak van 1 pixel: op de iPhone maakt de
+  browser dan de pipelines en zet hij de texturen op de videokaart vóór het startscherm (`?geenwarm` zet uit).
+- **Meting uitgebreid:** per hapering de plek en wat er net gebeurde, cpu-tijd per beeld (reken, teken, spiegel), nieuwe shaders/texturen,
+  context kwijt; "start" telt maar één keer.
+- **Gemeten** (`tools/haperen.cjs`, CPU ×4): langste hapering tijdens 45 s lopen 2,1 → 0,4 s. Het laden duurt langer (het werk gebeurt nu daar).
+- **Getest:** test, meting, keukendoen, fysica, stoelwater, samen-spullen, draaien, waterterug, laadcheck, intro, kerst, alleshard, stoelweg.
+  `update.cjs` zakt op één punt, ook op main (niet door deze wijziging). Niet getest: de echte iPhone (dat doet de meting bij Bobs volgende rit).
+
+## 14-12-2026 · Stille meting op het echte toestel (Bob: meten in plaats van gissen)
+
+- `src/meting.js`: toestel (browser, scherm, pixelverhouding, videokaart), de laadtijdlijn (fasen in `src/main.js`, per map wat er binnenkwam),
+  en tijdens het spelen per 10 s: fps (gemiddeld en 1 %-laag), verdeling van beeldtijden, ergste haperingen met wat er gebeurde, opdrachten,
+  driehoeken, geheugen, bundelen, draaien, verborgen. Alleen een willekeurige sessie-id. Naar talk.bobvindt.nl/meting (nieuwe route in de
+  steigertalk-server, `meting.log`), ± 3 kB per 15 s, met sendBeacon bij het sluiten. Niet in de tests (tenzij `?meting`); `?geenmeting` zet uit.
+- Lezen: `node tools/meting-lees.mjs` (per sessie). Test: `node tools/meting.cjs` (en `--live`): komt aan, niets in beeld, 0,0002 ms per beeld.
+
+## 13-12-2026 · Hotfix na Bobs proef op de iPhone
+
+- **Na Start een minuut niets:** de lamp van de tv in de duiventil werd pas bij Start gemaakt; een lamp erbij laat three.js alle 135 shaders
+  opnieuw maken. Nu meteen bij het maken van de keuken, en alle shaders vooraf achter het laadscherm (`renderer.compileAsync`). Ronde 1 maakte het
+  erger: wat op het startscherm verborgen werd (inrichting, schaduwmeshes, lichte versies), kreeg zijn shader pas bij Start.
+- **Haperingen tijdens het spelen:** later laden (ronde 2) staat uit (`?later` om aan te zetten); wat telkens weer beweegt wordt hooguit twee keer
+  opnieuw gebundeld.
+- **Liggend maar half beeld:** ook `orientationchange` en `visualViewport`, en elk beeld een controle of de maat klopt.
+- **Spullen in de Lot:** één plons, en na 6 s weer op hun eigen plek (niet in het zwembad, niet een stoel met iemand erin).
+- **Gemeten** (`tools/haperen.cjs`, CPU ×4, leeg getekend): Start → spelen: main vóór ronde 1 15,5 s, na ronde 1 16,3 s, na ronde 2 16,5 s,
+  nu 4,4 s; langste taak bij Start 5,9 / 8,6 / 8,0 → 1,2 s; langste hapering tijdens 45 s lopen 5,3 / 3,3 / 7,9 (met later laden) → 2,1 s.
+- **Getest:** `draaien.cjs`, `waterterug.cjs` (nieuw), `test.cjs` en de buurtests. Niet getest: een echte iPhone.
+
+## 13-12-2026 · Snelheid, ronde 2: bomen, grond, lichte versies, later laden
+
+- **Bomen:** alleen wat in beeld is naar het beeld; bomen achter je alleen naar de schaduwkaart als hun schaduw in beeld valt (`?bomenoud`).
+- **Grond** in 6 × 6 tegels, wat buiten beeld ligt valt weg (`?grondoud`).
+- **Telefoon:** Vito (> 20 m), zitmaaier (> 12 m) en potplanten (> 8 m) als lichte versie zonder eigen texturen (`?lodoud`, `src/lod.js`, `tools/lod/maak.mjs`).
+- **Later laden:** de inrichting van de duiventil, de keuken en de kerstspullen komen pas na het startscherm binnen (`?nulater`; test `tools/later.cjs`).
+- **Bronnen:** vijf modellen kregen hun botsingsreden; `node tools/assets.cjs` zonder fouten.
+- **Gemeten:** telefoon driehoeken 2,21 → 1,39 M (mediaan), 3,74 → 2,37 M (hoogste); opdrachten 366 → 387 (mediaan, de grondtegels ± 8);
+  download vóór het startscherm 58,2 → 50,1 MB. Pc driehoeken 9,5 → 7,1 M. Zie `tools/basis/plan-snelheid.md` §9.
+- **Getest:** `test.cjs`, `later.cjs` en de buurtests, voor/na-beelden op telefoonformaat (`tools/snelbeeld.cjs`): hetzelfde beeld (alleen kippen,
+  mensen en de dakpannen, die bij elke start een andere toevallige tekening krijgen, verschillen). Niet getest: een echte iPhone.
+
+## 13-12-2026 · Snelheid: het plan doorgevoerd (Bob: "voer snelheidsplan door")
+
+- **Waarom:** het spel moet op Bobs iPhone net zo soepel lopen als zijn andere spel. Op de telefoon tekende het per beeld 600 à 1.400 keer
+  (budget: streef 300, hard 600); de pc houdt zijn volle kwaliteit. Niets wat je dichtbij ziet is minder scherp geworden.
+- **Budgettest gerepareerd:** tekende sinds 4-12 niets meer (0 opdrachten) en bleef na het zwembad op één plek hangen; nu ook een controle
+  die zakt als de meting zelf niet klopt (regressie).
+- **Bundelen:** kopieën van hetzelfde materiaal tellen als één (`?matoud`); de zwembadrobot als één stijf ding; per vak één mesh alleen voor
+  de schaduwkaart (`?schaduwapartoud`, zelfde schaduw).
+- **Buiten beeld niet tekenen:** hengels, molens, mensen en kippen werden altijd getekend, ook achter je; nu met een ruime bol.
+- **Telefoon:** de inrichting in de kamers en de toren pas binnen 16 m (`?binnenoud`); potplanten verder dan 8 m als lichte versie (`?lodoud`,
+  `tools/lod/maak.sh`).
+- **KTX2** voor de laatste 36 modellen (textuurgeheugen telefoon 194,6 → 107,2 MB); maten naar boven op een macht van twee, nooit kleiner;
+  verliesloze meshopt op 8 modellen.
+- **Gemeten** (budgettest, per beeld): telefoon mediaan 613 → 366, zwaarste plek 1.374 → 947, zwaarste beeld 1.459 → 1.019, driehoeken
+  3,95 → 3,74 M; pc mediaan 2.150 → 1.510, zwaarste plek 4.748 → 4.011. Download 62,1 → 63,6 MB. Alles in `tools/basis/plan-snelheid.md` §8.
+- **Getest:** `test.cjs`, de buurtests (fysica, alleshard, hard, stoelweg, stoelwater, tentblik, kerst, intro, keuken, keukendoen, duiventil,
+  duiventilbeneden, laadcheck, samen, samen-spullen, zwemmen, lusfout, update, spullen), voor/na-beelden op telefoonformaat dag en nacht
+  (`tools/snelbeeld.cjs`, `tools/snelverschil.cjs`): op normale afstand geen verschil. Nieuw meetgereedschap: `tools/tekenpas.cjs`
+  (waar gaan de tekenopdrachten heen, per pas). Niet getest: op een echte iPhone.
+
 ## 7-12-2026 · Cobra's (alleen Bob)
 
 - **Een knop met een staaf vuurwerk** (game-icons.net "dynamite", Delapouite, CC BY 3.0) als je Bob speelt en vrij rondloopt; ook met R1 op de

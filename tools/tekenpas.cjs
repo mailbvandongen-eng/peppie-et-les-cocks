@@ -1,0 +1,30 @@
+// node tools/tekenpas.cjs [--pc] [?vlag] — waar gaan de tekenopdrachten heen? (snelheidsronde 13-12)
+// Per plek (PLEKKEN='[[x, z, yaw], ...]' in domein-assen, zoals tools/budget.json) de opdrachten en driehoeken per beeld, gesplitst in de
+// schaduwkaart, de spiegeling en het gewone beeld, plus de zwaarste dingen (B = beeld, S = schaduw, R = spiegeling; <bundel:...> = een
+// samengevoegde mesh, (skin) = met botten, [I] = instancing). DRIE=1: gesorteerd op driehoeken in plaats van opdrachten.
+// Leeg getekend zoals de budgettest (snel), vaste toeval, geen steigertalk; wacht tot de bundel klaar is.
+const { lanceer, serveer } = require("./omgeving.cjs");
+const PC = process.argv.includes("--pc"), Q = process.argv.find((a) => a.startsWith("?")) ?? "";
+(async () => { const b = await lanceer(); const ctx = await b.newContext(PC ? { viewport: { width: 960, height: 540 } } : { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage(); await p.addInitScript(() => { for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) for (const k of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced", "drawRangeElements"]) if (C?.prototype[k]) C.prototype[k] = function () {};
+    let z = 20261201; Math.random = () => { z = (z + 0x6d2b79f5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; window.WebSocket = class { constructor() { throw new Error("x"); } }; });
+  await serveer(p); p.on("pageerror", (e) => console.log("FOUT", e.message));
+  await p.goto("http://spel.test/" + (Q || "?") + "&kamer=budget"); await p.waitForSelector("#menu:not([hidden])", { timeout: 900000 });
+  await p.evaluate((DRIE) => { window.__detail = true; window.__drie = DRIE; document.querySelector("[data-missie=vrij]").click(); }, !!process.env.DRIE); await p.waitForTimeout(3000);
+  const r = await p.evaluate(async (plekken) => { const s = window.__spel, W = s.W, d = W.domein, R = s.renderer, THREE = s.THREE; R.info.autoReset = false;
+    const tel = { schaduw: [0, 0], spiegel: [0, 0], beeld: [0, 0] }; let pas = null;
+    const sm = R.shadowMap, smr = sm.render.bind(sm); sm.render = (...x) => { const c = R.info.render.calls, t = R.info.render.triangles; smr(...x); tel.schaduw[0] += R.info.render.calls - c; tel.schaduw[1] += R.info.render.triangles - t; };
+    const ren = R.render.bind(R); let diep = 0; R.render = (sc, cam) => { const c = R.info.render.calls, t = R.info.render.triangles, sch0 = tel.schaduw[0], sch1 = tel.schaduw[1]; diep++; ren(sc, cam); diep--; const dc = R.info.render.calls - c - (tel.schaduw[0] - sch0), dt = R.info.render.triangles - t - (tel.schaduw[1] - sch1); const k = R.getRenderTarget() ? "spiegel" : "beeld"; tel[k][0] += dc; tel[k][1] += dt; if (k === "beeld") tel.n = (tel.n ?? 0) + 1; };
+    const wacht = (n) => new Promise((ok) => { const f0 = tel.n ?? 0; const kijk = () => ((tel.n ?? 0) >= f0 + n ? ok() : setTimeout(kijk, 20)); kijk(); });
+    const per = {}, driePer = {}; let pasNu = null; const rbd = R.renderBufferDirect.bind(R); R.renderBufferDirect = (cam, sc, geo, mat, obj, grp) => { if (pasNu) { const dg = W.domein?.groep; let top = obj; while (top.parent && top.parent !== s.scene && top.parent !== dg) top = top.parent; const nm = (o) => { if (o.name && !/^(Scene|Group|)$/.test(o.name)) return o.name; let r = null; o.traverse((x) => { if (!r && x.name && !/^(Scene|Sketchfab_Scene|Sketchfab_model|RootNode|root|GLTF_SceneRootNode)$/i.test(x.name)) r = x.name; }); return r || o.type; }; const n = (top.parent === dg ? "dom/" : "") + nm(top).slice(0, 40) + (obj.name?.startsWith("bundel:") ? " <" + obj.name + ">" : "") + (obj.isSkinnedMesh ? " (skin)" : "") + (obj.isInstancedMesh ? " [I]" : ""); const k = (R.getRenderTarget() && pasNu === "B" ? "R" : pasNu) + " " + n; per[k] = (per[k] ?? 0) + 1; const ix = geo.index ?? geo.attributes.position; const tri = (grp ? grp.count : ix.count) / 3 * (obj.isInstancedMesh ? obj.count : 1); driePer[k] = (driePer[k] ?? 0) + tri; } return rbd(cam, sc, geo, mat, obj, grp); };
+    const sr2 = sm.render; sm.render = (...x) => { const o = pasNu; pasNu = pasNu ? "S" : null; sr2(...x); pasNu = o; };
+    for (let i = 0; i < 400 && ((W.bundel?.rapport?.().wachtend ?? 0) > 0 || (W.bundel?.rapport?.().terug ?? 0) > 0); i++) await wacht(2);
+    const uit = [];
+    for (const [lx, lz, yaw] of plekken) { const w = d.wereld(lx, 0, lz); s.loop.pos.set(w.x, W.vloer ? W.vloer(w.x, w.z) : W.hoogte(w.x, w.z), w.z); s.loop.v = 0; s.loop.yaw = yaw * Math.PI / 180; s.cam.yaw = s.loop.yaw + Math.PI;
+      await wacht(4); for (const k in tel) if (k !== "n") tel[k] = [0, 0]; for (const k in per) delete per[k]; for (const k in driePer) delete driePer[k]; pasNu = "B"; const f0 = tel.n; await wacht(12); pasNu = null; const n = tel.n - f0;
+      if (window.__detail) uit.push((window.__drie ? Object.entries(driePer) : Object.entries(per)).sort((a, b) => b[1] - a[1]).slice(0, 70).map(([k, v]) => `   ${window.__drie ? (v / n / 1000).toFixed(0) + "k" : (v / n).toFixed(1)} ${k}`).join("\n"));
+      uit.push(`${lx},${lz} ${yaw}°: ` + Object.entries(tel).filter(([k]) => k !== "n").map(([k, v]) => `${k} ${Math.round(v[0] / n)} (${(v[1] / n / 1e6).toFixed(2)}M)`).join(", ") + ` modus ${s.spel.modus}`); }
+    let meshes = 0, werpers = 0, inst = 0, zicht = 0; s.scene.traverse((o) => { if (o.isMesh) { meshes++; if (o.isInstancedMesh) inst++; if (o.castShadow) werpers++; let v = true; for (let a = o; a; a = a.parent) if (!a.visible) { v = false; break; } if (v && o.layers.mask) zicht++; } });
+    uit.push(`meshes ${meshes}, zichtbaar ${zicht}, instanced ${inst}, schaduwwerpers ${werpers}, bundel ${JSON.stringify(W.bundel?.rapport?.()?.tel ?? W.bundel?.rapport?.() ?? null).slice(0, 900)}`);
+    return uit; }, JSON.parse(process.env.PLEKKEN ?? "[[-3, 6.5, 270], [36, 0, 90], [24, 20, 0], [0, -20, 180], [16.5, 21.7, 90], [-21, 23.8, 270]]"));
+  console.log(r.join("\n")); await b.close(); })();

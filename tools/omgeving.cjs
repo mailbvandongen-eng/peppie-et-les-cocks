@@ -67,7 +67,7 @@ const mime = (f) => MIME[path.extname(f).toLowerCase()] ?? "application/octet-st
 // spelregels meten, hoeven niets te zien. Dan tekent het spel niet (window.__zonderBeeld; src/main.js) en is een test minuten in plaats van uren.
 // Tekenen blijft aan bij BEELD=1 of MOOI=1, bij scripts die altijd beelden maken (BEELDSCRIPTS), en met ZONDERBEELD=0. ZONDERBEELD=1 dwingt het af.
 // Een test die toch één beeld wil, roept window.__spel.spel.teken() aan (tekent precies één beeld).
-const BEELDSCRIPTS = new Set(["assets", "duiventil", "ezeltrap", "huis", "kant", "kwijt", "model", "portret", "rondje", "scope", "tafel", "telefoon", "verte", "zwembadtrap", "kijk", "omgeving"]);
+const BEELDSCRIPTS = new Set(["assets", "duiventil", "ezeltrap", "huis", "kant", "kwijt", "model", "portret", "rondje", "scope", "tafel", "telefoon", "verte", "zwembadtrap", "kijk", "omgeving", "budget", "livescope923"]);
 function zonderBeeld(omgeving = process.env, script = process.argv[1]) {
   if (omgeving.ZONDERBEELD === "1") return true; if (omgeving.ZONDERBEELD === "0" || omgeving.BEELD || omgeving.MOOI) return false;
   return !BEELDSCRIPTS.has(path.basename(script ?? "", ".cjs")); }

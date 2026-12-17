@@ -27,7 +27,7 @@ const VERHALEN = [
  * drank: { fles, blik } (modellen), mensen() -> [paul, dave, bob, wim, jan, nicole] ({ m, g, naam }), laadModel(pad) -> scene,
  * fx (src/effecten.js: rook), bewoner: { mag(w): mag Jan of Nicole nu bij de steigertalk komen zitten, terug(w): na afloop weer zijn eigen gang }
  */
-export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel, kippen = null, fx = null, bewoner = null }) {
+export async function maakSteigertalk({ camera = null, dom, W, scene, fys, leven, geluid, vb, maakHengel, drank, mensen, laadModel, kippen = null, fx = null, bewoner = null }) {
   const SM = dom.steigers.find((s) => s.naam === "midden"), D = dom.groep, DEK = SM.dek;
   const lok = (x, y, z) => D.localToWorld(V(x, y, z));
   const waterKant = lok(0, 0, 1).sub(lok(0, 0, 0)).setY(0).normalize(), yawWater = Math.atan2(waterKant.x, waterKant.z);
@@ -211,7 +211,7 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       // (lokaal 1-12, S18) Wim zit het dichtst bij de steun en houdt de hengel zittend vast: links (hij is linkshandig, zijn drank blijft in zijn
       // rechterhand), de reelhouder boven zijn knie, de kolf langs de buitenkant van zijn dij (src/hengel.js HOUDING.zitten, gemeten in de greepbank),
       // de hand via de greep uit de greepbank (W.houd). Zit hij er niet (of speelt iemand anders hem over het net), dan ligt de hengel op de steun.
-      const bocht = melder.aan ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && w.mep?.hand !== "L");   // mept hij links: de hengel even op de steun (rechts mept hij met zijn Fristi)
+      const bocht = melder.aan ? 0.35 + Math.sin(T.t * 9) * 0.08 : 0.04, wim = W.houd && T.wie.find((w) => w.m.naam === "wim" && w.zit && !w.extern && w.g.visible && w.mep?.hand !== "L" && !W.meter?.doet(w));   /* (Bob 16-12) de meter: de hengel even op de steun */   // mept hij links: de hengel even op de steun (rechts mept hij met zijn Fristi)
       let top; hengel.links?.(!!wim);   // Wims molen: de slinger rechts
       if (wim) { top = legInHand(hengel, wim.m, yawWater, { ...HOUDING.zitten, bocht }, true); W.houd(wim.m, hengel.g, "hengels/hengel.glb", "zitten", { modus: "wereld", trek: false, volg: false, spiegel: true, buig: elleboogHengel(yawWater, true) }); }
       else { const kolf = steun.clone().addScaledVector(waterKant, -1.25).setY(steun.y + 0.04), rest = steun.clone().add(V(0, 1.2, 0));
@@ -224,11 +224,18 @@ export async function maakSteigertalk({ dom, W, scene, fys, leven, geluid, vb, m
       if (res.pakt && !melder.aan && res.pakt.soort === "Meerval") melder.start(res.pakt);
       melder.stap(dt);
       // het sonarbeeld van de Deeper (CHIRP): vissen in de kegel, het aasvisje, onrustig als er een grote in de buurt is
+      // (Bob 17-12, meting: in de steigertalk zakte het van 50 naar 26 fps) het scherm dichtbij 15 keer per seconde vernieuwen in plaats van elk beeld
+      // (een echte Garmin/Deeper-app doet dat ook ongeveer zo), en alleen als je in de buurt bent: elk beeld de 2D-tekening van 660 × 455 px naar
+      // de videokaart sturen kost op de iPhone veel. Het beeld schuift even snel (18 kolommen per seconde).
+      // Verder dan 3 m van de camera 6 keer per seconde, en niet als de iPad buiten beeld is (dan schuift het beeld bij terugkijken in één keer bij).
+      T.sonarT = (T.sonarT ?? 0) + dt; const ip = ipadG.getWorldPosition(T.sonarP ??= new THREE.Vector3()), cp = camera ? camera.getWorldPosition(T.sonarC ??= new THREE.Vector3()) : speler?.g?.position;
+      const af = cp ? cp.distanceTo(ip) : 0, inBeeld = !camera || (T.sonarF ??= new THREE.Frustum()).setFromProjectionMatrix((T.sonarM ??= new THREE.Matrix4()).multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere((T.sonarS ??= new THREE.Sphere(new THREE.Vector3(), 0.3)).set(ip, 0.3));
+      if (T.sonarT >= (af < 3 ? 1 / 15 : 1 / 6) && af < 25 && inBeeld) { const sdt = Math.min(T.sonarT, 2); T.sonarT = 0;
       const vissen = []; let dichtst = Infinity;
       for (const f of vb.lijst) { const r = afstandXZ(f, deeperPlek); if (r < 9) { vissen.push({ r, d: f.d, lengte: f.lengte }); if (f.soort === "Meerval" && f.lengte > 0.9) dichtst = Math.min(dichtst, r); } }
-      T.onrust += ((dichtst < 4 ? 1 : 0) - T.onrust) * Math.min(1, dt * 2);
+      T.onrust += ((dichtst < 4 ? 1 : 0) - T.onrust) * Math.min(1, sdt * 2);
       const aasje = { r: Math.abs(Math.sin(T.t * (1 + T.onrust * 5))) * (0.2 + T.onrust * 0.8), d: T.aasD + Math.sin(T.t * (0.7 + T.onrust * 6)) * (0.1 + T.onrust * 0.6) };
-      chirp.stap(dt, { onder: bodem, vissen, aas: aasje, temp: 15.2, tijd: new Date().toTimeString().slice(0, 5) }); tex.needsUpdate = true;
+      chirp.stap(sdt, { onder: bodem, vissen, aas: aasje, temp: 15.2, tijd: new Date().toTimeString().slice(0, 5) }); tex.needsUpdate = true; }
     },
   };
 }

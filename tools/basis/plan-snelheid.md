@@ -219,3 +219,89 @@ testen op r187; bij stap 4 per materiaal kiezen tussen samenvoegen, BatchedMesh 
   (o.a. kuipstoelen, stalen bootje, pad, langere tafel, extra schaduwwerpers). Neem die 5 % mee terug in stap 2 en 4.
 - Hoeveel van de 2.292 schaduwwerpers echt nodig zijn.
 - De echte frames per seconde op een iPhone 11/12 (de pc kan dat niet nabootsen).
+
+## 8. Ronde 13-12: het plan doorgevoerd (Bob: "voer snelheidsplan door", later "voer door dus")
+
+Wat er al stond (2-12): schaduw slim (stap 2), spiegeling op een eigen laag (stap 3), bundelen per vak (stap 4), instancing (stap 5),
+afstand (stap 6) en KTX2 voor de meeste modellen (stap 7). Deze ronde bouwt daarop voort; elke stap is een eigen commit en heeft een eigen
+uitknop in het adres.
+
+**Eerst de budgettest zelf gerepareerd:** sinds de tests zonder beeld (4-12) tekende het spel in de budgettest niets (overal 0 opdrachten), en
+sinds het zwembad op (12, 10) ligt ging het spel daar zwemmen, waarna de camera de speler niet meer volgde (alle plekken daarna dezelfde getallen).
+Nu: de budgettest tekent (leeg) ook zonder beeld, de plek schuift uit het bad, hij wacht tot de bundel klaar is (ook de stijve dingen) en hij
+zakt met een duidelijke melding als de meting zelf niet klopt (overal 0, of drie plekken op rij precies gelijk).
+
+| Stap | Wat | Uitknop |
+|---|---|---|
+| bundelen | kopieën van hetzelfde materiaal tellen als één (de duiventilkeuken: 40 onderdelen, 40 kopieën); de zwembadrobot als één stijf ding met de bewegende delen apart; stijve dingen blijven gebundeld als ze even verborgen zijn | `?matoud` |
+| schaduw | per vak één extra mesh met alle schaduwwerpers, alleen voor de schaduwkaart (eigen laag 5 die alleen de schaduwcamera's zien); ook losse muren en vloeren die alleen in hun vak staan. Zelfde driehoeken, dus dezelfde schaduw | `?schaduwapartoud` |
+| buiten beeld | hengels, molens, mensen en kippen stonden op "altijd tekenen" (`frustumCulled = false`), ook achter je en in de schaduwkaart; nu met een ruime bol | — |
+| binnen (telefoon) | kleine spullen in een kamer of de toren (`dom.binnen`) alleen tekenen als de camera binnen 16 m is; ze worden alleen tijdens het tekenen even verborgen, het spel merkt er niets van | `?binnenoud` |
+| afstand (telefoon) | potplanten verder dan 8 m als lichte versie (15 % driehoeken, `tools/lod/maak.sh`, `*.ver.glb`) | `?lodoud` |
+| KTX2 | de laatste 36 modellen met WebP (keuken, kamers, kerst, zitmaaier, Nicole, onthaakmat); maten naar boven op een macht van twee (nooit kleiner); de groei van de download grotendeels goedgemaakt met verliesloze meshopt op 8 modellen | — |
+
+**Gemeten** (`node tools/budget.cjs`, per beeld, 16 plekken × 4 richtingen; "voor" = main van 13-12 met de gerepareerde budgettest):
+
+| telefoon | voor | bundelen | + buiten beeld, schaduw | + binnen, afstand, KTX2 (nu) |
+|---|---|---|---|---|
+| tekenopdrachten mediaan | 613 | 600 | 381 | **366** |
+| hoogste plek | 1.374 (steiger links, 0°) | 1.171 | 929 | **947** (noord oprit, 180°) |
+| zwaarste losse beeld | 1.459 | 1.242 | 975 | **1.019** |
+| driehoeken mediaan / hoogste | 2,54 M / 3,95 M | 2,55 M / 3,96 M | 2,26 M / 3,92 M | **2,21 M / 3,74 M** |
+| textuurgeheugen echt (`tools/ktx2/geheugen.cjs --iphone`) | 194,6 MB | | | **107,2 MB** |
+| download (budgettest) | 62,1 MB | 62,4 MB | 62,4 MB | 63,6 MB |
+| JS-heap | 331 MB | 337 MB | 345 MB | 402 MB (KTX2 houdt zijn mipmaps in het geheugen; de GPU-kant werd 88 MB lichter) |
+
+| pc | voor | nu |
+|---|---|---|
+| tekenopdrachten mediaan / hoogste | 2.150 / 4.748 | **1.510 / 4.011** |
+| driehoeken mediaan / hoogste | 9,9 M / 16,7 M | 9,5 M / 16,7 M |
+
+Waar de opdrachten nu nog zitten (`node tools/tekenpas.cjs`, telefoon): de samengevoegde vakken (één per materiaal per vak, 60–140 per beeld
+waar je over het terrein kijkt), de bomen en planten met instancing (± 65), mensen met botten (10–24 per persoon: elk kledingstuk een eigen
+materiaal), de bellyboats en wat doorzichtig is (glas, flessen, de oven). Schaduwkaart: van ± 280–340 naar ± 150–210 per beeld.
+
+**Beelden** (voor/na naast elkaar met het verschil, telefoonformaat, dag en nacht): `tools/snelbeeld.cjs` en `tools/snelverschil.cjs`.
+Op normale afstand geen verschil te zien; alleen kippen, honden en mensen staan op een andere plek (die lopen rond).
+
+**Nog niet gehaald:** het budget van 300 (hard 600) opdrachten haalt nog niet elke plek (de blik over het hele terrein vanaf noord en oost:
+800–950), de driehoeken zitten nog boven 1,5 M (de bomen ± 1 M, het terrein 260.000 in één stuk), de download (63,6 MB) blijft ver boven 25 MB
+(alles laadt nog bij de start). Volgende stappen: het terrein in tegels (wegsnijden), texturen in een atlas zodat vakken minder materialen
+hebben, de rest van de inrichting pas laden als je binnenkomt, en een echte meting op Bobs iPhone.
+
+## 9. Ronde 2 (13-12, Bob: het hele plan door)
+
+| Stap | Wat | Uitknop |
+|---|---|---|
+| bomen | alleen de bomen in beeld (35° marge, alles binnen 15 m) naar het beeld; een boom achter je alleen naar de schaduwkaart (laag 5) als zijn schaduw in beeld kan vallen; de plaatjes ver weg ook alleen in beeld | `?bomenoud` |
+| grond | 6 × 6 tegels van 180 m (gedeelde punten, dus dezelfde naden): wat buiten beeld ligt valt weg | `?grondoud` |
+| afstand (telefoon) | de Vito verder dan 20 m, de zitmaaier verder dan 12 m, potplanten verder dan 8 m als lichte versie zonder eigen texturen (`tools/lod/maak.mjs`, `src/lod.js`: materialen van het volle model, wisselen alleen tijdens het tekenen) | `?lodoud` |
+| later laden | de inrichting van de duiventil en de keuken en de kerstspullen pas na het startscherm, één tegelijk; niet meer vooraf opgehaald (`data/opstart.json`); daarna alsnog hard en gebundeld. Testen laden alles vooraf, tenzij `?later` (`tools/later.cjs`) | `?nulater` |
+| bronnen | vijf modellen met botsing "geen" kregen hun reden: `node tools/assets.cjs` zonder fouten | — |
+
+**Gemeten** (`node tools/budget.cjs`, per beeld):
+
+| telefoon | na ronde 1 | na ronde 2 |
+|---|---|---|
+| driehoeken mediaan / hoogste | 2,21 M / 3,74 M | **1,39 M / 2,37 M** |
+| tekenopdrachten mediaan / hoogste plek / zwaarste beeld | 366 / 947 / 1.019 | 387 / 932 / 961 |
+| plek-richtingen boven 600 / boven 300 (van 64) | 15 / 40 | 17 / 45 |
+| download vóór het startscherm (testtelling, `tools/later.cjs`) | 58,2 MB | 50,1 MB |
+
+| pc | na ronde 1 | na ronde 2 |
+|---|---|---|
+| driehoeken mediaan / hoogste | 9,5 M / 16,7 M | **7,1 M / 12,3 M** |
+| tekenopdrachten mediaan / hoogste | 1.510 / 4.011 | 1.537 / 4.063 |
+
+De grondtegels kosten ± 8 opdrachten per beeld (gemeten met `?grondoud`), de bomen niets extra (`?bomenoud`).
+
+**Geprobeerd en niet gedaan:**
+- *Grote vakken (48 m) voor ver weg* (alle kleine vakken van één materiaal samen): won 1 opdracht op de zwaarste plek, omdat bijna elk materiaal maar
+  in één klein vak per groot vak voorkomt. Teruggedraaid (kostte alleen geheugen). Minder opdrachten vraagt minder materialen: een textuuratlas per
+  soort (hout, steen, metaal), met de modellen zelf; dat is werk per model en is niet gedaan.
+- *De molens als één stijf ding:* gaf meer opdrachten (de draaiende delen gingen telkens weer uit de bundel). Teruggedraaid.
+- *Elk model maar één keer downloaden:* in de test kwamen sommige modellen twee keer binnen, maar een echte browser haalt die uit zijn cache. Niet gedaan.
+- *Download ≤ 25 MB bij de start:* niet gehaald (50 MB). Wat overblijft is wat je bij de start ziet: mensen en hun bewegingen (± 6 MB), bomen (± 4 MB),
+  vissen, boten, auto's, dieren. Verder omlaag kan alleen als het startscherm al verschijnt vóór die geladen zijn (een eenvoudiger startbeeld), of
+  met lichtere mensen en bomen; dat verandert wat je ziet en is een keuze voor Bob.
+

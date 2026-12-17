@@ -72,9 +72,15 @@ export async function laadModel(n, pad = null) {
       c.getContext("2d").drawImage(m.map.image, 0, 0, 512, 512);
       m.map.image = c; m.map.userData.klein = true; m.map.needsUpdate = true;
     }
-    o.frustumCulled = false;
+    // (13-12) niet meer altijd tekenen: een gebonden mesh (lijf, kleren) krijgt een ruime bol om de rusthouding (1,8 × zo groot: ook liggen,
+    // zwemmen en een uitgestoken arm vallen erbinnen), zodat iemand achter je of ver buiten de schaduwkaart niet getekend wordt
+    if (o.isSkinnedMesh) { o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere; o.boundingSphere = new THREE.Sphere(b.center.clone(), b.radius * 1.8); }
   });
   for (const [m, l] of spiegel) if (l.some(([, k]) => k > 0) && l.some(([, k]) => k < 0)) { const m2 = m.clone(); m2.normalScale.x *= -1; for (const [o, k] of l) if (k < 0) o.material = m2; }   // zie hierboven
+  // (16-12) alle gebonden delen van één mens dezelfde bol (die van het lijf): een losse capuchon, koorden of schoenen hebben een kleine bol om
+  // hun rustplek, en vielen anders apart weg terwijl het lijf (dat bij liggen of zwemmen ergens anders is) nog getekend werd
+  { let groot = null; g.scene.traverse((o) => { if (o.isSkinnedMesh && (!groot || o.boundingSphere.radius > groot.radius)) groot = o.boundingSphere; });
+    if (groot) g.scene.traverse((o) => { if (o.isSkinnedMesh) o.boundingSphere = groot.clone(); }); }
   modellen[n] = g.scene;
 }
 export async function laadMensen(voortgang) {
@@ -279,7 +285,7 @@ function dingPunten(g) { g.updateMatrixWorld(true); const inv = g.matrixWorld.cl
  *  (zonder klep of rand) gaat om het hoofd: vóór `boven` m boven de wenkbrauwen, opzij net boven de oren (de rand loopt naar achteren omlaag), even
  *  breed en diep als het hoofd met het haar op die hoogte plus `speling`; de bol zo hoog als de kruin plus speling. Wat dan nog door de stof steekt
  *  (elk hoofd heeft een andere vorm), duwt de stof daar naar buiten, langs de straal uit het midden van het hoofd. Geeft de maten (ook in g.userData.pasMaat). */
-function pasDeksel(K, g, boven, speling = 0.004) {
+function pasDeksel(K, g, boven, speling = 0.004, gelijk = false) {   // gelijk: niet platter of hoger maken dan het model (een kerstmuts met een hangende punt, Bob 8-12)
   const D = dingPunten(g); let lo = Infinity, hi = -Infinity; for (const d of D) { lo = Math.min(lo, d.p.y); hi = Math.max(hi, d.p.y); } const h = hi - lo;
   // de kroon: wat binnen de omtrek van de bol valt (gemeten op 30-45 % van de hoogte, waar geen klep of rand zit); de onderrand: per richting het laagste punt
   const ex = uitersten(D.filter((d) => d.p.y > lo + 0.3 * h && d.p.y < lo + 0.45 * h).map((d) => d.p)), cx = (ex.lo.x + ex.hi.x) / 2, cz = (ex.lo.z + ex.hi.z) / 2, rx = (ex.hi.x - ex.lo.x) / 2, rz = (ex.hi.z - ex.lo.z) / 2;
@@ -295,7 +301,7 @@ function pasDeksel(K, g, boven, speling = 0.004) {
   // even groot als het hoofd breed is (de vorm van het ding blijft; de diepte meten zou de klep meetellen), het midden van de bol boven het midden van het hoofd
   const q = new THREE.Quaternion().setFromAxisAngle(AX, beta - alfa), op = AY.clone().applyQuaternion(q), sx = (hx + speling) / bx, sz = sx; c.z = cz;
   let kruin = 0, ktop = 0; for (const p of K.alle) kruin = Math.max(kruin, p.clone().sub(doel).dot(op)); for (const d of kroon) ktop = Math.max(ktop, d.p.y - c.y);
-  const sy = klem((kruin + speling) / ktop, 0.9 * sx, 1.25 * sx);   // de bol niet platter dan 90 %: een pet staat iets boven de kruin
+  const sy = gelijk ? sx : klem((kruin + speling) / ktop, 0.9 * sx, 1.25 * sx);   // de bol niet platter dan 90 %: een pet staat iets boven de kruin
   g.scale.set(sx, sy, sz); g.quaternion.copy(q); g.position.copy(doel).sub(c.clone().multiply(g.scale).applyQuaternion(q)); g.updateMatrix();
   // wat nog door de stof steekt: de straal van het hoofd (boven de rand) per richting uit het midden, en de kroon daar tot speling erbuiten
   const O = doel.clone().addScaledVector(op, kruin * 0.35), NA = 48, NE = 24, kopR = new Float32Array(NA * NE), v = new THREE.Vector3();
@@ -338,7 +344,15 @@ function opHoofd(m, g, y, z) { let kop = null; m.object.traverse((b) => { if (b.
 /** (Bob 7-12) een kerstmuts op het hoofd (model: assets/kerst/kerstmuts.glb, in meters, de onderrand in de oorsprong): gepast zoals een pet
  *  (pasDeksel); een pet die al op het hoofd zit (Dave) gaat zolang af. Geeft de drager (m.muts). */
 export function zetMuts(m, model) { if (m.muts) return m.muts; const K = kopMaat(m); if (!K) return null; if (m.pet) m.pet.visible = false;
-  const g = new THREE.Group(); g.add(model.clone(true)); m.muts = drager(K, g); pasDeksel(K, g, 0.02, 0.008); return m.muts; }
+  // (Bob 9-12: "een kerstmuts trek je over je hoofd, nu schijnt je achterhoofd erdoor; de staart met balletje is een platte vlek") niet meer als pet
+  // passen (die drukte de hangende punt plat als "klep"): de muts heel laten, zo breed als het hoofd plus de bontrand, en over het hoofd getrokken:
+  // de rand vóór net boven de wenkbrauwen, achter laag in de nek (de muts kantelt naar achteren), de punt hangt naar achteren.
+  const g = new THREE.Group(), mm = model.clone(true); mm.rotation.y = Math.PI / 2; g.add(mm);   // het model hangt naar +x: draai de punt naar achteren
+  const band = K.alle.filter((p) => p.y > K.brauwY - 0.005 && p.y < K.brauwY + 0.045), ex = uitersten(band), breed = ex.hi.x - ex.lo.x, diep = ex.hi.z - ex.lo.z;
+  let top = -Infinity; for (const p of K.alle) top = Math.max(top, p.y);
+  const s = (Math.max(breed, diep * 0.92) + 0.055) / 0.21;   // 0,21 m = de buitenmaat van de bontrand van het model
+  mm.scale.setScalar(s); g.rotation.x = -0.32; g.position.set((ex.lo.x + ex.hi.x) / 2, K.brauwY + 0.012, (ex.lo.z + ex.hi.z) / 2 - 0.012);
+  m.muts = drager(K, g); return m.muts; }
 export function zetBril(m, soort = "zwart") { const g = new THREE.Group(), mont = new THREE.MeshToonMaterial({ color: soort === "zwart" ? "#141414" : "#b8a780", gradientMap: TOON }), glas = new THREE.MeshBasicMaterial({ color: soort === "zwart" ? "#9fb8c8" : "#3a2a1c", transparent: true, opacity: soort === "zwart" ? 0.25 : 0.85 });
   for (const k of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(soort === "zwart" ? 0.022 : 0.025, 0.0035, 4, soort === "zwart" ? 4 : 18), mont); r.geometry.rotateZ(Math.PI / 4); r.scale.set(1.25, soort === "zwart" ? 0.8 : 0.9, 1); r.position.set(k * 0.033, 0, 0); g.add(r);
     const gl = new THREE.Mesh(new THREE.CircleGeometry(0.022, soort === "zwart" ? 4 : 16), glas); gl.geometry.rotateZ(Math.PI / 4); gl.scale.set(1.25, 0.8, 1); gl.position.set(k * 0.033, 0, -0.001); g.add(gl);

@@ -128,6 +128,12 @@ if P.get('vlek'):
         img = Image.composite(Image.new('RGB', (N, N), kleur), img, m)
     d = ImageDraw.Draw(img)
 
+# ---- (8-12) riem: een waadriem om het middel (Bob: ref/bob-waadpak-meerval.jpg), zwart met een gesp voor ----
+if P.get('riem'):
+    R = P['riem']; zr = M['kruis'] + R.get('boven', 0.2); h = R.get('breed', 0.04) / 2
+    d.rectangle([0, rij(zr + h), N, rij(zr - h)], fill=kl(R.get('kleur', '#151515')))   # rondom: de hele rij van het vel
+    d.rectangle([*V(-0.03, zr + h + 0.006), *V(0.03, zr - h - 0.006)], fill=kl(R.get('gesp', '#2a2a2a')))
+
 # ---- de stof: korrel uit de echte textuur, op ware grootte herhaald (vel: 640 px per meter) ----
 stof = {'neopreen': 'neopreen-Fabric030.jpg', 'nylon': 'nylon-Fabric036.jpg'}[P['stof']]
 def korrel(naam, tegel, sterk):

@@ -7,6 +7,7 @@ import { V, afstandXZ } from "./wiskunde.js";
 import * as CANNON from "../lib/cannon-es.js";
 
 const LOS = new Set(["krat", "kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak", "kuipfauteuil"]);
+const TERUG_S = 6;   // (hotfix 13-12) zoveel seconden in de Lot, dan staat een los ding weer op zijn eigen plek
 const DRIJFT = new Set(["kunststofstoel", "klapstoel", "adirondack", "rotanstoel", "tafeltje", "emmer", "krukje", "curver", "prullenbak", "kuipfauteuil"]);
 const GEWICHT = { krat: 11, kunststofstoel: 3, klapstoel: 4, adirondack: 12, rotanstoel: 6, tafeltje: 2.5, emmer: 1, krukje: 2, curver: 2.5, prullenbak: 4, kuipfauteuil: 5 };   // kuipfauteuil: holle gegoten kunststof, ± 5 kg (lokaal 1-12)
 
@@ -46,7 +47,7 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     body.shapeOffsets[0].set(lok.x, lok.y, lok.z);
     body.position.set(pos.x, pos.y + 0.002, pos.z); body.quaternion.set(q.x, q.y, q.z, q.w);
     wereld.addBody(body); body.sleep();
-    dingen.push({ g, soort: m.soort, id: `${m.soort}-${dingen.filter((d) => d.soort === m.soort).length}`, start: pos.clone(), body, half, lok, drijft: DRIJFT.has(m.soort), nat: false });   // lok: het midden van de doos t.o.v. de oorsprong (lokaal 1-12)
+    dingen.push({ g, soort: m.soort, id: `${m.soort}-${dingen.filter((d) => d.soort === m.soort).length}`, start: pos.clone(), startQ: q.clone(), body, half, lok, drijft: DRIJFT.has(m.soort), nat: false });   // lok: het midden van de doos t.o.v. de oorsprong (lokaal 1-12)
   }
   // de vaste ondergrond: de dekken van de steigers (planken als dozen) en het terrein rond de spullen (hoogteveld)
   for (const s of dom.steigers) for (const stuk of s.stukken) { const dek = stuk.children[0], p = dek.geometry.parameters; dek.updateMatrixWorld(true);
@@ -110,8 +111,14 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
       if (vast) { const q = f.draagPlek(p, speler.yaw); vast.body.position.set(q.x, q.y, q.z); vast.body.quaternion.setFromEuler(0, speler.yaw, 0); }
       // nat of droog (de drijfkracht zelf werkt in elke rekenstap, zie preStep hieronder)
       for (const d of dingen) { if (d === vast) continue; const bp = d.body.position, bad = W.zwem?.inBad?.(V(bp.x, bp.y, bp.z), 0.1) ? W.zwem.peil : null, nat = bad != null ? bp.y < bad + 0.15 : W.inWater(bp.x, bp.z) && bp.y < 0.15; d.badPeil = bad;   /* het zwembad telt ook als water (Bob 3-12: er ligt geen onzichtbare tegelvloer meer over het bad) */
-        if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5) geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); }
-        else if (!nat && d.nat && bp.y > 0.3) { d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
+        if (nat && !d.nat) { d.nat = true; d.body.allowSleep = false; d.body.wakeUp(); d.body.linearDamping = 0.55; d.body.angularDamping = 0.6; if (d.body.velocity.y < -1.5 && !(d.plonsT > 0)) { geluid?.plons?.(Math.min(1, -d.body.velocity.y / 8)); d.plonsT = 3; } }   /* (hotfix 13-12) één plons, niet bij elk op en neer */
+        else if (!nat && d.nat && bp.y > 0.3 && (bad != null || !W.inWater(bp.x, bp.z) || bp.y > 2)) {   /* (hotfix 13-12) boven de Lot even omhoog gestuiterd: nog steeds nat (anders telkens een nieuwe plons) */ d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3; } }
+      // (hotfix 13-12, Bob: "wat in het water valt, stuitert heen en weer en drijft de verkeerde kant op") Wat in de Lot ligt (niet in het zwembad),
+      // staat na TERUG_S seconden weer op zijn eigen plek, stil. Niet: wat je vasthoudt, een stoel met iemand erin (src/stoelwater.js), wat geen
+      // eigen plek heeft (de reddingsboei van de badmeester). Boten, mensen en dieren zijn geen losse dingen en doen dus niet mee.
+      for (const d of dingen) { if (d.plonsT > 0) d.plonsT -= dt; if (d === vast || !d.start || !d.nat || d.badPeil != null || W.stoelWater?.stoelBezig?.(d)) { d.natT = 0; continue; }
+        if ((d.natT = (d.natT ?? 0) + dt) < TERUG_S) continue; d.natT = 0; d.nat = false; d.body.allowSleep = true; d.body.linearDamping = 0.15; d.body.angularDamping = 0.3;
+        const s = d.start, q0 = d.startQ ?? { x: 0, y: 0, z: 0, w: 1 }; leg(d, [s.x, s.y + 0.002, s.z, q0.x, q0.y, q0.z, q0.w]); d.gemeld = false; d.terugGezet = (d.terugGezet ?? 0) + 1; }
       wereld.step(1 / 60, dt, 3);
       for (const d of dingen) { const bp = d.body.position, bq = d.body.quaternion; d.g.position.set(bp.x, bp.y, bp.z); d.g.quaternion.set(bq.x, bq.y, bq.z, bq.w); }
       if ((bewaarT -= dt) <= 0) { bewaarT = 3; bewaar(); }
