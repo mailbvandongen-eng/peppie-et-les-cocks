@@ -1,0 +1,5 @@
+{ "naam": "hark", "_maat": "Polet tuinhark 35 cm, 12 tanden + steel 160 cm (Hubo 197352): kop 35 x 14,5 cm, rood gelakte tanden van veerstaal, essen steel, 1,22 kg",
+  "steel": { "lengte": 1540, "d_eind": 27, "d_kop": 29, "seg": 10 }, "handvat": { "soort": "geen" },
+  "dop": { "lengte": 70, "d_steel": 31, "d_kop": 20 },
+  "kop": { "soort": "hark", "breed": 350, "tand_lang": 72, "tand_d": 6, "tanden": 12, "hals": 40, "balk_d": 12, "bocht": 6 },
+  "lak": { "kleur": [0.55, 0.035, 0.03], "metaal": 0.3, "ruw": 0.45 }, "massa": 1.22, "grepen": [800, 1250] }

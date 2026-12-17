@@ -9,6 +9,8 @@ const c = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 500);
 const q = new URLSearchParams(location.search); window.SCENE = null; const g = await glbLader.loadAsync(q.get("m"));
 if (q.get("lak")) g.scene.traverse((o) => { if (o.isMesh && new RegExp(q.get("lak")).test(o.material.name)) { o.material = o.material.clone(); o.material.map = null; o.material.color.set(q.get("kleur") ?? "#b8bcc0"); o.material.metalness = 0.6; o.material.roughness = 0.35; } });
 const re = q.get("n") ? new RegExp(q.get("n")) : null; if (re) g.scene.traverse((o) => { if (o.isMesh && !re.test(o.name)) o.visible = false; });
+// hulpvormen (botsvorm, loopvlak, watermasker; materiaal "onzichtbaar") horen nooit in beeld (regel R5; lokaal 6-12: de voorbeeldplaatjes waren roze)
+g.scene.traverse((o) => { if (o.isMesh && (/^(loopvlak|romp-botsing|water-masker|botsing)/i.test(o.name) || [o.material].flat().some((m) => m?.name === "onzichtbaar"))) o.visible = false; });
 const kids = []; g.scene.traverse((o) => { if (o.isMesh && o.visible) kids.push(o); });
 // naast elkaar zetten als er meerdere bomen zijn
 s.add(g.scene); window.SCENE = g.scene; g.scene.updateMatrixWorld(true); const b = new THREE.Box3(); for (const k of kids) b.expandByObject(k); const m = b.getSize(new THREE.Vector3()), mid = b.getCenter(new THREE.Vector3());

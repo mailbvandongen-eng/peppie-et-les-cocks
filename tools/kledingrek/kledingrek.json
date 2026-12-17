@@ -1,0 +1,38 @@
+{
+  "uitleg": "Rijdend kledingrek met spijkerbroeken (wachtrij nr. 24, 6-12). Maten in meter. Eén broekvorm (een sjabloon) met varianten: kleur en wassing in de textuur (8 vakken in één atlas), model (pijpbreedte) en lengte (binnenbeenlengte) in de vorm. Gebruikt door tools/kledingrek/denim.py (textuur) en tools/kledingrek/kledingrek.py (Blender).",
+  "rek": {
+    "stang_lengte": 1.52, "stang_hoogte": 1.60, "buis": 0.0125, "staander_z": 0.22, "voet_z": 0.27, "voet_y": 0.115,
+    "wiel_z": 0.25, "wiel_d": 0.075, "wiel_breed": 0.025, "zwenk_y": 0.1025, "naloop": 0.022,
+    "greep_y": 1.15, "massa_rek": 12.0
+  },
+  "hanger": { "breed": 0.35, "clip_z": 0.15, "haak_r": 0.02, "draad": 0.00175, "steel": 0.05, "knijp": 0.02 },
+  "broek": {
+    "uv_breed": 0.54, "uv_lang": 1.10,
+    "lijf": [[0.0, 0.200, 0.009], [-0.035, 0.205, 0.013], [-0.11, 0.232, 0.022], [-0.19, 0.248, 0.025], [-0.27, 0.244, 0.021]],
+    "pijp_begin": -0.24, "pijp_t": [0, 0.12, 0.3, 0.45, 0.62, 0.8, 0.95, 1.0], "pijp_diep": [0.023, 0.011],
+    "segmenten": 10, "massa": 0.65,
+    "modellen": {
+      "skinny":  { "dij": 0.230, "knie": 0.155, "zoom": 0.130 },
+      "slim":    { "dij": 0.240, "knie": 0.175, "zoom": 0.160 },
+      "regular": { "dij": 0.250, "knie": 0.200, "zoom": 0.190 },
+      "wijd":    { "dij": 0.270, "knie": 0.255, "zoom": 0.255 },
+      "bootcut": { "dij": 0.245, "knie": 0.185, "zoom": 0.240 }
+    },
+    "sjabloon": { "model": "regular", "binnenbeen": 0.81 }
+  },
+  "varianten": [
+    { "naam": "rinse (donker indigo, ongewassen)", "kleur": [30, 40, 72],   "vaal": 0.06, "vaalkleur": [70, 95, 150],   "naad": [196, 140, 62] },
+    { "naam": "stonewash middenblauw",              "kleur": [62, 88, 132],  "vaal": 0.38, "vaalkleur": [150, 175, 210], "naad": [200, 146, 70] },
+    { "naam": "lichtblauw gebleekt",                "kleur": [118, 148, 186],"vaal": 0.45, "vaalkleur": [205, 220, 235], "naad": [205, 160, 90] },
+    { "naam": "zwart",                              "kleur": [26, 26, 30],   "vaal": 0.08, "vaalkleur": [70, 70, 76],    "naad": [40, 40, 44] },
+    { "naam": "grijs (zwart, vaal gewassen)",       "kleur": [82, 82, 88],   "vaal": 0.35, "vaalkleur": [150, 150, 155], "naad": [110, 110, 112] },
+    { "naam": "vintage blauw met snorretjes",       "kleur": [52, 78, 120],  "vaal": 0.55, "vaalkleur": [165, 188, 215], "naad": [200, 146, 70], "snor": true },
+    { "naam": "blauwzwart",                         "kleur": [34, 37, 52],   "vaal": 0.14, "vaalkleur": [75, 82, 105],   "naad": [150, 110, 60] },
+    { "naam": "ijsblauw met kapotte knieën",        "kleur": [150, 176, 206],"vaal": 0.40, "vaalkleur": [220, 230, 240], "naad": [205, 165, 100], "scheur": true }
+  ],
+  "broeken": [
+    [0, "slim", 0.81], [1, "regular", 0.81], [3, "skinny", 0.76], [2, "wijd", 0.86], [4, "slim", 0.81], [5, "bootcut", 0.86], [6, "regular", 0.76],
+    [7, "skinny", 0.81], [1, "wijd", 0.76], [0, "regular", 0.86], [4, "skinny", 0.86], [2, "slim", 0.76], [3, "regular", 0.81], [5, "wijd", 0.81]
+  ],
+  "los": [1, "regular", 0.81]
+}

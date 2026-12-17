@@ -1,0 +1,5 @@
+{ "naam": "schep", "_maat": "Polet schop met bolsteel 110216S (Dexis): blad 22 x 26,5 cm, essen bolsteel 130 cm; ± 2,1 kg (Polet frankfurterschop met bolsteel 130 cm: 2,115 kg, Hubo 911413); totaal ± 155 cm",
+  "steel": { "lengte": 1080, "d_eind": 36, "d_kop": 38, "seg": 10 }, "handvat": { "soort": "bol", "d": 44 },
+  "dop": { "lengte": 130, "d_steel": 41, "d_kop": 32 },
+  "kop": { "soort": "schep", "breed": 220, "lang": 265, "dikte": 2.2, "hals": 45, "zak": -14, "lift": 18, "holte": 32, "kromming": 6, "schouder": 0.42, "puntig": 0.7, "strook": 0.35 },
+  "lak": { "kleur": [0.1, 0.1, 0.105], "metaal": 0.35, "ruw": 0.5 }, "massa": 2.1 }

@@ -1,0 +1,5 @@
+{ "naam": "schop", "_maat": "Polet tuinspade 28 x 18 cm + T-steel 95 cm (Hubo 197366: 1,98 kg; Gamma B161663: 125 cm lang, blad 18 cm breed), gepolijst blad 2,5 mm",
+  "steel": { "lengte": 800, "d_eind": 36, "d_kop": 40, "seg": 10 }, "handvat": { "soort": "T", "breed": 120, "d": 34 },
+  "dop": { "lengte": 110, "d_steel": 43, "d_kop": 30 },
+  "kop": { "soort": "spade", "breed": 180, "lang": 280, "dikte": 2.5, "hals": 25, "holte": 5, "stap": 10, "strook": 0.32 },
+  "lak": { "kleur": [0.72, 0.72, 0.71], "metaal": 0.75, "ruw": 0.3 }, "massa": 1.98 }

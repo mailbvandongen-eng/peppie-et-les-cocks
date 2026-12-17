@@ -1,0 +1,5 @@
+{ "naam": "riek", "_maat": "Polet spitvork 18 cm, 4 tanden + T-steel 95 cm (Hubo 197329/911311): kop 41 x 20 cm met de dop, vork 18 x 30 cm, 1,66 kg; totaal 125 cm zoals de Polet-spade met dezelfde steel (Gamma B161663)",
+  "steel": { "lengte": 800, "d_eind": 36, "d_kop": 40, "seg": 10 }, "handvat": { "soort": "T", "breed": 120, "d": 34 },
+  "dop": { "lengte": 110, "d_steel": 43, "d_kop": 30 },
+  "kop": { "soort": "vork", "breed": 180, "tand_lang": 280, "tand_d": 11, "tanden": 4, "hals": 35, "bocht": 15 },
+  "lak": { "kleur": [0.55, 0.035, 0.03], "metaal": 0.3, "ruw": 0.45 }, "massa": 1.66 }
