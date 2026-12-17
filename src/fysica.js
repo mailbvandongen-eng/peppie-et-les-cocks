@@ -74,6 +74,9 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
   const op = new CANNON.Vec3(), stroom = new CANNON.Vec3();
   wereld.addEventListener("preStep", () => { for (const d of dingen) { if (!d.nat || d === vast || !d.drijft) continue; const bp = d.body.position, h = d.half.y * 2 + 0.02;
     const peil = d.badPeil ?? 0.02, onder = Math.max(0, Math.min(1, (peil - bp.y + h * 0.5) / h)); op.set(0, d.body.mass * 9.82 * 2.8 * onder, 0); d.body.applyForce(op); if (d.badPeil == null) { stroom.set(0.12 * d.body.mass, 0, 0.04 * d.body.mass); d.body.applyForce(stroom); } } });   /* (Bob 3-12) in het zwembad: drijven op het waterpeil van het bad, zonder stroming */
+  // (17-12) een vast lichaam rekent zijn omhullende doos (AABB) uit bij het maken, toen het nog in de oorsprong stond, en daarna nooit meer: de vlakken
+  // (tegels, vloeren) en de dekken lagen voor de botsingen dus allemaal in de oorsprong en wat erop viel, zakte erdoor tot op het gras eronder. Nu op hun plek.
+  for (const b_ of wereld.bodies) if (b_.mass === 0) b_.updateAABB();
   // jij: een onzichtbare zuil die de spullen opzij duwt
   const jij = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, shape: new CANNON.Cylinder(0.3, 0.3, 1.7, 10) }); wereld.addBody(jij);
   // (Bob 1-12) wat je ergens neerlegt, blijft daar liggen, ook na herladen: de plek van elk verplaatst ding in de browser bewaard
