@@ -12,7 +12,7 @@ const { lanceer, serveer, uitmap } = require("./omgeving.cjs"); const UIT = uitm
 let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") + wat); if (!ok) fout++; };
 (async () => { const b = await lanceer(); const p = await b.newPage({ viewport: { width: 844, height: 390 } }); await serveer(p);
   p.on("pageerror", (e) => { console.log("PAGINAFOUT", e.message); fout++; });
-  p.on("console", (m) => { if (/paulspullen|redding/.test(m.text())) console.log("console", m.text()); });
+  const gezien = new Set(); p.on("console", (m) => { const t = m.text(); if ((/paulspullen|redding/.test(t) || m.type() === "error") && !/favicon|404/.test(t) && !gezien.has(t.slice(0, 120))) { gezien.add(t.slice(0, 120)); console.log("console", m.type(), t.slice(0, 400)); } });
   await p.goto(`http://spel.test/?snel&kamer=test-paulspullen-${Date.now()}`, { timeout: 1200000 }); await p.waitForSelector("#menu:not([hidden])", { timeout: 1200000 });
   await p.evaluate(async () => { const s = window.__spel; s.kiesSpeler("dave"); document.querySelector("#menu").hidden = true; await s.start("vrij"); s.spel.geenBeeld = true; s.spel.vasteDt = 0.05;
     // alles op zijn eigen plek (een eerdere ronde in dezelfde browser kan verplaatste spullen bewaard hebben), met de draai erbij
@@ -69,7 +69,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   // ---------- 3. de tennisbal en de teckel ----------
   const t3 = await p.evaluate(() => { const s = window.__spel, W = s.W, b = W.paul.bal, sp = { pos: new s.THREE.Vector3(999, 0, 999), yaw: 0 }; if (!b) return null;
     const t0 = W.teckels.lijst.reduce((a, t) => (!a || t.groep.position.distanceTo(b.body.position) < a.groep.position.distanceTo(b.body.position) ? t : a), null);
-    t0.groep.position.set(b.body.position.x + 4, t0.groep.position.y, b.body.position.z + 3);   // een teckel in de buurt
+    t0.groep.position.set(b.body.position.x + 4, t0.groep.position.y, b.body.position.z + 3); t0.jacht = null; t0.veren = 30;   // een teckel in de buurt (niet net achter een kip aan)
     const r = s.W.domein.wereld(-5.2, 0, 11.6).sub(s.W.domein.wereld(-5.2, 0, 14.6)).normalize();   // over het open gras, naar het huis
     b.body.wakeUp(); b.body.velocity.set(r.x * 3.2, 0.4, r.z * 3.2); const van = b.body.position.clone(); let rolde = 0, ach = 0;
     for (let i = 0; i < 60; i++) { W.fys.stap(0.05, sp); W.paul.stap(0.05); W.teckels.stap(0.05, null); rolde = Math.max(rolde, Math.hypot(b.body.position.x - van.x, b.body.position.z - van.z)); if (t0.doel && Math.hypot(t0.doel.x - b.body.position.x, t0.doel.z - b.body.position.z) < 0.5) ach++; }
@@ -78,8 +78,9 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
 
   // de lus van het spel roept de redding en de bal aan (eerst stond die aanroep per ongeluk achter een //)
   const lus = await p.evaluate(async () => { const s = window.__spel, W = s.W; let r = 0, b = 0; const r0 = W.redding.stap, b0 = W.paul.stap; W.redding.stap = (dt) => { r++; return r0(dt); }; W.paul.stap = (dt) => { b++; return b0(dt); };
-    await new Promise((ok) => setTimeout(ok, 3000)); W.redding.stap = r0; W.paul.stap = b0; return { r, b }; });
-  moet(lus.r > 0 && lus.b > 0, `de lus van het spel stapt de redding en de bal (${JSON.stringify(lus)})`);
+    for (let i = 0; i < 60 && (r === 0 || b === 0); i++) await new Promise((ok) => setTimeout(ok, 500)); W.redding.stap = r0; W.paul.stap = b0; return { r, b }; });   // (een drukke server tekent soms seconden over één beeld)
+  if (process.env.BEELD) console.log("lus", JSON.stringify(lus), "(niet getoetst: met BEELD tekent SwiftShader elk beeld en duurt één beeld soms minuten)");
+  else moet(lus.r > 0 && lus.b > 0, `de lus van het spel stapt de redding en de bal (${JSON.stringify(lus)})`);
 
   // ---------- 4. de redding: heli via de badmeester, en de boot ----------
   const h = await p.evaluate(async () => { const s = window.__spel, W = s.W, R = W.redding, ZB = W.domein.zwembad, water = ZB.y - 0.12, uit = { fasen: [], laagst: Infinity, haakLaagst: Infinity };
@@ -98,6 +99,12 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
   moet(h.laagst > 10, `de heli hangt hoog genoeg boven het water (${h.laagst?.toFixed?.(1)} m)`);
   moet(h.haakLaagst > 1.5 && h.haakLaagst < 3.5, `de lierhaak zakt tot ± 2 m boven het water (${h.haakLaagst?.toFixed?.(2)} m)`);
   moet(!h.zicht, "de heli is weer weg");
+
+  // 's nachts: de lampen van de heli en het zoeklicht op het water (Bob 18-12)
+  const hn = await p.evaluate(async () => { const s = window.__spel, W = s.W, R = W.redding; if (!W.nacht.aan) W.nacht.wissel(); for (let i = 0; i < 80; i++) W.nacht.stap(0.05);
+    await R.nu("heli"); for (let i = 0; i < 4000 && R.info().heli.fase !== "haak"; i++) R.stap(0.05); for (let i = 0; i < 60; i++) R.stap(0.05); const inf = R.info().heli;
+    for (let i = 0; i < 3000 && R.info().heli.fase !== "weg"; i++) R.stap(0.05); W.nacht.wissel(); for (let i = 0; i < 80; i++) W.nacht.stap(0.05); return { lampen: inf.lampen, zoeklicht: inf.zoeklicht, na: R.info().heli.zoeklicht }; });
+  console.log("heli nacht", JSON.stringify(hn)); moet(hn.lampen === 4 && hn.zoeklicht && !hn.na, "'s nachts heeft de heli zijn vier lampen en schijnt het zoeklicht op het water; daarna is het uit");
 
   const bo = await p.evaluate(async () => { const s = window.__spel, W = s.W, R = W.redding, d = W.domein, uit = { fasen: [], droog: 0, stil: null };
     const wie = d.wereld(-4, 0, d.oeverZ(-4) + 5); wie.y = -0.3; await R.nu("boot", wie);
@@ -129,7 +136,7 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
       await beeld(`${tijd}-gite-kast`, [24.0, 1.3, 1.6], [22.2, 0.3, 1.0], "ga"); };
     await reeks("dag");
     // de heli boven het zwembad en de boot op de rivier: midden in hun tafereel
-    const zet = async (soort, fase) => p.evaluate(async ([soort, fase]) => { const s = window.__spel, R = s.W.redding, d = s.W.domein; if (soort === "heli") await R.nu("heli"); else { const wie = d.wereld(-4, 0, d.oeverZ(-4) + 5); await R.nu("boot", wie); }
+    const zet = async (soort, fase) => p.evaluate(async ([soort, fase]) => { const s = window.__spel, R = s.W.redding, d = s.W.domein; for (let i = 0; i < 4000 && !["weg", "laden"].includes(R.info()[soort].fase); i++) R.stap(0.05);   /* eerst een vorige ronde afmaken */ if (soort === "heli") await R.nu("heli"); else { const wie = d.wereld(-4, 0, d.oeverZ(-4) + 5); await R.nu("boot", wie); }
       for (let i = 0; i < 4000 && R.info()[soort].fase !== fase; i++) R.stap(0.05); for (let i = 0; i < 40; i++) R.stap(0.05); const g = soort === "heli" ? R.heli : R.boot; const l = d.lokaal(g.position.clone()); return [l.x, l.y, l.z]; }, [soort, fase]);
     const hp = await zet("heli", "haak"); const ZB = await p.evaluate(() => { const z = window.__spel.W.domein.zwembad; return [z.x, z.y, z.z]; });
     await beeld("dag-heli-zwembad", [ZB[0] + 9, ZB[1] + 1.7, ZB[2] + 2], [hp[0], hp[1] - 6, hp[2]]);
@@ -139,7 +146,8 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     // nacht
     await p.evaluate(() => { const W = window.__spel.W; if (!W.nacht.aan) W.nacht.wissel(); for (let i = 0; i < 80; i++) W.nacht.stap(0.05); });   // de nacht, helemaal ingevallen (src/nacht.js)
     await reeks("nacht");
-    await beeld("nacht-heli-zwembad", [ZB[0] + 9, ZB[1] + 1.7, ZB[2] + 2], [hp[0], hp[1] - 6, hp[2]]);
-    await beeld("nacht-boot", [bp[0] + 3, 1.8, bp[2] - 6], [bp[0], 0.5, bp[2]]);
+    const hp2 = await zet("heli", "haak"); await beeld("nacht-heli-zwembad", [ZB[0] + 9, ZB[1] + 1.7, ZB[2] + 2], [hp2[0], hp2[1] - 6, hp2[2]]);
+    const bp2 = await zet("boot", "ligt");
+    await beeld("nacht-boot", [bp2[0] + 3, 1.8, bp2[2] - 6], [bp2[0], 0.5, bp2[2]]);
   }
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();

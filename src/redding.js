@@ -28,6 +28,11 @@ export function maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telef
   const C = { ...STANDAARD, ...(W.gedrag?.redding ?? {}) };
   const H = { fase: "weg", t: 0, rust: 0, laden: null, g: null, keer: 0 }, B = { fase: "weg", t: 0, rust: 0, laden: null, g: null, keer: 0 };
   const _a = V(), _b = V();
+  // (Bob 18-12) het zoeklicht van de heli: op de pc één echte spotlamp, al bij het laden in de scène (uit: sterkte 0), zodat de shaders hem vanaf het begin
+  // kennen en er later niets opnieuw gemaakt hoeft te worden; op de telefoon alleen de lichtbundel en de lichtvlek (geen extra lamp in elke shader)
+  const zoekLamp = telefoon ? null : new THREE.SpotLight("#fff6e0", 0, 60, 0.2, 0.5, 1.2);
+  if (zoekLamp) { zoekLamp.castShadow = false; scene.add(zoekLamp, zoekLamp.target); }
+  let nachtK = 0;   // 0 = dag, 1 = nacht (glijdt mee met W.nacht)
 
   // ---------- laden (pas bij de eerste keer), daarna de shaders en texturen vooraf ----------
   async function voorbereid(g) {
@@ -50,8 +55,24 @@ export function maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telef
       const kram = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 8, 16, Math.PI * 1.4), staal); kram.position.y = -0.21; kram.rotation.z = -Math.PI * 0.2; haak.add(kram); }
     haak.visible = false; haak.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     scene.add(kabel, haak);
-    Object.assign(H, { g, m, rotor: k("rotor"), staart: k("staartrotor"), deur, deur0: deur?.position.clone(), lier, kabel, haak });
-    await voorbereid(g); haalGeluid("helikopter"); return g; }
+    // ---------- de lichten (Bob 18-12): rood links en groen rechts aan de uiteinden van het staartvlak, een witte flitser achteraan, een rode
+    // knipperlamp boven op de romp, en het zoeklicht onder de neus. De plekken komen uit het model zelf (de uiterste punten van de romp). ----------
+    m.updateMatrixWorld(true); const _p = V(); let links = null, rechts = null, staart = null, top = null, neus = null;
+    k("romp")?.traverse((c) => { const P_ = c.isMesh ? c.geometry.attributes.position : null; if (P_) for (let i = 0; i < P_.count; i++) { _p.fromBufferAttribute(P_, i).applyMatrix4(c.matrixWorld); m.worldToLocal(_p);
+      if (_p.z < -4 && _p.z > -6.2) { if (!links || _p.x > links.x) links = _p.clone(); if (!rechts || _p.x < rechts.x) rechts = _p.clone(); }
+      if (!staart || _p.z < staart.z) staart = _p.clone(); if (Math.abs(_p.z) < 1.2 && Math.abs(_p.x) < 0.3 && (!top || _p.y > top.y)) top = _p.clone();
+      if (_p.z > 2.6 && _p.z < 3.3 && Math.abs(_p.x) < 0.3 && (!neus || _p.y < neus.y)) neus = _p.clone(); } });
+    const lampTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,0.6)"); r.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = r; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const lamp = (p, kleur, maat) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampTex, color: kleur, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); sp.position.copy(p ?? V()); sp.scale.setScalar(maat); sp.userData.maat = maat; sp.visible = !!p; m.add(sp); return sp; };
+    const lampen = { rood: lamp(links && links.clone().add(V(0.03, 0, 0)), "#ff2a1a", 0.45), groen: lamp(rechts && rechts.clone().add(V(-0.03, 0, 0)), "#22ff5a", 0.45),
+      flits: lamp(staart && staart.clone().add(V(0, 0.05, -0.04)), "#ffffff", 0.7), baken: lamp(top && top.clone().add(V(0, 0.06, 0)), "#ff3010", 0.6) };
+    // de lichtbundel van het zoeklicht: een smalle kegel die nauwelijks te zien is (alleen 's nachts), en een lichtvlek waar hij op schijnt
+    const bundelMat = new THREE.MeshBasicMaterial({ color: "#fff3d6", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const bundel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 1, 1, 20, 1, true), bundelMat); bundel.geometry.translate(0, -0.5, 0); bundel.frustumCulled = false;
+    const vlek = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ map: lampTex, color: "#fff1d0", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    vlek.rotation.x = -Math.PI / 2; vlek.frustumCulled = false; g.add(bundel, vlek);   // eerst in de heli, zodat ze bij het voorbereiden meegaan; daarna los in de scène
+    Object.assign(H, { g, m, rotor: k("rotor"), staart: k("staartrotor"), deur, deur0: deur?.position.clone(), lier, kabel, haak, lampen, bundel, vlek, neus: neus ?? V(0, 0.7, 3) });
+    await voorbereid(g); scene.attach(bundel); scene.attach(vlek); bundel.visible = vlek.visible = false; haalGeluid("helikopter"); return g; }
   async function laadBoot() {
     const [gl, cat] = await Promise.all([laadGlb("boten/reddingsboot.glb", { tel: telefoon }), fetch(`assets/catalogus.json?v=${window.VERSIE ?? ""}`).then((r) => r.json()).catch(() => [])]);
     const m = gl.scene; delete m.userData.pad;
@@ -83,7 +104,7 @@ export function maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telef
     const weg = dom.wereld(ZB.x + (Math.random() < 0.5 ? -1 : 1) * tussen(250, 380), 0, ZB.z + tussen(200, 320)); weg.y = C.heli_hoog_m + 20;
     Object.assign(H, { fase: "aan", t: 0, van, hang, weg, doel, yawHang: yaw, v: C.heli_snel_ms, vVorig: C.heli_snel_ms, kabelL: 0, haakT: 0, deurK: 0, keer: H.keer + 1 });
     H.g.position.copy(van); H.g.rotation.set(0, Math.atan2(hang.x - van.x, hang.z - van.z), 0); H.g.visible = true; }
-  function heliKlaar() { H.g.visible = false; H.kabel.visible = H.haak.visible = false; H.fase = "weg"; H.rust = C.rust_s; geluid?.zet?.("helikopter", 0); }
+  function heliKlaar() { H.g.visible = false; H.kabel.visible = H.haak.visible = false; H.bundel.visible = H.vlek.visible = false; if (zoekLamp) zoekLamp.intensity = 0; H.fase = "weg"; H.rust = C.rust_s; geluid?.zet?.("helikopter", 0); }
   /** Vliegen naar doel: snelheid met afremmen, de neus in de vliegrichting, voorover bij vaart en achterover bij het remmen. Geeft de afstand die nog over is. */
   function vlieg(dt, doel, vMax, remmen = true) {
     const g = H.g, p = g.position, d = _a.copy(doel).sub(p), l = d.length(); if (l < 0.02) { H.v = 0; return 0; }
@@ -105,6 +126,19 @@ export function maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telef
   function zetLier() {   // kabel van de lier recht naar beneden (de heli hangt bijna stil), de haak aan het eind
     if (!H.lier) return; const top = H.lier.getWorldPosition(_b); H.kabel.position.copy(top); H.kabel.scale.set(1, Math.max(0.01, H.kabelL), 1); H.kabel.visible = H.haak.visible = H.kabelL > 0.02;
     H.haak.position.copy(top).addScaledVector(UP, -H.kabelL); H.haak.rotation.y += 0.01; }
+  /** De lichten: knipperen (de flitser twee keer kort per 1,2 s, het rode baken één keer per seconde), overdag zwakker; het zoeklicht 's nachts op het doel. */
+  function zetLichten(dt) {
+    nachtK += ((W.nacht?.aan ? 1 : 0) - nachtK) * Math.min(1, dt / 2); const L = H.lampen, t = H.t, k = 0.45 + 0.55 * nachtK;
+    const zet = (sp, aan) => { sp.material.opacity = aan * k; sp.scale.setScalar(sp.userData.maat * (0.7 + 0.6 * nachtK)); };
+    zet(L.rood, 1); zet(L.groen, 1); const f = t % 1.2; zet(L.flits, f < 0.06 || (f > 0.16 && f < 0.22) ? 1 : 0); zet(L.baken, (t % 1) < 0.15 ? 1 : 0.08);
+    // het zoeklicht: vanaf het naderen tot het wegvliegen, op de plek boven het water (of recht naar beneden en wat naar voren)
+    const aan = nachtK > 0.05 && ["aan", "deur", "zakt", "haak", "op", "dicht", "wacht"].includes(H.fase) && H.g.position.distanceTo(H.hang) < 160;
+    if (!aan) { H.bundel.visible = H.vlek.visible = false; if (zoekLamp) zoekLamp.intensity = 0; return; }
+    const van = H.m.localToWorld(H.neus.clone()), doel = H.doel.clone(), d = doel.clone().sub(van), l = d.length();
+    H.bundel.visible = H.vlek.visible = true; H.bundel.position.copy(van); H.bundel.quaternion.setFromUnitVectors(V(0, -1, 0), d.clone().normalize());
+    const r = l * Math.tan(0.2); H.bundel.scale.set(r, l, r); H.bundel.material.opacity = 0.035 * nachtK;
+    H.vlek.position.copy(doel).add(V(0, 0.03, 0)); H.vlek.scale.setScalar(r * 1.3); H.vlek.material.opacity = 0.55 * nachtK;
+    if (zoekLamp) { zoekLamp.position.copy(van); zoekLamp.target.position.copy(doel); zoekLamp.target.updateMatrixWorld(); zoekLamp.intensity = 900 * nachtK; zoekLamp.distance = l + 25; } }
   function stapHeli(dt) {
     if (H.fase === "weg" || H.fase === "laden") return; const g = H.g; H.t += dt;
     H.rotor && (H.rotor.rotation.y += dt * 40); H.staart && (H.staart.rotation.x += dt * 190);
@@ -119,7 +153,7 @@ export function maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telef
       else if (H.fase === "wacht") { if (H.t >= H.wachtT) { H.fase = "vertrek"; H.t = 0; H.v = 0; H.vVorig = 0; H.yawHang = Math.atan2(H.weg.x - g.position.x, H.weg.z - g.position.z); } }
       else if (H.fase === "vertrek") { const doel = H.t < 4 ? _b.copy(H.hang).setY(H.hang.y + 6) : H.weg; const l = vlieg(dt, doel, C.heli_snel_ms * 1.1, H.t < 4); if ((H.t >= 4 && l < 20) || H.t > 60) { heliKlaar(); return; } } }
     if (H.deur && H.deur0) H.deur.position.z = H.deur0.z - 1.3 * glad(H.deurK);
-    g.updateMatrixWorld(true); zetLier(); wind(dt);
+    g.updateMatrixWorld(true); zetLier(); wind(dt); zetLichten(dt);
     geluid?.zet?.("helikopter", sterkte(g.position, C.heli_sterk), 1 + klem(H.v / C.heli_snel_ms, 0, 1) * 0.06);
   }
 
@@ -179,7 +213,7 @@ export function maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telef
 
   return {
     get heli() { return H.g; }, get boot() { return B.g; },
-    info: () => ({ heli: { fase: H.fase, t: H.t, keer: H.keer, kabel: +H.kabelL?.toFixed?.(2), deur: H.deurK, haak: H.haak?.visible ? +H.haak.position.y.toFixed(2) : null, pos: H.g?.position.toArray().map((v) => +v.toFixed(1)), rust: H.rust }, boot: { fase: B.fase, t: B.t, keer: B.keer, x: B.x, v: B.v, pos: B.g?.position.toArray().map((v) => +v.toFixed(1)), rust: B.rust } }),
+    info: () => ({ heli: { fase: H.fase, t: H.t, keer: H.keer, kabel: +H.kabelL?.toFixed?.(2), deur: H.deurK, haak: H.haak?.visible ? +H.haak.position.y.toFixed(2) : null, lampen: H.lampen ? Object.values(H.lampen).filter((l) => l.visible).length : 0, zoeklicht: !!H.bundel?.visible, pos: H.g?.position.toArray().map((v) => +v.toFixed(1)), rust: H.rust }, boot: { fase: B.fase, t: B.t, keer: B.keer, x: B.x, v: B.v, pos: B.g?.position.toArray().map((v) => +v.toFixed(1)), rust: B.rust } }),
     /** Meteen laten komen (testen): "heli" of "boot" (p = wie er in de Lot ligt). */
     nu: (soort, p = null) => start(soort, p ?? (soort === "boot" ? dom.wereld(0, 0, dom.oeverZ(0) + 6) : null)),
     stap(dt) {

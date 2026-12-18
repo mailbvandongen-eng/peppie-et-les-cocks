@@ -1,5 +1,16 @@
 # Wijzigingen
 
+## 18-12-2026 · Lampen op de heli, de tv in het gastenhuis
+
+- **De heli 's nachts** (`src/redding.js`): rood links en groen rechts aan het staartvlak, een witte flitser achteraan (twee korte flitsen per
+  1,2 s) en een rood knipperbaken boven op de romp; de plekken komen uit het model zelf. Het zoeklicht schijnt onder de neus op het water:
+  een vage lichtbundel en een lichtvlek, en op de pc één echte spotlamp. Die lamp staat al vanaf het laden in de scène (uit), zodat er later
+  geen shaders opnieuw gemaakt worden; op de telefoon geen extra lamp, alleen bundel en vlek. Bundel en vlek worden met de heli voorbereid.
+- **De tv in gîte A** (`src/binnen.js`) stond met de zijkant naar de bank; nu met het scherm naar de bank. Hij staat op dezelfde plek.
+- De bloempotjes zijn op ware grootte (Ø 9 cm, 6,8 cm hoog, zoals de echte kweekpot): zo gelaten.
+- Getest: `tools/paulspullen.cjs` (nu ook: 's nachts vier lampen en het zoeklicht aan, daarna uit), test, duiventil2; beelden van de tv
+  vanaf de bank en de heli 's nachts boven het zwembad.
+
 ## 18-12-2026 · Nieuwe spullen van Paul in het spel, en de redding met heli en boot
 
 - **PR #130 van Paul binnengehaald** (alleen assets, 147 bestanden): Marlboro-pakje en -slof, tennisbal, eierdoos, lege en volle jampot,
