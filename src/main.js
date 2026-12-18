@@ -514,6 +514,9 @@ try { W.keukenDoen = (await import("./keukendoen.js")).maakKeukenDoen({ W, scene
   if (W.bundel) { W.bundel.registreer(dom.torenBinnen.groep, { soort: "statisch" }); for (const d of W.fys?.dingen ?? []) W.bundel.registreer(d.g, { soort: "los" }); } });   // later geladen: alsnog bundelen (wat je kunt pakken blijft los)
 // (Bob 1-12) de schapenweide naast de oprit met drie schapen en een bok, de ezel met zijn deken, de kippenren en het schuurtje (src/weide.js)
 { W.weide = await (await import("./weide.js")).maakWeide({ scene, W, dom, geluid, camera, opTrap: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; }, laad: laadGlb }); } meetFase("weide");
+// (Bob 17-12) Pauls spullen uit PR #130: Marlboro en asbak op de buitentafel, de tennisbal, het tuingereedschap tegen het schuurtje, eieren en jam in de keuken,
+// het kledingrek in de slaapkamer, de telefoon en de bloempotjes in gîte A (src/paulspullen.js); vóór het bundelen, zodat wat stilstaat meegaat
+W.paul = await (await import("./paulspullen.js")).maakPaulsSpullen({ scene, dom, W, laad: laadGlb }).catch((e) => { console.warn("paulspullen:", e.message); return null; });
 W.nicoleNet = await maakNicoleNet({ scene, dom, W, nicole: W.bewonersLijst[1], kippen, geluid }).catch((e) => { console.warn("schepnet:", e.message); return null; });   // ziet ze vissen in het zwembad, dan probeert ze die te scheppen (src/nicolenet.js, lokaal 2-12)
 // de nacht: maan, een groene lamp op de steiger, hoofdlampjes, verlichte ramen, krekels (src/nacht.js)
 W.nacht = maakNacht({ scene, renderer, zon, hemel, dom, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], speler: () => peppie, water });
@@ -555,6 +558,9 @@ W.blauw = maakBlauweBoot({ scene, W, geluid, spetter: (...a) => spetter(...a) })
 { W.zwem = await maakZwemmen({ scene, dom, W, geluid, spetter: (...a) => spetter(...a), laad: laadGlb }); }   // zwemmen in het zwembad (Bob 30-11, src/zwemmen.js)
 // de karperboot van Lot Experience vaart af en toe langs, midden over de rivier (src/langsvaart.js, Paul 1-12); het model komt pas bij de eerste rit
 W.langs = (await import("./langsvaart.js")).maakLangsvaart({ scene, W, geluid, fx, camera, mens, spelerBoot: () => (spel.modus === "belly" ? belly.pos : null) });
+// (Bob 17-12) de redding: fluit de badmeester, dan komt soms de reddingsheli boven het zwembad hangen; ligt er iemand in de Lot, dan komt soms de reddingsboot
+// van de sapeurs-pompiers (src/redding.js); de modellen pas bij de eerste keer
+W.redding = (await import("./redding.js")).maakRedding({ scene, W, dom, geluid, fx, camera, renderer, telefoon, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])], rivierSpeler: () => (spel.modus === "rivier" ? peppie?.g.position ?? null : null) });
 // de madentafel: een tafeltje op de middelste steiger (de steigertalk) met het open madenbakje; tijdens de steigertalk springen kippen erop en pikken maden; ook krabbelen en stofbaden (src/madentafel.js, Paul 2-12)
 { const { maakMadentafel } = await import("./madentafel.js"), SM = dom.steigers.find((s_) => s_.naam === "midden");
   // altijd eerst op de middelste steiger, achter de rij stoelen van de steigertalk tussen Paul en Dave (src/steigertalk.js plekken): in beeld van de camera,
@@ -966,7 +972,7 @@ const aangemeerd = [["wim", 18.7, 2.7, 0.05], ["dave", 20.45, 2.7, -0.05], ["bob
   const inElkaar = (A, B) => { let min = Infinity, as = null; for (const P of [A, B]) for (let i = 0; i < P.length; i++) { const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length]; let nx = z2 - z1, nz = x1 - x2; const l = Math.hypot(nx, nz); if (l < 1e-6) continue; nx /= l; nz /= l;
       let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const [x, z] of A) { const d = x * nx + z * nz; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, z] of B) { const d = x * nx + z * nz; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
       const o1 = b1 - a0, o2 = a1 - b0; if (o1 <= 0 || o2 <= 0) return null; if (o1 < min) { min = o1; as = [nx, nz]; } if (o2 < min) { min = o2; as = [-nx, -nz]; } } return { d: min, nx: as[0], nz: as[1] }; };
-  const alle = () => [...aangemeerd.map((a) => ({ o: a.b, los: a })), { o: dom.boot }, W.vakantieboot ? { o: W.vakantieboot } : null, W.langsboot ? { o: W.langsboot } /* de karperboot die langsvaart */ : null].filter((k) => k && k.o.visible);
+  const alle = () => [...aangemeerd.map((a) => ({ o: a.b, los: a })), { o: dom.boot }, W.vakantieboot ? { o: W.vakantieboot } : null, W.langsboot ? { o: W.langsboot } /* de karperboot die langsvaart */ : null, W.reddingsboot ? { o: W.reddingsboot } /* (17-12) src/redding.js */ : null].filter((k) => k && k.o.visible);
   /** Raakt een boot op (x, z) een andere boot? eigen = de boot waar je zelf in zit (die telt niet mee, en zijn eigen romp is de vorm); vorm = { o, yaw }: de romp
    *  van o met deze draai op (x, z) (de bellyboat waarin je vaart). Zonder eigen en vorm: een cirkel met straal r. Geeft { x, z (teruggezet tot net ernaast), nx, nz (van de andere boot af), los }. */
   W.botsBoot = (x, z, r, eigen = null, vorm = null) => {
@@ -1588,6 +1594,7 @@ function lusBeeld(t) {
   W.breuk?.stap(dt);   // stoelbreuk: een bot die doorzakt, de poot eruit trekken, de poot als knuppel in de hand (src/stoelbreuk.js)
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
+  W.redding?.stap(dt); W.paul?.stap(dt);   // (Bob 17-12) de reddingsheli en -boot (src/redding.js), de teckel achter de tennisbal (src/paulspullen.js)
   W.keukenDoen?.stap(dt);   // de koelkastdeur, de pan, de koffie, de tv (src/keukendoen.js)
   W.badmeester?.stap(dt); stapLegeBlikjes(dt); W.kerstKnipper?.(spel.t);   // (Bob 8-12) de lampjes van de kerstboom knipperen   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)
   W.maaier?.altijd(dt, peppie.g.position);   // het gras groeit aan, de sprieten rond jou (src/maaier.js, Bob 5-12)

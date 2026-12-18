@@ -6,6 +6,13 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "18-12", titel: "Nieuwe spullen van Paul", punten: [
+    "Op de buitentafel liggen een slof en een pakje Marlboro naast een gele asbak. Jan en Nicole bietsen hun sigaretten nu uit dat rode pakje.",
+    "Op het gras ligt een tennisbal. Schop hem weg en een teckel rent erachteraan.",
+    "Tegen het schuurtje van de ezel staan een riek, een schop, een schep, een hark en een schoffel. Je kunt ze oppakken.",
+    "In de keuken staan eieren en jam van Jean en Nicole, in de slaapkamer een rek vol spijkerbroeken. In het gastenhuis staat een oude telefoon.",
+    "Ligt er iemand in het zwembad en fluit Bob, dan komt soms een reddingshelikopter boven het bad hangen. Ligt er iemand in de rivier, dan komt soms de reddingsboot van de brandweer.",
+  ] },
   { wanneer: "17-12", titel: "Soepeler aan de steiger", punten: [
     "Bij de steigertalk loopt het spel weer soepel. De mensen bewegen precies hetzelfde, maar de telefoon hoeft veel minder te doen.",
   ] },

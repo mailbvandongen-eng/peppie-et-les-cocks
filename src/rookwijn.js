@@ -24,7 +24,7 @@ const UP = V(0, 1, 0), Z = V(0, 0, 1);
 export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zitWeer }) {
   const G = () => W.gedrag?.steigertalk ?? {};
   const laad = async (pad) => { const s = (await laadModel(pad)).clone(true); s.traverse((o) => { if (o.isMesh) o.castShadow = true; }); s.userData.pad = pad; return s; };
-  const [SIG, PAK, ROOD, WIT, GLAS] = await Promise.all(["drank/sigaret.glb", "drank/marlboro-pakje.glb", "drank/wijnfles-rood.glb", "drank/wijnfles-wit.glb", "drank/wijnglas-wit.glb"].map(laad));
+  const [SIG, PAK, ROOD, WIT, GLAS] = await Promise.all(["drank/sigaret.glb", "spullen/marlboro-pakje.glb" /* (17-12) Pauls rode pakje (PR #130), met een dekseltje dat opengaat; ook op de buitentafel (src/paulspullen.js) */, "drank/wijnfles-rood.glb", "drank/wijnfles-wit.glb", "drank/wijnglas-wit.glb"].map(laad));
   const kopie = (o) => { const c = o.clone(true); c.userData = { ...o.userData }; c.visible = true; scene.add(c); dingen.push(c); return c; };
   const dingen = [];   // alles wat deze ronde in de scène staat (weg bij stop)
 
@@ -147,6 +147,7 @@ export async function maakRookWijn({ W, scene, leven, geluid, fx, laadModel, zit
         else { r.los.t += dt; const k = Math.min(1, r.los.t / 0.55); armL(gv, plek.hoog(gv).lerp(plek.zak(gv), glad(k))); armL(w, vang); w.m.vuist("L"); r.pak.position.copy(boog(r.los.van, w.m.plek("DEF-handL").lerp(w.m.plek("DEF-f_middle01L"), 0.6).add(V(0, -0.05, 0)), k, 0.3)); r.pak.rotation.y += dt * 9;
           if (k >= 1) { gv.linksBezig = false; r.fase = "neem"; r.t = 0; } } break; }
       case "neem": { w.linksBezig = true; armL(w, pad(r.t / 1.6, [[0, plek.vang(w)], [0.3, plek.pakMond(w)], [0.6, plek.pakMond(w)], [0.85, plek.vang(w)], [1, plek.vang(w)]])); inVuistL(w, r.pak);
+        { const dk = r.pak.getObjectByName("deksel"); if (dk) dk.rotation.x = -1.9 * glad(klem((r.t - 0.1) / 0.3, 0, 1)) * (1 - glad(klem((r.t - 1.05) / 0.35, 0, 1))); }   // (17-12) het dekseltje open voor de mond, en weer dicht
         if (r.t > 0.75 && !r.sig) { r.sig = maakSigaret(); r.op = 0; r.duur = bereik(g.sigaret_s, 80); } if (r.sig) zetSigaret(w, r.sig, 1);
         if (r.t > 1.6) { r.fase = "terug"; r.t = 0; r.los = null; } break; }
       case "terug": { w.linksBezig = gv.linksBezig = true; zetSigaret(w, r.sig, 1); const vang = plek.vang(gv).addScaledVector(UP, 0.04);

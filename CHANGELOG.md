@@ -1,5 +1,29 @@
 # Wijzigingen
 
+## 18-12-2026 · Nieuwe spullen van Paul in het spel, en de redding met heli en boot
+
+- **PR #130 van Paul binnengehaald** (alleen assets, 147 bestanden): Marlboro-pakje en -slof, tennisbal, eierdoos, lege en volle jampot,
+  riek, schop, schep, hark, schoffel, telefoon Socotel S63 (met losse hoorn), asbak, bloempotje, kledingrek met 14 spijkerbroeken, losse
+  broek, reddingsheli EC145 "Dragon" en reddingsboot (beide met een lichte `.tel.glb` en een echt geluid). Main erin samengevoegd
+  (bronnen, grepen en greepbank: beide kanten), catalogus opnieuw (`assets.cjs`: 0 fouten).
+- **Neergezet** (`src/paulspullen.js`): op de buitentafel een slof, een pakje en de gele asbak; de tennisbal op het gras (een echte bol:
+  hij rolt, en de dichtstbijzijnde teckel rent erachteraan en duwt hem met zijn neus); het gereedschap schuin tegen het schuurtje van de
+  ezel; in de keuken van de duiventil de eierdoos en een lege jampot op het blad van de buffetkast (niet bij het fornuis: daar is de knop voor het bakken) en de volle jampot "Jean et Nicole" op tafel; in de
+  slaapkamer het kledingrek tegen de muur van de keuken (de looproute blijft vrij) en een broek aan de deur van de kledingkast; in gîte A
+  de telefoon op de kast naast de tv en drie bloempotjes op de onderste plank van de open kast. Wat de catalogus "los" noemt, ligt in de
+  natuurkunde (oppakken, gooien); onder tafels, het buffet en kastplanken een vaste plank zodat niets erdoorheen valt. Het kledingrek is hard.
+- **Sigaretten** (`src/rookwijn.js`): Jan en Nicole bietsen nu uit Pauls rode pakje; het dekseltje gaat open voor de mond en weer dicht.
+- **De redding** (`src/redding.js`, getallen in `assets/gedrag.json` "redding"): fluit de badmeester, dan komt soms (kans 0,35) de heli:
+  vliegt van 420 m boven de rivier aan, remt af, hangt 14 m boven het zwembad, schuift de deur open, laat de lierhaak zakken tot ± 2 m boven
+  het water, haalt hem op en vliegt weg; de rotorwind blaast het water op. Ligt er iemand in de Lot, dan komt soms (kans 0,4) de reddingsboot
+  van de sapeurs-pompiers: planeert over de rivier, ligt stil naast wie in het water ligt met het zwaailicht aan en vaart verder. Zeldzaam
+  (8 minuten rust), blokkeert niets, geen tekst. De modellen komen pas bij de eerste keer (telefoon: de lichte versie), en de shaders en
+  texturen worden dan vooraf gemaakt.
+- **Reparatie natuurkunde** (`src/fysica.js`, aparte commit): vaste lichamen (de tegels, vloeren en steigerdekken) rekenden hun omhullende
+  doos uit toen ze nog in de oorsprong stonden. Wat je erop gooide, zakte erdoor tot op het gras eronder. Nu liggen ze op hun plek.
+- Getest: `tools/paulspullen.cjs` (nieuw: plekken, niet zwevend, los/hard, looproute slaapkamer, natuurkunde wakker, bal en teckel, heli- en
+  bootreeks, beelden dag en nacht), assets, budget (telefoon gelijk aan main), en de aangrenzende tests (zie /root/server/CHANGELOG.md).
+
 ## 17-12-2026 · Steigertalk soepeler
 
 - **Meting (Bob 17-12):** de proefsom bleef gelijk (geen warmte); de val van ± 50 naar 26 fps begon bij de steigertalk, met dubbele cpu-tijd bij weinig opdrachten.
