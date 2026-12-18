@@ -135,6 +135,22 @@ export function maakFysica({ meubels, W, dom, scene, geluid }) {
     meld(d) { const p = d.body.position, q = d.body.quaternion; d.gemeld = true; f.opVerplaatst?.(d.id, [p.x, p.y, p.z, q.x, q.y, q.z, q.w]); },
     /** Wat niet meer op zijn eigen plek staat (voor de zoekknop): [{ pos, soort }]. */
     verplaatst() { return dingen.filter((d) => d !== vast && d.start && afstandXZ(d.body.position, d.start) > 1).map((d) => ({ pos: d.g.position, soort: d.soort })); },
+    /** (17-12, Pauls spullen) Een los ding dat na het begin bijkomt: g staat al op zijn plek (in de scene of in het domein). soort = de naam (ook voor
+     *  het bewaren: soort-n), massa in kg, drijft, bol = straal (een bal rolt: een bol in plaats van een doos). Het slaapt tot je het aanraakt;
+     *  een eerder bewaarde plek (je legde het ergens anders neer) gaat voor. Geeft het ding (zoals in dingen). */
+    voegToe(g, { soort, massa = 1, drijft = false, bol = null } = {}) {
+      g.updateMatrixWorld(true); const pos = g.getWorldPosition(V()), q = g.getWorldQuaternion(new THREE.Quaternion());
+      scene.attach(g); const qOud = g.quaternion.clone(); g.quaternion.identity(); g.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(g), maat = bb.getSize(V()), mid = bb.getCenter(V()); g.quaternion.copy(qOud); g.updateMatrixWorld(true);
+      const half = bol ? new CANNON.Vec3(bol, bol, bol) : new CANNON.Vec3(Math.max(0.012, maat.x / 2), Math.max(0.012, maat.y / 2), Math.max(0.012, maat.z / 2)), lok = mid.sub(g.position);
+      const body = new CANNON.Body({ mass: massa, shape: bol ? new CANNON.Sphere(bol) : new CANNON.Box(half), linearDamping: bol ? 0.08 : 0.15, angularDamping: bol ? 0.15 : 0.3, allowSleep: true, sleepSpeedLimit: 0.15, sleepTimeLimit: 0.6 });
+      body.shapeOffsets[0].set(lok.x, lok.y, lok.z); body.position.set(pos.x, pos.y + 0.002, pos.z); body.quaternion.set(q.x, q.y, q.z, q.w); wereld.addBody(body); body.sleep();
+      const d = { g, soort, id: `${soort}-${dingen.filter((x) => x.soort === soort).length}`, start: pos.clone(), startQ: q.clone(), body, half, lok, drijft, nat: false, bol: !!bol };
+      dingen.push(d); try { const b_ = JSON.parse(localStorage.getItem(BEWAAR) ?? "{}"); if (b_[d.id]) leg(d, b_[d.id]); } catch {}
+      return d; },
+    /** (17-12) Een vaste plank onder losse spullen die op een tafel of aanrecht staan (anders vielen ze erdoorheen als je ertegen liep): een dunne doos met de
+     *  bovenkant op p.y, midden p (wereld), yaw, halve maten hx en hz. */
+    steun(p, yaw, hx, hz) { const body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(hx, 0.02, hz)) }); body.position.set(p.x, p.y - 0.02, p.z); body.quaternion.setFromEuler(0, yaw, 0); body.updateAABB(); wereld.addBody(body); return body; },
     /** Alles terug op zijn eigen plek (voor de tests). */ __terug() { for (const d of dingen) { if (!d.start) continue; d.body.position.set(d.start.x, d.start.y, d.start.z); d.body.sleep(); } try { localStorage.removeItem(BEWAAR); } catch {} },
   };
   return f;

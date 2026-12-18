@@ -602,5 +602,12 @@
   "kerst": {
     "uitleg": "Kerst (Bob 7-12): aan = iedereen een kerstmuts op en de kerstboom op het veld vóór de buitentafel; zet op false om het na de feestdagen uit te zetten.",
     "aan": true
+  },
+  "redding": {
+    "uitleg": "De redding (src/redding.js, Bob 17-12, Pauls heli en boot uit PR #130). Fluit de badmeester (iemand ligt in het zwembad), dan komt met kans heli_kans de reddingsheli: van heli_van_m ver boven de rivier, op heli_hoog_m hoogte, met heli_snel_ms; remt af met heli_rem_ms2 en blijft heli_hang_m boven het water hangen. Deur open in heli_deur_s, de lierhaak zakt met heli_lier_ms tot heli_lier_boven_m boven het water, hangt heli_haak_s, gaat weer op; na heli_wacht_s vliegt hij weg. Ligt er iemand in de Lot, dan komt met kans boot_kans de reddingsboot: van boot_van_m stroomop of -af met boot_snel_ms (planeren), remt binnen boot_rem_m af tot boot_traag_ms, ligt boot_wacht_s stil op boot_af_m naast wie in het water ligt (zwaailicht aan) en vaart dan verder. Na elke keer rust_s rust. geluid_m: tot zo ver hoor je ze; heli_sterk en boot_sterk: hoe hard.",
+    "heli_kans": 0.35, "boot_kans": 0.4, "rust_s": 480,
+    "heli_van_m": 420, "heli_hoog_m": 75, "heli_hang_m": 14, "heli_snel_ms": 30, "heli_rem_ms2": 2.2, "heli_deur_s": 2.2, "heli_lier_ms": 1.4, "heli_lier_boven_m": 2.2, "heli_haak_s": [5, 8], "heli_wacht_s": [3, 5],
+    "boot_snel_ms": 9, "boot_traag_ms": 1.6, "boot_rem_m": 45, "boot_wacht_s": [8, 14], "boot_van_m": 170, "boot_af_m": 6,
+    "geluid_m": 650, "heli_sterk": 1.0, "boot_sterk": 0.85
   }
 }

@@ -411,6 +411,8 @@ Opstarten (5-12, sneller laden):
 | `src/stoelbreuk.js` | Wim zakt soms door een kunststof stoeltje of een kuipfauteuil: de stoel klapt in, soms een stoelpoot in zijn kont (eruit trekken, slaan, gooien; linkshandig in de linkerhand), daarna mank lopen |
 | `src/steigertalk.js` | de steigertalk: met z'n vieren op de steiger, met de Deeper-sonar op een iPad en een hengel met levend aas; kippen meppen van het madentafeltje |
 | `src/rookwijn.js` | Jan en Nicole bij de steigertalk: sigaretten bietsen bij Paul en Dave en roken, rode en witte wijn, Jan valt van zijn stoel als zijn fles leeg is, boeren en scheten |
+| `src/paulspullen.js` | Pauls spullen uit PR #130 in het spel: Marlboro en asbak op de buitentafel, de tennisbal (een teckel rent erachteraan), het tuingereedschap tegen het schuurtje, eieren en jam in de keuken, het kledingrek in de slaapkamer, de telefoon en de bloempotjes in gîte A; test `tools/paulspullen.cjs` |
+| `src/redding.js` | De redding: na het fluitje van de badmeester soms de reddingsheli boven het zwembad (lierhaak zakt), met iemand in de Lot soms de reddingsboot van de sapeurs-pompiers; pas geladen bij de eerste keer |
 | `src/samen.js` | samen spelen: verbinding met de steigertalk-server, wie er online is, chat |
 | `src/bellyboat.js` | de bellyboten (Raptor, Black Cat, MADCAT) met hun Garmin-scherm, transducerstang, motor en hengels |
 | `src/livescope.js` | het livescope-beeld, nagebouwd naar Bobs opname van zijn Garmin LiveScope |
