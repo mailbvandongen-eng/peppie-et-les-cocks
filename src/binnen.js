@@ -106,7 +106,7 @@ export async function maakBinnen({ scene, dom, W, laad, geluid, camera = null, w
     // de woonkamer: de zwarte leren bank met een kleurig kussen, de tv op een lage kast van licht hout met mintgroene laden, een glazen salontafel, een geel kleed
     P(GAM["bank-zwart"].scene, { b: 2.2, x: 29.4, z: 0.6, yaw: Math.PI / 2 });
     { const hout = M("#d8c3a0", { roughness: 0.7 }), mint = M("#a6d8c4"); box(32.45, yv + 0.25, 0.6, 0.42, 0.5, 1.8, hout); for (const z of [0.15, 1.05]) box(32.23, yv + 0.2, z, 0.02, 0.3, 0.84, mint); box(32.45, yv + 0.51, 0.6, 0.44, 0.03, 1.82, hout);
-      const tv = plaats(tvG.scene, { b: 1.1, x: 32.45, y: yv + 0.53, z: 0.6, yaw: -Math.PI / 2, kloon: true, ouder: D }); }
+      const tv = plaats(tvG.scene, { b: 1.1, x: 32.45, y: yv + 0.53, z: 0.6, yaw: Math.PI, kloon: true, ouder: D }); }   /* (Bob 18-12) het scherm naar de bank (stond met de zijkant naar de kamer) */
     { const kleed = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.1), M("#e2b437", { roughness: 0.95 })); kleed.rotation.x = -Math.PI / 2; kleed.position.set(31.0, yv + 0.006, 0.6); kleed.receiveShadow = true; D.add(kleed);
       const glas = M("#cfe3e6", { roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.45 }), stang = M("#a9adb0", { metalness: 0.8, roughness: 0.3 }); box(31.0, yv + 0.4, 0.6, 0.55, 0.02, 1.1, glas); box(31.0, yv + 0.12, 0.6, 0.5, 0.02, 1.05, stang); for (const [dx, dz] of [[-0.25, -0.52], [0.25, -0.52], [-0.25, 0.52], [0.25, 0.52]]) box(31.0 + dx, yv + 0.2, 0.6 + dz, 0.025, 0.4, 0.025, stang); }
     P(GAM.radiator.scene, { b: 0.9, x: 31.0, y: yv + 0.12, z: 2.13, yaw: Math.PI });
