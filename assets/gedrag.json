@@ -609,5 +609,13 @@
     "heli_van_m": 420, "heli_hoog_m": 75, "heli_hang_m": 14, "heli_snel_ms": 30, "heli_rem_ms2": 2.2, "heli_deur_s": 2.2, "heli_lier_ms": 1.4, "heli_lier_boven_m": 2.2, "heli_haak_s": [5, 8], "heli_wacht_s": [3, 5],
     "boot_snel_ms": 9, "boot_traag_ms": 1.6, "boot_rem_m": 45, "boot_wacht_s": [8, 14], "boot_van_m": 170, "boot_af_m": 6,
     "geluid_m": 650, "heli_sterk": 1.0, "boot_sterk": 0.85
+  },
+  "wormsstem": {
+    "uitleg": "De Worms-stemmen (Bob 25-12, src/wormsstem.js): Bobs eigen opnames uit Worms, af en toe op een passend moment, van wie erbij is. kans = de kans per gebeurtenis dat iemand iets zegt (cobra-gooi: Bob gooit een cobra; cobra-raak: er valt iemand om; water: een stoel met iemand erop de Lot in; valt: van de stoel op de steiger, of een stoel die wegvliegt; wraak: wie in de Lot lag of omviel, als hij er weer is; klap: slaan of schoppen raakt; vangst en vangst-groot: een vis binnen, groot vanaf groot_m meter; kwijt: vis los, lijnbreuk of mis; meter: Wim doet de meter; praat: tussendoor bij de steigertalk en vrij rondlopen, elke praat_elke_s seconden een kans; spring: in het zwembad springen). rust_s = na een zin minstens zoveel seconden niets (laagste, hoogste); alleen de wraak mag eerder, maar niet binnen vervolg_min_s. Nooit twee keer dezelfde zin achter elkaar. wraak_na_s = hoe lang na het opstaan (cobra). gain = hoe hard (vlakbij); hoorbaar_m = verder weg zegt niemand iets; omstander_m = hoe dichtbij een omstander moet zijn. toon = toonhoogte per persoon (1 = echt), toon_speling = per zin een klein beetje anders. aan = false zet alles uit.",
+    "aan": true,
+    "kans": { "cobra-gooi": 0.4, "cobra-raak": 0.6, "water": 0.65, "valt": 0.35, "wraak": 0.5, "klap": 0.2, "vangst": 0.3, "vangst-groot": 0.7, "kwijt": 0.45, "meter": 0.35, "praat": 0.3, "spring": 0.35 },
+    "rust_s": [20, 40], "vervolg_min_s": 5, "wraak_na_s": [1.0, 2.5], "praat_elke_s": [45, 100], "groot_m": 1.2,
+    "gain": 0.9, "hoorbaar_m": 45, "omstander_m": 12,
+    "toon": { "paul": 1.0, "dave": 0.9, "bob": 1.04, "wim": 1.12, "jan": 0.86, "nicole": 1.3 }, "toon_speling": [0.97, 1.03]
   }
 }

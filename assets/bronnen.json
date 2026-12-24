@@ -2450,6 +2450,330 @@
   "maker": "Bob en vrienden",
   "licentie": "toestemming Bob (4-12)"
  },
+ "geluid/worms/amazing.mp3": {
+  "naam": "Worms-stem: AMAZING",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, AMAZING.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/boring.mp3": {
+  "naam": "Worms-stem: BORING",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BORING.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/brilliant.mp3": {
+  "naam": "Worms-stem: BRILLIANT",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BRILLIANT.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/bummer.mp3": {
+  "naam": "Worms-stem: BUMMER",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BUMMER.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/bungee.mp3": {
+  "naam": "Worms-stem: BUNGEE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BUNGEE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/byebye.mp3": {
+  "naam": "Worms-stem: BYEBYE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BYEBYE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/collect.mp3": {
+  "naam": "Worms-stem: COLLECT",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, COLLECT.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/comeonthen.mp3": {
+  "naam": "Worms-stem: COMEONTHEN",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, COMEONTHEN.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/coward.mp3": {
+  "naam": "Worms-stem: COWARD",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, COWARD.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/dragonpunch.mp3": {
+  "naam": "Worms-stem: DRAGONPUNCH",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, DRAGONPUNCH.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/excellent.mp3": {
+  "naam": "Worms-stem: EXCELLENT",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, EXCELLENT.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/fatality.mp3": {
+  "naam": "Worms-stem: FATALITY",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FATALITY.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/fire.mp3": {
+  "naam": "Worms-stem: FIRE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FIRE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/fireball.mp3": {
+  "naam": "Worms-stem: FIREBALL",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FIREBALL.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/firstblood.mp3": {
+  "naam": "Worms-stem: FIRSTBLOOD",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FIRSTBLOOD.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/flawless.mp3": {
+  "naam": "Worms-stem: FLAWLESS",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FLAWLESS.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/goaway.mp3": {
+  "naam": "Worms-stem: GOAWAY",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, GOAWAY.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/grenade.mp3": {
+  "naam": "Worms-stem: GRENADE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, GRENADE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/hello.mp3": {
+  "naam": "Worms-stem: HELLO",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, HELLO.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/hurry.mp3": {
+  "naam": "Worms-stem: HURRY",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, HURRY.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/illgetyou.mp3": {
+  "naam": "Worms-stem: ILLGETYOU",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, ILLGETYOU.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/incoming.mp3": {
+  "naam": "Worms-stem: INCOMING",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, INCOMING.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/jump1.mp3": {
+  "naam": "Worms-stem: JUMP1",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, JUMP1.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/jump2.mp3": {
+  "naam": "Worms-stem: JUMP2",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, JUMP2.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/justyouwait.mp3": {
+  "naam": "Worms-stem: JUSTYOUWAIT",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, JUSTYOUWAIT.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/kamikaze.mp3": {
+  "naam": "Worms-stem: KAMIKAZE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, KAMIKAZE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/laugh.mp3": {
+  "naam": "Worms-stem: LAUGH",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, LAUGH.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/leavemealone.mp3": {
+  "naam": "Worms-stem: LEAVEMEALONE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, LEAVEMEALONE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/missed.mp3": {
+  "naam": "Worms-stem: MISSED",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, MISSED.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/nooo.mp3": {
+  "naam": "Worms-stem: NOOO",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, NOOO.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ohdear.mp3": {
+  "naam": "Worms-stem: OHDEAR",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OHDEAR.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/oinutter.mp3": {
+  "naam": "Worms-stem: OINUTTER",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OINUTTER.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ooff1.mp3": {
+  "naam": "Worms-stem: OOFF1",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOFF1.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ooff2.mp3": {
+  "naam": "Worms-stem: OOFF2",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOFF2.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ooff3.mp3": {
+  "naam": "Worms-stem: OOFF3",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOFF3.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/oops.mp3": {
+  "naam": "Worms-stem: OOPS",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOPS.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/orders.mp3": {
+  "naam": "Worms-stem: ORDERS",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, ORDERS.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ouch.mp3": {
+  "naam": "Worms-stem: OUCH",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OUCH.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ow1.mp3": {
+  "naam": "Worms-stem: OW1",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OW1.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ow2.mp3": {
+  "naam": "Worms-stem: OW2",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OW2.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/ow3.mp3": {
+  "naam": "Worms-stem: OW3",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OW3.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/perfect.mp3": {
+  "naam": "Worms-stem: PERFECT",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, PERFECT.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/revenge.mp3": {
+  "naam": "Worms-stem: REVENGE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, REVENGE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/runaway.mp3": {
+  "naam": "Worms-stem: RUNAWAY",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, RUNAWAY.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/stupid.mp3": {
+  "naam": "Worms-stem: STUPID",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, STUPID.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/takecover.mp3": {
+  "naam": "Worms-stem: TAKECOVER",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, TAKECOVER.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/traitor.mp3": {
+  "naam": "Worms-stem: TRAITOR",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, TRAITOR.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/uhoh.mp3": {
+  "naam": "Worms-stem: UH-OH",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, UH-OH.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/victory.mp3": {
+  "naam": "Worms-stem: VICTORY",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, VICTORY.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/watchthis.mp3": {
+  "naam": "Worms-stem: WATCHTHIS",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, WATCHTHIS.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/whatthe.mp3": {
+  "naam": "Worms-stem: WHATTHE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, WHATTHE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/wobble.mp3": {
+  "naam": "Worms-stem: WOBBLE",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, WOBBLE.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/yessir.mp3": {
+  "naam": "Worms-stem: YESSIR",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, YESSIR.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
+ "geluid/worms/youllregretthat.mp3": {
+  "naam": "Worms-stem: YOULLREGRETTHAT",
+  "bron": "eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, YOULLREGRETTHAT.WAV; mono, stilte voor en na eraf, even hard als de andere stemmen (± -16 LUFS), mp3 64 kbps",
+  "maker": "Bob",
+  "licentie": "eigendom van Bob, met toestemming gebruikt"
+ },
  "binnen/koelkast.glb": {
   "naam": "Koel-vriescombinatie met losse deuren (wit in het spel; de deuren hangen aan de nodes \"deur\" en \"vriesdeur\" en kunnen open)",
   "bron": "“Refrigerator” — patrakeevasveta, Sketchfab (uid 38a739d5361547b7b8b7d87ab73c9fa3); afbeeldingen webp 512 px (tools/binnen/maak.mjs), alleen de dichte koelkast; scharnier-nodes en ware grootte 1,80 m met tools/binnen/koelkast.mjs",

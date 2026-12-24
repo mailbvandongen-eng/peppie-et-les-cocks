@@ -54,6 +54,7 @@ export async function maakCobra({ scene, W, geluid, fx, camera, laad, kippen, sp
     const sp = speler(), pos = sp.loop.pos.clone(), doel = naar ? V(naar.x, 0, naar.z) : doelVoor(pos);
     sp.loop.yaw = hoekNaar(pos, doel); sp.loop.v = 0;
     S.worp = { t: 0, doel, los: false, clip: 0, aan: false, sis: null, bukt: 0 };
+    W.worms?.zeg("cobra-gooi", { dader: sp.w, na: 0.35 });   // (Bob 25-12) soms een Worms-zin: FIRE, TAKECOVER … (src/wormsstem.js)
     speel("talk/aansteker", 0.5 * hoor(pos, 20) + 0.15);   // de aansteker (dezelfde opname als bij de sigaret, src/rookwijn.js)
     return true;
   }
@@ -146,6 +147,10 @@ export async function maakCobra({ scene, W, geluid, fx, camera, laad, kippen, sp
       if (afstandXZ(q, p) > r || Math.abs(q.y - p.y) > 2.2 || !!W.inHuis?.(q.x, q.z) !== !!binnenHuis) continue;
       if (W.vecht?.omver(w, p, { duw: g.duw_ms ?? 2.4, lig: bereik(g.lig_s, 1.5), vloer: (x, z) => W.vloer(x, z, q.y + 0.6) })) uit.omver.push(w.m.naam); }
     const sp = speler(); if (sp?.w && modus() === "vrij" && afstandXZ(sp.loop.pos, p) <= r && Math.abs(sp.loop.pos.y - p.y) < 2.2) { uit.jij = true; omverSpeler?.(V(sp.loop.pos.x - p.x, 0, sp.loop.pos.z - p.z).normalize()); }
+    // (Bob 25-12) soms een Worms-zin van Bob of van wie omvalt, en als hij weer staat soms wraak; vliegen er alleen stoelen: iemand in de buurt (src/wormsstem.js)
+    if (W.worms) { const slacht = mensen().find((w) => w.m?.naam === uit.omver[0]) ?? (uit.jij ? sp?.w : null), dader = sp?.naam === "bob" && modus() === "vrij" ? sp.w : null, lig = Array.isArray(g.lig_s) ? g.lig_s[1] : g.lig_s ?? 1.5;
+      if (slacht) { W.worms.zeg("cobra-raak", { dader, slachtoffer: slacht, na: 0.5 }); W.worms.zeg("wraak", { slachtoffer: slacht, dader: null, vervolg: true, na: 1.3 + lig + 2.2 + bereik(W.gedrag?.wormsstem?.wraak_na_s, 1.5) }); }
+      else if (uit.stoelen.length) W.worms.zeg("valt", { dader, bij: p, na: 0.6 }); }
     // dieren schrikken en rennen weg
     uit.kippen = kippen?.knal?.(p, r, ver) ?? 0;
     for (const t of W.teckels?.lijst ?? []) { const q = t.groep.position, dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz); if (l > ver || l < 1e-3) continue; t.doel = { x: q.x + (dx / l) * 7, z: q.z + (dz / l) * 7 }; t.rent = 2.5; t.wacht = 0; t.jacht = null; }

@@ -323,6 +323,16 @@ je de chat. De server bewaart elke sessie (wie er was, de berichten en de vangst
 Alleen echte opnames: de rivier met vogels, wind in de bomen, kabbelend water bij de oever, krekels 's avonds, kippen en de haan, de
 plons, de slip en de reel (van Bob), proosten, slokken, de beetmelder, de auto, klappen en trappen, en muziek uit de JBL.
 De badmeester: het fluitje (drie korte stoten) en blaffende teckels (`fluitje.mp3`, `teckel-blaf.mp3`).
+**Worms-stemmen** (Bob 25-12, `src/wormsstem.js`): Bobs eigen opnames van de Nederlandse stemmen uit Worms (`assets/geluid/worms/`).
+Af en toe, op een passend moment, zegt iemand een korte zin vanaf zijn eigen plek (de namen zijn die van de opnames): Bob bij het
+gooien van een cobra (FIRE, INCOMING, TAKECOVER …); als er iemand omvalt Bob (FATALITY, FIRSTBLOOD, FLAWLESS) of wie valt (OOFF, UH-OH,
+WHATTHE), en later soms wraak (REVENGE, ILLGETYOU …); wie met stoel en al de Lot in gaat (NOOO, OOPS, OHDEAR, WOBBLE) of de dader (BYEBYE,
+BUNGEE), en als hij eruit is soms wraak; bij een klap het slachtoffer (OUCH, OW, LEAVEMEALONE, GOAWAY) en bij een zware klap de dader
+(DRAGONPUNCH, FIREBALL); bij een vangst, een grote vaker (AMAZING, PERFECT, VICTORY …); vis kwijt of mis (BUMMER, MISSED, STUPID); bij de
+meter van Wim een ander (AMAZING, BRILLIANT); tussendoor bij de steigertalk en vrij rondlopen (BORING, HELLO, HURRY …); springen in het
+zwembad (JUMP). Een kleine kans per moment, daarna 20 à 40 s rust, nooit twee keer dezelfde zin achter elkaar, niet op het startscherm
+en niet door de echte stemmen heen. Ze worden pas na het startscherm geladen. Getallen: `assets/gedrag.json` "wormsstem";
+test: `node tools/wormsstem.cjs`.
 Zie [Bronnen en licenties](#bronnen-en-licenties).
 
 ### Oude missies (nog in de code, niet in het menu)
@@ -423,6 +433,7 @@ Opstarten (5-12, sneller laden):
 | `src/zwemmen.js` | zwemmen in het zwembad (Bob): erin springen of bommetje, schoolslag, duiken, eruit klimmen |
 | `src/binnen.js` | de duiventil van binnen (Bob): planken wanden, tegels, plafondventilator, bank, fauteuil, kleed, tv en schilderijen; de trap naar de slaapkamer |
 | `src/stemmen.js` | echte stemmen uit Bobs video's (wie wat zegt, hoe hard) en het blauwe bootje dat wiebelt als je ertegenaan loopt |
+| `src/wormsstem.js` | de Worms-stemmen (Bobs eigen opnames): af en toe een passende zin van wie erbij is, met kans, rustpauze en zonder herhaling |
 | `src/lader.js` | één lader voor alle modellen (`laadGlb`, `glbLader`): meshopt aan, `?v=<versie>`, desgewenst de lichte `.tel.glb` |
 | `src/wiskunde.js` | de kleine rekenhulpjes op één plek: `V`, `tussen`, `bereik`, `kies`, `klem`, `glad`, `gladTussen`, hoeken en `afstandXZ` |
 | `src/vissen.js` | het visbestand: honderden vissen rond de speler, te zien in het water en op de sonar |
@@ -669,32 +680,38 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 ### Uit `assets/bronnen.json`
 
 <!-- bronnen:begin -->
-<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (386 regels). Niet met de hand aanpassen. -->
+<!-- Automatisch gemaakt door node tools/readme.cjs uit assets/bronnen.json (484 regels). Niet met de hand aanpassen. -->
 
-#### `assets/aas/` (13)
+#### `assets/aas/` (17)
 
 - `dauwworm-doosje.glb` **Bekertje Canadese dauwwormen**: zelf gemaakt (`tools/aas/dauwwormen.py`). *Eigen werk; productfoto's tom-cat.nl als referentie/textuur*
 - `dauwwormen-doos.glb` **Open doos met bekertjes Canadese dauwwormen en koelzakken**: zelf gemaakt (`tools/aas/dauwwormen.py`); karton: ambientCG Cardboard002. *Eigen werk; karton CC0 (ambientCG); productfoto's tom-cat.nl als referentie/textuur*
 - `halibut-dynamite-open.glb` **Dynamite Baits Marine Halibut Liquid Attractant**: zelf gemaakt (`tools/halibut/marine-halibut.py`). *eigen werk; etiket © Dynamite Baits (productfoto)*
 - `halibut-dynamite.glb` **Dynamite Baits Marine Halibut Hi-Attract Liquid Attractant**: zelf gemaakt (`tools/halibut/marine-halibut.py`). *eigen werk; etiket © Dynamite Baits (productfoto)*
+- `kunstaasdoos-groot.glb` **Doorzichtige kunstaasdoos 35,6 x 22,9 x 4,6 cm met shads en spinners; deksel scharniert**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `kunstaasdoos-klein.glb` **Doorzichtige kunstaasdoos 27,6 x 18,4 x 4,4 cm met wobblers**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `made.glb` **Made**: zelf gemaakt (`tools/aas/madenbakje.py`). *eigen werk*
 - `madenbakje-open.glb` **Albatros madendoos rond, klepje open, met maden**: zelf gemaakt (`tools/aas/madenbakje.py`). *eigen werk*
 - `madenbakje.glb` **Albatros madendoos rond 1/2 liter**: zelf gemaakt (`tools/aas/madenbakje.py`). *eigen werk*
 - `pellets-10kg-open.glb` **Zak van 10 kg pellets , open met pellets bovenin**: zelf gemaakt (`tools/voer/pellets.py`). *eigen werk; productfoto ter referentie*
 - `pellets-10kg.glb` **Zak van 10 kg pellets: Deconinck Red Halibut Pellet 6 mm 10 kg**: zelf gemaakt (`tools/voer/pellets.py`). *eigen werk; productfoto ter referentie*
+- `shad-23-firetiger.glb` **Grote shad 23 cm**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `shad-23-wit.glb` **Grote shad 23 cm**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `witvisvoer-dynamite.glb` **Zak witvisvoer Dynamite Baits Big Fish River Cheese & Garlic 1,8 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 - `witvisvoer-mosella.glb` **Zak witvisvoer Mosella XL Brème 2,5 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 - `witvisvoer-sensas.glb` **Zak witvisvoer Sensas 3000 Gros Gardons 1 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 - `witvisvoer-vandeneynde.glb` **Zak witvisvoer Van den Eynde Turbo Black 2 kg**: zelf gemaakt (`tools/voer/zak.py`). *eigen werk; productfoto ter referentie*
 
-#### `assets/autos/` (4)
+#### `assets/autos/` (6)
 
 - `rav4.glb` **Bobs zwarte Toyota RAV4**: “2021 Toyota RAV4 Hybrid” — tonielpro520, Sketchfab (uit Fatbike Sniper). *CC BY 4.0*
 - `rav4.json` **RAV4: wielen en maten**: zelf gemaakt. *eigen werk*
 - `vito.glb` **Mercedes Vito, zilvergrijs**: “Mercedes-Benz Vito MK3 W447 from 2014” — szymonpasterczyk, Sketchfab. *CC BY 4.0*
+- `vito.ver.glb` **Mercedes Vito, lichte versie voor op afstand**: Zelfde als autos/vito.glb. *CC BY 4.0*
 - `zitmaaier.glb` **Jans zitmaaier**: “Vintage SEARS Lawn Tractor” — haohao2210, Sketchfab (uid bedf59489aa34256a34e4a332c07cccd). *CC BY 4.0* — <https://sketchfab.com/3d-models/bedf59489aa34256a34e4a332c07cccd>
+- `zitmaaier.ver.glb` **Jans zitmaaier, lichte versie voor op afstand**: Zelfde als autos/zitmaaier.glb. *CC BY 4.0*
 
-#### `assets/binnen/` (62)
+#### `assets/binnen/` (63)
 
 - `afstandsbediening.glb` **Afstandsbediening van de tv**: “Samsung TV Remote Control” — tidominer, Sketchfab (uid f1bbc61a42b94ee9a2976ca744f8962e). *CC BY 4.0* — <https://sketchfab.com/3d-models/f1bbc61a42b94ee9a2976ca744f8962e>
 - `afzuigkap.glb` **Rvs afzuigkap**: “Range Hood (Kitchen Hood)” — govindu94, Sketchfab (uid e846cb48e88446808af55976ff76b1da). *CC BY 4.0* — <https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da>
@@ -708,6 +725,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `buffetkast.glb` **Buffetkast met open planken**: “Kitchen Dresser” — rjducats, Sketchfab (uid cec9f1f712ae4d6193c5df4d85c0c011). *CC BY 4.0* — <https://sketchfab.com/3d-models/cec9f1f712ae4d6193c5df4d85c0c011>
 - `bureautje.glb` **Geschilderd kastje**: “Painted Wooden Nightstand” — Poly Haven (polyhaven.com/a/painted_wooden_nightstand), 1k. *CC0* — <https://polyhaven.com/a/painted_wooden_nightstand>
 - `commode.glb` **Bureautje / ladekast**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
+- `douchecabine.glb` **Douchecabine met glazen deur**: “Shower Cabin” — Heliona, Sketchfab (uid e2c6a8dd490e4e4398378e1f6c9121a8). *CC BY 4.0* — <https://sketchfab.com/3d-models/e2c6a8dd490e4e4398378e1f6c9121a8>
 - `eettafel.glb` **Eettafel van licht hout**: “Wood Table PBR Low-poly” — Rectan, Sketchfab (uid 3b7d4b3081b14517b1fb3a55f8522a31). *CC BY 4.0* — <https://sketchfab.com/3d-models/3b7d4b3081b14517b1fb3a55f8522a31>
 - `eierdoos.glb` **Doosje met zes eieren**: “Egg box” — adresen, Sketchfab (uid 39fcb564613c45c1a2689410fb49c6f0). *CC BY 4.0* — <https://sketchfab.com/3d-models/39fcb564613c45c1a2689410fb49c6f0>
 - `fauteuil.glb` **Leren fauteuil**: “Vintage Living Room Furniture Pack (Game-Ready)” — RenendStudio, Sketchfab (uid 1c30b758a8624600818547d4634b47ad). *CC BY 4.0* — <https://sketchfab.com/3d-models/1c30b758a8624600818547d4634b47ad>
@@ -766,6 +784,13 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `populier.glb` **Italiaanse populier**: “Realistic HD Lombardy poplar (16/75)” — PlantCatalog, Sketchfab. *CC BY 4.0*
 - `wilg.glb` **Treurwilg**: “Willow” — evolveduk, Sketchfab. *CC BY 4.0*
 
+#### `assets/bootspul/` (4)
+
+- `boottafel.glb` **Ultimate Boat Table & Mount: zwart kunststof blad ± 40 x 30 cm met opstaande rand en bevestigingsgaatjes**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `scotty-ballmount.glb` **Scotty Ball Mounting System met gear head**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `scotty-blok.glb` **Scotty-houder voor zij- en dekmontage**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `scotty-telefoonhouder.glb` **Scotty-telefoonhouder op een gear head**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+
 #### `assets/boten/` (9)
 
 - `blackcat.glb` **Black Cat Battle Boat**: zelf gemaakt (`tools/boten/bellyboat.py`). *eigen werk*
@@ -790,7 +815,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `teckel-4-roodbruin.glb` **Teckel 4: roodbruin**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 - `teckel-5-lichtbruin.glb` **Teckel 5: lichtbruin met beige en grijze vlekken**: “Dashshund Dog” — spooneystone, Sketchfab (uid cb0abb276cc247f095c0c527db987276). *CC BY 4.0* — <https://sketchfab.com/3d-models/cb0abb276cc247f095c0c527db987276>
 
-#### `assets/drank/` (16)
+#### `assets/drank/` (17)
 
 - `blik.glb` **Bierblikje**: “Beer can” — Arte Hexe, Sketchfab. *CC BY 4.0*
 - `fristi.glb` **Fristi Rood Fruit, blikje 250 ml**: “Soda Can 250ml” — sebastian204, Sketchfab. *CC BY 4.0*
@@ -808,16 +833,21 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `wijnfles-rood.glb` **Fles rode wijn van Jan, 75 cl, 30 cm**: de fles uit “Wine Bottle and Glass” — JoeDev, Sketchfab (13027525814d4c4ea07d4e12549cb9ef). *CC BY 4.0* — <https://sketchfab.com/3d-models/13027525814d4c4ea07d4e12549cb9ef>
 - `wijnfles-wit.glb` **Fles witte wijn van Nicole**: “Classic wine bottle with label” — ilya.terekhin, Sketchfab (7ce93c8c3db74d3eb6421b5579717938). *CC BY 4.0* — <https://sketchfab.com/3d-models/7ce93c8c3db74d3eb6421b5579717938>
 - `wijnglas-wit.glb` **Wijnglas met witte wijn van Nicole, 21 cm**: “VINUM EXTREME CHARDONNAY” — 3DDomino, Sketchfab (3883d1fa36dc4030a9754366e6d35774). *CC BY 4.0* — <https://sketchfab.com/3d-models/3883d1fa36dc4030a9754366e6d35774>
+- `wodka.glb` **Fles wodka 70 cl**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 
 #### `assets/drone/` (1)
 
 - `drone.glb` **DJI Mini**: “DJI 3 mini Pro” — wishmaster88, Sketchfab. *CC BY 4.0*
 
-#### `assets/elektronica/` (19)
+#### `assets/elektronica/` (24)
 
+- `accu-lifepo4-100ah.glb` **Lithium-accu 12,8 V 100 Ah**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `acculader.glb` **Waterdichte acculader voor in de boot**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `garmin-echomap-plus-92sv.glb` **Garmin ECHOMAP Plus 92sv kaartplotter/sonar**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk; naam en logo zijn merken van Garmin*
+- `garmin-echomap-uhd2-93sv.glb` **Garmin ECHOMAP UHD2 93sv**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk*
 - `garmin-gpsmap-8410xsv.glb` **Garmin GPSMAP 8410xsv kaartplotter/sonar**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk; naam en logo zijn merken van Garmin*
 - `garmin-gpsmap-923.glb` **Garmin GPSMAP 923 kaartplotter**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk; naam en logo zijn merken van Garmin*
+- `garmin-striker-4.glb` **Garmin STRIKER 4**: zelf gemaakt (`tools/schermen/schermen.py`). *Eigen werk*
 - `gls10.glb` **Garmin LiveScope GLS 10 sonarmodule**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo en opschriften zijn merken van Garmin*
 - `kabel-netwerk-adapter.glb` **Garmin netwerk-adapterkabel klein naar groot**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
 - `kabel-netwerk.glb` **Garmin Marine Network-kabel 2 m, kleine stekkers**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk*
@@ -832,6 +862,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `lowrance-splitshot-hd.glb` **Lowrance SplitShot HD skimmer-transducer**: zelf gemaakt (`tools/schermen/lowrance.py`). *Eigen werk; naam is een merk van Navico Group (Lowrance)*
 - `lvs32.glb` **Garmin Panoptix LiveScope LVS32 transducer met shaftbeugel**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo Garmin*
 - `lvs34.glb` **Garmin LiveScope Plus LVS34 transducer met shaftbeugel en handknop**: zelf gemaakt (`tools/livescope/livescope.py`). *Eigen werk; logo Garmin*
+- `stekkerdoos-6.glb` **Stekkerdoos met 6 Franse stopcontacten**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `ventilator.glb` **Oscillerende tafelventilator naar de Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`); wit plastic ambientCG Plastic010 (CC0). *Eigen werk; textuur CC0 (Clatronic is een merk van Clatronic International)*
 - `ventilator.tel.glb` **Tafelventilator Clatronic VL 3602**: zelf gemaakt (`tools/ventilator/ventilator.py`). *Eigen werk; textuur CC0*
 
@@ -841,12 +872,14 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `jampot-leeg.glb` **Lege glazen jampot met goudkleurig schroefdeksel**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 - `jampot-vol.glb` **Volle jampot met zelfgeschreven etiket "Jean et Nicole"**: zelf gemaakt (`tools/bouwstenen/pot.py`). *Eigen werk*
 
-#### `assets/geluid/` (83)
+#### `assets/geluid/` (143)
 
+- `afstandsbediening.mp3` **Klik van de afstandsbediening**: “MECHClik_Plastic Button on off remote_SonicAgency.wav” van afectos.de.sonido — Freesound #615059. *CC0* — <https://freesound.org/s/615059/>
 - `autodeur.mp3` **Autodeur dicht**: “car door close.wav” van monotraum — Freesound #208695. *CC0* — <https://freesound.org/s/208695/>
 - `auw.mp3` **Auw!**: “Ow.wav” — balloonhead, Freesound (sound 362335, https://freesound.org/people/balloonhead/sounds/362335/). *CC0* — <https://freesound.org/people/balloonhead/sounds/362335/>
 - `beetmelder.mp3` **Beetmelder**: “PIN beep” van LukaCafuka — Freesound #759010. *CC0* — <https://freesound.org/s/759010/>
 - `bel.mp3` **Ding van het restaurantbelletje**: “Service Bell Ding” van Qvantor — Freesound #879808 (ingekort tot 1,9 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/879808/>
+- `bier-open.mp3` **Een flesje bier gaat open**: “Beer bottle - Pop and cling” van ldezem — Freesound #386169 (0–1,6 s). *CC0* — <https://freesound.org/s/386169/>
 - `boef.mp3` **Doffe klap tegen een kip**: “Medium Pillow Hit.wav” van saturdaysoundguy — Freesound #388031 (ingekort). *CC0* — <https://freesound.org/s/388031/>
 - `boot-bots.mp3` **Boten botsen**: “air_mattress_bump.wav” van j1987 — Freesound #532130 (vuist tegen een opgeblazen PVC-luchtbed). *CC0* — <https://freesound.org/s/532130/>
 - `buitenboord.mp3` **Buitenboordmotor op constant toerental**: “River boat with outboard engine (at a constant speed)” van nomadas — Freesound #690161 (een toue op de Loire bij La Chapelle-sur-Loire, Sony PCM-D50), stuk 30,0–42,5 s, mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/690161/>
@@ -870,6 +903,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `kippen.mp3` **Kippen**: “Chicken Clucking” — Filmscore, Freesound. *CC0* — <https://freesound.org/people/Filmscore/sounds/823065/>
 - `klap.mp3` **Klap**: “PUNCH-BOXING-02” van newagesoup — Freesound #348243. *CC0* — <https://freesound.org/s/348243/>
 - `knap.mp3` **Knap**: “Stick Snap 1.wav” van worthahep88 — Freesound #319231. *CC0* — <https://freesound.org/s/319231/>
+- `koelkast-dicht.mp3` **Koelkastdeur gaat dicht**: “Fridge Door open:close_1-2.aif” van lucaslara — Freesound #154460 (5,2–7,0 s). *CC0* — <https://freesound.org/s/154460/>
+- `koelkast-open.mp3` **Koelkastdeur gaat open**: “Fridge Door open:close_1-2.aif” van lucaslara — Freesound #154460 (1,7–3,6 s). *CC0* — <https://freesound.org/s/154460/>
 - `krekels-avond.mp3` **Krekels 's avonds**: “Crickets, very distant barks summer night” — Daphne_in_Wonderland, Freesound. *CC0* — <https://freesound.org/people/Daphne_in_Wonderland/sounds/383479/>
 - `maaier-start.mp3` **Zitmaaier starten**: “Lawn tractor startup” van ursenfuns — Freesound #440592 (mono, uitfaden). *CC0* — <https://freesound.org/s/440592/>
 - `maaier.mp3` **Zitmaaier: motor**: “Lawn tractor loop” van ursenfuns — Freesound #440591 (mono, naad overvloeiend gemaakt). *CC0* — <https://freesound.org/s/440591/>
@@ -886,12 +921,14 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `portofoon-piep.mp3` **Portofoon: roger-piep**: “Walkie Talkie famous beep” van SEF7 — Freesound #701326 (Cobra-portofoon, einde-zending-toon). *CC0* — <https://freesound.org/s/701326/>
 - `portofoon-ruis.mp3` **Portofoon: korte ruis**: “Walkie-talkie end of transmission” van LukaCafuka — Freesound #760245 (ELBEX GT 410, ruis bij loslaten van de knop). *CC0* — <https://freesound.org/s/760245/>
 - `proost.mp3` **Proost**: “Glass Bottle Clink” van twohoursago — Freesound #135039. *CC0* — <https://freesound.org/s/135039/>
+- `pruttelen.mp3` **Pruttelende koffie**: “Coffee _Percolating_Figuried.wav” van Benjifiguried — Freesound #614933 (70–82 s, genormaliseerd). *CC0* — <https://freesound.org/s/614933/>
 - `reddingsboot.mp3` **Buitenboordmotor op volle snelheid**: “outboard motor boat onboard high speed.flac” van kyles — Freesound #637744 (https://freesound.org/s/637744/), stuk 60,0–72,5 s (gelijkmatig), mono, laagste 45 Hz eruit, als lus gemaakt (laatste 0,5 s met een gelijk-vermogen-overgang over het begin gemengd), 96 kbps. *CC0* — <https://freesound.org/s/637744/>
 - `reel.mp3` **Indraaien**: Door Bob aangeleverd. *toestemming Bob*
 - `rekening-120.mp3` **"120 euro, alsjeblieft"**: zelf gemaakt. *eigen opname*
 - `rivier-vogels.mp3` **Rivier met vogels**: “nature_river_birds.wav” — divaldo11, Freesound. *CC0* — <https://freesound.org/people/divaldo11/sounds/184818/>
 - `schaap-bang.mp3` **Luid, angstig blaten**: “Loud Sheep Bah” van Breviceps — Freesound #644830 (ingekort tot 4,3 s, mono, 64 kbps). *CC0* — <https://freesound.org/s/644830/>
 - `schapen.mp3` **Blatende schapen op een boerderij**: “Sheep bleating” van zachrau — Freesound #362283 (mono, 64 kbps). *CC0* — <https://freesound.org/s/362283/>
+- `sissen.mp3` **Een ei dat in de koekenpan sist**: “Egg frying in pan” van Squidems — Freesound #709951 (4–16 s, genormaliseerd). *CC0* — <https://freesound.org/s/709951/>
 - `slip.mp3` **Gillende slip**: Door Bob aangeleverd. *toestemming Bob*
 - `slok.mp3` **Slok**: “Drink Sip and Swallow” van OwlStorm — Freesound #320139. *CC0* — <https://freesound.org/s/320139/>
 - `even-lachen-01.mp3` **Stem op de steiger: even-lachen-01**: zelf gemaakt. *toestemming Bob (4-12)*
@@ -924,19 +961,80 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `wim-heerlijk.mp3` **Wim: "Oh, heerlijk."**: zelf gemaakt. *eigen opname*
 - `wim-niet-leuk.mp3` **Wim: "Ik vind het niet leuk, Bobje"**: zelf gemaakt. *eigen opname*
 - `wind-bomen.mp3` **Wind in de bomen**: “Wind in a tree, close to the foliage” — felix.blume, Freesound. *CC0* — <https://freesound.org/people/felix.blume/sounds/167434/>
+- `amazing.mp3` **Worms-stem: AMAZING**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, AMAZING.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `boring.mp3` **Worms-stem: BORING**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BORING.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `brilliant.mp3` **Worms-stem: BRILLIANT**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BRILLIANT.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `bummer.mp3` **Worms-stem: BUMMER**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BUMMER.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `bungee.mp3` **Worms-stem: BUNGEE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BUNGEE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `byebye.mp3` **Worms-stem: BYEBYE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, BYEBYE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `collect.mp3` **Worms-stem: COLLECT**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, COLLECT.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `comeonthen.mp3` **Worms-stem: COMEONTHEN**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, COMEONTHEN.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `coward.mp3` **Worms-stem: COWARD**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, COWARD.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `dragonpunch.mp3` **Worms-stem: DRAGONPUNCH**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, DRAGONPUNCH.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `excellent.mp3` **Worms-stem: EXCELLENT**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, EXCELLENT.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `fatality.mp3` **Worms-stem: FATALITY**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FATALITY.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `fire.mp3` **Worms-stem: FIRE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FIRE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `fireball.mp3` **Worms-stem: FIREBALL**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FIREBALL.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `firstblood.mp3` **Worms-stem: FIRSTBLOOD**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FIRSTBLOOD.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `flawless.mp3` **Worms-stem: FLAWLESS**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, FLAWLESS.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `goaway.mp3` **Worms-stem: GOAWAY**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, GOAWAY.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `grenade.mp3` **Worms-stem: GRENADE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, GRENADE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `hello.mp3` **Worms-stem: HELLO**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, HELLO.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `hurry.mp3` **Worms-stem: HURRY**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, HURRY.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `illgetyou.mp3` **Worms-stem: ILLGETYOU**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, ILLGETYOU.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `incoming.mp3` **Worms-stem: INCOMING**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, INCOMING.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `jump1.mp3` **Worms-stem: JUMP1**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, JUMP1.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `jump2.mp3` **Worms-stem: JUMP2**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, JUMP2.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `justyouwait.mp3` **Worms-stem: JUSTYOUWAIT**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, JUSTYOUWAIT.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `kamikaze.mp3` **Worms-stem: KAMIKAZE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, KAMIKAZE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `laugh.mp3` **Worms-stem: LAUGH**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, LAUGH.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `leavemealone.mp3` **Worms-stem: LEAVEMEALONE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, LEAVEMEALONE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `missed.mp3` **Worms-stem: MISSED**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, MISSED.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `nooo.mp3` **Worms-stem: NOOO**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, NOOO.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ohdear.mp3` **Worms-stem: OHDEAR**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OHDEAR.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `oinutter.mp3` **Worms-stem: OINUTTER**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OINUTTER.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ooff1.mp3` **Worms-stem: OOFF1**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOFF1.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ooff2.mp3` **Worms-stem: OOFF2**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOFF2.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ooff3.mp3` **Worms-stem: OOFF3**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOFF3.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `oops.mp3` **Worms-stem: OOPS**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OOPS.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `orders.mp3` **Worms-stem: ORDERS**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, ORDERS.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ouch.mp3` **Worms-stem: OUCH**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OUCH.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ow1.mp3` **Worms-stem: OW1**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OW1.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ow2.mp3` **Worms-stem: OW2**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OW2.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `ow3.mp3` **Worms-stem: OW3**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, OW3.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `perfect.mp3` **Worms-stem: PERFECT**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, PERFECT.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `revenge.mp3` **Worms-stem: REVENGE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, REVENGE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `runaway.mp3` **Worms-stem: RUNAWAY**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, RUNAWAY.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `stupid.mp3` **Worms-stem: STUPID**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, STUPID.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `takecover.mp3` **Worms-stem: TAKECOVER**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, TAKECOVER.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `traitor.mp3` **Worms-stem: TRAITOR**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, TRAITOR.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `uhoh.mp3` **Worms-stem: UH-OH**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, UH-OH.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `victory.mp3` **Worms-stem: VICTORY**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, VICTORY.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `watchthis.mp3` **Worms-stem: WATCHTHIS**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, WATCHTHIS.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `whatthe.mp3` **Worms-stem: WHATTHE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, WHATTHE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `wobble.mp3` **Worms-stem: WOBBLE**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, WOBBLE.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `yessir.mp3` **Worms-stem: YESSIR**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, YESSIR.WAV. *eigendom van Bob, met toestemming gebruikt*
+- `youllregretthat.mp3` **Worms-stem: YOULLREGRETTHAT**: eigen opnames (Bob 25-12): de Nederlandse stemmen uit Worms, YOULLREGRETTHAT.WAV. *eigendom van Bob, met toestemming gebruikt*
 - `zeil-stap.mp3` **Stap op het dekzeil**: “Walking on plastic” van PappaBert — Freesound #529343, stuk 2,17–2,67 s. *CC0* — <https://freesound.org/s/529343/>
 - `zwiep.mp3` **Zwiep**: “Swing Woosh” van Jofae — Freesound #389590. *CC0* — <https://freesound.org/s/389590/>
 
-#### `assets/hengels/` (8)
+#### `assets/hengels/` (15)
 
 - `bigbells.glb` **Black Cat Big Bells, zwart/geel**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
 - `hengel.glb` **Karperhengel**: “Fishing Rod” — emelyarules, Sketchfab (3,30 m, kolf in de oorsprong, top naar +z; de ingebouwde molen is eruit geknipt). *CC BY 4.0*
 - `madcat-mcl.glb` **Mad Cat Smart Alarm MCL , beetmelder**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+- `molen-1000.glb` **Molen maat 1000**: zelf gemaakt (`tools/molen/penn-spinfisher.py`). *Eigen werk*
+- `molen-3000.glb` **Molen maat 3000**: zelf gemaakt (`tools/molen/penn-spinfisher.py`). *Eigen werk*
 - `molen.glb` **Molen**: “Spinning Reel” — SiBeRiEIIIkA, Sketchfab. *CC BY 4.0*
 - `penn-spinfisher.glb` **Penn Spinfisher VII 6500**: zelf gemaakt (`tools/molen/penn-spinfisher.py`). *Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)*
 - `penn-spinfisher.tel.glb` **Penn Spinfisher VII 6500**: zelf gemaakt (`tools/molen/penn-spinfisher.py`). *Eigen werk (Penn, Spinfisher en HT-100 zijn merken van Pure Fishing)*
 - `ragot-steun.glb` **Ragot meerval-hengelsteun**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+- `reel-laag.glb` **Laagprofiel-werpreel**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `reel-rond.glb` **Ronde werpreel in de maat van een Ambassadeur 6500**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `sand-spike.glb` **Ultimate Sand Spike**: zelf gemaakt (`tools/hengelsteun/hengelsteunen.py`). *Eigen werk*
+- `steigersteun.glb` **Hengelsteun voor op de steiger: platte aluminium voet 70 cm**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `westin-ul-183.glb` **Ultralight-hengel 1,83 m**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `witvishengel-360.glb` **Witvishengel 3,60 m**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 
 #### `assets/kamperen/` (4)
 
@@ -960,20 +1058,26 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 
 #### `assets/kerst/` (4)
 
-- `kerstboom.glb` **Kerstboom in een mand**: “Christmas Tree 2” — rhcreations, Sketchfab (uid 7529dc05f04847b798f2ee89bc4dd5ca). *CC BY 4.0* — <https://sketchfab.com/3d-models/7529dc05f04847b798f2ee89bc4dd5ca>
-- `kerstmuts.glb` **Kerstmuts**: “Santa's Hat” — oscarherry3d, Sketchfab (uid 4bba28cde8344adb8302e0fbf1d136f8). *CC BY 4.0* — <https://sketchfab.com/3d-models/4bba28cde8344adb8302e0fbf1d136f8>
+- `kerstboom.glb` **Kerstboom**: “Christmas Tree” — julialemke, Sketchfab (uid f1c1e890de674fccabcad59e16e8e4d5). *CC BY 4.0* — <https://sketchfab.com/3d-models/f1c1e890de674fccabcad59e16e8e4d5>
+- `kerstmuts.glb` **Kerstmuts**: “Santa Hat” — 3d-Pauer, Sketchfab (uid 73e47e8d858f4d5992508da5987951b2), met hangende punt en bolletje (Bob 8-12). *CC BY 4.0* — <https://sketchfab.com/3d-models/73e47e8d858f4d5992508da5987951b2>
 - `lampjes.glb` **Lichtsnoer met gekleurde lampjes**: “Garland_light bulb” — denhard, Sketchfab (uid 9c659deb6b4b42fdbd882219c064afc3). *CC BY 4.0* — <https://sketchfab.com/3d-models/9c659deb6b4b42fdbd882219c064afc3>
 - `slinger.glb` **Kerstslinger**: “A Christmas Garland L” — stefanorivera, Sketchfab (uid c15c73cf67704dcba1226db3b96e4f48). *CC BY 4.0* — <https://sketchfab.com/3d-models/c15c73cf67704dcba1226db3b96e4f48>
 
-#### `assets/kleding/` (11)
+#### `assets/kleding/` (17)
 
 - `kledingrek.glb` **Rijdend kledingrek met 14 verschillende spijkerbroeken op broekhangers met klemmen; 156 x 162 x 54 cm**: zelf gemaakt (`tools/kledingrek/kledingrek.py`). *Eigen werk*
 - `klomp-husta-500.glb` **Klomp Husta 500, zwart, maat 44**: zelf gemaakt (`tools/ubc/klomp.py`). *Eigen werk (Husta is een merknaam)*
+- `meervalhandschoen.glb` **Meervalhandschoen**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `regenjas.glb` **Regenjas aan een kleerhanger, 82 cm; knoop haak**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `spijkerbroek.glb` **Losse spijkerbroek op een broekhanger met klemmen; 50 x 123 cm**: zelf gemaakt (`tools/kledingrek/kledingrek.py`). *Eigen werk*
+- `waadpak-bob-bruin-hangend.glb` **Bobs bruine neopreen borstwaadpak**: zelf gemaakt (`tools/waadpak/bouw.py`). *Eigen werk*
+- `waadpak-bob-bruin.glb` **Bobs bruine neopreen borstwaadpak met waadriem en grijze laarzen**: zelf gemaakt (`tools/waadpak/bouw.py`). *Eigen werk*
 - `waadpak-bob-hangend.glb` **Waadpak van Bob, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-bob.glb` **Waadpak van Bob: Fox Lightweight Green Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-dave-hangend.glb` **Waadpak van Dave, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-dave.glb` **Waadpak van Dave: Shakespeare Sigma Neopreen Waadpak**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
+- `waadpak-neopreen-groen-hangend.glb` **Waadpak groen neopreen**: zelf gemaakt (`tools/waadpak/bouw.py`). *Eigen werk*
+- `waadpak-neopreen-groen.glb` **Waadpak groen neopreen**: zelf gemaakt (`tools/waadpak/bouw.py`). *Eigen werk*
 - `waadpak-paul-hangend.glb` **Waadpak van Paul, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-paul.glb` **Waadpak van Paul: Fox Rage Neoprene Waders**: zelf gemaakt (`tools/waadpak/bouw.py`); neopreen ambientCG Fabric030 en rubber Rubber004 (CC0). *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
 - `waadpak-wim-hangend.glb` **Waadpak van Wim, dubbelgevouwen over een railing**: zelf gemaakt (`tools/waadpak/bouw.py`); nylon ambientCG Fabric036 en Rubber004. *Eigen werk; texturen CC0 (ambientCG); merknamen en logo's van Fox / Shakespeare*
@@ -996,7 +1100,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `wim.glb` **Wim**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); Kleren omgekleed op 1-12 (tools/ubc/omkleden.sh wim; het lijf bleef gelijk): donkerblauw T-shirt met print naar Wims eigen shirt (Spreadshirt-ontwerp, https://www.spreadshirt.de/shop/design/angler+barsch+fischen+angeln+barsch+geschenk+sticker+groesse+s+10+x+10+cm-D6015ae441190e6733dd9f3bb), nagetekend voor het spel (tools/ubc/print-wim.py; letters Big Shoulders Stencil, Patric King, SIL OFL 1.1; foto van het echte shirt: voorbeeld/2026-12-01_21-17-24.jpg); lijf naar lengte en gewicht (Bob 1-12): MakeHuman (CC0) gewicht en ronde buik naar BMI (tools/ubc/mh.py, bouw.py). *CC0 (lijf, bewegingen); print: nagetekend naar een Spreadshirt-ontwerp van MaOne (het shirt dat Wim zelf heeft); letter SIL OFL 1.1; klompen eigen werk* — <https://github.com/slopwarefactory/terra>
 - `wouter.glb` **Wouter**: Universal Base Characters (Quaternius, CC0; Regular Male, via github.com/slopwarefactory/terra) + Universal Animation Library (Quaternius, CC0); de pet: "Baseball Cap" van neutralize (Sketchfab, CC BY 4.0); sneakers: “Nike Dunks (Game Ready / 2K PBR)” van meerschaumdigital (Sketchfab, CC BY 4.0), donker gemaakt. *CC0 + CC BY 4.0 (pet, sneakers)* — <https://github.com/slopwarefactory/terra>
 
-#### `assets/meubels/` (20)
+#### `assets/meubels/` (22)
 
 - `adirondack.glb` **Adirondack-stoel**: “Adirondack Chair” van MoralesRandy — Sketchfab. *CC BY 4.0*
 - `band.glb` **Autoband**: “Old Tyre” — Poly Haven. *CC0*
@@ -1012,7 +1116,9 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `parasol.glb` **Parasol**: “White outdoor Umbrella” van Ngo.Phuoc.Truong — Sketchfab. *CC BY 4.0*
 - `picknicktafel.glb` **Picknicktafel**: “Wooden Picnic Table - 4096px²” van mark-peters — Sketchfab c7d39c0bcee04553894d0de081d3aa9c, verlengd met tools/meubels/picknicktafel-lang.mjs. *CC BY 4.0* — <https://sketchfab.com/3d-models/c7d39c0bcee04553894d0de081d3aa9c>
 - `plant-groot.glb` **Potplant**: “Potted Plant 01” — Poly Haven. *CC0*
+- `plant-groot.ver.glb` **Potplant , lichte versie voor op afstand**: “Potted Plant 01” — Poly Haven. *CC0*
 - `plant-pot.glb` **Potplant**: “Potted Plant 02” — Poly Haven. *CC0*
+- `plant-pot.ver.glb` **Potplant, lichte versie voor op afstand**: “Potted Plant 02” — Poly Haven. *CC0*
 - `prullenbak.glb` **Prullenbak**: “Black Trash Can” van Jerovdl — Sketchfab. *CC BY 4.0*
 - `rotanstoel.glb` **Rotan stoel**: “Rattan Dining Chair” van fqrhmn — Sketchfab. *CC BY 4.0*
 - `tafeltje.glb` **Kunststof tafeltje**: “Low-Poly Plastic Stool / Small Outdoor Table” van lucas.n.cerone — Sketchfab. *CC BY 4.0*
@@ -1026,7 +1132,7 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `paul.png` **Portret Paul**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 - `wim.png` **Portret Wim**: zelf gemaakt (`tools/mensen/cartoon.py`). *eigen werk*
 
-#### `assets/spullen/` (40)
+#### `assets/spullen/` (46)
 
 - `afdekzeil-gevouwen.glb` **Afdekzeil wit 3 x 4 m**: zelf gemaakt (`tools/zeil/afdekzeil-gevouwen.py`); weefseltextuur uit ambientCG Fabric014. *Eigen werk; textuur ambientCG CC0*
 - `afdekzeil-uitklap.glb` **Afdekzeil wit 3 x 4 m, uitklapbaar**: zelf gemaakt (`tools/zeil/afdekzeil-uitklap.py`); weefseltextuur uit ambientCG Fabric014. *eigen werk; textuur CC0 (ambientCG)*
@@ -1045,6 +1151,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `kip-cashew.glb` **Bord kip met witte rijst , 24 cm**: “Singapore Chicken Rice” van VDOFX — Sketchfab (uid 17178469a639453491ad907195cd443d). *CC BY 4.0* — <https://sketchfab.com/3d-models/17178469a639453491ad907195cd443d>
 - `koelvries-wormen.glb` **Bosch KGV33VWEA gevuld met 108 bekertjes Canadese dauwwormen**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
 - `koelvries.glb` **Koel-vriescombinatie Bosch Serie 4 KGV33VWEA**: zelf gemaakt (`tools/koelbox/bosch-kgv33vwea.py`). *eigen werk*
+- `leefnet-opgevouwen.glb` **Leefnet 3 m**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `leefnet.glb` **Leefnet 3 m**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `lepel.glb` **Grote opscheplepel, wit plastic**: “Wooden Ladle Spoon” van creativejenna — Sketchfab (uid d12eadb24d774c889fde840e5fca767d). *CC BY 4.0* — <https://sketchfab.com/3d-models/d12eadb24d774c889fde840e5fca767d>
 - `madcat-boei.glb` **MADCAT Inflatable Tubeless meerval-boei**: zelf gemaakt (`tools/boei/boei.py`). *Eigen werk; merkopdruk MADCAT/DAM uit productfoto*
 - `marlboro-pakje.glb` **Pakje Marlboro**: zelf gemaakt (`tools/bouwstenen/doos.py`). *Eigen werk (Marlboro is een merk van Philip Morris)*
@@ -1055,6 +1163,8 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `onthaaktang.glb` **Lange onthaaktang**: “Long Nose Pliers” — lemanitek, Sketchfab (uid ee043caa829e40fd9e17767d624b57db). *CC BY 4.0* — <https://sketchfab.com/3d-models/ee043caa829e40fd9e17767d624b57db>
 - `poepzak.glb` **Nicoles poepzakje**: “plastic Bag” — saruedaacevedo, Sketchfab (uid b91fdb59320d48189c9d6047a1411836). *CC BY 4.0* — <https://sketchfab.com/3d-models/b91fdb59320d48189c9d6047a1411836>
 - `riek.glb` **Riek of spitvork: 4 rood gelakte tanden**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
+- `samla-22l.glb` **IKEA SAMLA 22 l**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
+- `samla-45l.glb` **IKEA SAMLA 45 l**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `schep.glb` **Schep**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
 - `schepnet.glb` **Heel oud schepnetje van Nicole: verbleekt net met gaten**: Het netje uit “Fishing Supplies Set” — FrodoUndead, Sketchfab (uid 8742c7af23584443a42c24e52d25b60c), los gehaald, op maat en oud gemaakt (tools/schepnet/schepnet.py, schepnet-textuur.py); roest Poly Haven rust_coarse_01 (CC0). *CC BY 4.0* — <https://sketchfab.com/3d-models/8742c7af23584443a42c24e52d25b60c>
 - `schoffel.glb` **Schoffel**: zelf gemaakt (`tools/bouwstenen/gereedschap.py`); houtnerf van de steel uit ambientCG Wood049 (CC0), lichter gemaakt naar essenhout (tools/gereedschap/hout.py). *Eigen werk (houtnerf: ambientCG Wood049, CC0)*
@@ -1063,9 +1173,11 @@ Alles wat niet zelf gemaakt is, is vrij te gebruiken onder de licentie die erbij
 - `strontschep.glb` **Nicoles strontschep**: “Dustpan” — KargaEntiti, Sketchfab (uid 1cb11820b7964b2186bb37b62ca7f9f9). *CC BY 4.0* — <https://sketchfab.com/3d-models/1cb11820b7964b2186bb37b62ca7f9f9>
 - `tennisbal.glb` **Tennisbal , ⌀ 6,7 cm**: zelf gemaakt (`tools/bouwstenen/bal.py`). *Eigen werk*
 - `vistas-carryall.glb` **Vistas: Trakker NXG Carryall 55L**: zelf gemaakt (`tools/tassen/vistas-carryall.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `vistas-eva.glb` **Waterdichte EVA-tas 50 x 30 x 30 cm**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `vistas-foudraal.glb` **Vistas: Trakker NXG 3 Rod Sleeve 12ft**: zelf gemaakt (`tools/tassen/vistas-foudraal.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-koeltas.glb` **Vistas: Trakker NXG Chilla Bag Standard**: zelf gemaakt (`tools/tassen/vistas-koeltas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `vistas-rugzak.glb` **Vistas: Trakker NXG 45 Litre Rucksack**: zelf gemaakt (`tools/tassen/vistas-rugzak.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
+- `vistas-schouder.glb` **Schoudertas voor kunstaas 38 x 26 x 22 cm**: zelf gemaakt (`tools/bouwstenen/bs.py`). *Eigen werk*
 - `vistas-tackletas.glb` **Vistas: Trakker NXG Compact Tackle Bag**: zelf gemaakt (`tools/tassen/vistas-tackletas.py`). *eigen werk; textuur uit productfoto (Trakker/Angling Direct)*
 - `voerschep.glb` **Ultimate Bait Scoop with Handle**: zelf gemaakt (`tools/voerschep/voerschep.py`). *Eigen werk (Ultimate-logo is merk van Ultimate)*
 

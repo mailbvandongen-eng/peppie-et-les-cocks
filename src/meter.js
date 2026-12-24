@@ -64,7 +64,7 @@ export function maakMeter({ W, speler, modus, mensen, invoer }) {
   function doe(w, { leider = false, extern = false } = {}) { if (!w?.m || S.bezig.has(w)) return false; const g = G();
     S.bezig.set(w, { t: 0, in: g.in_s ?? 0.35, houd: bereik(g.houd_s, 1.9), uit: g.uit_s ?? 0.45, leider, extern, groot: leider ? 1 : tussen(0.85, 1) });
     S.log.push({ wie: w.m.naam, leider, extern }); if (S.log.length > 40) S.log.shift();
-    if (leider) nadoen(w); return true; }
+    if (leider) nadoen(w); if (leider && w.m.naam === "wim") W.worms?.zeg("meter", { dader: w, na: 1.0 });   /* (Bob 25-12) soms roept een ander AMAZING of BRILLIANT (src/wormsstem.js) */ return true; }
   /** De anderen zien het: wie dichtbij is, Wim kan zien en niets doet, doet het met kans na_kans na (na een korte pauze). */
   function nadoen(w) { const g = G(), r = g.na_m ?? 8, kans = g.na_kans ?? 0.3, p = w.g.position, sp = speler()?.w;
     for (const x of mensen()) { if (x === w || x === sp || !vrij(x)) continue; const q = x.g.position; if (afstandXZ(p, q) > r || Math.abs(p.y - q.y) > 2.5) continue;

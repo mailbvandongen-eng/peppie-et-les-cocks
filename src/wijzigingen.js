@@ -6,6 +6,9 @@
 // Het scherm komt vanzelf terug zodra het bovenste blok anders is dan wat iemand al gezien heeft (titel + wanneer). Een kleine reparatie
 // zonder iets om te vertellen: geen nieuw blok, dan komt het scherm ook niet.
 export const WIJZIGINGEN = [
+  { wanneer: "25-12", titel: "Worms-stemmen", punten: [
+    "Af en toe roept iemand een kreet uit Worms: bij een cobra, een klap, een plons in de rivier of een mooie vis.",
+  ] },
   { wanneer: "18-12", titel: "Lampen op de heli", punten: [
     "De reddingshelikopter heeft nu echte lampen: rood, groen en een witte flitser. 's Nachts schijnt zijn zoeklicht op het water.",
     "In het gastenhuis staat de tv nu met het scherm naar de bank.",

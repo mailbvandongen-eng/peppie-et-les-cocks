@@ -67,7 +67,7 @@ export async function maakZwemmen({ scene, dom, W, geluid, spetter, laad }) {
     /** De vissen uit de emmer in het bad. */
     loslaten(p) { const r = rand(p); for (const v of S.lijst ?? []) laatLos(v, r.p.clone().addScaledVector(r.naar, tussen(0.4, 1.2))); S.lijst = []; S.emmer = 0; },
     /** Springen: soort = "bommetje" of "kopsprong"; w = de speler. */
-    spring(soort, w, p) { const r = rand(p); S.soort = soort; S.naar.copy(r.naar); S.yaw = Math.atan2(r.naar.x, r.naar.z); S.p.copy(r.p).addScaledVector(r.naar, -0.2); S.p.y = ZB.y;
+    spring(soort, w, p) { W.worms?.zeg("spring", { dader: w, na: 0.15 });   /* (Bob 25-12) soms JUMP (src/wormsstem.js) */ const r = rand(p); S.soort = soort; S.naar.copy(r.naar); S.yaw = Math.atan2(r.naar.x, r.naar.z); S.p.copy(r.p).addScaledVector(r.naar, -0.2); S.p.y = ZB.y;
       const ver = soort === "kopsprong" ? 2.6 : 1.4, op = soort === "kopsprong" ? 2.4 : 3.6; S.v.copy(r.naar).multiplyScalar(ver).setY(op); S.onder = false; zet("afzet"); },
     /** Eén stap. c = { w, stuur {x, y}, invoer, camYaw }. Geeft { klaar: plek op de kant | null, A, B, hoofd }. */
     stap(dt, c) {
