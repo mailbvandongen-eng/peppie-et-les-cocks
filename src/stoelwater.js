@@ -60,7 +60,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
     if (w.eigen) { w.eigen.visible = false; w.eigen = null; } leven?.los?.(w);   // de drank is weg (in de Lot)
     Object.assign(w, { zit: false, staat: false, valt: false, klets: false, houding: null, mep: null, zitVoet: null, inDeLot: true });
     P.set(w, { fase: "vlucht", t: 0, d, rel, r: r.clone(), route: z.route, klaar: z.klaar, speler: !!z.speler, p: V(), v: V(), yaw: Math.atan2(r.x, r.z) });
-    z.kreet = kreet(w); geluid.speel("trap", { gain: 0.9 }); return true;
+    z.kreet = kreet(w); geluid.speel("trap", { gain: 0.9 }); W.worms?.zeg("water", { slachtoffer: w, na: 0.8 });   /* (Bob 25-12) soms een Worms-zin: BYEBYE, NOOO … (src/wormsstem.js) */ return true;
   }
 
   /** Het hoofd op hoogte y (de zwembewegingen hebben hun eigen hoogte), zoals src/zwemmen.js. */
@@ -111,6 +111,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
       const u = S.uit, p = w.g.position, d = afstandXZ(p, u.land), yaw = Math.atan2(u.land.x - p.x, u.land.z - p.z); w.g.rotation.set(0, yaw, 0); w.m.zet("lopen", 0.8); w.m.mixer.update(dt);
       if (d < 0.15) { zet(S, "druipt"); } else { const s = Math.min(d, 0.9 * dt); p.x += Math.sin(yaw) * s; p.z += Math.cos(yaw) * s; const y = W.vloer(p.x, p.z); p.y += (y - p.y) * Math.min(1, dt * 6); }
     } else if (S.fase === "druipt") {   // even uithijgen en druipen
+      if (!S.wraak) { S.wraak = true; W.worms?.zeg("wraak", { slachtoffer: w, dader: null, vervolg: true, na: 0.4 }); }   // (Bob 25-12) soms wraak: REVENGE … (src/wormsstem.js)
       w.m.zet("uithijgen"); w.m.mixer.update(dt); if ((S.drup = (S.drup ?? 0) - dt) <= 0) { S.drup = 0.22; spetter?.(w.m.plek("DEF-hips"), 2, 0.12); }
       if (S.t > (S.speler ? 1.2 : bereik(g.druipen_s, 2.5))) { if (S.speler) return "klaar"; S.punten = S.route?.() ?? []; zet(S, "terug"); }
     } else if (S.fase === "terug") {   // terug naar zijn plek, langs de punten van de route
@@ -149,7 +150,7 @@ export function maakStoelWater({ W, dom, geluid, spetter, leven }) {
       if (nw) { if (best.extern) { best.opSchop?.(nw.r); const b = best.d.body; b.type = 1; b.wakeUp(); const vh = bereik(g.vaart_ms, 3.2) + Math.max(0, nw.d - 0.6) * 1.2; b.velocity.set(nw.r.x * vh, bereik(g.omhoog_ms, 2.8), nw.r.z * vh); geluid.speel("trap", { gain: 0.9 }); return { w: best.w, soort: "water" }; }
         lanceer(best, nw.r, nw.d); return { w: best.w, soort: "water", kreet: best.kreet }; }
       // een zachte schop: de stoel schuift onder hem vandaan, hij valt op de steiger (src/steigertalk.js ziet dat zijn stoel weg is)
-      const b = best.d.body; b.type = 1; b.wakeUp(); const k = Math.max(2.2, 4.5 * kracht / Math.sqrt(b.mass)); b.velocity.set(f.x * k, 1.0, f.z * k);   /* ver genoeg (± een halve meter) dat hij er echt af valt */ geluid.speel("trap", { gain: 0.7 }); return { w: best.w, soort: "steiger" };
+      const b = best.d.body; b.type = 1; b.wakeUp(); const k = Math.max(2.2, 4.5 * kracht / Math.sqrt(b.mass)); b.velocity.set(f.x * k, 1.0, f.z * k);   /* ver genoeg (± een halve meter) dat hij er echt af valt */ geluid.speel("trap", { gain: 0.7 }); W.worms?.zeg("valt", { slachtoffer: best.w, na: 0.5 }); return { w: best.w, soort: "steiger" };
     },
     /** Iemand anders schopte jouw stoel (samen spelen): z = { w, d, route, klaar, speler: true }, r = de richting. Geeft true als je erin gaat. */
     jijErin(z, r) { if (!z.d || P.has(z.w)) return false; const c = z.d.body.position, nw = naarWater(c, r, 2.5) ?? (() => { for (let a = 0; a < 6.28; a += 0.4) { const q = V(Math.sin(a), 0, Math.cos(a)), d = waterIn(c, q, 2.5); if (d != null) return { r: q, d }; } return null; })();

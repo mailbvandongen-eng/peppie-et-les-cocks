@@ -189,7 +189,7 @@ export async function maakSteigertalk({ camera = null, dom, W, scene, fys, leven
       // typen, dan stopt de stem meteen; is de chat weer dicht, dan gaat het verder.
       { const chat = document.querySelector("#chatInvoer"), typt = !!chat && !chat.hidden, G = W.gedrag?.steigertalk ?? {};
         if (typt) { if (T.speelt) { geluid.stopStem?.(); T.speelt = false; } T.geluidT = Math.max(T.geluidT ?? 0, 0.8); }
-        else if ((T.geluidT -= dt) <= 0) {
+        else if ((T.geluidT -= dt) <= 0 && !W.worms?.bezig) {   // (Bob 25-12) klinkt er net een Worms-zin, dan even wachten (src/wormsstem.js)
           const alle = (geluid.stemmen ?? []).filter((x) => (x.wanneer === "talk-lach" || x.wanneer === "talk-zin") && x.buf);
           if (!T.rij?.length) { T.rij = alle.slice(); for (let i = T.rij.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [T.rij[i], T.rij[j]] = [T.rij[j], T.rij[i]]; } if (T.rij[0] === T.vorige && T.rij.length > 1) T.rij.push(T.rij.shift()); }
           const s_ = T.rij.shift(), duur = s_ ? geluid.speelStem?.(s_) ?? 0 : 0; T.vorige = s_; T.speelt = duur > 0;

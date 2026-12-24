@@ -136,7 +136,7 @@ const geluid = { ctx: null,
   buf: {}, stemmen: [], lus: {},
   async laad() { if (this.geladen) return; this.geladen = true; const c = this.ctx;
     for (const n of ["auw", "plons-meerval", "slip", "reel", "rivier-vogels", "kabbelen", "wind-bomen", "haan", "kippen", "kip-dichtbij", "proost", "slok", "klap", "zwiep", "oef", "trap", "beetmelder", "motor", "autodeur", "motorstart", "krekels-avond", "wim-heerlijk", "rekening-120", "jan-niet-om", "jan-stabiel", "wim-niet-leuk", "haak-zit-er-nog-in", "schapen", "schaap-bang", "ezel", "knap", "poep", "zeil-stap", "boot-bots", "boef", "kip-schrik", "hengelbel", "bel", "fles-neer", "pellets-bak", "pellets-roeren", "maaier", "maaier-start", ...["boer-1", "boer-2", "boer-3", "boer-4", "boer-5", "boer-6", "scheet-1", "scheet-2", "scheet-3", "scheet-4", "scheet-5", "scheet-6", "aansteker"].map((x) => "talk/" + x) /* (Bob 5-12) boeren, scheten en de aansteker bij de steigertalk (src/rookwijn.js) */ /* de zitmaaier (Bob 5-12) */ /* restaurantbelletje op de tafel (lokaal 1-12) */]) fetch(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((a) => a && c.decodeAudioData(a)).then((b) => { if (b) this.buf[n] = b; }).catch(() => {});
-    fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
+    fetch(`assets/geluid/stemmen.json?v=${window.VERSIE ?? ""}`).then((r) => (r.ok ? r.json() : [])).then((l) => { this.stemmen = l; for (const s_ of l) if (!s_.lui) fetch(`assets/geluid/${s_.bestand}`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((b) => { s_.buf = b; }).catch(() => {}); }).catch(() => {}); },
   /** Muziek (de JBL): als gewone audio, pas geladen als hij aangaat, en niet uitgepakt in het geheugen (scheelt ± 100 MB op de telefoon). */
   muziek(n, sterk) { this.mz ??= {}; let a = this.mz[n];
     if (!a && sterk > 0.02) { a = this.mz[n] = new Audio(`assets/geluid/${n}.mp3?v=${window.VERSIE ?? ""}`); a.loop = true; a.preload = "auto"; }
@@ -157,7 +157,7 @@ const geluid = { ctx: null,
   /** (Bob 4-12) één bepaalde opname uit stemmen.json afspelen (steigertalk); geeft de duur (s), of 0 als hij er (nog) niet is. */
   /** (Bob 4-12) stemmen iets sneller en dus hoger ("een beetje Donald Duck"): assets/gedrag.json steigertalk.stem_snelheid */
   get stemTempo() { return W.gedrag?.steigertalk?.stem_snelheid ?? 1.2; },
-  speelStem(s_) { if (!s_?.buf || !this.ctx) return 0; this.stopStem(); const b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.playbackRate.value = this.stemTempo; b.connect(this.ctx.destination); b.start(); this.stemBron = b; this.spreker(s_); return s_.buf.duration / this.stemTempo; },
+  speelStem(s_) { if (!s_?.buf || !this.ctx) return 0; this.stopStem(); const b = this.ctx.createBufferSource(); b.buffer = s_.buf; b.playbackRate.value = this.stemTempo; b.connect(this.ctx.destination); b.start(); this.stemBron = b; this.stemTot = this.ctx.currentTime + s_.buf.duration / this.stemTempo; this.spreker(s_); return s_.buf.duration / this.stemTempo; },   /* stemTot: tot wanneer er een echte stem klinkt (src/wormsstem.js wacht daarop) */
   /** (Bob 4-12) wie praat: zijn kop met de tekst er kort onder in de hoek (ook te lezen met het geluid uit). Gelach heeft geen wie of tekst: dan niets. */
   spreker(s_) { const el = document.querySelector("#spreker"); if (!el) return; clearTimeout(this.sprekerT); if (!s_?.tekst || spel.modus !== "talk") { el.hidden = true; return; }   /* (Bob 5-12) alleen bij steigertalk */
     el.querySelector("img").hidden = !s_.wie; if (s_.wie) el.querySelector("img").src = plaatje(s_.wie); el.querySelector("span").textContent = s_.tekst; el.hidden = false;
@@ -418,7 +418,7 @@ const kippen = new Kippen(scene, {
   W.iemandBij = (x, z, r = 0.45, zelf = null) => [...Object.values(C), ...(W.bewonersLijst ?? [])].some((w) => w !== zelf && w.g.visible && Math.hypot(x - w.g.position.x, z - w.g.position.z) < r); }
 for (const w of Object.values(C)) w.grondY = () => { const p = w.g.position; return W.vloerLoper(p.x, p.z, Math.max(p.y, W.vloer(p.x, p.z)), 0.13, w.g.rotation.y); };   // met de randen (lokaal 1-12)
 W.vecht = maakVechten({ kippen, geluid, slaper: () => (spel.modus === "vrij" ? W.wakker : null) /* de slaper in de toren wakker slaan (Bob 5-12, src/wakker.js) */, duw: (p, r, k) => W.fys.duw(p, r, k), wapen: () => (W.fys?.vast?.knuppel ? W.breuk?.hand(peppie) ?? "R" : false) /* de stoelpoot (src/stoelbreuk.js), in welke hand: "L" = linkshandig (lokaal 2-12) */, speler: () => ({ w: peppie, loop }), anderen: () => [...rest, ...(W.bewonersLijst ?? [])].filter((w) => w !== peppie && !w.inDeLot) /* speel je Jan of Nicole, dan sla je jezelf niet (Bob 5-12); niet wie in de Lot ligt (Bob 6-12) */, terug: (w) => W.talk?.zitWeer(w) || w.terug?.() /* (Bob 6-12) bij de steigertalk: weer op zijn stoel */,
-  schopStoel: (p, r, k) => W.stoelWater?.schop(p, r, k, zittersNu()) ?? null,   // (Bob 6-12) de stoel onder iemand vandaan schoppen: bij het water met stoel en al de Lot in (src/stoelwater.js)
+  schopStoel: (p, r, k) => W.stoelWater?.schop(p, r, k, zittersNu()) ?? null, stem: (...a) => W.worms?.zeg(...a),   // stem: (Bob 25-12) de Worms-stemmen (src/wormsstem.js)   // (Bob 6-12) de stoel onder iemand vandaan schoppen: bij het water met stoel en al de Lot in (src/stoelwater.js)
   // een maat die geraakt wordt of op je afkomt, gaat niet door de tafel, een auto, een muur of een ander heen (Bob 30-11)
   mag: (w, x, z) => !W.inTafel?.(x, z) && !W.inHuis(x, z) && !W.botst?.(x, z, w.g.position, w) && Math.hypot(x - loop.pos.x, z - loop.pos.z) > 0.5,
   // jij krijgt een klap: even wankelen, een stukje achteruit
@@ -721,6 +721,7 @@ W.controller = maakController({ invoer, cam, klem, icoon,
   speler: () => ({ w: peppie, loop, naam: spelerNaam }), modus: () => spel.modus, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])].filter((w) => w !== peppie),
   omverSpeler: (r) => { if (spel.modus === "vrij" && !loop.trap) loop.trap = { t: 0, r: r.clone(), y0: loop.pos.y }; } }).catch((e) => { console.warn("cobra:", e.message); return null; });
 /* (Bob 16-12) de meter van Wim: alleen Wim heeft de knop, de rest doet het soms na (src/meter.js) */ W.meter = (await import("./meter.js")).maakMeter({ W, invoer, speler: () => ({ w: peppie, loop, naam: spelerNaam }), modus: () => spel.modus, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])] });
+/* (Bob 25-12) de Worms-stemmen: Bobs eigen opnames, af en toe op een passend moment (src/wormsstem.js) */ W.worms = (await import("./wormsstem.js")).maakWormsStem({ W, geluid, camera, speler: () => ({ w: peppie, loop }), modus: () => spel.modus, mensen: () => [...Object.values(C), ...(W.bewonersLijst ?? [])] });
 /** De stick (of WASD) als richting. */
 function stuur() { const k = invoer.toets, x = invoer.x + (invoer.padX ?? 0) + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = invoer.y + (invoer.padY ?? 0) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); return { x: klem(x, -1, 1), y: klem(y, -1, 1) }; }
 
@@ -792,9 +793,9 @@ function stapDril(dt, haalt) {
   return "bezig";
 }
 function stopDril(uit) { dril.aan = false; hud.span.hidden = hud.meter.hidden = true;
-  if (uit === "los" || uit === "breuk") setTimeout(() => geluid.speel("haak-zit-er-nog-in", { gain: 1 }), 900);   // (Bob 1-12) een echte opname uit Bobs video: de vis is weg, de haak zit er nog in
+  if (uit === "los" || uit === "breuk") { setTimeout(() => geluid.speel("haak-zit-er-nog-in", { gain: 1 }), 900); W.worms?.zeg("kwijt", { na: 1.2 + (geluid.buf["haak-zit-er-nog-in"]?.duration ?? 1.5) }); }   // (Bob 25-12) en soms daarna BUMMER, MISSED … (src/wormsstem.js)   // (Bob 1-12) een echte opname uit Bobs video: de vis is weg, de haak zit er nog in
   return uit; }
-function vangst(vis) { W.meter?.vangst?.(vis.rommel ? 0 : vis.lengte);   /* (Bob 16-12) een grote vis: iemand dichtbij laat soms zien hoe groot */   /* (Bob 4-12) niet meer ook in de oude 'emmer' (src/zwemmen.js): de vis in je handen (src/spullen.js zwembad) is de enige; anders hield je hem vast nadat je hem losliet */
+function vangst(vis) { W.meter?.vangst?.(vis.rommel ? 0 : vis.lengte); if (!vis.rommel) W.worms?.zeg("vangst", { groot: vis.lengte >= (W.gedrag?.wormsstem?.groot_m ?? 1.2), na: 0.7 });   /* (Bob 25-12) soms AMAZING, PERFECT … (src/wormsstem.js) */   /* (Bob 16-12) een grote vis: iemand dichtbij laat soms zien hoe groot */   /* (Bob 4-12) niet meer ook in de oude 'emmer' (src/zwemmen.js): de vis in je handen (src/spullen.js zwembad) is de enige; anders hield je hem vast nadat je hem losliet */
  if (vis.rommel) { const g = vis.rommel.grappen ?? [], tekst = g.length ? kies(g) : `${vis.soort}…`; meld(tekst, 4.5); geluid.speel("plons-meerval", { gain: 0.25, rate: 1.5 }); return tekst; }   // rommel telt niet als vangst (S15, lokaal 1-12)
   const cm = Math.round(vis.lengte * 100), tekst = vis.lengte >= 1 ? `${vis.soort} · ${vis.lengte.toFixed(2).replace(".", ",")} m` : `${vis.soort} · ${cm} cm`; W.samen?.vangst(vis.soort, tekst.split(" · ")[1], vis.rommel ? null : vis.lengte); if (!vis.rommel) W.score?.eigen(spelerNaam, vis);   /* het scorebord (Bob 4-12) */ spel.vangsten.push(vis); meld(tekst, 4); geluid.goed(); geluid.speel("plons-meerval", { gain: 0.6 });
   if (spel.vrij) W.spullen.zwembad?.neem(vis);   // vrij spelen: je neemt hem mee, om in het zwembad los te laten (S16, lokaal 1-12)
@@ -903,7 +904,7 @@ function stapKant(dt) {
     knoppen({ A: onder ? "Sla aan!" : "Haal in" });
     if (!onder && k.t > k.wacht) { k.fase = "beet"; k.t = 0; geluid.piep(); spetter(k.doel, 6, 0.4); }
     else if (onder && invoer.Atik) { k.vis = rommel("kant") ?? nieuweVis(); /* soms rommel (S15, lokaal 1-12) */ k.fase = "dril"; beginDril(k.vis, loop.pos.distanceTo(k.doel)); }
-    else if (onder && k.t > 1.6) { meld("Te laat… weg is hij"); k.fase = "loop"; }
+    else if (onder && k.t > 1.6) { meld("Te laat… weg is hij"); W.worms?.zeg("kwijt", { na: 0.3 }); k.fase = "loop"; }
     else if (!onder && invoer.Atik) k.fase = "loop";
   } else if (k.fase === "dril") {
     peppie.m.zet("staan"); peppie.m.mixer.update(dt); const uit = stapDril(dt, invoer.A);
@@ -1074,7 +1075,7 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
     if (invoer.Atik) { // aanslaan
       if (pakt) { const v = pakt; wolken.aanbeet(v, b.top.x, b.top.z, b.aas); /* (16-12) de aanbeet: hij slaat om zich heen, dan een wolk (src/meerval.js Wolken) */ aasgedrag.pakt = null; v.nieuws = false; v.lok = null; v.vast = true; b.vis = v; drilB = new Dril(v, b.aas); geluid.stem(v.lengte >= 1.5 ? "groot" : "beet"); spetter(top.clone().setY(0), 12, 0.5); zetBodycam(true); hud.missie.style.opacity = 0; meld(v.soort === "Meerval" ? "Vast! Draai in (rode knop), pomp met ▲ ▼" : "Vast!", 2.5); }
       else if (bodemTop - b.aas < 0.4 && (b.vis = rommel("belly"))) { drilB = new DodeDril(b.vis, b.aas); meld("Vast… maar er zit geen leven in.", 2.5); }   // aanslaan met het aas op de bodem: soms rommel (S15, lokaal 1-12)
-      else { aasgedrag.mis(vb.alle(), b.top); b.aas = Math.max(0.3, b.aas - 0.7); } }
+      else { aasgedrag.mis(vb.alle(), b.top); b.aas = Math.max(0.3, b.aas - 0.7); if (r.pluk > 0.05) W.worms?.zeg("kwijt", { na: 0.3 }); } }   /* (Bob 25-12) mis terwijl er geplukt werd: soms MISSED (src/wormsstem.js) */
     const bijKant = spel.vrij && W.oever(b.pos.x, b.pos.z) < 7; knoppen({ A: " ", B: bijKant ? "Uitstappen" : strepen() ? "Hengel" : null, hoogte: true }); hud.A.classList.add("rood"); if (bijKant && invoer.Btik) { uitstappen(); return; } if (!bijKant && strepen() && invoer.Btik) wisselHengel();
     zetLijn(top, V(top.x, -b.aas + 0.016, top.z), 0); bbAas.visible = true; bbAas.position.set(top.x, -b.aas, top.z); bbAas.rotation.y = b.klok * 0.3; for (const [i, w] of bbAas.userData.wormen.entries()) w.rotation.y = Math.sin(b.klok * 2 + i) * 0.15;   /* (Bob 3-12) het aas hangt aan het eind van de lijn, tot op elke diepte (eerst stopte de lijn op 2,5 m, zonder aas) */
     hud.tel.textContent = `${bodem.toFixed(1)} m diep · aas ${b.aas.toFixed(1)} m${r.aan ? " · ze zijn aan!" : ""}`;
@@ -1098,7 +1099,7 @@ function stapBelly(dt) { bbAas.visible = false;   /* alleen als je het aas laat 
     if (uit !== "bezig") { b.vis = null; drilB = null; v.vast = false; zetBodycam(false); geluid.zet("slip", 0); geluid.zet("reel", 0); hud.span.hidden = hud.meter.hidden = true;
       if (uit === "binnen" && v.rommel) { vangst(v); if (!aanLijn.g) toonRommel(v); aanLijn.t = 0; }   // rommel: een grap, en het ding hangt even aan de lijn (S15, lokaal 1-12)
       else if (uit === "binnen") { geluid.speel("plons-meerval"); geluid.stem("binnen"); const tekst = vangst(v); vb.weg(v); spetter(b.pos.clone().addScaledVector(f, 0.9), 40, 1.2); if (v.soort === "Meerval" && v.lengte >= 2) einde(true, `${tekst}. Een echte reus!`); else meld(v.soort === "Meerval" ? `${tekst}. Nog geen twee meter…` : tekst, 4); }
-      else { meld(uit === "breuk" ? "Lijnbreuk! De slip zat op slot." : "Los… de lijn hing slap toen hij omhoog kwam.", 4); geluid.fout(); v.x0 += tussen(-6, 6); } }
+      else { meld(uit === "breuk" ? "Lijnbreuk! De slip zat op slot." : "Los… de lijn hing slap toen hij omhoog kwam.", 4); geluid.fout(); W.worms?.zeg("kwijt", { na: 0.6 }); v.x0 += tussen(-6, 6); } }
     hud.tel.textContent = `${bodem.toFixed(1)} m diep`;
   }
   if (aanLijn.g && !drilB) stapRommel(dt, top, null, 0.25);   // binnengehaalde rommel aan de lijn (S15, lokaal 1-12)
@@ -1594,6 +1595,7 @@ function lusBeeld(t) {
   W.breuk?.stap(dt);   // stoelbreuk: een bot die doorzakt, de poot eruit trekken, de poot als knuppel in de hand (src/stoelbreuk.js)
   W.leven.ruimOp();   // wie dit beeld niet meer drinkt (vecht, loopt terug, is weg, jij doet iets anders): zijn drank terug op tafel of weg, nooit in de lucht (lokaal 1-12)
   W.langs?.stap(dt);   // de karperboot van Lot Experience (src/langsvaart.js)
+  W.worms?.stap(dt);   // (Bob 25-12) de Worms-stemmen: af en toe een zin (src/wormsstem.js)
   W.redding?.stap(dt); W.paul?.stap(dt);   // (Bob 17-12) de reddingsheli en -boot (src/redding.js), de teckel achter de tennisbal (src/paulspullen.js)
   W.keukenDoen?.stap(dt);   // de koelkastdeur, de pan, de koffie, de tv (src/keukendoen.js)
   W.badmeester?.stap(dt); stapLegeBlikjes(dt); W.kerstKnipper?.(spel.t);   // (Bob 8-12) de lampjes van de kerstboom knipperen   // de badmeester bij het raam en de blaffende teckels (src/badmeester.js, lokaal 2-12)

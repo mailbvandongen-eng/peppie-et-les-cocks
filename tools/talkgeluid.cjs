@@ -22,11 +22,11 @@ let fout = 0; const moet = (ok, wat) => { console.log((ok ? "ok   " : "FOUT ") +
     g.speelStem(lach); out.lachKop = !el.hidden; g.stopStem();
     return out; });
   console.log(JSON.stringify(r));
-  moet(r.stemmen.length === 12 && r.stemmen.every((x) => x.endsWith(":true")), "de 12 opnames staan in stemmen.json en laden");
+  { const talk = r.stemmen.filter((x) => x.startsWith("talk-")); moet(talk.length === 12 && r.stemmen.every((x) => x.endsWith(":true")), `de 12 opnames staan in stemmen.json en laden (${talk.length}; plus ${r.stemmen.length - talk.length} Worms-stemmen, die pas na het startscherm laden)`); }
   moet(r.begin >= 1, "bij het begin van steigertalk klinkt binnen 5 s iets");
   moet(r.na85s >= 8 && r.verschillend >= 8, "daarna continu, steeds een andere opname (geen herhaling voor alles één keer klonk)");
   moet(r.stopt && r.stilBijTypen, "de chat open om te typen: de stem stopt meteen en er begint niets nieuws");
   moet(r.verder, "de chat weer dicht: de stemmen gaan verder");
-  moet(r.kop.zicht && r.kop.img === `assets/portret/${r.kop.wie}.png` && r.kop.tekst === r.kop.verwacht, "bij een zin: de kop van wie het zegt, met de tekst");
+  moet(r.kop.zicht && /assets\/(portret|karakter)\/[a-z]+\.png/.test(r.kop.img) && r.kop.img.includes(`/${r.kop.wie}.png`) && r.kop.tekst === r.kop.verwacht, "bij een zin: de kop van wie het zegt, met de tekst");
   moet(!r.lachKop, "bij gelach: geen kop en geen tekst");
   console.log(fout ? `${fout} fout(en)` : "geen fouten"); await b.close(); process.exit(fout ? 1 : 0); })();

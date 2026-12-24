@@ -60,5 +60,310 @@
   "wanneer": "talk-zin",
   "tekst": "Even lachen.",
   "wie": "bob"
+ },
+ {
+  "bestand": "worms/fire.mp3",
+  "wanneer": "worms-gooi",
+  "lui": true
+ },
+ {
+  "bestand": "worms/incoming.mp3",
+  "wanneer": "worms-gooi",
+  "lui": true
+ },
+ {
+  "bestand": "worms/takecover.mp3",
+  "wanneer": "worms-gooi",
+  "lui": true
+ },
+ {
+  "bestand": "worms/watchthis.mp3",
+  "wanneer": "worms-gooi",
+  "lui": true
+ },
+ {
+  "bestand": "worms/grenade.mp3",
+  "wanneer": "worms-gooi",
+  "lui": true
+ },
+ {
+  "bestand": "worms/kamikaze.mp3",
+  "wanneer": "worms-gooi",
+  "lui": true
+ },
+ {
+  "bestand": "worms/fatality.mp3",
+  "wanneer": "worms-raak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/firstblood.mp3",
+  "wanneer": "worms-raak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/flawless.mp3",
+  "wanneer": "worms-raak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ooff1.mp3",
+  "wanneer": "worms-geraakt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ooff2.mp3",
+  "wanneer": "worms-geraakt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ooff3.mp3",
+  "wanneer": "worms-geraakt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/uhoh.mp3",
+  "wanneer": "worms-geraakt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/whatthe.mp3",
+  "wanneer": "worms-geraakt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/byebye.mp3",
+  "wanneer": "worms-weg-dader",
+  "lui": true
+ },
+ {
+  "bestand": "worms/bungee.mp3",
+  "wanneer": "worms-weg-dader",
+  "lui": true
+ },
+ {
+  "bestand": "worms/oops.mp3",
+  "wanneer": "worms-weg-dader",
+  "lui": true
+ },
+ {
+  "bestand": "worms/nooo.mp3",
+  "wanneer": "worms-weg",
+  "lui": true
+ },
+ {
+  "bestand": "worms/oops.mp3",
+  "wanneer": "worms-weg",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ohdear.mp3",
+  "wanneer": "worms-weg",
+  "lui": true
+ },
+ {
+  "bestand": "worms/wobble.mp3",
+  "wanneer": "worms-weg",
+  "lui": true
+ },
+ {
+  "bestand": "worms/youllregretthat.mp3",
+  "wanneer": "worms-wraak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/illgetyou.mp3",
+  "wanneer": "worms-wraak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/revenge.mp3",
+  "wanneer": "worms-wraak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/justyouwait.mp3",
+  "wanneer": "worms-wraak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/traitor.mp3",
+  "wanneer": "worms-wraak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/coward.mp3",
+  "wanneer": "worms-wraak",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ouch.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ow1.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ow2.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ow3.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ooff1.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ooff2.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ooff3.mp3",
+  "wanneer": "worms-klap",
+  "lui": true
+ },
+ {
+  "bestand": "worms/dragonpunch.mp3",
+  "wanneer": "worms-stoot",
+  "lui": true
+ },
+ {
+  "bestand": "worms/fireball.mp3",
+  "wanneer": "worms-stoot",
+  "lui": true
+ },
+ {
+  "bestand": "worms/leavemealone.mp3",
+  "wanneer": "worms-afblijven",
+  "lui": true
+ },
+ {
+  "bestand": "worms/goaway.mp3",
+  "wanneer": "worms-afblijven",
+  "lui": true
+ },
+ {
+  "bestand": "worms/amazing.mp3",
+  "wanneer": "worms-vangst",
+  "lui": true
+ },
+ {
+  "bestand": "worms/brilliant.mp3",
+  "wanneer": "worms-vangst",
+  "lui": true
+ },
+ {
+  "bestand": "worms/excellent.mp3",
+  "wanneer": "worms-vangst",
+  "lui": true
+ },
+ {
+  "bestand": "worms/perfect.mp3",
+  "wanneer": "worms-vangst",
+  "lui": true
+ },
+ {
+  "bestand": "worms/victory.mp3",
+  "wanneer": "worms-vangst",
+  "lui": true
+ },
+ {
+  "bestand": "worms/collect.mp3",
+  "wanneer": "worms-vangst",
+  "lui": true
+ },
+ {
+  "bestand": "worms/bummer.mp3",
+  "wanneer": "worms-kwijt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/missed.mp3",
+  "wanneer": "worms-kwijt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/stupid.mp3",
+  "wanneer": "worms-kwijt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/ohdear.mp3",
+  "wanneer": "worms-kwijt",
+  "lui": true
+ },
+ {
+  "bestand": "worms/amazing.mp3",
+  "wanneer": "worms-meter",
+  "lui": true
+ },
+ {
+  "bestand": "worms/brilliant.mp3",
+  "wanneer": "worms-meter",
+  "lui": true
+ },
+ {
+  "bestand": "worms/boring.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/hurry.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/hello.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/comeonthen.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/oinutter.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/laugh.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/orders.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/yessir.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/runaway.mp3",
+  "wanneer": "worms-praat",
+  "lui": true
+ },
+ {
+  "bestand": "worms/jump1.mp3",
+  "wanneer": "worms-spring",
+  "lui": true
+ },
+ {
+  "bestand": "worms/jump2.mp3",
+  "wanneer": "worms-spring",
+  "lui": true
  }
 ]

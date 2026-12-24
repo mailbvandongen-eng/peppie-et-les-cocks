@@ -1,5 +1,23 @@
 # Wijzigingen
 
+## 25-12-2026 · Worms-stemmen
+
+- **Bobs eigen Worms-opnames in het spel** (`src/wormsstem.js`, Bob: "Gebruik de Worms geluiden random in de app."): 54 Nederlandse
+  stemmen uit Worms (`assets/geluid/worms/`, mono, stilte eraf, even hard als de andere stemmen, 64 kbps, samen 0,8 MB), in
+  `assets/geluid/stemmen.json` met nieuwe soorten (`worms-gooi`, `worms-raak`, `worms-geraakt`, `worms-weg`, `worms-weg-dader`,
+  `worms-wraak`, `worms-klap`, `worms-stoot`, `worms-afblijven`, `worms-vangst`, `worms-kwijt`, `worms-meter`, `worms-praat`,
+  `worms-spring`) en `"lui": true`: ze worden niet bij het opstarten geladen, maar pas na het startscherm, één voor één als het spel even
+  niets doet.
+- **Wanneer:** Bob gooit een cobra; er valt iemand om door de knal (Bob of wie valt, later soms wraak); een stoel met iemand erop de Lot in
+  (wie valt of de dader; is hij eruit, soms wraak); van de stoel op de steiger of een stoel die wegvliegt; een klap of trap raakt
+  (het slachtoffer, bij een zware klap ook de dader; ook als een maat jou raakt); een vis binnen (een grote vaker); vis los, lijnbreuk,
+  te laat of mis; Wim doet de meter (een ander); tussendoor bij de steigertalk en vrij rondlopen; springen in het zwembad.
+- Vanaf de plek van wie het zegt (links/rechts, zachter verderop), met een eigen toonhoogte per persoon. Per moment een kleine kans, daarna
+  20–40 s rust, nooit twee keer dezelfde zin achter elkaar. Niet op het startscherm (de intro), niet als het geluid uit is (de app op de
+  achtergrond), niet met de chat open en niet door de echte stemmen uit Bobs video's heen; de steigertalk wacht even als er een Worms-zin
+  klinkt. Getallen: `assets/gedrag.json` "wormsstem".
+- Getest: `tools/wormsstem.cjs` (nieuw: 41 controles), cobra, stoelwater, stoelweg, talk, talkgeluid, kipgeluid, intro, laadcheck, test.
+
 ## 18-12-2026 · Lampen op de heli, de tv in het gastenhuis
 
 - **De heli 's nachts** (`src/redding.js`): rood links en groen rechts aan het staartvlak, een witte flitser achteraan (twee korte flitsen per

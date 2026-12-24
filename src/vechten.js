@@ -15,7 +15,8 @@ const TRAPPEN = ["mae", "chudan_mawashi", "jodan_mawashi"];
  * opties: { kippen, geluid, speler() -> { w, loop }, anderen() -> lijst van { m, g, zit, houding },
  *           terug(w) -> zet w weer op zijn plek, geraakt(zwaar) -> jij krijgt een klap }
  */
-export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false, slaper = () => null, schopStoel = null }) {
+export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, duw, mag = () => true, wapen = () => false, slaper = () => null, schopStoel = null, stem = null }) {
+  // stem(gebeurtenis, o): (Bob 25-12) soms een Worms-zin bij een klap (src/wormsstem.js)
   // schopStoel(p, r, kracht): (Bob 6-12) zit er iemand op een stoel voor je, dan gaat de stoel (bij het water: met hem erop de Lot in, src/stoelwater.js);
   // geeft { w } als dat zo was: dan krijgt hij geen klap (hij vecht niet terug).
   // slaper() = wie in bed ligt te slapen (src/wakker.js): raak je hem, dan schrikt hij wakker (Bob 5-12)
@@ -76,6 +77,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
     w.g.rotation.y = hoekNaar(w.g.position, van);
     if (v.hp <= 0) { v.fase = "neer"; v.t = 0; w.m.zet("klap", 1, 0); v.duw = weg.multiplyScalar(2.2); geluid.speel("oef", { gain: 0.8, rate: tussen(0.8, 0.95) }); }
     else { v.fase = "geraakt"; v.t = 0; w.m.zet(zwaar ? "schrik" : "klapHoofd", 1.2, 0); v.duw = weg.multiplyScalar(zwaar ? 1.6 : 0.9); if (Math.random() < 0.6) geluid.speel("oef", { gain: 0.6, rate: tussen(0.95, 1.2) }); }
+    stem?.("klap", { slachtoffer: w, zwaar, na: 0.15 });
   }
 
   return {
@@ -128,7 +130,7 @@ export function maakVechten({ kippen, geluid, speler, anderen, terug, geraakt, d
       const naar = hoekNaar(w.g.position, sp); w.g.rotation.y += hoekVerschil(naar, w.g.rotation.y) * Math.min(1, dt * 6);
       if (v.slag > 0) {
         v.slag -= dt;
-        if (!v.raakte && v.slag <= v.raakOp) { v.raakte = true; if (afst < 1.25) { geraakt(v.zwaar, w); geluid.speel("klap", { gain: 0.8, rate: tussen(0.85, 1) }); } }
+        if (!v.raakte && v.slag <= v.raakOp) { v.raakte = true; if (afst < 1.25) { geraakt(v.zwaar, w); geluid.speel("klap", { gain: 0.8, rate: tussen(0.85, 1) }); stem?.("klap", { dader: w, slachtoffer: speler().w, zwaar: v.zwaar, na: 0.15 }); } }
         return true;
       }
       if (afst > 1.0) { const d = V(sp.x - w.g.position.x, 0, sp.z - w.g.position.z).normalize(); schuif(w, d.multiplyScalar(Math.min(afst - 0.95, dt * (afst > 3 ? 3.2 : 1.6)))); w.m.zet(afst > 3 ? "rennen" : "lopen"); }
